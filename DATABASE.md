@@ -1,0 +1,418 @@
+# DATABASE.md — Modèle de données
+
+**Projet :** portail-asso (noyau + module Stock) · **Version :** 1.1 — 15 novembre 2026 · **Moteur :** MySQL ≥ 8.0 / MariaDB ≥ 10.6, InnoDB, `utf8mb4_unicode_ci`
+
+> Conventions : noms de tables au pluriel en français sans accent, `snake_case` ; clé primaire `id BIGINT UNSIGNED AUTO_INCREMENT` ; horodatages `DATETIME` en UTC (`cree_le`, `modifie_le`) ; suppression logique `supprime_le DATETIME NULL` ; `version INT UNSIGNED NOT NULL DEFAULT 1` sur toute table éditable par formulaire ; `is_demo TINYINT(1) NOT NULL DEFAULT 0` sur toute table métier ; `organisation_id` réservé (défaut 1) pour le multi-associations futur, non détaillé ci-dessous.
+> Chaque modification de ce document s'accompagne d'une migration dans `migrations/core/` ou `migrations/<module>/`.
+
+## 0. Appartenance des tables : noyau et modules
+
+Les tables du **noyau** ne sont pas préfixées ; celles d'un **module** portent le préfixe du module. Dans la suite du document, le préfixe `stock_` est **omis** des titres pour la lisibilité : lire `objets` comme `stock_objets`.
+
+| Noyau (sans préfixe) | Module Stock (préfixe `stock_`) |
+|---|---|
+| `utilisateurs`, `jetons_reinitialisation`, `tentatives_connexion`, `jetons_api`, `vues_enregistrees` | `familles`, `categories`, `lieux` |
+| `tiers`, `tiers_qualites` | `objets`, `articles`, `articles_quantites` |
+| `listes`, `listes_valeurs`, `champs_definitions` | `prets`, `prets_lignes` |
+| `fichiers`, `photos`, `fichiers_orphelins` | `interventions`, `interventions_articles` |
+| `journal`, `parametres`, `migrations`, `taches_executions` | `mouvements_objets`, `mouvements_articles` |
+| | `regroupements`, `regroupements_objets` |
+
+Règles : une table de module peut référencer une table du noyau par clé étrangère (`stock_objets.proprietaire_id → tiers.id`) ; une table du noyau **ne référence jamais** une table de module : les liens inverses sont polymorphes (`photos.entite_type = 'stock.objet'`, `journal.entite_type = 'stock.objet'`, `champs_definitions.cible = 'stock.objet'`). Les listes de valeurs d'un module ont un code préfixé (`stock.etat`, `stock.type_intervention`). Un module désactivé laisse ses tables en place ; la désinstallation d'un module (explicite, administrateur, sauvegarde recommandée) est la seule opération qui les supprime.
+
+---
+
+## 1. Vue d'ensemble des relations
+
+```
+ utilisateurs ──< journal >── (toute entité, polymorphe)
+      │
+      └─? tiers ──< objets (proprietaire_id, provenance_id)
+                ──< prets ──< prets_lignes >── objets
+                ──< interventions (demandeur_id)
+                ──< mouvements_objets (tiers_id : acquéreur, donataire…)
+                ──< mouvements_articles (tiers_id : fournisseur, donateur…)
+
+ familles ──< categories ──< objets ──< photos (polymorphe fichiers)
+                                │   ──< interventions ──< interventions_articles >── articles
+                                │   ──< mouvements_objets
+                                │   ──< regroupements_objets >── regroupements
+                                └──> lieux  ⟵ articles ──< mouvements_articles
+                                     lieux  ⟵ articles_quantites (quantité par lieu)
+
+ champs_definitions ─(code)→ objets.champs_perso / articles.champs_perso (JSON)
+ listes ──< listes_valeurs  (états, destinations, types d'intervention, modes d'entrée, types de sortie, qualités, priorités)
+```
+
+---
+
+## 2. Référentiels
+
+### `familles`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| code | VARCHAR(20) UNIQUE | `velo`, `accessoire` ; extensible |
+| libelle | VARCHAR(100) | |
+| prefixe_code | VARCHAR(10) UNIQUE | `VELO`, `ACC` |
+| prochain_numero | INT UNSIGNED | compteur séquentiel, incrémenté sous verrou |
+| pretable | TINYINT(1) | |
+| ordre, actif | | |
+
+### `categories`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| famille_id | FK familles | |
+| code | VARCHAR(50) | unique par famille |
+| libelle | VARCHAR(100) | |
+| ordre, actif, is_demo | | |
+
+### `listes` / `listes_valeurs`
+Référentiel générique pour les listes administrables.
+
+`listes` : id, code UNIQUE préfixé par le composant propriétaire (`core.qualite_tiers` ; `stock.etat`, `stock.destination`, `stock.type_intervention`, `stock.mode_entree`, `stock.type_sortie`, `stock.priorite`, `stock.type_lieu`, `stock.categorie_article`, `stock.unite`), libelle, composant VARCHAR(30), systeme TINYINT(1) (non supprimable).
+
+`listes_valeurs` : id, liste_id FK, code VARCHAR(50) (unique par liste), libelle, couleur VARCHAR(7) NULL, ordre, actif, systeme TINYINT(1) (ex. `etat.hors_service` requis par la logique), fusionne_dans_id FK NULL (fusion journalisée), is_demo.
+
+Valeurs initiales livrées par les migrations `core/0002_valeurs_par_defaut` et `stock/0002_valeurs_par_defaut`.
+
+### `lieux`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| nom | VARCHAR(100) UNIQUE | |
+| type_id | FK listes_valeurs (`type_lieu`) | |
+| adresse | TEXT NULL | |
+| tiers_id | FK tiers NULL | pour « chez un bénévole / partenaire » |
+| commentaire | TEXT NULL | |
+| actif, ordre, is_demo, cree_le, modifie_le | | |
+
+---
+
+## 3. Tiers
+
+### `tiers`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| type | ENUM('personne','organisation') | |
+| nom | VARCHAR(150) | raison sociale pour une organisation |
+| prenom | VARCHAR(100) NULL | |
+| email | VARCHAR(255) NULL | index |
+| telephone | VARCHAR(30) NULL | |
+| adresse | TEXT NULL | |
+| identifiant_externe | VARCHAR(100) NULL | futur lien adhésions / Paheko |
+| utilisateur_id | FK utilisateurs NULL UNIQUE | compte lié |
+| notes | TEXT NULL | |
+| consentement_le | DATETIME NULL | information RGPD donnée |
+| derniere_interaction_le | DATETIME NULL | recalculé par les services (prêt, don, vente…) |
+| anonymise_le | DATETIME NULL | si non NULL : nom = « Tiers anonymisé #id », autres champs NULL |
+| version, is_demo, supprime_le, cree_le, modifie_le | | |
+
+### `tiers_qualites`
+tiers_id FK, qualite_id FK listes_valeurs (`qualite_tiers`), depuis_le DATE NULL — PK (tiers_id, qualite_id).
+
+---
+
+## 4. Objets (suivi unitaire)
+
+### `objets`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| code | VARCHAR(20) UNIQUE | `VELO-000123` |
+| famille_id | FK familles | |
+| categorie_id | FK categories | |
+| designation | VARCHAR(200) | |
+| marque, modele, couleur | VARCHAR(100) NULL | |
+| numero_serie | VARCHAR(100) NULL | index |
+| numero_marquage | VARCHAR(50) NULL | Bicycode / FNUCI ; index |
+| taille | VARCHAR(30) NULL | |
+| etat_id | FK listes_valeurs (`etat`) | état physique |
+| destination_id | FK listes_valeurs (`destination`) | |
+| detention | ENUM('association','confie') | |
+| proprietaire_id | FK tiers NULL | **obligatoire si detention = confie** (contrainte applicative + CHECK) |
+| lieu_id | FK lieux | lieu actuel |
+| date_entree | DATE | |
+| mode_entree_id | FK listes_valeurs (`mode_entree`) | |
+| provenance_id | FK tiers NULL | |
+| prix_vente_envisage | DECIMAL(8,2) NULL | |
+| commentaire | MEDIUMTEXT NULL | |
+| champs_perso | JSON NULL | `{"code_champ": valeur}` |
+| recherche_texte | TEXT | FULLTEXT ; concaténation recalculée à l'enregistrement |
+| disponibilite_cache | ENUM('disponible','reserve','prete','en_intervention','confie_depose','confie_en_cours','confie_a_recuperer','sorti','corbeille') | cache, voir §9 |
+| sortie_id | FK mouvements_objets NULL | mouvement de sortie définitive, si sorti |
+| photo_principale_id | FK photos NULL | |
+| version, is_demo, supprime_le, cree_par, cree_le, modifie_le | | |
+
+Index : (famille_id, categorie_id), lieu_id, etat_id, destination_id, disponibilite_cache, date_entree, proprietaire_id, FULLTEXT(recherche_texte).
+
+Index fonctionnels sur `champs_perso` créés dynamiquement pour les champs *filtrables* (voir `ARCHITECTURE.md §7`).
+
+---
+
+## 5. Articles (suivi en quantité)
+
+### `articles`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| code | VARCHAR(20) UNIQUE | `ART-000012` |
+| designation | VARCHAR(200) | |
+| categorie_id | FK listes_valeurs (`categorie_article`) | |
+| marque, reference | VARCHAR(100) NULL | |
+| unite_id | FK listes_valeurs (`unite`) | pièce, m, L… |
+| etat | ENUM('neuf','recuperation') | |
+| seuil_alerte | DECIMAL(10,2) NULL | |
+| prix_unitaire | DECIMAL(8,2) NULL | indicatif |
+| commentaire | TEXT NULL | |
+| champs_perso | JSON NULL | |
+| recherche_texte | TEXT | FULLTEXT |
+| photo_principale_id | FK photos NULL | |
+| version, is_demo, supprime_le, cree_le, modifie_le | | |
+
+### `articles_quantites`
+Quantité par article et par lieu, **dérivée** des mouvements (recalculable) mais stockée pour la lecture.
+
+article_id FK, lieu_id FK, quantite DECIMAL(10,2) NOT NULL DEFAULT 0, modifie_le — PK (article_id, lieu_id).
+
+La quantité totale d'un article = somme sur ses lieux.
+
+---
+
+## 6. Prêts
+
+### `prets`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| tiers_id | FK tiers | emprunteur |
+| statut | ENUM('reserve','en_cours','clos','annule') | |
+| date_debut | DATE | future → réservation |
+| date_retour_prevue | DATE | |
+| date_cloture | DATETIME NULL | toutes lignes revenues ou annulation |
+| caution_montant | DECIMAL(8,2) NULL | |
+| caution_mode | VARCHAR(50) NULL | |
+| caution_rendue_le | DATE NULL | |
+| regroupement_id | FK regroupements NULL | si l'ensemble a été prêté d'un bloc |
+| commentaire | TEXT NULL | |
+| cree_par | FK utilisateurs | |
+| version, is_demo, cree_le, modifie_le | | |
+
+### `prets_lignes`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| pret_id | FK prets | |
+| objet_id | FK objets | |
+| etat_depart_id | FK listes_valeurs (`etat`) | |
+| date_retour_effective | DATE NULL | |
+| etat_retour_id | FK listes_valeurs NULL | |
+| commentaire_retour | TEXT NULL | |
+| intervention_creee_id | FK interventions NULL | si retour dégradé |
+| objet_actif_id | BIGINT UNSIGNED NULL, **UNIQUE** | = `objet_id` tant que la ligne est active, NULL sinon (voir règle) |
+
+**Règle d'exclusivité** : au plus une ligne active par objet. Une ligne est *active* si son prêt est `reserve` ou `en_cours` et que `date_retour_effective IS NULL`. Le service `Pret` positionne `objet_actif_id` à `objet_id` à la création et le remet à NULL au retour ou à l'annulation ; la contrainte `UNIQUE(objet_actif_id)` fait garantir l'exclusivité par la base elle-même, y compris en cas de saisies concurrentes.
+
+---
+
+## 7. Interventions
+
+### `interventions`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| objet_id | FK objets | |
+| type_id | FK listes_valeurs (`type_intervention`) | |
+| description | TEXT | |
+| priorite_id | FK listes_valeurs (`priorite`) | |
+| statut | ENUM('a_faire','en_cours','terminee','annulee') | |
+| bloquante | TINYINT(1) | objet indisponible pendant l'intervention |
+| demandeur_id | FK tiers NULL | propriétaire pour un objet confié |
+| intervenant_id | FK utilisateurs NULL | |
+| date_prevue | DATE NULL | |
+| date_realisation | DATETIME NULL | |
+| temps_passe_min | INT UNSIGNED NULL | |
+| commentaire_cloture | TEXT NULL | |
+| etat_apres_id | FK listes_valeurs NULL | état physique proposé à la clôture |
+| cree_par | FK utilisateurs | |
+| version, is_demo, cree_le, modifie_le | | |
+
+Index : (objet_id, statut), (statut, priorite_id, date_prevue).
+
+### `interventions_articles`
+Pièces consommées. id, intervention_id FK, article_id FK, lieu_id FK, quantite DECIMAL(10,2), mouvement_id FK mouvements_articles (le mouvement de consommation créé).
+
+---
+
+## 8. Mouvements
+
+### `mouvements_objets`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| objet_id | FK objets | |
+| type | ENUM('entree','changement_lieu','sortie','retour_proprietaire','depot_confie') | |
+| date | DATETIME | |
+| lieu_avant_id, lieu_apres_id | FK lieux NULL | |
+| type_sortie_id | FK listes_valeurs (`type_sortie`) NULL | vendu, donné, détruit, perdu, transféré |
+| tiers_id | FK tiers NULL | acquéreur, donataire, structure destinataire, propriétaire |
+| prix | DECIMAL(8,2) NULL | vente |
+| commentaire | TEXT NULL | |
+| cree_par | FK utilisateurs | |
+| is_demo, cree_le | | |
+
+### `mouvements_articles`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| article_id | FK articles | |
+| type | ENUM('entree','consommation','sortie','ajustement','transfert') | |
+| date | DATETIME | |
+| lieu_id | FK lieux | lieu concerné (origine pour un transfert) |
+| lieu_destination_id | FK lieux NULL | transfert |
+| quantite | DECIMAL(10,2) | signée : négative pour consommation/sortie, libre pour ajustement |
+| intervention_id | FK interventions NULL | |
+| tiers_id | FK tiers NULL | fournisseur, donateur, destinataire |
+| objet_source_id | FK objets NULL | pièce récupérée sur un vélo démonté |
+| prix_total | DECIMAL(8,2) NULL | |
+| motif | TEXT NULL | obligatoire pour un ajustement |
+| cree_par | FK utilisateurs | |
+| is_demo, cree_le | | |
+
+---
+
+## 9. Regroupements
+
+### `regroupements`
+id, type ENUM('ensemble','lot'), code VARCHAR(20) UNIQUE (`ENS-000003`, `LOT-000007`), nom, description TEXT NULL, statut ENUM('actif','clos'), cree_par, version, is_demo, supprime_le, cree_le, modifie_le.
+
+### `regroupements_objets`
+regroupement_id FK, objet_id FK, ajoute_le, retire_le NULL — PK (regroupement_id, objet_id). Un objet n'a qu'un ensemble actif (`retire_le IS NULL`) : contrainte applicative + colonne technique `objet_ensemble_actif_id` UNIQUE sur le même principe que les prêts.
+
+---
+
+## 10. Champs personnalisés
+
+### `champs_definitions`
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| cible | VARCHAR(40) | entité qualifiée par module : `stock.objet`, `stock.article` ; un module futur déclare les siennes |
+| famille_id | FK familles NULL | NULL = toutes (objets) |
+| categorie_id | FK categories NULL | restriction optionnelle |
+| code | VARCHAR(50) | unique par cible ; clé dans le JSON |
+| libelle | VARCHAR(100) | |
+| aide | VARCHAR(255) NULL | |
+| type | ENUM('texte','texte_long','nombre','montant','date','datetime','booleen','liste','multi','tiers','lieu','url') | **verrouillé** dès qu'une valeur existe |
+| options | JSON NULL | valeurs de liste, min, max, unité, pas |
+| obligatoire | TINYINT(1) | |
+| filtrable | TINYINT(1) | déclenche la création d'un index fonctionnel |
+| public | TINYINT(1) | visible en consultation publique |
+| ordre | INT | |
+| actif | TINYINT(1) | |
+| systeme | TINYINT(1) | les champs du noyau sont aussi déclarés ici (pour libellé, ordre, visibilité publique) avec `systeme = 1` et un `code` réservé ; non supprimables, non retypables |
+| nb_valeurs_cache | INT UNSIGNED | pour autoriser ou non la suppression |
+| cree_le, modifie_le | | |
+
+---
+
+## 11. Fichiers et photos
+
+### `fichiers`
+id, uuid CHAR(36) UNIQUE, chemin VARCHAR(255) (relatif à `var/uploads`), chemin_miniature VARCHAR(255) NULL, type_mime VARCHAR(100), taille_octets INT UNSIGNED, largeur, hauteur SMALLINT NULL, sha256 CHAR(64) index, nb_references INT UNSIGNED DEFAULT 0, televerse_par FK utilisateurs, is_demo, cree_le.
+
+### `photos`
+id, fichier_id FK fichiers, entite_type VARCHAR(40) (qualifié : `stock.objet`, `stock.article`, `stock.intervention`, `stock.regroupement`), entite_id BIGINT UNSIGNED, legende VARCHAR(255) NULL, ordre, principale TINYINT(1), cree_le. Index (entite_type, entite_id).
+
+### `fichiers_orphelins`
+chemin VARCHAR(255) PK, detecte_le DATETIME, supprime_le DATETIME NULL, taille_octets.
+
+---
+
+## 12. Utilisateurs et sécurité
+
+### `utilisateurs`
+id, identifiant VARCHAR(50) UNIQUE, email VARCHAR(255) NULL UNIQUE, nom_affiche VARCHAR(100), mot_de_passe_hash VARCHAR(255), role ENUM('lecteur','benevole','gestionnaire','admin'), actif TINYINT(1), doit_changer_mdp TINYINT(1), derniere_connexion_le DATETIME NULL, anonymise_le DATETIME NULL, version, is_demo, cree_le, modifie_le.
+
+### `jetons_reinitialisation`
+id, utilisateur_id FK, jeton_hash CHAR(64), expire_le, utilise_le NULL.
+
+### `tentatives_connexion`
+id, identifiant VARCHAR(50), ip VARBINARY(16), reussie TINYINT(1), le DATETIME. Purge > 30 jours.
+
+### `jetons_api` *(évolution)*
+id, utilisateur_id FK, libelle, jeton_hash CHAR(64), dernier_usage_le, expire_le NULL, revoque_le NULL.
+
+### `vues_enregistrees`
+id, utilisateur_id FK, nom, cible ENUM('objet','article','pret','intervention','tiers'), filtres JSON, partagee TINYINT(1), cree_le.
+
+---
+
+## 13. Journal
+
+### `journal` — **ajout seul** (aucun `UPDATE`/`DELETE` par l'application ; l'utilisateur SQL de production peut se voir retirer ces droits sur cette table)
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | |
+| le | DATETIME(3) | |
+| utilisateur_id | FK utilisateurs NULL | NULL pour système / cron |
+| utilisateur_nom | VARCHAR(100) | copie au moment de l'événement (survit à l'anonymisation du compte) |
+| entite_type | VARCHAR(40) | noyau : `tiers`, `utilisateur`, `champ`, `parametre`, `module`, `systeme` ; Stock : `stock.objet`, `stock.article`, `stock.pret`, `stock.intervention`, `stock.regroupement`, `stock.lieu` |
+| entite_id | BIGINT UNSIGNED NULL | |
+| entite_code | VARCHAR(30) NULL | `VELO-000123` : lisible même après purge |
+| type_evenement | VARCHAR(50) | `creation`, `modification`, `changement_etat`, `changement_lieu`, `pret`, `retour`, `intervention_creee`, `intervention_cloturee`, `sortie`, `depot_confie`, `restitution`, `corbeille`, `restauration`, `suppression_definitive`, `connexion`, `anonymisation`, `migration`, `demo_activee`, `demo_supprimee`… |
+| champ | VARCHAR(100) NULL | |
+| ancienne_valeur | TEXT NULL | sérialisée lisible |
+| nouvelle_valeur | TEXT NULL | |
+| commentaire | TEXT NULL | |
+| contexte | JSON NULL | identifiants liés (pret_id, intervention_id…) |
+| is_demo | TINYINT(1) | |
+
+Index : (entite_type, entite_id, le), (utilisateur_id, le), (type_evenement, le), le.
+
+---
+
+## 14. Système
+
+### `parametres`
+cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `association.nom`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors`, `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree_min`, `fichiers.taille_max_mo`, `images.largeur_max` (1600), `cron.jeton_hash`, `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
+
+### `migrations`
+composant VARCHAR(30) (`core`, `stock`…), version VARCHAR(20), description, appliquee_le, duree_ms — PK (composant, version).
+
+### `taches_executions`
+id, nom, debut_le, fin_le NULL, resultat ENUM('ok','erreur'), rapport TEXT NULL — trace des tâches planifiées.
+
+---
+
+## 15. Règles de dérivation et d'intégrité
+
+**Disponibilité d'un objet** (`disponibilite_cache`, recalculée par `DisponibiliteCalculator`) :
+
+```
+si supprime_le IS NOT NULL                                → corbeille
+sinon si sortie_id IS NOT NULL                            → sorti
+sinon si detention = 'confie' :
+     si aucune intervention ouverte                         → confie_depose (ou confie_a_recuperer si une intervention a déjà été terminée)
+     sinon                                                  → confie_en_cours
+sinon si ∃ prets_lignes active avec pret.statut = en_cours → prete
+sinon si ∃ prets_lignes active avec pret.statut = reserve  → reserve
+sinon si ∃ interventions bloquante ∧ statut ∈ (a_faire, en_cours) → en_intervention
+sinon                                                      → disponible
+```
+
+**Invariants garantis par la base** : unicité du code ; une seule ligne de prêt active par objet (`UNIQUE objet_actif_id`) ; un seul ensemble actif par objet ; `proprietaire_id NOT NULL` si `detention = 'confie'` (CHECK) ; `articles_quantites.quantite >= 0` (CHECK ; un ajustement peut l'imposer).
+
+**Invariants garantis par les services (et testés)** : un objet confié n'est ni prêtable ni vendable ; un objet sorti ou en corbeille n'accepte plus de prêt ni d'intervention ; la consommation d'un article par une intervention crée exactement un `mouvements_articles` et met à jour `articles_quantites` dans la même transaction ; tout service d'écriture produit au moins une ligne de journal dans la même transaction ; suppression d'un compte = anonymisation, jamais `DELETE` ; `fichiers.nb_references` cohérent avec `photos` (vérifié par la maintenance).
+
+**Suppression définitive d'un objet** (corbeille → purge) : suppression des `photos`, décrément de `fichiers.nb_references` (fichier supprimé si 0 et hors délai de grâce), suppression des `prets_lignes`, `interventions`, `mouvements_objets`, `regroupements_objets` de l'objet ; le `journal` conserve toutes les lignes avec `entite_code`.
+
+**Anonymisation d'un tiers** : `nom = 'Tiers anonymisé #id'`, `prenom/email/telephone/adresse/notes = NULL`, `identifiant_externe = NULL`, `anonymise_le = NOW()` ; toutes les clés étrangères restent ; journalisée.
+
+---
+
+## 16. Tables des modules futurs (réservées, non créées au MVP)
+
+Module Adhérents : `adherents_adhesions` (tiers_id, periode, tarif, montant, mode de paiement, payé le), `adherents_tarifs`. Module Dons : `dons_dons` (tiers_id, date, montant, mode, affectation), `dons_recus` (don_id, numero séquentiel par année, émis le, PDF, **immuable**). Détail dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`.

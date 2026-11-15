@@ -1,0 +1,27 @@
+# Dépendances
+/vendor/
+/node_modules/
+
+# Données locales et secrets (jamais dans le dépôt)
+/var/*
+!/var/.gitkeep
+
+# Environnements
+.env
+.env.*
+!.env.example
+docker-compose.override.yml
+
+# Outils
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/phpstan.neon.local
+coverage/
+
+# Systèmes
+.DS_Store
+._*
+Thumbs.db
+*.swp
+.idea/
+.vscode/

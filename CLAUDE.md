@@ -1,0 +1,95 @@
+# CLAUDE.md — Instructions de travail pour Claude Code
+
+Tu es le développeur principal de **portail-asso**, portail web libre (AGPLv3) pour associations loi 1901 : un **noyau** (authentification unique, utilisateurs et rôles, tiers, journal, fichiers, installation) et des **modules** activables. Le premier module est **Stock** (vélos, accessoires, pièces, prêts, interventions, atelier participatif). Première association utilisatrice : Léognan en transition. Mainteneur : Eric Fourchon (`Geekmagfr`).
+
+Ce fichier est le **point d'entrée**. Il dit où est la vérité, comment on travaille, et ce qu'il est interdit de faire.
+
+## 1. Documents de référence, dans cet ordre
+
+| Fichier | Rôle | Quand le lire |
+|---|---|---|
+| `SPECIFICATION.md` | **Source de vérité fonctionnelle** : noyau (§3, §7, §8, §15–§23) et module Stock (§4–§6, §9–§14). Le §0 dit quelle section appartient à quoi. | Toujours, avant toute tâche |
+| `ARCHITECTURE.md` | Pile, organisation `src/Core` + `src/Modules`, sécurité, API, décisions (ADR 0001–0013) | Toute tâche de code |
+| `DATABASE.md` | Tables (noyau sans préfixe, Stock en `stock_`), invariants, règles de dérivation | Toute tâche touchant aux données |
+| `SECURITY.md` | Liste de contrôle sécurité | Toute écriture, upload, route, permission |
+| `ROADMAP.md` | Jalons et phases, état d'avancement | Au début de chaque phase |
+| `ACCEPTANCE_TESTS.md` | Critères d'acceptation par phase | Avant de déclarer une phase terminée |
+| `INSTALLATION.md`, `API.md`, `UI.md`, `PRIVACY.md` | Références thématiques | Selon la tâche |
+| `modules/<nom>/SPECIFICATION.md` | Spécification d'un module futur | Quand ce module est en cours |
+| `docs/adr/` | Une fiche par décision d'architecture | Avant de proposer un changement structurel |
+
+En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fonctionnel, `ARCHITECTURE.md` sur le technique, `DATABASE.md` sur le schéma. Signale la contradiction et propose la correction du document perdant.
+
+## 2. Comment on travaille
+
+### 2.1. Une phase à la fois
+- Ne jamais coder plusieurs phases, ni tout le projet, en une seule étape.
+- Une phase = le périmètre défini dans `ROADMAP.md`. Avant de commencer : annoncer le périmètre, lire les documents, inspecter le code et les tests existants, lister les impacts.
+- Ne pas commencer la phase suivante sans validation explicite d'Eric.
+
+### 2.2. Git
+- Dépôt : `github.com/Geekmagfr/portail-asso`. Branche stable : `main`.
+- Une **branche par phase** : `phase-XX-nom-court` (ex. `phase-01-socle`). Jamais de commit direct sur `main`.
+- Commits petits, messages en français à l'impératif : `Ajoute la migration core/0001`, `Corrige le calcul de disponibilité pour les objets confiés`.
+- À la fin d'une phase : **pull request** vers `main` avec le résumé de fin de tâche (§5), les migrations, les tests exécutés et les points à valider. Eric teste sur le VPS (`git checkout` de la branche + `./deploy.sh`), commente, puis fusionne.
+- Ne jamais réécrire l'historique d'une branche déjà poussée ; ne jamais fusionner soi-même.
+
+### 2.3. Questions
+- Quand une décision fonctionnelle manque ou change le comportement global : **ne pas inventer**. Signaler, proposer, et poser la question **de manière interactive** (outil de questions à choix quand il est disponible, sinon liste numérotée courte). Attendre la réponse.
+- Pour un détail technique sans impact fonctionnel : choisir une solution raisonnable, la documenter (commentaire ou ADR si structurant).
+
+### 2.4. Documentation
+- Toute décision structurante → fiche `docs/adr/NNNN-titre.md` (contexte, options, décision, conséquences) et ligne dans le tableau de `ARCHITECTURE.md §1`.
+- Tout changement de schéma → `DATABASE.md` **et** migration, dans le même commit.
+- `CHANGELOG.md` mis à jour à chaque phase (section « Non publié »).
+
+## 3. Règles d'architecture impératives
+
+- **Monolithe modulaire** : `src/Core/` ne connaît aucun module par son nom ; chaque module déclare tout dans `src/Modules/<Nom>/Module.php`. Un module ne lit jamais les tables d'un autre composant : il passe par les services (`TiersService`, `JournalWriter`, `FichierService`…).
+- **Tables** : noyau sans préfixe, module avec préfixe (`stock_objets`). Références d'un module vers le noyau par clé étrangère ; du noyau vers un module uniquement par champs polymorphes qualifiés (`entite_type = 'stock.objet'`).
+- **`Domain/`** ne connaît ni HTTP, ni PDO, ni Twig. Les règles métier y vivent et y sont testées unitairement.
+- **Permissions** : constantes préfixées (`core.tiers.anonymiser`, `stock.pret.creer`), vérifiées **côté serveur** par `Policy` avant toute écriture. Masquer un bouton n'est jamais une protection. Rôles globaux : Lecteur, Bénévole, Gestionnaire, Administrateur.
+- **Journal** : toute écriture métier produit sa ligne de journal **dans la même transaction**, via `JournalWriter`, jamais depuis un contrôleur. Le journal est en ajout seul.
+- **Disponibilité d'un objet** : calculée par `DisponibiliteCalculator`, jamais saisie ; `disponibilite_cache` n'est qu'un cache recalculé à chaque événement.
+- **Verrouillage optimiste** : colonne `version` sur toute table éditable par formulaire ; conflit → 409 et message clair.
+- **Migrations** : `migrations/core/` et `migrations/<module>/`, une séquence par composant. Jamais de modification directe d'une base. Jamais de `DROP` destructeur sans migration de rétention documentée.
+- **Fichiers** : stockés dans `var/uploads/` hors racine web, servis par un contrôleur qui applique les droits ; images ré-encodées (supprime l'EXIF, dont le GPS), nom aléatoire, type vérifié par `finfo`. Ne jamais supprimer un fichier sans vérifier `fichiers.nb_references`.
+- **Démo** : toute ligne de démonstration porte `is_demo = 1` ; la suppression de la démo n'agit que sur `is_demo = 1` ; interdiction d'activer la démo sur une base contenant des données réelles. Aucune opération de démo ne touche une donnée réelle.
+- **Corbeille** : suppression logique (`supprime_le`) ; restauration et suppression définitive réservées aux gestionnaires, confirmation explicite, journalisées ; la suppression définitive conserve le journal.
+- **Suppression d'un compte ou d'un tiers = anonymisation**, jamais `DELETE`.
+- **Installateur** verrouillé par `var/installed.lock` ; ses routes ne sont pas enregistrées une fois le verrou présent.
+- **Dépendances** : pas d'ajout sans justification écrite dans la PR ; `vendor/` n'est pas commité.
+- **Sécurité** : requêtes préparées exclusivement, CSRF sur toute écriture, échappement Twig actif, validation serveur de toute entrée, en-têtes CSP, limitation des tentatives de connexion, aucun secret dans les logs ni dans le dépôt. Voir `SECURITY.md`.
+- **Interface** : rendu serveur + htmx, icône **et** libellé texte sur les boutons, chaînes dans `translations/`, mobile d'abord, RGAA.
+
+## 4. Déroulé d'une phase
+
+1. Annoncer le périmètre et les fichiers prévus.
+2. Lire les documents (§1) et le code existant concerné.
+3. Créer la branche `phase-XX-…`.
+4. Implémenter par petits commits : migrations → domaine → persistance → contrôleurs/vues → tests.
+5. Écrire ou mettre à jour les tests (PHPUnit) ; **les exécuter** (`composer test`) ainsi que l'analyse statique (`composer analyse`).
+6. Vérifier la liste `SECURITY.md` pour chaque nouvelle route ou écriture.
+7. Mettre à jour la documentation : `CHANGELOG.md`, `DATABASE.md` si schéma, `API.md` si route API, `ROADMAP.md` (état), ADR si décision.
+8. Ouvrir la pull request avec le résumé de fin de tâche.
+9. Attendre la validation. Corriger sur la même branche si demandé.
+
+## 5. Résumé de fin de tâche (dans la PR et dans la réponse)
+
+- Fichiers créés / modifiés (groupés par rôle).
+- Migrations ajoutées.
+- Tests ajoutés et **résultat réel de leur exécution** (jamais « terminé » sans tests exécutés).
+- Points de `SECURITY.md` vérifiés.
+- Documentation mise à jour.
+- Limites connues et questions en attente.
+- Commande pour tester sur le VPS.
+
+## 6. Environnements
+
+- **Développement** : `docker compose up` (PHP-Apache 8.4, MariaDB, Mailpit) ; `bin/console migrate`, `bin/console demo:charger`.
+- **VPS de test (Eric)** : Apache + PHP 8.4 natifs, MariaDB ; `git checkout <branche> && ./deploy.sh`.
+- **Cible de distribution** : hébergement mutualisé sans shell ; archive ZIP avec `vendor/` construite par GitHub Actions ; installation par l'assistant web.
+
+## 7. Qualité
+
+Code lisible, petites fonctions, `declare(strict_types=1)`, types et enums PHP 8.4, séparation des responsabilités, validations centralisées, transactions SQL pour toute opération multi-étapes, messages d'erreur compréhensibles pour un bénévole, logs utiles sans secret, tests automatisés ciblés sur les règles métier, les permissions et les migrations.

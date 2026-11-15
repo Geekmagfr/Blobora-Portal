@@ -1,0 +1,86 @@
+# ROADMAP.md — Plan de développement
+
+**Projet :** portail-asso · **Version :** 1.0 — 15 novembre 2026
+
+Le développement avance par **jalons** (versions utilisables par les bénévoles) découpés en **phases** (une branche Git, une pull request, une validation d'Eric sur le VPS). Les critères d'acceptation de chaque phase sont dans `ACCEPTANCE_TESTS.md`. Règles de travail : `CLAUDE.md`.
+
+Légende d'état : ☐ à faire · ◐ en cours · ☑ validé et fusionné.
+
+---
+
+## Phase 0 — Analyse et architecture  ☑ (15 novembre 2026)
+
+Livrables : `SPECIFICATION.md` v2.1, `ARCHITECTURE.md` v1.1 (ADR 0001–0013), `DATABASE.md` v1.1, `CLAUDE.md`, `SECURITY.md`, `INSTALLATION.md`, `ROADMAP.md`.
+Décisions : portail multi-modules à authentification unique ; monolithe modulaire PHP 8.4 / MariaDB ; rôles globaux ; codes lisibles dans les URL ; Git sur VPS pour les tests, archive pour la distribution ; AGPLv3.
+
+---
+
+## Jalon 1 — Le portail et le stock existent
+
+Objectif : installer le portail sur le VPS, se connecter, créer des vélos et des accessoires, les retrouver, les déplacer, tout tracer, exporter. Première utilisation réelle possible (inventaire initial).
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 1 ☐ | `phase-01-socle` | Structure `src/Core` + `src/Modules`, `composer.json`, autoload, configuration, routeur, middlewares, Twig, PDO, système de migrations par composant, `ModuleRegistry`, journalisation technique, gestion des erreurs, `docker-compose.yml`, `bin/console`, `deploy.sh`, CI (tests + PHPStan) | `docker compose up` sert une page ; `bin/console migrate` crée `migrations` ; CI verte |
+| 2 ☐ | `phase-02-installation` | Assistant web : prérequis, test SQL, administrateur, nom de l'association, option démo (vide à ce stade), exécution pas à pas, `installed.lock` ; écran de mise à jour | Installation complète sur le VPS sans ligne de commande ; relance refusée ; mise à jour rejoue les migrations en attente |
+| 3 ☐ | `phase-03-authentification` | Connexion / déconnexion, sessions sécurisées, CSRF, limitation des tentatives, 4 rôles globaux, `Policy`, permissions agrégées des modules, gestion des comptes (créer, désactiver, réinitialiser, anonymiser), gabarit du portail et menu par module | Test automatisé : un lecteur reçoit 403 sur toute route d'écriture ; anonymisation conserve le journal |
+| 4 ☐ | `phase-04-journal-fichiers-parametres` | `JournalWriter` (ajout seul, même transaction), historique de fiche et journal admin, service fichiers (upload, `finfo`, ré-encodage, EXIF, miniatures, contrôleur `/media`), table `parametres`, écran paramètres, tâches planifiées (`/cron/{jeton}`, mode paresseux) | Photo de smartphone acceptée, redimensionnée, sans EXIF ; journal non modifiable par l'application |
+| 5 ☐ | `phase-05-stock-referentiels` | Module Stock : `Module.php`, migrations `stock/0001`, `0002` (valeurs par défaut), familles, catégories, lieux, listes de valeurs (états, destinations…), écrans d'administration de ces listes (désactivation, fusion) | Les listes sont administrables par un gestionnaire, immuables pour un bénévole |
+| 6 ☐ | `phase-06-objets` | Fiche objet (noyau de champs fixes), code séquentiel, consultation / édition / annulation, verrouillage optimiste, photos, commentaire, création = entrée, action **Déplacer**, historique de fiche, recherche globale, filtres combinables, pagination, liste mobile | Critères Jalon 1 de `SPECIFICATION.md §26` sauf export |
+| 7 ☐ | `phase-07-export-tableau-de-bord` | Export CSV des listes filtrées, tableau de bord cadre (widgets déclarés par module) avec indicateurs Stock de base, page « À propos » (versions noyau et modules, licence) | Export ouvert dans LibreOffice ; **version 0.1.0 taguée** |
+
+---
+
+## Jalon 2 — L'atelier travaille
+
+Objectif : prêter, réparer, consommer des pièces, accueillir les vélos des adhérents, vendre et sortir du stock.
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 8 ☐ | `phase-08-tiers` | Entité Tiers (noyau) : personnes et organisations, qualités, fiche avec ses liens, recherche, lien compte ↔ tiers, consentement, anonymisation manuelle | Un tiers anonymisé ne casse aucune référence |
+| 9 ☐ | `phase-09-detention-confies` | Nature de détention, propriétaire, flux « vélo confié » (dépôt → en cours → à récupérer → rendu), action **Rendre au propriétaire**, contrainte « confié ≠ prêtable/vendable » | Scénario atelier participatif complet |
+| 10 ☐ | `phase-10-prets` | Prêts multi-lignes, réservations, retours partiels, états départ/retour, caution, prolongation, exclusivité garantie par `UNIQUE(objet_actif_id)`, retards sur le tableau de bord, actions **Prêter** / **Retour** | Second prêt sur le même objet refusé, y compris en concurrence |
+| 11 ☐ | `phase-11-interventions` | Interventions (type, priorité, statut, bloquante, demandeur, intervenant), vue Atelier, action **Signaler un problème**, proposition d'intervention au retour dégradé, mise à jour de l'état à la clôture | Vue Atelier utilisable sur tablette |
+| 12 ☐ | `phase-12-articles` | Articles en quantité, quantités par lieu, mouvements (entrée, sortie, ajustement, transfert), **consommation depuis une intervention**, seuils d'alerte, récupération de pièces sur un objet | Stock décrémenté dans la même transaction que l'intervention |
+| 13 ☐ | `phase-13-sorties-ventes` | Sorties définitives (vente, don, destruction, perte, transfert), prix, acquéreur, archives consultables, action **Vendre / Sortir**, `disponibilite_cache` complet et outil de vérification | Fiche vendue archivée avec prix et acquéreur ; **version 0.2.0** |
+
+---
+
+## Jalon 3 — L'association s'organise
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 14 ☐ | `phase-14-champs-personnalises` | `champs_definitions` (noyau), validation par type, rendu consultation/édition, rattachement famille/catégorie, verrouillage du type, index fonctionnels pour les champs filtrables, visibilité publique, champs système déclarés | Champ ajouté → visible, filtrable, exporté ; type verrouillé dès une valeur |
+| 15 ☐ | `phase-15-regroupements-qr` | Ensembles et lots, prêt d'un ensemble, QR codes (fiche, regroupement), page d'impression simple | Un ensemble se prête en une opération |
+| 16 ☐ | `phase-16-corbeille-vues` | Corbeille (noyau) avec rétention configurable et purge planifiée, restauration, suppression définitive protégée, gestion des références de fichiers, vues enregistrées | Fiche restaurée avec photos et historique |
+| 17 ☐ | `phase-17-inventaire-rgpd` | Inventaire par lieu avec pointage et scan QR, écarts → ajustements ; RGPD : durées par qualité, liste « à anonymiser », export des données d'un tiers, `PRIVACY.md` | Inventaire d'un lieu bouclé ; **version 0.3.0** |
+
+---
+
+## Jalon 4 — Le portail s'ouvre
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 18 ☐ | `phase-18-public-api` | Paramètre consultation publique, pages `/public/*`, masquage par champ, API `/api/v1/public/*`, cache HTTP, CORS, `API.md` | Test : aucune donnée non publique dans les réponses |
+| 19 ☐ | `phase-19-plugin-wordpress` | `wp-plugin/portail-asso-wp` : réglages, shortcode `[pa_stock]`, bloc Gutenberg, cache, échappement | Vélos à vendre affichés sur le site WordPress de l'association |
+| 20 ☐ | `phase-20-demo` | Jeu de données Stock complet (`is_demo`), SVG, bannière, chargement à l'installation ou sur base vide, suppression sécurisée | Désactivation ne supprime que `is_demo = 1` (test avec données mêlées) |
+| 21 ☐ | `phase-21-maintenance` | Écran de maintenance : orphelins (rapport, délai de grâce), cohérence base ↔ fichiers, recalcul des disponibilités, exécutions des tâches, procédure de sauvegarde/restauration documentée | Rapport d'orphelins exact ; `INSTALLATION.md` complet |
+| 22 ☐ | `phase-22-finalisation` | PWA (manifest, service worker statique), accessibilité RGAA, performances (index, pagination, cache), statistiques simples, revue de sécurité complète, `ACCEPTANCE_TESTS.md` rejoué, documentation finale, archive de distribution par GitHub Actions | **Version 1.0.0** publiée (noyau + Stock) |
+
+---
+
+## Jalons suivants — Nouveaux modules
+
+| Étape | Contenu |
+|---|---|
+| Spécification Adhérents | `modules/adherents/SPECIFICATION.md` : adhésions, périodes, tarifs, cotisations, relances ; comparaison préalable avec Paheko (passerelle ou module natif) |
+| Module Adhérents | `src/Modules/Adherents/`, tables `adherents_*`, widgets, lien avec les prêts (emprunteur adhérent à jour) |
+| Spécification Dons | `modules/dons/SPECIFICATION.md` : dons, reçus fiscaux numérotés et immuables (Cerfa), exports comptables |
+| Module Dons | `src/Modules/Dons/`, tables `dons_*`, génération PDF des reçus |
+| Transverses | Rappels e-mail (retours, cotisations), PDF (contrat de prêt, fiche d'intervention, étiquettes QR), import CSV, rôle par module, API d'écriture authentifiée, statistiques environnementales, multi-associations |
+
+---
+
+## Hors feuille de route tant que non spécifié
+
+PWA hors ligne avec file d'actions ; synchronisation avec d'autres outils associatifs ; caisse / facturation.

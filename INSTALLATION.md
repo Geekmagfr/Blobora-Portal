@@ -1,0 +1,153 @@
+# INSTALLATION.md — Installation, mise à jour, exploitation
+
+**Projet :** portail-asso · **Version :** 1.1 — 15 novembre 2026
+
+Trois façons de faire tourner portail-asso :
+
+| Situation | Méthode | Section |
+|---|---|---|
+| Association sur hébergement mutualisé, sans accès shell | Archive ZIP + assistant web | §2, §3 |
+| VPS de test ou de production avec accès SSH | Dépôt Git + `deploy.sh` | §4 |
+| Développement local | `docker compose` | §5 |
+
+Les sections §6 à §9 (assistant, mise à jour, tâches planifiées, sauvegarde) s'appliquent à toutes.
+
+## 1. Prérequis
+
+| Composant | Minimum | Recommandé |
+|---|---|---|
+| Serveur web | Apache 2.4 avec `mod_rewrite` et `.htaccess` autorisé (`AllowOverride All`) | Apache 2.4 ; Nginx possible, configuration en annexe A |
+| PHP | 8.2 | **8.4** |
+| Extensions PHP | `pdo_mysql`, `mbstring`, `fileinfo`, `json`, `intl`, `gd` **ou** `imagick`, `openssl` | idem + `opcache` |
+| Base de données | MySQL 8.0 ou MariaDB 10.6 | MariaDB 10.11+ |
+| Réglages PHP | `upload_max_filesize` et `post_max_size` ≥ 16 Mo, `memory_limit` ≥ 128 Mo | 256 Mo |
+| HTTPS | Fortement recommandé (cookies `Secure`, caméra sur mobile exige HTTPS) | Certificat Let's Encrypt |
+| Droits d'écriture | sur `var/` uniquement | |
+
+L'assistant d'installation vérifie chacun de ces points et refuse de continuer si un prérequis bloquant manque.
+
+## 2. Installation sur hébergement mutualisé (archive)
+
+1. Télécharger l'archive `portail-asso-X.Y.Z.zip` depuis la page *Releases* du dépôt. Elle contient déjà `vendor/`.
+2. Décompresser localement.
+3. Déposer les fichiers par FTP/SFTP :
+   - **Cas A (recommandé)** : la racine web de l'hébergement peut pointer vers un sous-dossier → déposer tout, faire pointer la racine vers `public/`.
+   - **Cas B** : la racine web est imposée → déposer le contenu de `public/` à la racine et le reste dans un dossier frère ; le fichier `.htaccess` fourni pour ce cas interdit l'accès à `src/`, `var/`, `templates/`, `migrations/`, `vendor/`. Voir annexe B.
+4. Créer une base de données et un utilisateur SQL depuis le panneau de l'hébergeur.
+5. Ouvrir l'URL du site : l'assistant (§6) démarre.
+
+## 3. Variante « tout dans la racine » : vérification
+
+Après installation en cas B, vérifier que `https://votre-site/var/config.php` et `https://votre-site/src/` renvoient une erreur 403 ou 404. Si ce n'est pas le cas, l'hébergeur n'applique pas `.htaccess` : contacter son support ou passer au cas A. L'assistant effectue ce test et l'affiche dans ses résultats.
+
+## 4. Déploiement par Git sur un VPS (Apache + PHP natifs)
+
+Utilisé pour le VPS de test d'Eric ; convient aussi à une production administrée.
+
+### 4.1. Préparation (une fois)
+
+```bash
+# Paquets (Debian/Ubuntu ; adapter sinon)
+sudo apt install apache2 mariadb-server php8.4 php8.4-mysql php8.4-mbstring php8.4-intl php8.4-gd php8.4-xml php8.4-curl composer git
+sudo a2enmod rewrite headers
+# Base
+sudo mariadb -e "CREATE DATABASE portail_asso CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER 'portail'@'localhost' IDENTIFIED BY 'mot-de-passe-fort'; GRANT ALL ON portail_asso.* TO 'portail'@'localhost';"
+# Code
+sudo mkdir -p /var/www/portail-asso && sudo chown $USER:www-data /var/www/portail-asso
+git clone https://github.com/Geekmagfr/portail-asso.git /var/www/portail-asso
+cd /var/www/portail-asso && ./deploy.sh
+```
+
+VirtualHost Apache : `DocumentRoot /var/www/portail-asso/public`, `AllowOverride All` sur ce dossier, HTTPS via certbot. Un exemple complet est dans `docs/apache-vhost.example.conf`.
+
+### 4.2. Tester une branche de phase
+
+```bash
+cd /var/www/portail-asso
+git fetch && git checkout phase-06-objets
+./deploy.sh
+```
+
+`deploy.sh` : `git pull` de la branche courante, `composer install --no-dev --optimize-autoloader`, `bin/console migrate` (si l'installation est faite), vidage du cache Twig, droits sur `var/`. Il refuse de s'exécuter si des modifications locales non commitées existent.
+
+### 4.3. Revenir à la version stable
+
+```bash
+git checkout main && ./deploy.sh
+```
+
+Une migration déjà appliquée par une branche de phase n'est pas annulée par un retour sur `main` : avant de tester une phase qui ajoute des migrations, faire une sauvegarde (§9) pour pouvoir revenir en arrière.
+
+## 5. Développement local
+
+```bash
+git clone https://github.com/Geekmagfr/portail-asso.git && cd portail-asso
+docker compose up -d        # PHP-Apache 8.4 sur http://localhost:8080, MariaDB, Mailpit sur :8025
+docker compose exec app composer install
+# puis ouvrir http://localhost:8080 → assistant, ou :
+docker compose exec app bin/console install --admin eric --demo
+docker compose exec app composer test
+```
+
+## 6. Assistant d'installation
+
+Déclenché automatiquement tant que `var/installed.lock` n'existe pas.
+
+| Étape | Contenu |
+|---|---|
+| 1. Prérequis | Version PHP, extensions, droits d'écriture sur `var/`, `mod_rewrite`, HTTPS, test d'accès à `var/` depuis le web (doit échouer). Bloquant ou avertissement selon le point. |
+| 2. Base de données | Hôte, port, base, utilisateur, mot de passe. Bouton **Tester la connexion** → « Connexion réussie » ou message d'erreur compréhensible, sans détail technique (détail dans les logs). |
+| 3. Association et administrateur | Nom de l'association, fuseau horaire, identifiant et mot de passe de l'administrateur (12 caractères minimum, confirmation). |
+| 4. Modules et démo | Modules à activer (Stock coché par défaut) ; case « Charger les données de démonstration » (base vide uniquement). |
+| 5. Exécution | Liste d'étapes cochées au fil de l'eau : écriture de `var/config.php` → migrations du noyau → migrations des modules activés → administrateur → valeurs par défaut → répertoires → démo éventuelle → contrôle final → écriture de `installed.lock`. |
+| 6. Fin | « Installation terminée » et bouton **Accéder au portail**, qui mène à la page de connexion. Si la démo a été chargée, la bannière « Mode démo actif » apparaît sur toutes les pages après connexion. |
+
+En cas d'échec à une étape : l'étape fautive et un message clair sont affichés, les détails vont dans `var/logs/install.log`, et l'assistant propose de **reprendre** à l'étape échouée (les étapes réussies ne sont pas rejouées).
+
+Première ouverture : la consultation publique étant désactivée par défaut, la page d'accueil est la page de connexion.
+
+## 7. Mise à jour
+
+1. Sauvegarder (§9).
+2. Remplacer les fichiers par ceux de la nouvelle version (archive) ou `git pull` + `./deploy.sh` (Git). Ne jamais écraser `var/`.
+3. Ouvrir le portail : si la version du code dépasse `parametres.app.version_schema`, l'écran **Mettre à jour** apparaît (administrateur uniquement, le reste du portail est en maintenance). Il liste les migrations en attente par composant, rappelle la sauvegarde, puis les applique et journalise.
+4. Lire `CHANGELOG.md` pour les changements de comportement.
+
+Les migrations ne sont jamais destructrices sans mention explicite dans `CHANGELOG.md`.
+
+## 8. Tâches planifiées
+
+Les tâches (purge de la corbeille, fichiers orphelins, retards de prêt, tiers à anonymiser, vérification des disponibilités) s'exécutent :
+
+- par un **cron externe** (recommandé) appelant toutes les heures `https://votre-site/cron/<jeton>` — le jeton est affiché une fois dans *Paramètres → Maintenance* ; exemple : `0 * * * * curl -fsS https://votre-site/cron/XXXX > /dev/null` ;
+- ou, à défaut, de manière **paresseuse** : à la connexion d'un gestionnaire si la dernière exécution date de plus de 24 h.
+
+Chaque exécution est tracée dans *Maintenance → Tâches*.
+
+## 9. Sauvegarde et restauration
+
+À sauvegarder, ensemble et au même moment :
+
+| Quoi | Où | Comment |
+|---|---|---|
+| Base de données | serveur SQL | `mysqldump --single-transaction portail_asso > portail-AAAAMMJJ.sql` ou l'outil de l'hébergeur |
+| Données et photos | `var/uploads/` | copie du dossier |
+| Configuration | `var/config.php` | copie du fichier (contient les secrets : à protéger) |
+
+Restauration : réimporter la base, restaurer `var/uploads/` et `var/config.php`, déployer la **même version** du code que celle sauvegardée, puis lancer *Maintenance → Vérifier la cohérence* qui signale les photos référencées absentes et les fichiers orphelins. Ne jamais restaurer une base plus récente que le code : mettre à jour le code d'abord.
+
+Fréquence conseillée : quotidienne pour la base (quelques Mo), hebdomadaire pour les photos, à chaque modification pour la configuration.
+
+## 10. Désinstallation
+
+Supprimer les fichiers, la base et `var/`. Pour désactiver un seul module sans perdre ses données : *Paramètres → Modules*. La suppression des tables d'un module est une action explicite de l'administrateur, précédée d'une sauvegarde.
+
+---
+
+## Annexe A — Nginx
+
+Exemple dans `docs/nginx.example.conf` : `root …/public`, `try_files $uri /index.php$is_args$args`, blocage de tout chemin hors `public/`.
+
+## Annexe B — `.htaccess` pour la variante « tout dans la racine »
+
+Fourni dans `docs/htaccess-racine.example` : réécriture vers `index.php`, `Require all denied` sur `src/`, `var/`, `templates/`, `migrations/`, `vendor/`, `tests/`, et sur tout fichier commençant par un point.

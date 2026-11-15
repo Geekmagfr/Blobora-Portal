@@ -1,0 +1,270 @@
+# ARCHITECTURE.md — Architecture technique
+
+**Projet :** portail-asso (noyau + modules ; premier module : Stock) · **Version :** 1.1 — 15 novembre 2026
+
+> Ce document explique *comment* l'application est construite et pourquoi. Le *quoi* est dans `SPECIFICATION.md`, les tables dans `DATABASE.md`.
+
+---
+
+## 1. Décisions structurantes (ADR résumés)
+
+Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte, options, choix, conséquences).
+
+| # | Décision | Pourquoi | Alternative écartée |
+|---|---|---|---|
+| 0001 | **Application autonome + plugin WordPress d'affichage** | Modèle relationnel riche (prêts, mouvements, journal, quantités) mal adapté aux custom post types ; indépendance du cycle de vie WP ; usage mobile atelier ≠ site vitrine ; outil destiné à des associations sans WordPress | Extension WordPress complète |
+| 0002 | **PHP 8.4, Apache, MySQL/MariaDB, sans étape de build obligatoire** | Hébergement mutualisé de l'association ; déploiement par FTP ; continuité avec Garde-Robe ; bénévoles techniques plus faciles à trouver | Node/SPA, Python, SQLite seul |
+| 0003 | **Rendu serveur + amélioration progressive (htmx + JS vanilla)** | Simplicité, URL partageables natives, accessibilité, pas de duplication de la logique métier côté client, PWA possible | SPA React/Vue avec API complète |
+| 0004 | **Noyau de champs fixe + champs personnalisés en JSON** | La logique métier (disponibilité, prêts, exports) a besoin de colonnes typées ; la souplesse demandée se limite aux caractéristiques descriptives | EAV intégral, schéma 100 % dynamique |
+| 0005 | **Disponibilité calculée, jamais stockée comme vérité** | Supprime une classe entière d'incohérences (objet « prêté » sans prêt) ; une colonne dénormalisée peut servir de cache, recalculée à chaque événement | Statut saisi à la main |
+| 0006 | **Journal unique en ajout seul** | Un mécanisme, deux vues (historique de fiche, journal admin) ; traçabilité garantie | Historique par table + journal séparé |
+| 0007 | **API REST JSON dès le socle, publique en lecture d'abord** | Alimente le plugin WP, les QR codes, l'inventaire, les futures synchronisations ; la partie authentifiée en écriture viendra quand un besoin réel existera | Pas d'API avant la V2 |
+| 0008 | **AGPLv3 (application), GPLv2+ (plugin WP)** | Logiciel réseau : l'AGPL couvre l'hébergement en service ; le plugin suit la licence de l'écosystème WordPress ; communication par HTTP, pas de lien de code | GPLv3 partout |
+| 0009 | **Migrations SQL versionnées, écran de mise à jour intégré** | Distribution open source : les associations mettront à jour par remplacement de fichiers, sans ligne de commande | Scripts manuels |
+| 0010 | **Fichiers et configuration hors racine web** | Masquage public des photos, protection de la configuration, propreté des sauvegardes | Dossier `uploads/` servi par Apache |
+| 0011 | **Monolithe modulaire : un noyau + des modules dans une seule application** | Authentification unique sans SSO, une base, une session, une installation ; chaque module reste isolé (tables préfixées, permissions, routes, migrations propres) | Applications séparées reliées par OIDC ; micro-services |
+| 0012 | **Rôles globaux, permissions déclarées par module** | Simple pour une association ; un rôle par module reste possible plus tard en ajoutant une table `utilisateurs_roles_modules` | Rôles par module dès le départ |
+| 0013 | **Déploiement par Git sur le VPS de test, archive ZIP pour la distribution** | Itérations rapides pendant le développement (`git pull` + `deploy.sh`) ; les associations sans accès shell reçoivent une archive avec `vendor/` construite par la CI | FTP manuel à chaque itération ; `vendor/` commité |
+
+---
+
+## 2. Vue d'ensemble
+
+### 2.1. Noyau et modules
+
+```
+ ┌──────────────────────────────── portail-asso ────────────────────────────────┐
+ │  NOYAU (Core)                                                                 │
+ │  authentification unique · utilisateurs & rôles · tiers · journal · fichiers  │
+ │  champs personnalisés (mécanisme) · listes de valeurs · paramètres · corbeille│
+ │  installation / mise à jour / migrations · tâches planifiées · démo · API base│
+ │  tableau de bord (cadre) · menu · thème · PWA                                 │
+ ├────────────────────┬─────────────────────┬────────────────────────────────────┤
+ │  Module Stock      │  Module Adhérents   │  Module Dons            (futurs)   │
+ │  objets, articles, │  adhésions,         │  dons, reçus fiscaux               │
+ │  prêts, interven-  │  cotisations        │                                    │
+ │  tions, mouvements │                     │                                    │
+ └────────────────────┴─────────────────────┴────────────────────────────────────┘
+```
+
+Un module est un dossier `src/Modules/<Nom>/` qui expose une classe `Module` déclarant : identifiant, version, dépendances (noyau ≥ x.y, autres modules), routes, permissions et matrice rôle → permissions, entrées de menu, widgets de tableau de bord, migrations (`migrations/<module>/`), jeu de démo, tâches planifiées, hooks (par ex. « un tiers va être anonymisé »). Le noyau découvre les modules, les active ou désactive (`parametres.modules_actifs`), et refuse d'activer un module dont les dépendances manquent. Un module **ne lit jamais les tables d'un autre module** : il passe par les services exposés (`TiersService`, `JournalWriter`, `FichierService`…).
+
+### 2.2. Flux HTTP
+
+```
+ Smartphone / tablette / PC            Site WordPress de l'association
+ ┌─────────────────────────┐           ┌──────────────────────────────┐
+ │  Navigateur (PWA)       │           │  Plugin portail-asso-wp      │
+ │  HTML + htmx + JS léger │           │  shortcode / bloc Gutenberg  │
+ └────────────┬────────────┘           └──────────────┬───────────────┘
+              │ HTTPS                                 │ HTTPS (GET, cache)
+              ▼                                       ▼
+ ┌────────────────────────────────────────────────────────────────────┐
+ │  Apache + PHP 8.4                          public/index.php        │
+ │  ┌──────────────┐  ┌─────────────┐  ┌────────────────────────────┐ │
+ │  │ Routeur HTTP │→ │ Contrôleurs │→ │ Services métier (domaine)  │ │
+ │  └──────────────┘  └─────────────┘  └─────────────┬──────────────┘ │
+ │        │ Middlewares : session, CSRF, permissions │                │
+ │        ▼                                          ▼                │
+ │  ┌──────────────┐                     ┌────────────────────────┐   │
+ │  │ Vues (Twig)  │                     │ Dépôts (PDO)           │   │
+ │  └──────────────┘                     └───────────┬────────────┘   │
+ └───────────────────────────────────────────────────┼────────────────┘
+                                                     ▼
+                    ┌─────────────────┐    ┌─────────────────────────┐
+                    │ MySQL / MariaDB │    │ var/ (hors racine web)  │
+                    │                 │    │  uploads/ cache/ logs/  │
+                    └─────────────────┘    │  config.php lock        │
+                                           └─────────────────────────┘
+```
+
+---
+
+## 3. Pile technique
+
+| Couche | Choix | Remarques |
+|---|---|---|
+| Serveur | Apache 2.4, `mod_rewrite`, `.htaccess` fourni | Nginx documenté en annexe (`INSTALLATION.md`) |
+| Langage | PHP ≥ 8.2, cible **8.4** ; `declare(strict_types=1)` partout | Typage strict, enums natives pour rôles, statuts, types d'événement |
+| Base | MySQL ≥ 8.0 ou MariaDB ≥ 10.6, `utf8mb4`, InnoDB, colonnes JSON | Accès exclusivement par **PDO** avec requêtes préparées |
+| Dépendances PHP | Composer, dépendances **vendorisées dans l'archive de distribution** (l'utilisateur FTP n'exécute pas Composer) | Liste minimale : routeur léger, Twig, `symfony/console` (CLI optionnelle), `endroid/qr-code`, `intervention/image` ou GD natif, `phpunit` (dev), `phpstan` + `php-cs-fixer` (dev) |
+| Vues | Twig, auto-échappement activé | Composants réutilisables : fiche consultation/édition, formulaire d'action rapide, liste filtrable |
+| Front | HTML sémantique, CSS moderne (variables, grid, sans framework lourd), **htmx** pour les mises à jour partielles, JS vanilla pour caméra, QR, mode édition | Aucun bundler requis ; un `Makefile` optionnel minifie |
+| PWA | `manifest.webmanifest` + service worker **« réseau d'abord »** (cache des ressources statiques uniquement) | Le hors ligne de données est explicitement hors périmètre tant que son comportement n'est pas spécifié |
+| Tests | PHPUnit (unitaires + fonctionnels HTTP), base de test MariaDB en Docker, Playwright pour quelques parcours critiques (jalon 4) | Couverture ciblée : permissions, calcul de disponibilité, règles de prêt, migrations |
+| Qualité | PHPStan niveau 6+, PHP-CS-Fixer (PSR-12), GitHub Actions (tests, analyse, construction de l'archive de distribution) | Dépôt : `github.com/Geekmagfr/portail-asso` |
+| Dev local | `docker compose` (PHP-Apache 8.4, MariaDB, Mailpit) | Reproduit l'hébergement cible |
+| VPS de test | Apache + PHP 8.4 natifs, MariaDB ; `git pull` + `deploy.sh` (composer install --no-dev, migrations, cache) | Voir `INSTALLATION.md` §Déploiement par Git |
+
+---
+
+## 4. Organisation du code
+
+```
+portail-asso/
+├── public/                     # seule racine web
+│   ├── index.php               # point d'entrée unique
+│   ├── .htaccess               # réécriture → index.php, blocage dotfiles
+│   └── assets/                 # css, js, icônes, manifest, sw.js (+ assets/modules/<nom>/)
+├── src/
+│   ├── Core/                   # NOYAU
+│   │   ├── Kernel/             # bootstrap, conteneur simple, config, routeur, middlewares, ModuleRegistry
+│   │   ├── Http/               # contrôleurs noyau (connexion, utilisateurs, tiers, paramètres, installation), Api/, Middleware/
+│   │   ├── Domain/             # Tiers, Utilisateur, Securite (Role, Permission, Policy), Journal, Champ, ListeValeurs, Corbeille
+│   │   ├── Infrastructure/     # Persistence (PDO), Fichiers (images, EXIF, orphelins), Export CSV, Mail, Cron
+│   │   ├── Install/            # assistant d'installation et de mise à jour
+│   │   └── Demo/               # orchestration démo (chaque module fournit son propre jeu)
+│   └── Modules/
+│       └── Stock/              # MODULE STOCK
+│           ├── Module.php      # déclaration : routes, permissions, menu, widgets, migrations, démo, hooks
+│           ├── Http/           # contrôleurs Objets, Articles, Prets, Interventions, Lieux, Regroupements, Public, Api/
+│           ├── Domain/         # Objet, Article, Pret, Intervention, Mouvement, Regroupement, DisponibiliteCalculator
+│           ├── Infrastructure/ # dépôts PDO du module
+│           └── Demo/           # jeu de données Stock + SVG
+├── templates/
+│   ├── core/                   # Twig noyau (gabarit, connexion, admin, composants fiche/liste/action)
+│   └── modules/stock/
+├── migrations/
+│   ├── core/                   # 0001_core_initial.sql …
+│   └── stock/                  # 0001_stock_initial.sql …   (une séquence par module)
+├── translations/               # fr/core.php, fr/stock.php
+├── tests/                      # Core/, Modules/Stock/
+├── var/                        # HORS racine web ; créé par l'installateur
+│   ├── config.php              # identifiants SQL, clés ; chmod 600
+│   ├── installed.lock
+│   ├── uploads/                # AAAA/MM/uuid.jpg + miniatures (+ demo/)
+│   ├── cache/
+│   └── logs/
+├── wp-plugin/portail-asso-wp/  # plugin WordPress d'affichage (GPLv2+)
+├── modules/<nom>/SPECIFICATION.md   # spécifications des modules futurs
+├── docs/adr/
+├── bin/console                 # migrations, tâches, démo (développement et VPS)
+├── deploy.sh                   # VPS : git pull, composer install --no-dev, migrations, cache
+├── docker-compose.yml
+├── composer.json
+├── .github/workflows/          # tests + analyse statique ; construction de l'archive de distribution
+└── *.md                        # documentation (voir SPECIFICATION.md §27)
+```
+
+**Règles d'or :** `Domain/` ne connaît ni `$_POST`, ni PDO, ni Twig. Un module ne touche jamais aux tables d'un autre module ni du noyau autrement que par leurs services. Le noyau ne connaît aucun module par son nom : tout passe par les déclarations de `Module.php`. Les règles métier (un seul prêt actif, objet confié non prêtable, type de champ verrouillé…) y vivent et y sont testées unitairement. Les contrôleurs orchestrent ; les dépôts persistent.
+
+Sur les hébergements où la racine web ne peut pas pointer vers `public/`, `INSTALLATION.md` décrit la variante « tout dans la racine » avec un `.htaccess` qui interdit l'accès à `src/`, `var/`, `templates/`, `migrations/`, `vendor/`.
+
+---
+
+## 5. Requête, sécurité et permissions
+
+Pipeline d'une requête : `index.php` → bootstrap (config, PDO, session) → routeur → middlewares (`Maintenance`, `Session`, `Csrf` sur POST/PUT/DELETE, `Auth`, `Demo`) → contrôleur → `Policy::autorise($utilisateur, $action, $ressource)` **obligatoire avant toute écriture** → service métier → réponse HTML (Twig) ou JSON.
+
+- **Rôles** : enum `Role { LECTEUR, BENEVOLE, GESTIONNAIRE, ADMIN }`, globaux et hiérarchiques. **Permissions** : constantes nommées préfixées par leur origine (`core.tiers.anonymiser`, `core.corbeille.purger`, `core.champ.gerer`, `stock.objet.modifier`, `stock.pret.creer`…) ; chaque module déclare sa matrice rôle → permissions, le noyau les agrège, et un test parcourt toutes les routes d'écriture (noyau et modules actifs) pour vérifier qu'un lecteur reçoit 403.
+- **Sessions** : cookie `HttpOnly`, `Secure`, `SameSite=Lax`, identifiant régénéré à la connexion, expiration d'inactivité configurable (défaut 12 h, usage atelier).
+- **CSRF** : jeton par session, inclus dans chaque formulaire et dans l'en-tête des requêtes htmx.
+- **Connexion** : `password_hash` (bcrypt/argon2id selon la plateforme), limitation à 10 tentatives / 15 min par compte et par IP (table `tentatives_connexion`, purgée à 30 jours).
+- **En-têtes** : CSP stricte (scripts propres uniquement, pas d'inline sauf nonce), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (caméra autorisée pour la prise de photo).
+- **Fichiers** : type détecté par `finfo` et ré-encodage de l'image (ce qui neutralise les charges utiles et supprime l'EXIF) ; nom aléatoire ; servis via `/media/{uuid}` qui applique les droits et le cache.
+- **Verrouillage optimiste** : colonne `version` incrémentée à chaque écriture ; `UPDATE … WHERE id = ? AND version = ?` ; 0 ligne affectée → erreur 409 affichée à l'utilisateur.
+- **Installateur** : refuse toute requête si `var/installed.lock` existe ; les routes `/install/*` ne sont même pas enregistrées dans ce cas.
+- **Journalisation** : `JournalWriter` appelé par les services métier dans la **même transaction** que l'écriture ; les contrôleurs n'écrivent jamais directement dans le journal.
+
+Détail et liste de contrôle dans `SECURITY.md`.
+
+---
+
+## 6. Calcul de la disponibilité
+
+Service `DisponibiliteCalculator::pour(Objet $o): Disponibilite` appliquant l'ordre de `SPECIFICATION.md §6`. Résultat **mis en cache** dans la colonne `objets.disponibilite_cache`, recalculée par les services à chaque événement susceptible de la changer (prêt, retour, intervention ouverte/close, sortie, dépôt/restitution, corbeille). Un outil de maintenance recalcule tout et signale les écarts. Les listes et filtres lisent le cache ; la fiche affiche le cache **et** vérifie à la volée (incohérence → avertissement + journal).
+
+---
+
+## 7. Champs personnalisés
+
+- Table `champs_definitions` (voir `DATABASE.md`).
+- Valeurs stockées dans la colonne JSON `objets.champs_perso` / `articles.champs_perso` sous la forme `{"code_champ": valeur}`, validées par `Domain/Champ/Validateur` selon le type (nombre borné, date ISO, identifiant de tiers existant…).
+- Filtrage : `JSON_EXTRACT` / `->>` avec **index fonctionnels** générés automatiquement pour les champs marqués *filtrables* (MySQL 8 : index sur expression ; MariaDB : colonne virtuelle indexée créée par migration dynamique contrôlée). Le texte intégral passe par une colonne `recherche_texte` (FULLTEXT) recalculée à l'enregistrement, qui concatène noyau + champs texte.
+- Un champ désactivé reste dans le JSON et l'historique ; un champ supprimé (autorisé seulement sans valeurs) disparaît.
+- Rendu : `Domain/Champ/Rendu` fournit, par type, le fragment Twig de consultation et d'édition, ce qui garantit l'uniformité du mode consultation/édition.
+
+---
+
+## 8. Base de données et migrations
+
+- Une séquence de migrations **par composant** : `migrations/core/NNNN_description.sql` et `migrations/<module>/NNNN_description.sql`, accompagnées au besoin d'un `.php` (transformation de données). Table `migrations (composant, version, appliquee_le)`. Les tables d'un module sont préfixées (`stock_objets`, `stock_prets`…) ; celles du noyau ne le sont pas.
+- Appliquées par l'installateur, par l'écran **Mettre à jour**, ou par `bin/console migrate` en développement ; chaque migration s'exécute dans une transaction quand le moteur le permet, sinon est écrite pour être rejouable.
+- Interdit : `DROP` de colonne ou de table contenant des données sans migration de rétention documentée dans `CHANGELOG.md`.
+- Toute évolution de `DATABASE.md` est accompagnée de sa migration, et inversement.
+
+---
+
+## 9. API
+
+Préfixe `/api/v1`. Réponses JSON (`application/json; charset=utf-8`), erreurs au format `{ "erreur": { "code": "...", "message": "..." } }`, pagination `?page=&par_page=` avec en-têtes `X-Total-Count` et liens.
+
+**Public, sans authentification (jalon 4)** — soumis au paramètre « consultation publique » et aux règles de masquage :
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/v1/public/objets` | liste des objets publics ; filtres `famille`, `categorie`, `destination`, `taille` |
+| GET | `/api/v1/public/objets/{code}` | fiche publique |
+| GET | `/api/v1/public/categories` | catégories pour construire les filtres |
+| GET | `/api/v1/public/sante` | version, état (pour le plugin WP) |
+
+Cache : `Cache-Control: public, max-age=300`, `ETag` ; CORS limité aux origines configurées (le domaine WordPress).
+
+**Authentifié (évolution)** : jetons personnels (`Authorization: Bearer`) rattachés à un utilisateur et donc à ses permissions, rotation et révocation par l'administrateur ; routes miroir des ressources (`/api/v1/objets`, `/prets`, …). Spécifié dans `API.md` quand le besoin se présentera ; la structure du code (contrôleurs `Api/` partageant les services métier) le rend direct.
+
+---
+
+## 10. Plugin WordPress `portail-asso-wp`
+
+- Dossier `wp-plugin/portail-asso-wp/` du dépôt (publiable séparément), licence GPLv2+, aucune dépendance au code du portail.
+- Réglages : URL de l'instance portail-asso, durée de cache (défaut 5 min), texte de lien.
+- Shortcode `[pa_stock liste="vente|pret" famille="velo|accessoire" categorie="…" colonnes="3"]` et bloc Gutenberg équivalent. Les modules futurs pourront ajouter leurs propres shortcodes (`[pa_adhesion]`…).
+- Récupération côté serveur (`wp_remote_get`) avec `transients` pour le cache ; rendu d'une grille responsive (photo, désignation, catégorie, taille, état) avec lien vers la fiche publique ; échappement systématique des données reçues.
+- Aucune écriture, aucun compte, aucune donnée personnelle.
+
+---
+
+## 11. Fichiers, images, maintenance
+
+- Stockage `var/uploads/AAAA/MM/{uuid}.{jpg|png|webp}` + `{uuid}_min.jpg` (miniature 320 px) ; table `fichiers` avec hash SHA-256, taille, type, dimensions, compteur de références.
+- Traitement : rotation EXIF → redimension 1600 px max → ré-encodage (supprime les métadonnées) → miniature. Conversion WebP optionnelle.
+- Purge des orphelins : parcours de `var/uploads`, comparaison avec `fichiers` et références (`photos`), rapport, délai de grâce de 7 jours (fichier listé dans `fichiers_orphelins` avec date de détection), suppression journalisée.
+- Tâches planifiées (`Infrastructure/Cron/`) : `corbeille:purger`, `fichiers:orphelins`, `prets:retards`, `rgpd:tiers-a-anonymiser`, `disponibilite:verifier`. Déclenchement par `/cron/{jeton}` ou de manière paresseuse (voir `SPECIFICATION.md §22.3`), verrou pour éviter l'exécution concurrente.
+
+---
+
+## 12. Mode démo
+
+- Toutes les tables métier ont une colonne `is_demo TINYINT(1) NOT NULL DEFAULT 0`.
+- `Demo/Chargeur` insère un jeu cohérent (objets, articles, tiers, prêts, interventions, regroupements, journal) et des fichiers SVG dans `var/uploads/demo/`.
+- `Demo/Suppresseur` supprime **uniquement** `WHERE is_demo = 1`, dans l'ordre inverse des dépendances, puis le dossier `demo/`, dans une transaction, et refuse de s'exécuter si un objet réel référence une ligne démo (cas théoriquement impossible, vérifié par test).
+- Un middleware `Demo` injecte la bannière et empêche d'activer la démo sur une base contenant des lignes `is_demo = 0` dans les tables métier.
+
+---
+
+## 13. Performances et dimensionnement
+
+Cible : quelques milliers d'objets, dizaines de milliers d'événements de journal, quelques dizaines d'utilisateurs, hébergement mutualisé. Index sur toutes les clés étrangères, les codes, `disponibilite_cache`, `lieu_id`, dates ; FULLTEXT pour la recherche ; pagination partout (50 par défaut) ; miniatures pour les listes ; cache des pages publiques. Aucun traitement lourd dans une requête HTTP (redimensionnement d'une image : acceptable ; recalcul global : tâche planifiée).
+
+---
+
+## 14. Internationalisation et paramètres
+
+Chaînes de l'interface externalisées (`translations/fr.php`) dès le jalon 1, même si seule la version française est livrée ; dates et montants formatés via `intl`. Paramètres applicatifs en table `parametres` (clé, valeur JSON, modifié par, le) avec cache ; les secrets uniquement dans `var/config.php`.
+
+---
+
+## 15. Évolutions anticipées et comment l'architecture les accueille
+
+| Évolution | Point d'accroche |
+|---|---|
+| Adhérents, cotisations, dons, reçus | modules `src/Modules/Adherents/` et `src/Modules/Dons/` s'appuyant sur `Core/Domain/Tiers` ; tables `adherents_*`, `dons_*` ; reçus immuables (table en ajout seul, numérotation séquentielle par année) |
+| Rôle par module | table `utilisateurs_roles_modules (utilisateur_id, module, role)` consultée par `Policy` avant le rôle global |
+| Rappels e-mail | `Infrastructure/Mail` + tâche `prets:rappels` |
+| PDF (contrat de prêt, fiche d'intervention, étiquettes QR) | `Infrastructure/Pdf` (dompdf) alimenté par les mêmes templates Twig |
+| Import CSV | `Infrastructure/Import` réutilisant `Domain/Champ/Validateur` |
+| Multi-associations | colonne `organisation_id` sur les tables métier, prévue mais non exploitée (défaut 1) |
+| API d'écriture | contrôleurs `Api/` + jetons |
+| Hors ligne PWA | file d'attente d'actions côté client, résolution de conflits par `version` ; **nécessite une spécification propre** |
+| Nouvelle famille d'objets | ligne dans `stock_familles` + préfixe de code + champs personnalisés ; aucune modification de code attendue |
+| Nouveau module | dossier `src/Modules/<Nom>/` + `Module.php` + `migrations/<nom>/` + `modules/<nom>/SPECIFICATION.md` ; aucune modification du noyau attendue |

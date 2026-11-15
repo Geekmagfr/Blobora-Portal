@@ -1,0 +1,491 @@
+# SPECIFICATION.md — Cahier des charges fonctionnel : portail-asso et module Stock
+
+**Projet :** **portail-asso** — portail web libre pour associations loi 1901, composé d'un noyau (authentification unique, utilisateurs, tiers, journal) et de modules activables. Premier module : **Stock**. Le nom de l'association est un paramètre.
+**Version du document :** 2.1 — 15 novembre 2026
+**Statut :** validé pour démarrage du jalon 1
+**Première association utilisatrice :** Léognan en transition (association loi 1901)
+
+> Ce document décrit *ce que fait* l'application. Le *comment* est dans `ARCHITECTURE.md`, le modèle de données dans `DATABASE.md`.
+
+---
+
+## 0. Portail et modules
+
+portail-asso est un **monolithe modulaire** : une seule application, une seule base, une seule session. Le **noyau** fournit ce que tous les modules partagent ; chaque **module** s'active indépendamment et apporte ses écrans, ses tables (préfixées), ses permissions et ses entrées de menu.
+
+| Appartient au **noyau** (sections de ce document) | Appartient au **module Stock** |
+|---|---|
+| Principes généraux (§3), Tiers (§8), Champs personnalisés et listes (§7, mécanisme), Journal (§15), Photos et fichiers (§16), Utilisateurs et rôles (§17), Consultation publique – cadre (§18), Corbeille – mécanisme (§19), Tableau de bord – cadre (§20), RGPD (§21), Installation / mise à jour / maintenance (§22), Sécurité (§23), Licence (§28) | Objets (§4), Articles (§5), États et disponibilité (§6), Prêts (§9), Interventions (§10), Entrées / sorties / ventes (§11), Lieux et mouvements (§12), Regroupements (§13), Recherche et export (§14), listes publiques d'objets et plugin WordPress (§18), indicateurs du tableau de bord (§20) |
+
+Modules prévus ensuite : **Adhérents** (adhésions, cotisations) et **Dons** (dons, reçus fiscaux), chacun avec sa propre spécification (`modules/<nom>/SPECIFICATION.md`). Tant qu'un seul module existe, noyau et Stock sont décrits dans ce fichier ; la partie Stock sera déplacée dans `modules/stock/SPECIFICATION.md` à l'arrivée du deuxième module.
+
+Un utilisateur se connecte **une seule fois** au portail et accède à tous les modules que son rôle lui ouvre. Les rôles (§17) sont **globaux** : un utilisateur a un rôle pour tout le portail ; les permissions, elles, sont déclarées par module, ce qui permettra plus tard un rôle par module sans refonte.
+
+## 0 bis. Changements par rapport à la version 1
+
+| Thème | V1 | V2 |
+|---|---|---|
+| Périmètre | Stock de vélos uniquement | Stock unitaire **+ stock en quantité** (pièces, consommables) **+ vélos confiés** par des adhérents (atelier participatif). Adhérents et dons : modules séparés du portail, spécifiés dans `modules/<nom>/SPECIFICATION.md` (à écrire). |
+| Statuts | Une liste mélangeant type, état, destination, disponibilité, sortie, corbeille | Cinq axes indépendants ; la disponibilité est **calculée**, jamais saisie (§6) |
+| Personnes / associations | Notions flottantes | Entité **Tiers** unique (§8) |
+| Prêts, ventes, interventions | Champs à plat sur la fiche | Entités propres, répétables, affichées sur la fiche (§9, §10, §11) |
+| Champs dynamiques | Structure entièrement libre | **Noyau système** fixe + **champs personnalisés** (§7) |
+| Historique / journal | Deux mécanismes | Un seul journal, deux vues (§15) |
+| Rôles | 2 | 4 (§17) |
+| Phasage | 16 phases | 4 jalons livrables (§25) |
+| Portail | Application unique « Léognan en transition » | **Portail multi-modules** à authentification unique, nom `portail-asso`, premier module Stock (§0) |
+| Nouveautés | — | Actions rapides mobiles, verrouillage optimiste, RGPD, mise à jour de version, export CSV dans le MVP, numéro de marquage, liste publique embarquable dans WordPress |
+
+---
+
+## 1. Présentation et objectifs
+
+Le module Stock de portail-asso est destiné aux associations qui collectent, stockent, réparent, prêtent, vendent ou redistribuent des vélos, des accessoires et des pièces, et qui animent un atelier de réparation ouvert à leurs adhérents.
+
+L'application doit permettre de savoir à tout moment :
+
+- quels vélos, accessoires et pièces sont présents, où, dans quel état, depuis quand, pour quelle destination ;
+- ce qui est prêté, à qui, jusqu'à quand ;
+- ce qui attend une intervention, avec quelle priorité ;
+- ce qui est sorti du stock (vendu, donné, détruit, perdu, transféré) et dans quelles conditions ;
+- quels vélos d'adhérents sont actuellement confiés à l'atelier et où en est leur réparation ;
+- quelles pièces et consommables restent disponibles et lesquels sont à recommander ;
+- tout l'historique de chaque objet.
+
+Contraintes d'usage :
+
+- utilisable par des **bénévoles non techniciens**, principalement **sur smartphone dans l'atelier** ;
+- plusieurs utilisateurs simultanés, avec des droits selon leur rôle ;
+- installable sur un **hébergement mutualisé** (Apache, PHP 8.4, MySQL/MariaDB) sans compétence système ;
+- intégrable au **site WordPress existant** de l'association pour la partie publique (vélos disponibles), sans en dépendre pour le reste.
+
+Hors périmètre de cette version : comptabilité, adhésions, dons et reçus fiscaux, qui feront l'objet des modules Adhérents et Dons (voir §24).
+
+---
+
+## 2. Vocabulaire
+
+| Terme | Définition |
+|---|---|
+| **Objet** | Un vélo ou un accessoire suivi **individuellement**, avec son propre identifiant, sa fiche et son historique. |
+| **Article** | Une référence suivie **en quantité** (chambres à air 26", câbles de frein, patins…), sans fiche individuelle par unité. |
+| **Tiers** | Toute personne physique ou organisation en relation avec l'association : adhérent, bénévole, donateur, emprunteur, acquéreur, partenaire, autre association. |
+| **Lieu** | Un emplacement physique de stockage. |
+| **Prêt** | Mise à disposition temporaire d'un ou plusieurs objets à un tiers. |
+| **Intervention** | Travail de contrôle, réparation ou entretien sur un objet (de l'association ou confié). |
+| **Mouvement** | Événement de stock : entrée, changement de lieu, sortie définitive (objets) ; entrée, consommation, sortie, ajustement (articles). |
+| **Regroupement** | Ensemble (kit cohérent) ou lot (groupe de travail) référençant des objets existants. |
+| **Journal** | Trace horodatée et attribuée de tout événement significatif. |
+
+---
+
+## 3. Principes généraux
+
+### 3.1. Consultation par défaut, édition explicite
+
+Toute fiche s'ouvre en **mode consultation** : les valeurs sont affichées comme du texte, rien n'est modifiable. Un bouton **Modifier** passe la fiche en **mode édition** ; apparaissent alors **Enregistrer** et **Annuler**.
+
+À l'enregistrement : validation serveur → écriture en base → écriture du journal → retour automatique en consultation avec confirmation. En cas d'erreur, la fiche reste en édition et chaque champ fautif est signalé.
+
+**Verrouillage optimiste :** chaque fiche porte un numéro de version. Si un autre utilisateur a enregistré entre-temps, l'enregistrement est refusé avec un message clair et la possibilité de recharger ; aucune modification n'est écrasée silencieusement.
+
+### 3.2. Actions rapides
+
+Le mode édition sert à *corriger une fiche*. Les opérations courantes de l'atelier sont des **actions dédiées**, accessibles en un geste depuis la fiche (et depuis la liste sur mobile) :
+
+- **Prêter** · **Enregistrer le retour** · **Déplacer** · **Signaler un problème** (crée une intervention) · **Vendre / Sortir** · **Rendre au propriétaire** (vélo confié) · **Ajouter une photo**.
+
+Chaque action ouvre un formulaire court, crée les enregistrements correspondants (prêt, mouvement, intervention…) et alimente le journal. Un bénévole ne doit jamais avoir à écrire « prêté à Jean » dans un commentaire libre.
+
+### 3.3. Rien n'est effacé
+
+Les fiches supprimées vont dans la **corbeille** ; les objets sortis restent **consultables en archives** ; le journal n'est jamais purgé ; la suppression d'un compte ou d'un tiers **anonymise** sans effacer l'historique.
+
+### 3.4. Interface
+
+Boutons avec **icône + libellé texte** (pas d'émojis seuls : rendu variable et non accessible). Les actions irréversibles demandent une confirmation. Référence d'accessibilité : RGAA 4.
+
+---
+
+## 4. Objets (suivi unitaire)
+
+### 4.1. Familles et catégories
+
+Deux familles au départ : **Vélo** et **Accessoire**. Chaque objet appartient à une **catégorie** de sa famille. Les catégories sont gérées par l'administrateur.
+
+- Vélo : ville, VAE, VTT, enfant, cargo, route, pliant, randonnée, draisienne, tandem, autre…
+- Accessoire : casque, antivol, éclairage, pompe, porte-bagages, panier, sacoche, remorque, siège enfant, béquille, roue, selle, pédales, matériel d'atelier, autre…
+
+> « À réparer », « destiné à la vente », « destiné au prêt » ne sont **pas** des types : ce sont un état ou une destination (§6).
+
+L'architecture doit permettre d'ajouter une famille (ex. « Trottinette ») sans refonte.
+
+### 4.2. Identifiant et URL
+
+- Code unique, stable, lisible : préfixe par famille + numéro séquentiel sur 6 chiffres : `VELO-000123`, `ACC-000456`. Le préfixe est configurable par famille.
+- URL unique : `/objets/VELO-000123` (les alias `/velo/…` et `/accessoire/…` redirigent). Partage par copie de l'URL ou **QR code**.
+
+### 4.3. Propriété : objets de l'association et objets confiés
+
+Chaque objet porte une **nature de détention** :
+
+- **Propriété de l'association** (le cas général) ;
+- **Confié** : l'objet appartient à un tiers (adhérent) et passe par l'atelier pour une intervention. Il n'entre pas dans le stock disponible, n'est ni prêtable ni vendable, et son cycle est : *déposé → en attente / en cours d'intervention → prêt à récupérer → rendu*.
+
+Un objet confié a obligatoirement un **propriétaire** (tiers). La fiche d'un objet confié met en avant le propriétaire, la demande et l'avancement de l'intervention. Un objet confié peut, sur décision explicite, devenir propriété de l'association (don par le propriétaire) : l'historique est conservé.
+
+### 4.4. Champs du noyau système (fixes)
+
+Ces champs existent toujours, car la logique métier en dépend. Ils sont renommables, réordonnables, masquables au public, mais ni supprimables ni retypables.
+
+| Champ | Vélo | Accessoire |
+|---|---|---|
+| Code, famille, catégorie | ✔ | ✔ |
+| Désignation (libellé libre court) | ✔ | ✔ |
+| Marque, modèle, couleur | ✔ | ✔ |
+| Numéro de série | ✔ | ✔ |
+| **Numéro de marquage** (Bicycode / FNUCI) | ✔ | — |
+| Taille (cadre) | ✔ | option |
+| État physique (liste §6) | ✔ | ✔ |
+| Destination prévue (§6) | ✔ | ✔ |
+| Nature de détention + propriétaire | ✔ | ✔ |
+| Lieu actuel | ✔ | ✔ |
+| Date et mode d'entrée, provenance (tiers) | ✔ | ✔ |
+| Prix de vente envisagé | ✔ | ✔ |
+| Commentaire libre (long) | ✔ | ✔ |
+| Photos | ✔ | ✔ |
+
+Les champs calculés (disponibilité, prêt en cours, interventions ouvertes, sortie) sont affichés mais jamais saisis.
+
+### 4.5. Champs personnalisés suggérés par défaut (modifiables par l'administrateur)
+
+Vélo : taille de roues, nombre de vitesses, transmission, freins, motorisation, batterie (capacité, état, chargeur fourni), kilométrage, poids.
+Accessoire : référence fabricant, compatibilité, dimensions.
+
+Les champs personnalisés peuvent être rattachés à une **famille** ou à une **catégorie** précise (les champs « batterie » n'apparaissent que pour les VAE).
+
+---
+
+## 5. Articles (suivi en quantité)
+
+Pour les pièces détachées et consommables, l'unité n'a pas d'identité propre ; on suit une **quantité** par article et par lieu.
+
+Fiche article : code `ART-000012`, désignation, catégorie (pneus, chambres, freinage, transmission, visserie, lubrifiants, consommables atelier…), marque/référence, **unité** (pièce, mètre, litre…), **quantité en stock**, **seuil d'alerte**, prix unitaire indicatif, lieu, état (neuf / récupération), commentaire, photos, champs personnalisés.
+
+Mouvements d'article (§12.2) : entrée (achat, don, récupération sur un vélo démonté), **consommation par une intervention**, sortie (vente, don, rebut), ajustement d'inventaire, transfert entre lieux.
+
+Alertes : un article sous son seuil apparaît sur le tableau de bord (« à recommander »).
+
+Un article **ne se prête pas**. Si un élément doit être prêté individuellement (ex. une pompe d'atelier), c'est un objet.
+
+---
+
+## 6. États, destinations et disponibilité
+
+Cinq axes **indépendants** :
+
+| Axe | Valeurs | Saisie / calcul |
+|---|---|---|
+| **Catégorie** | voir §4.1 | saisie |
+| **État physique** | Neuf · Très bon · Bon · Moyen · À réparer · Pour pièces · Hors service (liste administrable) | saisie, mise à jour lors des contrôles, retours et interventions |
+| **Destination prévue** | Prêt · Vente · Don · Pièces · Indéterminée | saisie |
+| **Disponibilité** | Disponible · Réservé · Prêté · En intervention · Confié (déposé / en cours / à récupérer) · Sorti · Dans la corbeille | **calculée** à partir des prêts, interventions, détention, mouvements |
+| **Sortie définitive** | Vendu · Donné · Détruit · Perdu/volé · Transféré · Rendu au propriétaire | créée par l'action de sortie |
+
+Règles de calcul de la disponibilité (ordre de priorité) : corbeille > sorti > confié > prêté (une ligne de prêt active) > réservé (prêt à date de début future) > en intervention (une intervention ouverte marquée *bloquante*) > disponible.
+
+Toute modification d'état ou de destination est journalisée avec ancienne et nouvelle valeur.
+
+---
+
+## 7. Champs personnalisés et listes de valeurs
+
+### 7.1. Définition des champs
+
+L'administrateur peut créer, modifier, réordonner, désactiver et (sous condition) supprimer des champs personnalisés sur les objets et les articles.
+
+Propriétés d'un champ : code technique, libellé, aide, famille (et catégorie optionnelle), type, obligatoire, ordre, actif, **visible en consultation publique**, options (valeurs de liste, min/max, unité).
+
+Types : texte court · texte long · nombre · montant · date · date-heure · oui/non · liste déroulante · sélection multiple · tiers · lieu · URL.
+
+Règles :
+
+- le **type ne peut plus changer** dès qu'une valeur existe ;
+- la **suppression** n'est possible que si aucune valeur n'est enregistrée ; sinon, désactivation (les valeurs restent en base et dans l'historique) ;
+- un champ rendu obligatoire ne bloque pas la consultation des fiches existantes incomplètes, seulement leur prochain enregistrement ;
+- les champs personnalisés sont recherchables en texte intégral ; les champs de type liste, nombre, date et oui/non sont filtrables.
+
+### 7.2. Listes de valeurs
+
+L'administrateur gère les valeurs de : états, destinations, catégories, types d'intervention, modes d'entrée, types de sortie, qualités de tiers, priorités. Une valeur utilisée ne peut être supprimée, seulement désactivée ou **fusionnée** dans une autre (fusion journalisée).
+
+Les utilisateurs non administrateurs choisissent dans les listes sans les modifier.
+
+---
+
+## 8. Tiers
+
+Un tiers est une **personne physique** ou une **organisation** (association, collectivité, entreprise, école, événement).
+
+Champs : type, nom, prénom (personne), e-mail, téléphone, adresse, **qualités** (plusieurs possibles : adhérent, bénévole, donateur, emprunteur, acquéreur, partenaire, fournisseur), identifiant externe (pour un futur lien avec un outil d'adhésion), compte utilisateur lié (optionnel), notes, consentement et date de collecte, date d'anonymisation.
+
+Le tiers est référencé par : provenance d'une entrée, propriétaire d'un objet confié, emprunteur, demandeur d'une intervention, acquéreur, destinataire d'un don ou d'un transfert. Sa fiche montre tout cela.
+
+**RGPD :** les données des tiers sont des données personnelles. Voir §21.
+
+---
+
+## 9. Prêts
+
+Un prêt concerne **un tiers** et **une ou plusieurs lignes** (un objet par ligne), ce qui permet de prêter un ensemble (§13) en une seule opération.
+
+Prêt : emprunteur, date de début (peut être future → *réservation*), date de retour prévue, caution éventuelle (montant, mode, rendue le), commentaire, utilisateur ayant enregistré, statut (réservé · en cours · clos · annulé).
+Ligne : objet, état au départ, date de retour effective, état au retour, commentaire de retour.
+
+Règles :
+
+- un objet ne peut avoir qu'une ligne de prêt active (réservée ou en cours) ; le système le refuse sinon ;
+- un objet confié, sorti, ou en intervention bloquante n'est pas prêtable ;
+- le retour peut être partiel (ligne par ligne) ; le prêt est clos quand toutes les lignes sont revenues ;
+- au retour, si l'état est dégradé, l'application **propose de créer une intervention** ;
+- une **prolongation** modifie la date prévue et est journalisée ;
+- les prêts en retard sont visibles sur le tableau de bord ; les rappels par e-mail sont une évolution (§24).
+
+---
+
+## 10. Interventions
+
+Une intervention porte sur un objet (de l'association ou confié).
+
+Champs : objet, type (liste), description, priorité (Urgent · Important · À prévoir · Faible), statut (À faire · En cours · Terminée · Annulée), **bloquante** (oui/non : l'objet est-il indisponible pendant l'intervention ?), date de création, date prévue, date de réalisation, intervenant (utilisateur), demandeur (tiers, pour un objet confié), temps passé, commentaire de clôture, **pièces consommées** (lignes article + quantité, qui décrémentent le stock).
+
+À la clôture, l'application propose de mettre à jour l'état physique de l'objet. Pour un objet confié, la clôture de la dernière intervention ouverte le passe en *à récupérer*.
+
+Vue « Atelier » : toutes les interventions ouvertes triées par priorité puis date, filtrables par lieu et type, utilisable sur tablette au mur de l'atelier.
+
+---
+
+## 11. Entrées, sorties et ventes
+
+### 11.1. Entrée d'un objet
+
+Date, mode (don, achat, récupération, déchèterie, confié, transfert reçu), provenance (tiers, facultatif pour une récupération anonyme), lieu initial, état constaté, utilisateur. La création d'une fiche *est* son entrée.
+
+### 11.2. Sortie définitive
+
+Type (vendu, donné, détruit, perdu/volé, transféré, rendu au propriétaire), date, tiers destinataire (obligatoire pour vente, don, transfert, retour propriétaire), prix (vente), commentaire. L'objet devient *Sorti*, sa fiche passe dans les **archives** (toujours consultable, non modifiable sauf par un gestionnaire).
+
+Une vente conserve le prix envisagé et le prix réel, pour les statistiques.
+
+### 11.3. Changement de lieu
+
+Action « Déplacer » : nouveau lieu, commentaire. Ancien et nouveau lieu sont journalisés ; un objet a toujours exactement un lieu actuel.
+
+---
+
+## 12. Lieux et mouvements
+
+### 12.1. Lieux
+
+Nom, type (atelier, local, garage, conteneur, véhicule, chez un bénévole, chez un partenaire), adresse, tiers rattaché (pour « chez… »), actif. Un lieu utilisé ne peut être supprimé, seulement désactivé.
+
+### 12.2. Mouvements
+
+Objets : entrée, changement de lieu, sortie définitive, retour au propriétaire.
+Articles : entrée (avec quantité et provenance), consommation (liée à une intervention), sortie, ajustement d'inventaire (avec motif), transfert entre lieux.
+
+Chaque mouvement est horodaté, attribué, commenté, et journalisé.
+
+### 12.3. Inventaire (jalon 3)
+
+Mode « Inventaire d'un lieu » : liste des objets attendus, pointage (manuel ou par **scan de QR code**), écarts constatés → mouvements d'ajustement ou passage en *Perdu*.
+
+---
+
+## 13. Regroupements : ensembles et lots
+
+- **Ensemble** : kit cohérent destiné à être prêté ou vendu ensemble (« Kit vélo enfant » = vélo + casque + antivol + éclairage).
+- **Lot** : groupe de travail temporaire (« 10 vélos pour l'opération de remise en état de mars »).
+
+Un regroupement **référence** des objets existants, sans dupliquer leurs données ; chaque objet garde sa fiche et son historique. Un objet peut appartenir à plusieurs lots, mais à un seul ensemble actif. Un regroupement a une URL et un QR code. Prêter un ensemble crée un prêt multi-lignes.
+
+---
+
+## 14. Recherche, filtres, listes et export
+
+- **Recherche globale** (barre unique) : code, désignation, marque, modèle, numéro de série, numéro de marquage, tiers, commentaire, champs personnalisés texte.
+- **Filtres combinables** : famille, catégorie, état, destination, disponibilité, lieu, détention, période d'entrée, période de sortie, prêts en retard, interventions ouvertes, champs personnalisés filtrables.
+- **Vues enregistrées** : un utilisateur peut sauvegarder une combinaison de filtres (« VAE disponibles à la vente »).
+- **Export CSV** de toute liste filtrée (objets, articles, prêts, interventions, tiers selon droits), encodage UTF-8, séparateur configurable. Dans le MVP : indispensable pour l'assurance, l'AG et les inventaires.
+- **Import CSV** : évolution (§24), l'association n'ayant pas de fichier existant.
+
+---
+
+## 15. Journal et historique
+
+Un **journal unique** enregistre tout événement significatif : entité concernée, utilisateur, horodatage, type d'événement, champ, ancienne valeur, nouvelle valeur, commentaire.
+
+Deux vues :
+
+- **Historique d'une fiche** : chronologie lisible des événements de cet objet, article, tiers, prêt… (« 20/11/2026 — Sophie — Prêt à Jean Dupont, retour prévu le 04/12 »).
+- **Journal d'administration** : vue globale filtrable par utilisateur, type, période, entité.
+
+Le journal est en **ajout seul** : jamais modifié, jamais supprimé par l'application (archivage éventuel par l'administrateur, documenté). Il ne contient aucun secret. Il survit à la suppression définitive d'une fiche (l'identifiant et les événements restent) et à l'anonymisation d'un tiers ou d'un compte.
+
+---
+
+## 16. Photos et fichiers
+
+- Plusieurs photos par objet et par article ; une photo principale ; ordre modifiable.
+- Capture directe depuis l'appareil photo sur mobile.
+- Traitement serveur : contrôle réel du type (pas seulement l'extension), **redimensionnement** (grande taille max 1600 px, miniature), **correction de l'orientation EXIF puis suppression de toutes les métadonnées** (dont GPS), nom de fichier unique, limite de taille.
+- Stockage **hors de la racine web**, servi par un contrôleur qui applique les droits (une photo d'un objet non public n'est pas accessible publiquement).
+- Les photos suivent la fiche dans la corbeille et ne sont effacées qu'à la suppression définitive, si plus aucune fiche ne les référence.
+- **Purge des orphelins** (maintenance) : recherche des fichiers non référencés, rapport, délai de grâce, suppression journalisée.
+
+---
+
+## 17. Utilisateurs et rôles
+
+| Rôle | Peut |
+|---|---|
+| **Lecteur** | consulter tout ce qui n'est pas réservé aux gestionnaires (fiches, listes, historique) ; pas de modification |
+| **Bénévole** | tout ce que fait le lecteur + créer/modifier objets et articles, actions rapides (prêts, retours, déplacements, interventions, consommations), ajouter photos et commentaires, exporter les listes d'objets |
+| **Gestionnaire** | tout ce que fait le bénévole + tiers (création, modification, anonymisation), sorties définitives et ventes, corbeille (restaurer / supprimer définitivement), regroupements, listes de valeurs et lieux, exports complets, vues publiques |
+| **Administrateur** | tout + comptes utilisateurs et rôles, champs personnalisés, paramètres, journal d'administration, mode démo, maintenance, mise à jour |
+
+Les rôles sont **globaux au portail** (§0). Chaque module déclare ses permissions (`stock.objet.modifier`, `stock.pret.creer`…) et la matrice rôle → permissions du module. Un module désactivé ne donne aucune permission.
+
+Règles : toute permission est **vérifiée côté serveur** ; cacher un bouton n'est pas une protection. Un compte peut être désactivé (connexion impossible, historique intact). La suppression d'un compte l'anonymise (« Utilisateur supprimé #12 ») sans toucher au journal. Un compte peut être lié à un tiers (le bénévole est aussi un adhérent). Mots de passe hachés (algorithme moderne de PHP, `password_hash`), politique de longueur minimale, réinitialisation par l'administrateur (par e-mail si SMTP configuré, sinon lien à usage unique affiché à l'administrateur).
+
+---
+
+## 18. Consultation publique et intégration WordPress
+
+- Paramètre global : consultation publique **activée / désactivée** (désactivée par défaut à l'installation ; l'administrateur l'active en connaissance de cause).
+- Ce qui est public : les objets dont la **destination** est Prêt ou Vente, **disponibles**, propriété de l'association ; uniquement les champs marqués *visibles en public* (§7.1) et les photos. Jamais : tiers, numéros de série, prix d'achat, commentaires internes, lieux précis, interventions.
+- Pages publiques : `/public/objets` (liste filtrable par famille, catégorie, taille) et `/public/objets/VELO-000123`.
+- **API publique JSON** en lecture seule : `GET /api/v1/public/objets`, `GET /api/v1/public/objets/{code}` ; mêmes règles de masquage ; cache HTTP.
+- **Plugin WordPress** `portail-asso-wp` (dossier `wp-plugin/` du dépôt, GPLv2+) : shortcode et bloc `[pa_stock liste="vente" categorie="vae"]` qui interroge l'API et affiche une grille responsive, avec cache côté WordPress et lien vers la fiche publique. Aucune écriture, aucun compte partagé.
+
+---
+
+## 19. Corbeille et archives
+
+- **Archives** : objets sortis. Consultables, filtrables, non modifiables sauf correction par un gestionnaire (journalisée).
+- **Corbeille** : fiches supprimées par erreur (objets, articles, tiers, regroupements). Marquage `supprimé le`, rien n'est détruit. Restauration par un gestionnaire ; suppression définitive après confirmation explicite, journalisée ; durée de rétention automatique configurable (7, 30, 90 jours, illimitée). Un objet dans la corbeille ne peut avoir de prêt actif (le système refuse la suppression ou l'avertit).
+
+---
+
+## 20. Tableau de bord
+
+Indicateurs : vélos en stock (par disponibilité), accessoires, objets confiés en attente / à récupérer, prêts en cours et **en retard**, interventions ouvertes par priorité, articles **sous le seuil**, objets à vendre, éléments dans la corbeille.
+
+Listes : dernières entrées, derniers prêts et retours, interventions urgentes, dernières sorties, derniers événements du journal.
+
+Statistiques simples (jalon 4) : entrées/sorties par mois, ventes (nombre, montant), taux de réemploi, interventions réalisées, pièces consommées. Le reste des statistiques est une évolution (§24).
+
+---
+
+## 21. Protection des données personnelles (RGPD)
+
+- Les données personnelles concernent les **tiers** et les **utilisateurs**. Finalité : gestion des prêts, dons, ventes et interventions de l'association ; base légale : exécution du contrat (prêt, dépôt) et intérêt légitime (traçabilité du matériel).
+- **Minimisation** : seuls nom, prénom, e-mail, téléphone, adresse sont prévus ; l'administrateur peut masquer les champs inutiles.
+- **Durées de conservation** paramétrables par qualité de tiers (par défaut : 3 ans après la dernière interaction), avec liste des tiers « à anonymiser » sur le tableau de bord des gestionnaires.
+- **Anonymisation** : remplace les données identifiantes par « Tiers anonymisé #n » ; les prêts, ventes et l'historique restent cohérents.
+- **Droit d'accès** : export de toutes les données d'un tiers en un clic (gestionnaire).
+- Mention d'information affichée à la création d'un tiers ; `PRIVACY.md` fournit un modèle de mention et de registre des traitements.
+- Les photos sont débarrassées de leurs métadonnées (§16) ; les journaux ne contiennent pas d'adresse IP au-delà de la détection d'abus de connexion (conservation 30 jours).
+
+---
+
+## 22. Installation, mise à jour, maintenance
+
+### 22.1. Installation
+
+1. Téléversement des fichiers par FTP/SFTP ; 2. ouverture de l'URL ; 3. assistant :
+   - **vérification des prérequis** : PHP ≥ 8.2 (cible 8.4), extensions `pdo_mysql`, `mbstring`, `fileinfo`, `gd` ou `imagick`, `json`, droits d'écriture sur les répertoires de données, HTTPS détecté (avertissement sinon), `mod_rewrite` ;
+   - connexion SQL (hôte, port, base, utilisateur, mot de passe) avec **Tester la connexion** ;
+   - compte administrateur ; nom de l'association ; fuseau horaire ;
+   - option « charger les données de démonstration » ;
+   - exécution : création des tables par migrations, valeurs par défaut, administrateur, répertoires, démo éventuelle, vérification finale, affichage pas à pas.
+4. **Verrouillage de l'installateur** (fichier `installed.lock`) ; toute nouvelle tentative est refusée.
+
+Alternative pour le développement et les tests : `docker compose up` (voir `INSTALLATION.md`).
+
+### 22.2. Mise à jour
+
+Après remplacement des fichiers par une nouvelle version, l'application détecte l'écart de version, affiche un écran **Mettre à jour**, recommande une sauvegarde, exécute les migrations en attente et journalise. Les migrations sont rejouables en sécurité, jamais destructrices sans migration explicite documentée dans `CHANGELOG.md`.
+
+### 22.3. Tâches planifiées
+
+L'hébergement mutualisé n'offre pas toujours de cron. Les tâches (purge de la corbeille, orphelins, calculs de retard, futurs rappels) sont déclenchées soit par un **cron externe** appelant `/cron/{jeton}`, soit de manière **paresseuse** à la connexion d'un gestionnaire si la dernière exécution date de plus de 24 h. Chaque exécution est journalisée.
+
+### 22.4. Sauvegarde et restauration
+
+`INSTALLATION.md` documente la sauvegarde (base SQL + répertoire de données + fichier de configuration) et la restauration, avec un **contrôle de cohérence** (fichiers référencés absents, fichiers orphelins) lancé depuis l'écran de maintenance.
+
+### 22.5. Mode démo
+
+Activable **uniquement à l'installation sur une base vide**, ou par l'administrateur si la base ne contient aucune donnée réelle. Toutes les lignes de démonstration portent un marqueur `is_demo` ; les images sont des SVG génériques. Bannière sur toutes les pages. La désactivation supprime exclusivement les lignes et fichiers marqués, et ne touche jamais aux comptes réels ni à la structure. Jeu de données : ≥ 30 objets variés, ≥ 15 articles, 6 lieux, 10 tiers, prêts en cours et en retard, interventions ouvertes, objets confiés, vendus, ensembles, lots, 4 utilisateurs (un par rôle).
+
+---
+
+## 23. Sécurité
+
+Mots de passe hachés ; sessions sécurisées (`HttpOnly`, `Secure`, `SameSite`), régénération à la connexion, expiration ; protection CSRF sur toute écriture ; échappement systématique en sortie (XSS) ; requêtes préparées exclusivement ; validation serveur de toutes les entrées ; contrôle des permissions côté serveur à chaque requête ; contrôle du contenu réel des fichiers téléversés et stockage hors racine web ; configuration et données hors racine web ou protégées par `.htaccess` ; limitation des tentatives de connexion ; en-têtes de sécurité (CSP, `X-Content-Type-Options`, `Referrer-Policy`) ; installateur verrouillé ; jeton de cron ; journalisation des opérations sensibles sans secret ; dépendances suivies pour les vulnérabilités. Détail dans `SECURITY.md`.
+
+---
+
+## 24. Évolutions prévues (hors MVP)
+
+Modules **Adhérents** (adhésions avec périodes et tarifs, cotisations) et **Dons** (dons, reçus fiscaux numérotés et immuables sur le modèle Cerfa, exports comptables), spécifiés dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`, en s'appuyant sur l'entité Tiers du noyau. Avant de l'écrire, comparer avec Paheko (libre, AGPL, conçu pour les associations loi 1901) : une passerelle pourrait suffire.
+
+Autres : rappels de retour par e-mail · contrat de prêt et fiche d'intervention en PDF · étiquettes QR imprimables · import CSV · statistiques avancées et indicateurs environnementaux (kg réemployés, CO₂ évité) · caisse · multi-sites avancé · multi-associations · API d'écriture authentifiée · PWA hors ligne (uniquement avec un comportement défini) · notifications · internationalisation.
+
+L'architecture doit permettre ces ajouts sans refonte (voir `ARCHITECTURE.md`).
+
+---
+
+## 25. Jalons de développement
+
+Chaque jalon livre une version **utilisable** par les bénévoles, avec tests, migrations, documentation et revue de sécurité. Les règles de travail avec Claude Code (une phase à la fois, validation avant la suivante) restent celles de la V1 et sont détaillées dans `CLAUDE.md`.
+
+### Jalon 1 — Le portail et le stock existent (MVP minimal)
+**Noyau** : socle technique, système de modules, migrations, installation + verrouillage, mise à jour, authentification unique et 4 rôles, journal, fichiers, paramètres, tableau de bord cadre. **Module Stock** : lieux, catégories et listes de valeurs, **objets** (noyau fixe, consultation/édition, verrouillage optimiste, photos), déplacement, journal + historique, recherche et filtres de base, export CSV, tableau de bord minimal.
+
+### Jalon 2 — L'atelier travaille
+**Tiers**, nature de détention et **objets confiés**, **prêts** multi-lignes avec réservations et retours, **interventions** avec vue Atelier, **articles en quantité** avec mouvements et consommation par intervention, sorties définitives et ventes, archives, actions rapides mobiles complètes.
+
+### Jalon 3 — L'association s'organise
+**Champs personnalisés**, regroupements (ensembles, lots), QR codes, vues enregistrées, corbeille avec rétention, inventaire par lieu, RGPD (durées, anonymisation, export d'un tiers).
+
+### Jalon 4 — Le portail s'ouvre
+Consultation publique, API publique, **plugin WordPress**, mode démo complet, maintenance (orphelins, cohérence, cron), statistiques simples, PWA installable, accessibilité RGAA, performances, documentation finale, publication de la version 1.0 (noyau + Stock).
+
+### Jalons suivants — Nouveaux modules
+Spécification puis développement des modules Adhérents et Dons (voir `ROADMAP.md`).
+
+---
+
+## 26. Critères d'acceptation
+
+Les critères détaillés sont dans `ACCEPTANCE_TESTS.md`. Résumé par jalon :
+
+**Jalon 1** : installation sur un hébergement mutualisé Apache/PHP 8.4 en moins de 10 minutes sans ligne de commande ; installateur verrouillé ensuite ; mise à jour par remplacement de fichiers ; chaque rôle ne voit et ne fait que ce que §17 autorise, vérifié par tests automatisés côté serveur ; un objet se crée, se consulte, se modifie selon §3.1, se déplace ; deux modifications concurrentes ne s'écrasent pas ; chaque modification apparaît dans l'historique avec ancienne et nouvelle valeur ; une photo de smartphone est acceptée, redimensionnée, débarrassée de ses métadonnées ; l'export CSV d'une liste filtrée s'ouvre dans LibreOffice.
+
+**Jalon 2** : un vélo d'adhérent est déposé, suivi, réparé en consommant des pièces (stock décrémenté), rendu ; un ensemble se prête en une opération ; un second prêt sur le même objet est refusé ; un retour dégradé propose une intervention ; une vente archive la fiche avec prix et acquéreur ; un article sous seuil apparaît sur le tableau de bord.
+
+**Jalon 3** : un champ ajouté par l'administrateur apparaît sur les fiches ciblées, se filtre, s'exporte ; son type est verrouillé dès qu'une valeur existe ; une fiche supprimée est restaurée avec photos et historique ; un tiers anonymisé ne casse ni les prêts ni l'historique.
+
+**Jalon 4** : la liste publique n'expose aucun champ non marqué public ni aucune donnée de tiers (test automatisé) ; le shortcode WordPress affiche les vélos à vendre du site de l'association ; la désactivation de la démo ne supprime que les lignes `is_demo` (test avec données réelles mêlées) ; l'application est installable comme PWA ; aucune vulnérabilité connue dans les dépendances.
+
+---
+
+## 27. Documentation du dépôt
+
+`CLAUDE.md` (point d'entrée pour Claude Code) · `README.md` · `SPECIFICATION.md` (ce document : noyau + module Stock) · `ARCHITECTURE.md` · `DATABASE.md` · `SECURITY.md` · `PRIVACY.md` · `INSTALLATION.md` · `API.md` · `UI.md` · `ROADMAP.md` · `ACCEPTANCE_TESTS.md` · `CHANGELOG.md` · `CONTRIBUTING.md` · `LICENSE` · `docs/adr/` (décisions d'architecture) · `modules/<nom>/SPECIFICATION.md` (modules futurs).
+
+## 28. Licence et crédits
+
+Portail et modules : **GNU AGPLv3**. Plugin WordPress : **GPLv2 ou ultérieure**. Créateur : Eric Fourchon. Première association utilisatrice : Léognan en transition. Dépôt : `github.com/Geekmagfr/portail-asso`. La rubrique « À propos » affiche nom, version du portail et de chaque module, description, association, créateur, changelog et licence.

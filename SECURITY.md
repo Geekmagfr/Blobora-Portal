@@ -1,0 +1,109 @@
+# SECURITY.md — Exigences et liste de contrôle sécurité
+
+**Projet :** portail-asso · **Version :** 1.1 — 15 novembre 2026
+
+Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque phase vérifie la liste de contrôle du §14 avant sa pull request.
+
+## 1. Authentification
+
+- Mots de passe hachés avec `password_hash` (bcrypt ou argon2id selon la plateforme), rehachage transparent si l'algorithme par défaut évolue. Aucun mot de passe en clair, nulle part, jamais.
+- Longueur minimale 12 caractères ; vérification contre les mots de passe triviaux.
+- Sessions : cookie `HttpOnly`, `Secure` (si HTTPS), `SameSite=Lax`, identifiant régénéré à la connexion et au changement de rôle, expiration d'inactivité configurable (défaut 12 h), déconnexion qui détruit la session côté serveur.
+- Limitation des tentatives : 10 échecs / 15 min par compte et par IP (`tentatives_connexion`), message identique que le compte existe ou non.
+- Réinitialisation de mot de passe par jeton à usage unique, haché en base, expirant en 1 h ; par e-mail si SMTP configuré, sinon lien affiché à l'administrateur.
+- Authentification **unique pour tout le portail** : une session, tous les modules ; aucun module n'implémente sa propre connexion.
+
+## 2. Autorisation
+
+- Rôles globaux : Lecteur, Bénévole, Gestionnaire, Administrateur (`SPECIFICATION.md §17`).
+- Permissions nommées et préfixées par composant (`core.*`, `stock.*`), déclarées par chaque module ; `Policy::autorise()` appelé **côté serveur avant toute écriture et toute lecture restreinte**. Masquer un bouton n'est pas une protection.
+- Test automatisé obligatoire : toutes les routes d'écriture, noyau et modules actifs, répondent 403 à un lecteur et 401 à un anonyme.
+- Un bénévole ne peut pas : créer ou modifier des valeurs de liste, des champs, des lieux ; sortir ou vendre un objet ; gérer la corbeille ; voir le journal global ; accéder aux paramètres ; gérer les comptes.
+- Un module désactivé n'accorde aucune permission et ses routes ne sont pas enregistrées.
+
+## 3. SQL
+
+- PDO avec requêtes préparées exclusivement ; aucune concaténation de données utilisateur dans une requête, y compris pour `ORDER BY` et les noms de colonnes (listes blanches).
+- Les champs personnalisés en JSON sont interrogés via des paramètres liés et des chemins JSON validés contre `champs_definitions`.
+- L'utilisateur SQL de production n'a pas besoin de `DROP` ; il peut se voir retirer `UPDATE`/`DELETE` sur `journal`.
+
+## 4. XSS
+
+- Twig avec auto-échappement activé ; `|raw` interdit sauf sur du HTML généré par l'application et revu.
+- Tous les contenus saisis (désignations, commentaires, noms de tiers, valeurs de champs personnalisés) sont du texte, jamais du HTML.
+- En-tête `Content-Security-Policy` stricte : scripts et styles propres uniquement, `nonce` pour l'inline nécessaire à htmx, pas de `unsafe-eval`.
+- En-têtes `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (caméra autorisée pour la prise de photo), `X-Frame-Options: DENY` sauf pages publiques embarquables.
+
+## 5. CSRF
+
+- Jeton par session sur **toute** requête modifiante (POST, PUT, PATCH, DELETE), formulaires classiques et requêtes htmx (en-tête).
+- Les routes modifiantes refusent GET.
+- L'API publique est en lecture seule ; l'API authentifiée future utilisera des jetons porteurs, insensibles au CSRF.
+
+## 6. Fichiers téléversés
+
+- Vérification du type par le contenu (`finfo`), pas par l'extension ni l'en-tête du navigateur ; liste blanche : JPEG, PNG, WebP ; SVG réservé aux illustrations de démo fournies par l'application.
+- **Ré-encodage** systématique de l'image (neutralise les charges utiles, supprime les métadonnées EXIF dont la géolocalisation), limite de dimensions et de taille.
+- Nom de stockage aléatoire (UUID), sans lien avec le nom fourni ; stockage dans `var/uploads/` **hors racine web**, servi par `/media/{uuid}` qui applique les droits et le masquage public.
+- Aucune exécution possible dans le stockage (hors racine ; `.htaccess` de secours pour la variante « tout dans la racine »).
+- Suppression physique uniquement si `fichiers.nb_references = 0` et hors délai de grâce ; purge des orphelins réservée à l'administrateur et journalisée.
+
+## 7. URL et identifiants
+
+- Les objets sont désignés par leur **code lisible** (`VELO-000123`) dans toutes les URL, internes et publiques : c'est un choix assumé (étiquettes, QR codes, communication avec les bénévoles). Les identifiants SQL internes (`id`) n'apparaissent jamais dans une URL publique.
+- Une URL publique ne révèle que les champs marqués publics d'un objet public ; si la consultation publique est désactivée, toute URL `/public/*` et `/api/v1/public/*` exige une authentification (redirection vers la connexion, ou 401 pour l'API).
+- L'énumération des codes séquentiels permet de connaître le volume du stock : accepté ; aucune donnée de tiers n'est jamais publique.
+- Les jetons (réinitialisation, cron, API future) sont aléatoires (≥ 32 octets), transmis une fois, stockés hachés.
+
+## 8. Configuration et secrets
+
+- `var/config.php` (identifiants SQL, clé d'application, jeton de cron) hors racine web, `chmod 600`, exclu du dépôt (`.gitignore`) ; le dépôt ne contient aucun secret, aucune base, aucun upload.
+- Les paramètres applicatifs non secrets vivent en base (`parametres`).
+- Installateur verrouillé par `var/installed.lock` ; ses routes ne sont pas enregistrées une fois le verrou présent ; aucun fichier d'installation autonome ne reste exécutable.
+
+## 9. Journaux et logs
+
+- Le `journal` métier (ajout seul) et les logs techniques (`var/logs/`) ne contiennent jamais : mot de passe, jeton de session, jeton de réinitialisation ou d'API, clé secrète, contenu de fichier.
+- Les adresses IP ne sont conservées que dans `tentatives_connexion` (30 jours).
+- Les erreurs affichées à l'utilisateur sont génériques ; le détail technique va dans les logs serveur.
+
+## 10. Corbeille, archives, anonymisation
+
+- Restauration et suppression définitive : permission `core.corbeille.*` (gestionnaire), confirmation explicite, journalisation.
+- La suppression définitive ne détruit jamais le journal.
+- Suppression d'un compte ou d'un tiers = anonymisation ; aucun `DELETE` sur `utilisateurs` ni `tiers`.
+
+## 11. Maintenance et tâches planifiées
+
+- Écran de maintenance réservé à l'administrateur.
+- `/cron/{jeton}` : jeton comparé en temps constant, verrou contre l'exécution concurrente, journalisation de chaque exécution.
+- Le mode démo ne peut être activé sur une base contenant des données réelles ; sa suppression n'agit que sur `is_demo = 1`.
+
+## 12. Dépendances et chaîne de construction
+
+- Dépendances Composer minimales et justifiées ; `composer audit` dans la CI ; `vendor/` non commité, construit par GitHub Actions pour l'archive de distribution.
+- Versions de PHP supportées : ≥ 8.2, cible 8.4 ; les versions en fin de vie sont retirées du support à la version majeure suivante.
+
+## 13. Vie privée
+
+Voir `SPECIFICATION.md §21` et `PRIVACY.md` : minimisation, durées de conservation, anonymisation, export des données d'un tiers, suppression des métadonnées des photos.
+
+## 14. Liste de contrôle par phase
+
+Avant d'ouvrir la pull request d'une phase, vérifier et cocher dans la PR :
+
+- [ ] Chaque nouvelle route d'écriture appelle `Policy` et refuse GET.
+- [ ] Chaque nouvelle route est couverte par le test « lecteur → 403, anonyme → 401 ».
+- [ ] Chaque formulaire et requête htmx modifiante porte le jeton CSRF.
+- [ ] Aucune requête SQL n'inclut de donnée utilisateur hors paramètres liés.
+- [ ] Aucune sortie Twig en `|raw` sans justification écrite.
+- [ ] Chaque upload passe par `FichierService` (finfo, ré-encodage, UUID, hors racine).
+- [ ] Chaque écriture métier produit sa ligne de journal dans la même transaction.
+- [ ] Aucun secret dans le code, les logs, les messages d'erreur, le dépôt.
+- [ ] Les nouvelles tables ont `is_demo`, et `version` si éditables par formulaire.
+- [ ] Les actions irréversibles demandent confirmation.
+- [ ] `composer audit` propre.
+
+## 15. Signalement d'une vulnérabilité
+
+Écrire au mainteneur via les *Security Advisories* du dépôt GitHub (`Geekmagfr/portail-asso`) plutôt que par une issue publique. Un correctif est publié avant la divulgation.
