@@ -1,0 +1,161 @@
+# ACCEPTANCE_TESTS.md — Critères d'acceptation
+
+**Projet :** portail-asso · **Version :** 1.0 — 15 novembre 2026
+
+Chaque phase de `ROADMAP.md` est acceptée quand **tous** ses critères sont vérifiés. Chaque critère indique **comment** il se vérifie : `AUTO` (test automatisé dans `tests/`, exécuté par `composer test` et la CI), `VPS` (vérification manuelle par Eric sur le VPS de test), `DOC` (relecture de la documentation). Un critère `AUTO` non couvert par un test nommé dans la pull request n'est pas considéré comme rempli.
+
+Convention des scénarios : *Étant donné* (état de départ) — *Quand* (action) — *Alors* (résultat observable).
+
+Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suivants sont résumés et seront détaillés au début de chaque jalon, avant la première phase concernée.
+
+---
+
+## Jalon 1 — Le portail et le stock existent
+
+### Phase 1 — Socle technique (`phase-01-socle`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 1.1 | `docker compose up -d` démarre `app` (PHP 8.4 + Apache), `db` (MariaDB) et `mail` (Mailpit) ; `http://localhost:8080/` répond 200 avec une page « portail-asso » | VPS/local |
+| 1.2 | `composer install` réussit sans avertissement de sécurité (`composer audit` propre) | AUTO (CI) |
+| 1.3 | Arborescence conforme à `ARCHITECTURE.md §4` : `public/index.php` unique point d'entrée ; `src/Core/`, `src/Modules/`, `migrations/core/`, `templates/core/`, `translations/`, `tests/`, `var/` présents | DOC |
+| 1.4 | Toute requête vers un chemin hors `public/` (ex. `/src/Core/Kernel/Kernel.php`, `/var/config.php`, `/.git/config`) renvoie 403 ou 404 | AUTO + VPS |
+| 1.5 | Une requête vers une route inconnue renvoie une page 404 au gabarit du portail ; une exception non gérée renvoie une page 500 **sans trace** en production et avec trace en mode développement (`APP_ENV`) | AUTO |
+| 1.6 | Le routeur gère GET/POST/PUT/PATCH/DELETE, les paramètres nommés (`/objets/{code}`) et les groupes de routes avec middlewares | AUTO |
+| 1.7 | La configuration est lue depuis `var/config.php` ; en son absence (hors installation), l'application affiche « portail non installé » et aucune autre route n'est servie | AUTO |
+| 1.8 | `bin/console migrate` crée la table `migrations (composant, version, …)` puis applique `migrations/core/*.sql` dans l'ordre ; relancé, il n'applique rien et le dit | AUTO |
+| 1.9 | Une migration en échec laisse la base dans l'état précédent (transaction) ou, si le DDL n'est pas transactionnel, est signalée comme partiellement appliquée avec instruction de reprise | AUTO |
+| 1.10 | `ModuleRegistry` découvre les classes `src/Modules/*/Module.php`, lit `parametres.modules_actifs` (ou la liste par défaut si la table n'existe pas encore) et n'enregistre que les routes des modules actifs ; un module factice de test (`tests/Fixtures/ModuleTest`) sert à le prouver | AUTO |
+| 1.11 | Les en-têtes de sécurité sont présents sur toute réponse HTML : `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` | AUTO |
+| 1.12 | Les logs techniques vont dans `var/logs/app-AAAA-MM-JJ.log` avec niveau, horodatage, identifiant de requête ; aucun secret (test : une exception contenant le mot de passe SQL est journalisée masquée) | AUTO |
+| 1.13 | `deploy.sh` : refuse de s'exécuter avec des modifications locales non commitées ; sinon exécute `git pull`, `composer install --no-dev --optimize-autoloader`, `bin/console migrate` (si installé), vidage du cache, droits sur `var/` ; code de retour non nul au premier échec | VPS |
+| 1.14 | GitHub Actions : sur chaque push et PR, `composer test`, `composer analyse` (PHPStan niveau 6) et `composer cs` (PHP-CS-Fixer en mode vérification) s'exécutent sur PHP 8.4 avec un service MariaDB ; le badge est vert sur la branche | AUTO (CI) |
+| 1.15 | `README.md` indique les commandes de développement ; `CHANGELOG.md` mentionne la phase 1 | DOC |
+
+### Phase 2 — Installation et mise à jour (`phase-02-installation`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 2.1 | Sans `var/installed.lock`, toute URL redirige vers `/install` | AUTO |
+| 2.2 | Étape prérequis : affiche PHP, extensions (`pdo_mysql`, `mbstring`, `fileinfo`, `json`, `intl`, `gd`/`imagick`, `openssl`), droits sur `var/`, `mod_rewrite`, HTTPS, et le test « `var/` inaccessible depuis le web » ; un prérequis bloquant empêche de continuer, un avertissement non | AUTO + VPS |
+| 2.3 | « Tester la connexion » avec des identifiants faux affiche un message compréhensible sans détail technique ; avec les bons, « Connexion réussie » | AUTO |
+| 2.4 | Mot de passe administrateur < 12 caractères ou confirmation différente → refus avec message ; stocké haché (`password_verify` passe, la colonne ne contient pas le clair) | AUTO |
+| 2.5 | L'exécution affiche les étapes dans l'ordre d'`INSTALLATION.md §6` et les coche ; en cas d'échec à l'étape N, les étapes 1..N-1 ne sont pas rejouées à la reprise | AUTO |
+| 2.6 | À la fin : `var/config.php` existe en `0600`, `var/installed.lock` existe, l'administrateur peut se connecter (phase 3) ou, avant la phase 3, est présent en base avec le rôle `admin` | AUTO + VPS |
+| 2.7 | Avec `installed.lock` présent, `/install` renvoie 404 et les routes d'installation ne figurent pas dans la table de routage | AUTO |
+| 2.8 | Mise à jour : si une migration de `migrations/core/` ou d'un module actif n'est pas appliquée, toute requête d'un non-administrateur renvoie une page « maintenance » et l'administrateur voit `/mise-a-jour` listant les migrations en attente par composant ; après exécution, le portail fonctionne et une ligne de journal technique est écrite | AUTO + VPS |
+| 2.9 | Installation complète sur le VPS, depuis un navigateur, sans ligne de commande après `deploy.sh`, en moins de 10 minutes | VPS |
+| 2.10 | `bin/console install --admin <nom> [--demo]` réalise la même installation en ligne de commande (développement, CI) | AUTO |
+
+### Phase 3 — Authentification, rôles, comptes (`phase-03-authentification`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 3.1 | Connexion avec identifiant + mot de passe valides → session ouverte, identifiant de session régénéré, redirection vers le tableau de bord | AUTO |
+| 3.2 | Identifiant inconnu et mot de passe faux produisent **le même message** et le même temps de réponse à 50 ms près | AUTO |
+| 3.3 | 10 échecs en 15 min sur un compte ou une IP → blocage temporaire avec message ; une réussite ne réinitialise pas le compteur d'une autre IP | AUTO |
+| 3.4 | Cookie de session : `HttpOnly`, `SameSite=Lax`, `Secure` si HTTPS ; déconnexion détruit la session côté serveur (le cookie rejoué est refusé) | AUTO |
+| 3.5 | Expiration d'inactivité configurable (défaut 12 h) : une requête après expiration redirige vers la connexion | AUTO |
+| 3.6 | Toute requête modifiante sans jeton CSRF valide (formulaire et htmx) → 403 ; aucune route modifiante n'accepte GET | AUTO |
+| 3.7 | Test transversal **« matrice »** : pour chaque route enregistrée (noyau + modules actifs), un anonyme reçoit 401/redirection connexion, un lecteur reçoit 403 sur toute route d'écriture, et chaque rôle reçoit exactement ce que la matrice rôle → permissions autorise ; le test échoue si une route n'est pas couverte par la matrice | AUTO |
+| 3.8 | Administration des comptes : créer (identifiant unique, rôle), modifier le rôle, désactiver (connexion refusée, sessions existantes invalidées), réinitialiser le mot de passe (lien à usage unique, 1 h, haché en base ; e-mail si SMTP, sinon affiché à l'administrateur), anonymiser (identifiant et e-mail remplacés, `anonymise_le` renseigné, aucune ligne de `journal` supprimée ni modifiée) | AUTO |
+| 3.9 | Un administrateur ne peut ni se désactiver ni se rétrograder s'il est le dernier administrateur actif | AUTO |
+| 3.10 | Gabarit du portail : barre de navigation avec les entrées de menu déclarées par les modules actifs, menu utilisateur (nom, rôle, déconnexion), rendu utilisable à 360 px de large | VPS |
+| 3.11 | Toutes les chaînes affichées proviennent de `translations/fr/*.php` (test : aucune chaîne française en dur dans `templates/` hors fixtures) | AUTO |
+
+### Phase 4 — Journal, fichiers, paramètres, tâches (`phase-04-journal-fichiers-parametres`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 4.1 | `JournalWriter::ecrire()` insère une ligne complète (`le`, `utilisateur_id`, `utilisateur_nom`, `entite_type`, `entite_id`, `entite_code`, `type_evenement`, `champ`, `ancienne_valeur`, `nouvelle_valeur`, `commentaire`, `contexte`) ; appelé dans une transaction annulée, la ligne n'existe pas ; appelé hors transaction, il lève une exception | AUTO |
+| 4.2 | Aucun code de l'application n'émet `UPDATE` ou `DELETE` sur `journal` (test statique par grep sur `src/` + test d'intégration avec un utilisateur SQL privé de ces droits) | AUTO |
+| 4.3 | Historique d'une entité : `/journal/{entite_type}/{entite_id}` affiche les événements du plus récent au plus ancien, lisibles (« Sophie — Modification état : Bon état → À réparer ») | AUTO + VPS |
+| 4.4 | Journal d'administration : filtres utilisateur, type, période, entité ; pagination ; réservé à `core.journal.consulter` | AUTO |
+| 4.5 | Upload d'une image : type réel vérifié par `finfo` (un `.jpg` contenant du PHP est refusé), ré-encodée, redimensionnée à 1600 px max, miniature 320 px, **aucune métadonnée EXIF** dans le résultat (test avec une photo contenant des coordonnées GPS), nom UUID, stockée sous `var/uploads/AAAA/MM/` | AUTO |
+| 4.6 | `/media/{uuid}` sert le fichier avec le bon `Content-Type` et un cache long ; un fichier d'une entité non accessible à l'utilisateur renvoie 403 (politique fournie par l'entité propriétaire ; par défaut : connecté uniquement) | AUTO |
+| 4.7 | Une image dépassant la taille maximale configurée ou d'un type hors liste blanche est refusée avec un message clair | AUTO |
+| 4.8 | `fichiers.nb_references` est incrémenté/décrémenté par `FichierService` ; la suppression physique est refusée si `nb_references > 0` | AUTO |
+| 4.9 | Table `parametres` : lecture avec cache, écriture journalisée (`entite_type = parametre`), écran *Paramètres* réservé à l'administrateur ; les secrets ne sont jamais stockés dans `parametres` | AUTO |
+| 4.10 | `/cron/{jeton}` : jeton faux → 404 ; jeton bon → exécute les tâches dues, trace dans `taches_executions`, verrou empêchant deux exécutions simultanées ; mode paresseux déclenché à la connexion d'un gestionnaire si > 24 h | AUTO |
+| 4.11 | Le jeton de cron s'affiche une seule fois à sa génération et n'apparaît ni dans les logs ni dans le journal | AUTO |
+
+### Phase 5 — Module Stock : référentiels (`phase-05-stock-referentiels`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 5.1 | `src/Modules/Stock/Module.php` déclare identifiant `stock`, version, permissions `stock.*`, matrice rôle → permissions, routes, entrées de menu, migrations `migrations/stock/` ; désactiver le module dans `parametres.modules_actifs` fait disparaître menu et routes sans erreur | AUTO |
+| 5.2 | Migrations `stock/0001_initial` (familles, categories, lieux) et `stock/0002_valeurs_par_defaut` appliquées par `bin/console migrate` et par l'écran de mise à jour ; `DATABASE.md` à jour | AUTO + DOC |
+| 5.3 | Listes de valeurs du noyau (`listes`, `listes_valeurs`) créées avec les codes qualifiés `stock.etat`, `stock.destination`, `stock.type_intervention`, `stock.mode_entree`, `stock.type_sortie`, `stock.priorite`, `stock.type_lieu`, `stock.categorie_article`, `stock.unite`, `core.qualite_tiers`, et les valeurs par défaut de `SPECIFICATION.md §6, §7.2, §8, §12.1` | AUTO |
+| 5.4 | Un gestionnaire peut ajouter, renommer, réordonner, désactiver une valeur ; une valeur `systeme` ne peut être désactivée ni supprimée ; une valeur utilisée ne peut être supprimée, seulement désactivée ou fusionnée (la fusion remplace les références et est journalisée) | AUTO |
+| 5.5 | Un bénévole voit les listes dans les formulaires mais reçoit 403 sur toute route d'administration des listes | AUTO (matrice) |
+| 5.6 | Familles : `velo` (préfixe `VELO`) et `accessoire` (préfixe `ACC`) créées avec `prochain_numero = 1` ; catégories par défaut de `SPECIFICATION.md §4.1` ; lieux : aucun par défaut, écran de création avec type et tiers rattaché optionnel (le champ tiers reste vide tant que la phase 8 n'existe pas) | AUTO + VPS |
+
+### Phase 6 — Objets (`phase-06-objets`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 6.1 | Création d'un objet : famille, catégorie, désignation, état, destination, lieu, date d'entrée (défaut aujourd'hui), mode d'entrée obligatoires ; le code `VELO-000001` est attribué sous verrou (test : 20 créations concurrentes → 20 codes distincts et consécutifs) ; une ligne de journal `creation` et un `mouvements_objets` de type `entree` sont écrits dans la même transaction | AUTO |
+| 6.2 | `/objets/VELO-000001` s'ouvre en **mode consultation** : aucun champ de formulaire dans le HTML, bouton « Modifier » présent pour un bénévole, absent pour un lecteur | AUTO |
+| 6.3 | « Modifier » → mode édition : champs éditables, boutons « Enregistrer » et « Annuler » ; « Annuler » revient en consultation sans requête d'écriture ; « Enregistrer » valide, écrit, journalise chaque champ modifié avec ancienne et nouvelle valeur, revient en consultation avec message de confirmation | AUTO + VPS |
+| 6.4 | Erreur de validation (ex. date d'entrée future, catégorie d'une autre famille) → la fiche reste en édition, le champ fautif est signalé, rien n'est écrit | AUTO |
+| 6.5 | Verrouillage optimiste : deux formulaires ouverts sur la même fiche, le second enregistrement reçoit 409 avec message et lien pour recharger ; aucune donnée du premier n'est écrasée | AUTO |
+| 6.6 | Action **Déplacer** : formulaire court (nouveau lieu, commentaire) ; met à jour `lieu_id`, crée `mouvements_objets` (`changement_lieu`, lieu avant/après) et la ligne de journal ; le même lieu est refusé | AUTO |
+| 6.7 | Photos : ajout depuis la fiche (dont capture caméra sur mobile via `capture`), définition de la photo principale, réordonnancement, suppression (décrémente `nb_references`) ; les critères 4.5 à 4.8 s'appliquent | AUTO + VPS |
+| 6.8 | Historique de la fiche : onglet listant les événements de `journal` de l'objet, dont l'entrée initiale et les déplacements | VPS |
+| 6.9 | Recherche globale : trouve par code (exact et partiel), désignation, marque, modèle, numéro de série, numéro de marquage, commentaire ; insensible à la casse et aux accents ; résultats paginés par 50 | AUTO |
+| 6.10 | Filtres combinables : famille, catégorie, état, destination, lieu, période d'entrée ; l'URL reflète les filtres (partageable) ; les compteurs correspondent | AUTO |
+| 6.11 | `disponibilite_cache` vaut `disponible` à la création et le reste tant qu'aucun événement d'une phase ultérieure n'existe ; le calculateur est en place avec ses tests unitaires pour les cas déjà possibles (création, corbeille non encore exposée) | AUTO |
+| 6.12 | Liste mobile : à 360 px, chaque ligne montre miniature, code, désignation, état, lieu, et un accès aux actions ; aucun défilement horizontal | VPS |
+| 6.13 | Une famille ajoutée en base (ex. `trottinette`, préfixe `TROT`) est immédiatement utilisable à la création sans modification de code | AUTO |
+
+### Phase 7 — Export et tableau de bord (`phase-07-export-tableau-de-bord`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 7.1 | Export CSV de la liste d'objets courante (filtres appliqués) : UTF-8 avec BOM, séparateur `;` par défaut (configurable), en-têtes en français, dates ISO, une ligne par objet, toutes les colonnes du noyau ; s'ouvre dans LibreOffice sans assistant | AUTO + VPS |
+| 7.2 | Permission `stock.objet.exporter` accordée au bénévole ; export des tiers (phase 8) réservé au gestionnaire | AUTO (matrice) |
+| 7.3 | Tableau de bord : le noyau affiche les widgets déclarés par les modules actifs ; le module Stock déclare « vélos par disponibilité », « accessoires », « dernières entrées », « derniers déplacements » ; un module désactivé n'affiche rien | AUTO |
+| 7.4 | Page « À propos » : nom, version du portail, version de chaque module actif, association, créateur, licence, lien vers `CHANGELOG.md` | VPS |
+| 7.5 | Temps de réponse de la liste d'objets < 500 ms avec 5 000 objets de test et un filtre (jeu généré par `bin/console fixtures:objets 5000`, non `is_demo`) | AUTO |
+| 7.6 | Tag `v0.1.0` posé après fusion ; GitHub Actions produit l'archive `portail-asso-0.1.0.zip` contenant `vendor/` et sans `tests/`, `.git`, `var/` | AUTO (CI) |
+
+---
+
+## Jalon 2 — L'atelier travaille (résumé ; détail au début du jalon)
+
+- **Phase 8 — Tiers** : création personne/organisation, qualités multiples, recherche, fiche avec tous les liens ; anonymisation remplace les données identifiantes, conserve toutes les clés étrangères et le journal ; consentement daté ; un compte peut être lié à un tiers.
+- **Phase 9 — Objets confiés** : dépôt avec propriétaire obligatoire (contrainte base + message) ; disponibilité `confie_depose` → `confie_en_cours` → `confie_a_recuperer` au fil des interventions ; restitution crée le mouvement `retour_proprietaire` ; un objet confié est refusé au prêt et à la vente ; un don du propriétaire bascule la détention en conservant l'historique.
+- **Phase 10 — Prêts** : prêt multi-lignes ; réservation à date future ; `UNIQUE(objet_actif_id)` prouvé par un test de concurrence ; retour partiel ; retour dégradé propose une intervention ; prolongation journalisée ; prêts en retard sur le tableau de bord ; caution.
+- **Phase 11 — Interventions** : création depuis la fiche (« Signaler un problème »), priorité, bloquante ou non, vue Atelier triée par priorité puis date, clôture avec proposition d'état, temps passé, intervenant.
+- **Phase 12 — Articles** : quantités par lieu dérivées des mouvements et recalculables ; consommation depuis une intervention dans la même transaction ; `quantite >= 0` ; seuil d'alerte sur le tableau de bord ; récupération de pièce depuis un objet.
+- **Phase 13 — Sorties et ventes** : sortie définitive avec type, tiers (obligatoire selon type), prix ; archives consultables et non modifiables par un bénévole ; `disponibilite_cache` complet et `bin/console stock:verifier-disponibilites` sans écart sur le jeu de test ; tag `v0.2.0`.
+
+## Jalon 3 — L'association s'organise (résumé)
+
+- **Phase 14 — Champs personnalisés** : création par l'administrateur, apparition sur les fiches ciblées (famille/catégorie), validation par type, type verrouillé dès une valeur, suppression refusée si valeurs, filtrable avec index fonctionnel, exporté en CSV, visibilité publique par champ, champs système déclarés et non supprimables.
+- **Phase 15 — Regroupements et QR** : ensemble (un seul actif par objet) et lot ; prêt d'un ensemble en une opération ; QR code pointant vers l'URL de la fiche ; page d'impression.
+- **Phase 16 — Corbeille et vues** : suppression logique, restauration complète (photos, historique, références), suppression définitive protégée et journalisée conservant le journal, rétention configurable appliquée par la tâche planifiée, vues enregistrées.
+- **Phase 17 — Inventaire et RGPD** : inventaire d'un lieu avec pointage et scan, écarts → ajustement ou perte ; durées de conservation par qualité, liste « à anonymiser », export des données d'un tiers, `PRIVACY.md` ; tag `v0.3.0`.
+
+## Jalon 4 — Le portail s'ouvre (résumé)
+
+- **Phase 18 — Public et API** : consultation publique désactivée par défaut ; activée, seuls les objets propriété de l'association, disponibles, à destination prêt/vente sont exposés, avec les seuls champs publics et les photos ; **test automatisé** : aucune donnée de tiers, numéro de série, prix d'achat, lieu, commentaire dans les réponses HTML et JSON ; désactivée, `/public/*` et `/api/v1/public/*` exigent l'authentification ; cache HTTP et CORS limités aux origines configurées ; `API.md` à jour.
+- **Phase 19 — Plugin WordPress** : installé sur le WordPress de l'association, `[pa_stock liste="vente"]` affiche la grille des vélos à vendre avec cache ; données échappées ; aucune écriture.
+- **Phase 20 — Démo** : chargement à l'installation ou sur base vide uniquement ; bannière sur toutes les pages ; désactivation supprime exclusivement `is_demo = 1` et `var/uploads/demo/` — test avec données réelles mêlées : zéro ligne réelle affectée.
+- **Phase 21 — Maintenance** : rapport d'orphelins exact sur un jeu construit, délai de grâce respecté, suppression journalisée ; cohérence base ↔ fichiers ; recalcul des disponibilités ; procédure de sauvegarde/restauration rejouée sur le VPS.
+- **Phase 22 — Finalisation** : installable comme PWA ; audit RGAA des parcours principaux sans blocage ; `composer audit` propre ; tous les critères `AUTO` des phases 1 à 21 verts ; `ACCEPTANCE_TESTS.md` rejoué intégralement sur le VPS ; `v1.0.0`.
+
+---
+
+## Critères transversaux (toutes phases)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| T.1 | `composer test` et `composer analyse` verts ; CI verte sur la branche | AUTO |
+| T.2 | Toute nouvelle route d'écriture est couverte par le test « matrice » (3.7) | AUTO |
+| T.3 | Toute écriture métier produit sa ligne de `journal` dans la même transaction (test générique sur les services) | AUTO |
+| T.4 | Toute nouvelle table a `is_demo`, et `version` si éditable par formulaire ; `DATABASE.md` et la migration sont dans le même commit | DOC |
+| T.5 | Aucune chaîne d'interface en dur hors `translations/` | AUTO |
+| T.6 | `CHANGELOG.md` et `ROADMAP.md` (état de la phase) mis à jour dans la PR | DOC |
+| T.7 | La liste de contrôle `SECURITY.md §14` est cochée dans la PR | DOC |
+| T.8 | La PR contient la commande de test VPS (`git checkout <branche> && ./deploy.sh`) et ce qu'Eric doit observer | DOC |
