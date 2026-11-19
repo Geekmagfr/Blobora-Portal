@@ -96,6 +96,15 @@ final class PrerequisTest extends TestCase
         self::assertFalse(Prerequis::bloque($verifications));
     }
 
+    public function testProtectionDesFichiersInternes(): void
+    {
+        $fuite = new Prerequis($this->var, '8.4.0', static fn (string $e): bool => true, true, true, true);
+        self::assertSame(StatutVerification::Bloquant, $this->parCode($fuite->verifier())['var_web']);
+
+        $indetermine = new Prerequis($this->var, '8.4.0', static fn (string $e): bool => true, true, true, null);
+        self::assertArrayNotHasKey('var_web', $this->parCode($indetermine->verifier()), 'vérifiée alors par le navigateur, sans doublon');
+    }
+
     public function testReecritureIndetermineeOuAbsente(): void
     {
         self::assertSame(StatutVerification::Avertissement, $this->parCode($this->prerequis(reecriture: null)->verifier())['mod_rewrite']);

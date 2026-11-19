@@ -8,17 +8,19 @@
 
 {% if erreurs.general is defined %}
     <div class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</div>
-{% elseif erreurs is not empty %}
+{% elseif erreurs|filter((v, k) => k != 'db') is not empty %}
     <div class="alerte alerte--erreur" role="alert">{{ t('core.installation.erreurs.formulaire') }}</div>
 {% endif %}
 
 <section aria-labelledby="titre-prerequis" class="carte">
     <h2 id="titre-prerequis">1. {{ t('core.installation.sections.prerequis') }}</h2>
+    {% set a_corriger = prerequis|filter(v => v.statut.value != 'ok') %}
+    {% set reussis = prerequis|filter(v => v.statut.value == 'ok') %}
     <ul class="verifications">
-        {% for v in prerequis %}
+        {% for v in a_corriger %}
             <li class="verification verification--{{ v.statut.value }}">
                 <span class="verification__etat">{{ t('core.installation.statuts.' ~ v.statut.value) }}</span>
-                <span>{{ t('core.installation.prerequis.' ~ v.code ~ '.' ~ v.statut.value, v.parametres) }}</span>
+                <span class="verification__texte">{{ t('core.installation.prerequis.' ~ v.code ~ '.' ~ v.statut.value, v.parametres) }}</span>
             </li>
         {% endfor %}
         <li class="verification verification--avertissement" id="verification-acces-web" data-temoin="/src/Modules/README.md"
@@ -27,9 +29,22 @@
             data-etat-ok="{{ t('core.installation.statuts.ok') }}"
             data-etat-bloquant="{{ t('core.installation.statuts.bloquant') }}">
             <span class="verification__etat">{{ t('core.installation.statuts.avertissement') }}</span>
-            <span>{{ t('core.installation.prerequis.var_web.avertissement') }}</span>
+            <span class="verification__texte">{{ t('core.installation.prerequis.var_web.avertissement') }}</span>
         </li>
     </ul>
+    {% if reussis is not empty %}
+        <details class="verifications__reussies">
+            <summary>{{ t('core.installation.prerequis.reussis', {nombre: reussis|length}) }}</summary>
+            <ul class="verifications">
+                {% for v in reussis %}
+                    <li class="verification verification--ok">
+                        <span class="verification__etat">{{ t('core.installation.statuts.ok') }}</span>
+                        <span class="verification__texte">{{ t('core.installation.prerequis.' ~ v.code ~ '.ok', v.parametres) }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
     {% if bloque %}
         <p class="alerte alerte--erreur">{{ t('core.installation.erreurs.prerequis') }}</p>
     {% endif %}

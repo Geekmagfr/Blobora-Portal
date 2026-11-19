@@ -9,8 +9,10 @@
     {% for r in resultats %}
         <li class="etape etape--{{ r.statut.value }}">
             <span class="etape__etat">{{ t('core.installation.etapes.statuts.' ~ r.statut.value) }}</span>
-            <span class="etape__nom">{{ t('core.installation.etapes.' ~ r.etape.value) }}</span>
-            {% if r.message %}<span class="etape__message">{{ t(r.message) }}</span>{% endif %}
+            <span class="etape__texte">
+                <span class="etape__nom">{{ t('core.installation.etapes.' ~ r.etape.value) }}</span>
+                {% if r.message %}<span class="etape__message">{{ t(r.message) }}</span>{% endif %}
+            </span>
         </li>
     {% endfor %}
 </ol>

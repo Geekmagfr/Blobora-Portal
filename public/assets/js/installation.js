@@ -13,7 +13,7 @@
             var accessible = reponse.status === 200;
             ligne.className = 'verification verification--' + (accessible ? 'bloquant' : 'ok');
             ligne.querySelector('.verification__etat').textContent = accessible ? ligne.dataset.etatBloquant : ligne.dataset.etatOk;
-            ligne.lastElementChild.textContent = accessible ? ligne.dataset.bloquant : ligne.dataset.ok;
+            ligne.querySelector('.verification__texte').textContent = accessible ? ligne.dataset.bloquant : ligne.dataset.ok;
             if (accessible) {
                 var bouton = document.getElementById('bouton-installer');
                 if (bouton) {

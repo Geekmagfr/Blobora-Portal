@@ -89,10 +89,14 @@ fieldset.carte { min-width: 0; }
 
 .verifications, .etapes { list-style: none; padding: 0; margin: 0; }
 .verification, .etape { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; padding: .5rem 0; border-bottom: 1px solid var(--couleur-surface); }
+.verification, .etape { flex-wrap: nowrap; }
+.verification__texte, .etape__texte { flex: 1; min-width: 0; }
+.verifications__reussies { margin-top: .75rem; }
+.verifications__reussies summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--couleur-succes); font-weight: 600; }
 .verification__etat, .etape__etat { flex: 0 0 auto; min-width: 6.5rem; padding: .125rem .5rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; text-align: center; }
 .verification--ok .verification__etat, .etape--faite .etape__etat, .etape--deja_faite .etape__etat { background: var(--couleur-succes-fond); color: var(--couleur-succes); }
 .verification--avertissement .verification__etat, .etape--sans_objet .etape__etat { background: var(--couleur-alerte-fond); color: var(--couleur-alerte); }
 .verification--bloquant .verification__etat, .etape--echec .etape__etat { background: var(--couleur-erreur-fond); color: var(--couleur-erreur); }
 .etape--non_atteinte { color: var(--couleur-attenue); }
 .etape--non_atteinte .etape__etat { background: var(--couleur-surface); color: var(--couleur-attenue); }
-.etape__message { flex-basis: 100%; font-size: .875rem; color: var(--couleur-attenue); padding-left: 7rem; }
+.etape__message { display: block; font-size: .875rem; color: var(--couleur-attenue); }

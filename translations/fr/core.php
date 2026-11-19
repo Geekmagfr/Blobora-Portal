@@ -35,6 +35,7 @@ return [
             'bloquant' => 'Bloquant',
         ],
         'prerequis' => [
+            'reussis' => '{nombre} autres contrôles réussis (PHP, extensions, droits…)',
             'php' => [
                 'ok' => 'PHP {version} (minimum {minimum}).',
                 'bloquant' => 'PHP {version} est trop ancien : la version {minimum} au minimum est nécessaire. Changez la version de PHP dans le panneau de votre hébergeur.',

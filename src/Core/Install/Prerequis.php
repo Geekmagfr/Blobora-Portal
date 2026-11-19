@@ -79,11 +79,10 @@ final class Prerequis
 
         $resultats[] = new Verification('https', $this->https ? StatutVerification::Ok : StatutVerification::Avertissement);
 
-        $resultats[] = new Verification('var_web', match ($this->varAccessibleWeb) {
-            false => StatutVerification::Ok,
-            true => StatutVerification::Bloquant,
-            null => StatutVerification::Avertissement,
-        });
+        // Indéterminé côté serveur : c'est alors le navigateur qui vérifie (installation.js).
+        if (null !== $this->varAccessibleWeb) {
+            $resultats[] = new Verification('var_web', $this->varAccessibleWeb ? StatutVerification::Bloquant : StatutVerification::Ok);
+        }
 
         return $resultats;
     }
