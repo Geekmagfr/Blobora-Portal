@@ -81,8 +81,10 @@ final class Request
      *
      * @param array<string, mixed> $post
      * @param array<string, string> $entetes
+     * @param array<string, string> $cookies
+     * @param array<string, mixed> $serveur
      */
-    public static function creer(string $methode, string $uri, array $post = [], array $entetes = []): self
+    public static function creer(string $methode, string $uri, array $post = [], array $entetes = [], array $cookies = [], array $serveur = []): self
     {
         $parties = parse_url($uri);
         $query = [];
@@ -94,7 +96,7 @@ final class Request
             $entetesNormalises[strtolower($nom)] = $valeur;
         }
 
-        return new self(strtoupper($methode), self::normaliserChemin($parties['path'] ?? '/'), $query, $post, $entetesNormalises);
+        return new self(strtoupper($methode), self::normaliserChemin($parties['path'] ?? '/'), $query, $post, $entetesNormalises, $cookies, [], $serveur);
     }
 
     public static function normaliserChemin(string $chemin): string
@@ -181,6 +183,17 @@ final class Request
     {
         return str_contains($this->entete('accept', ''), 'application/json')
             || str_starts_with($this->chemin, '/api/');
+    }
+
+    /** Origine (schéma + hôte) déduite de la requête, ex. https://portail.example.org ; vide si l'hôte est invalide. */
+    public function origine(): string
+    {
+        $hote = (string) $this->entete('host', (string) $this->serveur('SERVER_NAME', ''));
+        if (1 !== preg_match('/^[a-zA-Z0-9.-]+(:\d{1,5})?$/', $hote)) {
+            return '';
+        }
+
+        return ($this->estSecurisee() ? 'https' : 'http').'://'.strtolower($hote);
     }
 
     public function estSecurisee(): bool

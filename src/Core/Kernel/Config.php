@@ -8,12 +8,18 @@ namespace PortailAsso\Core\Kernel;
  * Configuration de l'instance : lue dans var/config.php (écrit par l'installateur),
  * surchargée par les variables d'environnement PORTAIL_* (Docker, CI).
  *
+ * Le portail est « installé » quand var/installed.lock existe (ou, pour les
+ * tests et la CI, quand PORTAIL_INSTALLEE=1) : la seule présence de config.php
+ * ne suffit pas, l'assistant l'écrivant avant la fin de l'installation.
+ *
  * Les secrets (mot de passe SQL, clé d'application) n'existent qu'ici ; ils ne
  * vont jamais dans la table `parametres`, les logs ou le journal.
  */
 final class Config
 {
     public const FICHIER = 'config.php';
+
+    public const VERROU = 'installed.lock';
 
     /** @param array<string, mixed> $valeurs */
     private function __construct(
@@ -28,9 +34,9 @@ final class Config
     public static function charger(string $dossierVar, ?array $env = null): self
     {
         $env ??= self::environnementProcessus();
-        $fichier = rtrim($dossierVar, '/').'/'.self::FICHIER;
+        $dossierVar = rtrim($dossierVar, '/');
+        $fichier = $dossierVar.'/'.self::FICHIER;
         $valeurs = [];
-        $installee = false;
 
         if (is_file($fichier)) {
             $lu = require $fichier;
@@ -38,14 +44,11 @@ final class Config
                 throw new \RuntimeException(sprintf('Le fichier de configuration "%s" doit retourner un tableau.', $fichier));
             }
             $valeurs = $lu;
-            $installee = true;
         }
 
         $valeurs = self::appliquerEnvironnement($valeurs, $env);
-        if (!$installee && isset($env['PORTAIL_DB_DSN']) && '' !== $env['PORTAIL_DB_DSN']) {
-            // Instance configurée entièrement par l'environnement (tests, CI).
-            $installee = (bool) ($env['PORTAIL_INSTALLEE'] ?? false);
-        }
+        $installee = is_file($dossierVar.'/'.self::VERROU)
+            || \in_array($env['PORTAIL_INSTALLEE'] ?? '', ['1', 'true', 'oui'], true);
 
         return new self($valeurs, $installee);
     }

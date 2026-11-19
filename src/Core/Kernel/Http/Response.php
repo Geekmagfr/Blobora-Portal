@@ -9,6 +9,9 @@ final class Response
     /** @var array<string, string> */
     private array $entetes = [];
 
+    /** @var list<string> valeurs complètes d'en-têtes Set-Cookie */
+    private array $cookies = [];
+
     /** @param array<string, string> $entetes */
     public function __construct(
         private string $corps = '',
@@ -57,6 +60,39 @@ final class Response
         return $this;
     }
 
+    /**
+     * Ajoute un cookie. Par défaut : HttpOnly, SameSite=Lax, chemin « / ».
+     *
+     * @param array{chemin?: string, expire?: int, secure?: bool, httpOnly?: bool, sameSite?: 'Lax'|'Strict'|'None'} $options
+     */
+    public function avecCookie(string $nom, string $valeur, array $options = []): self
+    {
+        if (1 !== preg_match('/^[A-Za-z0-9_-]+$/', $nom)) {
+            throw new \InvalidArgumentException(sprintf('Nom de cookie invalide : "%s".', $nom));
+        }
+        $parties = [$nom.'='.rawurlencode($valeur), 'Path='.($options['chemin'] ?? '/')];
+        if (isset($options['expire'])) {
+            $parties[] = 'Expires='.gmdate('D, d M Y H:i:s', $options['expire']).' GMT';
+            $parties[] = 'Max-Age='.max(0, $options['expire'] - time());
+        }
+        if ($options['secure'] ?? false) {
+            $parties[] = 'Secure';
+        }
+        if ($options['httpOnly'] ?? true) {
+            $parties[] = 'HttpOnly';
+        }
+        $parties[] = 'SameSite='.($options['sameSite'] ?? 'Lax');
+        $this->cookies[] = implode('; ', $parties);
+
+        return $this;
+    }
+
+    /** @return list<string> */
+    public function cookies(): array
+    {
+        return $this->cookies;
+    }
+
     public function aEntete(string $nom): bool
     {
         return isset($this->entetes[$this->normaliserNom($nom)]);
@@ -103,6 +139,9 @@ final class Response
             http_response_code($this->statut);
             foreach ($this->entetes as $nom => $valeur) {
                 header($nom.': '.$valeur, true);
+            }
+            foreach ($this->cookies as $cookie) {
+                header('Set-Cookie: '.$cookie, false);
             }
         }
         echo $this->corps;

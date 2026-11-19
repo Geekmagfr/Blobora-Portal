@@ -104,8 +104,16 @@ final class FichierLogger extends AbstractLogger
 
             return;
         }
-        if (false === @file_put_contents($this->cheminDuJour(), $ligne, FILE_APPEND | LOCK_EX)) {
+        $fichier = $this->cheminDuJour();
+        $nouveau = !is_file($fichier);
+        if (false === @file_put_contents($fichier, $ligne, FILE_APPEND | LOCK_EX)) {
             error_log($ligne);
+
+            return;
+        }
+        if ($nouveau) {
+            // Serveur web et console (deploy.sh) écrivent dans les mêmes fichiers via leur groupe commun.
+            @chmod($fichier, 0o660);
         }
     }
 
