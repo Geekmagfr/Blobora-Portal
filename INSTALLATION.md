@@ -55,11 +55,33 @@ sudo mariadb -e "CREATE DATABASE portail_asso CHARACTER SET utf8mb4 COLLATE utf8
 # Votre compte dans le groupe du serveur web : deploy.sh et bin/console doivent pouvoir
 # lire var/config.php et écrire dans var/, que l'assistant (exécuté par Apache) a créés.
 sudo usermod -aG www-data $USER    # puis se déconnecter / reconnecter
-# Code
+```
+
+Le dépôt étant **privé**, le serveur y accède par une **clé de déploiement** (clé SSH en lecture seule, limitée à ce dépôt) ; `deploy.sh` peut ensuite faire `git pull` sans demander de mot de passe :
+
+```bash
+# Clé dédiée (avec votre compte, pas root)
+ssh-keygen -t ed25519 -f ~/.ssh/portail-asso -N "" -C "VPS portail-asso"
+cat ~/.ssh/portail-asso.pub
+# → GitHub : Settings du dépôt → Deploy keys → Add deploy key ; coller la clé,
+#   NE PAS cocher « Allow write access ».
+cat >> ~/.ssh/config <<'CONF'
+Host github-portail
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/portail-asso
+    IdentitiesOnly yes
+CONF
+chmod 600 ~/.ssh/config
+ssh -T github-portail      # répondre « yes » la première fois ; attendu : « Hi Geekmagfr/portail-asso! »
+
+# Code (le dossier cible doit être vide ou inexistant)
 sudo mkdir -p /var/www/portail-asso && sudo chown $USER:www-data /var/www/portail-asso
-git clone https://github.com/Geekmagfr/portail-asso.git /var/www/portail-asso
+git clone git@github-portail:Geekmagfr/portail-asso.git /var/www/portail-asso
 cd /var/www/portail-asso && ./deploy.sh
 ```
+
+Si le dépôt devient public, `git clone https://github.com/Geekmagfr/portail-asso.git` suffit. Message « ni ceci ni aucun de ses répertoires parents n'est un dépôt git » : le dossier n'a pas été obtenu par `git clone` (fichiers copiés à la main) ; le renommer puis cloner comme ci-dessus.
 
 VirtualHost Apache : `DocumentRoot /var/www/portail-asso/public`, `AllowOverride All` sur ce dossier, HTTPS via certbot. Un exemple complet est dans `docs/apache-vhost.example.conf` (remplacer `portail.example.org` par le sous-domaine retenu).
 
