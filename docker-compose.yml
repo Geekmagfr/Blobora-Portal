@@ -1,7 +1,8 @@
 # portail-asso — environnement de développement local.
 #   docker compose up -d
 #   docker compose exec app composer install
-#   docker compose exec app bin/console migrate
+#   puis http://localhost:8080 (assistant, champs de base pré-remplis), ou :
+#   docker compose exec app bin/console install --admin dev
 # Portail : http://localhost:8080   ·   Mailpit : http://localhost:8025
 
 services:
@@ -19,9 +20,6 @@ services:
       PORTAIL_DB_DSN: "mysql:host=db;port=3306;dbname=portail;charset=utf8mb4"
       PORTAIL_DB_UTILISATEUR: portail
       PORTAIL_DB_MOT_DE_PASSE: portail
-      # Tant que l'assistant d'installation (phase 2) n'existe pas, l'instance
-      # de développement est déclarée installée par l'environnement.
-      PORTAIL_INSTALLEE: "1"
       PORTAIL_TEST_DB_DSN: "mysql:host=db;port=3306;dbname=portail_test;charset=utf8mb4"
       PORTAIL_TEST_DB_UTILISATEUR: portail
       PORTAIL_TEST_DB_MOT_DE_PASSE: portail

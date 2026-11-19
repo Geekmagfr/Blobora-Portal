@@ -56,14 +56,15 @@ rm -rf var/cache/twig
 if getent group "$GROUPE_WEB" >/dev/null 2>&1; then
     chgrp -R "$GROUPE_WEB" var 2>/dev/null || echo "Avertissement : impossible d'attribuer var/ au groupe $GROUPE_WEB (droits insuffisants ?)."
 fi
-chmod -R u+rwX,g+rwX,o-rwx var
-[ -f var/config.php ] && chmod 0640 var/config.php
+# Les fichiers écrits par le serveur web (config.php, photos…) peuvent appartenir à
+# un autre utilisateur : on ajuste ce qu'on peut, sans interrompre le déploiement.
+chmod -R u+rwX,g+rwX,o-rwx var 2>/dev/null || echo "Avertissement : certains droits de var/ n'ont pas pu être ajustés (fichiers appartenant au serveur web)."
 
 etape "Migrations"
-if [ -f var/config.php ] || [ "${PORTAIL_INSTALLEE:-0}" = "1" ]; then
+if [ -f var/installed.lock ] || [ "${PORTAIL_INSTALLEE:-0}" = "1" ]; then
     "$PHP" bin/console migrate || echec "Les migrations ont échoué : consultez le message ci-dessus avant toute nouvelle tentative."
 else
-    echo "Portail non installé : migrations ignorées (l'assistant les exécutera)."
+    echo "Portail non installé : ouvrez l'adresse du site dans un navigateur pour lancer l'assistant d'installation."
 fi
 
 printf '\n✓ Déploiement terminé (%s, %s).\n' "$BRANCHE" "$(git rev-parse --short HEAD)"
