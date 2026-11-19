@@ -5,6 +5,7 @@
 # Données locales et secrets (jamais dans le dépôt)
 /var/*
 !/var/.gitkeep
+!/var/.htaccess
 
 # Environnements
 .env
