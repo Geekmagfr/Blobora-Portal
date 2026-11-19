@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.mise_a_jour.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit">
+    <h1>{{ t('core.mise_a_jour.titre') }}</h1>
+    {% if en_attente == 0 %}
+        <p class="alerte alerte--succes" role="status">{{ t('core.mise_a_jour.a_jour') }}</p>
+        <p><a class="bouton" href="/">{{ t('core.erreur.retour_accueil') }}</a></p>
+    {% else %}
+        <p>{{ t('core.mise_a_jour.en_attente', {nombre: en_attente}) }}</p>
+        <p class="alerte alerte--info">{{ t('core.mise_a_jour.sauvegarde') }}</p>
+        {% if erreur %}<p class="alerte alerte--erreur" role="alert">{{ t(erreur) }}</p>{% endif %}
+        <form method="post" action="/mise-a-jour" class="carte">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <p class="note">{{ t('core.mise_a_jour.identification') }}</p>
+            {% include 'composants/champ.html.twig' with {nom: 'identifiant', libelle: 'core.connexion.identifiant', valeur: identifiant, autocomplete: 'username'} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'core.connexion.mot_de_passe', type: 'password', autocomplete: 'current-password'} only %}
+            <button type="submit" class="bouton"><span aria-hidden="true">⬆</span> {{ t('core.mise_a_jour.action') }}</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

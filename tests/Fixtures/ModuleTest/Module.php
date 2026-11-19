@@ -29,7 +29,7 @@ final class Module extends ModuleAbstrait
 
     public function routes(RouteCollection $routes): void
     {
-        $routes->get('/essai/{code}', static fn (Request $r, string $code): Response => Response::texte('essai '.$code), ['nom' => 'essai.voir']);
+        $routes->get('/essai/{code}', static fn (Request $r, string $code): Response => Response::texte('essai '.$code), ['nom' => 'essai.voir', 'public' => true]);
         $routes->post('/essai', static fn (Request $r): Response => Response::texte('cree', 201), ['nom' => 'essai.creer', 'permission' => 'essai.creer']);
     }
 

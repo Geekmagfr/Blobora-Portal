@@ -28,6 +28,7 @@ final class Route
         private readonly array $middlewares = [],
         private readonly ?string $permission = null,
         private readonly string $composant = 'core',
+        private readonly bool $public = false,
     ) {
         [$this->regex, $this->nomsParametres] = self::compiler($motif);
     }
@@ -81,6 +82,12 @@ final class Route
     public function permission(): ?string
     {
         return $this->permission;
+    }
+
+    /** Accessible sans être connecté ; sinon, une connexion est exigée. */
+    public function estPublique(): bool
+    {
+        return $this->public;
     }
 
     public function composant(): string

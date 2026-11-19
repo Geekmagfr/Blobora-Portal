@@ -8,9 +8,12 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 
 - Mots de passe hachés avec `password_hash` (bcrypt ou argon2id selon la plateforme), rehachage transparent si l'algorithme par défaut évolue. Aucun mot de passe en clair, nulle part, jamais.
 - Longueur minimale 12 caractères ; vérification contre les mots de passe triviaux.
-- Sessions : cookie `HttpOnly`, `Secure` (si HTTPS), `SameSite=Lax`, identifiant régénéré à la connexion et au changement de rôle, expiration d'inactivité configurable (défaut 12 h), déconnexion qui détruit la session côté serveur.
-- Limitation des tentatives : 10 échecs / 15 min par compte et par IP (`tentatives_connexion`), message identique que le compte existe ou non.
-- Réinitialisation de mot de passe par jeton à usage unique, haché en base, expirant en 1 h ; par e-mail si SMTP configuré, sinon lien affiché à l'administrateur.
+- Sessions **stockées en base** (table `sessions`, ADR 0015) : cookie `pa_session` aléatoire (256 bits) `HttpOnly`, `Secure` (si HTTPS), `SameSite=Lax` ; seule l'empreinte SHA-256 du jeton est conservée ; nouvelle session à chaque connexion ; déconnexion = session fermée côté serveur (le cookie rejoué est refusé). Utilisateur relu en base à chaque requête : changement de rôle ou désactivation immédiats.
+- Durée d'inactivité : illimitée par défaut (décision du 19/11/2026), réglable (12 h, 7 j, 30 j). **Risque accepté** : sur un appareil partagé, la personne suivante agit sous le nom du précédent tant qu'il ne s'est pas déconnecté. Mesures : bouton « Se déconnecter » sur toutes les pages, réglage de durée, « Déconnecter tous ses appareils » pour l'administrateur.
+- Limitation des tentatives : 10 échecs / 15 min par identifiant **ou** par IP (`tentatives_connexion`) ; IP de la connexion TCP (`REMOTE_ADDR`), jamais `X-Forwarded-For` qui est falsifiable. Message identique que le compte existe, soit désactivé ou non, et même temps de réponse (vérification contre une empreinte factice).
+- Mot de passe oublié : l'administrateur attribue un mot de passe provisoire, changement imposé à la connexion suivante ; toutes les sessions du compte sont fermées. Changer son propre mot de passe ferme ses autres sessions.
+- Formulaire de connexion protégé contre le CSRF (« login CSRF ») par double soumission (cookie `pa_csrf`, `SameSite=Strict`).
+- Paramètre `retour` après connexion : chemin interne uniquement (pas de redirection ouverte).
 - Authentification **unique pour tout le portail** : une session, tous les modules ; aucun module n'implémente sa propre connexion.
 
 ## 2. Autorisation

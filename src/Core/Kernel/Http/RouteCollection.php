@@ -26,7 +26,7 @@ final class RouteCollection
     /**
      * @param list<string>|string $methodes
      * @param array{0: class-string, 1: string}|\Closure $gestionnaire
-     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string} $options
+     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string, public?: bool} $options
      */
     public function ajouter(array|string $methodes, string $motif, array|\Closure $gestionnaire, array $options = []): Route
     {
@@ -42,6 +42,7 @@ final class RouteCollection
             [...$this->middlewaresGroupe, ...($options['middlewares'] ?? [])],
             $options['permission'] ?? null,
             $this->composant,
+            $options['public'] ?? false,
         );
         $this->routes[] = $route;
         if (null !== $route->nom()) {
@@ -56,7 +57,7 @@ final class RouteCollection
 
     /**
      * @param array{0: class-string, 1: string}|\Closure $gestionnaire
-     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string} $options
+     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string, public?: bool} $options
      */
     public function get(string $motif, array|\Closure $gestionnaire, array $options = []): Route
     {
@@ -65,7 +66,7 @@ final class RouteCollection
 
     /**
      * @param array{0: class-string, 1: string}|\Closure $gestionnaire
-     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string} $options
+     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string, public?: bool} $options
      */
     public function post(string $motif, array|\Closure $gestionnaire, array $options = []): Route
     {
@@ -74,7 +75,7 @@ final class RouteCollection
 
     /**
      * @param array{0: class-string, 1: string}|\Closure $gestionnaire
-     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string} $options
+     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string, public?: bool} $options
      */
     public function put(string $motif, array|\Closure $gestionnaire, array $options = []): Route
     {
@@ -83,7 +84,7 @@ final class RouteCollection
 
     /**
      * @param array{0: class-string, 1: string}|\Closure $gestionnaire
-     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string} $options
+     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string, public?: bool} $options
      */
     public function patch(string $motif, array|\Closure $gestionnaire, array $options = []): Route
     {
@@ -92,7 +93,7 @@ final class RouteCollection
 
     /**
      * @param array{0: class-string, 1: string}|\Closure $gestionnaire
-     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string} $options
+     * @param array{nom?: string, middlewares?: list<class-string<MiddlewareInterface>|MiddlewareInterface>, permission?: string, public?: bool} $options
      */
     public function delete(string $motif, array|\Closure $gestionnaire, array $options = []): Route
     {

@@ -100,3 +100,46 @@ fieldset.carte { min-width: 0; }
 .etape--non_atteinte { color: var(--couleur-attenue); }
 .etape--non_atteinte .etape__etat { background: var(--couleur-surface); color: var(--couleur-attenue); }
 .etape__message { display: block; font-size: .875rem; color: var(--couleur-attenue); }
+
+/* Navigation et compte (phase 3) */
+.entete { flex-wrap: wrap; }
+.navigation ul { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; margin: 0; padding: 0; }
+.navigation a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--couleur-primaire-texte); text-decoration: none; border-radius: var(--rayon); }
+.navigation a:hover, .navigation a[aria-current="page"] { background: rgba(255, 255, 255, .18); }
+.navigation a[aria-current="page"] { font-weight: 700; }
+.compte { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--couleur-primaire-texte); font-size: .875rem; }
+.compte__role { opacity: .85; }
+.compte__lien { color: var(--couleur-primaire-texte); }
+.compte__deconnexion { margin: 0; }
+.bouton--clair { background: transparent; color: var(--couleur-primaire-texte); border: 1px solid rgba(255, 255, 255, .7); min-height: 40px; }
+.bouton--large { width: 100%; justify-content: center; }
+.bouton--danger { background: var(--couleur-erreur); color: #fff; }
+.alerte--info { background: #eaf2fb; border-color: #1d5a96; color: #163f69; }
+
+.etroit { max-width: 28rem; margin: 0 auto; }
+.titre-actions { display: flex; flex-wrap: wrap; gap: var(--espace); align-items: center; justify-content: space-between; margin-bottom: var(--espace); }
+.titre-actions h1 { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.actions--empilees form { margin: 0; }
+.carte--danger { border-color: var(--couleur-erreur); }
+
+.liste-fiches { list-style: none; padding: 0; margin: 0; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); }
+.fiche-ligne + .fiche-ligne { border-top: 1px solid var(--couleur-bordure); }
+.fiche-ligne a { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .75rem var(--espace); min-height: 44px; color: inherit; text-decoration: none; }
+.fiche-ligne a:hover { background: var(--couleur-surface); }
+.fiche-ligne__titre { font-weight: 600; }
+.fiche-ligne__detail { color: var(--couleur-attenue); font-size: .875rem; flex: 1; }
+.fiche-ligne--inactive .fiche-ligne__titre { color: var(--couleur-attenue); }
+.pastille { padding: .125rem .5rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; }
+.pastille--alerte { background: var(--couleur-alerte-fond); color: var(--couleur-alerte); }
+.pastille--info { background: #eaf2fb; color: #163f69; }
+.pastille--neutre { background: var(--couleur-surface); color: var(--couleur-attenue); }
+
+.consultation { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .5rem 1rem; margin: 0 0 1rem; }
+.consultation dt { font-weight: 600; color: var(--couleur-attenue); }
+.consultation dd { margin: 0; }
+@media (max-width: 30rem) {
+    .consultation { grid-template-columns: 1fr; gap: 0; }
+    .consultation dd { margin-bottom: .5rem; }
+    .compte { margin-left: 0; width: 100%; }
+}

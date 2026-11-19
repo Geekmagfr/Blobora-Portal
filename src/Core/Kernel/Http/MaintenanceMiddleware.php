@@ -11,13 +11,13 @@ use Psr\Log\LoggerInterface;
 /**
  * Le code a été mis à jour mais des migrations attendent (noyau ou module actif) :
  * le portail affiche une page « maintenance » au lieu de fonctionner sur une base
- * incomplète (ACCEPTANCE_TESTS 2.8). La mise à jour se fait par deploy.sh ou
- * bin/console migrate ; l'écran web réservé à l'administrateur arrive en phase 3.
+ * incomplète (ACCEPTANCE_TESTS 2.8). La mise à jour se fait par deploy.sh,
+ * bin/console migrate, ou l'écran /mise-a-jour (administrateur, phase 3).
  */
 final class MaintenanceMiddleware implements MiddlewareInterface
 {
-    /** Chemins toujours servis : supervision du déploiement. */
-    private const EXCEPTIONS = ['/sante'];
+    /** Chemins toujours servis : supervision du déploiement, écran de mise à jour. */
+    private const EXCEPTIONS = ['/sante', '/mise-a-jour'];
 
     public function __construct(
         private readonly Migrateur $migrateur,

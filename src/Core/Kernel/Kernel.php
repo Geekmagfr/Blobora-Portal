@@ -4,9 +4,21 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Kernel;
 
+use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
+use PortailAsso\Core\Domain\Securite\Policy;
+use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Http\ContexteSession;
 use PortailAsso\Core\Http\Controller\AccueilController;
+use PortailAsso\Core\Http\Controller\ConnexionController;
 use PortailAsso\Core\Http\Controller\InstallationController;
+use PortailAsso\Core\Http\Controller\MiseAJourController;
+use PortailAsso\Core\Http\Controller\MotDePasseController;
+use PortailAsso\Core\Http\Controller\ParametresController;
 use PortailAsso\Core\Http\Controller\SanteController;
+use PortailAsso\Core\Http\Controller\UtilisateursController;
+use PortailAsso\Core\Http\Middleware\ContexteAnonymeMiddleware;
+use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
+use PortailAsso\Core\Http\Middleware\SessionMiddleware;
 use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
@@ -125,13 +137,17 @@ final class Kernel
         $c->definir(Traducteur::class, static fn (): Traducteur => new Traducteur($racine.'/translations', $config->chaine('app.langue', 'fr')));
         $c->definir(RouteCollection::class, static fn (): RouteCollection => new RouteCollection());
         $c->definir(Connexion::class, static fn (): Connexion => Connexion::depuisConfig($config));
-        $c->definir(Vues::class, static function (Container $c) use ($racine, $env): Vues {
+        $kernel = $this;
+        $c->definir(Vues::class, static function (Container $c) use ($racine, $env, $kernel): Vues {
             $cache = $racine.'/var/cache/twig';
             if (!is_dir($cache) && !@mkdir($cache, 0o750, true)) {
                 $cache = null;
             }
 
-            return new Vues($racine.'/templates', Environnement::Test === $env ? null : $cache, $env, $c->get(Traducteur::class), $c->get(RouteCollection::class), self::VERSION);
+            $vues = new Vues($racine.'/templates', Environnement::Test === $env ? null : $cache, $env, $c->get(Traducteur::class), $c->get(RouteCollection::class), self::VERSION);
+            $vues->definirNavigation(static fn (?Utilisateur $u): array => $kernel->navigation($u));
+
+            return $vues;
         });
 
         // Modules : découverte, activation selon la base (ou la configuration), services et routes.
@@ -147,6 +163,18 @@ final class Kernel
             $c->get(LoggerInterface::class),
         ));
         $registre->enregistrerServices($c);
+        $c->definir(Policy::class, static fn (): Policy => new Policy(
+            PermissionsNoyau::toutes() + $registre->permissions(),
+            self::fusionnerMatrices(PermissionsNoyau::matrice(), $registre->matrice()),
+        ));
+        $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);
+        $c->definir(SessionMiddleware::class, static fn (Container $c): SessionMiddleware => new SessionMiddleware(
+            $c->get(\PortailAsso\Core\Infrastructure\Persistence\SessionDepot::class),
+            $c->get(\PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot::class),
+            $c->get(\PortailAsso\Core\Infrastructure\Persistence\ParametreDepot::class),
+            $c->get(LoggerInterface::class),
+            $https,
+        ));
 
         $routes = $c->get(RouteCollection::class);
         if ($config->estInstallee()) {
@@ -155,8 +183,8 @@ final class Kernel
         } else {
             // Routes de l'assistant : elles n'existent pas une fois le portail installé (ACCEPTANCE_TESTS 2.7).
             $routes->groupe('', static function (RouteCollection $r): void {
-                $r->get('/install', [InstallationController::class, 'afficher'], ['nom' => 'core.installation']);
-                $r->post('/install', [InstallationController::class, 'traiter'], ['nom' => 'core.installation.traiter']);
+                $r->get('/install', [InstallationController::class, 'afficher'], ['nom' => 'core.installation', 'public' => true]);
+                $r->post('/install', [InstallationController::class, 'traiter'], ['nom' => 'core.installation.traiter', 'public' => true]);
             }, [], 'core');
         }
     }
@@ -194,11 +222,49 @@ final class Kernel
         }
     }
 
+    /**
+     * @param array<string, list<string>> $a
+     * @param array<string, list<string>> $b
+     *
+     * @return array<string, list<string>>
+     */
+    private static function fusionnerMatrices(array $a, array $b): array
+    {
+        foreach ($b as $role => $permissions) {
+            $a[$role] = array_values(array_unique([...($a[$role] ?? []), ...$permissions]));
+        }
+
+        return $a;
+    }
+
     private function routesNoyau(RouteCollection $routes): void
     {
         $routes->groupe('', static function (RouteCollection $r): void {
             $r->get('/', [AccueilController::class, 'index'], ['nom' => 'core.accueil']);
-            $r->get('/sante', [SanteController::class, 'index'], ['nom' => 'core.sante']);
+            $r->get('/sante', [SanteController::class, 'index'], ['nom' => 'core.sante', 'public' => true]);
+
+            $r->get('/connexion', [ConnexionController::class, 'formulaire'], ['nom' => 'core.connexion', 'public' => true]);
+            $r->post('/connexion', [ConnexionController::class, 'connecter'], ['nom' => 'core.connexion.envoyer', 'public' => true]);
+            $r->post('/deconnexion', [ConnexionController::class, 'deconnecter'], ['nom' => 'core.deconnexion', 'permission' => PermissionsNoyau::COMPTE_PERSONNEL]);
+            $r->get('/mot-de-passe', [MotDePasseController::class, 'formulaire'], ['nom' => 'core.mot_de_passe', 'permission' => PermissionsNoyau::COMPTE_PERSONNEL]);
+            $r->post('/mot-de-passe', [MotDePasseController::class, 'changer'], ['nom' => 'core.mot_de_passe.changer', 'permission' => PermissionsNoyau::COMPTE_PERSONNEL]);
+
+            // Réauthentification dans l'écran lui-même : fonctionne même si la mise à jour crée les tables de session.
+            $r->get('/mise-a-jour', [MiseAJourController::class, 'afficher'], ['nom' => 'core.mise_a_jour', 'public' => true]);
+            $r->post('/mise-a-jour', [MiseAJourController::class, 'appliquer'], ['nom' => 'core.mise_a_jour.appliquer', 'public' => true]);
+
+            $gerer = ['permission' => PermissionsNoyau::UTILISATEURS_GERER];
+            $r->get('/admin/utilisateurs', [UtilisateursController::class, 'liste'], ['nom' => 'core.utilisateurs'] + $gerer);
+            $r->get('/admin/utilisateurs/nouveau', [UtilisateursController::class, 'nouveau'], ['nom' => 'core.utilisateurs.nouveau'] + $gerer);
+            $r->post('/admin/utilisateurs', [UtilisateursController::class, 'creer'], ['nom' => 'core.utilisateurs.creer'] + $gerer);
+            $r->get('/admin/utilisateurs/{id:\d+}', [UtilisateursController::class, 'fiche'], ['nom' => 'core.utilisateurs.fiche'] + $gerer);
+            $r->post('/admin/utilisateurs/{id:\d+}', [UtilisateursController::class, 'modifier'], ['nom' => 'core.utilisateurs.modifier'] + $gerer);
+            foreach (['desactiver', 'reactiver', 'mot-de-passe', 'sessions', 'anonymiser'] as $action) {
+                $r->post('/admin/utilisateurs/{id:\d+}/'.$action, [UtilisateursController::class, str_replace('-', '', lcfirst(ucwords($action, '-')))], ['nom' => 'core.utilisateurs.'.str_replace('-', '_', $action)] + $gerer);
+            }
+
+            $r->get('/admin/parametres', [ParametresController::class, 'formulaire'], ['nom' => 'core.parametres', 'permission' => PermissionsNoyau::PARAMETRES_GERER]);
+            $r->post('/admin/parametres', [ParametresController::class, 'enregistrer'], ['nom' => 'core.parametres.enregistrer', 'permission' => PermissionsNoyau::PARAMETRES_GERER]);
         }, [], 'core');
     }
 
@@ -212,20 +278,24 @@ final class Kernel
 
         $pipeline = (new Pipeline())
             ->ajouter(new SecurityHeadersMiddleware('https' === parse_url($this->config->chaine('app.url'), PHP_URL_SCHEME)));
-        if ($this->config->estInstallee() && '' !== $this->config->chaine('db.dsn')) {
+        $avecBase = $this->config->estInstallee() && '' !== $this->config->chaine('db.dsn');
+        if ($avecBase) {
             $pipeline->ajouter(new MaintenanceMiddleware(
                 $this->conteneur->get(Migrateur::class),
                 $this->conteneur->get(Vues::class),
                 $this->conteneur->get(LoggerInterface::class),
             ));
+            $pipeline->ajouter($this->conteneur->get(SessionMiddleware::class));
+        } else {
+            $pipeline->ajouter(new ContexteAnonymeMiddleware());
         }
 
         try {
             // Les erreurs sont converties en réponse à l'intérieur du pipeline :
-            // les pages d'erreur reçoivent ainsi les en-têtes de sécurité.
-            return $pipeline->executer($requete, function (Request $r): Response {
+            // les pages d'erreur reçoivent ainsi les en-têtes de sécurité et les cookies de session.
+            return $pipeline->executer($requete, function (Request $r) use ($avecBase): Response {
                 try {
-                    return $this->dispatcher($r);
+                    return $this->dispatcher($r->avecAttribut('_verifier_csrf', $avecBase));
                 } catch (\Throwable $e) {
                     return $this->reponseErreur($r, $e);
                 }
@@ -243,6 +313,15 @@ final class Kernel
 
         [$route, $parametres] = $this->routes()->resoudre($requete->methode(), $requete->chemin());
         $requete = $requete->avecAttribut('_route', $route)->avecAttribut('_route_params', $parametres);
+
+        // Route trouvée (sinon 404/405 ci-dessus), puis jeton anti-CSRF, puis droits.
+        if (true === $requete->attribut('_verifier_csrf')) {
+            CsrfMiddleware::verifier($requete);
+        }
+        $refus = $this->controlerAcces($requete, $route);
+        if (null !== $refus) {
+            return $refus;
+        }
 
         $pipeline = new Pipeline();
         foreach ($route->middlewares() as $middleware) {
@@ -263,6 +342,70 @@ final class Kernel
 
             return $reponse;
         });
+    }
+
+    /**
+     * Contrôle d'accès côté serveur, avant tout contrôleur (SECURITY.md §2) :
+     * connexion exigée sauf route publique, changement de mot de passe imposé,
+     * puis permission de la route vérifiée par la Policy.
+     */
+    private function controlerAcces(Request $requete, Http\Route $route): ?Response
+    {
+        if ($route->estPublique()) {
+            return null;
+        }
+        $contexte = $requete->attribut(ContexteSession::ATTRIBUT);
+        $utilisateur = $contexte instanceof ContexteSession ? $contexte->utilisateur() : null;
+        if (null === $utilisateur) {
+            if ('GET' === $requete->methode() && !$requete->attendJson()) {
+                return Response::redirection('/connexion?retour='.rawurlencode($requete->chemin()));
+            }
+            throw HttpException::nonAuthentifie();
+        }
+        $autoriseesAvantChangement = ['core.mot_de_passe', 'core.mot_de_passe.changer', 'core.deconnexion'];
+        if ($utilisateur->doitChangerMotDePasse && !\in_array($route->nom(), $autoriseesAvantChangement, true)) {
+            if ('GET' === $requete->methode() && !$requete->attendJson()) {
+                return Response::redirection('/mot-de-passe');
+            }
+            throw HttpException::interdit();
+        }
+        if (null !== $route->permission() && !$this->conteneur->get(Policy::class)->autorise($utilisateur, $route->permission())) {
+            throw HttpException::interdit();
+        }
+
+        return null;
+    }
+
+    /**
+     * Entrées de navigation visibles par l'utilisateur (modules actifs puis administration).
+     *
+     * @return list<array{libelle: string, url: string}>
+     */
+    public function navigation(?Utilisateur $utilisateur): array
+    {
+        if (null === $utilisateur || $utilisateur->doitChangerMotDePasse) {
+            return [];
+        }
+        $policy = $this->conteneur->get(Policy::class);
+        $routes = $this->routes();
+        $entrees = [['libelle' => 'core.navigation.accueil', 'url' => '/']];
+        foreach ($this->modules()->menu() as $entree) {
+            if ((!isset($entree['permission']) || $policy->autorise($utilisateur, $entree['permission'])) && $routes->aNom($entree['route'])) {
+                try {
+                    $entrees[] = ['libelle' => $entree['libelle'], 'url' => $routes->url($entree['route'])];
+                } catch (\InvalidArgumentException) {
+                    // Route à paramètres : pas d'entrée de menu directe.
+                }
+            }
+        }
+        if ($policy->autorise($utilisateur, PermissionsNoyau::UTILISATEURS_GERER)) {
+            $entrees[] = ['libelle' => 'core.navigation.utilisateurs', 'url' => '/admin/utilisateurs'];
+        }
+        if ($policy->autorise($utilisateur, PermissionsNoyau::PARAMETRES_GERER)) {
+            $entrees[] = ['libelle' => 'core.navigation.parametres', 'url' => '/admin/parametres'];
+        }
+
+        return $entrees;
     }
 
     /** Portail non installé : toute page mène à l'assistant (ACCEPTANCE_TESTS 2.1). */

@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.connexion.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit">
+    <h1>{{ t('core.connexion.titre') }}</h1>
+    {% if deconnecte %}<p class="alerte alerte--succes" role="status">{{ t('core.connexion.deconnecte') }}</p>{% endif %}
+    {% if erreur %}<p class="alerte alerte--erreur" role="alert">{{ t(erreur) }}</p>{% endif %}
+    <form method="post" action="/connexion" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <input type="hidden" name="retour" value="{{ retour }}">
+        {% include 'composants/champ.html.twig' with {nom: 'identifiant', libelle: 'core.connexion.identifiant', valeur: identifiant, autocomplete: 'username'} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'core.connexion.mot_de_passe', type: 'password', autocomplete: 'current-password'} only %}
+        <button type="submit" class="bouton bouton--large"><span aria-hidden="true">→</span> {{ t('core.connexion.action') }}</button>
+    </form>
+    <p class="note">{{ t('core.connexion.oubli') }}</p>
+</div>
+{% endblock %}

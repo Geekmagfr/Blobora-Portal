@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.mot_de_passe.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit">
+    <h1>{{ t('core.mot_de_passe.titre') }}</h1>
+    {% if impose %}<p class="alerte alerte--info">{{ t('core.mot_de_passe.impose') }}</p>{% endif %}
+    <form method="post" action="/mot-de-passe" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'actuel', libelle: impose ? 'core.mot_de_passe.provisoire_actuel' : 'core.mot_de_passe.actuel', type: 'password', autocomplete: 'current-password', erreur: erreurs.actuel ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'nouveau', libelle: 'core.mot_de_passe.nouveau', aide: 'core.mot_de_passe.aide', parametres: {minimum: minimum}, type: 'password', autocomplete: 'new-password', erreur: erreurs.nouveau ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'confirmation', libelle: 'core.mot_de_passe.confirmation', type: 'password', autocomplete: 'new-password', erreur: erreurs.confirmation ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.mot_de_passe.action') }}</button>
+    </form>
+</div>
+{% endblock %}
