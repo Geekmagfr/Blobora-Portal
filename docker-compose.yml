@@ -1,0 +1,54 @@
+# portail-asso — environnement de développement local.
+#   docker compose up -d
+#   docker compose exec app composer install
+#   docker compose exec app bin/console migrate
+# Portail : http://localhost:8080   ·   Mailpit : http://localhost:8025
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/portail-asso
+    environment:
+      PORTAIL_APP_ENV: dev
+      PORTAIL_APP_URL: http://localhost:8080
+      PORTAIL_DB_DSN: "mysql:host=db;port=3306;dbname=portail;charset=utf8mb4"
+      PORTAIL_DB_UTILISATEUR: portail
+      PORTAIL_DB_MOT_DE_PASSE: portail
+      # Tant que l'assistant d'installation (phase 2) n'existe pas, l'instance
+      # de développement est déclarée installée par l'environnement.
+      PORTAIL_INSTALLEE: "1"
+      PORTAIL_TEST_DB_DSN: "mysql:host=db;port=3306;dbname=portail_test;charset=utf8mb4"
+      PORTAIL_TEST_DB_UTILISATEUR: portail
+      PORTAIL_TEST_DB_MOT_DE_PASSE: portail
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: racine
+      MARIADB_DATABASE: portail
+      MARIADB_USER: portail
+      MARIADB_PASSWORD: portail
+    volumes:
+      - db-donnees:/var/lib/mysql
+      - ./docker/db-init.sql:/docker-entrypoint-initdb.d/10-portail-test.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+
+volumes:
+  db-donnees:
