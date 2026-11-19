@@ -28,6 +28,32 @@ echec() { printf '\n✗ %s\n' "$1" >&2; exit 1; }
 
 cd "$RACINE"
 
+etape "Outils nécessaires"
+manquants=0
+for outil in git "$PHP" "$COMPOSER" unzip; do
+    if ! command -v "$outil" >/dev/null 2>&1; then
+        echo "✗ Commande introuvable : $outil" >&2
+        manquants=1
+    fi
+done
+if [ "$manquants" -eq 1 ]; then
+    echec "Outils manquants : installez-les puis relancez (INSTALLATION.md §4.1 ; Composer : https://getcomposer.org/download/)."
+fi
+if ! "$PHP" -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);'; then
+    echec "PHP $("$PHP" -r 'echo PHP_VERSION;') est trop ancien : 8.2 minimum (8.4 recommandé)."
+fi
+for extension in pdo_mysql mbstring intl fileinfo openssl; do
+    if ! "$PHP" -m | grep -qix "$extension"; then
+        paquet="php8.4-$extension"
+        [ "$extension" = "pdo_mysql" ] && paquet="php8.4-mysql"
+        echec "Extension PHP manquante : $extension (paquet $paquet ou équivalent)."
+    fi
+done
+if ! "$PHP" -m | grep -qix -e gd -e imagick; then
+    echec "Extension PHP manquante : gd (paquet php8.4-gd)."
+fi
+echo "git, PHP $("$PHP" -r 'echo PHP_VERSION;'), Composer et extensions : OK"
+
 etape "Vérification de l'arbre de travail"
 # Fichiers modifiés, indexés ou nouveaux (hors .gitignore, donc hors var/ et vendor/).
 if [ -n "$(git status --porcelain)" ]; then

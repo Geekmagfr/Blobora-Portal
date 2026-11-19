@@ -48,7 +48,12 @@ Utilisé pour le VPS de test d'Eric ; convient aussi à une production administr
 
 ```bash
 # Paquets (Debian/Ubuntu ; adapter sinon)
-sudo apt install apache2 mariadb-server php8.4 php8.4-mysql php8.4-mbstring php8.4-intl php8.4-gd php8.4-xml php8.4-curl composer git
+sudo apt install apache2 mariadb-server php8.4 php8.4-mysql php8.4-mbstring php8.4-intl php8.4-gd php8.4-xml php8.4-curl php8.4-zip git unzip
+# Composer : installateur officiel, empreinte vérifiée (le paquet apt peut tirer une autre version de PHP)
+cd /tmp && php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+[ "$(curl -fsSL https://composer.github.io/installer.sig)" = "$(php -r "echo hash_file('sha384', 'composer-setup.php');")" ] \
+    && sudo php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+rm -f composer-setup.php && composer --version
 sudo a2enmod rewrite headers
 # Base
 sudo mariadb -e "CREATE DATABASE portail_asso CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER 'portail'@'localhost' IDENTIFIED BY 'mot-de-passe-fort'; GRANT ALL ON portail_asso.* TO 'portail'@'localhost';"
