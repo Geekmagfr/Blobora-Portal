@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Kernel;
 
+use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Http\ContexteSession;
+use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
@@ -23,6 +26,9 @@ final class Vues
 
     /** @var array<string, mixed> */
     private array $globales = [];
+
+    /** @var ?\Closure(?Utilisateur): list<array{libelle: string, url: string}> */
+    private ?\Closure $navigation = null;
 
     public function __construct(
         string $dossierTemplates,
@@ -59,6 +65,12 @@ final class Vues
         }
     }
 
+    /** @param \Closure(?Utilisateur): list<array{libelle: string, url: string}> $navigation */
+    public function definirNavigation(\Closure $navigation): void
+    {
+        $this->navigation = $navigation;
+    }
+
     public function globale(string $nom, mixed $valeur): void
     {
         $this->globales[$nom] = $valeur;
@@ -76,7 +88,17 @@ final class Vues
                 ],
                 'csp_nonce' => (string) $requete->attribut('csp_nonce', ''),
             ];
+            $session = $requete->attribut(ContexteSession::ATTRIBUT);
+            if ($session instanceof ContexteSession) {
+                $contexte += [
+                    'utilisateur' => $session->utilisateur(),
+                    'csrf' => ['champ' => CsrfMiddleware::CHAMP, 'jeton' => $session->jetonCsrf()],
+                    'messages' => $session->messagesAAfficher(),
+                    'navigation' => null === $this->navigation ? [] : ($this->navigation)($session->utilisateur()),
+                ];
+            }
         }
+        $contexte += ['utilisateur' => null, 'csrf' => null, 'messages' => [], 'navigation' => []];
 
         return $this->twig->render($gabarit, $contexte);
     }
