@@ -12,15 +12,29 @@ final class RacineTemporaire
 {
     public readonly string $chemin;
 
-    public function __construct()
+    /** @param bool $copierMigrations copie (au lieu d'un lien) pour pouvoir y ajouter des migrations */
+    public function __construct(bool $copierMigrations = false)
     {
         $projet = \dirname(__DIR__, 2);
         $this->chemin = sys_get_temp_dir().'/portail-test-'.bin2hex(random_bytes(6));
         mkdir($this->chemin.'/var', 0o777, true);
         mkdir($this->chemin.'/src/Modules', 0o777, true);
-        foreach (['templates', 'translations', 'migrations'] as $dossier) {
+        foreach (['templates', 'translations'] as $dossier) {
             symlink($projet.'/'.$dossier, $this->chemin.'/'.$dossier);
         }
+        if ($copierMigrations) {
+            mkdir($this->chemin.'/migrations/core', 0o777, true);
+            foreach (glob($projet.'/migrations/core/*') ?: [] as $fichier) {
+                copy($fichier, $this->chemin.'/migrations/core/'.basename($fichier));
+            }
+        } else {
+            symlink($projet.'/migrations', $this->chemin.'/migrations');
+        }
+    }
+
+    public function ajouterMigration(string $nom, string $sql): void
+    {
+        file_put_contents($this->chemin.'/migrations/core/'.$nom, $sql);
     }
 
     /** @param array<string, mixed> $config */

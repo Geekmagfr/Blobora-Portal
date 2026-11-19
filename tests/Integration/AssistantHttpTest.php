@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Tests\Integration;
+
+use PHPUnit\Framework\TestCase;
+use PortailAsso\Core\Kernel\Config;
+use PortailAsso\Core\Kernel\Console\Console;
+use PortailAsso\Core\Kernel\Http\Request;
+use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use PortailAsso\Tests\Support\BaseDeTest;
+use PortailAsso\Tests\Support\RacineTemporaire;
+
+/** ACCEPTANCE_TESTS 2.1, 2.3, 2.6, 2.7, 2.8 — parcours HTTP de l'assistant et maintenance. */
+final class AssistantHttpTest extends TestCase
+{
+    private const JETON = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    private \PDO $pdo;
+
+    private RacineTemporaire $racine;
+
+    protected function setUp(): void
+    {
+        $this->pdo = BaseDeTest::pdoOuIgnorer($this);
+        BaseDeTest::vider($this->pdo);
+        $this->racine = new RacineTemporaire(copierMigrations: true);
+    }
+
+    protected function tearDown(): void
+    {
+        if (isset($this->racine)) {
+            $this->racine->supprimer();
+        }
+        if (isset($this->pdo)) {
+            BaseDeTest::vider($this->pdo);
+        }
+    }
+
+    /**
+     * Un nouveau noyau par requête, comme en production (une requête = un processus).
+     *
+     * @param array<string, mixed> $post
+     */
+    private function requete(string $methode, string $uri, array $post = []): Response
+    {
+        $kernel = new Kernel($this->racine->chemin, Config::charger($this->racine->chemin.'/var', []), new ModuleRegistry());
+        if ([] !== $post) {
+            $post['_jeton'] = self::JETON;
+        }
+
+        return $kernel->handle(Request::creer($methode, $uri, $post, ['Host' => 'portail.example.org'], ['pa_install_jeton' => self::JETON]));
+    }
+
+    /**
+     * @param array<string, mixed> $surcharge
+     *
+     * @return array<string, mixed>
+     */
+    private function formulaire(array $surcharge = []): array
+    {
+        return $surcharge + [
+            'db_hote' => '127.0.0.1',
+            'db_port' => '3306',
+            'db_base' => 'portail_test',
+            'db_utilisateur' => BaseDeTest::utilisateur(),
+            'db_mot_de_passe' => BaseDeTest::motDePasse(),
+            'association' => 'Léognan en transition',
+            'fuseau' => 'Europe/Paris',
+            'admin_identifiant' => 'eric',
+            'admin_nom' => 'Eric',
+            'admin_mot_de_passe' => 'une phrase de passe solide',
+            'admin_confirmation' => 'une phrase de passe solide',
+            'action' => 'installer',
+        ];
+    }
+
+    protected function assertPreconditions(): void
+    {
+        $dsn = BaseDeTest::dsn();
+        if (!str_contains($dsn, 'host=127.0.0.1') || !str_contains($dsn, 'port=3306') || !str_contains($dsn, 'dbname=portail_test')) {
+            self::markTestSkipped('Ce test suppose la base de test sur 127.0.0.1:3306/portail_test.');
+        }
+    }
+
+    public function testTesterLaConnexion(): void
+    {
+        $mauvais = $this->requete('POST', '/install', $this->formulaire(['action' => 'tester', 'db_mot_de_passe' => 'faux']));
+        self::assertSame(200, $mauvais->statut());
+        self::assertStringContainsString('l&#039;utilisateur ou le mot de passe est incorrect', $mauvais->corps());
+        self::assertStringNotContainsString('SQLSTATE', $mauvais->corps(), 'aucun détail technique affiché');
+        self::assertStringNotContainsString('1045', $mauvais->corps());
+
+        $bon = $this->requete('POST', '/install', $this->formulaire(['action' => 'tester']));
+        self::assertStringContainsString('Connexion réussie.', $bon->corps());
+        self::assertFileDoesNotExist($this->racine->chemin.'/var/config.php', 'un test n\'écrit rien');
+    }
+
+    public function testLesMotsDePasseAdministrateurNeSontJamaisReaffiches(): void
+    {
+        $reponse = $this->requete('POST', '/install', $this->formulaire(['admin_confirmation' => 'différente et assez longue']));
+
+        self::assertSame(422, $reponse->statut());
+        self::assertStringContainsString('Les deux mots de passe ne sont pas identiques.', $reponse->corps());
+        self::assertStringNotContainsString('une phrase de passe solide', $reponse->corps());
+        self::assertStringContainsString('value="Léognan en transition"', $reponse->corps(), 'les autres champs sont conservés');
+    }
+
+    public function testParcoursCompletPuisVerrouillage(): void
+    {
+        self::assertSame('/install', $this->requete('GET', '/')->entete('Location'));
+
+        $resultat = $this->requete('POST', '/install', $this->formulaire());
+
+        self::assertSame(200, $resultat->statut(), $resultat->corps());
+        self::assertStringContainsString('Installation terminée avec succès', $resultat->corps());
+        self::assertStringContainsString('Accéder au portail', $resultat->corps());
+        self::assertFileExists($this->racine->chemin.'/var/installed.lock');
+
+        self::assertSame(404, $this->requete('GET', '/install')->statut(), 'l\'assistant n\'existe plus');
+        self::assertSame(404, $this->requete('POST', '/install', $this->formulaire())->statut());
+        $accueil = $this->requete('GET', '/');
+        self::assertSame(200, $accueil->statut());
+        self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM utilisateurs WHERE role = 'admin'")->fetchColumn());
+    }
+
+    public function testMaintenanceTantQuUneMigrationAttend(): void
+    {
+        $this->requete('POST', '/install', $this->formulaire());
+        self::assertSame(200, $this->requete('GET', '/')->statut());
+
+        // Nouvelle version déployée : une migration du noyau attend.
+        $this->racine->ajouterMigration('0099_essai_maintenance.sql', 'CREATE TABLE essai_maintenance (id INT);');
+
+        $page = $this->requete('GET', '/');
+        self::assertSame(503, $page->statut());
+        self::assertStringContainsString('Mise à jour en cours', $page->corps());
+        self::assertSame('300', $page->entete('Retry-After'));
+        self::assertNotNull($page->entete('Content-Security-Policy'));
+        self::assertSame(503, $this->requete('GET', '/api/v1/x')->statut());
+        self::assertSame(200, $this->requete('GET', '/sante')->statut(), '/sante reste disponible pour la supervision');
+
+        // Mise à jour comme le ferait deploy.sh : bin/console migrate.
+        $kernel = new Kernel($this->racine->chemin, Config::charger($this->racine->chemin.'/var', []), new ModuleRegistry());
+        $sortie = fopen('php://memory', 'w+');
+        self::assertIsResource($sortie);
+        self::assertSame(0, (new Console($kernel, $sortie, $sortie))->executer(['migrate']));
+
+        self::assertSame(200, $this->requete('GET', '/')->statut());
+        self::assertStringContainsString('Migration appliquée : core/0099 essai maintenance', implode('', $this->racine->logs()), 'une ligne de journal technique est écrite');
+    }
+}
