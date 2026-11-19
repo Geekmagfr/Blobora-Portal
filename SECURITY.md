@@ -57,9 +57,14 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 
 ## 8. Configuration et secrets
 
-- `var/config.php` (identifiants SQL, clé d'application, jeton de cron) hors racine web, `chmod 600`, exclu du dépôt (`.gitignore`) ; le dépôt ne contient aucun secret, aucune base, aucun upload.
+- `var/config.php` (identifiants SQL, clé d'application, jeton de cron) hors racine web, droits `0640` (propriétaire et groupe du serveur web, jamais « les autres » ; le groupe permet à `deploy.sh` et `bin/console` de le lire), exclu du dépôt (`.gitignore`) ; le dépôt ne contient aucun secret, aucune base, aucun upload.
 - Les paramètres applicatifs non secrets vivent en base (`parametres`).
 - Installateur verrouillé par `var/installed.lock` ; ses routes ne sont pas enregistrées une fois le verrou présent ; aucun fichier d'installation autonome ne reste exécutable.
+- **Fenêtre d'installation ouverte (décision du 19/11/2026)** : l'assistant n'exige pas de jeton ; tant que l'installation n'est pas terminée, le premier visiteur peut la réaliser et créer l'administrateur. Mesure compensatoire : installer **immédiatement** après le déploiement (`INSTALLATION.md §4`). Si le risque devient inacceptable (serveur exposé longtemps avant installation), un jeton d'installation lu dans `var/` pourra être ajouté sans changer le reste.
+- **Pas de prise de contrôle par réinstallation** : si `installed.lock` disparaît, l'assistant refuse une base contenant déjà un administrateur (hors reprise d'une installation interrompue, reconnue par `var/install-progression.json`).
+- Formulaires de l'assistant protégés contre le CSRF par double soumission (cookie `HttpOnly`, `SameSite=Strict`, chemin `/install`, recopié dans le formulaire), en l'absence de session avant la phase 3.
+- Les messages d'erreur de connexion SQL de l'assistant sont génériques ; le détail va dans `var/logs/install-*.log`, mots de passe masqués.
+- La vérification « fichiers internes inaccessibles depuis le web » est faite par le navigateur, sur la même origine : le serveur ne s'appelle jamais lui-même à une adresse déduite de l'en-tête `Host` (risque de requête forgée vers un tiers).
 
 ## 9. Journaux et logs
 

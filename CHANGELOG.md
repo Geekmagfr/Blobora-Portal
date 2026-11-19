@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 2 — Installation et mise à jour
+- Assistant d'installation web (`/install`) : vérification du serveur (PHP, extensions, droits sur `var/`, réécriture d'URL, HTTPS, protection des fichiers internes vérifiée par le navigateur), test de connexion à la base avec messages compréhensibles, association et fuseau horaire, compte administrateur (12 caractères minimum, confirmation), choix des modules.
+- Exécution en dix étapes affichées, **reprenable** après un échec sans rejouer les étapes réussies ; écriture de `var/config.php` (0640) et de `var/installed.lock` ; assistant inaccessible ensuite.
+- Refus d'installer sur une base contenant déjà un administrateur (pas de prise de contrôle si le verrou disparaît).
+- Toute page mène à l'assistant tant que le portail n'est pas installé ; `/api/*` répond 503.
+- Protection anti-CSRF des formulaires de l'assistant (double soumission par cookie).
+- `bin/console install --admin <identifiant>` : même installation en ligne de commande.
+- Page « Mise à jour en cours » (503) tant que des migrations attendent ; `/sante` reste disponible.
+- Migration `core/0002_utilisateurs` (comptes ; clé étrangère `parametres.modifie_par`).
+- « Installé » signifie désormais : `var/installed.lock` présent (ou `PORTAIL_INSTALLEE=1` pour les tests).
+- `deploy.sh` : détection de l'installation par le verrou, tolérance aux fichiers de `var/` appartenant au serveur web. Logs créés en 0660.
+
 ### Phase 1 — Socle technique
 - Noyau HTTP : point d'entrée unique `public/index.php`, requête/réponse, routeur (paramètres nommés, contraintes, groupes, 404/405), pipeline de middlewares, conteneur de services.
 - En-têtes de sécurité sur toutes les réponses, y compris les pages d'erreur : CSP avec nonce, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS en HTTPS.

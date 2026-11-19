@@ -41,9 +41,11 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 2.3 | « Tester la connexion » avec des identifiants faux affiche un message compréhensible sans détail technique ; avec les bons, « Connexion réussie » | AUTO |
 | 2.4 | Mot de passe administrateur < 12 caractères ou confirmation différente → refus avec message ; stocké haché (`password_verify` passe, la colonne ne contient pas le clair) | AUTO |
 | 2.5 | L'exécution affiche les étapes dans l'ordre d'`INSTALLATION.md §6` et les coche ; en cas d'échec à l'étape N, les étapes 1..N-1 ne sont pas rejouées à la reprise | AUTO |
-| 2.6 | À la fin : `var/config.php` existe en `0600`, `var/installed.lock` existe, l'administrateur peut se connecter (phase 3) ou, avant la phase 3, est présent en base avec le rôle `admin` | AUTO + VPS |
+| 2.6 | À la fin : `var/config.php` existe en `0640` (jamais lisible par « les autres »), `var/installed.lock` existe, l'administrateur peut se connecter (phase 3) ou, avant la phase 3, est présent en base avec le rôle `admin` | AUTO + VPS |
 | 2.7 | Avec `installed.lock` présent, `/install` renvoie 404 et les routes d'installation ne figurent pas dans la table de routage | AUTO |
-| 2.8 | Mise à jour : si une migration de `migrations/core/` ou d'un module actif n'est pas appliquée, toute requête d'un non-administrateur renvoie une page « maintenance » et l'administrateur voit `/mise-a-jour` listant les migrations en attente par composant ; après exécution, le portail fonctionne et une ligne de journal technique est écrite | AUTO + VPS |
+| 2.8 | Mise à jour : si une migration de `migrations/core/` ou d'un module actif n'est pas appliquée, toute requête (sauf `/sante`) renvoie une page « maintenance » (503, `Retry-After`) ; `./deploy.sh` ou `bin/console migrate` applique les migrations ; ensuite le portail fonctionne et une ligne de journal technique est écrite. *L'écran web `/mise-a-jour` réservé à l'administrateur est déplacé en phase 3 (critère 3.12), faute d'authentification avant celle-ci.* | AUTO + VPS |
+| 2.11 | Si `installed.lock` a disparu, l'assistant refuse une base contenant déjà un administrateur (pas de prise de contrôle par réinstallation) | AUTO |
+| 2.12 | Les formulaires de l'assistant sont refusés (400) sans jeton anti-CSRF valide | AUTO |
 | 2.9 | Installation complète sur le VPS, depuis un navigateur, sans ligne de commande après `deploy.sh`, en moins de 10 minutes | VPS |
 | 2.10 | `bin/console install --admin <nom> [--demo]` réalise la même installation en ligne de commande (développement, CI) | AUTO |
 
@@ -62,6 +64,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 3.9 | Un administrateur ne peut ni se désactiver ni se rétrograder s'il est le dernier administrateur actif | AUTO |
 | 3.10 | Gabarit du portail : barre de navigation avec les entrées de menu déclarées par les modules actifs, menu utilisateur (nom, rôle, déconnexion), rendu utilisable à 360 px de large | VPS |
 | 3.11 | Toutes les chaînes affichées proviennent de `translations/fr/*.php` (test : aucune chaîne française en dur dans `templates/` hors fixtures) | AUTO |
+| 3.12 | Écran `/mise-a-jour` (venu de la phase 2) : pendant la maintenance, l'administrateur connecté voit les migrations en attente par composant, un rappel de sauvegarde, et peut les appliquer ; tout autre utilisateur voit la page « maintenance » | AUTO + VPS |
 
 ### Phase 4 — Journal, fichiers, paramètres, tâches (`phase-04-journal-fichiers-parametres`)
 

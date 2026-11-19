@@ -52,13 +52,18 @@ sudo apt install apache2 mariadb-server php8.4 php8.4-mysql php8.4-mbstring php8
 sudo a2enmod rewrite headers
 # Base
 sudo mariadb -e "CREATE DATABASE portail_asso CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER 'portail'@'localhost' IDENTIFIED BY 'mot-de-passe-fort'; GRANT ALL ON portail_asso.* TO 'portail'@'localhost';"
+# Votre compte dans le groupe du serveur web : deploy.sh et bin/console doivent pouvoir
+# lire var/config.php et écrire dans var/, que l'assistant (exécuté par Apache) a créés.
+sudo usermod -aG www-data $USER    # puis se déconnecter / reconnecter
 # Code
 sudo mkdir -p /var/www/portail-asso && sudo chown $USER:www-data /var/www/portail-asso
 git clone https://github.com/Geekmagfr/portail-asso.git /var/www/portail-asso
 cd /var/www/portail-asso && ./deploy.sh
 ```
 
-VirtualHost Apache : `DocumentRoot /var/www/portail-asso/public`, `AllowOverride All` sur ce dossier, HTTPS via certbot. Un exemple complet est dans `docs/apache-vhost.example.conf`.
+VirtualHost Apache : `DocumentRoot /var/www/portail-asso/public`, `AllowOverride All` sur ce dossier, HTTPS via certbot. Un exemple complet est dans `docs/apache-vhost.example.conf` (remplacer `portail.example.org` par le sous-domaine retenu).
+
+Ouvrir ensuite l'adresse du site : l'assistant d'installation (§6) démarre. **Faites-le aussitôt après le déploiement** : tant que l'installation n'est pas terminée, toute personne qui atteint l'adresse peut la réaliser à votre place (voir `SECURITY.md §8`).
 
 ### 4.2. Tester une branche de phase
 
@@ -110,19 +115,36 @@ Déclenché automatiquement tant que `var/installed.lock` n'existe pas.
 | 1. Prérequis | Version PHP, extensions, droits d'écriture sur `var/`, `mod_rewrite`, HTTPS, test d'accès à `var/` depuis le web (doit échouer). Bloquant ou avertissement selon le point. |
 | 2. Base de données | Hôte, port, base, utilisateur, mot de passe. Bouton **Tester la connexion** → « Connexion réussie » ou message d'erreur compréhensible, sans détail technique (détail dans les logs). |
 | 3. Association et administrateur | Nom de l'association, fuseau horaire, identifiant et mot de passe de l'administrateur (12 caractères minimum, confirmation). |
-| 4. Modules et démo | Modules à activer (Stock coché par défaut) ; case « Charger les données de démonstration » (base vide uniquement). |
-| 5. Exécution | Liste d'étapes cochées au fil de l'eau : écriture de `var/config.php` → migrations du noyau → migrations des modules activés → administrateur → valeurs par défaut → répertoires → démo éventuelle → contrôle final → écriture de `installed.lock`. |
-| 6. Fin | « Installation terminée » et bouton **Accéder au portail**, qui mène à la page de connexion. Si la démo a été chargée, la bannière « Mode démo actif » apparaît sur toutes les pages après connexion. |
+| 4. Modules et démo | Modules à activer (tous ceux disponibles sont cochés par défaut ; aucun avant la phase 5) ; case « Charger les données de démonstration » (désactivée tant qu'aucun module ne fournit de jeu de démonstration, phase 20). |
+| 5. Exécution | Liste d'étapes, chacune marquée *Fait*, *Déjà fait*, *Sans objet*, *Échec* ou *Non réalisé* : connexion à la base (et refus si elle contient déjà un administrateur) → écriture de `var/config.php` (droits `0640`) → migrations du noyau → migrations des modules choisis → administrateur → valeurs initiales → dossiers de données → démo → contrôle final → écriture de `installed.lock`. |
+| 6. Fin | « Installation terminée » et bouton **Accéder au portail**. À partir de la phase 3, il mène à la page de connexion. |
 
-En cas d'échec à une étape : l'étape fautive et un message clair sont affichés, les détails vont dans `var/logs/install.log`, et l'assistant propose de **reprendre** à l'étape échouée (les étapes réussies ne sont pas rejouées).
+Toute page du portail mène à l'assistant tant qu'il n'est pas installé (`/api/*` répond 503 en JSON). Une fois `var/installed.lock` écrit, l'adresse `/install` n'existe plus.
 
-Première ouverture : la consultation publique étant désactivée par défaut, la page d'accueil est la page de connexion.
+En cas d'échec à une étape : l'étape fautive et un message clair sont affichés, les détails vont dans `var/logs/install-AAAA-MM-JJ.log`, et l'assistant propose de **réessayer** : les étapes réussies (notées dans `var/install-progression.json`) ne sont pas rejouées, à condition d'utiliser la même base et le même identifiant administrateur.
+
+Les mots de passe de l'administrateur ne sont jamais réaffichés dans le formulaire ; celui de la base l'est, pour éviter de le ressaisir après « Tester la connexion ».
+
+### En ligne de commande
+
+```bash
+PORTAIL_DB_DSN="mysql:host=localhost;port=3306;dbname=portail_asso;charset=utf8mb4" \
+PORTAIL_DB_UTILISATEUR=portail PORTAIL_DB_MOT_DE_PASSE='…' \
+php bin/console install --admin eric --association "Léognan en transition" [--modules stock] [--fuseau Europe/Paris]
+```
+
+Le mot de passe de l'administrateur est lu dans la variable `PORTAIL_ADMIN_MOT_DE_PASSE` ou demandé sur l'entrée standard (jamais en argument, il serait visible dans la liste des processus). Mêmes étapes, même reprise que l'assistant.
 
 ## 7. Mise à jour
 
 1. Sauvegarder (§9).
 2. Remplacer les fichiers par ceux de la nouvelle version (archive) ou `git pull` + `./deploy.sh` (Git). Ne jamais écraser `var/`.
-3. Ouvrir le portail : si la version du code dépasse `parametres.app.version_schema`, l'écran **Mettre à jour** apparaît (administrateur uniquement, le reste du portail est en maintenance). Il liste les migrations en attente par composant, rappelle la sauvegarde, puis les applique et journalise.
+3. Tant que des migrations attendent (noyau ou module actif), le portail affiche une page « Mise à jour en cours » (HTTP 503, `/sante` reste disponible). Appliquer les migrations :
+   - **par Git** : `./deploy.sh` les applique automatiquement ;
+   - **sinon** : `php bin/console migrate` si vous avez un accès SSH ;
+   - **sans accès shell** (hébergement mutualisé) : l'écran web **Mettre à jour**, réservé à l'administrateur connecté, arrive avec la phase 3. Il listera les migrations en attente par composant, rappellera la sauvegarde, puis les appliquera.
+
+   Chaque migration appliquée est tracée dans `var/logs/`.
 4. Lire `CHANGELOG.md` pour les changements de comportement.
 
 Les migrations ne sont jamais destructrices sans mention explicite dans `CHANGELOG.md`.
