@@ -25,6 +25,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 | 0011 | **Monolithe modulaire : un noyau + des modules dans une seule application** | Authentification unique sans SSO, une base, une session, une installation ; chaque module reste isolé (tables préfixées, permissions, routes, migrations propres) | Applications séparées reliées par OIDC ; micro-services |
 | 0012 | **Rôles globaux, permissions déclarées par module** | Simple pour une association ; un rôle par module reste possible plus tard en ajoutant une table `utilisateurs_roles_modules` | Rôles par module dès le départ |
 | 0013 | **Déploiement par Git sur le VPS de test, archive ZIP pour la distribution** | Itérations rapides pendant le développement (`git pull` + `deploy.sh`) ; les associations sans accès shell reçoivent une archive avec `vendor/` construite par la CI | FTP manuel à chaque itération ; `vendor/` commité |
+| 0014 | **Routeur, conteneur et console écrits dans le noyau ; dépendances d'exécution limitées à Twig et psr/log** | Besoins simples et stables ; surface d'attaque et maintenance réduites ; archive de distribution légère. Une bibliothèque n'est ajoutée qu'au moment où une phase en a réellement besoin (images, QR codes, PDF) | Routeur et conteneur tiers, `symfony/console` dès le socle |
 
 ---
 
@@ -87,7 +88,7 @@ Un module est un dossier `src/Modules/<Nom>/` qui expose une classe `Module` dé
 | Serveur | Apache 2.4, `mod_rewrite`, `.htaccess` fourni | Nginx documenté en annexe (`INSTALLATION.md`) |
 | Langage | PHP ≥ 8.2, cible **8.4** ; `declare(strict_types=1)` partout | Typage strict, enums natives pour rôles, statuts, types d'événement |
 | Base | MySQL ≥ 8.0 ou MariaDB ≥ 10.6, `utf8mb4`, InnoDB, colonnes JSON | Accès exclusivement par **PDO** avec requêtes préparées |
-| Dépendances PHP | Composer, dépendances **vendorisées dans l'archive de distribution** (l'utilisateur FTP n'exécute pas Composer) | Liste minimale : routeur léger, Twig, `symfony/console` (CLI optionnelle), `endroid/qr-code`, `intervention/image` ou GD natif, `phpunit` (dev), `phpstan` + `php-cs-fixer` (dev) |
+| Dépendances PHP | Composer, dépendances **vendorisées dans l'archive de distribution** (l'utilisateur FTP n'exécute pas Composer) | Exécution : `twig/twig`, `psr/log` (ADR 0014). Ajouts prévus, chacun justifié dans la PR de sa phase : `endroid/qr-code` (phase 15), traitement d'image par GD natif ou `intervention/image` (phase 4). Développement : `phpunit`, `phpstan`, `php-cs-fixer` |
 | Vues | Twig, auto-échappement activé | Composants réutilisables : fiche consultation/édition, formulaire d'action rapide, liste filtrable |
 | Front | HTML sémantique, CSS moderne (variables, grid, sans framework lourd), **htmx** pour les mises à jour partielles, JS vanilla pour caméra, QR, mode édition | Aucun bundler requis ; un `Makefile` optionnel minifie |
 | PWA | `manifest.webmanifest` + service worker **« réseau d'abord »** (cache des ressources statiques uniquement) | Le hors ligne de données est explicitement hors périmètre tant que son comportement n'est pas spécifié |

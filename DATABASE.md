@@ -377,6 +377,8 @@ Index : (entite_type, entite_id, le), (utilisateur_id, le), (type_evenement, le)
 ## 14. Système
 
 ### `parametres`
+*Créée par `core/0001_parametres` (phase 1). La clé étrangère `modifie_par → utilisateurs(id)` est ajoutée par la migration qui crée `utilisateurs` (phase 3).*
+
 cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `association.nom`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors`, `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree_min`, `fichiers.taille_max_mo`, `images.largeur_max` (1600), `cron.jeton_hash`, `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
 
 ### `migrations`

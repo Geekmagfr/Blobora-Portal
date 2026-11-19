@@ -84,9 +84,21 @@ Une migration déjà appliquée par une branche de phase n'est pas annulée par 
 git clone https://github.com/Geekmagfr/portail-asso.git && cd portail-asso
 docker compose up -d        # PHP-Apache 8.4 sur http://localhost:8080, MariaDB, Mailpit sur :8025
 docker compose exec app composer install
-# puis ouvrir http://localhost:8080 → assistant, ou :
-docker compose exec app bin/console install --admin eric --demo
-docker compose exec app composer test
+docker compose exec app bin/console migrate
+docker compose exec app composer verifier   # style + analyse statique + tests
+```
+
+Tant que l'assistant d'installation (phase 2) n'existe pas, l'instance Docker est déclarée installée par la variable `PORTAIL_INSTALLEE=1` et configurée par les variables `PORTAIL_DB_*` de `docker-compose.yml`. À partir de la phase 2 : ouvrir http://localhost:8080 pour l'assistant, ou `bin/console install --admin <nom> [--demo]`.
+
+Commandes utiles :
+
+```bash
+bin/console migrate            # applique les migrations en attente
+bin/console migrations:etat    # état des migrations
+bin/console modules            # modules disponibles et actifs
+composer test                  # PHPUnit (tests d'intégration ignorés si la base de test est absente)
+composer analyse               # PHPStan niveau 6
+composer cs / composer cs-fix  # style PSR-12 / Symfony
 ```
 
 ## 6. Assistant d'installation
