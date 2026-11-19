@@ -1,0 +1,9 @@
+parameters:
+    level: 6
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - tests/Fixtures/racine/*
+    tmpDir: var/cache/phpstan
+    treatPhpDocTypesAsCertain: false

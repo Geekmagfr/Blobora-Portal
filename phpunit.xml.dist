@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         failOnRisky="true"
+         failOnWarning="true"
+         beStrictAboutOutputDuringTests="true">
+    <testsuites>
+        <testsuite name="Unitaires">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Integration">
+            <directory>tests/Integration</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+    <php>
+        <ini name="error_reporting" value="-1"/>
+        <!-- Base de test : surchargée par les variables d'environnement (CI, Docker). -->
+        <env name="PORTAIL_TEST_DB_DSN" value="mysql:host=127.0.0.1;port=3306;dbname=portail_test;charset=utf8mb4" force="false"/>
+        <env name="PORTAIL_TEST_DB_UTILISATEUR" value="portail" force="false"/>
+        <env name="PORTAIL_TEST_DB_MOT_DE_PASSE" value="portail" force="false"/>
+    </php>
+</phpunit>
