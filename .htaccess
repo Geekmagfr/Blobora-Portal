@@ -1,0 +1,14 @@
+# portail-asso — racine du projet.
+# Si l'hébergement impose cette racine comme DocumentRoot, toute requête est
+# renvoyée vers public/ : src/, var/, vendor/, migrations/… restent inaccessibles.
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

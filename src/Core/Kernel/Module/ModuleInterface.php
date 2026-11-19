@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Core\Kernel\Module;
+
+use PortailAsso\Core\Kernel\Container;
+use PortailAsso\Core\Kernel\Http\RouteCollection;
+
+/**
+ * Contrat d'un module (ARCHITECTURE.md §2.1). Le noyau ne connaît aucun module
+ * par son nom : tout passe par ces déclarations.
+ */
+interface ModuleInterface
+{
+    /** Identifiant court, stable, en minuscules : "stock", "adherents"… Sert de préfixe de tables et de permissions. */
+    public function id(): string;
+
+    public function libelle(): string;
+
+    public function version(): string;
+
+    /** @return array<string, string> contraintes : ['core' => '>=0.1', 'stock' => '>=0.2'] */
+    public function dependances(): array;
+
+    /** Enregistre les routes du module ; le noyau a déjà ouvert un groupe portant le composant. */
+    public function routes(RouteCollection $routes): void;
+
+    /** Services à déclarer dans le conteneur (fabriques explicites si l'autowiring ne suffit pas). */
+    public function services(Container $conteneur): void;
+
+    /**
+     * Permissions déclarées, préfixées par l'identifiant du module.
+     *
+     * @return array<string, string> code => libellé, ex. ['stock.objet.modifier' => 'Modifier un objet']
+     */
+    public function permissions(): array;
+
+    /**
+     * Matrice rôle → permissions accordées (les rôles sont ceux du noyau).
+     *
+     * @return array<string, list<string>> ex. ['benevole' => ['stock.objet.modifier']]
+     */
+    public function matrice(): array;
+
+    /**
+     * Entrées de menu principal.
+     *
+     * @return list<array{libelle: string, route: string, icone?: string, permission?: string, ordre?: int}>
+     */
+    public function menu(): array;
+
+    /**
+     * Widgets du tableau de bord.
+     *
+     * @return list<array{id: string, gabarit: string, permission?: string, ordre?: int}>
+     */
+    public function widgets(): array;
+
+    /** Dossier des migrations SQL du module, ou null s'il n'en a pas. */
+    public function dossierMigrations(): ?string;
+
+    /** Dossier des gabarits Twig (exposé sous "@<id>"), ou null. */
+    public function dossierTemplates(): ?string;
+
+    /** Dossier des traductions (translations/<langue>/<id>.php est lu par le noyau), ou null. */
+    public function dossierTraductions(): ?string;
+}

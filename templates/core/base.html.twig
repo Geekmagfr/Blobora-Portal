@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="{{ app.langue }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titre %}{{ t('core.portail.nom') }}{% endblock %}</title>
+    <link rel="stylesheet" href="/assets/css/portail.css">
+</head>
+<body>
+    <a class="lien-evitement" href="#contenu">{{ t('core.portail.aller_au_contenu') }}</a>
+    <header class="entete">
+        <a class="entete__marque" href="/">{{ t('core.portail.nom') }}</a>
+        {% block navigation %}{% endblock %}
+    </header>
+    <main id="contenu" class="contenu">
+        {% block contenu %}{% endblock %}
+    </main>
+    <footer class="pied">
+        <span>{{ t('core.portail.nom') }} {{ app.version }}</span>
+        <span>{{ t('core.portail.licence') }}</span>
+    </footer>
+</body>
+</html>

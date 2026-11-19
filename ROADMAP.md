@@ -4,7 +4,7 @@
 
 Le développement avance par **jalons** (versions utilisables par les bénévoles) découpés en **phases** (une branche Git, une pull request, une validation d'Eric sur le VPS). Les critères d'acceptation de chaque phase sont dans `ACCEPTANCE_TESTS.md`. Règles de travail : `CLAUDE.md`.
 
-Légende d'état : ☐ à faire · ◐ en cours · ☑ validé et fusionné.
+Légende d'état : ☐ à faire · ◐ en cours ou en revue · ☑ validé et fusionné.
 
 ---
 
@@ -21,7 +21,7 @@ Objectif : installer le portail sur le VPS, se connecter, créer des vélos et d
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
-| 1 ☐ | `phase-01-socle` | Structure `src/Core` + `src/Modules`, `composer.json`, autoload, configuration, routeur, middlewares, Twig, PDO, système de migrations par composant, `ModuleRegistry`, journalisation technique, gestion des erreurs, `docker-compose.yml`, `bin/console`, `deploy.sh`, CI (tests + PHPStan) | `docker compose up` sert une page ; `bin/console migrate` crée `migrations` ; CI verte |
+| 1 ◐ | `phase-01-socle` | Structure `src/Core` + `src/Modules`, `composer.json`, autoload, configuration, routeur, middlewares, Twig, PDO, système de migrations par composant, `ModuleRegistry`, journalisation technique, gestion des erreurs, `docker-compose.yml`, `bin/console`, `deploy.sh`, CI (tests + PHPStan) | `docker compose up` sert une page ; `bin/console migrate` crée `migrations` ; CI verte |
 | 2 ☐ | `phase-02-installation` | Assistant web : prérequis, test SQL, administrateur, nom de l'association, option démo (vide à ce stade), exécution pas à pas, `installed.lock` ; écran de mise à jour | Installation complète sur le VPS sans ligne de commande ; relance refusée ; mise à jour rejoue les migrations en attente |
 | 3 ☐ | `phase-03-authentification` | Connexion / déconnexion, sessions sécurisées, CSRF, limitation des tentatives, 4 rôles globaux, `Policy`, permissions agrégées des modules, gestion des comptes (créer, désactiver, réinitialiser, anonymiser), gabarit du portail et menu par module | Test automatisé : un lecteur reçoit 403 sur toute route d'écriture ; anonymisation conserve le journal |
 | 4 ☐ | `phase-04-journal-fichiers-parametres` | `JournalWriter` (ajout seul, même transaction), historique de fiche et journal admin, service fichiers (upload, `finfo`, ré-encodage, EXIF, miniatures, contrôleur `/media`), table `parametres`, écran paramètres, tâches planifiées (`/cron/{jeton}`, mode paresseux) | Photo de smartphone acceptée, redimensionnée, sans EXIF ; journal non modifiable par l'application |

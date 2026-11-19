@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'phase-*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qualite:
+    name: Tests et analyse (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.4']
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: racine
+          MARIADB_DATABASE: portail_test
+          MARIADB_USER: portail
+          MARIADB_PASSWORD: portail
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      PORTAIL_TEST_DB_DSN: "mysql:host=127.0.0.1;port=3306;dbname=portail_test;charset=utf8mb4"
+      PORTAIL_TEST_DB_UTILISATEUR: portail
+      PORTAIL_TEST_DB_MOT_DE_PASSE: portail
+      PORTAIL_TEST_DB_OBLIGATOIRE: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, mbstring, intl, gd, fileinfo, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+
+      - run: composer validate --strict
+      - run: composer install --no-interaction --no-progress
+      - name: Audit de sécurité des dépendances
+        run: composer audit
+      - name: Style (PHP-CS-Fixer)
+        run: composer cs
+      - name: Analyse statique (PHPStan niveau 6)
+        run: composer analyse
+      - name: Tests (PHPUnit, base MariaDB obligatoire)
+        run: composer test

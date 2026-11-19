@@ -1,0 +1,16 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use PortailAsso\Core\Kernel\Console\Console;
+use PortailAsso\Core\Kernel\Kernel;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+$kernel = Kernel::depuisRacine(dirname(__DIR__));
+exit((new Console($kernel))->executer(array_slice($argv, 1)));

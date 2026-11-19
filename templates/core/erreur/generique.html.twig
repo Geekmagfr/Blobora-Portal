@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+    <section class="erreur" aria-labelledby="titre-erreur">
+        <p class="erreur__code">{{ statut }}</p>
+        <h1 id="titre-erreur">{{ titre }}</h1>
+        <p>{{ texte }}</p>
+        <p><a class="bouton" href="/">{{ t('core.erreur.retour_accueil') }}</a></p>
+        {% if id_requete %}
+            <p class="note">{{ t('core.erreur.reference', {reference: id_requete}) }}</p>
+        {% endif %}
+        {% if detail %}
+            <details class="erreur__detail" open>
+                <summary>{{ t('core.erreur.detail_technique') }}</summary>
+                <p><strong>{{ detail.classe }}</strong> : {{ detail.message }}</p>
+                <p>{{ detail.fichier }}</p>
+                <pre>{{ detail.trace }}</pre>
+            </details>
+        {% endif %}
+    </section>
+{% endblock %}

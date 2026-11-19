@@ -1,0 +1,52 @@
+/* portail-asso — feuille de style de base (mobile d'abord, contrastes RGAA) */
+:root {
+    --couleur-fond: #ffffff;
+    --couleur-texte: #1d2a24;
+    --couleur-attenue: #4d5c55;
+    --couleur-primaire: #1f6b45;
+    --couleur-primaire-texte: #ffffff;
+    --couleur-bordure: #cfd8d3;
+    --couleur-surface: #f3f6f4;
+    --rayon: 6px;
+    --espace: 1rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 100%;
+    line-height: 1.5;
+    color: var(--couleur-texte);
+    background: var(--couleur-fond);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+
+.lien-evitement { position: absolute; left: -9999px; }
+.lien-evitement:focus { left: var(--espace); top: var(--espace); background: var(--couleur-fond); padding: .5rem; z-index: 10; }
+
+.entete { display: flex; align-items: center; gap: var(--espace); padding: .75rem var(--espace); background: var(--couleur-primaire); }
+.entete__marque { color: var(--couleur-primaire-texte); font-weight: 700; text-decoration: none; font-size: 1.125rem; }
+
+.contenu { flex: 1; width: 100%; max-width: 60rem; margin: 0 auto; padding: var(--espace); }
+.pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .75rem var(--espace); font-size: .875rem; color: var(--couleur-attenue); border-top: 1px solid var(--couleur-bordure); }
+
+h1 { font-size: 1.5rem; margin-top: 0; }
+h2 { font-size: 1.25rem; }
+a { color: var(--couleur-primaire); }
+:focus-visible { outline: 3px solid #f2b600; outline-offset: 2px; }
+
+.note { color: var(--couleur-attenue); font-size: .875rem; }
+.liste { padding-left: 1.25rem; }
+
+.bouton {
+    display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .5rem 1rem;
+    border: 0; border-radius: var(--rayon); background: var(--couleur-primaire); color: var(--couleur-primaire-texte);
+    font: inherit; text-decoration: none; cursor: pointer;
+}
+
+.erreur__code { font-size: 3rem; font-weight: 700; margin: 0; color: var(--couleur-primaire); }
+.erreur__detail { margin-top: 2rem; padding: var(--espace); background: var(--couleur-surface); border-radius: var(--rayon); }
+.erreur__detail pre { overflow-x: auto; font-size: .75rem; white-space: pre-wrap; }
+
+@media (min-width: 48rem) {
+    h1 { font-size: 2rem; }
+    .contenu { padding: 2rem var(--espace); }
+}
