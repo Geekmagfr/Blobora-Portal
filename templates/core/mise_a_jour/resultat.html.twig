@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.mise_a_jour.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit">
+    <h1>{{ erreur ? t('core.mise_a_jour.echec') : t('core.mise_a_jour.reussie') }}</h1>
+    {% if appliquees is not empty %}
+        <h2>{{ t('core.mise_a_jour.appliquees') }}</h2>
+        <ul class="liste">{% for m in appliquees %}<li>{{ m.libelle }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if erreur %}
+        <div class="alerte alerte--erreur" role="alert"><p>{{ erreur }}</p></div>
+        {% if restantes is not empty %}
+            <h2>{{ t('core.mise_a_jour.restantes') }}</h2>
+            <ul class="liste">{% for m in restantes %}<li>{{ m.libelle }}</li>{% endfor %}</ul>
+        {% endif %}
+    {% else %}
+        <p><a class="bouton" href="/">{{ t('core.mise_a_jour.acceder') }}</a></p>
+    {% endif %}
+</div>
+{% endblock %}

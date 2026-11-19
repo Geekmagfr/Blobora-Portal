@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block contenu %}
-    <h1>{{ t('core.accueil.titre') }}</h1>
+    <h1>{{ t('core.accueil.titre', {nom: utilisateur.nomAffiche}) }}</h1>
     <p>{{ t('core.accueil.introduction') }}</p>
 
     <h2>{{ t('core.accueil.modules_actifs') }}</h2>

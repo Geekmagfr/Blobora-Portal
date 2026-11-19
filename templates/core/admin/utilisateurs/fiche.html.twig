@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ compte.nomAffiche }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set options_roles = [] %}
+{% for role in roles %}{% set options_roles = options_roles|merge([{valeur: role.value, libelle: 'core.roles.' ~ role.value}]) %}{% endfor %}
+<p><a href="/admin/utilisateurs">← {{ t('core.utilisateurs.retour_liste') }}</a></p>
+<h1>{{ compte.nomAffiche }}</h1>
+
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+
+{% if edition %}
+    <form method="post" action="/admin/utilisateurs/{{ compte.id }}" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <input type="hidden" name="version" value="{{ valeurs.version }}">
+        <p class="fiche__identifiant">{{ t('core.utilisateurs.champs.identifiant') }} : <strong>{{ compte.identifiant }}</strong></p>
+        {% include 'composants/champ.html.twig' with {nom: 'nom_affiche', libelle: 'core.utilisateurs.champs.nom_affiche', valeur: valeurs.nom_affiche, requis: false, erreur: erreurs.nom_affiche ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'email', libelle: 'core.utilisateurs.champs.email', type: 'email', valeur: valeurs.email, requis: false, erreur: erreurs.email ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'role', libelle: 'core.utilisateurs.champs.role', aide: 'core.utilisateurs.aides.role', type: 'select', options: options_roles, valeur: valeurs.role, erreur: erreurs.role ?? null} only %}
+        <div class="actions">
+            <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+            <a class="bouton bouton--secondaire" href="/admin/utilisateurs/{{ compte.id }}">{{ t('core.actions.annuler') }}</a>
+        </div>
+    </form>
+{% else %}
+    <section class="carte">
+        <dl class="consultation">
+            <dt>{{ t('core.utilisateurs.champs.identifiant') }}</dt><dd>{{ compte.identifiant }}</dd>
+            <dt>{{ t('core.utilisateurs.champs.nom_affiche') }}</dt><dd>{{ compte.nomAffiche }}</dd>
+            <dt>{{ t('core.utilisateurs.champs.email') }}</dt><dd>{{ compte.email ?? '—' }}</dd>
+            <dt>{{ t('core.utilisateurs.champs.role') }}</dt><dd>{{ t('core.roles.' ~ compte.role.value) }}</dd>
+            <dt>{{ t('core.utilisateurs.champs.etat') }}</dt>
+            <dd>
+                {% if compte.estAnonymise %}{{ t('core.utilisateurs.etats.anonymise') }}
+                {% elseif not compte.actif %}{{ t('core.utilisateurs.etats.desactive') }}
+                {% else %}{{ t('core.utilisateurs.etats.actif') }}{% if compte.doitChangerMotDePasse %} · {{ t('core.utilisateurs.etats.provisoire') }}{% endif %}{% endif %}
+            </dd>
+            <dt>{{ t('core.utilisateurs.champs.derniere_connexion') }}</dt><dd>{{ compte.derniereConnexion ? compte.derniereConnexion|date('d/m/Y H:i') : t('core.utilisateurs.jamais') }}</dd>
+            <dt>{{ t('core.utilisateurs.champs.sessions') }}</dt><dd>{{ sessions_ouvertes }}</dd>
+        </dl>
+        {% if not compte.estAnonymise %}
+            <a class="bouton" href="/admin/utilisateurs/{{ compte.id }}?edition=1"><span aria-hidden="true">✏️</span> {{ t('core.actions.modifier') }}</a>
+        {% endif %}
+    </section>
+
+    {% if not compte.estAnonymise %}
+        <section class="carte" aria-labelledby="titre-mdp">
+            <h2 id="titre-mdp">{{ t('core.utilisateurs.mot_de_passe.titre') }}</h2>
+            <p class="note">{{ t('core.utilisateurs.mot_de_passe.aide') }}</p>
+            <form method="post" action="/admin/utilisateurs/{{ compte.id }}/mot-de-passe">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'core.utilisateurs.champs.mot_de_passe_provisoire', aide: 'core.mot_de_passe.aide', parametres: {minimum: minimum}, type: 'password', autocomplete: 'new-password', erreur: erreurs.mot_de_passe ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'confirmation', libelle: 'core.mot_de_passe.confirmation', type: 'password', autocomplete: 'new-password', erreur: erreurs.confirmation ?? null} only %}
+                <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔑</span> {{ t('core.utilisateurs.actions.mot_de_passe') }}</button>
+            </form>
+        </section>
+
+        <section class="carte" aria-labelledby="titre-acces">
+            <h2 id="titre-acces">{{ t('core.utilisateurs.acces.titre') }}</h2>
+            <div class="actions actions--empilees">
+                <form method="post" action="/admin/utilisateurs/{{ compte.id }}/sessions">
+                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                    <button type="submit" class="bouton bouton--secondaire"{% if sessions_ouvertes == 0 %} disabled{% endif %}><span aria-hidden="true">⎋</span> {{ t('core.utilisateurs.actions.sessions') }}</button>
+                </form>
+                {% if not est_soi %}
+                    <form method="post" action="/admin/utilisateurs/{{ compte.id }}/{{ compte.actif ? 'desactiver' : 'reactiver' }}">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">{{ compte.actif ? '⏸' : '▶' }}</span> {{ t('core.utilisateurs.actions.' ~ (compte.actif ? 'desactiver' : 'reactiver')) }}</button>
+                    </form>
+                {% endif %}
+            </div>
+        </section>
+
+        {% if not est_soi %}
+            <section class="carte carte--danger" aria-labelledby="titre-anonymiser">
+                <h2 id="titre-anonymiser">{{ t('core.utilisateurs.anonymiser.titre') }}</h2>
+                <p>{{ t('core.utilisateurs.anonymiser.explication') }}</p>
+                <form method="post" action="/admin/utilisateurs/{{ compte.id }}/anonymiser">
+                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                    {% include 'composants/champ.html.twig' with {nom: 'confirmation', libelle: 'core.utilisateurs.anonymiser.confirmation', autocomplete: 'off'} only %}
+                    <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑️</span> {{ t('core.utilisateurs.actions.anonymiser') }}</button>
+                </form>
+            </section>
+        {% endif %}
+    {% endif %}
+{% endif %}
+{% endblock %}
