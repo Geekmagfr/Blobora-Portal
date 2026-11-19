@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 3 — Authentification, rôles, comptes
+- Connexion / déconnexion ; sessions persistantes stockées en base (jeton aléatoire, seule son empreinte est conservée), fermées côté serveur à la déconnexion.
+- Durée de session réglable par l'administrateur : jamais (défaut), 12 h, 7 jours, 30 jours d'inactivité.
+- Limitation à 10 échecs en 15 minutes par identifiant ou par IP ; même message et même temps de réponse que le compte existe ou non.
+- Quatre rôles globaux hiérarchiques (Lecteur, Bénévole, Gestionnaire, Administrateur), `Policy` agrégeant les permissions du noyau et des modules ; contrôle d'accès côté serveur avant chaque contrôleur ; chaque route d'écriture déclare sa permission.
+- Jeton anti-CSRF sur toute requête modifiante (champ `_csrf` ou en-tête `X-CSRF-Token`), y compris le formulaire de connexion.
+- Administration des comptes : création avec mot de passe provisoire, modification avec verrouillage optimiste, désactivation / réactivation, mot de passe provisoire, déconnexion de tous les appareils, anonymisation confirmée ; le dernier administrateur actif est protégé.
+- Changement de mot de passe personnel, imposé après un mot de passe provisoire.
+- Mise en page du portail : navigation selon les droits et les modules actifs, menu du compte, messages.
+- Paramètres : nom de l'association, durée de session.
+- Écran `/mise-a-jour` accessible pendant la maintenance, avec réauthentification d'un administrateur.
+- Migration `core/0003_sessions_connexions`.
+
 ### Phase 2 — Installation et mise à jour
 - Assistant d'installation web (`/install`) : vérification du serveur (PHP, extensions, droits sur `var/`, réécriture d'URL, HTTPS, protection des fichiers internes vérifiée par le navigateur), test de connexion à la base avec messages compréhensibles, association et fuseau horaire, compte administrateur (12 caractères minimum, confirmation), choix des modules.
 - Exécution en dix étapes affichées, **reprenable** après un échec sans rejouer les étapes réussies ; écriture de `var/config.php` (0640) et de `var/installed.lock` ; assistant inaccessible ensuite.

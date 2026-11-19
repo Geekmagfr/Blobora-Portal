@@ -338,11 +338,16 @@ chemin VARCHAR(255) PK, detecte_le DATETIME, supprime_le DATETIME NULL, taille_o
 
 id, identifiant VARCHAR(50) UNIQUE, email VARCHAR(255) NULL UNIQUE, nom_affiche VARCHAR(100), mot_de_passe_hash VARCHAR(255), role ENUM('lecteur','benevole','gestionnaire','admin'), actif TINYINT(1), doit_changer_mdp TINYINT(1), derniere_connexion_le DATETIME NULL, anonymise_le DATETIME NULL, version, is_demo, cree_le, modifie_le.
 
-### `jetons_reinitialisation`
-id, utilisateur_id FK, jeton_hash CHAR(64), expire_le, utilise_le NULL.
+### `sessions`
+*Créée par `core/0003_sessions_connexions` (phase 3, ADR 0015).*
+id, jeton_hash CHAR(64) UNIQUE (SHA-256 du jeton du cookie, jamais le jeton lui-même), utilisateur_id FK `ON DELETE CASCADE`, jeton_csrf CHAR(64), donnees JSON NULL (messages flash), cree_le, derniere_activite_le (réécrite au plus toutes les 5 minutes), revoquee_le NULL, agent VARCHAR(255) NULL.
+
+### `jetons_reinitialisation` *(évolution, quand le SMTP sera configuré)*
+id, utilisateur_id FK, jeton_hash CHAR(64), expire_le, utilise_le NULL. Non créée : en phase 3, l'oubli de mot de passe passe par un mot de passe provisoire attribué par l'administrateur.
 
 ### `tentatives_connexion`
-id, identifiant VARCHAR(50), ip VARBINARY(16), reussie TINYINT(1), le DATETIME. Purge > 30 jours.
+*Créée par `core/0003_sessions_connexions` (phase 3).*
+id, identifiant VARCHAR(50) (minuscules), ip VARBINARY(16), reussie TINYINT(1), le DATETIME. Index (identifiant, le) et (ip, le). Purge > 30 jours (tâche planifiée, phase 4).
 
 ### `jetons_api` *(évolution)*
 id, utilisateur_id FK, libelle, jeton_hash CHAR(64), dernier_usage_le, expire_le NULL, revoque_le NULL.
@@ -381,7 +386,7 @@ Index : (entite_type, entite_id, le), (utilisateur_id, le), (type_evenement, le)
 ### `parametres`
 *Créée par `core/0001_parametres` (phase 1). La clé étrangère `modifie_par → utilisateurs(id)` est ajoutée par `core/0002_utilisateurs` (phase 2).*
 
-cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `association.nom`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors`, `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree_min`, `fichiers.taille_max_mo`, `images.largeur_max` (1600), `cron.jeton_hash`, `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
+cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `association.nom`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors`, `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree` (`"illimitee"` | `"12h"` | `"7j"` | `"30j"`, défaut `"illimitee"`), `fichiers.taille_max_mo`, `images.largeur_max` (1600), `cron.jeton_hash`, `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
 
 ### `migrations`
 composant VARCHAR(30) (`core`, `stock`…), version VARCHAR(20), description, appliquee_le, duree_ms — PK (composant, version).

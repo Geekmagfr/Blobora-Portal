@@ -356,7 +356,9 @@ Le journal est en **ajout seul** : jamais modifié, jamais supprimé par l'appli
 
 Les rôles sont **globaux au portail** (§0). Chaque module déclare ses permissions (`stock.objet.modifier`, `stock.pret.creer`…) et la matrice rôle → permissions du module. Un module désactivé ne donne aucune permission.
 
-Règles : toute permission est **vérifiée côté serveur** ; cacher un bouton n'est pas une protection. Un compte peut être désactivé (connexion impossible, historique intact). La suppression d'un compte l'anonymise (« Utilisateur supprimé #12 ») sans toucher au journal. Un compte peut être lié à un tiers (le bénévole est aussi un adhérent). Mots de passe hachés (algorithme moderne de PHP, `password_hash`), politique de longueur minimale, réinitialisation par l'administrateur (par e-mail si SMTP configuré, sinon lien à usage unique affiché à l'administrateur).
+Règles : toute permission est **vérifiée côté serveur** ; cacher un bouton n'est pas une protection. Un compte peut être désactivé (connexion impossible, historique intact). La suppression d'un compte l'anonymise (« Utilisateur supprimé #12 ») sans toucher au journal. Un compte peut être lié à un tiers (le bénévole est aussi un adhérent). Mots de passe hachés (algorithme moderne de PHP, `password_hash`), 12 caractères minimum. En cas d'oubli, l'administrateur attribue un **mot de passe provisoire** qu'il communique lui-même ; la personne doit le remplacer à sa connexion suivante, et ses appareils sont déconnectés (décision du 19/11/2026 : pas de dépendance à un serveur d'e-mail). Un lien de réinitialisation par e-mail pourra s'ajouter quand le SMTP sera configuré.
+
+**Sessions** (décision du 19/11/2026) : par défaut, un utilisateur **reste connecté** tant qu'il ne se déconnecte pas. L'administrateur peut imposer une déconnexion automatique après 12 heures, 7 jours ou 30 jours d'inactivité (*Paramètres*), recommandée si les appareils de l'atelier sont partagés. Le bouton « Se déconnecter » est présent sur toutes les pages ; l'administrateur peut déconnecter tous les appareils d'un compte. Désactiver un compte ou lui attribuer un mot de passe provisoire ferme ses sessions.
 
 ---
 
