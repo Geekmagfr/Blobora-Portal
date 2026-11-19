@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Core\Kernel\Module;
+
+use PortailAsso\Core\Kernel\Container;
+use PortailAsso\Core\Kernel\Http\RouteCollection;
+
+/**
+ * Implémentation par défaut : un module n'a à redéfinir que ce qu'il utilise.
+ * Les dossiers sont déduits de l'emplacement de la classe Module.php.
+ */
+abstract class ModuleAbstrait implements ModuleInterface
+{
+    public function dependances(): array
+    {
+        return ['core' => '>=0.1'];
+    }
+
+    public function routes(RouteCollection $routes): void
+    {
+    }
+
+    public function services(Container $conteneur): void
+    {
+    }
+
+    public function permissions(): array
+    {
+        return [];
+    }
+
+    public function matrice(): array
+    {
+        return [];
+    }
+
+    public function menu(): array
+    {
+        return [];
+    }
+
+    public function widgets(): array
+    {
+        return [];
+    }
+
+    public function dossierMigrations(): ?string
+    {
+        $dossier = $this->racineProjet().'/migrations/'.$this->id();
+
+        return is_dir($dossier) ? $dossier : null;
+    }
+
+    public function dossierTemplates(): ?string
+    {
+        $dossier = $this->racineProjet().'/templates/modules/'.$this->id();
+
+        return is_dir($dossier) ? $dossier : null;
+    }
+
+    public function dossierTraductions(): ?string
+    {
+        return null;
+    }
+
+    protected function racineProjet(): string
+    {
+        // src/Modules/<Nom>/Module.php → racine du projet trois niveaux au-dessus de src/
+        $fichier = (new \ReflectionClass($this))->getFileName();
+
+        return \dirname((string) $fichier, 4);
+    }
+}

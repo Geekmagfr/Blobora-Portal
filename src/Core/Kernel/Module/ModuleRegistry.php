@@ -1,0 +1,268 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Core\Kernel\Module;
+
+use PortailAsso\Core\Kernel\Container;
+use PortailAsso\Core\Kernel\Http\RouteCollection;
+
+/**
+ * Découvre les modules (src/Modules/<Nom>/Module.php), détermine lesquels sont
+ * actifs et agrège leurs déclarations pour le noyau.
+ */
+final class ModuleRegistry
+{
+    /** @var array<string, ModuleInterface> id => module, tous les modules découverts */
+    private array $disponibles = [];
+
+    /** @var list<string> */
+    private array $actifs = [];
+
+    /** @param iterable<ModuleInterface> $modules */
+    public function __construct(iterable $modules = [])
+    {
+        foreach ($modules as $module) {
+            $this->enregistrer($module);
+        }
+    }
+
+    /**
+     * Découverte sur le disque : chaque sous-dossier de src/Modules contenant
+     * Module.php fournit la classe PortailAsso\Modules\<Nom>\Module.
+     */
+    public static function decouvrir(string $dossierModules): self
+    {
+        $registre = new self();
+        if (!is_dir($dossierModules)) {
+            return $registre;
+        }
+        $dossiers = glob(rtrim($dossierModules, '/').'/*/Module.php') ?: [];
+        sort($dossiers);
+        foreach ($dossiers as $fichier) {
+            $nom = basename(\dirname($fichier));
+            $classe = 'PortailAsso\\Modules\\'.$nom.'\\Module';
+            if (!class_exists($classe)) {
+                require_once $fichier;
+            }
+            if (!class_exists($classe) || !is_subclass_of($classe, ModuleInterface::class)) {
+                throw new \RuntimeException(sprintf('Le fichier "%s" doit définir la classe %s implémentant ModuleInterface.', $fichier, $classe));
+            }
+            $registre->enregistrer(new $classe());
+        }
+
+        return $registre;
+    }
+
+    public function enregistrer(ModuleInterface $module): void
+    {
+        $id = $module->id();
+        if (1 !== preg_match('/^[a-z][a-z0-9_]{1,29}$/', $id)) {
+            throw new \InvalidArgumentException(sprintf('Identifiant de module invalide : "%s" (minuscules, chiffres, _ ; 2 à 30 caractères).', $id));
+        }
+        if (isset($this->disponibles[$id])) {
+            throw new \LogicException(sprintf('Le module "%s" est déclaré deux fois.', $id));
+        }
+        $this->disponibles[$id] = $module;
+    }
+
+    /**
+     * Active les modules listés, dans un ordre respectant leurs dépendances.
+     * Un module dont une dépendance manque n'est pas activé et est signalé.
+     *
+     * @param list<string> $ids
+     *
+     * @return array<string, string> modules refusés : id => raison
+     */
+    public function activer(array $ids, string $versionNoyau): array
+    {
+        $refuses = [];
+        $this->actifs = [];
+        $candidats = array_values(array_unique(array_filter($ids, fn (string $id): bool => isset($this->disponibles[$id]))));
+        foreach ($ids as $id) {
+            if (!isset($this->disponibles[$id])) {
+                $refuses[$id] = 'module introuvable';
+            }
+        }
+
+        // Résolution simple des dépendances par passes successives.
+        $progression = true;
+        while ($progression && [] !== $candidats) {
+            $progression = false;
+            foreach ($candidats as $index => $id) {
+                $raison = $this->dependanceManquante($this->disponibles[$id], $versionNoyau, $candidats);
+                if (null !== $raison) {
+                    continue;
+                }
+                $this->actifs[] = $id;
+                unset($candidats[$index]);
+                $progression = true;
+            }
+            $candidats = array_values($candidats);
+        }
+        foreach ($candidats as $id) {
+            $refuses[$id] = (string) $this->dependanceManquante($this->disponibles[$id], $versionNoyau, []);
+        }
+
+        return $refuses;
+    }
+
+    /** @param list<string> $enAttente */
+    private function dependanceManquante(ModuleInterface $module, string $versionNoyau, array $enAttente): ?string
+    {
+        foreach ($module->dependances() as $dependance => $contrainte) {
+            if ('core' === $dependance) {
+                if (!self::satisfait($versionNoyau, $contrainte)) {
+                    return sprintf('nécessite le noyau %s (version actuelle %s)', $contrainte, $versionNoyau);
+                }
+                continue;
+            }
+            if (in_array($dependance, $this->actifs, true)) {
+                if (!self::satisfait($this->disponibles[$dependance]->version(), $contrainte)) {
+                    return sprintf('nécessite le module %s %s', $dependance, $contrainte);
+                }
+                continue;
+            }
+            if (in_array($dependance, $enAttente, true)) {
+                return sprintf('attend le module %s', $dependance);
+            }
+
+            return sprintf('nécessite le module %s, non activé', $dependance);
+        }
+
+        return null;
+    }
+
+    /** Contrainte minimale ">=x.y[.z]" ou "*". */
+    public static function satisfait(string $version, string $contrainte): bool
+    {
+        $contrainte = trim($contrainte);
+        if ('' === $contrainte || '*' === $contrainte) {
+            return true;
+        }
+        if (1 === preg_match('/^>=\s*(\d+(?:\.\d+){0,2})$/', $contrainte, $m)) {
+            return version_compare(self::normaliser($version), self::normaliser($m[1]), '>=');
+        }
+        throw new \InvalidArgumentException(sprintf('Contrainte de version non prise en charge : "%s".', $contrainte));
+    }
+
+    private static function normaliser(string $version): string
+    {
+        $version = (string) preg_replace('/[^0-9.].*$/', '', $version);
+
+        return '' === $version ? '0' : $version;
+    }
+
+    /** @return array<string, ModuleInterface> */
+    public function disponibles(): array
+    {
+        return $this->disponibles;
+    }
+
+    /** @return list<ModuleInterface> dans l'ordre d'activation */
+    public function actifs(): array
+    {
+        return array_map(fn (string $id): ModuleInterface => $this->disponibles[$id], $this->actifs);
+    }
+
+    /** @return list<string> */
+    public function idsActifs(): array
+    {
+        return $this->actifs;
+    }
+
+    public function estActif(string $id): bool
+    {
+        return in_array($id, $this->actifs, true);
+    }
+
+    public function module(string $id): ModuleInterface
+    {
+        return $this->disponibles[$id] ?? throw new \InvalidArgumentException(sprintf('Module "%s" inconnu.', $id));
+    }
+
+    public function enregistrerRoutes(RouteCollection $routes): void
+    {
+        foreach ($this->actifs() as $module) {
+            $routes->groupe('', static fn (RouteCollection $r) => $module->routes($r), [], $module->id());
+        }
+    }
+
+    public function enregistrerServices(Container $conteneur): void
+    {
+        foreach ($this->actifs() as $module) {
+            $module->services($conteneur);
+        }
+    }
+
+    /** @return array<string, string> */
+    public function permissions(): array
+    {
+        $permissions = [];
+        foreach ($this->actifs() as $module) {
+            foreach ($module->permissions() as $code => $libelle) {
+                if (!str_starts_with($code, $module->id().'.')) {
+                    throw new \LogicException(sprintf('La permission "%s" du module %s doit être préfixée "%s.".', $code, $module->id(), $module->id()));
+                }
+                $permissions[$code] = $libelle;
+            }
+        }
+
+        return $permissions;
+    }
+
+    /** @return array<string, list<string>> rôle => permissions, fusion de tous les modules actifs */
+    public function matrice(): array
+    {
+        $matrice = [];
+        foreach ($this->actifs() as $module) {
+            foreach ($module->matrice() as $role => $permissions) {
+                $matrice[$role] = array_values(array_unique([...($matrice[$role] ?? []), ...$permissions]));
+            }
+        }
+
+        return $matrice;
+    }
+
+    /** @return list<array{libelle: string, route: string, icone?: string, permission?: string, ordre?: int, module: string}> */
+    public function menu(): array
+    {
+        $entrees = [];
+        foreach ($this->actifs() as $module) {
+            foreach ($module->menu() as $entree) {
+                $entrees[] = $entree + ['module' => $module->id(), 'ordre' => 100];
+            }
+        }
+        usort($entrees, static fn (array $a, array $b): int => ($a['ordre'] ?? 100) <=> ($b['ordre'] ?? 100));
+
+        return $entrees;
+    }
+
+    /** @return list<array{id: string, gabarit: string, permission?: string, ordre?: int, module: string}> */
+    public function widgets(): array
+    {
+        $widgets = [];
+        foreach ($this->actifs() as $module) {
+            foreach ($module->widgets() as $widget) {
+                $widgets[] = $widget + ['module' => $module->id(), 'ordre' => 100];
+            }
+        }
+        usort($widgets, static fn (array $a, array $b): int => ($a['ordre'] ?? 100) <=> ($b['ordre'] ?? 100));
+
+        return $widgets;
+    }
+
+    /** @return array<string, string> composant => dossier de migrations, modules actifs seulement */
+    public function dossiersMigrations(): array
+    {
+        $dossiers = [];
+        foreach ($this->actifs() as $module) {
+            $dossier = $module->dossierMigrations();
+            if (null !== $dossier) {
+                $dossiers[$module->id()] = $dossier;
+            }
+        }
+
+        return $dossiers;
+    }
+}
