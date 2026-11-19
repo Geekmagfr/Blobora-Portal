@@ -92,6 +92,20 @@ VirtualHost Apache : `DocumentRoot /var/www/portail-asso/public`, `AllowOverride
 
 Ouvrir ensuite l'adresse du site : l'assistant d'installation (§6) démarre. **Faites-le aussitôt après le déploiement** : tant que l'installation n'est pas terminée, toute personne qui atteint l'adresse peut la réaliser à votre place (voir `SECURITY.md §8`).
 
+### Dépannage : « Extension PHP manquante pour la ligne de commande »
+
+`deploy.sh` utilise le PHP de la **ligne de commande**, qui peut différer de celui d'Apache (l'assistant d'installation, lui, contrôle celui d'Apache) :
+
+```bash
+php -v                         # doit afficher 8.4 ; sinon :
+sudo update-alternatives --set php /usr/bin/php8.4
+php -m | grep -i fileinfo      # extension absente ? fileinfo, openssl et json sont dans php8.4-common :
+sudo apt install --reinstall php8.4-common
+sudo phpenmod -v 8.4 -s cli fileinfo
+```
+
+Le message de `deploy.sh` indique le paquet et la commande adaptés à la version détectée.
+
 ### 4.2. Tester une branche de phase
 
 ```bash

@@ -6,91 +6,133 @@
 #
 # Variables : GROUPE_WEB (défaut www-data), PHP (défaut php), COMPOSER (défaut composer).
 # S'arrête au premier échec avec un code de retour non nul.
+#
+# Tout le script est dans la fonction principal(), appelée à la dernière ligne :
+# bash lit ainsi le fichier en entier avant de l'exécuter, et un « git pull » qui
+# modifie deploy.sh ne peut pas perturber l'exécution en cours. Si deploy.sh a
+# changé, sa nouvelle version est relancée.
 
 set -euo pipefail
-
-RACINE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GROUPE_WEB="${GROUPE_WEB:-www-data}"
-PHP="${PHP:-php}"
-COMPOSER="${COMPOSER:-composer}"
-PULL=1
-
-for argument in "$@"; do
-    case "$argument" in
-        --sans-pull) PULL=0 ;;
-        -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
-        *) echo "Option inconnue : $argument" >&2; exit 2 ;;
-    esac
-done
 
 etape() { printf '\n==> %s\n' "$1"; }
 echec() { printf '\n✗ %s\n' "$1" >&2; exit 1; }
 
-cd "$RACINE"
+# Paquet Debian/Ubuntu contenant une extension PHP (fileinfo, openssl et json
+# sont livrées avec php<version>-common).
+paquet_extension() {
+    local version="$1" extension="$2"
+    case "$extension" in
+        pdo_mysql) echo "php${version}-mysql" ;;
+        fileinfo|openssl|json) echo "php${version}-common" ;;
+        *) echo "php${version}-${extension}" ;;
+    esac
+}
 
-etape "Outils nécessaires"
-manquants=0
-for outil in git "$PHP" "$COMPOSER" unzip; do
-    if ! command -v "$outil" >/dev/null 2>&1; then
-        echo "✗ Commande introuvable : $outil" >&2
-        manquants=1
+verifier_outils() {
+    etape "Outils nécessaires"
+    local manquants=0 outil
+    for outil in git "$PHP" "$COMPOSER" unzip; do
+        if ! command -v "$outil" >/dev/null 2>&1; then
+            echo "✗ Commande introuvable : $outil" >&2
+            manquants=1
+        fi
+    done
+    if [ "$manquants" -eq 1 ]; then
+        echec "Outils manquants : installez-les puis relancez (INSTALLATION.md §4.1 ; Composer : https://getcomposer.org/download/)."
     fi
-done
-if [ "$manquants" -eq 1 ]; then
-    echec "Outils manquants : installez-les puis relancez (INSTALLATION.md §4.1 ; Composer : https://getcomposer.org/download/)."
-fi
-if ! "$PHP" -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);'; then
-    echec "PHP $("$PHP" -r 'echo PHP_VERSION;') est trop ancien : 8.2 minimum (8.4 recommandé)."
-fi
-for extension in pdo_mysql mbstring intl fileinfo openssl; do
-    if ! "$PHP" -m | grep -qix "$extension"; then
-        paquet="php8.4-$extension"
-        [ "$extension" = "pdo_mysql" ] && paquet="php8.4-mysql"
-        echec "Extension PHP manquante : $extension (paquet $paquet ou équivalent)."
+
+    local version_php version_courte binaire
+    version_php="$("$PHP" -r 'echo PHP_VERSION;')"
+    version_courte="$("$PHP" -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
+    binaire="$(command -v "$PHP")"
+    if ! "$PHP" -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);'; then
+        echec "Le PHP de la ligne de commande ($binaire) est en version $version_php : 8.2 minimum (8.4 recommandé). Si PHP 8.4 est installé : sudo update-alternatives --set php /usr/bin/php8.4"
     fi
-done
-if ! "$PHP" -m | grep -qix -e gd -e imagick; then
-    echec "Extension PHP manquante : gd (paquet php8.4-gd)."
-fi
-echo "git, PHP $("$PHP" -r 'echo PHP_VERSION;'), Composer et extensions : OK"
 
-etape "Vérification de l'arbre de travail"
-# Fichiers modifiés, indexés ou nouveaux (hors .gitignore, donc hors var/ et vendor/).
-if [ -n "$(git status --porcelain)" ]; then
-    git status --short
-    echec "Des modifications locales non commitées existent : déploiement refusé (elles seraient écrasées ou mélangées)."
-fi
-BRANCHE="$(git rev-parse --abbrev-ref HEAD)"
-echo "Branche : $BRANCHE"
-
-if [ "$PULL" -eq 1 ]; then
-    etape "Récupération du code (git pull)"
-    if [ "$BRANCHE" = "HEAD" ]; then
-        echec "HEAD détachée : faites d'abord « git checkout <branche> »."
+    local extension paquet
+    for extension in pdo_mysql mbstring intl fileinfo openssl; do
+        if ! "$PHP" -m | grep -qix "$extension"; then
+            paquet="$(paquet_extension "$version_courte" "$extension")"
+            echec "Extension PHP manquante pour la ligne de commande ($binaire, PHP $version_php) : $extension.
+  Installer : sudo apt install $paquet
+  Si le paquet est déjà installé, activer l'extension : sudo phpenmod -v $version_courte -s cli $extension"
+        fi
+    done
+    if ! "$PHP" -m | grep -qix -e gd -e imagick; then
+        echec "Extension PHP manquante pour la ligne de commande : gd. Installer : sudo apt install php${version_courte}-gd"
     fi
-    git pull --ff-only origin "$BRANCHE" || echec "git pull a échoué (historique divergent ?)."
-fi
-echo "Version : $(git log -1 --format='%h %s')"
+    echo "git, PHP $version_php ($binaire), Composer et extensions : OK"
+}
 
-etape "Dépendances PHP (composer install --no-dev)"
-"$COMPOSER" install --no-dev --optimize-autoloader --no-interaction --no-progress \
-    || echec "composer install a échoué."
+principal() {
+    local racine pull=1 argument
+    racine="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    GROUPE_WEB="${GROUPE_WEB:-www-data}"
+    PHP="${PHP:-php}"
+    COMPOSER="${COMPOSER:-composer}"
 
-etape "Répertoires de données"
-mkdir -p var/logs var/cache var/uploads
-rm -rf var/cache/twig
-if getent group "$GROUPE_WEB" >/dev/null 2>&1; then
-    chgrp -R "$GROUPE_WEB" var 2>/dev/null || echo "Avertissement : impossible d'attribuer var/ au groupe $GROUPE_WEB (droits insuffisants ?)."
-fi
-# Les fichiers écrits par le serveur web (config.php, photos…) peuvent appartenir à
-# un autre utilisateur : on ajuste ce qu'on peut, sans interrompre le déploiement.
-chmod -R u+rwX,g+rwX,o-rwx var 2>/dev/null || echo "Avertissement : certains droits de var/ n'ont pas pu être ajustés (fichiers appartenant au serveur web)."
+    for argument in "$@"; do
+        case "$argument" in
+            --sans-pull) pull=0 ;;
+            -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+            *) echo "Option inconnue : $argument" >&2; exit 2 ;;
+        esac
+    done
 
-etape "Migrations"
-if [ -f var/installed.lock ] || [ "${PORTAIL_INSTALLEE:-0}" = "1" ]; then
-    "$PHP" bin/console migrate || echec "Les migrations ont échoué : consultez le message ci-dessus avant toute nouvelle tentative."
-else
-    echo "Portail non installé : ouvrez l'adresse du site dans un navigateur pour lancer l'assistant d'installation."
-fi
+    cd "$racine"
 
-printf '\n✓ Déploiement terminé (%s, %s).\n' "$BRANCHE" "$(git rev-parse --short HEAD)"
+    etape "Vérification de l'arbre de travail"
+    command -v git >/dev/null 2>&1 || echec "Commande introuvable : git (sudo apt install git)."
+    # Fichiers modifiés, indexés ou nouveaux (hors .gitignore, donc hors var/ et vendor/).
+    if [ -n "$(git status --porcelain)" ]; then
+        git status --short
+        echec "Des modifications locales non commitées existent : déploiement refusé (elles seraient écrasées ou mélangées)."
+    fi
+    local branche
+    branche="$(git rev-parse --abbrev-ref HEAD)"
+    echo "Branche : $branche"
+
+    if [ "$pull" -eq 1 ]; then
+        etape "Récupération du code (git pull)"
+        if [ "$branche" = "HEAD" ]; then
+            echec "HEAD détachée : faites d'abord « git checkout <branche> »."
+        fi
+        local avant apres
+        avant="$(git hash-object deploy.sh)"
+        git pull --ff-only origin "$branche" || echec "git pull a échoué (historique divergent ?)."
+        apres="$(git hash-object deploy.sh)"
+        if [ "$avant" != "$apres" ]; then
+            echo "deploy.sh a été mis à jour : relance de la nouvelle version."
+            exec bash "$racine/deploy.sh" --sans-pull
+        fi
+    fi
+    echo "Version : $(git log -1 --format='%h %s')"
+
+    verifier_outils
+
+    etape "Dépendances PHP (composer install --no-dev)"
+    "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction --no-progress \
+        || echec "composer install a échoué."
+
+    etape "Répertoires de données"
+    mkdir -p var/logs var/cache var/uploads
+    rm -rf var/cache/twig
+    if getent group "$GROUPE_WEB" >/dev/null 2>&1; then
+        chgrp -R "$GROUPE_WEB" var 2>/dev/null || echo "Avertissement : impossible d'attribuer var/ au groupe $GROUPE_WEB (droits insuffisants ?)."
+    fi
+    # Les fichiers écrits par le serveur web (config.php, photos…) peuvent appartenir à
+    # un autre utilisateur : on ajuste ce qu'on peut, sans interrompre le déploiement.
+    chmod -R u+rwX,g+rwX,o-rwx var 2>/dev/null || echo "Avertissement : certains droits de var/ n'ont pas pu être ajustés (fichiers appartenant au serveur web)."
+
+    etape "Migrations"
+    if [ -f var/installed.lock ] || [ "${PORTAIL_INSTALLEE:-0}" = "1" ]; then
+        "$PHP" bin/console migrate || echec "Les migrations ont échoué : consultez le message ci-dessus avant toute nouvelle tentative."
+    else
+        echo "Portail non installé : ouvrez l'adresse du site dans un navigateur pour lancer l'assistant d'installation."
+    fi
+
+    printf '\n✓ Déploiement terminé (%s, %s).\n' "$branche" "$(git rev-parse --short HEAD)"
+}
+
+principal "$@"
+exit
