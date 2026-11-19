@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Tests\Integration\Securite;
+
+use PortailAsso\Core\Domain\Securite\Policy;
+use PortailAsso\Core\Domain\Securite\Role;
+use PortailAsso\Core\Kernel\Http\Route;
+use PortailAsso\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
+use PortailAsso\Tests\Support\Navigateur;
+use PortailAsso\Tests\Support\PortailInstalle;
+
+/**
+ * ACCEPTANCE_TESTS 3.7 — test transversal « matrice » : toutes les routes du
+ * noyau et des modules actifs, pour un anonyme et pour chaque rôle.
+ */
+final class MatriceAccesTest extends PortailInstalle
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->pdo->exec("UPDATE parametres SET valeur = '[\"essai\"]' WHERE cle = 'modules.actifs'");
+    }
+
+    /** @return list<Route> */
+    private function routes(): array
+    {
+        $routes = $this->navigateur([new ModuleEssai()])->kernel()->routes()->toutes();
+        self::assertNotEmpty($routes);
+
+        return $routes;
+    }
+
+    private static function chemin(Route $route): string
+    {
+        return $route->generer(array_fill_keys(self::parametres($route), '1'));
+    }
+
+    /** @return list<string> */
+    private static function parametres(Route $route): array
+    {
+        preg_match_all('/\{([a-zA-Z_]+)/', $route->motif(), $m);
+
+        return $m[1];
+    }
+
+    private static function methode(Route $route): string
+    {
+        return $route->methodes()[0];
+    }
+
+    private function appeler(Navigateur $nav, Route $route): int
+    {
+        return 'GET' === self::methode($route)
+            ? $nav->get(self::chemin($route))->statut()
+            : $nav->post(self::chemin($route), [], true, '/connexion')->statut();
+    }
+
+    public function testToutesLesRoutesDEcritureNonPubliquesOntUnePermission(): void
+    {
+        $sansPermission = [];
+        foreach ($this->routes() as $route) {
+            if ($route->estEcriture() && !$route->estPublique() && null === $route->permission()) {
+                $sansPermission[] = self::methode($route).' '.$route->motif();
+            }
+        }
+
+        self::assertSame([], $sansPermission, 'chaque route d\'écriture doit déclarer sa permission');
+    }
+
+    public function testToutesLesPermissionsDeRouteExistent(): void
+    {
+        $policy = $this->navigateur([new ModuleEssai()])->kernel()->conteneur()->get(Policy::class);
+        foreach ($this->routes() as $route) {
+            if (null !== $route->permission()) {
+                self::assertTrue($policy->existe($route->permission()), $route->permission());
+            }
+        }
+    }
+
+    public function testUnAnonymeNAccedeQuAuxRoutesPubliques(): void
+    {
+        foreach ($this->routes() as $route) {
+            if ($route->estPublique()) {
+                continue;
+            }
+            $nav = $this->navigateur([new ModuleEssai()]);
+            $statut = $this->appeler($nav, $route);
+            $attendu = 'GET' === self::methode($route) ? 302 : 401;
+            self::assertSame($attendu, $statut, self::methode($route).' '.$route->motif());
+            if (302 === $statut) {
+                self::assertStringStartsWith('/connexion', (string) $nav->derniere?->entete('Location'));
+            }
+        }
+    }
+
+    public function testChaqueRoleObtientExactementCeQueLaMatriceAutorise(): void
+    {
+        $policy = $this->navigateur([new ModuleEssai()])->kernel()->conteneur()->get(Policy::class);
+        foreach (Role::cases() as $role) {
+            $identifiant = 'compte-'.$role->value;
+            $this->creerCompte($identifiant, $role);
+            foreach ($this->routes() as $route) {
+                if ($route->estPublique() || \in_array($route->nom(), ['core.deconnexion'], true)) {
+                    continue;
+                }
+                $nav = $this->navigateur([new ModuleEssai()]);
+                $nav->connecter($identifiant, self::MOT_DE_PASSE);
+                $nav->get('/');
+                $statut = $this->appeler($nav, $route);
+                $autorise = null === $route->permission() || $policy->roleAutorise($role, $route->permission());
+                $libelle = sprintf('%s : %s %s (%s)', $role->value, self::methode($route), $route->motif(), $route->permission() ?? 'connecté');
+                if ($autorise) {
+                    self::assertNotSame(403, $statut, $libelle.' devrait être autorisé');
+                    self::assertNotSame(401, $statut, $libelle);
+                } else {
+                    self::assertSame(403, $statut, $libelle.' devrait être refusé');
+                }
+            }
+        }
+    }
+
+    public function testUnLecteurNeModifieRienEnDehorsDeSonCompte(): void
+    {
+        $this->creerCompte('lecteur', Role::Lecteur);
+        $policy = $this->navigateur([new ModuleEssai()])->kernel()->conteneur()->get(Policy::class);
+
+        self::assertSame(['core.compte.personnel', 'essai.voir'], $policy->permissionsDuRole(Role::Lecteur));
+        foreach ($this->routes() as $route) {
+            if (!$route->estEcriture() || $route->estPublique() || \in_array($route->permission(), $policy->permissionsDuRole(Role::Lecteur), true)) {
+                continue;
+            }
+            $nav = $this->navigateur([new ModuleEssai()]);
+            $nav->connecter('lecteur', self::MOT_DE_PASSE);
+            $nav->get('/');
+            self::assertSame(403, $this->appeler($nav, $route), $route->motif());
+        }
+    }
+}

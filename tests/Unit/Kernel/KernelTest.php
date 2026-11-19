@@ -39,11 +39,22 @@ final class KernelTest extends TestCase
         return new Kernel($this->racine->chemin, $config, new ModuleRegistry([new ModuleEssai()]), 'idtest');
     }
 
-    public function testAccueilAvecGabaritEtEnTetes(): void
+    public function testLAccueilExigeLaConnexion(): void
     {
         $reponse = $this->kernel()->handle(Request::creer('GET', '/'));
 
-        self::assertSame(200, $reponse->statut());
+        self::assertSame(302, $reponse->statut());
+        self::assertSame('/connexion?retour=%2F', $reponse->entete('Location'));
+        self::assertNotNull($reponse->entete('Content-Security-Policy'));
+
+        $api = $this->kernel()->handle(Request::creer('GET', '/', [], ['Accept' => 'application/json']));
+        self::assertSame(401, $api->statut());
+    }
+
+    public function testPagePubliqueAvecGabaritEtEnTetes(): void
+    {
+        $reponse = $this->kernel(modules: ['essai'])->handle(Request::creer('GET', '/inexistant'));
+
         self::assertStringContainsString('<html lang="fr">', $reponse->corps());
         self::assertStringContainsString('portail-asso', $reponse->corps());
         self::assertNotNull($reponse->entete('Content-Security-Policy'));
@@ -52,7 +63,7 @@ final class KernelTest extends TestCase
 
     public function testHeadEstAccepte(): void
     {
-        self::assertSame(200, $this->kernel()->handle(Request::creer('HEAD', '/'))->statut());
+        self::assertSame(200, $this->kernel()->handle(Request::creer('HEAD', '/sante'))->statut());
     }
 
     public function testPage404AuGabaritDuPortail(): void
@@ -84,7 +95,7 @@ final class KernelTest extends TestCase
     public function testErreur500SansTraceEnProduction(): void
     {
         $kernel = $this->kernel('prod');
-        $kernel->routes()->get('/boom', static fn (Request $r): Response => throw new \RuntimeException('Détail interne cle-application-secrete'));
+        $kernel->routes()->get('/boom', static fn (Request $r): Response => throw new \RuntimeException('Détail interne cle-application-secrete'), ['public' => true]);
 
         $reponse = $kernel->handle(Request::creer('GET', '/boom'));
 
@@ -102,7 +113,7 @@ final class KernelTest extends TestCase
     public function testErreur500AvecTraceEnDeveloppement(): void
     {
         $kernel = $this->kernel('dev');
-        $kernel->routes()->get('/boom', static fn (Request $r): Response => throw new \RuntimeException('Détail interne'));
+        $kernel->routes()->get('/boom', static fn (Request $r): Response => throw new \RuntimeException('Détail interne'), ['public' => true]);
 
         $reponse = $kernel->handle(Request::creer('GET', '/boom'));
 
@@ -183,7 +194,7 @@ final class KernelTest extends TestCase
     {
         $kernel = $this->kernel(modules: ['stock']);
 
-        self::assertSame(200, $kernel->handle(Request::creer('GET', '/'))->statut());
+        self::assertSame(200, $kernel->handle(Request::creer('GET', '/sante'))->statut());
         self::assertSame(['stock' => 'module introuvable'], $kernel->modulesRefuses());
         self::assertStringContainsString('Module "stock" non activé', implode('', $this->racine->logs()));
     }

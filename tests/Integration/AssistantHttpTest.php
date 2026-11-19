@@ -123,14 +123,16 @@ final class AssistantHttpTest extends TestCase
         self::assertSame(404, $this->requete('GET', '/install')->statut(), 'l\'assistant n\'existe plus');
         self::assertSame(404, $this->requete('POST', '/install', $this->formulaire())->statut());
         $accueil = $this->requete('GET', '/');
-        self::assertSame(200, $accueil->statut());
+        self::assertSame(302, $accueil->statut(), 'le portail installé demande de se connecter');
+        self::assertStringStartsWith('/connexion', (string) $accueil->entete('Location'));
+        self::assertSame(200, $this->requete('GET', '/connexion')->statut());
         self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM utilisateurs WHERE role = 'admin'")->fetchColumn());
     }
 
     public function testMaintenanceTantQuUneMigrationAttend(): void
     {
         $this->requete('POST', '/install', $this->formulaire());
-        self::assertSame(200, $this->requete('GET', '/')->statut());
+        self::assertSame(200, $this->requete('GET', '/connexion')->statut());
 
         // Nouvelle version déployée : une migration du noyau attend.
         $this->racine->ajouterMigration('0099_essai_maintenance.sql', 'CREATE TABLE essai_maintenance (id INT);');
@@ -149,7 +151,7 @@ final class AssistantHttpTest extends TestCase
         self::assertIsResource($sortie);
         self::assertSame(0, (new Console($kernel, $sortie, $sortie))->executer(['migrate']));
 
-        self::assertSame(200, $this->requete('GET', '/')->statut());
+        self::assertSame(200, $this->requete('GET', '/connexion')->statut());
         self::assertStringContainsString('Migration appliquée : core/0099 essai maintenance', implode('', $this->racine->logs()), 'une ligne de journal technique est écrite');
     }
 }
