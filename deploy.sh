@@ -50,11 +50,16 @@ verifier_outils() {
     fi
 
     # Toutes les extensions manquantes sont listées en une fois, avec une commande unique.
-    local modules extension paquet manquantes=() paquets=() activer=()
+    local modules extension paquet manquantes=() paquets=() activer=() openssl_absent=0
     modules="$("$PHP" -m)"
     for extension in pdo_mysql mbstring intl fileinfo openssl; do
         if ! grep -qix "$extension" <<<"$modules"; then
             manquantes+=("$extension")
+            if [ "$extension" = "openssl" ]; then
+                # Intégrée au binaire PHP des paquets Debian/Ubuntu : ni paquet ni phpenmod.
+                openssl_absent=1
+                continue
+            fi
             paquet="$(paquet_extension "$version_courte" "$extension")"
             [[ " ${paquets[*]} " == *" $paquet "* ]] || paquets+=("$paquet")
             [ "$extension" = "pdo_mysql" ] && activer+=(mysqlnd)
@@ -67,10 +72,21 @@ verifier_outils() {
         activer+=(gd)
     fi
     if [ "${#manquantes[@]}" -gt 0 ]; then
-        echec "Extension(s) PHP manquante(s) pour la ligne de commande ($binaire, PHP $version_php) : ${manquantes[*]}.
+        local message="Extension(s) PHP manquante(s) pour la ligne de commande ($binaire, PHP $version_php) : ${manquantes[*]}."
+        if [ "${#paquets[@]}" -gt 0 ]; then
+            message+="
   1. Installer : sudo apt install ${paquets[*]}
   2. Activer   : sudo phpenmod -v $version_courte -s cli ${activer[*]}
   3. Vérifier  : php -m   (chacune doit apparaître), puis relancer ./deploy.sh"
+        fi
+        if [ "$openssl_absent" -eq 1 ]; then
+            message+="
+  openssl est intégrée au PHP des paquets Debian/Ubuntu (aucun paquet ni phpenmod).
+  Son absence indique que $binaire ne vient pas de ces paquets (compilé à la main,
+  panneau d'hébergement…). Vérifier : dpkg -S \"\$(readlink -f $binaire)\"
+  Utiliser un autre PHP pour le déploiement : PHP=/chemin/vers/php8.4 ./deploy.sh"
+        fi
+        echec "$message"
     fi
     echo "git, PHP $version_php ($binaire), Composer et extensions : OK"
 }
