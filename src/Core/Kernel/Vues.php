@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Core\Kernel;
+
+use PortailAsso\Core\Kernel\Http\Request;
+use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Http\RouteCollection;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+use Twig\TwigFunction;
+
+/**
+ * Rendu des vues Twig. Auto-échappement actif (SECURITY.md §4) ; les modules
+ * ajoutent leurs gabarits sous l'espace de noms "@<module>".
+ */
+final class Vues
+{
+    private readonly Environment $twig;
+
+    private readonly FilesystemLoader $loader;
+
+    /** @var array<string, mixed> */
+    private array $globales = [];
+
+    public function __construct(
+        string $dossierTemplates,
+        ?string $dossierCache,
+        private readonly Environnement $environnement,
+        private readonly Traducteur $traducteur,
+        private readonly RouteCollection $routes,
+        private readonly string $version,
+    ) {
+        $this->loader = new FilesystemLoader([$dossierTemplates.'/core'], $dossierTemplates);
+        $this->loader->addPath($dossierTemplates.'/core', 'core');
+
+        $this->twig = new Environment($this->loader, [
+            'cache' => $dossierCache ?? false,
+            'debug' => $environnement->afficheTraces(),
+            'strict_variables' => Environnement::Production !== $environnement,
+            'autoescape' => 'html',
+        ]);
+
+        $this->twig->addFunction(new TwigFunction('t', $this->traducteur->t(...)));
+        $this->twig->addFunction(new TwigFunction('url', $this->routes->url(...)));
+        $this->twig->addFunction(new TwigFunction('route_existe', $this->routes->aNom(...)));
+        $this->twig->addGlobal('app', [
+            'version' => $this->version,
+            'env' => $this->environnement->value,
+            'langue' => $this->traducteur->langue(),
+        ]);
+    }
+
+    public function ajouterEspaceDeNoms(string $espace, string $dossier): void
+    {
+        if (is_dir($dossier)) {
+            $this->loader->addPath($dossier, $espace);
+        }
+    }
+
+    public function globale(string $nom, mixed $valeur): void
+    {
+        $this->globales[$nom] = $valeur;
+    }
+
+    /** @param array<string, mixed> $contexte */
+    public function rendre(string $gabarit, array $contexte = [], ?Request $requete = null): string
+    {
+        $contexte += $this->globales;
+        if (null !== $requete) {
+            $contexte += [
+                'requete' => [
+                    'chemin' => $requete->chemin(),
+                    'htmx' => $requete->estHtmx(),
+                ],
+                'csp_nonce' => (string) $requete->attribut('csp_nonce', ''),
+            ];
+        }
+
+        return $this->twig->render($gabarit, $contexte);
+    }
+
+    /** @param array<string, mixed> $contexte */
+    public function reponse(string $gabarit, array $contexte = [], ?Request $requete = null, int $statut = 200): Response
+    {
+        return Response::html($this->rendre($gabarit, $contexte, $requete), $statut);
+    }
+
+    public function twig(): Environment
+    {
+        return $this->twig;
+    }
+}

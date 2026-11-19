@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block contenu %}
+    <h1>{{ t('core.accueil.titre') }}</h1>
+    <p>{{ t('core.accueil.introduction') }}</p>
+
+    <h2>{{ t('core.accueil.modules_actifs') }}</h2>
+    {% if modules is empty %}
+        <p class="note">{{ t('core.accueil.aucun_module') }}</p>
+    {% else %}
+        <ul class="liste">
+            {% for module in modules %}
+                <li>{{ module.libelle }} <span class="note">{{ module.version }}</span></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
