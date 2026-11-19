@@ -49,17 +49,47 @@ verifier_outils() {
         echec "Le PHP de la ligne de commande ($binaire) est en version $version_php : 8.2 minimum (8.4 recommandé). Si PHP 8.4 est installé : sudo update-alternatives --set php /usr/bin/php8.4"
     fi
 
-    local extension paquet
+    # Toutes les extensions manquantes sont listées en une fois, avec une commande unique.
+    # La liste est lue en entier AVANT d'être filtrée : avec « set -o pipefail »,
+    # « php -m | grep -q x » échoue (code 141) si grep s'arrête avant que php ait fini
+    # d'écrire, et déclarait absente une extension présente (constaté sur le VPS).
+    local modules extension paquet manquantes=() paquets=() activer=() openssl_absent=0
+    modules="$("$PHP" -m)"
     for extension in pdo_mysql mbstring intl fileinfo openssl; do
-        if ! "$PHP" -m | grep -qix "$extension"; then
+        if ! grep -qix "$extension" <<<"$modules"; then
+            manquantes+=("$extension")
+            if [ "$extension" = "openssl" ]; then
+                # Intégrée au binaire PHP des paquets Debian/Ubuntu : ni paquet ni phpenmod.
+                openssl_absent=1
+                continue
+            fi
             paquet="$(paquet_extension "$version_courte" "$extension")"
-            echec "Extension PHP manquante pour la ligne de commande ($binaire, PHP $version_php) : $extension.
-  Installer : sudo apt install $paquet
-  Si le paquet est déjà installé, activer l'extension : sudo phpenmod -v $version_courte -s cli $extension"
+            [[ " ${paquets[*]} " == *" $paquet "* ]] || paquets+=("$paquet")
+            [ "$extension" = "pdo_mysql" ] && activer+=(mysqlnd)
+            activer+=("$extension")
         fi
     done
-    if ! "$PHP" -m | grep -qix -e gd -e imagick; then
-        echec "Extension PHP manquante pour la ligne de commande : gd. Installer : sudo apt install php${version_courte}-gd"
+    if ! grep -qix -e gd -e imagick <<<"$modules"; then
+        manquantes+=(gd)
+        paquets+=("php${version_courte}-gd")
+        activer+=(gd)
+    fi
+    if [ "${#manquantes[@]}" -gt 0 ]; then
+        local message="Extension(s) PHP manquante(s) pour la ligne de commande ($binaire, PHP $version_php) : ${manquantes[*]}."
+        if [ "${#paquets[@]}" -gt 0 ]; then
+            message+="
+  1. Installer : sudo apt install ${paquets[*]}
+  2. Activer   : sudo phpenmod -v $version_courte -s cli ${activer[*]}
+  3. Vérifier  : php -m   (chacune doit apparaître), puis relancer ./deploy.sh"
+        fi
+        if [ "$openssl_absent" -eq 1 ]; then
+            message+="
+  openssl est intégrée au PHP des paquets Debian/Ubuntu (aucun paquet ni phpenmod).
+  Son absence indique que $binaire ne vient pas de ces paquets (compilé à la main,
+  panneau d'hébergement…). Vérifier : dpkg -S \"\$(readlink -f $binaire)\"
+  Utiliser un autre PHP pour le déploiement : PHP=/chemin/vers/php8.4 ./deploy.sh"
+        fi
+        echec "$message"
     fi
     echo "git, PHP $version_php ($binaire), Composer et extensions : OK"
 }
