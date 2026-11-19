@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.maintenance.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+    <section class="erreur" aria-labelledby="titre-maintenance">
+        <h1 id="titre-maintenance">{{ t('core.maintenance.titre') }}</h1>
+        <p>{{ t('core.maintenance.texte') }}</p>
+        <p class="note">{{ t('core.maintenance.administrateur') }}</p>
+    </section>
+{% endblock %}

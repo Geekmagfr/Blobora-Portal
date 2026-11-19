@@ -1,0 +1,16 @@
+{# Champ de formulaire accessible : libellé, aide, erreur reliés par aria-describedby. #}
+{% set id = 'champ-' ~ nom %}
+{% set erreur = erreurs[nom] ?? null %}
+<div class="champ{{ erreur ? ' champ--erreur' : '' }}">
+    <label for="{{ id }}">{{ t('core.installation.champs.' ~ nom ~ '.libelle') }}{% if requis ?? true %} <span aria-hidden="true">*</span>{% endif %}</label>
+    <input id="{{ id }}" name="{{ nom }}" type="{{ type ?? 'text' }}"
+        {%- if type is not defined or type != 'password' or nom == 'db_mot_de_passe' %} value="{{ saisie[nom] ?? '' }}"{% endif %}
+        {%- if requis ?? true %} required{% endif %}
+        {%- if autocomplete is defined %} autocomplete="{{ autocomplete }}"{% endif %}
+        {%- if minlength is defined %} minlength="{{ minlength }}"{% endif %}
+        {%- if mode is defined %} inputmode="{{ mode }}"{% endif %}
+        aria-describedby="{{ id }}-aide{% if erreur %} {{ id }}-erreur{% endif %}"
+        {%- if erreur %} aria-invalid="true"{% endif %}>
+    <p class="champ__aide" id="{{ id }}-aide">{{ t('core.installation.champs.' ~ nom ~ '.aide', parametres ?? {}) }}</p>
+    {% if erreur %}<p class="champ__erreur" id="{{ id }}-erreur">{{ t(erreur, parametres ?? {}) }}</p>{% endif %}
+</div>
