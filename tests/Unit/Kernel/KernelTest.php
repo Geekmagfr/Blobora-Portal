@@ -119,16 +119,55 @@ final class KernelTest extends TestCase
         self::assertSame(['erreur' => ['code' => '404', 'message' => 'Page introuvable']], json_decode($reponse->corps(), true));
     }
 
-    public function testPortailNonInstalleNeSertAucuneRoute(): void
+    public function testPortailNonInstalleToutMeneALAssistant(): void
     {
         $kernel = $this->kernel(installee: false);
 
-        foreach (['/', '/sante', '/inexistant'] as $chemin) {
+        foreach (['/', '/sante', '/inexistant', '/essai/A1'] as $chemin) {
             $reponse = $kernel->handle(Request::creer('GET', $chemin));
-            self::assertSame(503, $reponse->statut(), $chemin);
-            self::assertStringContainsString('Portail non installé', $reponse->corps());
+            self::assertSame(302, $reponse->statut(), $chemin);
+            self::assertSame('/install', $reponse->entete('Location'), $chemin);
         }
-        self::assertSame(503, $kernel->handle(Request::creer('GET', '/api/v1/x'))->statut());
+        $api = $kernel->handle(Request::creer('GET', '/api/v1/x'));
+        self::assertSame(503, $api->statut());
+        self::assertSame('non_installe', json_decode($api->corps(), true)['erreur']['code']);
+    }
+
+    public function testLAssistantSAfficheTantQueLePortailNEstPasInstalle(): void
+    {
+        $reponse = $this->kernel(installee: false)->handle(Request::creer('GET', '/install'));
+
+        self::assertSame(200, $reponse->statut());
+        self::assertStringContainsString('Installation du portail', $reponse->corps());
+        self::assertStringContainsString('name="_jeton"', $reponse->corps());
+        self::assertNotNull($reponse->entete('Content-Security-Policy'));
+        $cookie = implode("\n", $reponse->cookies());
+        self::assertStringContainsString('pa_install_jeton=', $cookie);
+        self::assertStringContainsString('HttpOnly', $cookie);
+        self::assertStringContainsString('SameSite=Strict', $cookie);
+        self::assertStringContainsString('Path=/install', $cookie);
+    }
+
+    public function testUneFoisInstalleLAssistantNExistePlus(): void
+    {
+        $kernel = $this->kernel(installee: true);
+
+        self::assertSame(404, $kernel->handle(Request::creer('GET', '/install'))->statut());
+        self::assertSame(404, $kernel->handle(Request::creer('POST', '/install'))->statut());
+        foreach ($kernel->routes()->toutes() as $route) {
+            self::assertStringStartsNotWith('/install', $route->motif());
+        }
+    }
+
+    public function testLAssistantRefuseUnFormulaireSansJeton(): void
+    {
+        $kernel = $this->kernel(installee: false);
+
+        $sansJeton = $kernel->handle(Request::creer('POST', '/install', ['action' => 'tester']));
+        self::assertSame(400, $sansJeton->statut());
+
+        $jetonDifferent = $kernel->handle(Request::creer('POST', '/install', ['action' => 'tester', '_jeton' => str_repeat('a', 64)], [], ['pa_install_jeton' => str_repeat('b', 64)]));
+        self::assertSame(400, $jetonDifferent->statut());
     }
 
     public function testLesRoutesDUnModuleNExistentQueSIlEstActif(): void

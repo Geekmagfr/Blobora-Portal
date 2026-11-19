@@ -42,7 +42,7 @@ final class ConfigTest extends TestCase
 
         $config = Config::charger($this->racine->chemin.'/var', []);
 
-        self::assertTrue($config->estInstallee());
+        self::assertFalse($config->estInstallee(), 'config.php seul ne suffit pas : l\'assistant l\'écrit avant la fin');
         self::assertSame(Environnement::Developpement, $config->environnement());
         self::assertSame('Europe/Paris', $config->chaine('app.fuseau'));
         self::assertSame('mysql:host=x', $config->chaine('db.dsn'));
@@ -65,11 +65,20 @@ final class ConfigTest extends TestCase
         self::assertSame(Environnement::Test, $config->environnement());
     }
 
+    public function testLeVerrouMarqueLInstallation(): void
+    {
+        $this->racine->ecrireConfig(['db' => ['dsn' => 'mysql:host=x']]);
+        touch($this->racine->chemin.'/var/'.Config::VERROU);
+
+        self::assertTrue(Config::charger($this->racine->chemin.'/var', [])->estInstallee());
+    }
+
     public function testInstallationParLEnvironnementSeulement(): void
     {
         $config = Config::charger($this->racine->chemin.'/var', ['PORTAIL_DB_DSN' => 'mysql:host=x', 'PORTAIL_INSTALLEE' => '1']);
-
         self::assertTrue($config->estInstallee());
+
+        self::assertFalse(Config::charger($this->racine->chemin.'/var', ['PORTAIL_INSTALLEE' => '0'])->estInstallee());
     }
 
     public function testRefuseUnFichierQuiNeRetournePasUnTableau(): void

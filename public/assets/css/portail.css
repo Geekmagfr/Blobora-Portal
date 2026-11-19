@@ -50,3 +50,53 @@ a { color: var(--couleur-primaire); }
     h1 { font-size: 2rem; }
     .contenu { padding: 2rem var(--espace); }
 }
+
+/* Cartes, formulaires, alertes (assistant d'installation et suivants) */
+:root {
+    --couleur-erreur: #a4161a;
+    --couleur-erreur-fond: #fdecec;
+    --couleur-succes: #1f6b45;
+    --couleur-succes-fond: #e8f4ed;
+    --couleur-alerte: #7a4d00;
+    --couleur-alerte-fond: #fff4dc;
+}
+.carte { margin: 0 0 1.5rem; padding: var(--espace); border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); background: var(--couleur-fond); }
+fieldset.carte { min-width: 0; }
+.carte legend h2, .carte > h2 { margin: 0; font-size: 1.125rem; }
+.carte legend { padding: 0 .25rem; }
+
+.champ { margin: 1rem 0; }
+.champ label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.champ input, .champ select {
+    width: 100%; min-height: 44px; padding: .5rem .75rem; font: inherit;
+    border: 1px solid #8a9993; border-radius: var(--rayon); background: #fff; color: var(--couleur-texte);
+}
+.champ--erreur input, .champ--erreur select { border-color: var(--couleur-erreur); border-width: 2px; }
+.champ__aide { margin: .25rem 0 0; font-size: .875rem; color: var(--couleur-attenue); }
+.champ__erreur { margin: .25rem 0 0; font-size: .875rem; font-weight: 600; color: var(--couleur-erreur); }
+.case { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.case input { width: 1.25rem; height: 1.25rem; }
+.case--inactive { color: var(--couleur-attenue); }
+.actions { margin: 1.5rem 0; }
+
+.bouton--secondaire { background: var(--couleur-fond); color: var(--couleur-primaire); border: 2px solid var(--couleur-primaire); }
+.bouton:disabled { opacity: .5; cursor: not-allowed; }
+
+.alerte { padding: .75rem var(--espace); border-radius: var(--rayon); border-left: 4px solid; margin: 1rem 0; }
+.alerte p { margin: 0; }
+.alerte--erreur { background: var(--couleur-erreur-fond); border-color: var(--couleur-erreur); color: var(--couleur-erreur); }
+.alerte--succes { background: var(--couleur-succes-fond); border-color: var(--couleur-succes); color: var(--couleur-succes); }
+
+.verifications, .etapes { list-style: none; padding: 0; margin: 0; }
+.verification, .etape { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; padding: .5rem 0; border-bottom: 1px solid var(--couleur-surface); }
+.verification, .etape { flex-wrap: nowrap; }
+.verification__texte, .etape__texte { flex: 1; min-width: 0; }
+.verifications__reussies { margin-top: .75rem; }
+.verifications__reussies summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--couleur-succes); font-weight: 600; }
+.verification__etat, .etape__etat { flex: 0 0 auto; min-width: 6.5rem; padding: .125rem .5rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; text-align: center; }
+.verification--ok .verification__etat, .etape--faite .etape__etat, .etape--deja_faite .etape__etat { background: var(--couleur-succes-fond); color: var(--couleur-succes); }
+.verification--avertissement .verification__etat, .etape--sans_objet .etape__etat { background: var(--couleur-alerte-fond); color: var(--couleur-alerte); }
+.verification--bloquant .verification__etat, .etape--echec .etape__etat { background: var(--couleur-erreur-fond); color: var(--couleur-erreur); }
+.etape--non_atteinte { color: var(--couleur-attenue); }
+.etape--non_atteinte .etape__etat { background: var(--couleur-surface); color: var(--couleur-attenue); }
+.etape__message { display: block; font-size: .875rem; color: var(--couleur-attenue); }

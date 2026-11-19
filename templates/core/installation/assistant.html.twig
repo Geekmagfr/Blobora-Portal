@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.installation.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.installation.titre') }}</h1>
+<p>{{ t('core.installation.introduction') }}</p>
+
+{% if erreurs.general is defined %}
+    <div class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</div>
+{% elseif erreurs|filter((v, k) => k != 'db') is not empty %}
+    <div class="alerte alerte--erreur" role="alert">{{ t('core.installation.erreurs.formulaire') }}</div>
+{% endif %}
+
+<section aria-labelledby="titre-prerequis" class="carte">
+    <h2 id="titre-prerequis">1. {{ t('core.installation.sections.prerequis') }}</h2>
+    {% set a_corriger = prerequis|filter(v => v.statut.value != 'ok') %}
+    {% set reussis = prerequis|filter(v => v.statut.value == 'ok') %}
+    <ul class="verifications">
+        {% for v in a_corriger %}
+            <li class="verification verification--{{ v.statut.value }}">
+                <span class="verification__etat">{{ t('core.installation.statuts.' ~ v.statut.value) }}</span>
+                <span class="verification__texte">{{ t('core.installation.prerequis.' ~ v.code ~ '.' ~ v.statut.value, v.parametres) }}</span>
+            </li>
+        {% endfor %}
+        <li class="verification verification--avertissement" id="verification-acces-web" data-temoin="/src/Modules/README.md"
+            data-ok="{{ t('core.installation.prerequis.var_web.ok') }}"
+            data-bloquant="{{ t('core.installation.prerequis.var_web.bloquant') }}"
+            data-etat-ok="{{ t('core.installation.statuts.ok') }}"
+            data-etat-bloquant="{{ t('core.installation.statuts.bloquant') }}">
+            <span class="verification__etat">{{ t('core.installation.statuts.avertissement') }}</span>
+            <span class="verification__texte">{{ t('core.installation.prerequis.var_web.avertissement') }}</span>
+        </li>
+    </ul>
+    {% if reussis is not empty %}
+        <details class="verifications__reussies">
+            <summary>{{ t('core.installation.prerequis.reussis', {nombre: reussis|length}) }}</summary>
+            <ul class="verifications">
+                {% for v in reussis %}
+                    <li class="verification verification--ok">
+                        <span class="verification__etat">{{ t('core.installation.statuts.ok') }}</span>
+                        <span class="verification__texte">{{ t('core.installation.prerequis.' ~ v.code ~ '.ok', v.parametres) }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+    {% if bloque %}
+        <p class="alerte alerte--erreur">{{ t('core.installation.erreurs.prerequis') }}</p>
+    {% endif %}
+</section>
+
+<form method="post" action="/install" novalidate class="formulaire">
+    <input type="hidden" name="{{ champ_jeton }}" value="{{ jeton }}">
+
+    <fieldset class="carte">
+        <legend><h2>2. {{ t('core.installation.sections.base') }}</h2></legend>
+        <p class="note">{{ t('core.installation.sections.base_aide') }}</p>
+        {% include 'installation/_champ.html.twig' with {nom: 'db_hote'} %}
+        {% include 'installation/_champ.html.twig' with {nom: 'db_port', mode: 'numeric'} %}
+        {% include 'installation/_champ.html.twig' with {nom: 'db_base'} %}
+        {% include 'installation/_champ.html.twig' with {nom: 'db_utilisateur', autocomplete: 'off'} %}
+        {% include 'installation/_champ.html.twig' with {nom: 'db_mot_de_passe', type: 'password', requis: false, autocomplete: 'off'} %}
+
+        {% if erreurs.db is defined %}
+            <p class="alerte alerte--erreur" role="alert">{{ t(erreurs.db) }}</p>
+        {% elseif succes_connexion %}
+            <p class="alerte alerte--succes" role="status">{{ t(succes_connexion) }}</p>
+        {% endif %}
+        <button type="submit" name="action" value="tester" class="bouton bouton--secondaire" formnovalidate>
+            <span aria-hidden="true">🔎</span> {{ t('core.installation.actions.tester') }}
+        </button>
+    </fieldset>
+
+    <fieldset class="carte">
+        <legend><h2>3. {{ t('core.installation.sections.association') }}</h2></legend>
+        {% include 'installation/_champ.html.twig' with {nom: 'association'} %}
+        <div class="champ{{ erreurs.fuseau is defined ? ' champ--erreur' : '' }}">
+            <label for="champ-fuseau">{{ t('core.installation.champs.fuseau.libelle') }}</label>
+            <select id="champ-fuseau" name="fuseau" aria-describedby="champ-fuseau-aide">
+                {% for fuseau in fuseaux %}
+                    <option value="{{ fuseau }}"{% if (saisie.fuseau ?? 'Europe/Paris') == fuseau %} selected{% endif %}>{{ fuseau }}</option>
+                {% endfor %}
+            </select>
+            <p class="champ__aide" id="champ-fuseau-aide">{{ t('core.installation.champs.fuseau.aide') }}</p>
+            {% if erreurs.fuseau is defined %}<p class="champ__erreur">{{ t(erreurs.fuseau) }}</p>{% endif %}
+        </div>
+    </fieldset>
+
+    <fieldset class="carte">
+        <legend><h2>4. {{ t('core.installation.sections.administrateur') }}</h2></legend>
+        {% include 'installation/_champ.html.twig' with {nom: 'admin_identifiant', autocomplete: 'username'} %}
+        {% include 'installation/_champ.html.twig' with {nom: 'admin_nom', requis: false, autocomplete: 'name'} %}
+        {% include 'installation/_champ.html.twig' with {nom: 'admin_mot_de_passe', type: 'password', autocomplete: 'new-password', minlength: mot_de_passe_minimum, parametres: {minimum: mot_de_passe_minimum}} %}
+        {% include 'installation/_champ.html.twig' with {nom: 'admin_confirmation', type: 'password', autocomplete: 'new-password'} %}
+    </fieldset>
+
+    <fieldset class="carte">
+        <legend><h2>5. {{ t('core.installation.sections.modules') }}</h2></legend>
+        {% if modules_disponibles is empty %}
+            <p class="note">{{ t('core.installation.modules.aucun') }}</p>
+        {% else %}
+            {% for module in modules_disponibles %}
+                <label class="case">
+                    <input type="checkbox" name="modules[]" value="{{ module.id }}"{% if module.id in (saisie.modules ?? []) %} checked{% endif %}>
+                    {{ module.libelle }} <span class="note">{{ module.version }}</span>
+                </label>
+            {% endfor %}
+        {% endif %}
+        {% if erreurs.modules is defined %}<p class="champ__erreur">{{ t(erreurs.modules) }}</p>{% endif %}
+        <label class="case case--inactive">
+            <input type="checkbox" name="demo" value="1" disabled aria-describedby="aide-demo">
+            {{ t('core.installation.demo.libelle') }}
+        </label>
+        <p class="champ__aide" id="aide-demo">{{ t('core.installation.demo.indisponible') }}</p>
+    </fieldset>
+
+    <div class="actions">
+        <button type="submit" name="action" value="installer" class="bouton" id="bouton-installer"{% if bloque %} disabled{% endif %}>
+            <span aria-hidden="true">🚀</span> {{ t('core.installation.actions.installer') }}
+        </button>
+    </div>
+</form>
+<script src="/assets/js/installation.js" defer></script>
+{% endblock %}

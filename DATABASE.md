@@ -334,6 +334,8 @@ chemin VARCHAR(255) PK, detecte_le DATETIME, supprime_le DATETIME NULL, taille_o
 ## 12. Utilisateurs et sécurité
 
 ### `utilisateurs`
+*Créée par `core/0002_utilisateurs` (phase 2, pour l'administrateur de l'installation), qui ajoute aussi la clé étrangère `parametres.modifie_par`.*
+
 id, identifiant VARCHAR(50) UNIQUE, email VARCHAR(255) NULL UNIQUE, nom_affiche VARCHAR(100), mot_de_passe_hash VARCHAR(255), role ENUM('lecteur','benevole','gestionnaire','admin'), actif TINYINT(1), doit_changer_mdp TINYINT(1), derniere_connexion_le DATETIME NULL, anonymise_le DATETIME NULL, version, is_demo, cree_le, modifie_le.
 
 ### `jetons_reinitialisation`
@@ -377,7 +379,7 @@ Index : (entite_type, entite_id, le), (utilisateur_id, le), (type_evenement, le)
 ## 14. Système
 
 ### `parametres`
-*Créée par `core/0001_parametres` (phase 1). La clé étrangère `modifie_par → utilisateurs(id)` est ajoutée par la migration qui crée `utilisateurs` (phase 3).*
+*Créée par `core/0001_parametres` (phase 1). La clé étrangère `modifie_par → utilisateurs(id)` est ajoutée par `core/0002_utilisateurs` (phase 2).*
 
 cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `association.nom`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors`, `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree_min`, `fichiers.taille_max_mo`, `images.largeur_max` (1600), `cron.jeton_hash`, `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
 

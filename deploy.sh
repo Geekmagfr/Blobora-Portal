@@ -28,6 +28,32 @@ echec() { printf '\n✗ %s\n' "$1" >&2; exit 1; }
 
 cd "$RACINE"
 
+etape "Outils nécessaires"
+manquants=0
+for outil in git "$PHP" "$COMPOSER" unzip; do
+    if ! command -v "$outil" >/dev/null 2>&1; then
+        echo "✗ Commande introuvable : $outil" >&2
+        manquants=1
+    fi
+done
+if [ "$manquants" -eq 1 ]; then
+    echec "Outils manquants : installez-les puis relancez (INSTALLATION.md §4.1 ; Composer : https://getcomposer.org/download/)."
+fi
+if ! "$PHP" -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);'; then
+    echec "PHP $("$PHP" -r 'echo PHP_VERSION;') est trop ancien : 8.2 minimum (8.4 recommandé)."
+fi
+for extension in pdo_mysql mbstring intl fileinfo openssl; do
+    if ! "$PHP" -m | grep -qix "$extension"; then
+        paquet="php8.4-$extension"
+        [ "$extension" = "pdo_mysql" ] && paquet="php8.4-mysql"
+        echec "Extension PHP manquante : $extension (paquet $paquet ou équivalent)."
+    fi
+done
+if ! "$PHP" -m | grep -qix -e gd -e imagick; then
+    echec "Extension PHP manquante : gd (paquet php8.4-gd)."
+fi
+echo "git, PHP $("$PHP" -r 'echo PHP_VERSION;'), Composer et extensions : OK"
+
 etape "Vérification de l'arbre de travail"
 # Fichiers modifiés, indexés ou nouveaux (hors .gitignore, donc hors var/ et vendor/).
 if [ -n "$(git status --porcelain)" ]; then
@@ -56,14 +82,15 @@ rm -rf var/cache/twig
 if getent group "$GROUPE_WEB" >/dev/null 2>&1; then
     chgrp -R "$GROUPE_WEB" var 2>/dev/null || echo "Avertissement : impossible d'attribuer var/ au groupe $GROUPE_WEB (droits insuffisants ?)."
 fi
-chmod -R u+rwX,g+rwX,o-rwx var
-[ -f var/config.php ] && chmod 0640 var/config.php
+# Les fichiers écrits par le serveur web (config.php, photos…) peuvent appartenir à
+# un autre utilisateur : on ajuste ce qu'on peut, sans interrompre le déploiement.
+chmod -R u+rwX,g+rwX,o-rwx var 2>/dev/null || echo "Avertissement : certains droits de var/ n'ont pas pu être ajustés (fichiers appartenant au serveur web)."
 
 etape "Migrations"
-if [ -f var/config.php ] || [ "${PORTAIL_INSTALLEE:-0}" = "1" ]; then
+if [ -f var/installed.lock ] || [ "${PORTAIL_INSTALLEE:-0}" = "1" ]; then
     "$PHP" bin/console migrate || echec "Les migrations ont échoué : consultez le message ci-dessus avant toute nouvelle tentative."
 else
-    echo "Portail non installé : migrations ignorées (l'assistant les exécutera)."
+    echo "Portail non installé : ouvrez l'adresse du site dans un navigateur pour lancer l'assistant d'installation."
 fi
 
 printf '\n✓ Déploiement terminé (%s, %s).\n' "$BRANCHE" "$(git rev-parse --short HEAD)"

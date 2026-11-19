@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.installation.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ reussie ? t('core.installation.resultat.titre_succes') : t('core.installation.resultat.titre_echec') }}</h1>
+
+<ol class="etapes">
+    {% for r in resultats %}
+        <li class="etape etape--{{ r.statut.value }}">
+            <span class="etape__etat">{{ t('core.installation.etapes.statuts.' ~ r.statut.value) }}</span>
+            <span class="etape__texte">
+                <span class="etape__nom">{{ t('core.installation.etapes.' ~ r.etape.value) }}</span>
+                {% if r.message %}<span class="etape__message">{{ t(r.message) }}</span>{% endif %}
+            </span>
+        </li>
+    {% endfor %}
+</ol>
+
+{% if reussie %}
+    <p class="alerte alerte--succes" role="status">{{ t('core.installation.resultat.succes') }}</p>
+    <p><a class="bouton" href="/">{{ t('core.installation.actions.acceder') }}</a></p>
+{% else %}
+    <div class="alerte alerte--erreur" role="alert">
+        <p>{{ t('core.installation.resultat.echec') }}</p>
+    </div>
+    <p><a class="bouton" href="/install">{{ t('core.installation.actions.reprendre') }}</a></p>
+{% endif %}
+{% endblock %}

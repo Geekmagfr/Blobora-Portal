@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace PortailAsso\Core\Kernel;
 
 use PortailAsso\Core\Http\Controller\AccueilController;
+use PortailAsso\Core\Http\Controller\InstallationController;
 use PortailAsso\Core\Http\Controller\SanteController;
 use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Kernel\Http\HttpException;
+use PortailAsso\Core\Kernel\Http\MaintenanceMiddleware;
 use PortailAsso\Core\Kernel\Http\Pipeline;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
@@ -147,8 +149,16 @@ final class Kernel
         $registre->enregistrerServices($c);
 
         $routes = $c->get(RouteCollection::class);
-        $this->routesNoyau($routes);
-        $registre->enregistrerRoutes($routes);
+        if ($config->estInstallee()) {
+            $this->routesNoyau($routes);
+            $registre->enregistrerRoutes($routes);
+        } else {
+            // Routes de l'assistant : elles n'existent pas une fois le portail installé (ACCEPTANCE_TESTS 2.7).
+            $routes->groupe('', static function (RouteCollection $r): void {
+                $r->get('/install', [InstallationController::class, 'afficher'], ['nom' => 'core.installation']);
+                $r->post('/install', [InstallationController::class, 'traiter'], ['nom' => 'core.installation.traiter']);
+            }, [], 'core');
+        }
     }
 
     /**
@@ -202,6 +212,13 @@ final class Kernel
 
         $pipeline = (new Pipeline())
             ->ajouter(new SecurityHeadersMiddleware('https' === parse_url($this->config->chaine('app.url'), PHP_URL_SCHEME)));
+        if ($this->config->estInstallee() && '' !== $this->config->chaine('db.dsn')) {
+            $pipeline->ajouter(new MaintenanceMiddleware(
+                $this->conteneur->get(Migrateur::class),
+                $this->conteneur->get(Vues::class),
+                $this->conteneur->get(LoggerInterface::class),
+            ));
+        }
 
         try {
             // Les erreurs sont converties en réponse à l'intérieur du pipeline :
@@ -220,9 +237,8 @@ final class Kernel
 
     private function dispatcher(Request $requete): Response
     {
-        if (!$this->config->estInstallee()) {
-            // L'assistant d'installation arrive en phase 2 ; d'ici là, aucune route n'est servie.
-            return $this->pageNonInstallee($requete);
+        if (!$this->config->estInstallee() && !str_starts_with($requete->chemin(), '/install')) {
+            return $this->versInstallation($requete);
         }
 
         [$route, $parametres] = $this->routes()->resoudre($requete->methode(), $requete->chemin());
@@ -249,13 +265,14 @@ final class Kernel
         });
     }
 
-    private function pageNonInstallee(Request $requete): Response
+    /** Portail non installé : toute page mène à l'assistant (ACCEPTANCE_TESTS 2.1). */
+    private function versInstallation(Request $requete): Response
     {
         if ($requete->attendJson()) {
             return Response::json(['erreur' => ['code' => 'non_installe', 'message' => 'Portail non installé.']], 503);
         }
 
-        return $this->conteneur->get(Vues::class)->reponse('erreur/non_installe.html.twig', [], $requete, 503);
+        return Response::redirection('/install', 302)->avecEntete('Cache-Control', 'no-store');
     }
 
     private function reponseErreur(Request $requete, \Throwable $e): Response
