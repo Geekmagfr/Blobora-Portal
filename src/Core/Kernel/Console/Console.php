@@ -6,7 +6,11 @@ namespace PortailAsso\Core\Kernel\Console;
 
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\MigrationException;
+use PortailAsso\Core\Install\DonneesInstallation;
+use PortailAsso\Core\Install\Installateur;
+use PortailAsso\Core\Install\ResultatEtape;
 use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Traducteur;
 
 /**
  * Console d'administration (développement, VPS, CI). Volontairement minimale :
@@ -21,14 +25,19 @@ final class Console
     /** @var resource */
     private $erreur;
 
+    /** @var resource */
+    private $entree;
+
     /**
      * @param resource|null $sortie
      * @param resource|null $erreur
+     * @param resource|null $entree
      */
-    public function __construct(private readonly Kernel $kernel, $sortie = null, $erreur = null)
+    public function __construct(private readonly Kernel $kernel, $sortie = null, $erreur = null, $entree = null)
     {
         $this->sortie = $sortie ?? STDOUT;
         $this->erreur = $erreur ?? STDERR;
+        $this->entree = $entree ?? STDIN;
     }
 
     /** @param list<string> $arguments argv sans le nom du script */
@@ -37,6 +46,7 @@ final class Console
         $commande = $arguments[0] ?? 'aide';
 
         return match ($commande) {
+            'install' => $this->installer(self::options(\array_slice($arguments, 1))),
             'migrate', 'migrations:appliquer' => $this->migrer(),
             'migrations:etat' => $this->etatMigrations(),
             'modules' => $this->listerModules(),
@@ -44,6 +54,99 @@ final class Console
             'aide', 'help', '--help', '-h' => $this->aide(),
             default => $this->inconnue($commande),
         };
+    }
+
+    /**
+     * Installation en ligne de commande (développement, CI). Base de données :
+     * celle de la configuration courante (variables PORTAIL_DB_* ou var/config.php).
+     * Mot de passe administrateur : variable PORTAIL_ADMIN_MOT_DE_PASSE, sinon
+     * première ligne de l'entrée standard (jamais en argument : il serait visible
+     * dans la liste des processus et l'historique du shell).
+     *
+     * @param array<string, string|true> $options
+     */
+    private function installer(array $options): int
+    {
+        if ($this->kernel->config()->estInstallee()) {
+            return $this->echec('Le portail est déjà installé (var/installed.lock présent).');
+        }
+        $admin = $options['admin'] ?? null;
+        if (!\is_string($admin)) {
+            return $this->echec('Usage : bin/console install --admin <identifiant> [--association "Nom"] [--modules stock,…] [--fuseau Europe/Paris] [--demo]');
+        }
+        $config = $this->kernel->config();
+        if ('' === $config->chaine('db.dsn')) {
+            return $this->echec('Aucune base configurée : définissez PORTAIL_DB_DSN, PORTAIL_DB_UTILISATEUR et PORTAIL_DB_MOT_DE_PASSE.');
+        }
+        $motDePasse = (string) getenv('PORTAIL_ADMIN_MOT_DE_PASSE');
+        if ('' === $motDePasse) {
+            fwrite($this->sortie, 'Mot de passe administrateur : ');
+            $motDePasse = rtrim((string) fgets($this->entree), "\r\n");
+        }
+        $modules = \is_string($options['modules'] ?? null) ? array_values(array_filter(array_map('trim', explode(',', $options['modules'])))) : [];
+
+        $saisie = DonneesInstallation::champsDepuisDsn($config->chaine('db.dsn')) + [
+            'db_utilisateur' => $config->chaine('db.utilisateur'),
+            'db_mot_de_passe' => $config->chaine('db.mot_de_passe'),
+            'association' => \is_string($options['association'] ?? null) ? $options['association'] : 'Mon association',
+            'fuseau' => \is_string($options['fuseau'] ?? null) ? $options['fuseau'] : 'Europe/Paris',
+            'admin_identifiant' => $admin,
+            'admin_mot_de_passe' => $motDePasse,
+            'admin_confirmation' => $motDePasse,
+            'modules' => $modules,
+            'demo' => isset($options['demo']) ? '1' : '0',
+        ];
+        $registre = $this->kernel->modules();
+        [$donnees, $erreurs] = DonneesInstallation::valider($saisie, array_keys($registre->disponibles()));
+        $traducteur = $this->kernel->conteneur()->get(Traducteur::class);
+        if (null === $donnees) {
+            foreach ($erreurs as $champ => $cle) {
+                $this->echec(sprintf('%s : %s', $champ, $traducteur->t($cle, ['minimum' => DonneesInstallation::MOT_DE_PASSE_MINIMUM])));
+            }
+
+            return 1;
+        }
+
+        $installateur = new Installateur($this->kernel->racine(), $registre, null, $config->chaine('app.url'));
+        $resultats = $installateur->installer($donnees, function (ResultatEtape $r) use ($traducteur): void {
+            $this->ecrire(sprintf(
+                '  [%s] %s%s',
+                $traducteur->t('core.installation.etapes.statuts.'.$r->statut->value),
+                $traducteur->t('core.installation.etapes.'.$r->etape->value),
+                null === $r->message ? '' : ' — '.$traducteur->t($r->message),
+            ));
+        });
+        if (!Installateur::reussie($resultats)) {
+            return $this->echec('Installation interrompue : corrigez la cause puis relancez la même commande (les étapes réussies ne seront pas refaites).');
+        }
+
+        return $this->ecrire('Installation terminée. Administrateur : '.$donnees->adminIdentifiant);
+    }
+
+    /**
+     * --cle=valeur, --cle valeur, --drapeau.
+     *
+     * @param list<string> $arguments
+     *
+     * @return array<string, string|true>
+     */
+    public static function options(array $arguments): array
+    {
+        $options = [];
+        for ($i = 0, $n = \count($arguments); $i < $n; ++$i) {
+            if (1 !== preg_match('/^--([a-z][a-z0-9-]*)(?:=(.*))?$/', $arguments[$i], $m)) {
+                continue;
+            }
+            if (isset($m[2])) {
+                $options[$m[1]] = $m[2];
+            } elseif (isset($arguments[$i + 1]) && !str_starts_with($arguments[$i + 1], '--')) {
+                $options[$m[1]] = $arguments[++$i];
+            } else {
+                $options[$m[1]] = true;
+            }
+        }
+
+        return $options;
     }
 
     private function migrer(): int
@@ -104,6 +207,9 @@ final class Console
         return $this->ecrire(<<<'TXT'
             Usage : bin/console <commande>
 
+              install --admin <identifiant> [--association "Nom"] [--modules a,b] [--fuseau Zone] [--demo]
+                                 Installe le portail sur la base configurée (PORTAIL_DB_*)
+                                 Mot de passe : PORTAIL_ADMIN_MOT_DE_PASSE ou entrée standard
               migrate            Applique les migrations en attente (noyau puis modules actifs)
               migrations:etat    Liste les migrations et leur état
               modules            Liste les modules disponibles et actifs
