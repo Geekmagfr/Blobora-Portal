@@ -50,6 +50,9 @@ verifier_outils() {
     fi
 
     # Toutes les extensions manquantes sont listées en une fois, avec une commande unique.
+    # La liste est lue en entier AVANT d'être filtrée : avec « set -o pipefail »,
+    # « php -m | grep -q x » échoue (code 141) si grep s'arrête avant que php ait fini
+    # d'écrire, et déclarait absente une extension présente (constaté sur le VPS).
     local modules extension paquet manquantes=() paquets=() activer=() openssl_absent=0
     modules="$("$PHP" -m)"
     for extension in pdo_mysql mbstring intl fileinfo openssl; do
