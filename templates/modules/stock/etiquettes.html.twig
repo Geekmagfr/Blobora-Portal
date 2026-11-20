@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.etiquettes.titre') }} — {{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="hors-impression">
+    <p><a href="{{ retour }}">← {{ titre }}</a></p>
+    <h1>{{ t('stock.etiquettes.titre') }}</h1>
+    <p class="note">{{ t('stock.etiquettes.aide', {nombre: etiquettes|length}) }}</p>
+    {% if nombre is defined %}
+        <form method="get" class="formulaire-ligne">
+            <div class="champ">
+                <label for="champ-nombre">{{ t('stock.etiquettes.nombre') }}</label>
+                <input id="champ-nombre" name="nombre" type="number" min="1" max="48" value="{{ nombre }}" inputmode="numeric">
+            </div>
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">↻</span> {{ t('stock.etiquettes.actualiser') }}</button>
+        </form>
+    {% endif %}
+    <p class="note">{{ t('stock.etiquettes.imprimer') }}</p>
+</div>
+<ul class="planche-etiquettes">
+    {% for e in etiquettes %}
+        <li class="etiquette">
+            {{ qr(e.adresse, 112) }}
+            <span class="etiquette__texte">
+                <strong class="code-objet">{{ e.code }}</strong>
+                <span class="etiquette__titre">{{ e.titre }}</span>
+                {% if e.detail %}<span class="etiquette__detail">{{ e.detail }}</span>{% endif %}
+            </span>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}

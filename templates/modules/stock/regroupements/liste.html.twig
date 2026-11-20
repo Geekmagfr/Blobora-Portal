@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.regroupements.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('stock.regroupements.titre') }}</h1>
+    {% if peut('stock.regroupement.gerer') %}
+        <span class="actions">
+            <a class="bouton" href="/regroupements/nouveau?type=ensemble"><span aria-hidden="true">＋</span> {{ t('stock.regroupements.nouvel_ensemble') }}</a>
+            <a class="bouton bouton--secondaire" href="/regroupements/nouveau?type=lot"><span aria-hidden="true">＋</span> {{ t('stock.regroupements.nouveau_lot') }}</a>
+        </span>
+    {% endif %}
+</div>
+<p class="note">{{ t('stock.regroupements.explication') }}</p>
+
+<form method="get" action="/regroupements" class="carte filtres" role="search">
+    <div class="champ">
+        <label for="filtre-q">{{ t('stock.regroupements.recherche') }}</label>
+        <input id="filtre-q" name="q" type="search" value="{{ filtres.q }}" autocomplete="off">
+    </div>
+    <div class="champ">
+        <label for="filtre-type">{{ t('stock.regroupements.champs.type') }}</label>
+        <select id="filtre-type" name="type">
+            <option value="">{{ t('stock.regroupements.tous_types') }}</option>
+            {% for type in ['ensemble', 'lot'] %}<option value="{{ type }}"{% if filtres.type == type %} selected{% endif %}>{{ t('stock.regroupements.types_pluriel.' ~ type) }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label for="filtre-statut">{{ t('stock.regroupements.champs.statut') }}</label>
+        <select id="filtre-statut" name="statut">
+            {% for statut, libelle in {'': 'stock.regroupements.statuts.actifs', clos: 'stock.regroupements.statuts.clos_pluriel', tous: 'stock.regroupements.statuts.tous'} %}<option value="{{ statut }}"{% if filtres.statut == statut %} selected{% endif %}>{{ t(libelle) }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('stock.regroupements.chercher') }}</button>
+    </div>
+</form>
+
+<p class="note" role="status">{{ t('stock.regroupements.total', {nombre: total}) }}</p>
+{% if lignes is empty %}
+    <p class="note">{{ t('stock.regroupements.aucun') }}</p>
+{% else %}
+    <ul class="liste-fiches">
+        {% for l in lignes %}
+            {% set r = l.regroupement %}
+            <li class="fiche-ligne">
+                <a href="/regroupements/{{ r.code }}">
+                    <span class="fiche-ligne__titre"><span class="code-objet">{{ r.code }}</span> {{ r.nom }}</span>
+                    <span class="pastille pastille--{{ r.estActif ? 'info' : 'neutre' }}">{{ t('stock.regroupements.types.' ~ r.type.value) }}{% if not r.estActif %} · {{ t('stock.regroupements.statuts.clos') }}{% endif %}</span>
+                    <span class="fiche-ligne__detail">{{ t('stock.regroupements.nombre_objets', {nombre: l.nombre}) }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if pages > 1 %}
+        {% set base = '/regroupements?q=' ~ filtres.q|url_encode ~ '&type=' ~ filtres.type ~ '&statut=' ~ filtres.statut %}
+        <nav class="pagination" aria-label="{{ t('core.journal.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="{{ base }}&amp;page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="{{ base }}&amp;page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

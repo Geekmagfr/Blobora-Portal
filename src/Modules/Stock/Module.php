@@ -22,6 +22,7 @@ use PortailAsso\Modules\Stock\Http\ObjetsController;
 use PortailAsso\Modules\Stock\Http\PhotosObjetController;
 use PortailAsso\Modules\Stock\Http\PretsController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
+use PortailAsso\Modules\Stock\Http\RegroupementsController;
 use PortailAsso\Modules\Stock\Http\SortiesController;
 use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
@@ -74,6 +75,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'stock.navigation.objets', 'route' => 'stock.objets', 'permission' => Permissions::OBJET_CONSULTER, 'ordre' => 20],
             ['libelle' => 'stock.navigation.articles', 'route' => 'stock.articles', 'permission' => Permissions::ARTICLE_CONSULTER, 'ordre' => 22],
             ['libelle' => 'stock.navigation.prets', 'route' => 'stock.prets', 'permission' => Permissions::PRET_CONSULTER, 'ordre' => 25],
+            ['libelle' => 'stock.navigation.regroupements', 'route' => 'stock.regroupements', 'permission' => Permissions::REGROUPEMENT_CONSULTER, 'ordre' => 27],
             ['libelle' => 'stock.navigation.atelier', 'route' => 'stock.atelier', 'permission' => Permissions::INTERVENTION_CONSULTER, 'ordre' => 30],
             ['libelle' => 'stock.navigation.referentiels', 'route' => 'stock.referentiels', 'permission' => Permissions::REFERENTIELS_GERER, 'ordre' => 50],
         ];
@@ -132,6 +134,24 @@ final class Module extends ModuleAbstrait
         $routes->post($objet.'/don/retirer', [ConfiesController::class, 'retirerProposition'], ['nom' => 'stock.confies.don_retirer', 'permission' => Permissions::CONFIE_GERER]);
         $routes->post($objet.'/don/accepter', [ConfiesController::class, 'accepterDon'], ['nom' => 'stock.confies.don_accepter', 'permission' => Permissions::CONFIE_DON]);
         $routes->post($objet.'/don/refuser', [ConfiesController::class, 'refuserDon'], ['nom' => 'stock.confies.don_refuser', 'permission' => Permissions::CONFIE_DON]);
+        $regroupement = '/regroupements/{code:(?:ENS|LOT)-\\d{6}}';
+        $voirRegroupements = ['permission' => Permissions::REGROUPEMENT_CONSULTER];
+        $gererRegroupements = ['permission' => Permissions::REGROUPEMENT_GERER];
+        $routes->get('/regroupements', [RegroupementsController::class, 'liste'], ['nom' => 'stock.regroupements'] + $voirRegroupements);
+        $routes->get('/regroupements/nouveau', [RegroupementsController::class, 'nouveau'], ['nom' => 'stock.regroupements.nouveau'] + $gererRegroupements);
+        $routes->post('/regroupements', [RegroupementsController::class, 'creer'], ['nom' => 'stock.regroupements.creer'] + $gererRegroupements);
+        $routes->get($regroupement, [RegroupementsController::class, 'fiche'], ['nom' => 'stock.regroupements.fiche'] + $voirRegroupements);
+        $routes->get($regroupement.'/etiquettes', [RegroupementsController::class, 'etiquettes'], ['nom' => 'stock.regroupements.etiquettes'] + $voirRegroupements);
+        $routes->get($regroupement.'/modifier', [RegroupementsController::class, 'edition'], ['nom' => 'stock.regroupements.edition'] + $gererRegroupements);
+        $routes->post($regroupement, [RegroupementsController::class, 'enregistrer'], ['nom' => 'stock.regroupements.enregistrer'] + $gererRegroupements);
+        $routes->post($regroupement.'/objets', [RegroupementsController::class, 'ajouter'], ['nom' => 'stock.regroupements.ajouter'] + $gererRegroupements);
+        $routes->post($regroupement.'/objets/{objet:[A-Z][A-Z0-9]{1,9}-\\d{6}}/retirer', [RegroupementsController::class, 'retirer'], ['nom' => 'stock.regroupements.retirer'] + $gererRegroupements);
+        foreach (['clore', 'rouvrir'] as $action) {
+            $routes->post($regroupement.'/'.$action, [RegroupementsController::class, $action], ['nom' => 'stock.regroupements.'.$action] + $gererRegroupements);
+        }
+        $routes->post($objet.'/regroupements', [RegroupementsController::class, 'ajouterDepuisObjet'], ['nom' => 'stock.regroupements.ajouter_objet'] + $gererRegroupements);
+        $routes->get($objet.'/etiquette', [RegroupementsController::class, 'etiquetteObjet'], ['nom' => 'stock.objets.etiquette'] + $consulter);
+
         $article = '/articles/{code:[Aa][Rr][Tt]-\\d{6}}';
         $gererArticles = ['permission' => Permissions::ARTICLE_GERER];
         $routes->get('/articles', [ArticlesController::class, 'liste'], ['nom' => 'stock.articles', 'permission' => Permissions::ARTICLE_CONSULTER]);

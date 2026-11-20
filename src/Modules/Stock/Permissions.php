@@ -68,6 +68,11 @@ final class Permissions
      */
     public const SORTIE_GERER = 'stock.sortie.gerer';
 
+    /** Regroupements (ensembles, lots) : consultés par tous, composés par le gestionnaire (décision du 20/11/2026, phase 15). */
+    public const REGROUPEMENT_CONSULTER = 'stock.regroupement.consulter';
+
+    public const REGROUPEMENT_GERER = 'stock.regroupement.gerer';
+
     /** @return array<string, string> code => clé du libellé */
     public static function toutes(): array
     {
@@ -87,6 +92,8 @@ final class Permissions
             self::ARTICLE_CONSULTER => 'stock.permissions.article_consulter',
             self::ARTICLE_GERER => 'stock.permissions.article_gerer',
             self::SORTIE_GERER => 'stock.permissions.sortie_gerer',
+            self::REGROUPEMENT_CONSULTER => 'stock.permissions.regroupement_consulter',
+            self::REGROUPEMENT_GERER => 'stock.permissions.regroupement_gerer',
             self::REFERENTIELS_GERER => 'stock.permissions.referentiel_gerer',
         ];
     }
@@ -95,9 +102,9 @@ final class Permissions
     public static function matrice(): array
     {
         return [
-            Role::Lecteur->value => [self::OBJET_CONSULTER, self::INTERVENTION_CONSULTER, self::ARTICLE_CONSULTER],
+            Role::Lecteur->value => [self::OBJET_CONSULTER, self::INTERVENTION_CONSULTER, self::ARTICLE_CONSULTER, self::REGROUPEMENT_CONSULTER],
             Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER, self::ARTICLE_GERER],
-            Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON, self::SORTIE_GERER],
+            Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON, self::SORTIE_GERER, self::REGROUPEMENT_GERER],
         ];
     }
 }

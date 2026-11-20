@@ -27,6 +27,7 @@
         {% if peut_signaler and peut('stock.intervention.gerer') %}<a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}/interventions/nouvelle"><span aria-hidden="true">🔧</span> {{ t('stock.interventions.signaler') }}</a>{% endif %}
         {% if peut_signaler and not proprietaire and peut('stock.article.gerer') %}<a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}/pieces/recuperer"><span aria-hidden="true">⤓</span> {{ t('stock.articles.recuperer_titre') }}</a>{% endif %}
         {% if peut('stock.photo.gerer') and onglet == 'fiche' and (not sortie or peut('stock.sortie.gerer')) %}<a class="bouton bouton--secondaire" href="#ajouter-photo"><span aria-hidden="true">📷</span> {{ t('stock.photos.actions.ajouter') }}</a>{% endif %}
+        <a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}/etiquette"><span aria-hidden="true">▣</span> {{ t('stock.etiquettes.action') }}</a>
         {% if sortable and peut('stock.sortie.gerer') and not pret_actif %}<a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}/sortie"><span aria-hidden="true">📦</span> {{ t('stock.sorties.action') }}</a>{% endif %}
     </div>
 </header>

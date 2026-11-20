@@ -19,6 +19,7 @@ use PortailAsso\Modules\Stock\Domain\Pret\StatutPret;
 use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
+use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
 
 /**
  * Prêts (SPECIFICATION.md §9, ACCEPTANCE_TESTS phase 10) : création (réservation
@@ -47,6 +48,7 @@ final class GestionPrets
         private readonly Disponibilites $disponibilites,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly RegroupementDepot $regroupements,
     ) {
     }
 
@@ -109,6 +111,13 @@ final class GestionPrets
             $reservation = $donnees->estReservation($jour);
             $statut = $reservation ? StatutPret::Reserve : StatutPret::EnCours;
             $pretId = $this->prets->creer($donnees, $tiersId, $statut, $auteur->id);
+            // Prêt d'un ensemble (« Prêter l'ensemble ») : le prêt garde le lien vers le kit.
+            $ensemble = \is_string($saisie['ensemble'] ?? null) && '' !== $saisie['ensemble'] ? $this->regroupements->parCode($saisie['ensemble']) : null;
+            if (null !== $ensemble && $ensemble->estEnsemble() && $ensemble->estActif()) {
+                $this->prets->lierRegroupement($pretId, $ensemble->id);
+            } else {
+                $ensemble = null;
+            }
             try {
                 foreach ($objets as $objet) {
                     $this->prets->ajouterLigne($pretId, $objet->id, !$reservation);
@@ -124,7 +133,8 @@ final class GestionPrets
                 'entite_code' => $code,
                 'commentaire' => $donnees->commentaire,
                 'contexte' => ['emprunteur' => GestionTiers::code($tiersId), 'objets' => $codes, 'debut' => $donnees->dateDebut->format('Y-m-d'),
-                    'retour_prevu' => $donnees->dateRetourPrevue->format('Y-m-d')] + (null === $donnees->cautionMontant ? [] : ['caution' => $donnees->cautionMontant]),
+                    'retour_prevu' => $donnees->dateRetourPrevue->format('Y-m-d')] + (null === $donnees->cautionMontant ? [] : ['caution' => $donnees->cautionMontant])
+                    + (null === $ensemble ? [] : ['ensemble' => $ensemble->code]),
             ]);
             foreach ($objets as $objet) {
                 $this->disponibilites->recalculer($objet->id);

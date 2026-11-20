@@ -13,6 +13,16 @@
 
     <fieldset class="carte">
         <legend>{{ t('stock.prets.objets') }}</legend>
+        {% if ensemble %}
+            <input type="hidden" name="ensemble" value="{{ ensemble.code }}">
+            <p class="alerte alerte--info">{{ t('stock.prets.ensemble', {code: ensemble.code, nom: ensemble.nom}) }}</p>
+            {% if ensemble_absents is not empty %}
+                <div class="alerte alerte--alerte" role="status">
+                    <p>{{ t('stock.prets.ensemble_incomplet') }}</p>
+                    <ul>{% for o in ensemble_absents %}<li><span class="code-objet">{{ o.code }}</span> {{ o.designation }} — {{ t('stock.disponibilites.' ~ o.disponibilite) }}</li>{% endfor %}</ul>
+                </div>
+            {% endif %}
+        {% endif %}
         <p class="note">{{ t('stock.prets.aides.objets') }}</p>
         {% if objets_refuses is not empty %}
             <ul class="alerte alerte--erreur" role="alert">
