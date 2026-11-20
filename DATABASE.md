@@ -146,13 +146,14 @@ tiers_id FK, qualite_id FK listes_valeurs (`qualite_tiers`), depuis_le DATE NULL
 | prix_vente_envisage | DECIMAL(8,2) NULL | |
 | commentaire | MEDIUMTEXT NULL | |
 | champs_perso | JSON NULL | `{"code_champ": valeur}` |
-| recherche_texte | TEXT | FULLTEXT ; concaténation recalculée à l'enregistrement |
+| recherche_texte | TEXT | concaténation (code, désignation, marque, modèle, couleur, n° de série et de marquage, taille, commentaire) recalculée à chaque enregistrement ; recherche par `LIKE` sur chaque mot (insensible à la casse et aux accents par la collation `utf8mb4_unicode_ci`, codes partiels compris) — un index FULLTEXT ne trouve pas les fragments de code |
 | disponibilite_cache | ENUM('disponible','reserve','prete','en_intervention','confie_depose','confie_en_cours','confie_a_recuperer','sorti','corbeille') | cache, voir §9 |
-| sortie_id | FK mouvements_objets NULL | mouvement de sortie définitive, si sorti |
-| photo_principale_id | FK photos NULL | |
+| sortie_id | BIGINT NULL | mouvement de sortie définitive, si sorti ; clé étrangère ajoutée en phase 13 |
 | version, is_demo, supprime_le, cree_par, cree_le, modifie_le | | |
 
-Index : (famille_id, categorie_id), lieu_id, etat_id, destination_id, disponibilite_cache, date_entree, proprietaire_id, FULLTEXT(recherche_texte).
+Index : (famille_id, categorie_id), lieu_id, etat_id, destination_id, mode_entree_id, disponibilite_cache, date_entree, numero_serie, numero_marquage, proprietaire_id.
+
+*Créée par `stock/0003_objets` (phase 6), avec `mouvements_objets`.* La photo principale est `photos.principale` (noyau, via `PhotoService`) : pas de colonne `photo_principale_id`. `proprietaire_id` et `provenance_id` reçoivent leur clé étrangère vers `tiers` en phases 8 et 9 ; jusque-là, le mode d'entrée « Confié » n'est pas proposé (décision du 20/11/2026). Le code est attribué par `FamilleDepot::reserverNumero()` (`SELECT … FOR UPDATE` sur la famille) dans la transaction de création : un échec ne consomme pas de numéro.
 
 Index fonctionnels sur `champs_perso` créés dynamiquement pour les champs *filtrables* (voir `ARCHITECTURE.md §7`).
 
