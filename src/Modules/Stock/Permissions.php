@@ -62,6 +62,12 @@ final class Permissions
 
     public const ARTICLE_GERER = 'stock.article.gerer';
 
+    /**
+     * Sorties définitives et ventes, annulation d'une sortie, correction d'une fiche
+     * archivée : gestionnaire (SPECIFICATION.md §15, décision du 20/11/2026).
+     */
+    public const SORTIE_GERER = 'stock.sortie.gerer';
+
     /** @return array<string, string> code => clé du libellé */
     public static function toutes(): array
     {
@@ -80,6 +86,7 @@ final class Permissions
             self::INTERVENTION_GERER => 'stock.permissions.intervention_gerer',
             self::ARTICLE_CONSULTER => 'stock.permissions.article_consulter',
             self::ARTICLE_GERER => 'stock.permissions.article_gerer',
+            self::SORTIE_GERER => 'stock.permissions.sortie_gerer',
             self::REFERENTIELS_GERER => 'stock.permissions.referentiel_gerer',
         ];
     }
@@ -90,7 +97,7 @@ final class Permissions
         return [
             Role::Lecteur->value => [self::OBJET_CONSULTER, self::INTERVENTION_CONSULTER, self::ARTICLE_CONSULTER],
             Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER, self::ARTICLE_GERER],
-            Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON],
+            Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON, self::SORTIE_GERER],
         ];
     }
 }

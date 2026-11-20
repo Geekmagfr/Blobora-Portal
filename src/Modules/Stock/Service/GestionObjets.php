@@ -175,6 +175,9 @@ final class GestionObjets
         if (EtapeConfie::Rendu === $objet->etapeConfie) {
             return ['general' => 'stock.confies.erreurs.rendu'];
         }
+        if ($objet->estArchive()) {
+            return ['general' => 'stock.sorties.erreurs.archive'];
+        }
         $lieu = $this->lieux->parId((int) (\is_scalar($saisie['lieu'] ?? null) ? $saisie['lieu'] : 0));
         $commentaire = \is_string($saisie['commentaire'] ?? null) ? trim($saisie['commentaire']) : '';
         $erreurs = [];

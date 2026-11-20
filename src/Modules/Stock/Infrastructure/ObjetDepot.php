@@ -16,10 +16,11 @@ final class ObjetDepot
     public const PAR_PAGE = 50;
 
     /** Filtres reconnus par rechercher(), tous facultatifs. */
-    public const FILTRES = ['q', 'famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au'];
+    /** `vue` : vide = en stock (sortis masqués), « archives » = sortis seulement, « tous ». `type_sortie` : archives. */
+    public const FILTRES = ['q', 'famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au', 'vue', 'type_sortie'];
 
     private const COLONNES = 'id, code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
-        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le, provenance_id, proprietaire_id, confie_etape, don_propose_le, don_propose_par';
+        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le, provenance_id, proprietaire_id, confie_etape, don_propose_le, don_propose_par, sortie_id';
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -155,6 +156,29 @@ final class ObjetDepot
         return 1 === $requete->rowCount();
     }
 
+    /** Sortie définitive (ou son annulation, `null`) ; false si la version a changé. */
+    public function marquerSortie(Objet $objet, int $version, ?int $mouvementId, Disponibilite $disponibilite): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET sortie_id = :sortie, disponibilite_cache = :disponibilite, version = version + 1 '
+            .'WHERE id = :id AND version = :version AND detention = \'association\'');
+        $requete->execute(['id' => $objet->id, 'version' => $version, 'sortie' => $mouvementId, 'disponibilite' => $disponibilite->value]);
+
+        return 1 === $requete->rowCount();
+    }
+
+    /**
+     * Identifiants de tous les objets non supprimés définitivement (vérification des disponibilités).
+     *
+     * @return \Generator<int, int>
+     */
+    public function tousLesIds(): \Generator
+    {
+        $requete = $this->connexion->pdo()->query('SELECT id FROM stock_objets ORDER BY id');
+        while ($requete && false !== ($id = $requete->fetchColumn())) {
+            yield (int) $id;
+        }
+    }
+
     public function enregistrerDisponibilite(int $id, Disponibilite $disponibilite): void
     {
         $this->connexion->pdo()->prepare('UPDATE stock_objets SET disponibilite_cache = :d WHERE id = :id')->execute(['id' => $id, 'd' => $disponibilite->value]);
@@ -178,12 +202,31 @@ final class ObjetDepot
         $compte->execute($parametres);
         $total = (int) $compte->fetchColumn();
 
+        $ordre = 'archives' === ($filtres['vue'] ?? '') ? 'COALESCE(ms.date_effet, o.modifie_le) DESC, o.id DESC' : 'o.date_entree DESC, o.id DESC';
         $requete = $this->connexion->pdo()->prepare('SELECT o.id, o.code, o.designation, o.marque, o.modele, o.date_entree, o.disponibilite_cache, '
-            .'f.libelle AS famille, c.libelle AS categorie, l.nom AS lieu, e.libelle AS etat, e.couleur AS etat_couleur, d.libelle AS destination'
-            .$depuis.' ORDER BY o.date_entree DESC, o.id DESC LIMIT '.self::PAR_PAGE.' OFFSET '.(max(1, $page) - 1) * self::PAR_PAGE);
+            .'f.libelle AS famille, c.libelle AS categorie, l.nom AS lieu, e.libelle AS etat, e.couleur AS etat_couleur, d.libelle AS destination, '
+            .'ms.date_effet AS date_sortie, ms.prix AS prix_sortie, ts.libelle AS type_sortie'
+            .$depuis.' ORDER BY '.$ordre.' LIMIT '.self::PAR_PAGE.' OFFSET '.(max(1, $page) - 1) * self::PAR_PAGE);
         $requete->execute($parametres);
 
         return [array_values(array_filter($requete->fetchAll(), 'is_array')), $total];
+    }
+
+    /**
+     * Ventes des objets filtrés (archives) : nombre et somme des prix réels.
+     *
+     * @param array<string, string> $filtres
+     *
+     * @return array{nombre: int, total: string}
+     */
+    public function ventes(array $filtres): array
+    {
+        [$depuis, $parametres] = self::filtrer($filtres);
+        $requete = $this->connexion->pdo()->prepare('SELECT COUNT(*), COALESCE(SUM(ms.prix), 0)'.$depuis.' AND ts.code = \'vendu\'');
+        $requete->execute($parametres);
+        $l = $requete->fetch(\PDO::FETCH_NUM) ?: [0, 0];
+
+        return ['nombre' => (int) $l[0], 'total' => number_format((float) $l[1], 2, '.', '')];
     }
 
     /**
@@ -199,7 +242,7 @@ final class ObjetDepot
         [$depuis, $parametres] = self::filtrer($filtres);
         $requete = $this->connexion->pdo()->prepare('SELECT o.code, f.libelle AS famille, c.libelle AS categorie, o.designation, o.marque, o.modele, o.couleur, o.taille, '
             .'o.numero_serie, o.numero_marquage, e.libelle AS etat, d.libelle AS destination, o.disponibilite_cache, o.detention, l.nom AS lieu, o.date_entree, '
-            .'me.libelle AS mode_entree, o.prix_vente_envisage, o.commentaire, o.cree_le, o.modifie_le'
+            .'me.libelle AS mode_entree, o.prix_vente_envisage, o.commentaire, o.cree_le, o.modifie_le, ts.libelle AS type_sortie, ms.date_effet AS date_sortie, ms.prix AS prix_sortie'
             .str_replace(' WHERE ', ' JOIN listes_valeurs me ON me.id = o.mode_entree_id WHERE ', $depuis)
             .' ORDER BY o.date_entree DESC, o.id DESC');
         $requete->execute($parametres);
@@ -234,14 +277,28 @@ final class ObjetDepot
             $conditions[] = 'f.code = :famille';
             $parametres['famille'] = $filtres['famille'];
         }
+        // Archives (décision du 20/11/2026) : la liste masque les objets sortis, sauf avec la vue « archives » ou « tous ».
+        $vue = $filtres['vue'] ?? '';
+        if ('archives' === $vue) {
+            $conditions[] = 'o.disponibilite_cache = \'sorti\'';
+        } elseif ('tous' !== $vue) {
+            $conditions[] = 'o.disponibilite_cache <> \'sorti\'';
+        }
+        if (ctype_digit($filtres['type_sortie'] ?? '')) {
+            $conditions[] = 'ms.type_sortie_id = :type_sortie';
+            $parametres['type_sortie'] = (int) $filtres['type_sortie'];
+        }
+        // En archives, la période porte sur la date de sortie ; sinon sur la date d'entrée.
+        $colonneDate = 'archives' === $vue ? 'ms.date_effet' : 'o.date_entree';
         foreach (['du' => '>=', 'au' => '<='] as $filtre => $operateur) {
             if (1 === preg_match('/^\d{4}-\d{2}-\d{2}$/', $filtres[$filtre] ?? '')) {
-                $conditions[] = "o.date_entree {$operateur} :{$filtre}";
+                $conditions[] = "{$colonneDate} {$operateur} :{$filtre}";
                 $parametres[$filtre] = $filtres[$filtre];
             }
         }
         $depuis = ' FROM stock_objets o JOIN stock_familles f ON f.id = o.famille_id JOIN stock_categories c ON c.id = o.categorie_id '
             .'JOIN stock_lieux l ON l.id = o.lieu_id JOIN listes_valeurs e ON e.id = o.etat_id JOIN listes_valeurs d ON d.id = o.destination_id '
+            .'LEFT JOIN stock_mouvements_objets ms ON ms.id = o.sortie_id LEFT JOIN listes_valeurs ts ON ts.id = ms.type_sortie_id '
             .'WHERE '.implode(' AND ', $conditions);
 
         return [$depuis, $parametres];
@@ -305,6 +362,7 @@ final class ObjetDepot
             null === $l['confie_etape'] ? null : EtapeConfie::from((string) $l['confie_etape']),
             null === $l['don_propose_le'] ? null : new \DateTimeImmutable((string) $l['don_propose_le'], new \DateTimeZone('UTC')),
             null === $l['don_propose_par'] ? null : (int) $l['don_propose_par'],
+            null === $l['sortie_id'] ? null : (int) $l['sortie_id'],
         );
     }
 }
