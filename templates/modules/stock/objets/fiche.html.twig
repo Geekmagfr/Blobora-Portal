@@ -167,4 +167,18 @@
     <h2 id="titre-commentaire">{{ t('stock.objets.champs.commentaire') }}</h2>
     {% if objet.commentaire %}<p class="texte-libre">{{ objet.commentaire|nl2br }}</p>{% else %}<p class="note">—</p>{% endif %}
 </section>
+{% if peut('stock.objet.modifier') and (not sortie or peut('stock.sortie.gerer')) %}
+<section class="carte carte--danger" aria-labelledby="titre-corbeille">
+    <h2 id="titre-corbeille">{{ t('stock.corbeille.titre') }}</h2>
+    <details class="confirmation">
+        <summary class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('stock.corbeille.actions.objet') }}</summary>
+        <form method="post" action="/objets/{{ objet.code }}/corbeille">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="version" value="{{ objet.version }}">
+            <p class="note">{{ t('stock.corbeille.aides.objet') }}</p>
+            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('stock.corbeille.confirmer') }}</button>
+        </form>
+    </details>
+</section>
+{% endif %}
 {% endblock %}

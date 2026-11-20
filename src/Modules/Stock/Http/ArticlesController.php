@@ -24,6 +24,7 @@ use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Service\ChampsStock;
+use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleArticles;
 use PortailAsso\Modules\Stock\Service\GestionArticles;
 
 /**
@@ -46,6 +47,7 @@ final class ArticlesController extends ControleurAbstrait
         private readonly InterventionDepot $interventions,
         private readonly JournalLecteur $journal,
         private readonly ChampsStock $champs,
+        private readonly CorbeilleArticles $corbeille,
     ) {
     }
 
@@ -191,6 +193,19 @@ final class ArticlesController extends ControleurAbstrait
         return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.articles.messages.recuperee');
     }
 
+    /** Mise à la corbeille (bénévole). Restauration : /corbeille. */
+    public function corbeille(Request $requete, string $code): Response
+    {
+        $article = $this->trouver($code);
+        try {
+            $this->corbeille->mettre($article, $requete->toutPost(), $this->utilisateur($requete));
+        } catch (OperationRefusee $e) {
+            return $this->afficher($requete, $this->trouver($code), ['general' => $e->cleMessage], 409);
+        }
+
+        return $this->rediriger($requete, '/articles', 'stock.corbeille.messages.article', 'succes', ['code' => $article->code]);
+    }
+
     /** @param array<string, string> $erreurs */
     private function afficher(Request $requete, Article $article, array $erreurs = [], int $statut = 200, ?string $ouvert = null): Response
     {
@@ -286,7 +301,12 @@ final class ArticlesController extends ControleurAbstrait
 
     private function trouver(string $code): Article
     {
-        return $this->articles->parCode(mb_strtoupper($code)) ?? throw HttpException::introuvable();
+        $article = $this->articles->parCode(mb_strtoupper($code));
+        if (null === $article || $article->supprime) {
+            throw HttpException::introuvable();
+        }
+
+        return $article;
     }
 
     private function objet(string $code): Objet

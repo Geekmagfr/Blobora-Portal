@@ -15,6 +15,7 @@
     <a class="pastille pastille--neutre" href="/prets?filtre=reserve">{{ t('stock.prets.compteurs.reserve', {nombre: compteurs.reserve}) }}</a>
 </p>
 
+{% include 'composants/vues_enregistrees.html.twig' with {cible: 'stock.prets'} %}
 <form method="get" action="/prets" class="carte filtres" role="search">
     <div class="champ">
         <label for="filtre-q">{{ t('stock.prets.recherche') }}</label>

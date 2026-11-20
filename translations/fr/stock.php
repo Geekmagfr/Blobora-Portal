@@ -129,6 +129,32 @@ return [
             'reouverture' => 'Impossible de rouvrir : des objets sont entre-temps dans un autre ensemble ({ensembles}).',
         ],
     ],
+    'corbeille' => [
+        'titre' => 'Corbeille',
+        'objets' => 'Objets',
+        'articles' => 'Articles',
+        'regroupements' => 'Kits et lots',
+        'confirmer' => 'Oui, mettre à la corbeille',
+        'actions' => [
+            'objet' => 'Mettre l\'objet à la corbeille',
+            'article' => 'Mettre l\'article à la corbeille',
+            'regroupement' => 'Mettre à la corbeille',
+        ],
+        'aides' => [
+            'objet' => 'Pour une fiche enregistrée par erreur. Elle disparaît des listes ; un gestionnaire peut la restaurer depuis la corbeille, avec ses photos et son historique. Impossible pendant un prêt ou une intervention ouverte.',
+            'article' => 'Pour une fiche enregistrée par erreur. Elle disparaît des listes et des choix de pièces ; un gestionnaire peut la restaurer depuis la corbeille, quantités comprises.',
+            'regroupement' => 'Le regroupement disparaît des listes ; ses objets ne sont pas touchés et, pour un ensemble, peuvent rejoindre un autre ensemble. Un gestionnaire peut le restaurer depuis la corbeille.',
+        ],
+        'messages' => [
+            'objet' => '{code} mis à la corbeille. Un gestionnaire peut le restaurer.',
+            'article' => '{code} mis à la corbeille. Un gestionnaire peut le restaurer.',
+            'regroupement' => '{code} mis à la corbeille. Un gestionnaire peut le restaurer.',
+        ],
+        'erreurs' => [
+            'pret' => 'Cet objet est prêté ou réservé : enregistrez le retour ou annulez la réservation avant de le mettre à la corbeille.',
+            'intervention' => 'Une intervention est ouverte sur cet objet : clôturez-la ou annulez-la avant de le mettre à la corbeille.',
+        ],
+    ],
     'etiquettes' => [
         'titre' => 'Étiquettes QR',
         'action' => 'Étiquette QR',

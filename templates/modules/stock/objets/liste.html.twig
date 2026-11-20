@@ -14,6 +14,7 @@
     {% endfor %}
 </nav>
 
+{% include 'composants/vues_enregistrees.html.twig' with {cible: 'stock.objets'} %}
 <form method="get" action="/objets" class="recherche" role="search">
     <label for="recherche-q" class="visuellement-cache">{{ t('stock.objets.recherche.libelle') }}</label>
     <input id="recherche-q" name="q" type="search" value="{{ filtres.q }}" placeholder="{{ t('stock.objets.recherche.exemple') }}" autocomplete="off">

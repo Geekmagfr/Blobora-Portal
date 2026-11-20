@@ -84,6 +84,19 @@ final class RegroupementDepot
         return 1 === $requete->rowCount();
     }
 
+    /**
+     * Objets présents, y compris ceux qui sont dans la corbeille (contrôles d'unicité).
+     *
+     * @return list<int>
+     */
+    public function idsPresents(int $regroupementId): array
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT objet_id FROM stock_regroupements_objets WHERE regroupement_id = :id AND retire_le IS NULL');
+        $requete->execute(['id' => $regroupementId]);
+
+        return array_map('intval', $requete->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
     /** Ensemble clos : ses objets peuvent rejoindre un autre ensemble. */
     public function libererEnsemble(int $regroupementId): void
     {
@@ -120,7 +133,7 @@ final class RegroupementDepot
     }
 
     /**
-     * Objets présents, dans l'ordre d'ajout, avec ce qu'il faut pour la fiche et les étiquettes.
+     * Objets présents (hors corbeille), dans l'ordre d'ajout, avec ce qu'il faut pour la fiche et les étiquettes.
      *
      * @return list<array{id: int, code: string, designation: string, disponibilite: string, etat: string, etat_couleur: ?string, lieu: string, categorie: string, ajoute_le: string}>
      */
@@ -129,7 +142,7 @@ final class RegroupementDepot
         $requete = $this->connexion->pdo()->prepare('SELECT o.id, o.code, o.designation, o.disponibilite_cache, e.libelle AS etat, e.couleur AS etat_couleur, l.nom AS lieu, c.libelle AS categorie, ro.ajoute_le '
             .'FROM stock_regroupements_objets ro JOIN stock_objets o ON o.id = ro.objet_id JOIN listes_valeurs e ON e.id = o.etat_id '
             .'JOIN stock_lieux l ON l.id = o.lieu_id JOIN stock_categories c ON c.id = o.categorie_id '
-            .'WHERE ro.regroupement_id = :id AND ro.retire_le IS NULL ORDER BY ro.ajoute_le, ro.id');
+            .'WHERE ro.regroupement_id = :id AND ro.retire_le IS NULL AND o.supprime_le IS NULL ORDER BY ro.ajoute_le, ro.id');
         $requete->execute(['id' => $regroupementId]);
 
         return array_map(static fn (array $l): array => [

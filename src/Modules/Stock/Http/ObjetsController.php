@@ -37,6 +37,7 @@ use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
 use PortailAsso\Modules\Stock\Permissions;
 use PortailAsso\Modules\Stock\Service\ChampsStock;
+use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleObjets;
 use PortailAsso\Modules\Stock\Service\GestionObjets;
 use PortailAsso\Modules\Stock\Service\GestionReferentiels;
 
@@ -71,6 +72,7 @@ final class ObjetsController extends ControleurAbstrait
         private readonly ArticleDepot $articles,
         private readonly ChampsStock $champs,
         private readonly RegroupementDepot $regroupements,
+        private readonly CorbeilleObjets $corbeille,
     ) {
     }
 
@@ -253,6 +255,20 @@ final class ObjetsController extends ControleurAbstrait
         }
 
         return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.objets.messages.modifie');
+    }
+
+    /** Mise à la corbeille (bénévole ; fiche archivée : gestionnaire). Restauration : /corbeille. */
+    public function corbeille(Request $requete, string $code): Response
+    {
+        $objet = $this->trouver($code);
+        $this->exigerModifiable($requete, $objet);
+        try {
+            $this->corbeille->mettre($objet, $requete->toutPost(), $this->utilisateur($requete));
+        } catch (OperationRefusee $e) {
+            return $this->afficherFiche($requete, $this->trouver($code), ['general' => $e->cleMessage], 409);
+        }
+
+        return $this->rediriger($requete, '/objets', 'stock.corbeille.messages.objet', 'succes', ['code' => $objet->code]);
     }
 
     public function formulaireDeplacer(Request $requete, string $code): Response

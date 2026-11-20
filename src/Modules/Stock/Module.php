@@ -31,6 +31,9 @@ use PortailAsso\Modules\Stock\Infrastructure\LiensTiersStock;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ReferencesListesStock;
 use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
+use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleArticles;
+use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleObjets;
+use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleRegroupements;
 use PortailAsso\Modules\Stock\Widget\WidgetArticles;
 use PortailAsso\Modules\Stock\Widget\WidgetInterventions;
 use PortailAsso\Modules\Stock\Widget\WidgetPrets;
@@ -104,6 +107,11 @@ final class Module extends ModuleAbstrait
         return [$cibles->objets(), $cibles->articles()];
     }
 
+    public function corbeilles(Container $conteneur): array
+    {
+        return [$conteneur->get(CorbeilleObjets::class), $conteneur->get(CorbeilleArticles::class), $conteneur->get(CorbeilleRegroupements::class)];
+    }
+
     public function referencesListes(Container $conteneur): array
     {
         return [new ReferencesListesStock($conteneur->get(Connexion::class))];
@@ -122,6 +130,7 @@ final class Module extends ModuleAbstrait
         $routes->get($objet.'/historique', [ObjetsController::class, 'historique'], ['nom' => 'stock.objets.historique'] + $consulter);
         $routes->get($objet.'/modifier', [ObjetsController::class, 'edition'], ['nom' => 'stock.objets.edition', 'permission' => Permissions::OBJET_MODIFIER]);
         $routes->post($objet, [ObjetsController::class, 'enregistrer'], ['nom' => 'stock.objets.enregistrer', 'permission' => Permissions::OBJET_MODIFIER]);
+        $routes->post($objet.'/corbeille', [ObjetsController::class, 'corbeille'], ['nom' => 'stock.objets.corbeille', 'permission' => Permissions::OBJET_MODIFIER]);
         $routes->get($objet.'/deplacer', [ObjetsController::class, 'formulaireDeplacer'], ['nom' => 'stock.objets.deplacer_formulaire', 'permission' => Permissions::OBJET_DEPLACER]);
         $routes->post($objet.'/deplacer', [ObjetsController::class, 'deplacer'], ['nom' => 'stock.objets.deplacer', 'permission' => Permissions::OBJET_DEPLACER]);
         $sortie = ['permission' => Permissions::SORTIE_GERER];
@@ -146,7 +155,7 @@ final class Module extends ModuleAbstrait
         $routes->post($regroupement, [RegroupementsController::class, 'enregistrer'], ['nom' => 'stock.regroupements.enregistrer'] + $gererRegroupements);
         $routes->post($regroupement.'/objets', [RegroupementsController::class, 'ajouter'], ['nom' => 'stock.regroupements.ajouter'] + $gererRegroupements);
         $routes->post($regroupement.'/objets/{objet:[A-Z][A-Z0-9]{1,9}-\\d{6}}/retirer', [RegroupementsController::class, 'retirer'], ['nom' => 'stock.regroupements.retirer'] + $gererRegroupements);
-        foreach (['clore', 'rouvrir'] as $action) {
+        foreach (['clore', 'rouvrir', 'corbeille'] as $action) {
             $routes->post($regroupement.'/'.$action, [RegroupementsController::class, $action], ['nom' => 'stock.regroupements.'.$action] + $gererRegroupements);
         }
         $routes->post($objet.'/regroupements', [RegroupementsController::class, 'ajouterDepuisObjet'], ['nom' => 'stock.regroupements.ajouter_objet'] + $gererRegroupements);
@@ -160,6 +169,7 @@ final class Module extends ModuleAbstrait
         $routes->get($article, [ArticlesController::class, 'fiche'], ['nom' => 'stock.articles.fiche', 'permission' => Permissions::ARTICLE_CONSULTER]);
         $routes->get($article.'/modifier', [ArticlesController::class, 'edition'], ['nom' => 'stock.articles.edition'] + $gererArticles);
         $routes->post($article, [ArticlesController::class, 'enregistrer'], ['nom' => 'stock.articles.enregistrer'] + $gererArticles);
+        $routes->post($article.'/corbeille', [ArticlesController::class, 'corbeille'], ['nom' => 'stock.articles.corbeille'] + $gererArticles);
         $routes->post($article.'/mouvements/{type:entree|sortie|ajustement|transfert}', [ArticlesController::class, 'mouvement'], ['nom' => 'stock.articles.mouvement'] + $gererArticles);
         $routes->get($objet.'/pieces/recuperer', [ArticlesController::class, 'recuperation'], ['nom' => 'stock.articles.recuperation'] + $gererArticles);
         $routes->post($objet.'/pieces', [ArticlesController::class, 'recuperer'], ['nom' => 'stock.articles.recuperer'] + $gererArticles);

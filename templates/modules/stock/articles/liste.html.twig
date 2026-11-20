@@ -12,6 +12,7 @@
     <p class="pastilles"><a class="pastille pastille--alerte" href="/articles?a_recommander=1">{{ t('stock.articles.compteur_a_recommander', {nombre: nombre_a_recommander}) }}</a></p>
 {% endif %}
 
+{% include 'composants/vues_enregistrees.html.twig' with {cible: 'stock.articles'} %}
 <form method="get" action="/articles" class="carte filtres" role="search">
     <div class="champ">
         <label for="filtre-q">{{ t('stock.articles.recherche') }}</label>

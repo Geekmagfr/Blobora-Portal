@@ -120,7 +120,7 @@ final class GestionRegroupements
                 }
             }
             $this->objets->verrouiller(array_keys($candidats));
-            $presents = array_column($this->regroupements->objets($r->id), 'id');
+            $presents = $this->regroupements->idsPresents($r->id);
             $ensembles = $r->estEnsemble() ? $this->regroupements->ensemblesActifs(array_keys($candidats)) : [];
             $ajoutes = [];
             foreach ($candidats as $objet) {
@@ -186,7 +186,7 @@ final class GestionRegroupements
         }
         $this->connexion->transaction(function () use ($r, $saisie, $auteur): void {
             if ($r->estEnsemble()) {
-                $ids = array_column($this->regroupements->objets($r->id), 'id');
+                $ids = $this->regroupements->idsPresents($r->id);
                 $this->objets->verrouiller($ids);
                 $autres = $this->regroupements->ensemblesActifs($ids);
                 if ([] !== $autres) {
