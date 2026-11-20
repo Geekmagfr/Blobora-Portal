@@ -19,6 +19,17 @@ final class PermissionsNoyau
     /** Listes de valeurs (états, destinations, qualités…) : gestionnaire, décision du 20/11/2026. */
     public const LISTES_GERER = 'core.liste.gerer';
 
+    /** Tiers : le bénévole les consulte, crée et modifie ; le gestionnaire anonymise et exporte (décision du 20/11/2026). */
+    public const TIERS_CONSULTER = 'core.tiers.consulter';
+
+    public const TIERS_CREER = 'core.tiers.creer';
+
+    public const TIERS_MODIFIER = 'core.tiers.modifier';
+
+    public const TIERS_ANONYMISER = 'core.tiers.anonymiser';
+
+    public const TIERS_EXPORTER = 'core.tiers.exporter';
+
     /** @return array<string, string> code => clé de traduction du libellé */
     public static function toutes(): array
     {
@@ -28,6 +39,11 @@ final class PermissionsNoyau
             self::PARAMETRES_GERER => 'core.permissions.parametre_gerer',
             self::JOURNAL_CONSULTER => 'core.permissions.journal_consulter',
             self::LISTES_GERER => 'core.permissions.liste_gerer',
+            self::TIERS_CONSULTER => 'core.permissions.tiers_consulter',
+            self::TIERS_CREER => 'core.permissions.tiers_creer',
+            self::TIERS_MODIFIER => 'core.permissions.tiers_modifier',
+            self::TIERS_ANONYMISER => 'core.permissions.tiers_anonymiser',
+            self::TIERS_EXPORTER => 'core.permissions.tiers_exporter',
         ];
     }
 
@@ -41,7 +57,8 @@ final class PermissionsNoyau
     {
         return [
             Role::Lecteur->value => [self::COMPTE_PERSONNEL],
-            Role::Gestionnaire->value => [self::LISTES_GERER],
+            Role::Benevole->value => [self::TIERS_CONSULTER, self::TIERS_CREER, self::TIERS_MODIFIER],
+            Role::Gestionnaire->value => [self::LISTES_GERER, self::TIERS_ANONYMISER, self::TIERS_EXPORTER],
             Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER],
         ];
     }

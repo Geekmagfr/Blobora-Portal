@@ -275,6 +275,17 @@ final class ModuleRegistry
         return $taches;
     }
 
+    /** @return list<\PortailAsso\Core\Domain\Tiers\LiensTiersInterface> */
+    public function liensTiers(Container $conteneur): array
+    {
+        $liens = [];
+        foreach ($this->actifs() as $module) {
+            array_push($liens, ...$module->liensTiers($conteneur));
+        }
+
+        return $liens;
+    }
+
     /** @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface> */
     public function referencesListes(Container $conteneur): array
     {

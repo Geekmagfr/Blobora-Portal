@@ -20,6 +20,7 @@ use PortailAsso\Core\Http\Controller\MiseAJourController;
 use PortailAsso\Core\Http\Controller\MotDePasseController;
 use PortailAsso\Core\Http\Controller\ParametresController;
 use PortailAsso\Core\Http\Controller\SanteController;
+use PortailAsso\Core\Http\Controller\TiersController;
 use PortailAsso\Core\Http\Controller\UtilisateursController;
 use PortailAsso\Core\Http\Middleware\ContexteAnonymeMiddleware;
 use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
@@ -30,6 +31,7 @@ use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
+use PortailAsso\Core\Infrastructure\Persistence\ReferencesListesNoyau;
 use PortailAsso\Core\Infrastructure\Persistence\TentativeDepot;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\MaintenanceMiddleware;
@@ -196,7 +198,7 @@ final class Kernel
             $c->get(ListeDepot::class),
             $c->get(Connexion::class),
             $c->get(JournalWriter::class),
-            $registre->referencesListes($c),
+            [$c->get(ReferencesListesNoyau::class), ...$registre->referencesListes($c)],
         ));
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
@@ -290,6 +292,17 @@ final class Kernel
             // Réauthentification dans l'écran lui-même : fonctionne même si la mise à jour crée les tables de session.
             $r->get('/mise-a-jour', [MiseAJourController::class, 'afficher'], ['nom' => 'core.mise_a_jour', 'public' => true]);
             $r->post('/mise-a-jour', [MiseAJourController::class, 'appliquer'], ['nom' => 'core.mise_a_jour.appliquer', 'public' => true]);
+
+            $fiche = '/tiers/{id:\d+}';
+            $r->get('/tiers', [TiersController::class, 'liste'], ['nom' => 'core.tiers', 'permission' => PermissionsNoyau::TIERS_CONSULTER]);
+            $r->get('/tiers/export', [TiersController::class, 'exporter'], ['nom' => 'core.tiers.export', 'permission' => PermissionsNoyau::TIERS_EXPORTER]);
+            $r->get('/tiers/nouveau', [TiersController::class, 'nouveau'], ['nom' => 'core.tiers.nouveau', 'permission' => PermissionsNoyau::TIERS_CREER]);
+            $r->post('/tiers', [TiersController::class, 'creer'], ['nom' => 'core.tiers.creer', 'permission' => PermissionsNoyau::TIERS_CREER]);
+            $r->get($fiche, [TiersController::class, 'fiche'], ['nom' => 'core.tiers.fiche', 'permission' => PermissionsNoyau::TIERS_CONSULTER]);
+            $r->get($fiche.'/modifier', [TiersController::class, 'edition'], ['nom' => 'core.tiers.edition', 'permission' => PermissionsNoyau::TIERS_MODIFIER]);
+            $r->post($fiche, [TiersController::class, 'enregistrer'], ['nom' => 'core.tiers.enregistrer', 'permission' => PermissionsNoyau::TIERS_MODIFIER]);
+            $r->post($fiche.'/compte', [TiersController::class, 'lierCompte'], ['nom' => 'core.tiers.compte', 'permission' => PermissionsNoyau::UTILISATEURS_GERER]);
+            $r->post($fiche.'/anonymiser', [TiersController::class, 'anonymiser'], ['nom' => 'core.tiers.anonymiser', 'permission' => PermissionsNoyau::TIERS_ANONYMISER]);
 
             $gerer = ['permission' => PermissionsNoyau::UTILISATEURS_GERER];
             $r->get('/admin/utilisateurs', [UtilisateursController::class, 'liste'], ['nom' => 'core.utilisateurs'] + $gerer);
@@ -470,6 +483,9 @@ final class Kernel
         }
         if ($policy->autorise($utilisateur, PermissionsNoyau::UTILISATEURS_GERER)) {
             $entrees[] = ['libelle' => 'core.navigation.utilisateurs', 'url' => '/admin/utilisateurs'];
+        }
+        if ($policy->autorise($utilisateur, PermissionsNoyau::TIERS_CONSULTER)) {
+            $entrees[] = ['libelle' => 'core.navigation.tiers', 'url' => '/tiers'];
         }
         if ($policy->autorise($utilisateur, PermissionsNoyau::LISTES_GERER)) {
             $entrees[] = ['libelle' => 'core.navigation.listes', 'url' => '/admin/listes'];
