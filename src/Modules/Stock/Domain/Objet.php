@@ -35,6 +35,7 @@ final readonly class Objet
         public ?EtapeConfie $etapeConfie = null,
         public ?\DateTimeImmutable $donProposeLe = null,
         public ?int $donProposePar = null,
+        public ?int $sortieId = null,
     ) {
     }
 
@@ -46,6 +47,12 @@ final readonly class Objet
     /** Faits connus de l'objet lui-même ; les prêts et interventions s'y ajouteront (phases 10, 11). */
     public function faitsDisponibilite(): FaitsDisponibilite
     {
-        return new FaitsDisponibilite(dansLaCorbeille: $this->supprime, confie: $this->estConfie(), etapeConfie: $this->etapeConfie);
+        return new FaitsDisponibilite(dansLaCorbeille: $this->supprime, sorti: null !== $this->sortieId, confie: $this->estConfie(), etapeConfie: $this->etapeConfie);
+    }
+
+    /** Sorti définitivement par une sortie (vente, don…) : archivé, non modifiable par un bénévole. */
+    public function estArchive(): bool
+    {
+        return null !== $this->sortieId;
     }
 }
