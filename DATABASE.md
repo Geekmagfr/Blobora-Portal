@@ -57,7 +57,7 @@ Règles : une table de module peut référencer une table du noyau par clé étr
 | prefixe_code | VARCHAR(10) UNIQUE | `VELO`, `ACC` |
 | prochain_numero | INT UNSIGNED | compteur séquentiel, incrémenté sous verrou |
 | pretable | TINYINT(1) | |
-| ordre, actif | | |
+| ordre, actif, version, is_demo, cree_le, modifie_le | | `prefixe_code` modifiable tant que `prochain_numero = 1` ; jamais supprimée |
 
 ### `categories`
 | Colonne | Type | Notes |
@@ -66,7 +66,7 @@ Règles : une table de module peut référencer une table du noyau par clé étr
 | famille_id | FK familles | |
 | code | VARCHAR(50) | unique par famille |
 | libelle | VARCHAR(100) | |
-| ordre, actif, is_demo | | |
+| ordre, actif, version, is_demo, cree_le, modifie_le | | supprimable si aucun objet |
 
 ### `listes` / `listes_valeurs`
 Référentiel générique pour les listes administrables.
@@ -75,18 +75,24 @@ Référentiel générique pour les listes administrables.
 
 `listes_valeurs` : id, liste_id FK, code VARCHAR(50) (unique par liste), libelle, couleur VARCHAR(7) NULL, ordre, actif, systeme TINYINT(1) (ex. `etat.hors_service` requis par la logique), fusionne_dans_id FK NULL (fusion journalisée), is_demo.
 
-Valeurs initiales livrées par les migrations `core/0002_valeurs_par_defaut` et `stock/0002_valeurs_par_defaut`.
+*Créées par `core/0005_listes` (phase 5), qui livre aussi `core.qualite_tiers` ; les listes `stock.*` et leurs valeurs sont livrées par `stock/0002_valeurs_par_defaut`.*
+
+Colonnes effectives : `listes` (id, code UNIQUE, libelle, aide NULL, composant, systeme, ordre, cree_le) ; `listes_valeurs` (id, liste_id, code, libelle, couleur CHAR(7) NULL `#rrggbb`, ordre, actif, systeme, fusionne_dans_id NULL, **version**, is_demo, cree_le, modifie_le), UNIQUE (liste_id, code).
+
+Règles (`GestionListes`, ADR 0017) : une valeur `systeme` se renomme mais ne se désactive, ne se supprime ni ne se fusionne ; une valeur utilisée (compté par les modules via `ReferencesListesInterface`) ou cible d'une fusion ne se supprime pas ; la fusion remplace les références dans la même transaction, désactive la valeur et renseigne `fusionne_dans_id` ; une valeur fusionnée ne se réactive pas.
+
+Valeurs système livrées : `stock.etat/hors_service`, `stock.destination/indeterminee`, `stock.mode_entree/confie`, `stock.type_sortie/vendu`, `stock.type_sortie/rendu_proprietaire`, `stock.unite/piece` (utilisées par la logique des phases 6 à 12).
 
 ### `lieux`
 | Colonne | Type | Notes |
 |---|---|---|
 | id | PK | |
 | nom | VARCHAR(100) UNIQUE | |
-| type_id | FK listes_valeurs (`type_lieu`) | |
+| type_id | FK listes_valeurs (`stock.type_lieu`) | |
 | adresse | TEXT NULL | |
-| tiers_id | FK tiers NULL | pour « chez un bénévole / partenaire » |
+| tiers_id | BIGINT NULL | pour « chez un bénévole / partenaire » ; clé étrangère vers `tiers` ajoutée en phase 8 |
 | commentaire | TEXT NULL | |
-| actif, ordre, is_demo, cree_le, modifie_le | | |
+| actif, ordre, version, is_demo, cree_le, modifie_le | | supprimable si aucun objet ni article ; `adresse` non journalisée (donnée personnelle possible) |
 
 ---
 
