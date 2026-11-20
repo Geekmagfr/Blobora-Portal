@@ -435,6 +435,7 @@ return [
             'piece_ajoutee' => 'Pièce utilisée',
             'piece_retiree' => 'Pièce retirée',
             'piece_recuperee' => 'Pièce récupérée',
+            'annulation_sortie' => 'Sortie annulée',
             'intervention_ouverte' => 'Problème signalé',
             'intervention_cloturee' => 'Intervention terminée',
             'intervention_annulee' => 'Intervention annulée',

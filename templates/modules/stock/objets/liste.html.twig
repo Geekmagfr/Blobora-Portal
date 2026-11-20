@@ -8,10 +8,16 @@
     {% if peut('stock.objet.creer') %}<a class="bouton" href="/objets/nouveau"><span aria-hidden="true">＋</span> {{ t('stock.objets.nouveau') }}</a>{% endif %}
 </div>
 
+<nav class="onglets" aria-label="{{ t('stock.sorties.vues.titre') }}">
+    {% for v, libelle in {'': 'stock.sorties.vues.stock', archives: 'stock.sorties.vues.archives', tous: 'stock.sorties.vues.tous'} %}
+        <a href="/objets{{ v ? '?vue=' ~ v : '' }}{{ filtres.q ? (v ? '&' : '?') ~ 'q=' ~ filtres.q|url_encode : '' }}"{% if filtres.vue == v %} aria-current="page"{% endif %}>{{ t(libelle) }}</a>
+    {% endfor %}
+</nav>
+
 <form method="get" action="/objets" class="recherche" role="search">
     <label for="recherche-q" class="visuellement-cache">{{ t('stock.objets.recherche.libelle') }}</label>
     <input id="recherche-q" name="q" type="search" value="{{ filtres.q }}" placeholder="{{ t('stock.objets.recherche.exemple') }}" autocomplete="off">
-    {% for nom in ['famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au'] %}{% if filtres[nom] %}<input type="hidden" name="{{ nom }}" value="{{ filtres[nom] }}">{% endif %}{% endfor %}
+    {% for nom in ['famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au', 'vue', 'type_sortie'] %}{% if filtres[nom] %}<input type="hidden" name="{{ nom }}" value="{{ filtres[nom] }}">{% endif %}{% endfor %}
     <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('stock.objets.recherche.chercher') }}</button>
 </form>
 
@@ -19,6 +25,13 @@
     <summary>{{ t('stock.objets.filtres.titre') }}{% if filtres_actifs > 0 %} ({{ filtres_actifs }}){% endif %}</summary>
     <form method="get" action="/objets" class="filtres">
         {% if filtres.q %}<input type="hidden" name="q" value="{{ filtres.q }}">{% endif %}
+        {% if filtres.vue %}<input type="hidden" name="vue" value="{{ filtres.vue }}">{% endif %}
+        {% if filtres.vue == 'archives' %}
+            <div class="champ">
+                <label for="filtre-type_sortie">{{ t('stock.sorties.champs.type') }}</label>
+                <select id="filtre-type_sortie" name="type_sortie"><option value="">{{ t('stock.objets.filtres.tous') }}</option>{% for v in types_sortie %}<option value="{{ v.id }}"{% if filtres.type_sortie == v.id ~ '' %} selected{% endif %}>{{ v.libelle }}</option>{% endfor %}</select>
+            </div>
+        {% endif %}
         <div class="champ">
             <label for="filtre-famille">{{ t('stock.objets.champs.famille') }}</label>
             <select id="filtre-famille" name="famille"><option value="">{{ t('stock.objets.filtres.toutes') }}</option>{% for f in familles %}<option value="{{ f.code }}"{% if filtres.famille == f.code %} selected{% endif %}>{{ f.libelle }}</option>{% endfor %}</select>
@@ -38,22 +51,22 @@
             <select id="filtre-lieu" name="lieu"><option value="">{{ t('stock.objets.filtres.tous') }}</option>{% for l in lieux %}<option value="{{ l.id }}"{% if filtres.lieu == l.id ~ '' %} selected{% endif %}>{{ l.nom }}</option>{% endfor %}</select>
         </div>
         <div class="champ">
-            <label for="filtre-du">{{ t('stock.objets.filtres.entre_du') }}</label>
+            <label for="filtre-du">{{ t(filtres.vue == 'archives' ? 'stock.sorties.filtres.sorti_du' : 'stock.objets.filtres.entre_du') }}</label>
             <input id="filtre-du" name="du" type="date" value="{{ filtres.du }}">
         </div>
         <div class="champ">
-            <label for="filtre-au">{{ t('stock.objets.filtres.entre_au') }}</label>
+            <label for="filtre-au">{{ t(filtres.vue == 'archives' ? 'stock.sorties.filtres.sorti_au' : 'stock.objets.filtres.entre_au') }}</label>
             <input id="filtre-au" name="au" type="date" value="{{ filtres.au }}">
         </div>
         <div class="actions">
             <button type="submit" class="bouton"><span aria-hidden="true">⚲</span> {{ t('stock.objets.filtres.appliquer') }}</button>
-            <a class="bouton bouton--secondaire" href="/objets">{{ t('stock.objets.filtres.effacer') }}</a>
+            <a class="bouton bouton--secondaire" href="/objets{{ filtres.vue ? '?vue=' ~ filtres.vue : '' }}">{{ t('stock.objets.filtres.effacer') }}</a>
         </div>
     </form>
 </details>
 
 <div class="titre-actions">
-    <p class="note" role="status">{{ t('stock.objets.total', {nombre: total}) }}</p>
+    <p class="note" role="status">{{ t('stock.objets.total', {nombre: total}) }}{% if ventes and ventes.nombre > 0 %} · {{ t('stock.sorties.total_ventes', {nombre: ventes.nombre, total: ventes.total|number_format(2, ',', ' ')}) }}{% endif %}</p>
     {% if peut('stock.objet.exporter') and total > 0 %}<a class="bouton bouton--secondaire bouton--petit" href="/objets/export{{ requete_filtres ? '?' ~ requete_filtres : '' }}" download><span aria-hidden="true">⤓</span> {{ t('stock.export.bouton') }}</a>{% endif %}
 </div>
 {% if lignes is empty %}
@@ -69,11 +82,11 @@
                         <span class="objet-ligne__detail">
                             {% include '@stock/objets/_etat.html.twig' with {libelle: o.etat, couleur: o.etat_couleur} only %}
                             <span>{{ o.lieu }}</span>
-                            <span class="note">{{ o.categorie }}{% if o.disponibilite_cache != 'disponible' %} · {{ t('stock.disponibilites.' ~ o.disponibilite_cache) }}{% endif %}</span>
+                            <span class="note">{{ o.categorie }}{% if o.type_sortie %} · {{ o.type_sortie }} {{ t('stock.sorties.le', {date: o.date_sortie|date('d/m/Y')}) }}{% if o.prix_sortie is not null %} · {{ o.prix_sortie|number_format(2, ',', ' ') }} €{% endif %}{% elseif o.disponibilite_cache != 'disponible' %} · {{ t('stock.disponibilites.' ~ o.disponibilite_cache) }}{% endif %}</span>
                         </span>
                     </span>
                 </a>
-                {% if peut('stock.objet.deplacer') %}<a class="bouton bouton--secondaire bouton--petit objet-ligne__action" href="/objets/{{ o.code }}/deplacer"><span aria-hidden="true">⇄</span> {{ t('stock.objets.actions.deplacer') }}<span class="visuellement-cache"> {{ o.code }}</span></a>{% endif %}
+                {% if peut('stock.objet.deplacer') and o.disponibilite_cache != 'sorti' %}<a class="bouton bouton--secondaire bouton--petit objet-ligne__action" href="/objets/{{ o.code }}/deplacer"><span aria-hidden="true">⇄</span> {{ t('stock.objets.actions.deplacer') }}<span class="visuellement-cache"> {{ o.code }}</span></a>{% endif %}
             </li>
         {% endfor %}
     </ul>
