@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PortailAsso\Tests\Unit\Kernel;
 
 use PHPUnit\Framework\TestCase;
+use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
@@ -86,7 +87,7 @@ final class ModuleRegistryTest extends TestCase
         self::assertArrayHasKey('dependant.voir', $registre->permissions());
         self::assertSame(['essai.voir', 'dependant.voir'], $registre->matrice()['lecteur']);
         self::assertSame(['dependant', 'essai'], array_column($registre->menu(), 'module'), 'le menu est trié par ordre');
-        self::assertSame('essai', $registre->widgets()[0]['module']);
+        self::assertSame(['essai.compteur'], array_map(static fn ($w): string => $w->id(), $registre->widgets(new Container())));
     }
 
     public function testExigeLePrefixeDesPermissions(): void

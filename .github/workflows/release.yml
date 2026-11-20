@@ -1,0 +1,39 @@
+name: Publication
+
+# Un tag vX.Y.Z construit l'archive de distribution (avec vendor/, sans tests/,
+# .git ni données de var/) et la joint à une release GitHub.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    name: Archive portail-asso
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring, intl, gd, fileinfo, zip, exif
+          tools: composer:v2
+
+      - name: Construire l'archive
+        run: bin/construire-archive "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP"
+
+      - name: Vérifier son contenu
+        run: bin/verifier-archive "$RUNNER_TEMP/portail-asso-${GITHUB_REF_NAME#v}.zip"
+
+      - name: Notes de version (section du CHANGELOG)
+        run: |
+          awk -v v="## [${GITHUB_REF_NAME#v}]" 'index($0, v) == 1 {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || echo "Voir CHANGELOG.md." > "$RUNNER_TEMP/notes.md"
+
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/portail-asso-${GITHUB_REF_NAME#v}.zip" --title "portail-asso ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"

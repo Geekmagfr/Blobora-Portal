@@ -8,11 +8,15 @@ use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
+use PortailAsso\Modules\Stock\Console\FixturesObjets;
+use PortailAsso\Modules\Stock\Http\ExportController;
 use PortailAsso\Modules\Stock\Http\LieuxController;
 use PortailAsso\Modules\Stock\Http\ObjetsController;
 use PortailAsso\Modules\Stock\Http\PhotosObjetController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
 use PortailAsso\Modules\Stock\Infrastructure\ReferencesListesStock;
+use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
+use PortailAsso\Modules\Stock\Widget\WidgetStock;
 
 /**
  * Module Stock : vélos, accessoires, pièces, prêts, interventions, atelier
@@ -55,6 +59,16 @@ final class Module extends ModuleAbstrait
         ];
     }
 
+    public function widgets(Container $conteneur): array
+    {
+        return WidgetStock::tous($conteneur->get(TableauDeBordDepot::class));
+    }
+
+    public function commandes(Container $conteneur): array
+    {
+        return [$conteneur->get(FixturesObjets::class)];
+    }
+
     public function referencesListes(Container $conteneur): array
     {
         return [new ReferencesListesStock($conteneur->get(Connexion::class))];
@@ -66,6 +80,7 @@ final class Module extends ModuleAbstrait
         $objet = '/objets/{code:[A-Za-z][A-Za-z0-9]{1,9}-\d{6}}';
         $photo = $objet.'/photos/{photo:\d+}';
         $routes->get('/objets', [ObjetsController::class, 'liste'], ['nom' => 'stock.objets'] + $consulter);
+        $routes->get('/objets/export', [ExportController::class, 'objets'], ['nom' => 'stock.objets.export', 'permission' => Permissions::OBJET_EXPORTER]);
         $routes->get('/objets/nouveau', [ObjetsController::class, 'nouveau'], ['nom' => 'stock.objets.nouveau', 'permission' => Permissions::OBJET_CREER]);
         $routes->post('/objets', [ObjetsController::class, 'creer'], ['nom' => 'stock.objets.creer', 'permission' => Permissions::OBJET_CREER]);
         $routes->get($objet, [ObjetsController::class, 'fiche'], ['nom' => 'stock.objets.fiche'] + $consulter);

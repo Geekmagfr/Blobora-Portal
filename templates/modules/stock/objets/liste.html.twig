@@ -52,7 +52,10 @@
     </form>
 </details>
 
-<p class="note" role="status">{{ t('stock.objets.total', {nombre: total}) }}</p>
+<div class="titre-actions">
+    <p class="note" role="status">{{ t('stock.objets.total', {nombre: total}) }}</p>
+    {% if peut('stock.objet.exporter') and total > 0 %}<a class="bouton bouton--secondaire bouton--petit" href="/objets/export{{ requete_filtres ? '?' ~ requete_filtres : '' }}" download><span aria-hidden="true">⤓</span> {{ t('stock.export.bouton') }}</a>{% endif %}
+</div>
 {% if lignes is empty %}
     <p class="note">{{ filtres_actifs > 0 or filtres.q ? t('stock.objets.aucun_resultat') : t('stock.objets.aucun') }}</p>
 {% else %}

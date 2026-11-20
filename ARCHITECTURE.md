@@ -120,7 +120,7 @@ portail-asso/
 │   │   └── Demo/               # orchestration démo (chaque module fournit son propre jeu)
 │   └── Modules/
 │       └── Stock/              # MODULE STOCK
-│           ├── Module.php      # déclaration : routes, permissions, menu, widgets, tâches, références aux listes, migrations, démo
+│           ├── Module.php      # déclaration : routes, permissions, menu, widgets (WidgetInterface), tâches, commandes console (CommandeInterface), références aux listes, migrations, démo
 │           ├── Http/           # contrôleurs Objets, Articles, Prets, Interventions, Lieux, Regroupements, Public, Api/
 │           ├── Domain/         # Objet, Article, Pret, Intervention, Mouvement, Regroupement, DisponibiliteCalculator
 │           ├── Infrastructure/ # dépôts PDO du module

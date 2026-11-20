@@ -2,16 +2,22 @@
 
 {% block contenu %}
     <h1>{{ t('core.accueil.titre', {nom: utilisateur.nomAffiche}) }}</h1>
-    <p>{{ t('core.accueil.introduction') }}</p>
-
-    <h2>{{ t('core.accueil.modules_actifs') }}</h2>
-    {% if modules is empty %}
+    {% if aucun_module %}
         <p class="note">{{ t('core.accueil.aucun_module') }}</p>
+    {% elseif widgets is empty %}
+        <p>{{ t('core.accueil.introduction') }}</p>
     {% else %}
-        <ul class="liste">
-            {% for module in modules %}
-                <li>{{ module.libelle }} <span class="note">{{ module.version }}</span></li>
+        <div class="tableau-de-bord">
+            {% for widget in widgets %}
+                <section class="carte widget" id="widget-{{ widget.id|replace({'.': '-'}) }}" aria-labelledby="titre-widget-{{ loop.index }}">
+                    <h2 id="titre-widget-{{ loop.index }}">{{ t(widget.titre) }}</h2>
+                    {% if widget.erreur %}
+                        <p class="note">{{ t('core.accueil.widget_indisponible') }}</p>
+                    {% else %}
+                        {% include widget.gabarit with {donnees: widget.donnees} %}
+                    {% endif %}
+                </section>
             {% endfor %}
-        </ul>
+        </div>
     {% endif %}
 {% endblock %}

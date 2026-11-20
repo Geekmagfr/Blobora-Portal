@@ -1,0 +1,9 @@
+{% if donnees.mouvements is empty %}
+    <p class="note">{{ t('stock.widgets.aucun_deplacement') }}</p>
+{% else %}
+    <ul class="widget-liste">
+        {% for m in donnees.mouvements %}
+            <li><a href="/objets/{{ m.code }}/historique"><span class="code-objet">{{ m.code }}</span> {{ m.designation }}</a> <span class="note">{{ (m.date ~ ' UTC')|date('d/m/Y H:i') }} · {{ m.lieu_avant }} → {{ m.lieu_apres }}</span></li>
+        {% endfor %}
+    </ul>
+{% endif %}

@@ -87,6 +87,8 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 ## 11. Maintenance et tâches planifiées
 
 - Écran de maintenance réservé à l'administrateur.
+- **Exports CSV** : permission dédiée (`stock.objet.exporter`), `Cache-Control: private, no-store`, cellules de texte commençant par `=`, `+`, `-`, `@`, tabulation ou retour chariot préfixées d'une apostrophe (pas d'injection de formule dans le tableur).
+- **À propos** : réservée aux comptes connectés (versions du portail, des modules et de PHP non exposées au public).
 - `/cron/{jeton}` : jeton de 32 octets aléatoires affiché une seule fois, seule son empreinte SHA-256 est conservée (`parametres.cron.jeton_hash`, valeur jamais recopiée dans le journal) ; comparaison en temps constant ; jeton absent ou faux → 404 ; verrou contre l'exécution concurrente (409) ; chaque exécution tracée dans `taches_executions`. Le chemin est masqué (`/cron/***`) dans les logs du portail, **mais le journal d'accès d'Apache contient l'URL complète** : préférer le cron du serveur (`bin/console taches`), qui n'expose aucun jeton ; sinon, régénérer le jeton en cas de doute.
 - Mode paresseux : à la connexion d'un gestionnaire ou d'un administrateur, si aucune tâche n'a tourné depuis 24 h ; une erreur n'empêche jamais la connexion.
 - Le mode démo ne peut être activé sur une base contenant des données réelles ; sa suppression n'agit que sur `is_demo = 1`.

@@ -119,8 +119,8 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 7.2 | Permission `stock.objet.exporter` accordée au bénévole ; export des tiers (phase 8) réservé au gestionnaire | AUTO (matrice) |
 | 7.3 | Tableau de bord : le noyau affiche les widgets déclarés par les modules actifs ; le module Stock déclare « vélos par disponibilité », « accessoires », « dernières entrées », « derniers déplacements » ; un module désactivé n'affiche rien | AUTO |
 | 7.4 | Page « À propos » : nom, version du portail, version de chaque module actif, association, créateur, licence, lien vers `CHANGELOG.md` | VPS |
-| 7.5 | Temps de réponse de la liste d'objets < 500 ms avec 5 000 objets de test et un filtre (jeu généré par `bin/console fixtures:objets 5000`, non `is_demo`) | AUTO |
-| 7.6 | Tag `v0.1.0` posé après fusion ; GitHub Actions produit l'archive `portail-asso-0.1.0.zip` contenant `vendor/` et sans `tests/`, `.git`, `var/` | AUTO (CI) |
+| 7.5 | Temps de réponse de la liste d'objets < 500 ms avec 5 000 objets de test et un filtre (jeu généré par `bin/console stock:fixtures-objets 5000` — les commandes d'un module portent son préfixe —, non `is_demo`) | AUTO |
+| 7.6 | Tag `v0.1.0` posé après fusion ; GitHub Actions produit l'archive `portail-asso-0.1.0.zip` contenant `vendor/` et sans `tests/`, `.git`, ni données de `var/` (seule sa protection `var/.htaccess` est livrée) | AUTO (CI) |
 
 ---
 

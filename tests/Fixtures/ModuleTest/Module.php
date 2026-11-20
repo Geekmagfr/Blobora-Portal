@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace PortailAsso\Tests\Fixtures\ModuleTest;
 
+use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
+use PortailAsso\Core\Kernel\Module\WidgetInterface;
 
 /** Module factice : prouve que le noyau enregistre les routes des seuls modules actifs. */
 final class Module extends ModuleAbstrait
@@ -48,8 +51,38 @@ final class Module extends ModuleAbstrait
         return [['libelle' => 'Essais', 'route' => 'essai.voir', 'ordre' => 20]];
     }
 
-    public function widgets(): array
+    public function widgets(Container $conteneur): array
     {
-        return [['id' => 'compteur', 'gabarit' => '@essai/compteur.html.twig']];
+        return [new class implements WidgetInterface {
+            public function id(): string
+            {
+                return 'essai.compteur';
+            }
+
+            public function titre(): string
+            {
+                return 'essai.compteur';
+            }
+
+            public function gabarit(): string
+            {
+                return '@essai/compteur.html.twig';
+            }
+
+            public function permission(): string
+            {
+                return 'essai.voir';
+            }
+
+            public function ordre(): int
+            {
+                return 10;
+            }
+
+            public function donnees(Utilisateur $utilisateur): array
+            {
+                return ['valeur' => 42];
+            }
+        }];
     }
 }

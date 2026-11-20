@@ -41,12 +41,17 @@ abstract class ModuleAbstrait implements ModuleInterface
         return [];
     }
 
-    public function widgets(): array
+    public function widgets(Container $conteneur): array
     {
         return [];
     }
 
     public function taches(Container $conteneur): array
+    {
+        return [];
+    }
+
+    public function commandes(Container $conteneur): array
     {
         return [];
     }

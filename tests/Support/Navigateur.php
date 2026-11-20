@@ -38,7 +38,7 @@ final class Navigateur
 
     public function kernel(): Kernel
     {
-        return new Kernel($this->racine, Config::charger($this->racine.'/var', ['PORTAIL_APP_ENV' => 'test'] + $this->env), new ModuleRegistry($this->modules));
+        return new Kernel($this->racine, Config::charger($this->racine.'/var', $this->env + ['PORTAIL_APP_ENV' => 'test']), new ModuleRegistry($this->modules));
     }
 
     /** @param array<string, string> $entetes */

@@ -1,0 +1,14 @@
+{# Objets en stock par famille et par disponibilité (objets sortis exclus). #}
+{% set colonnes = ['disponible', 'reserve', 'prete', 'en_intervention', 'confie_depose', 'confie_en_cours', 'confie_a_recuperer'] %}
+<ul class="widget-familles">
+    {% for famille in donnees.familles %}
+        <li>
+            <a class="widget-familles__total" href="/objets?famille={{ famille.code }}"><strong>{{ famille.total }}</strong> {{ famille.libelle }}</a>
+            {% if famille.total > 0 %}
+                <span class="widget-familles__detail">
+                    {% for d in colonnes %}{% if famille.par_disponibilite[d] is defined %}<span class="pastille pastille--{{ d == 'disponible' ? 'succes' : 'neutre' }}">{{ t('stock.disponibilites.' ~ d) }} : {{ famille.par_disponibilite[d] }}</span> {% endif %}{% endfor %}
+                </span>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

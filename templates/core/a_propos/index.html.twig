@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.a_propos.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.a_propos.titre') }}</h1>
+<section class="carte">
+    <p>{{ t('core.a_propos.presentation') }}</p>
+    <dl class="details version-liste">
+        <div><dt>{{ t('core.a_propos.association') }}</dt><dd>{{ association.nom ?? '—' }}</dd></div>
+        <div><dt>{{ t('core.a_propos.version') }}</dt><dd>{{ t('core.portail.nom') }} {{ version }}</dd></div>
+        <div><dt>{{ t('core.a_propos.modules') }}</dt><dd>{% for m in modules %}{{ t(m.libelle) }} {{ m.version }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</dd></div>
+        <div><dt>{{ t('core.a_propos.auteurs') }}</dt><dd>{{ auteurs|join(', ') }}</dd></div>
+        <div><dt>{{ t('core.a_propos.licence') }}</dt><dd>{{ licence }} — {{ t('core.a_propos.licence_explication') }}</dd></div>
+        {% if source %}<div><dt>{{ t('core.a_propos.source') }}</dt><dd><a href="{{ source }}">{{ source }}</a></dd></div>{% endif %}
+        <div><dt>{{ t('core.a_propos.php') }}</dt><dd>{{ php }}</dd></div>
+    </dl>
+    <p><a class="bouton bouton--secondaire" href="/a-propos/changelog"><span aria-hidden="true">📜</span> {{ t('core.a_propos.changelog') }}</a></p>
+</section>
+{% endblock %}

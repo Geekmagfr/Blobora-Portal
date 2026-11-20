@@ -57,8 +57,45 @@ final class Console
             'modules:desactiver' => $this->changerModule((string) ($arguments[1] ?? ''), false),
             'version' => $this->ecrire('portail-asso '.Kernel::VERSION),
             'aide', 'help', '--help', '-h' => $this->aide(),
-            default => $this->inconnue($commande),
+            default => $this->commandeDeModule($commande, \array_slice($arguments, 1)),
         };
+    }
+
+    /** @return array<string, CommandeInterface> commandes des modules actifs, par nom */
+    private function commandesDesModules(): array
+    {
+        if (!$this->kernel->config()->estInstallee()) {
+            return [];
+        }
+        $commandes = [];
+        try {
+            $this->kernel->demarrer();
+            foreach ($this->kernel->modules()->actifs() as $module) {
+                foreach ($module->commandes($this->kernel->conteneur()) as $commande) {
+                    if (str_starts_with($commande->nom(), $module->id().':')) {
+                        $commandes[$commande->nom()] = $commande;
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // Base injoignable : seules les commandes du noyau sont proposées.
+            return [];
+        }
+
+        return $commandes;
+    }
+
+    /** @param list<string> $arguments */
+    private function commandeDeModule(string $nom, array $arguments): int
+    {
+        $commande = $this->commandesDesModules()[$nom] ?? null;
+        if (null === $commande) {
+            return $this->inconnue($nom);
+        }
+
+        return $commande->executer($arguments, function (string $ligne): void {
+            $this->ecrire($ligne);
+        });
     }
 
     /**
@@ -257,7 +294,7 @@ final class Console
 
     private function aide(): int
     {
-        return $this->ecrire(<<<'TXT'
+        $this->ecrire(<<<'TXT'
             Usage : bin/console <commande>
 
               install --admin <identifiant> [--association "Nom"] [--modules a,b] [--fuseau Zone] [--demo]
@@ -273,6 +310,11 @@ final class Console
               version            Affiche la version du portail
               aide               Affiche cette aide
             TXT);
+        foreach ($this->commandesDesModules() as $commande) {
+            $this->ecrire(sprintf('  %-18s %s', $commande->nom(), $commande->description()));
+        }
+
+        return 0;
     }
 
     private function inconnue(string $commande): int
