@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 9 — Objets confiés
+- **Dépôt** d'un objet par son propriétaire : mode d'entrée « Confié par son propriétaire » à la création, propriétaire (tiers) obligatoire, mouvement « Dépôt ».
+- **Avancement manuel** sur la fiche (décision du 20/11/2026) : « Commencer la réparation », « Prêt à récupérer », « Rendre au propriétaire » ; frise des étapes (déposé, en cours, à récupérer, rendu). Les interventions (phase 11) prendront le relais.
+- **Restitution** : mouvement « Rendu au propriétaire », l'objet sort du stock ; **nouveau dépôt** sur la même fiche quand il revient.
+- **Don à l'association** : proposé par un bénévole, accepté ou refusé par un gestionnaire ; l'ancien propriétaire devient la provenance, entrée « Don » datée du jour, historique conservé.
+- Permissions `stock.confie.gerer` (bénévole) et `stock.confie.don` (gestionnaire).
+- Migration `stock/0005_objets_confies` (étape, proposition de don, contraintes de détention).
+- Correctif : le champ caché du bouton « Prendre une photo » faisait déborder la fiche objet sur téléphone.
+- Le composant de champ accepte un `identifiant` pour distinguer deux champs de même nom sur une page.
+
 ### Phase 8 — Tiers
 - **Tiers** (noyau) : personnes et organisations, coordonnées minimales (nom, prénom, e-mail, téléphone, adresse, identifiant externe, notes), **qualités** multiples (liste administrable `core.qualite_tiers`). Menu « Tiers », liste avec recherche, filtres (type, qualité, anonymisés) et pagination.
 - **Droits** : le bénévole consulte, crée et modifie ; le gestionnaire anonymise et exporte ; le lecteur n'y a pas accès (décision du 20/11/2026).
