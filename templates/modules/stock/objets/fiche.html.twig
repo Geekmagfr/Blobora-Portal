@@ -8,6 +8,14 @@
 {% include '@stock/objets/_entete.html.twig' %}
 {% if erreurs_action.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs_action.general) }}</p>{% endif %}
 {% if confie %}{% include '@stock/objets/_confie.html.twig' %}{% endif %}
+{% if interventions is not empty and peut('stock.intervention.consulter') %}
+    <section class="carte" aria-labelledby="titre-interventions" id="interventions">
+        <h2 id="titre-interventions">{{ t('stock.interventions.titre_objet') }}</h2>
+        <ul class="cartes-interventions">
+            {% for l in interventions %}{% include '@stock/interventions/_carte.html.twig' with {avec_objet: false} %}{% endfor %}
+        </ul>
+    </section>
+{% endif %}
 
 <section id="photos" aria-labelledby="titre-photos" class="photos">
     <h2 id="titre-photos" class="visuellement-cache">{{ t('stock.photos.titre') }}</h2>

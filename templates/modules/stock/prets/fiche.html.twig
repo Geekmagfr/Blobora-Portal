@@ -97,6 +97,14 @@
                     {{ t('stock.prets.etat_depart') }} : {{ l.etat_depart ?? '—' }}
                     {% if l.revenue %} · {{ t('stock.prets.revenu_le', {date: l.date_retour_effective|date('d/m/Y')}) }} · {{ t('stock.prets.etat_retour') }} : {{ l.etat_retour }}{% if l.commentaire_retour %} · {{ l.commentaire_retour }}{% endif %}{% endif %}
                 </p>
+                {% if l.revenue and l.degradee %}
+                    {% if l.intervention_creee_id %}
+                        <p class="note"><a href="/interventions/{{ l.intervention_creee_id }}">{{ t('stock.prets.voir_intervention', {code: 'I-' ~ l.intervention_creee_id}) }}</a></p>
+                    {% elseif peut('stock.intervention.gerer') %}
+                        <p class="alerte alerte--alerte">{{ t('stock.prets.degrade_propose') }}
+                            <a class="bouton bouton--petit" href="/objets/{{ l.code }}/interventions/nouvelle?ligne={{ l.id }}"><span aria-hidden="true">🔧</span> {{ t('stock.prets.creer_intervention') }}</a></p>
+                    {% endif %}
+                {% endif %}
                 {% if retour_possible and not l.revenue %}
                     <div class="ligne-pret__retour">
                         {% set choisi = (saisie.etat ?? {})[l.id] ?? (l.etat_depart_id ?? l.etat_actuel_id) %}

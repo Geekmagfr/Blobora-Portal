@@ -148,8 +148,8 @@ final class PretsController extends ControleurAbstrait
         $apres = $this->trouver($id);
         $message = StatutPret::Clos === $apres->statut ? 'stock.prets.messages.clos' : 'stock.prets.messages.retour_partiel';
         if ([] !== $degrades) {
-            // Décision du 20/11/2026 : l'état est mis à jour et un avis signale la dégradation ;
-            // la création d'intervention arrive en phase 11.
+            // Décision du 20/11/2026 : l'état est mis à jour, un avis signale la dégradation et la
+            // fiche du prêt propose « Créer l'intervention » pour chaque objet concerné (phase 11).
             return $this->rediriger($requete, '/prets/'.$apres->id, 'stock.prets.messages.degrade', 'alerte', ['codes' => implode(', ', $degrades)]);
         }
 

@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ intervention.code() }} — {{ t('stock.interventions.atelier') }} — {{ parent() }}{% endblock %}
+
+{% macro jeton(intervention, csrf) %}
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ intervention.version }}">
+{% endmacro %}
+
+{% block contenu %}
+<p><a href="/atelier">← {{ t('stock.interventions.atelier') }}</a></p>
+<p class="note"><span class="code-objet">{{ intervention.code() }}</span> · {{ type.libelle ?? '' }}</p>
+<h1><a href="/objets/{{ objet.code }}"><span class="code-objet">{{ objet.code }}</span> {{ objet.designation }}</a></h1>
+<p class="pastilles">
+    {% include '@stock/objets/_etat.html.twig' with {libelle: priorite.libelle ?? '', couleur: priorite.couleur ?? null} only %}
+    <span class="pastille {{ intervention.statut.value == 'en_cours' ? 'pastille--info' : 'pastille--neutre' }}">{{ t('stock.interventions.statuts.' ~ intervention.statut.value) }}</span>
+    {% if intervention.bloquante and intervention.statut.estOuverte() %}<span class="pastille pastille--alerte">{{ t('stock.interventions.bloquante_court') }}</span>{% endif %}
+    {% if en_retard %}<span class="pastille pastille--alerte">{{ t('stock.interventions.en_retard') }}</span>{% endif %}
+</p>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+
+<section class="carte" aria-labelledby="titre-probleme">
+    <h2 id="titre-probleme">{{ t('stock.interventions.champs.description') }}</h2>
+    <p>{{ intervention.description|nl2br }}</p>
+    <dl class="consultation">
+        <dt>{{ t('stock.objets.champs.lieu') }}</dt><dd>{{ lieu.nom ?? '—' }}</dd>
+        <dt>{{ t('stock.interventions.etat_objet') }}</dt><dd>{{ etat_objet.libelle ?? '—' }}</dd>
+        {% if demandeur %}<dt>{{ t('stock.interventions.champs.demandeur') }}</dt><dd>{% if peut('core.tiers.consulter') %}<a href="/tiers/{{ demandeur.id }}">{{ demandeur.nom }}</a>{% else %}{{ t('stock.interventions.confie') }}{% endif %}</dd>{% endif %}
+        <dt>{{ t('stock.interventions.champs.date_prevue') }}</dt><dd>{{ intervention.datePrevue ? intervention.datePrevue|date('d/m/Y') : '—' }}</dd>
+        <dt>{{ t('stock.interventions.champs.intervenant') }}</dt><dd>{{ intervenant ?? '—' }}</dd>
+        <dt>{{ t('stock.interventions.signalee_par') }}</dt><dd>{{ auteur ?? '—' }} · {{ intervention.creeLe|date('d/m/Y') }}</dd>
+        {% if intervention.statut.value == 'terminee' %}
+            <dt>{{ t('stock.interventions.champs.date_realisation') }}</dt><dd>{{ intervention.dateRealisation|date('d/m/Y') }}</dd>
+            <dt>{{ t('stock.interventions.champs.temps_passe') }}</dt><dd>{{ temps_passe ?: '—' }}</dd>
+            {% if etat_apres %}<dt>{{ t('stock.interventions.champs.etat_apres') }}</dt><dd>{{ etat_apres.libelle }}</dd>{% endif %}
+        {% endif %}
+        {% if intervention.commentaireCloture %}<dt>{{ t('stock.interventions.champs.commentaire_cloture') }}</dt><dd>{{ intervention.commentaireCloture|nl2br }}</dd>{% endif %}
+    </dl>
+</section>
+
+{% if peut('stock.intervention.gerer') and intervention.statut.estOuverte() %}
+    <section class="carte" aria-labelledby="titre-actions">
+        <h2 id="titre-actions">{{ t('stock.interventions.actions_titre') }}</h2>
+        <div class="actions">
+            {% if intervention.statut.value == 'a_faire' %}
+                <form method="post" action="/interventions/{{ intervention.id }}/prendre">
+                    {{ _self.jeton(intervention, csrf) }}
+                    <button type="submit" class="bouton"><span aria-hidden="true">✋</span> {{ t('stock.interventions.actions.prendre') }}</button>
+                </form>
+            {% endif %}
+            <a class="bouton bouton--secondaire" href="/interventions/{{ intervention.id }}/modifier"><span aria-hidden="true">✎</span> {{ t('stock.interventions.actions.modifier') }}</a>
+        </div>
+        <details class="confirmation"{% if erreurs is not empty and erreurs.general is not defined %} open{% endif %}>
+            <summary class="bouton"><span aria-hidden="true">✓</span> {{ t('stock.interventions.actions.cloturer') }}</summary>
+            <form method="post" action="/interventions/{{ intervention.id }}/cloturer">
+                {{ _self.jeton(intervention, csrf) }}
+                {% include 'composants/champ.html.twig' with {nom: 'temps_passe', libelle: 'stock.interventions.champs.temps_passe', aide: 'stock.interventions.aides.temps_passe', type: 'text', requis: false, valeur: saisie.temps_passe ?? '', erreur: erreurs.temps_passe ?? null, attributs: {inputmode: 'text', maxlength: 10}} only %}
+                <div class="champ{{ erreurs.etat_apres is defined ? ' champ--erreur' : '' }}">
+                    <label for="champ-etat_apres">{{ t('stock.interventions.champs.etat_apres') }}</label>
+                    <select id="champ-etat_apres" name="etat_apres">
+                        {% set choisi = saisie.etat_apres ?? objet.etatId %}
+                        {% for e in etats %}<option value="{{ e.id }}"{% if choisi ~ '' == e.id ~ '' %} selected{% endif %}>{{ e.libelle }}</option>{% endfor %}
+                    </select>
+                    <p class="champ__aide">{{ t('stock.interventions.aides.etat_apres') }}</p>
+                    {% if erreurs.etat_apres is defined %}<p class="champ__erreur">{{ t(erreurs.etat_apres) }}</p>{% endif %}
+                </div>
+                {% include 'composants/champ.html.twig' with {nom: 'commentaire_cloture', libelle: 'stock.interventions.champs.commentaire_cloture', type: 'textarea', requis: false, valeur: saisie.commentaire_cloture ?? '', erreur: erreurs.commentaire_cloture ?? null} only %}
+                <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('stock.interventions.actions.cloturer') }}</button>
+            </form>
+        </details>
+        <details class="confirmation">
+            <summary class="bouton bouton--secondaire"><span aria-hidden="true">✕</span> {{ t('stock.interventions.actions.annuler') }}</summary>
+            <form method="post" action="/interventions/{{ intervention.id }}/annuler">
+                {{ _self.jeton(intervention, csrf) }}
+                {% include 'composants/champ.html.twig' with {nom: 'commentaire_cloture', identifiant: 'motif-annulation', libelle: 'stock.interventions.motif', type: 'textarea', requis: false, valeur: ''} only %}
+                <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">✕</span> {{ t('stock.interventions.actions.annuler') }}</button>
+            </form>
+        </details>
+    </section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('stock.interventions.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} %}
+</section>
+{% endblock %}

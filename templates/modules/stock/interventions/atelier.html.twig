@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.interventions.atelier') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('stock.interventions.atelier') }}</h1>
+{% if par_priorite is not empty %}
+    <p class="pastilles">
+        {% for p in par_priorite %}{% include '@stock/objets/_etat.html.twig' with {libelle: t('stock.interventions.compteur', {priorite: p.libelle, nombre: p.nombre}), couleur: p.couleur} only %}{% endfor %}
+    </p>
+{% endif %}
+
+<form method="get" action="/atelier" class="carte filtres" role="search">
+    <div class="champ">
+        <label for="filtre-statut">{{ t('stock.interventions.champs.statut') }}</label>
+        <select id="filtre-statut" name="statut">
+            {% for s in statuts %}<option value="{{ s }}"{% if statut == s %} selected{% endif %}>{{ t('stock.interventions.filtres.' ~ s) }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label for="filtre-lieu">{{ t('stock.objets.champs.lieu') }}</label>
+        <select id="filtre-lieu" name="lieu">
+            <option value="">{{ t('stock.interventions.filtres.tous_lieux') }}</option>
+            {% for l in lieux %}<option value="{{ l.id }}"{% if lieu == l.id %} selected{% endif %}>{{ l.nom }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label for="filtre-type">{{ t('stock.interventions.champs.type') }}</label>
+        <select id="filtre-type" name="type">
+            <option value="">{{ t('stock.interventions.filtres.tous_types') }}</option>
+            {% for v in types %}<option value="{{ v.id }}"{% if type == v.id %} selected{% endif %}>{{ v.libelle }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('stock.interventions.filtrer') }}</button>
+        <a class="bouton bouton--secondaire" href="/atelier">{{ t('stock.interventions.effacer') }}</a>
+    </div>
+</form>
+
+<p class="note" role="status">{{ t('stock.interventions.total', {nombre: lignes|length}) }}</p>
+{% if lignes is empty %}
+    <p class="note">{{ t('stock.interventions.aucune') }}</p>
+{% else %}
+    <ul class="cartes-interventions">
+        {% for l in lignes %}{% include '@stock/interventions/_carte.html.twig' %}{% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

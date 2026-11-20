@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = intervention ? t('stock.interventions.modifier_titre', {code: intervention.code()}) : t('stock.interventions.signaler') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ intervention ? '/interventions/' ~ intervention.id : '/objets/' ~ objet.code }}">← {{ intervention ? intervention.code() : objet.code }}</a></p>
+<h1>{{ titre_page }}</h1>
+<p class="note"><span class="code-objet">{{ objet.code }}</span> {{ objet.designation }}</p>
+
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('stock.interventions.erreurs.formulaire') }}</p>{% endif %}
+{% if ligne %}<p class="alerte alerte--info">{{ t('stock.interventions.depuis_retour') }}</p>{% endif %}
+
+<form method="post" action="{{ intervention ? '/interventions/' ~ intervention.id : '/objets/' ~ objet.code ~ '/interventions' }}" class="formulaire carte" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if intervention %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+    {% if ligne %}<input type="hidden" name="ligne" value="{{ ligne }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'description', libelle: 'stock.interventions.champs.description', aide: 'stock.interventions.aides.description', type: 'textarea', valeur: valeurs.description, erreur: erreurs.description ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'type', libelle: 'stock.interventions.champs.type', type: 'select', options: [{valeur: '', libelle: 'stock.interventions.choisir'}]|merge(options_types), valeur: valeurs.type, erreur: erreurs.type ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'priorite', libelle: 'stock.interventions.champs.priorite', type: 'select', options: [{valeur: '', libelle: 'stock.interventions.choisir'}]|merge(options_priorites), valeur: valeurs.priorite, erreur: erreurs.priorite ?? null} only %}
+    <div class="champ">
+        <label class="case"><input type="checkbox" name="bloquante" value="1"{% if valeurs.bloquante %} checked{% endif %}> {{ t('stock.interventions.champs.bloquante') }}</label>
+        <p class="champ__aide">{{ t('stock.interventions.aides.bloquante') }}</p>
+    </div>
+    {% include 'composants/champ.html.twig' with {nom: 'date_prevue', libelle: 'stock.interventions.champs.date_prevue', type: 'date', requis: false, valeur: valeurs.date_prevue, erreur: erreurs.date_prevue ?? null} only %}
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">{{ intervention ? '✓' : '🔧' }}</span> {{ t(intervention ? 'stock.interventions.enregistrer' : 'stock.interventions.signaler') }}</button>
+        <a class="bouton bouton--secondaire" href="{{ intervention ? '/interventions/' ~ intervention.id : '/objets/' ~ objet.code }}">{{ t('stock.interventions.annuler_saisie') }}</a>
+    </div>
+</form>
+{% endblock %}
