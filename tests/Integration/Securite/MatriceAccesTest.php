@@ -47,6 +47,7 @@ final class MatriceAccesTest extends PortailInstalle
         'famille' => ['velo'],
         'action' => ['commencer'],
         'type' => ['utilisateur', 'entree'],
+        'cible' => ['stock.objet'],
     ];
 
     private static function chemin(Route $route): string

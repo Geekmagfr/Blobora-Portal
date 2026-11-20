@@ -15,7 +15,7 @@
                     <strong>{{ e.auteur ?? t('core.journal.systeme') }}</strong> —
                     {{ t('core.journal.types.' ~ e.type) }}
                     {%- if avec_entite ?? false %} · {{ t(_self.cle(e.entiteType, 'entites', e.entiteType|split('.')|last)|trim) }}{% if e.entiteCode and e.entiteCode != e.champ %} {{ e.entiteCode }}{% elseif e.entiteId %} #{{ e.entiteId }}{% endif %}{% endif %}
-                    {%- if e.champ %} · {{ t(_self.cle(e.entiteType, 'champs', e.champ)|trim) }}
+                    {%- if e.champ %} · {{ e.contexte.champ_perso ?? t(_self.cle(e.entiteType, 'champs', e.champ)|trim) }}
                         {%- if e.contexte.donnee_personnelle ?? false %} <span class="note">({{ t('core.journal.valeur_masquee') }})</span>
                         {%- elseif e.ancienneValeur is not null or e.nouvelleValeur is not null %} : {{ e.ancienneValeur ?? '∅' }} → {{ e.nouvelleValeur ?? '∅' }}{% endif %}
                     {%- endif %}

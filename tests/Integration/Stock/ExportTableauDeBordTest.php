@@ -66,12 +66,12 @@ final class ExportTableauDeBordTest extends StockInstalle
         self::assertSame('text/csv; charset=utf-8', $reponse->entete('Content-Type'));
         self::assertMatchesRegularExpression('/^attachment; filename="stock-\d{4}-\d{2}-\d{2}\.csv"$/', (string) $reponse->entete('Content-Disposition'));
         $corps = $reponse->corps();
-        self::assertStringStartsWith("\u{FEFF}Code;Famille;Catégorie;Désignation;Marque;Modèle;Couleur;Taille;Numéro de série;Numéro de marquage;État;Destination prévue;Disponibilité;Détention;Lieu;Date d'entrée;Mode d'entrée;Prix de vente envisagé;Commentaire;Créé le;Modifié le;Type de sortie;Date de sortie;Prix de vente (€)\r\n", $corps);
+        self::assertStringStartsWith("\u{FEFF}Code;Famille;Catégorie;Désignation;Marque;Modèle;Couleur;Taille;Numéro de série;Numéro de marquage;État;Destination prévue;Disponibilité;Détention;Lieu;Date d'entrée;Mode d'entrée;Prix de vente envisagé;Commentaire;Créé le;Modifié le;Type de sortie;Date de sortie;Prix de vente (€);Taille de roues;Nombre de vitesses;", $corps, 'champs personnalisés après le noyau');
         $lignes = explode("\r\n", trim(substr($corps, 3)));
         self::assertCount(3, $lignes, 'en-tête + 2 vélos (filtre famille appliqué)');
         self::assertStringStartsWith('VELO-000002;Vélo;Ville;"\'=HYPERLINK(""http://pirate"")";Peugeot;;;;;;À réparer;Vente;Disponible;Association;Atelier;2026-11-02;Don;"120,50";', $lignes[1], 'formule neutralisée');
         self::assertStringContainsString(";\"Freins changés\nPneus « neufs »\";", $lignes[2]);
-        self::assertMatchesRegularExpression('/;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;;;$/', $lignes[2], 'horodatages ISO, colonnes de sortie vides');
+        self::assertMatchesRegularExpression('/;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;;;(;*)$/', $lignes[2], 'horodatages ISO, colonnes de sortie et champs personnalisés vides');
         self::assertSame(1, substr_count($nav->get('/objets/export?etat='.$this->valeurId('stock.etat', 'a_reparer'))->corps(), 'VELO-'), 'filtre d\'état');
         self::assertSame(1, substr_count($nav->get('/objets/export?q=casque')->corps(), "\r\nACC-"), 'recherche appliquée');
 

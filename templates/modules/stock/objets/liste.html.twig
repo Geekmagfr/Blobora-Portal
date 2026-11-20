@@ -18,6 +18,7 @@
     <label for="recherche-q" class="visuellement-cache">{{ t('stock.objets.recherche.libelle') }}</label>
     <input id="recherche-q" name="q" type="search" value="{{ filtres.q }}" placeholder="{{ t('stock.objets.recherche.exemple') }}" autocomplete="off">
     {% for nom in ['famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au', 'vue', 'type_sortie'] %}{% if filtres[nom] %}<input type="hidden" name="{{ nom }}" value="{{ filtres[nom] }}">{% endif %}{% endfor %}
+    {% for code, v in cp %}{% if v is iterable %}{% for borne, b in v %}{% if b %}<input type="hidden" name="cp[{{ code }}][{{ borne }}]" value="{{ b }}">{% endif %}{% endfor %}{% else %}<input type="hidden" name="cp[{{ code }}]" value="{{ v }}">{% endif %}{% endfor %}
     <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('stock.objets.recherche.chercher') }}</button>
 </form>
 
@@ -50,6 +51,7 @@
             <label for="filtre-lieu">{{ t('stock.objets.champs.lieu') }}</label>
             <select id="filtre-lieu" name="lieu"><option value="">{{ t('stock.objets.filtres.tous') }}</option>{% for l in lieux %}<option value="{{ l.id }}"{% if filtres.lieu == l.id ~ '' %} selected{% endif %}>{{ l.nom }}</option>{% endfor %}</select>
         </div>
+        {% include 'composants/champs_perso_filtres.html.twig' with {definitions: champs_filtres, cp: cp} only %}
         <div class="champ">
             <label for="filtre-du">{{ t(filtres.vue == 'archives' ? 'stock.sorties.filtres.sorti_du' : 'stock.objets.filtres.entre_du') }}</label>
             <input id="filtre-du" name="du" type="date" value="{{ filtres.du }}">

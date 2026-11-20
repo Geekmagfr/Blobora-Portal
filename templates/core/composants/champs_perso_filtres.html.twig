@@ -1,0 +1,23 @@
+{# Filtres de liste sur les champs personnalisés filtrables. Paramètres : definitions, cp (valeurs retenues). #}
+{% for d in definitions %}
+    {% set id = 'filtre-cp_' ~ d.code %}
+    {% set type = d.type.value %}
+    {% if type in ['nombre', 'montant', 'date'] %}
+        {% for borne in ['min', 'max'] %}
+            <div class="champ">
+                <label for="{{ id }}-{{ borne }}">{{ t(borne == 'min' ? 'core.champs.filtre_min' : 'core.champs.filtre_max', {libelle: d.libelle}) }}{% if d.unite %} ({{ d.unite }}){% endif %}</label>
+                <input id="{{ id }}-{{ borne }}" name="cp[{{ d.code }}][{{ borne }}]" type="{{ type == 'date' ? 'date' : 'text' }}"{% if type != 'date' %} inputmode="decimal"{% endif %} value="{{ cp[d.code][borne] ?? '' }}">
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="champ">
+            <label for="{{ id }}">{{ d.libelle }}</label>
+            <select id="{{ id }}" name="cp[{{ d.code }}]">
+                <option value="">{{ t('core.champs.tous') }}</option>
+                {% for option in type == 'booleen' ? [{valeur: '1', libelle: t('core.champs.oui')}, {valeur: '0', libelle: t('core.champs.non')}] : d.valeurs|map(v => {valeur: v, libelle: v}) %}
+                    <option value="{{ option.valeur }}"{% if (cp[d.code] ?? null) is same as(option.valeur) %} selected{% endif %}>{{ option.libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    {% endif %}
+{% endfor %}

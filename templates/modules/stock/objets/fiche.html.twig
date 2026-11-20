@@ -124,6 +124,8 @@
     </dl>
 </section>
 
+{% include 'composants/champs_perso_consultation.html.twig' with {lignes: caracteristiques, voir_tiers: peut('core.tiers.consulter')} only %}
+
 <section aria-labelledby="titre-suivi" class="carte">
     <h2 id="titre-suivi">{{ t('stock.objets.sections.suivi') }}</h2>
     <dl class="details">

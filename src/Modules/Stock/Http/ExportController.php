@@ -11,10 +11,12 @@ use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Traducteur;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+use PortailAsso\Modules\Stock\Service\ChampsStock;
 
 /**
  * Export CSV de la liste d'objets courante, filtres appliqués (ACCEPTANCE_TESTS 7.1) :
- * toutes les colonnes du noyau, en-têtes en français, dates ISO, UTF-8 avec BOM.
+ * toutes les colonnes du noyau puis les champs personnalisés actifs, en-têtes en français,
+ * dates ISO, UTF-8 avec BOM.
  */
 final class ExportController extends ControleurAbstrait
 {
@@ -50,6 +52,7 @@ final class ExportController extends ControleurAbstrait
         private readonly ObjetDepot $objets,
         private readonly ParametreDepot $parametres,
         private readonly Traducteur $traducteur,
+        private readonly ChampsStock $champs,
     ) {
     }
 
@@ -60,9 +63,13 @@ final class ExportController extends ControleurAbstrait
             $valeur = $requete->query($nom);
             $filtres[$nom] = \is_string($valeur) ? trim($valeur) : '';
         }
+        $cp = $this->champs->filtres($this->champs->objets(), $filtres['famille'], $requete->query('cp'), 'o');
+        // Champs personnalisés actifs : une colonne chacun, après les colonnes du noyau (§7.1, §14).
+        $personnalises = $this->champs->exportes($this->champs->objets());
         $csv = Csv::depuisReglage((string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule'));
-        $corps = Csv::BOM.$csv->ligne(array_map(fn (string $cle): string => $this->traducteur->t($cle), array_values(self::COLONNES)));
-        foreach ($this->objets->pourExport($filtres) as $ligne) {
+        $entetes = [...array_map(fn (string $cle): string => $this->traducteur->t($cle), array_values(self::COLONNES)), ...array_map(static fn ($d): string => $d->libelle, $personnalises)];
+        $corps = Csv::BOM.$csv->ligne($entetes);
+        foreach ($this->objets->pourExport($filtres, $cp['conditions']) as $ligne) {
             $cellules = [];
             foreach (array_keys(self::COLONNES) as $colonne) {
                 $valeur = $ligne[$colonne] ?? null;
@@ -74,6 +81,9 @@ final class ExportController extends ControleurAbstrait
                     'cree_le', 'modifie_le' => (new \DateTimeImmutable((string) $valeur, new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'),
                     default => null === $valeur ? null : (string) $valeur,
                 };
+            }
+            foreach ($this->champs->cellules($this->champs->objets(), $personnalises, $ligne['champs_perso'] ?? null) as $i => $cellule) {
+                $cellules[] = '' === $cellule ? null : ($personnalises[$i]->type->estNumerique() ? $csv->montant($cellule) : $cellule);
             }
             $corps .= $csv->ligne($cellules);
         }

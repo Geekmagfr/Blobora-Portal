@@ -10,6 +10,7 @@ use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
+use PortailAsso\Core\Service\ChampsPersonnalises;
 use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Modules\Stock\Domain\Article\Article;
@@ -22,6 +23,7 @@ use PortailAsso\Modules\Stock\Domain\Intervention\Intervention;
 use PortailAsso\Modules\Stock\Domain\Objet;
 use PortailAsso\Modules\Stock\Domain\ReglesObjet;
 use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
+use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
 use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 
 /**
@@ -48,6 +50,8 @@ final class GestionArticles
         private readonly TiersDepot $tiers,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly ChampsPersonnalises $champs,
+        private readonly CiblesChampsStock $cibles,
     ) {
     }
 
@@ -118,6 +122,7 @@ final class GestionArticles
                 'prix_unitaire' => [$article->prixUnitaire, $donnees->prixUnitaire],
                 'commentaire' => [$article->commentaire, $donnees->commentaire],
             ]);
+            $this->champs->journaliser($auteur, self::TYPE, $article->id, $article->code, $this->cibles->articles(), $article->champsPerso, $donnees->champsPerso);
         });
 
         return [];
@@ -288,7 +293,7 @@ final class GestionArticles
         $article = null;
         $donnees = null;
         if ($nouveau) {
-            [$donnees, $erreursFiche] = $this->validerFiche(['etat' => EtatArticle::Recuperation->value] + $saisie);
+            [$donnees, $erreursFiche] = $this->validerFiche(['etat' => EtatArticle::Recuperation->value] + $saisie, null, false);
             $erreurs += $erreursFiche;
         } else {
             $article = $this->articles->parId((int) (\is_scalar($saisie['article'] ?? null) ? $saisie['article'] : 0));
@@ -416,9 +421,17 @@ final class GestionArticles
      *
      * @return array{0: ?SaisieArticle, 1: array<string, string>}
      */
-    private function validerFiche(array $saisie, ?Article $article = null): array
+    private function validerFiche(array $saisie, ?Article $article = null, bool $avecChamps = true): array
     {
         [$donnees, $erreurs] = ReglesArticle::valider($saisie);
+        // Création rapide (récupération sur un vélo) : les champs personnalisés se complètent ensuite sur la fiche.
+        if ($avecChamps) {
+            $cible = $this->cibles->articles();
+            $definitions = $this->champs->pour($cible);
+            [$champs, $erreursChamps] = $this->champs->valider($cible, $definitions, $saisie['cp'] ?? null, $article->champsPerso ?? []);
+            $erreurs += $erreursChamps;
+            $donnees = $donnees?->avecChamps($champs, $this->champs->texteRecherche($definitions, $champs));
+        }
         if (null !== $donnees) {
             if (null === $this->valeur('stock.categorie_article', (string) $donnees->categorieId, $article?->categorieId)) {
                 $erreurs['categorie'] = 'stock.articles.erreurs.categorie';

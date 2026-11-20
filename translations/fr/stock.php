@@ -32,6 +32,16 @@ return [
         'article_gerer' => 'Créer et corriger les articles ; entrées, sorties, ajustements, transferts ; pièces utilisées et récupérées',
         'sortie_gerer' => 'Vendre ou sortir définitivement un objet, annuler une sortie, corriger une fiche archivée',
     ],
+    'champs' => [
+        'cibles' => [
+            'objet' => 'Objets (vélos, accessoires…)',
+            'article' => 'Articles (pièces et consommables)',
+        ],
+        'portees' => [
+            'objets' => 'Tous les objets',
+            'articles' => 'Tous les articles',
+        ],
+    ],
     'disponibilites' => [
         'disponible' => 'Disponible',
         'reserve' => 'Réservé',

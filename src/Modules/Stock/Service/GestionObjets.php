@@ -10,6 +10,7 @@ use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
+use PortailAsso\Core\Service\ChampsPersonnalises;
 use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Modules\Stock\Domain\DisponibiliteCalculator;
@@ -20,6 +21,7 @@ use PortailAsso\Modules\Stock\Domain\Objet;
 use PortailAsso\Modules\Stock\Domain\ReglesObjet;
 use PortailAsso\Modules\Stock\Domain\SaisieObjet;
 use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
+use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
 use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
@@ -61,7 +63,27 @@ final class GestionObjets
         private readonly JournalWriter $journal,
         private readonly GestionReferentiels $referentiels,
         private readonly TiersDepot $tiers,
+        private readonly ChampsPersonnalises $champs,
+        private readonly CiblesChampsStock $cibles,
     ) {
+    }
+
+    /**
+     * Valide les champs personnalisés saisis (`cp[…]`) pour la famille et la
+     * catégorie choisies ; les valeurs des autres champs sont conservées.
+     *
+     * @param array<string, mixed> $saisie
+     * @param array<string, mixed> $actuelles
+     *
+     * @return array{0: array<string, mixed>, 1: string, 2: array<string, string>} valeurs, texte de recherche, erreurs
+     */
+    private function validerChamps(int $familleId, array $saisie, array $actuelles): array
+    {
+        $categorie = (int) (\is_scalar($saisie['categorie'] ?? null) ? $saisie['categorie'] : 0);
+        $definitions = $this->champs->pour($this->cibles->objets(), $familleId, $categorie);
+        [$valeurs, $erreurs] = $this->champs->valider($this->cibles->objets(), $definitions, $saisie['cp'] ?? null, $actuelles);
+
+        return [$valeurs, $this->champs->texteRecherche($this->champs->pour($this->cibles->objets(), $familleId, $categorie), $valeurs), $erreurs];
     }
 
     /**
@@ -82,6 +104,8 @@ final class GestionObjets
         $creerLieu = '' !== $nouveauLieu;
         [$donnees, $erreurs] = ReglesObjet::valider($saisie, self::aujourdhui(), !$creerLieu);
         $erreurs += $this->verifierReferences($famille, $saisie, null, !$creerLieu);
+        [$champs, $texteChamps, $erreursChamps] = $this->validerChamps($famille->id, $saisie, []);
+        $erreurs += $erreursChamps;
         $lieu = ['nom' => $nouveauLieu, 'type' => $saisie['nouveau_lieu_type'] ?? null];
         if ($creerLieu && !$peutCreerLieu) {
             $erreurs['nouveau_lieu'] = 'stock.objets.erreurs.nouveau_lieu_interdit';
@@ -93,7 +117,7 @@ final class GestionObjets
         if (null === $donnees || [] !== $erreurs) {
             return [null, $erreurs];
         }
-        $donnees = $donnees->avecProprietaire($this->estModeConfie($donnees->modeEntreeId) ? $donnees->proprietaireId : null);
+        $donnees = $donnees->avecProprietaire($this->estModeConfie($donnees->modeEntreeId) ? $donnees->proprietaireId : null)->avecChamps($champs, $texteChamps);
         $id = $this->connexion->transaction(function () use ($famille, $donnees, $auteur, $creerLieu, $lieu): int {
             if ($creerLieu) {
                 [$lieuId] = $this->referentiels->creerLieu($lieu, $auteur);
@@ -143,10 +167,12 @@ final class GestionObjets
         if (null !== $famille) {
             $erreurs += $this->verifierReferences($famille, $saisie, $objet);
         }
+        [$champs, $texteChamps, $erreursChamps] = $this->validerChamps($objet->familleId, $saisie, $objet->champsPerso);
+        $erreurs += $erreursChamps;
         if (null === $donnees || [] !== $erreurs) {
             return $erreurs;
         }
-        $donnees = $donnees->avecProprietaire($objet->estConfie() ? $donnees->proprietaireId : null);
+        $donnees = $donnees->avecProprietaire($objet->estConfie() ? $donnees->proprietaireId : null)->avecChamps($champs, $texteChamps);
         $version = (int) (\is_scalar($saisie['version'] ?? null) ? $saisie['version'] : 0);
         $this->connexion->transaction(function () use ($objet, $donnees, $version, $auteur): void {
             if (!$this->objets->modifier($objet, $version, $donnees)) {
@@ -156,6 +182,7 @@ final class GestionObjets
                 $this->mouvements->changementLieu($objet->id, $objet->lieuId, $donnees->lieuId, null, $auteur->id);
             }
             $this->journal->ecrireModifications($auteur, self::TYPE, $objet->id, $objet->code, $this->changements($objet, $donnees));
+            $this->champs->journaliser($auteur, self::TYPE, $objet->id, $objet->code, $this->cibles->objets(), $objet->champsPerso, $donnees->champsPerso);
         });
 
         return [];

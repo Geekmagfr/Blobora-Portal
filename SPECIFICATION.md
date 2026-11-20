@@ -227,6 +227,12 @@ Règles :
 - un champ rendu obligatoire ne bloque pas la consultation des fiches existantes incomplètes, seulement leur prochain enregistrement ;
 - les champs personnalisés sont recherchables en texte intégral ; les champs de type liste, nombre, date et oui/non sont filtrables.
 
+Décisions du 20/11/2026 (phase 14) :
+- **Droits** : seul l'administrateur crée, modifie, désactive et supprime les champs ; les bénévoles les remplissent sur les fiches.
+- **Champs fournis** : les champs suggérés au §4.5 sont créés à l'installation (ou à la mise à jour), modifiables, désactivables et supprimables tant qu'aucune fiche ne les porte.
+- Le montant est filtrable comme le nombre (par intervalle) ; un champ d'une catégorie n'apparaît dans le formulaire que pour cette catégorie, sa valeur est conservée si la fiche change de catégorie.
+- Les champs fixes de la fiche objet susceptibles d'être publics sont déclarés comme champs système (visibilité publique réglable) ; numéro de série, lieu, tiers, commentaire et prix d'achat ne sont jamais déclarés publics (§18).
+
 ### 7.2. Listes de valeurs
 
 Les gestionnaires (et l'administrateur) gèrent les valeurs de : états, destinations, catégories, types d'intervention, modes d'entrée, types de sortie, qualités de tiers, priorités. Une valeur utilisée ne peut être supprimée, seulement désactivée ou **fusionnée** dans une autre (fusion journalisée).

@@ -80,6 +80,13 @@ interface ModuleInterface
     public function liensTiers(Container $conteneur): array;
 
     /**
+     * Fiches du module qui acceptent des champs personnalisés (SPECIFICATION.md §7.1).
+     *
+     * @return list<\PortailAsso\Core\Domain\Champ\CibleChampsInterface>
+     */
+    public function ciblesChamps(Container $conteneur): array;
+
+    /**
      * Commandes `bin/console` du module (nom préfixé par l'identifiant du module).
      *
      * @return list<\PortailAsso\Core\Kernel\Console\CommandeInterface>

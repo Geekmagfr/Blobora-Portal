@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 14 — Champs personnalisés
+- **Administration** (`/admin/champs`, administrateur seulement) : créer, modifier, réordonner, désactiver, réactiver et supprimer des champs sur les **objets** et les **articles**. Types : texte court, texte long, nombre, montant, date, date et heure, oui/non, liste déroulante, sélection multiple, tiers, lieu, adresse web. Libellé, aide, bornes et unité, valeurs proposées, obligatoire, filtrable, visible en public. Chaque opération est journalisée.
+- **Portée** : un champ d'objet s'applique à tous les objets, à une famille ou à une catégorie (les champs « batterie » ne concernent que les VAE) ; dans le formulaire, les champs d'une catégorie n'apparaissent que pour celle-ci.
+- **Règles** : le type est verrouillé dès qu'une fiche porte une valeur ; un champ utilisé ne se supprime pas (il se désactive, ses valeurs restent) ; un champ rendu obligatoire n'empêche pas de consulter une fiche incomplète, seulement de l'enregistrer.
+- **Champs fournis** (§4.5) : taille de roues, nombre de vitesses, transmission, freins, kilométrage, poids (vélos) ; motorisation, capacité et état de la batterie, chargeur fourni (VAE) ; référence fabricant, compatibilité, dimensions (accessoires). Tous modifiables.
+- **Champs fixes** de la fiche objet (désignation, marque, modèle, couleur, taille, état, prix envisagé) déclarés pour régler leur visibilité en consultation publique ; ni supprimables ni retypables.
+- Fiches : saisie et consultation (« Caractéristiques »), validation par type, historique (ancienne → nouvelle valeur ; un tiers noté par son numéro). Le nom d'un tiers n'est montré qu'à qui peut consulter les tiers.
+- Listes : **filtres** sur les champs filtrables (valeur, ou intervalle pour les nombres, montants et dates), conservés dans la pagination et l'export ; la **recherche** porte aussi sur les champs textuels ; l'**export CSV** des objets ajoute une colonne par champ actif.
+- **Index** : chaque champ filtrable dispose d'une colonne virtuelle indexée `cp_<code>`, créée et retirée automatiquement ; commande `bin/console stock:indexer-champs` pour la reconstruire (ADR 0018).
+- Permission `core.champ.gerer` (administrateur). Migrations `core/0007_champs_definitions` et `stock/0010_champs_personnalises` (ajoute `stock_articles.champs_perso`).
+
 ## [0.2.0] — Jalon 2 : le stock vit
 
 L'association prête, répare, accueille les vélos de ses adhérents, gère ses pièces, vend et sort du stock : tiers, objets confiés, prêts, interventions et vue Atelier, pièces et consommables, sorties et archives. Le portail passe en 0.2.0, le module Stock en 0.3.0.

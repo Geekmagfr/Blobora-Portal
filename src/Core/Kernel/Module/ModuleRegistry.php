@@ -286,6 +286,19 @@ final class ModuleRegistry
         return $liens;
     }
 
+    /** @return array<string, \PortailAsso\Core\Domain\Champ\CibleChampsInterface> cibles des modules actifs, par code */
+    public function ciblesChamps(Container $conteneur): array
+    {
+        $cibles = [];
+        foreach ($this->actifs() as $module) {
+            foreach ($module->ciblesChamps($conteneur) as $cible) {
+                $cibles[$cible->code()] = $cible;
+            }
+        }
+
+        return $cibles;
+    }
+
     /** @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface> */
     public function referencesListes(Container $conteneur): array
     {

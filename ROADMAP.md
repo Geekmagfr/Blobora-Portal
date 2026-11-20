@@ -42,7 +42,7 @@ Objectif : prêter, réparer, consommer des pièces, accueillir les vélos des a
 | 10 ☑ | `phase-10-prets` | Prêts multi-lignes, réservations, retours partiels, états départ/retour, caution, prolongation, exclusivité garantie par `UNIQUE(objet_actif_id)`, retards sur le tableau de bord, actions **Prêter** / **Retour** | Second prêt sur le même objet refusé, y compris en concurrence |
 | 11 ☑ | `phase-11-interventions` | Interventions (type, priorité, statut, bloquante, demandeur, intervenant), vue Atelier, action **Signaler un problème**, proposition d'intervention au retour dégradé, mise à jour de l'état à la clôture | Vue Atelier utilisable sur tablette |
 | 12 ☑ | `phase-12-articles` | Articles en quantité, quantités par lieu, mouvements (entrée, sortie, ajustement, transfert), **consommation depuis une intervention**, seuils d'alerte, récupération de pièces sur un objet | Stock décrémenté dans la même transaction que l'intervention |
-| 13 ◐ | `phase-13-sorties-ventes` | Sorties définitives (vente, don, destruction, perte, transfert), prix, acquéreur, archives consultables, action **Vendre / Sortir**, `disponibilite_cache` complet et outil de vérification | Fiche vendue archivée avec prix et acquéreur ; **version 0.2.0** |
+| 13 ☑ | `phase-13-sorties-ventes` | Sorties définitives (vente, don, destruction, perte, transfert), prix, acquéreur, archives consultables, action **Vendre / Sortir**, `disponibilite_cache` complet et outil de vérification | Fiche vendue archivée avec prix et acquéreur ; **version 0.2.0** |
 
 ---
 
@@ -50,7 +50,7 @@ Objectif : prêter, réparer, consommer des pièces, accueillir les vélos des a
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
-| 14 ☐ | `phase-14-champs-personnalises` | `champs_definitions` (noyau), validation par type, rendu consultation/édition, rattachement famille/catégorie, verrouillage du type, index fonctionnels pour les champs filtrables, visibilité publique, champs système déclarés | Champ ajouté → visible, filtrable, exporté ; type verrouillé dès une valeur |
+| 14 ◐ | `phase-14-champs-personnalises` | `champs_definitions` (noyau), validation par type, rendu consultation/édition, rattachement famille/catégorie, verrouillage du type, index fonctionnels pour les champs filtrables, visibilité publique, champs système déclarés | Champ ajouté → visible, filtrable, exporté ; type verrouillé dès une valeur |
 | 15 ☐ | `phase-15-regroupements-qr` | Ensembles et lots, prêt d'un ensemble, QR codes (fiche, regroupement), page d'impression simple | Un ensemble se prête en une opération |
 | 16 ☐ | `phase-16-corbeille-vues` | Corbeille (noyau) avec rétention configurable et purge planifiée, restauration, suppression définitive protégée, gestion des références de fichiers, vues enregistrées | Fiche restaurée avec photos et historique |
 | 17 ☐ | `phase-17-inventaire-rgpd` | Inventaire par lieu avec pointage et scan QR, écarts → ajustements ; RGPD : durées par qualité, liste « à anonymiser », export des données d'un tiers, `PRIVACY.md` | Inventaire d'un lieu bouclé ; **version 0.3.0** |

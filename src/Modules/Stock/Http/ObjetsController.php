@@ -35,6 +35,7 @@ use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Permissions;
+use PortailAsso\Modules\Stock\Service\ChampsStock;
 use PortailAsso\Modules\Stock\Service\GestionObjets;
 use PortailAsso\Modules\Stock\Service\GestionReferentiels;
 
@@ -67,6 +68,7 @@ final class ObjetsController extends ControleurAbstrait
         private readonly PretDepot $prets,
         private readonly InterventionDepot $interventions,
         private readonly ArticleDepot $articles,
+        private readonly ChampsStock $champs,
     ) {
     }
 
@@ -84,7 +86,8 @@ final class ObjetsController extends ControleurAbstrait
             $filtres['vue'] = '';
         }
         $page = max(1, (int) $requete->query('page', '1'));
-        [$lignes, $total] = $this->objets->rechercher($filtres, $page);
+        $cp = $this->champs->filtres($this->champs->objets(), $filtres['famille'], $requete->query('cp'), 'o');
+        [$lignes, $total] = $this->objets->rechercher($filtres, $page, $cp['conditions']);
         $miniatures = $this->photos->principales(GestionObjets::TYPE, array_map(static fn (array $l): int => (int) $l['id'], $lignes));
 
         $categories = [];
@@ -103,15 +106,17 @@ final class ObjetsController extends ControleurAbstrait
             'page' => $page,
             'pages' => max(1, (int) ceil($total / ObjetDepot::PAR_PAGE)),
             'filtres' => $filtres,
-            'filtres_actifs' => \count(array_filter($filtres, static fn (string $v): bool => '' !== $v)) - ('' !== $filtres['q'] ? 1 : 0) - ('' !== $filtres['vue'] ? 1 : 0),
-            'requete_filtres' => http_build_query(array_filter($filtres, static fn (string $v): bool => '' !== $v)),
+            'filtres_actifs' => \count(array_filter($filtres, static fn (string $v): bool => '' !== $v)) - ('' !== $filtres['q'] ? 1 : 0) - ('' !== $filtres['vue'] ? 1 : 0) + \count($cp['retenues']),
+            'requete_filtres' => implode('&', array_filter([http_build_query(array_filter($filtres, static fn (string $v): bool => '' !== $v)), $cp['requete']])),
+            'champs_filtres' => $cp['definitions'],
+            'cp' => $cp['retenues'],
             'familles' => $this->familles->toutes(),
             'categories' => $categories,
             'etats' => $this->listes->valeursActives('stock.etat'),
             'destinations' => $this->listes->valeursActives('stock.destination'),
             'lieux' => $this->lieux->tous(),
             'types_sortie' => $this->listes->valeursActives('stock.type_sortie'),
-            'ventes' => 'archives' === $filtres['vue'] ? $this->objets->ventes($filtres) : null,
+            'ventes' => 'archives' === $filtres['vue'] ? $this->objets->ventes($filtres, $cp['conditions']) : null,
         ], $requete);
     }
 
@@ -324,6 +329,7 @@ final class ObjetsController extends ControleurAbstrait
             'pieces_recuperees' => $this->articles->recupereesSur($objet->id),
             'peut_signaler' => !$objet->supprime && Disponibilite::Sorti !== $objet->disponibilite,
             'aujourdhui' => new \DateTimeImmutable('today'),
+            'caracteristiques' => $this->champs->consultation($this->champs->objets(), $objet->familleId, $objet->categorieId, $objet->champsPerso),
         ];
     }
 
@@ -417,6 +423,7 @@ final class ObjetsController extends ControleurAbstrait
             'options_proprietaires' => $this->tiers->choix($objet?->proprietaireId),
             'avec_proprietaire' => null === $objet || $objet->estConfie(),
             'taille_max_mo' => $this->photos->tailleMaximumMo(),
+            'champs_perso' => $this->champs->saisie($this->champs->objets(), $this->champs->definitionsFamille($famille->id), $objet->champsPerso ?? [], $requete->estEcriture() ? $requete->post('cp', []) : null),
         ], $requete, $statut);
     }
 
