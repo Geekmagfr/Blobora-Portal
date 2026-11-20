@@ -10,6 +10,7 @@ use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Http\ContexteSession;
 use PortailAsso\Core\Http\Controller\AccueilController;
 use PortailAsso\Core\Http\Controller\AProposController;
+use PortailAsso\Core\Http\Controller\ChampsController;
 use PortailAsso\Core\Http\Controller\ConnexionController;
 use PortailAsso\Core\Http\Controller\CronController;
 use PortailAsso\Core\Http\Controller\InstallationController;
@@ -26,6 +27,7 @@ use PortailAsso\Core\Http\Middleware\ContexteAnonymeMiddleware;
 use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
 use PortailAsso\Core\Http\Middleware\SessionMiddleware;
 use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
+use PortailAsso\Core\Infrastructure\Persistence\ChampDepot;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
@@ -42,6 +44,7 @@ use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Service\FichierService;
+use PortailAsso\Core\Service\GestionChamps;
 use PortailAsso\Core\Service\GestionListes;
 use PortailAsso\Core\Taches\Planificateur;
 use PortailAsso\Core\Taches\PurgeSessions;
@@ -200,6 +203,12 @@ final class Kernel
             $c->get(JournalWriter::class),
             [$c->get(ReferencesListesNoyau::class), ...$registre->referencesListes($c)],
         ));
+        $c->definir(GestionChamps::class, static fn (Container $c): GestionChamps => new GestionChamps(
+            $c->get(ChampDepot::class),
+            $c->get(Connexion::class),
+            $c->get(JournalWriter::class),
+            $registre->ciblesChamps($c),
+        ));
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
             [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), ...$registre->taches($c)],
@@ -333,6 +342,17 @@ final class Kernel
             }
 
             $journal = ['permission' => PermissionsNoyau::JOURNAL_CONSULTER];
+            $champs = ['permission' => PermissionsNoyau::CHAMPS_GERER];
+            $champ = '/admin/champs/{id:\d+}';
+            $r->get('/admin/champs', [ChampsController::class, 'index'], ['nom' => 'core.champs'] + $champs);
+            $r->get('/admin/champs/nouveau/{cible:[a-z][a-z0-9_]{1,29}\.[a-z][a-z0-9_]{1,30}}', [ChampsController::class, 'nouveau'], ['nom' => 'core.champs.nouveau'] + $champs);
+            $r->post('/admin/champs/nouveau/{cible:[a-z][a-z0-9_]{1,29}\.[a-z][a-z0-9_]{1,30}}', [ChampsController::class, 'creer'], ['nom' => 'core.champs.creer'] + $champs);
+            $r->get($champ, [ChampsController::class, 'fiche'], ['nom' => 'core.champs.fiche'] + $champs);
+            $r->post($champ, [ChampsController::class, 'modifier'], ['nom' => 'core.champs.modifier'] + $champs);
+            foreach (['monter', 'descendre', 'desactiver', 'reactiver', 'supprimer'] as $action) {
+                $r->post($champ.'/'.$action, [ChampsController::class, $action], ['nom' => 'core.champs.'.$action] + $champs);
+            }
+
             $r->get('/admin/journal', [JournalController::class, 'liste'], ['nom' => 'core.journal'] + $journal);
             $r->get('/journal/{type:[a-z][a-z0-9_.]{0,39}}/{id:\d+}', [JournalController::class, 'historique'], ['nom' => 'core.journal.historique'] + $journal);
 
@@ -489,6 +509,9 @@ final class Kernel
         }
         if ($policy->autorise($utilisateur, PermissionsNoyau::LISTES_GERER)) {
             $entrees[] = ['libelle' => 'core.navigation.listes', 'url' => '/admin/listes'];
+        }
+        if ($policy->autorise($utilisateur, PermissionsNoyau::CHAMPS_GERER)) {
+            $entrees[] = ['libelle' => 'core.navigation.champs', 'url' => '/admin/champs'];
         }
         if ($policy->autorise($utilisateur, PermissionsNoyau::JOURNAL_CONSULTER)) {
             $entrees[] = ['libelle' => 'core.navigation.journal', 'url' => '/admin/journal'];

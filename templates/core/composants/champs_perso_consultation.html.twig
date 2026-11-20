@@ -1,0 +1,29 @@
+{#
+  Caractéristiques d'une fiche en consultation. Paramètres : lignes (ChampsPersonnalises::affichage), voir_tiers (peut('core.tiers.consulter')), titre (clé, facultatif).
+  Un tiers n'est nommé qu'à qui peut consulter les tiers ; sinon, son numéro.
+#}
+{% if lignes is not empty %}
+<section class="carte" aria-labelledby="titre-caracteristiques">
+    <h2 id="titre-caracteristiques">{{ t(titre ?? 'core.champs.caracteristiques') }}</h2>
+    <dl class="details">
+        {% for l in lignes %}
+            <div>
+                <dt>{{ l.definition.libelle }}</dt>
+                <dd>
+                    {%- if l.definition.type.value == 'booleen' -%}
+                        {{ t(l.texte == 'oui' ? 'core.champs.oui' : 'core.champs.non') }}
+                    {%- elseif l.definition.type.value == 'tiers' -%}
+                        {% if voir_tiers ?? false %}<a href="{{ l.lien }}">{{ l.texte }}</a>{% else %}{{ l.code_tiers }}{% endif %}
+                    {%- elseif l.definition.type.value == 'url' -%}
+                        <a href="{{ l.lien }}" rel="noopener noreferrer nofollow" target="_blank">{{ l.texte }}</a>
+                    {%- elseif l.definition.type.value == 'texte_long' -%}
+                        {{ l.texte|nl2br }}
+                    {%- else -%}
+                        {{ l.texte }}
+                    {%- endif -%}
+                </dd>
+            </div>
+        {% endfor %}
+    </dl>
+</section>
+{% endif %}

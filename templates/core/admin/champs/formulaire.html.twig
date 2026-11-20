@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+
+{% set titre = champ ? champ.libelle : t('core.champs.nouveau', {cible: t(cible.libelle)}) %}
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block scripts %}<script src="/assets/js/champs.js" defer></script>{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/champs{{ champ ? '#champ-' ~ champ.id : '' }}">← {{ t('core.champs.retour') }}</a></p>
+<h1>{{ titre }}{% if champ and champ.systeme %} <span class="pastille pastille--info">{{ t('core.champs.etats.systeme') }}</span>{% endif %}{% if champ and not champ.actif %} <span class="pastille pastille--alerte">{{ t('core.champs.etats.inactif') }}</span>{% endif %}</h1>
+{% if erreurs.general is defined %}
+    <p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}{% if erreurs.general == 'core.champs.erreurs.conflit' %} <a href="/admin/champs/{{ champ.id }}">{{ t('core.champs.recharger') }}</a>{% endif %}</p>
+{% elseif erreurs is not empty %}
+    <p class="alerte alerte--erreur" role="alert">{{ t('core.champs.erreurs.formulaire') }}</p>
+{% endif %}
+<p class="note">{{ t(cible.libelle) }}{% if champ %} · {{ t('core.champs.code_affiche', {code: champ.code}) }} · {{ t('core.champs.nombre_valeurs', {nombre: nombre_valeurs}) }}{% endif %}</p>
+
+<form method="post" action="{{ champ ? '/admin/champs/' ~ champ.id : '/admin/champs/nouveau/' ~ cible.code }}" class="carte formulaire-fiche" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version }}">
+    {% if champ and champ.systeme %}
+        <p class="note">{{ t('core.champs.aides.systeme') }}</p>
+    {% else %}
+        {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'core.champs.champs.libelle', valeur: valeurs.libelle, erreur: erreurs.libelle ?? null, attributs: {maxlength: 100}} only %}
+        {% if not champ %}
+            {% include 'composants/champ.html.twig' with {nom: 'code', libelle: 'core.champs.champs.code', aide: 'core.champs.aides.code', requis: false, valeur: valeurs.code, erreur: erreurs.code ?? null, attributs: {maxlength: 40, pattern: '[a-z][a-z0-9_]*', autocapitalize: 'none', spellcheck: 'false'}} only %}
+        {% endif %}
+        {% include 'composants/champ.html.twig' with {nom: 'aide', libelle: 'core.champs.champs.aide', aide: 'core.champs.aides.aide', requis: false, valeur: valeurs.aide, erreur: erreurs.aide ?? null, attributs: {maxlength: 255}} only %}
+        {% if type_verrouille %}
+            <div class="champ">
+                <p>{{ t('core.champs.champs.type') }} : <strong>{{ t(champ.type.libelle) }}</strong></p>
+                <p class="champ__aide">{{ t('core.champs.aides.type_verrouille', {nombre: nombre_valeurs}) }}</p>
+                <input type="hidden" name="type" value="{{ champ.type.value }}">
+            </div>
+        {% else %}
+            {% include 'composants/champ.html.twig' with {nom: 'type', libelle: 'core.champs.champs.type', aide: 'core.champs.aides.type', type: 'select', options: types, valeur: valeurs.type, erreur: erreurs.type ?? null} only %}
+        {% endif %}
+        {% if portees|length > 1 %}
+            {% include 'composants/champ.html.twig' with {nom: 'portee', libelle: 'core.champs.champs.portee', aide: 'core.champs.aides.portee', type: 'select', options: portees, valeur: valeurs.portee, erreur: erreurs.portee ?? null} only %}
+        {% else %}
+            <input type="hidden" name="portee" value="{{ (portees|first).valeur ?? '' }}">
+        {% endif %}
+
+        <fieldset class="champs-options" data-types="liste multi">
+            <legend>{{ t('core.champs.sections.valeurs') }}</legend>
+            {% include 'composants/champ.html.twig' with {nom: 'valeurs', libelle: 'core.champs.champs.valeurs', aide: 'core.champs.aides.valeurs', type: 'textarea', lignes: 6, requis: false, valeur: valeurs.valeurs, erreur: erreurs.valeurs ?? null} only %}
+        </fieldset>
+        <fieldset class="champs-options" data-types="nombre montant">
+            <legend>{{ t('core.champs.sections.bornes') }}</legend>
+            <div class="champs-groupe">
+                {% include 'composants/champ.html.twig' with {nom: 'min', libelle: 'core.champs.champs.min', requis: false, valeur: valeurs.min, erreur: erreurs.min ?? null, attributs: {inputmode: 'decimal'}} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'max', libelle: 'core.champs.champs.max', requis: false, valeur: valeurs.max, erreur: erreurs.max ?? null, attributs: {inputmode: 'decimal'}} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'unite', libelle: 'core.champs.champs.unite', aide: 'core.champs.aides.unite', requis: false, valeur: valeurs.unite, erreur: erreurs.unite ?? null, attributs: {maxlength: 20}} only %}
+            </div>
+        </fieldset>
+
+        <div class="champ">
+            <label class="case"><input type="checkbox" name="obligatoire" value="1"{% if valeurs.obligatoire %} checked{% endif %} aria-describedby="aide-obligatoire"> {{ t('core.champs.champs.obligatoire') }}</label>
+            <p class="champ__aide" id="aide-obligatoire">{{ t('core.champs.aides.obligatoire') }}</p>
+        </div>
+        <div class="champ{{ erreurs.filtrable is defined ? ' champ--erreur' : '' }}">
+            <label class="case"><input type="checkbox" name="filtrable" value="1"{% if valeurs.filtrable %} checked{% endif %} aria-describedby="aide-filtrable{{ erreurs.filtrable is defined ? ' erreur-filtrable' : '' }}"> {{ t('core.champs.champs.filtrable') }}</label>
+            <p class="champ__aide" id="aide-filtrable">{{ t('core.champs.aides.filtrable') }}</p>
+            {% if erreurs.filtrable is defined %}<p class="champ__erreur" id="erreur-filtrable">{{ t(erreurs.filtrable) }}</p>{% endif %}
+        </div>
+    {% endif %}
+    {% if cible.publiable %}
+        <div class="champ">
+            <label class="case"><input type="checkbox" name="public" value="1"{% if valeurs.public %} checked{% endif %} aria-describedby="aide-public"> {{ t('core.champs.champs.public') }}</label>
+            <p class="champ__aide" id="aide-public">{{ t('core.champs.aides.public') }}</p>
+        </div>
+    {% endif %}
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ champ ? t('core.actions.enregistrer') : t('core.champs.actions.creer') }}</button>
+        <a class="bouton bouton--secondaire" href="/admin/champs">{{ t('core.champs.actions.annuler') }}</a>
+    </div>
+</form>
+
+{% if champ and not champ.systeme %}
+<section class="carte" aria-labelledby="titre-etat">
+    <h2 id="titre-etat">{{ t('core.champs.sections.disponibilite') }}</h2>
+    {% if champ.actif %}
+        <p class="note">{{ t('core.champs.aides.desactiver') }}</p>
+        <form method="post" action="/admin/champs/{{ champ.id }}/desactiver">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⏸</span> {{ t('core.champs.actions.desactiver') }}</button>
+        </form>
+    {% else %}
+        <form method="post" action="/admin/champs/{{ champ.id }}/reactiver">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">▶</span> {{ t('core.champs.actions.reactiver') }}</button>
+        </form>
+    {% endif %}
+</section>
+
+<section class="carte carte--danger" aria-labelledby="titre-suppression">
+    <h2 id="titre-suppression">{{ t('core.champs.sections.suppression') }}</h2>
+    {% if nombre_valeurs == 0 %}
+        <p class="note">{{ t('core.champs.aides.supprimer') }}</p>
+        <form method="post" action="/admin/champs/{{ champ.id }}/supprimer">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('core.champs.actions.supprimer') }}</button>
+        </form>
+    {% else %}
+        <p class="note">{{ t('core.champs.aides.suppression_impossible', {nombre: nombre_valeurs}) }}</p>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if champ %}
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}
+</section>
+{% endif %}
+{% endblock %}

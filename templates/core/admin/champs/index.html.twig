@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.champs.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.champs.titre') }}</h1>
+<p>{{ t('core.champs.explication') }}</p>
+{% for groupe in groupes %}
+    {% set cible = groupe.cible %}
+    {% set id_cible = cible.code|replace({'.': '-'}) %}
+    <section class="carte" aria-labelledby="titre-{{ id_cible }}">
+        <h2 id="titre-{{ id_cible }}">{{ t(cible.libelle) }}</h2>
+        {% set personnalises = groupe.champs|filter(e => not e.champ.systeme) %}
+        {% set systemes = groupe.champs|filter(e => e.champ.systeme) %}
+        <ol class="liste-valeurs">
+            {% for entree in personnalises %}
+                {% set champ = entree.champ %}
+                <li class="valeur{{ not champ.actif ? ' valeur--inactive' : '' }}" id="champ-{{ champ.id }}">
+                    <span class="valeur__nom">
+                        <a href="/admin/champs/{{ champ.id }}">{{ champ.libelle }}</a>
+                        <span class="pastille pastille--neutre">{{ t(champ.type.libelle) }}</span>
+                        {% if not champ.actif %}<span class="pastille pastille--alerte">{{ t('core.champs.etats.inactif') }}</span>{% endif %}
+                        {% if champ.obligatoire %}<span class="pastille pastille--info">{{ t('core.champs.etats.obligatoire') }}</span>{% endif %}
+                        {% if champ.filtrable %}<span class="pastille pastille--info">{{ t('core.champs.etats.filtrable') }}</span>{% endif %}
+                        {% if champ.public and cible.publiable %}<span class="pastille pastille--info">{{ t('core.champs.etats.public') }}</span>{% endif %}
+                        <span class="fiche-ligne__detail">{{ entree.portee }} · {{ t('core.champs.nombre_valeurs', {nombre: entree.valeurs}) }}</span>
+                    </span>
+                    <span class="valeur__ordre">
+                        {% if not loop.first %}
+                            <form method="post" action="/admin/champs/{{ champ.id }}/monter">
+                                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">↑</span> {{ t('core.listes.actions.monter') }}<span class="visuellement-cache"> {{ champ.libelle }}</span></button>
+                            </form>
+                        {% endif %}
+                        {% if not loop.last %}
+                            <form method="post" action="/admin/champs/{{ champ.id }}/descendre">
+                                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">↓</span> {{ t('core.listes.actions.descendre') }}<span class="visuellement-cache"> {{ champ.libelle }}</span></button>
+                            </form>
+                        {% endif %}
+                    </span>
+                </li>
+            {% else %}
+                <li class="note">{{ t('core.champs.vide') }}</li>
+            {% endfor %}
+        </ol>
+        <p><a class="bouton" href="/admin/champs/nouveau/{{ cible.code }}"><span aria-hidden="true">＋</span> {{ t('core.champs.actions.ajouter') }}</a></p>
+        {% if systemes is not empty %}
+            <details>
+                <summary>{{ t('core.champs.systemes', {nombre: systemes|length}) }}</summary>
+                <p class="note">{{ t('core.champs.aides.systemes') }}</p>
+                <ul class="liste-valeurs">
+                    {% for entree in systemes %}
+                        <li class="valeur" id="champ-{{ entree.champ.id }}">
+                            <span class="valeur__nom">
+                                <a href="/admin/champs/{{ entree.champ.id }}">{{ entree.champ.libelle }}</a>
+                                <span class="pastille pastille--info">{{ t('core.champs.etats.systeme') }}</span>
+                                {% if entree.champ.public %}<span class="pastille pastille--info">{{ t('core.champs.etats.public') }}</span>{% endif %}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </details>
+        {% endif %}
+    </section>
+{% else %}
+    <p class="note">{{ t('core.champs.aucune_cible') }}</p>
+{% endfor %}
+{% endblock %}

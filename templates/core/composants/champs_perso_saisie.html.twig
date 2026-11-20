@@ -1,0 +1,58 @@
+{#
+  Saisie des champs personnalisés d'une fiche (Rendu uniforme, ARCHITECTURE.md §7).
+  Paramètres : champs (definitions, valeurs, categories, options.tiers, options.lieu — voir ChampsStock::saisie),
+  erreurs (clés « cp_<code> »), legende (clé de traduction).
+  Un champ réservé à une catégorie porte data-categorie : champs.js ne l'affiche que pour celle-ci.
+#}
+{% if champs.definitions is not empty %}
+<fieldset class="carte champs-perso">
+    <legend>{{ t(legende ?? 'core.champs.caracteristiques') }}</legend>
+    <div class="champs-groupe">
+    {% for d in champs.definitions %}
+        {% set id = 'champ-cp_' ~ d.code %}
+        {% set nom = 'cp[' ~ d.code ~ ']' %}
+        {% set erreur = erreurs['cp_' ~ d.code] ?? null %}
+        {% set valeur = champs.valeurs[d.code] ?? '' %}
+        {% set decrit = ((d.aide or d.categorieId ? id ~ '-aide' : '') ~ (erreur ? ' ' ~ id ~ '-erreur' : ''))|trim %}
+        {% set type = d.type.value %}
+        <div class="champ{{ erreur ? ' champ--erreur' : '' }}{{ type in ['texte_long', 'multi'] ? ' champ--large' : '' }}"{% if d.categorieId %} data-categorie="{{ d.categorieId }}"{% endif %}>
+            {% if type == 'multi' %}
+                <fieldset class="champ__cases"{% if decrit %} aria-describedby="{{ decrit }}"{% endif %}>
+                    <legend>{{ d.libelle }}{% if d.obligatoire %} <span aria-hidden="true">*</span>{% endif %}</legend>
+                    {% for option in (d.valeurs|merge(valeur|filter(v => v not in d.valeurs))) %}
+                        <label class="case"><input type="checkbox" name="{{ nom }}[]" value="{{ option }}"{% if option in valeur %} checked{% endif %}> {{ option }}</label>
+                    {% endfor %}
+                </fieldset>
+            {% else %}
+                <label for="{{ id }}">{{ d.libelle }}{% if d.unite %} ({{ d.unite }}){% elseif type == 'montant' %} (€){% endif %}{% if d.obligatoire %} <span aria-hidden="true">*</span>{% endif %}</label>
+                {# Identifiants construits depuis le code du champ (lettres minuscules, chiffres, « _ ») : sûrs en attribut. #}
+                {% set communs = (d.obligatoire ? ' aria-required="true"' : '') ~ (decrit ? ' aria-describedby="' ~ decrit ~ '"' : '') ~ (erreur ? ' aria-invalid="true"' : '') %}
+                {% if type in ['liste', 'booleen', 'tiers', 'lieu'] %}
+                    {% set choix = type == 'liste' ? (d.valeurs|merge(valeur and valeur not in d.valeurs ? [valeur] : []))|map(v => {valeur: v, libelle: v})
+                        : (type == 'booleen' ? [{valeur: '1', libelle: t('core.champs.oui')}, {valeur: '0', libelle: t('core.champs.non')}]
+                        : (champs.options[type] ?? [])) %}
+                    <select id="{{ id }}" name="{{ nom }}"{{ communs|raw }}>
+                        <option value="">{{ t('core.champs.choisir') }}</option>
+                        {% for option in choix %}<option value="{{ option.valeur }}"{% if option.valeur == valeur %} selected{% endif %}>{{ option.libelle }}</option>{% endfor %}
+                    </select>
+                {% elseif type == 'texte_long' %}
+                    <textarea id="{{ id }}" name="{{ nom }}" rows="3" maxlength="5000"{{ communs|raw }}>{{ valeur }}</textarea>
+                {% else %}
+                    {% set attributs = {
+                        texte: {type: 'text', maxlength: 255},
+                        nombre: {type: 'text', inputmode: 'decimal'},
+                        montant: {type: 'text', inputmode: 'decimal'},
+                        date: {type: 'date'},
+                        datetime: {type: 'datetime-local'},
+                        url: {type: 'url', maxlength: 500, placeholder: 'https://'},
+                    }[type] ?? {type: 'text'} %}
+                    <input id="{{ id }}" name="{{ nom }}" value="{{ valeur }}"{% for a, v in attributs %} {{ a }}="{{ v }}"{% endfor %}{{ communs|raw }}>
+                {% endif %}
+            {% endif %}
+            {% if d.aide or d.categorieId %}<p class="champ__aide" id="{{ id }}-aide">{{ d.aide }}{% if d.categorieId %}{{ d.aide ? ' — ' : '' }}{{ t('core.champs.seulement_pour', {portee: champs.categories[d.categorieId] ?? ''}) }}{% endif %}</p>{% endif %}
+            {% if erreur %}<p class="champ__erreur" id="{{ id }}-erreur">{{ t(erreur, {min: d.min is null ? '' : d.min|number_format(d.min == d.min|round ? 0 : 2, ',', ' '), max: d.max is null ? '' : d.max|number_format(d.max == d.max|round ? 0 : 2, ',', ' ')}) }}</p>{% endif %}
+        </div>
+    {% endfor %}
+    </div>
+</fieldset>
+{% endif %}

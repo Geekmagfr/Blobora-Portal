@@ -161,7 +161,7 @@ Index : (famille_id, categorie_id), lieu_id, etat_id, destination_id, mode_entre
 
 *Créée par `stock/0003_objets` (phase 6), avec `mouvements_objets` ; `stock/0005_objets_confies` (phase 9) ajoute `confie_etape`, `don_propose_le`, `don_propose_par` et les CHECK de détention.* Un dépôt (création ou nouveau dépôt) écrit un mouvement `depot_confie` (tiers = propriétaire) ; la restitution un mouvement `retour_proprietaire` (tiers = propriétaire, `type_sortie_id` = `stock.type_sortie/rendu_proprietaire`, lieu quitté en `lieu_avant_id`). Le don accepté passe `detention` à `association`, copie le propriétaire dans `provenance_id`, met le mode d'entrée « Don » et la date d'entrée au jour du don. La photo principale est `photos.principale` (noyau, via `PhotoService`) : pas de colonne `photo_principale_id`. `proprietaire_id` et `provenance_id` ont leur clé étrangère vers `tiers` depuis `stock/0004` (phase 8) ; la provenance est saisie depuis la phase 8, le propriétaire en phase 9 ; jusque-là, le mode d'entrée « Confié » n'est pas proposé (décision du 20/11/2026). Le code est attribué par `FamilleDepot::reserverNumero()` (`SELECT … FOR UPDATE` sur la famille) dans la transaction de création : un échec ne consomme pas de numéro.
 
-Index fonctionnels sur `champs_perso` créés dynamiquement pour les champs *filtrables* (voir `ARCHITECTURE.md §7`).
+Champs *filtrables* : colonne virtuelle indexée `cp_<code>` (et index `ix_stock_objets_cp_<code>`) calculée depuis `champs_perso`, créée par la cible `stock.objet` quand le champ devient filtrable, retirée quand il ne l'est plus (voir `ARCHITECTURE.md §7`, ADR 0018). Migration `stock/0010` : colonnes des champs fournis filtrables (taille de roues, nombre de vitesses, motorisation, état de la batterie, chargeur fourni).
 
 ---
 
@@ -184,7 +184,7 @@ Index fonctionnels sur `champs_perso` créés dynamiquement pour les champs *fil
 | recherche_texte | TEXT | recherche par LIKE (comme les objets) |
 | version, is_demo, supprime_le, cree_le, modifie_le | | |
 
-`code` est posé juste après l'insertion (`ART-` + identifiant sur 6 chiffres). `champs_perso` et les photos d'article viendront avec les champs personnalisés (jalon suivant). `cree_par` FK utilisateurs. CHECK : seuil et prix ≥ 0.
+`code` est posé juste après l'insertion (`ART-` + identifiant sur 6 chiffres). `champs_perso` (migration `stock/0010`) : valeurs des champs personnalisés de la cible `stock.article`, colonnes virtuelles `cp_<code>` pour les champs filtrables comme pour les objets. Les photos d'article viendront plus tard. `cree_par` FK utilisateurs. CHECK : seuil et prix ≥ 0.
 
 ### `articles_quantites` (table `stock_articles_quantites`)
 Quantité par article et par lieu, **dérivée** des mouvements (recalculable) mais stockée pour la lecture.
@@ -320,26 +320,29 @@ regroupement_id FK, objet_id FK, ajoute_le, retire_le NULL — PK (regroupement_
 
 ## 10. Champs personnalisés
 
-### `champs_definitions`
+### `champs_definitions` (noyau, migration `core/0007`)
 | Colonne | Type | Notes |
 |---|---|---|
 | id | PK | |
-| cible | VARCHAR(40) | entité qualifiée par module : `stock.objet`, `stock.article` ; un module futur déclare les siennes |
-| famille_id | FK familles NULL | NULL = toutes (objets) |
-| categorie_id | FK categories NULL | restriction optionnelle |
-| code | VARCHAR(50) | unique par cible ; clé dans le JSON |
+| cible | VARCHAR(40) | fiche qualifiée par module, déclarée par sa `CibleChampsInterface` : `stock.objet`, `stock.article` ; un module futur déclare les siennes |
+| famille_id | BIGINT NULL | NULL = toutes les fiches de la cible ; sinon famille du module (`stock_familles.id`). **Pas de clé étrangère** : le noyau ne référence pas une table de module ; la cible valide la portée (ADR 0018) |
+| categorie_id | BIGINT NULL | restriction optionnelle à une catégorie (`stock_categories.id`) ; CHECK : `categorie_id` implique `famille_id` |
+| code | VARCHAR(40) | unique par cible ; clé dans le JSON ; CHECK `^[a-z][a-z0-9_]*$` ; figé après la création |
 | libelle | VARCHAR(100) | |
 | aide | VARCHAR(255) NULL | |
 | type | ENUM('texte','texte_long','nombre','montant','date','datetime','booleen','liste','multi','tiers','lieu','url') | **verrouillé** dès qu'une valeur existe |
-| options | JSON NULL | valeurs de liste, min, max, unité, pas |
-| obligatoire | TINYINT(1) | |
-| filtrable | TINYINT(1) | déclenche la création d'un index fonctionnel |
-| public | TINYINT(1) | visible en consultation publique |
+| options | JSON NULL | `{"valeurs": [...], "min": n, "max": n, "unite": "km"}` |
+| obligatoire | TINYINT(1) | exigé au prochain enregistrement d'une fiche, jamais à la consultation |
+| filtrable | TINYINT(1) | liste, nombre, montant, date, oui/non (CHECK) ; déclenche la colonne virtuelle indexée `cp_<code>` de la cible |
+| public | TINYINT(1) | visible en consultation publique (cible publiable seulement : objets) |
 | ordre | INT | |
-| actif | TINYINT(1) | |
-| systeme | TINYINT(1) | les champs du noyau sont aussi déclarés ici (pour libellé, ordre, visibilité publique) avec `systeme = 1` et un `code` réservé ; non supprimables, non retypables |
-| nb_valeurs_cache | INT UNSIGNED | pour autoriser ou non la suppression |
+| actif | TINYINT(1) | désactivé : absent des formulaires, fiches et filtres ; valeurs conservées |
+| systeme | TINYINT(1) | champs fixes de la fiche objet déclarés pour leur visibilité publique (désignation, marque, modèle, couleur, taille, état, prix de vente envisagé) ; non supprimables, non retypables, seul `public` se modifie |
+| nb_valeurs_cache | INT UNSIGNED | nombre de fiches porteuses, recalculé par la cible à l'affichage de l'administration (la décision de suppression le recompte dans la transaction) |
+| version | INT UNSIGNED | verrouillage optimiste |
 | cree_le, modifie_le | | |
+
+Valeurs JSON par type : chaîne (texte, texte long, liste, URL), liste de chaînes (sélection multiple), nombre (nombre, montant), 1/0 (oui/non), `AAAA-MM-JJ` (date), `AAAA-MM-JJ HH:MM` (date-heure), identifiant (tiers, lieu). Un champ vide n'est pas enregistré. Migration `stock/0010` : champs système et champs suggérés (§4.5 de la spécification).
 
 ---
 
