@@ -11,6 +11,8 @@ use PortailAsso\Core\Install\Installateur;
 use PortailAsso\Core\Install\ResultatEtape;
 use PortailAsso\Core\Kernel\Kernel;
 use PortailAsso\Core\Kernel\Traducteur;
+use PortailAsso\Core\Service\GestionModules;
+use PortailAsso\Core\Service\OperationRefusee;
 
 /**
  * Console d'administration (développement, VPS, CI). Volontairement minimale :
@@ -51,6 +53,8 @@ final class Console
             'migrations:etat' => $this->etatMigrations(),
             'taches' => $this->taches(self::options(\array_slice($arguments, 1))),
             'modules' => $this->listerModules(),
+            'modules:activer' => $this->changerModule((string) ($arguments[1] ?? ''), true),
+            'modules:desactiver' => $this->changerModule((string) ($arguments[1] ?? ''), false),
             'version' => $this->ecrire('portail-asso '.Kernel::VERSION),
             'aide', 'help', '--help', '-h' => $this->aide(),
             default => $this->inconnue($commande),
@@ -229,6 +233,28 @@ final class Console
         return 0;
     }
 
+    /** Active ou désactive un module ; l'activation est suivie de « migrate » si nécessaire. */
+    private function changerModule(string $id, bool $activer): int
+    {
+        $registre = $this->kernel->modules();
+        if (!isset($registre->disponibles()[$id])) {
+            return $this->echec(sprintf('Module inconnu : "%s". Voir : bin/console modules', $id));
+        }
+        $ids = $registre->idsActifs();
+        $ids = $activer ? [...$ids, $id] : array_values(array_diff($ids, [$id]));
+        try {
+            $nouveaux = $this->kernel->conteneur()->get(GestionModules::class)->definirActifs($ids, null);
+        } catch (OperationRefusee $e) {
+            return $this->echec($this->kernel->conteneur()->get(Traducteur::class)->t($e->cleMessage));
+        }
+        $this->ecrire(sprintf('Module %s %s.', $id, $activer ? 'activé' : 'désactivé'));
+        if ([] !== $nouveaux) {
+            $this->ecrire('Appliquez maintenant ses migrations : bin/console migrate');
+        }
+
+        return 0;
+    }
+
     private function aide(): int
     {
         return $this->ecrire(<<<'TXT'
@@ -237,6 +263,8 @@ final class Console
               install --admin <identifiant> [--association "Nom"] [--modules a,b] [--fuseau Zone] [--demo]
                                  Installe le portail sur la base configurée (PORTAIL_DB_*)
                                  Mot de passe : PORTAIL_ADMIN_MOT_DE_PASSE ou entrée standard
+              modules:activer <id> | modules:desactiver <id>
+                                 Active ou désactive un module (puis : migrate)
               migrate            Applique les migrations en attente (noyau puis modules actifs)
               taches [--toutes] [--verbeux]
                                  Exécute les tâches planifiées dues (cron du serveur, toutes les heures)

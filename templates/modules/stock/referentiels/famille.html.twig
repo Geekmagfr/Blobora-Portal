@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ famille.libelle }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/stock/referentiels">← {{ t('stock.referentiels.titre') }}</a></p>
+<h1>{{ famille.libelle }}{% if not famille.actif %} <span class="pastille pastille--alerte">{{ t('stock.referentiels.etats.inactif') }}</span>{% endif %}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+
+<form method="post" action="/stock/familles/{{ famille.code }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version }}">
+    {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'stock.familles.champs.libelle', valeur: valeurs.libelle, erreur: erreurs.libelle ?? null} only %}
+    {% if famille.prefixeModifiable %}
+        {% include 'composants/champ.html.twig' with {nom: 'prefixe', libelle: 'stock.familles.champs.prefixe', aide: 'stock.familles.aides.prefixe', valeur: valeurs.prefixe, erreur: erreurs.prefixe ?? null} only %}
+    {% else %}
+        <p><strong>{{ t('stock.familles.champs.prefixe') }}</strong> : {{ famille.prefixeCode }} <span class="note">— {{ t('stock.familles.aides.prefixe_fige') }}</span></p>
+    {% endif %}
+    <p class="note">{{ t('stock.familles.exemple_code', {code: exemple_code}) }}</p>
+    {% include '@stock/referentiels/_champ_pretable.html.twig' with {coche: valeurs.pretable == '1'} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+
+<section aria-labelledby="titre-categories" id="categories">
+    <h2 id="titre-categories">{{ t('stock.categories.titre') }}</h2>
+    <ol class="liste-valeurs">
+        {% for categorie in categories %}
+            <li class="valeur{{ not categorie.actif ? ' valeur--inactive' : '' }}" id="categorie-{{ categorie.id }}">
+                <span class="valeur__nom">
+                    <a href="/stock/familles/{{ famille.code }}/categories/{{ categorie.id }}">{{ categorie.libelle }}</a>
+                    {% if not categorie.actif %}<span class="pastille pastille--alerte">{{ t('stock.referentiels.etats.inactive') }}</span>{% endif %}
+                </span>
+                <span class="valeur__ordre">
+                    {% if not loop.first %}
+                        <form method="post" action="/stock/familles/{{ famille.code }}/categories/{{ categorie.id }}/monter">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">↑</span> {{ t('core.listes.actions.monter') }}<span class="visuellement-cache"> {{ categorie.libelle }}</span></button>
+                        </form>
+                    {% endif %}
+                    {% if not loop.last %}
+                        <form method="post" action="/stock/familles/{{ famille.code }}/categories/{{ categorie.id }}/descendre">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">↓</span> {{ t('core.listes.actions.descendre') }}<span class="visuellement-cache"> {{ categorie.libelle }}</span></button>
+                        </form>
+                    {% endif %}
+                </span>
+            </li>
+        {% else %}
+            <li class="note">{{ t('stock.categories.aucune') }}</li>
+        {% endfor %}
+    </ol>
+    <form method="post" action="/stock/familles/{{ famille.code }}/categories" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <h3>{{ t('stock.categories.ajouter') }}</h3>
+        {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'stock.categories.champs.libelle', valeur: nouvelle_categorie, erreur: erreurs_categorie.libelle ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('core.listes.actions.ajouter') }}</button>
+    </form>
+</section>
+
+<section class="carte" aria-labelledby="titre-disponibilite">
+    <h2 id="titre-disponibilite">{{ t('core.listes.sections.disponibilite') }}</h2>
+    <p class="note">{{ t('stock.familles.aides.desactiver') }}</p>
+    <form method="post" action="/stock/familles/{{ famille.code }}/{{ famille.actif ? 'desactiver' : 'reactiver' }}">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire">{% if famille.actif %}<span aria-hidden="true">⏸</span> {{ t('core.listes.actions.desactiver') }}{% else %}<span aria-hidden="true">▶</span> {{ t('core.listes.actions.reactiver') }}{% endif %}</button>
+    </form>
+</section>
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}
+</section>
+{% endblock %}

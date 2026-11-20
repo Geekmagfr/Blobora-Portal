@@ -190,6 +190,15 @@ Le mot de passe de l'administrateur est lu dans la variable `PORTAIL_ADMIN_MOT_D
 
 Les migrations ne sont jamais destructrices sans mention explicite dans `CHANGELOG.md`.
 
+### Activer un module sur un portail déjà installé
+
+Exemple : le module **Stock**, arrivé avec la phase 5, sur un portail installé avant lui.
+
+- **Par l'écran** : *Paramètres → Modules*, cocher le module, *Enregistrer les modules*. Le portail passe en maintenance et l'écran **Mettre à jour** s'ouvre : se réauthentifier, appliquer.
+- **En ligne de commande** : `php bin/console modules:activer stock` puis `php bin/console migrate`.
+
+Désactiver un module masque ses menus et ses pages ; ses tables et ses données restent en place.
+
 ## 8. Tâches planifiées
 
 Le portail fait régulièrement du ménage (sessions fermées et tentatives de connexion de plus de 30 jours ; plus tard : corbeille, fichiers orphelins, retards de prêt…). Trois façons de les déclencher, dans l'ordre de préférence :

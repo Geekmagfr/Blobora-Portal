@@ -15,6 +15,8 @@ use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Kernel;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\FichierService;
+use PortailAsso\Core\Service\GestionModules;
+use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Core\Taches\Planificateur;
 use Psr\Log\LoggerInterface;
 
@@ -33,7 +35,25 @@ final class ParametresController extends ControleurAbstrait
         private readonly Connexion $connexion,
         private readonly Kernel $kernel,
         private readonly LoggerInterface $logger,
+        private readonly GestionModules $gestionModules,
     ) {
+    }
+
+    /** Coche ou décoche les modules ; un module activé avec des migrations mène à la mise à jour. */
+    public function enregistrerModules(Request $requete): Response
+    {
+        $saisie = $requete->post('modules');
+        $ids = \is_array($saisie) ? array_values(array_filter($saisie, 'is_string')) : [];
+        try {
+            $nouveaux = $this->gestionModules->definirActifs($ids, $this->utilisateur($requete));
+        } catch (OperationRefusee $e) {
+            return $this->rediriger($requete, '/admin/parametres#modules', $e->cleMessage, 'erreur');
+        }
+        if ($this->gestionModules->ontDesMigrations($nouveaux)) {
+            return $this->rediriger($requete, '/mise-a-jour', 'core.modules.messages.mise_a_jour');
+        }
+
+        return $this->rediriger($requete, '/admin/parametres#modules', 'core.modules.messages.enregistres');
     }
 
     public function formulaire(Request $requete): Response
@@ -159,6 +179,7 @@ final class ParametresController extends ControleurAbstrait
             'jeton_cron' => $jetonCron,
             'jeton_cron_existe' => \is_string($this->parametres->lire('cron.jeton_hash')),
             'url_cron' => null === $jetonCron ? null : rtrim($requete->origine(), '/').'/cron/'.$jetonCron,
+            'modules' => array_map(fn ($m): array => ['id' => $m->id(), 'libelle' => $m->libelle(), 'version' => $m->version(), 'actif' => $this->kernel->modules()->estActif($m->id())], array_values($this->kernel->modules()->disponibles())),
             'commande_cron' => null === $jetonCron ? null : '0 * * * * curl -fsS '.rtrim($requete->origine(), '/').'/cron/'.$jetonCron.' >/dev/null',
         ], $requete, $statut);
     }

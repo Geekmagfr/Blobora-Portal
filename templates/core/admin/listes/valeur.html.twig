@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ valeur.libelle }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/listes/{{ liste.code }}">← {{ liste.libelle }}</a></p>
+<h1>{{ valeur.libelle }} {% include 'admin/listes/_pastilles.html.twig' with {valeur: valeur} only %}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+{% if fusionnee_dans %}<p class="alerte alerte--info">{{ t('core.listes.fusionnee_dans', {cible: fusionnee_dans.libelle}) }}</p>{% endif %}
+<p class="note">{{ t('core.listes.utilisations', {nombre: utilisations}) }}</p>
+
+<form method="post" action="/admin/listes/{{ liste.code }}/valeurs/{{ valeur.id }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ saisie.version }}">
+    {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'core.listes.champs.libelle', valeur: saisie.libelle, erreur: erreurs.libelle ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'couleur', libelle: 'core.listes.champs.couleur', aide: 'core.listes.aides.couleur', valeur: saisie.couleur, requis: false, erreur: erreurs.couleur ?? null} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+
+{% if not valeur.estFusionnee %}
+<section class="carte" aria-labelledby="titre-etat">
+    <h2 id="titre-etat">{{ t('core.listes.sections.disponibilite') }}</h2>
+    {% if valeur.systeme %}
+        <p class="note">{{ t('core.listes.etats.systeme_aide') }}</p>
+    {% elseif valeur.actif %}
+        <p class="note">{{ t('core.listes.aides.desactiver') }}</p>
+        <form method="post" action="/admin/listes/{{ liste.code }}/valeurs/{{ valeur.id }}/desactiver">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⏸</span> {{ t('core.listes.actions.desactiver') }}</button>
+        </form>
+    {% else %}
+        <form method="post" action="/admin/listes/{{ liste.code }}/valeurs/{{ valeur.id }}/reactiver">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">▶</span> {{ t('core.listes.actions.reactiver') }}</button>
+        </form>
+    {% endif %}
+</section>
+
+{% if not valeur.systeme and cibles is not empty %}
+<section class="carte" aria-labelledby="titre-fusion">
+    <h2 id="titre-fusion">{{ t('core.listes.sections.fusion') }}</h2>
+    <p class="note">{{ t('core.listes.aides.fusion', {nombre: utilisations}) }}</p>
+    <form method="post" action="/admin/listes/{{ liste.code }}/valeurs/{{ valeur.id }}/fusionner">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <div class="champ">
+            <label for="champ-cible">{{ t('core.listes.champs.cible') }}</label>
+            <select id="champ-cible" name="cible" required>
+                {% for cible in cibles %}<option value="{{ cible.id }}">{{ cible.libelle }}</option>{% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⇢</span> {{ t('core.listes.actions.fusionner') }}</button>
+    </form>
+</section>
+{% endif %}
+
+{% if not valeur.systeme and utilisations == 0 %}
+<section class="carte carte--danger" aria-labelledby="titre-suppression">
+    <h2 id="titre-suppression">{{ t('core.listes.sections.suppression') }}</h2>
+    <p class="note">{{ t('core.listes.aides.supprimer') }}</p>
+    <form method="post" action="/admin/listes/{{ liste.code }}/valeurs/{{ valeur.id }}/supprimer">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('core.listes.actions.supprimer') }}</button>
+    </form>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}
+</section>
+{% endblock %}

@@ -7,6 +7,7 @@ namespace PortailAsso\Tests\Integration\Securite;
 use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Domain\Securite\Role;
 use PortailAsso\Core\Kernel\Http\Route;
+use PortailAsso\Modules\Stock\Module as ModuleStock;
 use PortailAsso\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
 use PortailAsso\Tests\Support\Navigateur;
 use PortailAsso\Tests\Support\PortailInstalle;
@@ -20,31 +21,42 @@ final class MatriceAccesTest extends PortailInstalle
     protected function setUp(): void
     {
         parent::setUp();
-        $this->pdo->exec("UPDATE parametres SET valeur = '[\"essai\"]' WHERE cle = 'modules.actifs'");
+        $this->pdo->exec("UPDATE parametres SET valeur = '[\"essai\", \"stock\"]' WHERE cle = 'modules.actifs'");
+    }
+
+    protected function modulesInstalles(): array
+    {
+        return [new ModuleStock()];
     }
 
     /** @return list<Route> */
     private function routes(): array
     {
-        $routes = $this->navigateur([new ModuleEssai()])->kernel()->routes()->toutes();
+        $routes = $this->navigateur([new ModuleEssai(), new ModuleStock()])->kernel()->routes()->toutes();
         self::assertNotEmpty($routes);
 
         return $routes;
     }
 
-    /** Valeurs plausibles par nom de paramètre, pour que chaque adresse fabriquée corresponde à sa route. */
+    /** Valeurs plausibles, essayées dans l'ordre jusqu'à ce que l'adresse fabriquée corresponde à sa route. */
     private const EXEMPLES = [
-        'type' => 'utilisateur',
-        'uuid' => '00000000-0000-4000-8000-000000000000',
-        'jeton' => '0000000000000000000000000000000000000000000000000000000000000000',
-        'code' => 'X1',
+        'type' => ['utilisateur'],
+        'uuid' => ['00000000-0000-4000-8000-000000000000'],
+        'jeton' => ['0000000000000000000000000000000000000000000000000000000000000000'],
+        'code' => ['X1', 'core.qualite_tiers'],
+        'famille' => ['velo'],
     ];
 
     private static function chemin(Route $route): string
     {
-        $valeurs = [];
-        foreach (self::parametres($route) as $nom) {
-            $valeurs[$nom] = self::EXEMPLES[$nom] ?? '1';
+        $valeurs = array_fill_keys(self::parametres($route), '1');
+        foreach (array_keys($valeurs) as $nom) {
+            foreach (self::EXEMPLES[$nom] ?? ['1'] as $exemple) {
+                $valeurs[$nom] = $exemple;
+                if (null !== $route->correspond($route->generer($valeurs + array_fill_keys(self::parametres($route), '1')))) {
+                    break;
+                }
+            }
         }
         $chemin = $route->generer($valeurs);
         self::assertNotNull($route->correspond($chemin), 'adresse d\'exemple invalide pour '.$route->motif());
@@ -86,7 +98,7 @@ final class MatriceAccesTest extends PortailInstalle
 
     public function testToutesLesPermissionsDeRouteExistent(): void
     {
-        $policy = $this->navigateur([new ModuleEssai()])->kernel()->conteneur()->get(Policy::class);
+        $policy = $this->navigateur([new ModuleEssai(), new ModuleStock()])->kernel()->conteneur()->get(Policy::class);
         foreach ($this->routes() as $route) {
             if (null !== $route->permission()) {
                 self::assertTrue($policy->existe($route->permission()), $route->permission());
@@ -100,7 +112,7 @@ final class MatriceAccesTest extends PortailInstalle
             if ($route->estPublique()) {
                 continue;
             }
-            $nav = $this->navigateur([new ModuleEssai()]);
+            $nav = $this->navigateur([new ModuleEssai(), new ModuleStock()]);
             $statut = $this->appeler($nav, $route);
             $attendu = 'GET' === self::methode($route) ? 302 : 401;
             self::assertSame($attendu, $statut, self::methode($route).' '.$route->motif());
@@ -112,7 +124,7 @@ final class MatriceAccesTest extends PortailInstalle
 
     public function testChaqueRoleObtientExactementCeQueLaMatriceAutorise(): void
     {
-        $policy = $this->navigateur([new ModuleEssai()])->kernel()->conteneur()->get(Policy::class);
+        $policy = $this->navigateur([new ModuleEssai(), new ModuleStock()])->kernel()->conteneur()->get(Policy::class);
         foreach (Role::cases() as $role) {
             $identifiant = 'compte-'.$role->value;
             $this->creerCompte($identifiant, $role);
@@ -120,7 +132,7 @@ final class MatriceAccesTest extends PortailInstalle
                 if ($route->estPublique() || \in_array($route->nom(), ['core.deconnexion'], true)) {
                     continue;
                 }
-                $nav = $this->navigateur([new ModuleEssai()]);
+                $nav = $this->navigateur([new ModuleEssai(), new ModuleStock()]);
                 $nav->connecter($identifiant, self::MOT_DE_PASSE);
                 $nav->get('/');
                 $statut = $this->appeler($nav, $route);
@@ -139,14 +151,14 @@ final class MatriceAccesTest extends PortailInstalle
     public function testUnLecteurNeModifieRienEnDehorsDeSonCompte(): void
     {
         $this->creerCompte('lecteur', Role::Lecteur);
-        $policy = $this->navigateur([new ModuleEssai()])->kernel()->conteneur()->get(Policy::class);
+        $policy = $this->navigateur([new ModuleEssai(), new ModuleStock()])->kernel()->conteneur()->get(Policy::class);
 
         self::assertSame(['core.compte.personnel', 'essai.voir'], $policy->permissionsDuRole(Role::Lecteur));
         foreach ($this->routes() as $route) {
             if (!$route->estEcriture() || $route->estPublique() || \in_array($route->permission(), $policy->permissionsDuRole(Role::Lecteur), true)) {
                 continue;
             }
-            $nav = $this->navigateur([new ModuleEssai()]);
+            $nav = $this->navigateur([new ModuleEssai(), new ModuleStock()]);
             $nav->connecter('lecteur', self::MOT_DE_PASSE);
             $nav->get('/');
             self::assertSame(403, $this->appeler($nav, $route), $route->motif());

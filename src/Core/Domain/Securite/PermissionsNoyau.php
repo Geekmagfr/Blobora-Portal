@@ -16,6 +16,9 @@ final class PermissionsNoyau
 
     public const JOURNAL_CONSULTER = 'core.journal.consulter';
 
+    /** Listes de valeurs (états, destinations, qualités…) : gestionnaire, décision du 20/11/2026. */
+    public const LISTES_GERER = 'core.liste.gerer';
+
     /** @return array<string, string> code => clé de traduction du libellé */
     public static function toutes(): array
     {
@@ -24,6 +27,7 @@ final class PermissionsNoyau
             self::UTILISATEURS_GERER => 'core.permissions.utilisateur_gerer',
             self::PARAMETRES_GERER => 'core.permissions.parametre_gerer',
             self::JOURNAL_CONSULTER => 'core.permissions.journal_consulter',
+            self::LISTES_GERER => 'core.permissions.liste_gerer',
         ];
     }
 
@@ -37,6 +41,7 @@ final class PermissionsNoyau
     {
         return [
             Role::Lecteur->value => [self::COMPTE_PERSONNEL],
+            Role::Gestionnaire->value => [self::LISTES_GERER],
             Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER],
         ];
     }

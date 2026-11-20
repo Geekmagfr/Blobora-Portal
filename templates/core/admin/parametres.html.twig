@@ -40,6 +40,25 @@
     <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
 </form>
 
+<section class="carte" id="modules" aria-labelledby="titre-modules">
+    <h2 id="titre-modules">{{ t('core.modules.titre') }}</h2>
+    {% if modules is empty %}
+        <p class="note">{{ t('core.modules.aucun') }}</p>
+    {% else %}
+        <form method="post" action="/admin/parametres/modules">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <fieldset class="champ">
+                <legend>{{ t('core.modules.actifs') }}</legend>
+                {% for module in modules %}
+                    <label class="case"><input type="checkbox" name="modules[]" value="{{ module.id }}"{% if module.actif %} checked{% endif %}> {{ t(module.libelle) }} <span class="note">{{ t('core.modules.version', {version: module.version}) }}</span></label>
+                {% endfor %}
+            </fieldset>
+            <p class="note">{{ t('core.modules.aide') }}</p>
+            <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.modules.enregistrer') }}</button>
+        </form>
+    {% endif %}
+</section>
+
 <section class="carte" id="taches" aria-labelledby="titre-taches">
     <h2 id="titre-taches">{{ t('core.taches.titre') }}</h2>
     <p>{{ t('core.taches.explication') }}</p>

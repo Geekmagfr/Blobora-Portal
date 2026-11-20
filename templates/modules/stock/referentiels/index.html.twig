@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.referentiels.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('stock.referentiels.titre') }}</h1>
+<p>{{ t('stock.referentiels.explication') }}</p>
+
+<section aria-labelledby="titre-familles">
+    <div class="titre-actions">
+        <h2 id="titre-familles">{{ t('stock.familles.titre') }}</h2>
+        <a class="bouton bouton--secondaire" href="/stock/familles/nouvelle"><span aria-hidden="true">＋</span> {{ t('stock.familles.actions.nouvelle') }}</a>
+    </div>
+    <ol class="liste-valeurs">
+        {% for famille in familles %}
+            <li class="valeur{{ not famille.actif ? ' valeur--inactive' : '' }}" id="famille-{{ famille.code }}">
+                <span class="valeur__nom">
+                    <a href="/stock/familles/{{ famille.code }}">{{ famille.libelle }}</a>
+                    <span class="note">{{ t('stock.familles.resume', {prefixe: famille.prefixeCode, nombre: nombres_categories[famille.id] ?? 0}) }}</span>
+                    {% if not famille.actif %}<span class="pastille pastille--alerte">{{ t('stock.referentiels.etats.inactif') }}</span>{% endif %}
+                </span>
+                <span class="valeur__ordre">
+                    {% if not loop.first %}
+                        <form method="post" action="/stock/familles/{{ famille.code }}/monter">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">↑</span> {{ t('core.listes.actions.monter') }}<span class="visuellement-cache"> {{ famille.libelle }}</span></button>
+                        </form>
+                    {% endif %}
+                    {% if not loop.last %}
+                        <form method="post" action="/stock/familles/{{ famille.code }}/descendre">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">↓</span> {{ t('core.listes.actions.descendre') }}<span class="visuellement-cache"> {{ famille.libelle }}</span></button>
+                        </form>
+                    {% endif %}
+                </span>
+            </li>
+        {% endfor %}
+    </ol>
+</section>
+
+<div class="referentiels">
+    <section class="carte" aria-labelledby="titre-lieux">
+        <h2 id="titre-lieux">{{ t('stock.lieux.titre') }}</h2>
+        <p>{{ t('stock.lieux.resume', {nombre: nombre_lieux}) }}</p>
+        <p><a class="bouton bouton--secondaire" href="/stock/lieux"><span aria-hidden="true">📍</span> {{ t('stock.lieux.actions.gerer') }}</a></p>
+    </section>
+    <section class="carte" aria-labelledby="titre-listes">
+        <h2 id="titre-listes">{{ t('stock.referentiels.listes') }}</h2>
+        <ul class="liste">
+            {% for liste in listes %}<li><a href="/admin/listes/{{ liste.code }}">{{ liste.libelle }}</a></li>{% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

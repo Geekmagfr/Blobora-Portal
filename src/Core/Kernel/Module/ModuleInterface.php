@@ -64,6 +64,14 @@ interface ModuleInterface
      */
     public function taches(Container $conteneur): array;
 
+    /**
+     * Colonnes du module qui référencent une valeur de liste du noyau : le noyau
+     * les interroge avant de supprimer une valeur et les met à jour lors d'une fusion.
+     *
+     * @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface>
+     */
+    public function referencesListes(Container $conteneur): array;
+
     /** Dossier des migrations SQL du module, ou null s'il n'en a pas. */
     public function dossierMigrations(): ?string;
 

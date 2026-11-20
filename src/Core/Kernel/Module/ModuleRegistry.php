@@ -268,6 +268,35 @@ final class ModuleRegistry
         return $taches;
     }
 
+    /** @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface> */
+    public function referencesListes(Container $conteneur): array
+    {
+        $references = [];
+        foreach ($this->actifs() as $module) {
+            array_push($references, ...$module->referencesListes($conteneur));
+        }
+
+        return $references;
+    }
+
+    /**
+     * Gabarits des modules actifs, exposés sous « @<id> ».
+     *
+     * @return array<string, string>
+     */
+    public function dossiersTemplates(): array
+    {
+        $dossiers = [];
+        foreach ($this->actifs() as $module) {
+            $dossier = $module->dossierTemplates();
+            if (null !== $dossier) {
+                $dossiers[$module->id()] = $dossier;
+            }
+        }
+
+        return $dossiers;
+    }
+
     /** @return array<string, string> composant => dossier de migrations, modules actifs seulement */
     public function dossiersMigrations(): array
     {

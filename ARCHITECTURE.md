@@ -27,6 +27,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 | 0013 | **Déploiement par Git sur le VPS de test, archive ZIP pour la distribution** | Itérations rapides pendant le développement (`git pull` + `deploy.sh`) ; les associations sans accès shell reçoivent une archive avec `vendor/` construite par la CI | FTP manuel à chaque itération ; `vendor/` commité |
 | 0015 | **Sessions stockées en base, pas dans les fichiers de session PHP** | Les fichiers de session sont effacés par le ramasse-miettes de PHP (~24 min sur Debian), incompatible avec « rester connecté » ; la base permet la fermeture côté serveur, la déconnexion de tous les appareils d'un compte et la désactivation immédiate | Sessions PHP natives avec cookie « se souvenir de moi » |
 | 0016 | **Journal sans copie des données personnelles** | Le journal est immuable : y recopier nom de l'auteur, e-mail ou identifiant rendrait l'anonymisation (droit à l'effacement) illusoire ; on garde l'identifiant du compte et l'on note qu'un champ personnel a changé, sans ses valeurs | Copie du nom et des valeurs ; réécriture du journal à l'anonymisation |
+| 0017 | **Références aux listes déclarées par les modules** | Les listes de valeurs sont au noyau, leurs utilisations dans les tables des modules ; chaque module fournit un objet qui compte et remplace ses références, appelé dans la transaction du noyau (suppression refusée si utilisée, fusion) | Lecture d'`information_schema` ; colonnes interrogées directement par le noyau |
 | 0014 | **Routeur, conteneur et console écrits dans le noyau ; dépendances d'exécution limitées à Twig et psr/log** | Besoins simples et stables ; surface d'attaque et maintenance réduites ; archive de distribution légère. Une bibliothèque n'est ajoutée qu'au moment où une phase en a réellement besoin (images, QR codes, PDF) | Routeur et conteneur tiers, `symfony/console` dès le socle |
 
 ---
@@ -119,7 +120,7 @@ portail-asso/
 │   │   └── Demo/               # orchestration démo (chaque module fournit son propre jeu)
 │   └── Modules/
 │       └── Stock/              # MODULE STOCK
-│           ├── Module.php      # déclaration : routes, permissions, menu, widgets, migrations, démo, hooks
+│           ├── Module.php      # déclaration : routes, permissions, menu, widgets, tâches, références aux listes, migrations, démo
 │           ├── Http/           # contrôleurs Objets, Articles, Prets, Interventions, Lieux, Regroupements, Public, Api/
 │           ├── Domain/         # Objet, Article, Pret, Intervention, Mouvement, Regroupement, DisponibiliteCalculator
 │           ├── Infrastructure/ # dépôts PDO du module

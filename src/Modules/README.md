@@ -18,4 +18,4 @@ translations/fr/<id>.php
 
 Règles (`CLAUDE.md §3`) : identifiant en minuscules ; tables préfixées `<id>_` ; permissions préfixées `<id>.` ; un module n'accède jamais aux tables d'un autre composant, il passe par les services du noyau.
 
-Premier module prévu : **Stock** (phase 5).
+Premier module : **Stock** (phase 5). Un module qui référence des listes de valeurs du noyau les déclare dans `referencesListes()` (ADR 0017).

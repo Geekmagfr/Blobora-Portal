@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ categorie.libelle }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/stock/familles/{{ famille.code }}#categories">← {{ famille.libelle }}</a></p>
+<h1>{{ categorie.libelle }}{% if not categorie.actif %} <span class="pastille pastille--alerte">{{ t('stock.referentiels.etats.inactive') }}</span>{% endif %}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+<p class="note">{{ t('stock.referentiels.utilisations', {nombre: utilisations}) }}</p>
+
+<form method="post" action="/stock/familles/{{ famille.code }}/categories/{{ categorie.id }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version }}">
+    {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'stock.categories.champs.libelle', valeur: valeurs.libelle, erreur: erreurs.libelle ?? null} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+
+<section class="carte" aria-labelledby="titre-disponibilite">
+    <h2 id="titre-disponibilite">{{ t('core.listes.sections.disponibilite') }}</h2>
+    <p class="note">{{ t('stock.categories.aides.desactiver') }}</p>
+    <form method="post" action="/stock/familles/{{ famille.code }}/categories/{{ categorie.id }}/{{ categorie.actif ? 'desactiver' : 'reactiver' }}">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire">{% if categorie.actif %}<span aria-hidden="true">⏸</span> {{ t('core.listes.actions.desactiver') }}{% else %}<span aria-hidden="true">▶</span> {{ t('core.listes.actions.reactiver') }}{% endif %}</button>
+    </form>
+</section>
+
+{% if utilisations == 0 %}
+<section class="carte carte--danger" aria-labelledby="titre-suppression">
+    <h2 id="titre-suppression">{{ t('core.listes.sections.suppression') }}</h2>
+    <p class="note">{{ t('stock.referentiels.aides.supprimer') }}</p>
+    <form method="post" action="/stock/familles/{{ famille.code }}/categories/{{ categorie.id }}/supprimer">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('core.listes.actions.supprimer') }}</button>
+    </form>
+</section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.listes.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.listes.titre') }}</h1>
+<p>{{ t('core.listes.explication') }}</p>
+{% for composant, listes in groupes %}
+    <section aria-labelledby="titre-{{ composant }}">
+        <h2 id="titre-{{ composant }}">{{ t(composant ~ '.module.nom') }}</h2>
+        <ul class="liste-fiches">
+            {% for entree in listes %}
+                <li class="fiche-ligne">
+                    <a href="/admin/listes/{{ entree.liste.code }}">
+                        <span class="fiche-ligne__titre">{{ entree.liste.libelle }}</span>
+                        <span class="fiche-ligne__detail">{{ t('core.listes.nombre_valeurs', {nombre: entree.nombre}) }}{% if entree.liste.aide %} · {{ entree.liste.aide }}{% endif %}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% else %}
+    <p class="note">{{ t('core.listes.aucune') }}</p>
+{% endfor %}
+{% endblock %}

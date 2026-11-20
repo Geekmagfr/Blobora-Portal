@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 5 — Module Stock : référentiels
+- Module **Stock** (`src/Modules/Stock`), activable dans *Paramètres → Modules* ou par `bin/console modules:activer stock` ; l'activation mène à la mise à jour de la base, la désactivation masque menus et pages sans toucher aux données.
+- Listes de valeurs du noyau (`listes`, `listes_valeurs`) et écran *Listes* pour les gestionnaires : ajouter, renommer, colorer, réordonner, désactiver, supprimer si inutilisée, **fusionner** (références remplacées, journalisé) ; valeurs système protégées.
+- Valeurs par défaut : états, destinations, modes d'entrée, types de sortie, types d'intervention, priorités, types de lieu, catégories d'articles, unités, qualités des tiers.
+- Familles Vélo (`VELO`) et Accessoire (`ACC`) et leurs catégories ; création d'une famille (préfixe modifiable tant qu'aucun code n'est attribué), catégories ajoutées, renommées, réordonnées, désactivées ou supprimées si inutilisées.
+- Lieux de stockage (type, adresse, commentaire) ; adresse non conservée dans le journal.
+- Les modules déclarent leurs références aux listes (`Module::referencesListes`, ADR 0017) ; gabarits des modules exposés sous `@<module>`.
+- Migrations `core/0005_listes`, `stock/0001_initial`, `stock/0002_valeurs_par_defaut`.
+
 ### Phase 4 — Journal, fichiers, paramètres, tâches
 - Journal des opérations en ajout seul : `JournalWriter` n'écrit que dans la transaction de l'opération qu'il décrit ; comptes, connexions, mots de passe et paramètres journalisés. Données personnelles (identifiant, nom, e-mail) notées sans leurs valeurs ; auteur référencé sans copie de son nom (ADR 0016).
 - Historique d'une entité (`/journal/{type}/{id}`, aussi sur la fiche d'un compte) et journal d'administration filtrable (auteur, opération, entité, période) et paginé ; permission `core.journal.consulter`.
