@@ -310,11 +310,25 @@ Pièces consommées. id, intervention_id FK, article_id FK, lieu_id FK, quantite
 
 ## 9. Regroupements
 
-### `regroupements`
-id, type ENUM('ensemble','lot'), code VARCHAR(20) UNIQUE (`ENS-000003`, `LOT-000007`), nom, description TEXT NULL, statut ENUM('actif','clos'), cree_par, version, is_demo, supprime_le, cree_le, modifie_le.
+*Créées par `stock/0011_regroupements` (phase 15).*
 
-### `regroupements_objets`
-regroupement_id FK, objet_id FK, ajoute_le, retire_le NULL — PK (regroupement_id, objet_id). Un objet n'a qu'un ensemble actif (`retire_le IS NULL`) : contrainte applicative + colonne technique `objet_ensemble_actif_id` UNIQUE sur le même principe que les prêts.
+### `regroupements` (table `stock_regroupements`)
+id, type ENUM('ensemble','lot'), code VARCHAR(20) UNIQUE (`ENS-000003`, `LOT-000007`, posé juste après l'insertion à partir de l'identifiant), nom VARCHAR(100), description TEXT NULL, statut ENUM('actif','clos'), cree_par FK utilisateurs, version, is_demo, supprime_le, cree_le, modifie_le.
+
+### `regroupements_objets` (table `stock_regroupements_objets`)
+| Colonne | Type | Notes |
+|---|---|---|
+| id | PK | une ligne retirée reste pour l'historique ; l'objet peut être ajouté de nouveau (nouvelle ligne) |
+| regroupement_id | FK | |
+| objet_id | FK stock_objets | |
+| objet_present_id | BIGINT NULL | = objet_id tant que la ligne n'est pas retirée ; UNIQUE (regroupement_id, objet_present_id) : pas de doublon |
+| ensemble_objet_id | BIGINT NULL UNIQUE | = objet_id tant que la ligne appartient à un **ensemble actif** : un objet n'a qu'un ensemble actif (même principe que `prets_lignes.objet_actif_id`). Remis à NULL à la clôture de l'ensemble, reposé à sa réouverture (refusée si un objet a rejoint un autre ensemble) |
+| ajoute_le, ajoute_par | | |
+| retire_le, retire_par | NULL | |
+
+CHECK : ligne présente ⇔ `retire_le` NULL et `objet_present_id = objet_id` ; `ensemble_objet_id` NULL ou égal à `objet_id` sur une ligne présente.
+
+`stock_prets.regroupement_id` (prévu dès `stock/0006`) reçoit sa clé étrangère : prêt fait par « Prêter l'ensemble ».
 
 ---
 
