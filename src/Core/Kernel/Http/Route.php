@@ -10,6 +10,9 @@ namespace PortailAsso\Core\Kernel\Http;
  */
 final class Route
 {
+    /** Paramètre « {nom} » ou « {nom:contrainte} », la contrainte pouvant contenir des quantificateurs « {m,n} ». */
+    private const MOTIF_PARAMETRE = '#\{([a-zA-Z_][a-zA-Z0-9_]*)(?::((?:[^{}]|\{[^{}]*\})+))?\}#';
+
     private readonly string $regex;
 
     /** @var list<string> */
@@ -38,7 +41,7 @@ final class Route
     {
         $noms = [];
         $regex = preg_replace_callback(
-            '#\{([a-zA-Z_][a-zA-Z0-9_]*)(?::([^}]+))?\}#',
+            self::MOTIF_PARAMETRE,
             static function (array $m) use (&$noms): string {
                 $noms[] = $m[1];
                 $contrainte = $m[2] ?? '[^/]+';
@@ -123,12 +126,18 @@ final class Route
     /** @param array<string, string|int> $parametres */
     public function generer(array $parametres = []): string
     {
-        $url = $this->motif;
-        foreach ($parametres as $nom => $valeur) {
-            $url = (string) preg_replace('#\{'.preg_quote($nom, '#').'(?::[^}]+)?\}#', rawurlencode((string) $valeur), $url);
-        }
-        if (preg_match('#\{[a-zA-Z_]#', $url)) {
-            throw new \InvalidArgumentException(sprintf('Paramètres manquants pour générer la route "%s".', $this->motif));
+        $manquants = [];
+        $url = (string) preg_replace_callback(self::MOTIF_PARAMETRE, static function (array $m) use ($parametres, &$manquants): string {
+            if (!\array_key_exists($m[1], $parametres)) {
+                $manquants[] = $m[1];
+
+                return '';
+            }
+
+            return rawurlencode((string) $parametres[$m[1]]);
+        }, $this->motif);
+        if ([] !== $manquants) {
+            throw new \InvalidArgumentException(sprintf('Paramètres manquants pour générer la route "%s" : %s.', $this->motif, implode(', ', $manquants)));
         }
 
         return $url;
