@@ -65,6 +65,15 @@ final class Vues
         }
     }
 
+    /** @var ?\Closure(): array{nom: ?string, logo: ?string} */
+    private ?\Closure $association = null;
+
+    /** @param \Closure(): array{nom: ?string, logo: ?string} $association */
+    public function definirAssociation(\Closure $association): void
+    {
+        $this->association = $association;
+    }
+
     /** @param \Closure(?Utilisateur): list<array{libelle: string, url: string}> $navigation */
     public function definirNavigation(\Closure $navigation): void
     {
@@ -99,6 +108,7 @@ final class Vues
             }
         }
         $contexte += ['utilisateur' => null, 'csrf' => null, 'messages' => [], 'navigation' => []];
+        $contexte += ['association' => null === $this->association ? ['nom' => null, 'logo' => null] : ($this->association)()];
 
         return $this->twig->render($gabarit, $contexte);
     }

@@ -56,6 +56,21 @@ final class RouteCollectionTest extends TestCase
         }
     }
 
+    public function testContrainteAvecQuantificateur(): void
+    {
+        $routes = new RouteCollection();
+        $routes->get('/journal/{type:[a-z][a-z0-9_.]{0,39}}/{id:\d+}', $this->gestionnaire(), ['nom' => 'journal']);
+
+        self::assertSame(['type' => 'stock.objet', 'id' => '7'], $routes->resoudre('GET', '/journal/stock.objet/7')[1]);
+        self::assertSame('/journal/utilisateur/3', $routes->url('journal', ['type' => 'utilisateur', 'id' => 3]));
+        try {
+            $routes->resoudre('GET', '/journal/'.str_repeat('a', 41).'/7');
+            self::fail('Une 404 était attendue au-delà de 40 caractères.');
+        } catch (HttpException $e) {
+            self::assertSame(404, $e->statut());
+        }
+    }
+
     public function testRenvoie405AvecLesMethodesAutorisees(): void
     {
         $routes = new RouteCollection();

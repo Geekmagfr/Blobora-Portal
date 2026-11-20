@@ -6,6 +6,7 @@ namespace PortailAsso\Core\Http\Controller;
 
 use PortailAsso\Core\Domain\Securite\Role;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
 use PortailAsso\Core\Infrastructure\Persistence\SessionDepot;
 use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
 use PortailAsso\Core\Kernel\Http\HttpException;
@@ -26,6 +27,7 @@ final class UtilisateursController extends ControleurAbstrait
         private readonly UtilisateurDepot $utilisateurs,
         private readonly SessionDepot $sessions,
         private readonly GestionComptes $comptes,
+        private readonly JournalLecteur $journal,
     ) {
     }
 
@@ -164,6 +166,7 @@ final class UtilisateursController extends ControleurAbstrait
             'erreurs' => $erreurs,
             'roles' => Role::cases(),
             'sessions_ouvertes' => $this->sessions->nombreOuvertes($cible->id),
+            'historique' => $this->journal->historique(GestionComptes::TYPE, $cible->id, 30),
             'est_soi' => $cible->id === $this->utilisateur($requete)->id,
             'minimum' => Authentification::MOT_DE_PASSE_MINIMUM,
         ], $requete, $statut);

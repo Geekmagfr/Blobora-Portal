@@ -49,6 +49,7 @@ final class Console
             'install' => $this->installer(self::options(\array_slice($arguments, 1))),
             'migrate', 'migrations:appliquer' => $this->migrer(),
             'migrations:etat' => $this->etatMigrations(),
+            'taches' => $this->taches(self::options(\array_slice($arguments, 1))),
             'modules' => $this->listerModules(),
             'version' => $this->ecrire('portail-asso '.Kernel::VERSION),
             'aide', 'help', '--help', '-h' => $this->aide(),
@@ -171,6 +172,32 @@ final class Console
         return $this->ecrire(sprintf('%d migration(s) appliquée(s).', \count($faites)));
     }
 
+    /**
+     * Tâches planifiées : à lancer par le cron du serveur (INSTALLATION.md §8).
+     *
+     * @param array<string, string|true> $options
+     */
+    private function taches(array $options): int
+    {
+        if (!$this->kernel->config()->estInstallee()) {
+            return $this->echec('Portail non installé.');
+        }
+        $resultats = $this->kernel->conteneur()->get(\PortailAsso\Core\Taches\Planificateur::class)->executer('cron', isset($options['toutes']));
+        if (null === $resultats) {
+            return $this->ecrire('Une exécution est déjà en cours : rien à faire.');
+        }
+        $erreurs = 0;
+        foreach ($resultats as $resultat) {
+            if ('pas_due' === $resultat['statut'] && !isset($options['verbeux'])) {
+                continue;
+            }
+            $erreurs += 'erreur' === $resultat['statut'] ? 1 : 0;
+            $this->ecrire(sprintf('  [%s] %s %s', $resultat['statut'], $resultat['nom'], $resultat['rapport']));
+        }
+
+        return $erreurs > 0 ? 1 : 0;
+    }
+
     private function etatMigrations(): int
     {
         if (!$this->kernel->config()->estInstallee()) {
@@ -211,6 +238,8 @@ final class Console
                                  Installe le portail sur la base configurée (PORTAIL_DB_*)
                                  Mot de passe : PORTAIL_ADMIN_MOT_DE_PASSE ou entrée standard
               migrate            Applique les migrations en attente (noyau puis modules actifs)
+              taches [--toutes] [--verbeux]
+                                 Exécute les tâches planifiées dues (cron du serveur, toutes les heures)
               migrations:etat    Liste les migrations et leur état
               modules            Liste les modules disponibles et actifs
               version            Affiche la version du portail

@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.journal.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.journal.titre') }}</h1>
+<form method="get" action="/admin/journal" class="carte filtres">
+    <div class="champ">
+        <label for="filtre-utilisateur">{{ t('core.journal.filtres.utilisateur') }}</label>
+        <select id="filtre-utilisateur" name="utilisateur">
+            <option value="">{{ t('core.journal.filtres.tous') }}</option>
+            {% for compte in comptes %}<option value="{{ compte.id }}"{% if filtres.utilisateur == compte.id %} selected{% endif %}>{{ compte.nomAffiche }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label for="filtre-type">{{ t('core.journal.filtres.type') }}</label>
+        <select id="filtre-type" name="type">
+            <option value="">{{ t('core.journal.filtres.tous') }}</option>
+            {% for type in types %}<option value="{{ type }}"{% if filtres.type == type %} selected{% endif %}>{{ t('core.journal.types.' ~ type) }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label for="filtre-entite">{{ t('core.journal.filtres.entite') }}</label>
+        <select id="filtre-entite" name="entite">
+            <option value="">{{ t('core.journal.filtres.toutes') }}</option>
+            {% for entite in entites %}<option value="{{ entite }}"{% if filtres.entite == entite %} selected{% endif %}>{{ t(('.' in entite ? (entite|split('.')|first) ~ '.journal.entites.' ~ (entite|split('.')|last) : 'core.journal.entites.' ~ entite)) }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label for="filtre-du">{{ t('core.journal.filtres.du') }}</label>
+        <input id="filtre-du" name="du" type="date" value="{{ filtres.du }}">
+    </div>
+    <div class="champ">
+        <label for="filtre-au">{{ t('core.journal.filtres.au') }}</label>
+        <input id="filtre-au" name="au" type="date" value="{{ filtres.au }}">
+    </div>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('core.journal.filtres.appliquer') }}</button>
+        <a class="bouton bouton--secondaire" href="/admin/journal">{{ t('core.journal.filtres.effacer') }}</a>
+    </div>
+</form>
+
+<p class="note">{{ t('core.journal.total', {nombre: total}) }}</p>
+{% include 'journal/_evenements.html.twig' with {evenements: evenements, avec_entite: true} only %}
+
+{% if pages > 1 %}
+    <nav class="pagination" aria-label="{{ t('core.journal.pagination') }}">
+        {% if page > 1 %}<a class="bouton bouton--secondaire" href="/admin/journal?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+        <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+        {% if page < pages %}<a class="bouton bouton--secondaire" href="/admin/journal?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+    </nav>
+{% endif %}
+{% endblock %}

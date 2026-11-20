@@ -321,10 +321,12 @@ regroupement_id FK, objet_id FK, ajoute_le, retire_le NULL — PK (regroupement_
 ## 11. Fichiers et photos
 
 ### `fichiers`
-id, uuid CHAR(36) UNIQUE, chemin VARCHAR(255) (relatif à `var/uploads`), chemin_miniature VARCHAR(255) NULL, type_mime VARCHAR(100), taille_octets INT UNSIGNED, largeur, hauteur SMALLINT NULL, sha256 CHAR(64) index, nb_references INT UNSIGNED DEFAULT 0, televerse_par FK utilisateurs, is_demo, cree_le.
+*Créée par `core/0004_journal_fichiers_taches` (phase 4), comme `photos`.*
+
+id, uuid CHAR(36) UNIQUE, chemin VARCHAR(255) (relatif à `var/uploads`, `AAAA/MM/<uuid>.jpg|png`), chemin_miniature VARCHAR(255) NULL (320 px), type_mime VARCHAR(100) (`image/jpeg` ou `image/png` après ré-encodage), taille_octets INT UNSIGNED, largeur, hauteur SMALLINT NULL, sha256 CHAR(64) index, nb_references INT UNSIGNED DEFAULT 0, **public TINYINT(1)** (servi sans connexion : logo de l'association ; défaut 0 = connectés seulement), televerse_par FK utilisateurs NULL, is_demo, cree_le.
 
 ### `photos`
-id, fichier_id FK fichiers, entite_type VARCHAR(40) (qualifié : `stock.objet`, `stock.article`, `stock.intervention`, `stock.regroupement`), entite_id BIGINT UNSIGNED, legende VARCHAR(255) NULL, ordre, principale TINYINT(1), cree_le. Index (entite_type, entite_id).
+id, fichier_id FK fichiers, entite_type VARCHAR(40) (qualifié : `stock.objet`, `stock.article`, `stock.intervention`, `stock.regroupement`), entite_id BIGINT UNSIGNED, legende VARCHAR(255) NULL, ordre, principale TINYINT(1), is_demo, cree_le. Index (entite_type, entite_id).
 
 ### `fichiers_orphelins`
 chemin VARCHAR(255) PK, detecte_le DATETIME, supprime_le DATETIME NULL, taille_octets.
@@ -360,21 +362,21 @@ id, utilisateur_id FK, nom, cible ENUM('objet','article','pret','intervention','
 ## 13. Journal
 
 ### `journal` — **ajout seul** (aucun `UPDATE`/`DELETE` par l'application ; l'utilisateur SQL de production peut se voir retirer ces droits sur cette table)
+*Créée par `core/0004_journal_fichiers_taches` (phase 4). Écrite uniquement par `JournalWriter`, dans la transaction de l'opération (ADR 0016).*
 | Colonne | Type | Notes |
 |---|---|---|
 | id | PK | |
 | le | DATETIME(3) | |
-| utilisateur_id | FK utilisateurs NULL | NULL pour système / cron |
-| utilisateur_nom | VARCHAR(100) | copie au moment de l'événement (survit à l'anonymisation du compte) |
+| utilisateur_id | FK utilisateurs NULL | NULL pour système / cron. **Pas de copie du nom** (ADR 0016) : le nom affiché est celui du compte au moment de la lecture ; après anonymisation, « Utilisateur supprimé #n » |
 | entite_type | VARCHAR(40) | noyau : `tiers`, `utilisateur`, `champ`, `parametre`, `module`, `systeme` ; Stock : `stock.objet`, `stock.article`, `stock.pret`, `stock.intervention`, `stock.regroupement`, `stock.lieu` |
 | entite_id | BIGINT UNSIGNED NULL | |
-| entite_code | VARCHAR(30) NULL | `VELO-000123` : lisible même après purge |
+| entite_code | VARCHAR(100) NULL | `VELO-000123` : lisible même après purge ; clé du paramètre pour `entite_type = parametre` |
 | type_evenement | VARCHAR(50) | `creation`, `modification`, `changement_etat`, `changement_lieu`, `pret`, `retour`, `intervention_creee`, `intervention_cloturee`, `sortie`, `depot_confie`, `restitution`, `corbeille`, `restauration`, `suppression_definitive`, `connexion`, `anonymisation`, `migration`, `demo_activee`, `demo_supprimee`… |
 | champ | VARCHAR(100) NULL | |
-| ancienne_valeur | TEXT NULL | sérialisée lisible |
+| ancienne_valeur | TEXT NULL | sérialisée lisible ; **NULL pour une donnée personnelle** (identifiant, nom, e-mail d'un compte ; plus tard coordonnées d'un tiers) et pour `cron.jeton_hash` : le journal note le changement, pas la valeur (ADR 0016) |
 | nouvelle_valeur | TEXT NULL | |
 | commentaire | TEXT NULL | |
-| contexte | JSON NULL | identifiants liés (pret_id, intervention_id…) |
+| contexte | JSON NULL | identifiants liés (pret_id, intervention_id…) ; `{"donnee_personnelle": true}` quand la valeur est masquée |
 | is_demo | TINYINT(1) | |
 
 Index : (entite_type, entite_id, le), (utilisateur_id, le), (type_evenement, le), le.
@@ -386,13 +388,14 @@ Index : (entite_type, entite_id, le), (utilisateur_id, le), (type_evenement, le)
 ### `parametres`
 *Créée par `core/0001_parametres` (phase 1). La clé étrangère `modifie_par → utilisateurs(id)` est ajoutée par `core/0002_utilisateurs` (phase 2).*
 
-cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `association.nom`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors`, `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree` (`"illimitee"` | `"12h"` | `"7j"` | `"30j"`, défaut `"illimitee"`), `fichiers.taille_max_mo`, `images.largeur_max` (1600), `cron.jeton_hash`, `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
+cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `association.nom`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors`, `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree` (`"illimitee"` | `"12h"` | `"7j"` | `"30j"`, défaut `"illimitee"`), `association.logo` (UUID d'un fichier public, ou absent), `fichiers.taille_max_mo` (10), `images.largeur_max` (1600), `cron.jeton_hash` (SHA-256 du jeton : le jeton lui-même n'est jamais conservé), `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
 
 ### `migrations`
 composant VARCHAR(30) (`core`, `stock`…), version VARCHAR(20), description, appliquee_le, duree_ms — PK (composant, version).
 
 ### `taches_executions`
-id, nom, debut_le, fin_le NULL, resultat ENUM('ok','erreur'), rapport TEXT NULL — trace des tâches planifiées.
+*Créée par `core/0004_journal_fichiers_taches` (phase 4).*
+id, nom VARCHAR(100) (préfixé par le composant : `core.purge_sessions`, `stock.retards`…), declencheur VARCHAR(20) (`cron` = `bin/console taches`, `web` = `/cron/{jeton}`, `connexion` = mode paresseux, `admin` = bouton), debut_le, fin_le NULL, resultat ENUM('ok','erreur') NULL (NULL = en cours ou interrompue), rapport TEXT NULL — trace des tâches planifiées. Exclusion mutuelle par le verrou MariaDB `GET_LOCK('portail_asso_taches')`.
 
 ---
 

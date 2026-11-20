@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PortailAsso\Core\Http\Controller;
 
 use PortailAsso\Core\Domain\Securite\Role;
+use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\MigrationException;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
@@ -57,7 +58,8 @@ final class MiseAJourController extends ControleurAbstrait
         $motDePasse = \is_string($requete->post('mot_de_passe')) ? $requete->post('mot_de_passe') : '';
         $ip = (string) $requete->serveur('REMOTE_ADDR', '0.0.0.0');
 
-        if (!$this->estAdministrateur($identifiant, $motDePasse, $ip)) {
+        $administrateur = $this->administrateur($identifiant, $motDePasse, $ip);
+        if (null === $administrateur) {
             return $this->vues->reponse('mise_a_jour/formulaire.html.twig', [
                 'en_attente' => \count($enAttente),
                 'erreur' => 'core.mise_a_jour.erreurs.identification',
@@ -69,7 +71,7 @@ final class MiseAJourController extends ControleurAbstrait
         $erreur = null;
         try {
             $appliquees = $this->migrateur->appliquer();
-            $this->parametres->ecrire('app.version_schema', Kernel::VERSION, null);
+            $this->parametres->ecrire('app.version_schema', Kernel::VERSION, $administrateur);
         } catch (MigrationException $e) {
             $erreur = $e->conseilReprise();
             $this->logger->error('Mise à jour web interrompue : {message}', ['message' => $e->getMessage(), 'exception' => $e]);
@@ -83,11 +85,11 @@ final class MiseAJourController extends ControleurAbstrait
         ], $requete, null === $erreur ? 200 : 500);
     }
 
-    private function estAdministrateur(string $identifiant, string $motDePasse, string $ip): bool
+    private function administrateur(string $identifiant, string $motDePasse, string $ip): ?Utilisateur
     {
         try {
             if ($this->tentatives->echecsRecentsIdentifiant($identifiant, 15) >= 10 || $this->tentatives->echecsRecentsIp($ip, 15) >= 10) {
-                return false;
+                return null;
             }
         } catch (\PDOException) {
             // Table des tentatives pas encore créée (mise à jour depuis la phase 2) : on continue.
@@ -101,8 +103,10 @@ final class MiseAJourController extends ControleurAbstrait
         }
         if (!$ok) {
             $this->logger->warning('Mise à jour web refusée pour {identifiant}.', ['identifiant' => $identifiant]);
+
+            return null;
         }
 
-        return $ok;
+        return $trouve[0];
     }
 }

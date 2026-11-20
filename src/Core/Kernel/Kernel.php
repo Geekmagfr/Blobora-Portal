@@ -10,7 +10,10 @@ use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Http\ContexteSession;
 use PortailAsso\Core\Http\Controller\AccueilController;
 use PortailAsso\Core\Http\Controller\ConnexionController;
+use PortailAsso\Core\Http\Controller\CronController;
 use PortailAsso\Core\Http\Controller\InstallationController;
+use PortailAsso\Core\Http\Controller\JournalController;
+use PortailAsso\Core\Http\Controller\MediaController;
 use PortailAsso\Core\Http\Controller\MiseAJourController;
 use PortailAsso\Core\Http\Controller\MotDePasseController;
 use PortailAsso\Core\Http\Controller\ParametresController;
@@ -22,6 +25,8 @@ use PortailAsso\Core\Http\Middleware\SessionMiddleware;
 use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
+use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
+use PortailAsso\Core\Infrastructure\Persistence\TentativeDepot;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\MaintenanceMiddleware;
 use PortailAsso\Core\Kernel\Http\Pipeline;
@@ -30,6 +35,10 @@ use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use PortailAsso\Core\Service\FichierService;
+use PortailAsso\Core\Taches\Planificateur;
+use PortailAsso\Core\Taches\PurgeSessions;
+use PortailAsso\Core\Taches\PurgeTentatives;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -146,6 +155,7 @@ final class Kernel
 
             $vues = new Vues($racine.'/templates', Environnement::Test === $env ? null : $cache, $env, $c->get(Traducteur::class), $c->get(RouteCollection::class), self::VERSION);
             $vues->definirNavigation(static fn (?Utilisateur $u): array => $kernel->navigation($u));
+            $vues->definirAssociation(static fn (): array => $kernel->association());
 
             return $vues;
         });
@@ -167,11 +177,22 @@ final class Kernel
             PermissionsNoyau::toutes() + $registre->permissions(),
             self::fusionnerMatrices(PermissionsNoyau::matrice(), $registre->matrice()),
         ));
+        $c->definir(FichierService::class, static fn (Container $c): FichierService => new FichierService(
+            $c->get(Connexion::class),
+            $c->get(ParametreDepot::class),
+            $c->get(LoggerInterface::class),
+            $racine.'/var/uploads',
+        ));
+        $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
+            $c->get(Connexion::class),
+            [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), ...$registre->taches($c)],
+            $c->get(LoggerInterface::class),
+        ));
         $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);
         $c->definir(SessionMiddleware::class, static fn (Container $c): SessionMiddleware => new SessionMiddleware(
             $c->get(\PortailAsso\Core\Infrastructure\Persistence\SessionDepot::class),
             $c->get(\PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot::class),
-            $c->get(\PortailAsso\Core\Infrastructure\Persistence\ParametreDepot::class),
+            $c->get(ParametreDepot::class),
             $c->get(LoggerInterface::class),
             $https,
         ));
@@ -263,8 +284,21 @@ final class Kernel
                 $r->post('/admin/utilisateurs/{id:\d+}/'.$action, [UtilisateursController::class, str_replace('-', '', lcfirst(ucwords($action, '-')))], ['nom' => 'core.utilisateurs.'.str_replace('-', '_', $action)] + $gerer);
             }
 
-            $r->get('/admin/parametres', [ParametresController::class, 'formulaire'], ['nom' => 'core.parametres', 'permission' => PermissionsNoyau::PARAMETRES_GERER]);
-            $r->post('/admin/parametres', [ParametresController::class, 'enregistrer'], ['nom' => 'core.parametres.enregistrer', 'permission' => PermissionsNoyau::PARAMETRES_GERER]);
+            $parametres = ['permission' => PermissionsNoyau::PARAMETRES_GERER];
+            $r->get('/admin/parametres', [ParametresController::class, 'formulaire'], ['nom' => 'core.parametres'] + $parametres);
+            $r->post('/admin/parametres', [ParametresController::class, 'enregistrer'], ['nom' => 'core.parametres.enregistrer'] + $parametres);
+            $r->post('/admin/parametres/taches', [ParametresController::class, 'lancerTaches'], ['nom' => 'core.parametres.taches'] + $parametres);
+            $r->post('/admin/parametres/jeton-cron', [ParametresController::class, 'genererJetonCron'], ['nom' => 'core.parametres.jeton_cron'] + $parametres);
+
+            $journal = ['permission' => PermissionsNoyau::JOURNAL_CONSULTER];
+            $r->get('/admin/journal', [JournalController::class, 'liste'], ['nom' => 'core.journal'] + $journal);
+            $r->get('/journal/{type:[a-z][a-z0-9_.]{0,39}}/{id:\d+}', [JournalController::class, 'historique'], ['nom' => 'core.journal.historique'] + $journal);
+
+            // Images : droits vérifiés par le contrôleur (fichier public, ou utilisateur connecté).
+            $r->get('/media/{uuid:[a-f0-9-]{36}}', [MediaController::class, 'original'], ['nom' => 'core.media', 'public' => true]);
+            $r->get('/media/{uuid:[a-f0-9-]{36}}/miniature', [MediaController::class, 'miniature'], ['nom' => 'core.media.miniature', 'public' => true]);
+
+            $r->get('/cron/{jeton:[a-f0-9]{64}}', [CronController::class, 'executer'], ['nom' => 'core.cron', 'public' => true]);
         }, [], 'core');
     }
 
@@ -401,11 +435,35 @@ final class Kernel
         if ($policy->autorise($utilisateur, PermissionsNoyau::UTILISATEURS_GERER)) {
             $entrees[] = ['libelle' => 'core.navigation.utilisateurs', 'url' => '/admin/utilisateurs'];
         }
+        if ($policy->autorise($utilisateur, PermissionsNoyau::JOURNAL_CONSULTER)) {
+            $entrees[] = ['libelle' => 'core.navigation.journal', 'url' => '/admin/journal'];
+        }
         if ($policy->autorise($utilisateur, PermissionsNoyau::PARAMETRES_GERER)) {
             $entrees[] = ['libelle' => 'core.navigation.parametres', 'url' => '/admin/parametres'];
         }
 
         return $entrees;
+    }
+
+    /**
+     * Nom et logo de l'association pour la mise en page (vides si la base n'est pas joignable).
+     *
+     * @return array{nom: ?string, logo: ?string}
+     */
+    public function association(): array
+    {
+        if (!$this->config->estInstallee() || '' === $this->config->chaine('db.dsn')) {
+            return ['nom' => null, 'logo' => null];
+        }
+        try {
+            $parametres = $this->conteneur->get(ParametreDepot::class);
+            $nom = $parametres->lire('association.nom');
+            $logo = $parametres->lire('association.logo');
+
+            return ['nom' => \is_string($nom) ? $nom : null, 'logo' => \is_string($logo) ? $logo : null];
+        } catch (\PDOException) {
+            return ['nom' => null, 'logo' => null];
+        }
     }
 
     /** Portail non installé : toute page mène à l'assistant (ACCEPTANCE_TESTS 2.1). */
@@ -428,7 +486,8 @@ final class Kernel
             $this->logger()->error('Erreur {statut} sur {methode} {chemin} : {message}', [
                 'statut' => $statut,
                 'methode' => $requete->methode(),
-                'chemin' => $requete->chemin(),
+                // Le jeton de cron figure dans le chemin : jamais dans les logs (ACCEPTANCE_TESTS 4.11).
+                'chemin' => (string) preg_replace('#^/cron/.+#', '/cron/***', $requete->chemin()),
                 'message' => $e->getMessage(),
                 'exception' => $e,
             ]);

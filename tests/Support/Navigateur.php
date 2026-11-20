@@ -24,17 +24,21 @@ final class Navigateur
 
     private string $jeton = '';
 
-    /** @param list<ModuleInterface> $modules */
+    /**
+     * @param list<ModuleInterface> $modules
+     * @param array<string, string> $env variables d'environnement supplémentaires (ex. autre compte SQL)
+     */
     public function __construct(
         private readonly string $racine,
         private readonly array $modules = [],
         public string $ip = '192.0.2.10',
+        private readonly array $env = [],
     ) {
     }
 
     public function kernel(): Kernel
     {
-        return new Kernel($this->racine, Config::charger($this->racine.'/var', []), new ModuleRegistry($this->modules));
+        return new Kernel($this->racine, Config::charger($this->racine.'/var', ['PORTAIL_APP_ENV' => 'test'] + $this->env), new ModuleRegistry($this->modules));
     }
 
     /** @param array<string, string> $entetes */
@@ -61,6 +65,27 @@ final class Navigateur
         return $this->envoyer('POST', $uri, $donnees);
     }
 
+    /**
+     * Formulaire avec fichiers : chaque entrée de $fichiers est le chemin d'un
+     * fichier local, transmis comme une entrée de $_FILES.
+     *
+     * @param array<string, mixed> $donnees
+     * @param array<string, string> $fichiers
+     */
+    public function televerser(string $uri, array $donnees, array $fichiers, string $pageDuFormulaire): Response
+    {
+        if ('' === $this->jeton) {
+            $this->get($pageDuFormulaire);
+        }
+        $donnees += ['_csrf' => $this->jeton];
+        $entrees = [];
+        foreach ($fichiers as $champ => $chemin) {
+            $entrees[$champ] = ['name' => basename($chemin), 'type' => 'application/octet-stream', 'tmp_name' => $chemin, 'error' => UPLOAD_ERR_OK, 'size' => (int) filesize($chemin)];
+        }
+
+        return $this->envoyer('POST', $uri, $donnees, [], $entrees);
+    }
+
     public function connecter(string $identifiant, string $motDePasse): Response
     {
         $this->jeton = '';
@@ -82,10 +107,11 @@ final class Navigateur
     /**
      * @param array<string, mixed> $donnees
      * @param array<string, string> $entetes
+     * @param array<string, mixed> $fichiers
      */
-    private function envoyer(string $methode, string $uri, array $donnees, array $entetes = []): Response
+    private function envoyer(string $methode, string $uri, array $donnees, array $entetes = [], array $fichiers = []): Response
     {
-        $requete = Request::creer($methode, $uri, $donnees, $entetes + ['Host' => 'portail.test'], $this->cookies, ['REMOTE_ADDR' => $this->ip]);
+        $requete = Request::creer($methode, $uri, $donnees, $entetes + ['Host' => 'portail.test'], $this->cookies, ['REMOTE_ADDR' => $this->ip], $fichiers);
         $reponse = $this->kernel()->handle($requete);
         foreach ($reponse->cookies() as $cookie) {
             [$paire] = explode(';', $cookie, 2);

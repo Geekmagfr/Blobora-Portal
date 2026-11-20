@@ -72,6 +72,11 @@
             </div>
         </section>
 
+        <section class="carte" aria-labelledby="titre-historique">
+            <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+            {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}
+        </section>
+
         {% if not est_soi %}
             <section class="carte carte--danger" aria-labelledby="titre-anonymiser">
                 <h2 id="titre-anonymiser">{{ t('core.utilisateurs.anonymiser.titre') }}</h2>

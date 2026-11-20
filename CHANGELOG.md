@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 4 — Journal, fichiers, paramètres, tâches
+- Journal des opérations en ajout seul : `JournalWriter` n'écrit que dans la transaction de l'opération qu'il décrit ; comptes, connexions, mots de passe et paramètres journalisés. Données personnelles (identifiant, nom, e-mail) notées sans leurs valeurs ; auteur référencé sans copie de son nom (ADR 0016).
+- Historique d'une entité (`/journal/{type}/{id}`, aussi sur la fiche d'un compte) et journal d'administration filtrable (auteur, opération, entité, période) et paginé ; permission `core.journal.consulter`.
+- `FichierService` : type vérifié par `finfo`, ré-encodage (suppression de l'EXIF et de la position GPS, orientation appliquée), 1600 px et miniature 320 px, nom UUID sous `var/uploads/AAAA/MM/`, compteur de références ; `/media/{uuid}` avec droits, ETag et cache long.
+- Logo de l'association dans *Paramètres*, affiché dans l'en-tête et sur la page de connexion.
+- Tâches planifiées : `bin/console taches` (cron du serveur), `/cron/{jeton}` (jeton affiché une fois, empreinte seule conservée), mode paresseux à la connexion d'un gestionnaire, bouton « Exécuter maintenant », trace et verrou ; premières tâches : purge des sessions fermées et des tentatives de connexion de plus de 30 jours. Les modules déclarent leurs tâches dans `Module::taches()`.
+- Routeur : contraintes de paramètre contenant des quantificateurs (`{0,39}`).
+- Migration `core/0004_journal_fichiers_taches`.
+
 ### Phase 3 — Authentification, rôles, comptes
 - Connexion / déconnexion ; sessions persistantes stockées en base (jeton aléatoire, seule son empreinte est conservée), fermées côté serveur à la déconnexion.
 - Durée de session réglable par l'administrateur : jamais (défaut), 12 h, 7 jours, 30 jours d'inactivité.
