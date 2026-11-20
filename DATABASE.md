@@ -90,7 +90,7 @@ Valeurs système livrées : `stock.etat/hors_service`, `stock.destination/indete
 | nom | VARCHAR(100) UNIQUE | |
 | type_id | FK listes_valeurs (`stock.type_lieu`) | |
 | adresse | TEXT NULL | |
-| tiers_id | BIGINT NULL | pour « chez un bénévole / partenaire » ; clé étrangère vers `tiers` ajoutée en phase 8 |
+| tiers_id | FK tiers NULL | pour « chez un bénévole / partenaire » (clé étrangère ajoutée par `stock/0004`) |
 | commentaire | TEXT NULL | |
 | actif, ordre, version, is_demo, cree_le, modifie_le | | supprimable si aucun objet ni article ; `adresse` non journalisée (donnée personnelle possible) |
 
@@ -114,7 +114,11 @@ Valeurs système livrées : `stock.etat/hors_service`, `stock.destination/indete
 | consentement_le | DATETIME NULL | information RGPD donnée |
 | derniere_interaction_le | DATETIME NULL | recalculé par les services (prêt, don, vente…) |
 | anonymise_le | DATETIME NULL | si non NULL : nom = « Tiers anonymisé #id », autres champs NULL |
-| version, is_demo, supprime_le, cree_le, modifie_le | | |
+| version, is_demo, supprime_le, cree_par, cree_le, modifie_le | | `cree_par` FK utilisateurs |
+
+Contrainte `CHECK` : `prenom` est NULL pour une organisation. Index sur `(nom, prenom)` et `email` pour la recherche et la détection de doublons.
+
+*Créées par `core/0006_tiers` (phase 8). `stock/0004_liens_tiers` ajoute les clés étrangères `stock_lieux.tiers_id`, `stock_objets.provenance_id`, `stock_objets.proprietaire_id` et `stock_mouvements_objets.tiers_id` vers `tiers`.* La fusion d'une qualité dans une autre (`listes`) remplace les lignes de `tiers_qualites` sans créer de doublon de clé.
 
 ### `tiers_qualites`
 tiers_id FK, qualite_id FK listes_valeurs (`qualite_tiers`), depuis_le DATE NULL — PK (tiers_id, qualite_id).
@@ -153,7 +157,7 @@ tiers_id FK, qualite_id FK listes_valeurs (`qualite_tiers`), depuis_le DATE NULL
 
 Index : (famille_id, categorie_id), lieu_id, etat_id, destination_id, mode_entree_id, disponibilite_cache, date_entree, numero_serie, numero_marquage, proprietaire_id.
 
-*Créée par `stock/0003_objets` (phase 6), avec `mouvements_objets`.* La photo principale est `photos.principale` (noyau, via `PhotoService`) : pas de colonne `photo_principale_id`. `proprietaire_id` et `provenance_id` reçoivent leur clé étrangère vers `tiers` en phases 8 et 9 ; jusque-là, le mode d'entrée « Confié » n'est pas proposé (décision du 20/11/2026). Le code est attribué par `FamilleDepot::reserverNumero()` (`SELECT … FOR UPDATE` sur la famille) dans la transaction de création : un échec ne consomme pas de numéro.
+*Créée par `stock/0003_objets` (phase 6), avec `mouvements_objets`.* La photo principale est `photos.principale` (noyau, via `PhotoService`) : pas de colonne `photo_principale_id`. `proprietaire_id` et `provenance_id` ont leur clé étrangère vers `tiers` depuis `stock/0004` (phase 8) ; la provenance est saisie depuis la phase 8, le propriétaire en phase 9 ; jusque-là, le mode d'entrée « Confié » n'est pas proposé (décision du 20/11/2026). Le code est attribué par `FamilleDepot::reserverNumero()` (`SELECT … FOR UPDATE` sur la famille) dans la transaction de création : un échec ne consomme pas de numéro.
 
 Index fonctionnels sur `champs_perso` créés dynamiquement pour les champs *filtrables* (voir `ARCHITECTURE.md §7`).
 
@@ -380,7 +384,7 @@ id, utilisateur_id FK, nom, cible ENUM('objet','article','pret','intervention','
 | entite_code | VARCHAR(100) NULL | `VELO-000123` : lisible même après purge ; clé du paramètre pour `entite_type = parametre` |
 | type_evenement | VARCHAR(50) | `creation`, `modification`, `changement_etat`, `changement_lieu`, `pret`, `retour`, `intervention_creee`, `intervention_cloturee`, `sortie`, `depot_confie`, `restitution`, `corbeille`, `restauration`, `suppression_definitive`, `connexion`, `anonymisation`, `migration`, `demo_activee`, `demo_supprimee`… |
 | champ | VARCHAR(100) NULL | |
-| ancienne_valeur | TEXT NULL | sérialisée lisible ; **NULL pour une donnée personnelle** (identifiant, nom, e-mail d'un compte ; plus tard coordonnées d'un tiers) et pour `cron.jeton_hash` : le journal note le changement, pas la valeur (ADR 0016) |
+| ancienne_valeur | TEXT NULL | sérialisée lisible ; **NULL pour une donnée personnelle** (identifiant, nom, e-mail d'un compte ; nom, prénom, e-mail, téléphone, adresse, identifiant externe et notes d'un tiers) et pour `cron.jeton_hash` : le journal note le changement, pas la valeur (ADR 0016) |
 | nouvelle_valeur | TEXT NULL | |
 | commentaire | TEXT NULL | |
 | contexte | JSON NULL | identifiants liés (pret_id, intervention_id…) ; `{"donnee_personnelle": true}` quand la valeur est masquée |

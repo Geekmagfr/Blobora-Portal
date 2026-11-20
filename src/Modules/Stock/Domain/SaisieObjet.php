@@ -27,13 +27,14 @@ final readonly class SaisieObjet
         public int $modeEntreeId,
         public ?string $prixVenteEnvisage,
         public ?string $commentaire,
+        public ?int $provenanceId = null,
     ) {
     }
 
     public function avecLieu(int $lieuId): self
     {
         return new self($this->categorieId, $this->designation, $this->marque, $this->modele, $this->couleur, $this->numeroSerie, $this->numeroMarquage,
-            $this->taille, $this->etatId, $this->destinationId, $lieuId, $this->dateEntree, $this->modeEntreeId, $this->prixVenteEnvisage, $this->commentaire);
+            $this->taille, $this->etatId, $this->destinationId, $lieuId, $this->dateEntree, $this->modeEntreeId, $this->prixVenteEnvisage, $this->commentaire, $this->provenanceId);
     }
 
     /** Texte sur lequel porte la recherche (code compris), recalculé à chaque enregistrement. */

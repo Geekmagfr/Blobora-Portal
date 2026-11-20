@@ -27,7 +27,7 @@ Objectif : installer le portail sur le VPS, se connecter, créer des vélos et d
 | 4 ☑ | `phase-04-journal-fichiers-parametres` | `JournalWriter` (ajout seul, même transaction), historique de fiche et journal admin, service fichiers (upload, `finfo`, ré-encodage, EXIF, miniatures, contrôleur `/media`), table `parametres`, écran paramètres, tâches planifiées (`/cron/{jeton}`, mode paresseux) | Photo de smartphone acceptée, redimensionnée, sans EXIF ; journal non modifiable par l'application |
 | 5 ☑ | `phase-05-stock-referentiels` | Module Stock : `Module.php`, migrations `stock/0001`, `0002` (valeurs par défaut), familles, catégories, lieux, listes de valeurs (états, destinations…), écrans d'administration de ces listes (désactivation, fusion), activation d'un module depuis les paramètres | Les listes sont administrables par un gestionnaire, immuables pour un bénévole |
 | 6 ☑ | `phase-06-objets` | Fiche objet (noyau de champs fixes), code séquentiel, consultation / édition / annulation, verrouillage optimiste, photos, commentaire, création = entrée, action **Déplacer**, historique de fiche, recherche globale, filtres combinables, pagination, liste mobile | Critères Jalon 1 de `SPECIFICATION.md §26` sauf export |
-| 7 ◐ | `phase-07-export-tableau-de-bord` | Export CSV des listes filtrées, tableau de bord cadre (widgets déclarés par module) avec indicateurs Stock de base, page « À propos » (versions noyau et modules, licence) | Export ouvert dans LibreOffice ; **version 0.1.0 taguée** |
+| 7 ☑ | `phase-07-export-tableau-de-bord` | Export CSV des listes filtrées, tableau de bord cadre (widgets déclarés par module) avec indicateurs Stock de base, page « À propos » (versions noyau et modules, licence) | Export ouvert dans LibreOffice ; **version 0.1.0 taguée** |
 
 ---
 
@@ -37,7 +37,7 @@ Objectif : prêter, réparer, consommer des pièces, accueillir les vélos des a
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
-| 8 ☐ | `phase-08-tiers` | Entité Tiers (noyau) : personnes et organisations, qualités, fiche avec ses liens, recherche, lien compte ↔ tiers, consentement, anonymisation manuelle | Un tiers anonymisé ne casse aucune référence |
+| 8 ◐ | `phase-08-tiers` | Entité Tiers (noyau) : personnes et organisations, qualités, fiche avec ses liens, recherche, lien compte ↔ tiers, consentement, anonymisation manuelle | Un tiers anonymisé ne casse aucune référence |
 | 9 ☐ | `phase-09-detention-confies` | Nature de détention, propriétaire, flux « vélo confié » (dépôt → en cours → à récupérer → rendu), action **Rendre au propriétaire**, contrainte « confié ≠ prêtable/vendable » | Scénario atelier participatif complet |
 | 10 ☐ | `phase-10-prets` | Prêts multi-lignes, réservations, retours partiels, états départ/retour, caution, prolongation, exclusivité garantie par `UNIQUE(objet_actif_id)`, retards sur le tableau de bord, actions **Prêter** / **Retour** | Second prêt sur le même objet refusé, y compris en concurrence |
 | 11 ☐ | `phase-11-interventions` | Interventions (type, priorité, statut, bloquante, demandeur, intervenant), vue Atelier, action **Signaler un problème**, proposition d'intervention au retour dégradé, mise à jour de l'état à la clôture | Vue Atelier utilisable sur tablette |

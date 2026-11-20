@@ -41,19 +41,19 @@ final class LieuDepot
         return (int) $requete->fetchColumn() > 0;
     }
 
-    public function creer(string $nom, int $typeId, ?string $adresse, ?string $commentaire): int
+    public function creer(string $nom, int $typeId, ?string $adresse, ?string $commentaire, ?int $tiersId = null): int
     {
         $pdo = $this->connexion->pdo();
-        $pdo->prepare('INSERT INTO stock_lieux (nom, type_id, adresse, commentaire) VALUES (:nom, :type, :adresse, :commentaire)')
-            ->execute(['nom' => $nom, 'type' => $typeId, 'adresse' => $adresse, 'commentaire' => $commentaire]);
+        $pdo->prepare('INSERT INTO stock_lieux (nom, type_id, adresse, commentaire, tiers_id) VALUES (:nom, :type, :adresse, :commentaire, :tiers)')
+            ->execute(['nom' => $nom, 'type' => $typeId, 'adresse' => $adresse, 'commentaire' => $commentaire, 'tiers' => $tiersId]);
 
         return (int) $pdo->lastInsertId();
     }
 
-    public function modifier(int $id, int $version, string $nom, int $typeId, ?string $adresse, ?string $commentaire): bool
+    public function modifier(int $id, int $version, string $nom, int $typeId, ?string $adresse, ?string $commentaire, ?int $tiersId = null): bool
     {
-        $requete = $this->connexion->pdo()->prepare('UPDATE stock_lieux SET nom = :nom, type_id = :type, adresse = :adresse, commentaire = :commentaire, version = version + 1 WHERE id = :id AND version = :version');
-        $requete->execute(['id' => $id, 'version' => $version, 'nom' => $nom, 'type' => $typeId, 'adresse' => $adresse, 'commentaire' => $commentaire]);
+        $requete = $this->connexion->pdo()->prepare('UPDATE stock_lieux SET nom = :nom, type_id = :type, adresse = :adresse, commentaire = :commentaire, tiers_id = :tiers, version = version + 1 WHERE id = :id AND version = :version');
+        $requete->execute(['id' => $id, 'version' => $version, 'nom' => $nom, 'type' => $typeId, 'adresse' => $adresse, 'commentaire' => $commentaire, 'tiers' => $tiersId]);
 
         return 1 === $requete->rowCount();
     }

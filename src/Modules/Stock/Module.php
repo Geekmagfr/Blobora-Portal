@@ -14,6 +14,7 @@ use PortailAsso\Modules\Stock\Http\LieuxController;
 use PortailAsso\Modules\Stock\Http\ObjetsController;
 use PortailAsso\Modules\Stock\Http\PhotosObjetController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
+use PortailAsso\Modules\Stock\Infrastructure\LiensTiersStock;
 use PortailAsso\Modules\Stock\Infrastructure\ReferencesListesStock;
 use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
 use PortailAsso\Modules\Stock\Widget\WidgetStock;
@@ -62,6 +63,11 @@ final class Module extends ModuleAbstrait
     public function widgets(Container $conteneur): array
     {
         return WidgetStock::tous($conteneur->get(TableauDeBordDepot::class));
+    }
+
+    public function liensTiers(Container $conteneur): array
+    {
+        return [new LiensTiersStock($conteneur->get(Connexion::class))];
     }
 
     public function commandes(Container $conteneur): array

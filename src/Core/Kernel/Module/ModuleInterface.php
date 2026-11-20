@@ -73,6 +73,13 @@ interface ModuleInterface
     public function referencesListes(Container $conteneur): array;
 
     /**
+     * Ce que le module rattache à un tiers, montré sur la fiche du tiers.
+     *
+     * @return list<\PortailAsso\Core\Domain\Tiers\LiensTiersInterface>
+     */
+    public function liensTiers(Container $conteneur): array;
+
+    /**
      * Commandes `bin/console` du module (nom préfixé par l'identifiant du module).
      *
      * @return list<\PortailAsso\Core\Kernel\Console\CommandeInterface>

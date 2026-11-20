@@ -231,7 +231,13 @@ Champs : type, nom, prénom (personne), e-mail, téléphone, adresse, **qualité
 
 Le tiers est référencé par : provenance d'une entrée, propriétaire d'un objet confié, emprunteur, demandeur d'une intervention, acquéreur, destinataire d'un don ou d'un transfert. Sa fiche montre tout cela.
 
-**RGPD :** les données des tiers sont des données personnelles. Voir §21.
+**Droits (décision du 20/11/2026) :** le **bénévole** consulte, recherche, crée et modifie les tiers (il accueille les personnes à l'atelier) ; le **gestionnaire** peut en plus les **anonymiser** et les **exporter** ; le **lecteur** n'y a pas accès. Lier un compte à un tiers est réservé à l'administrateur (gestion des comptes).
+
+**Information RGPD (décision du 20/11/2026) :** à la création d'une **personne**, la case « La personne a été informée de l'usage de ses données » est **obligatoire** ; sa date est enregistrée (`consentement_le`). Elle est facultative pour une organisation.
+
+**Doublons :** un tiers non anonymisé de même nom et prénom, ou de même e-mail, est signalé avant l'enregistrement ; la création reste possible après confirmation.
+
+**RGPD :** les données des tiers sont des données personnelles. Voir §21. Le journal identifie un tiers par son numéro (`T-12`) et note qu'une coordonnée a changé sans en conserver la valeur (ADR 0016).
 
 ---
 
@@ -351,7 +357,7 @@ Le journal est en **ajout seul** : jamais modifié, jamais supprimé par l'appli
 |---|---|
 | **Lecteur** | consulter tout ce qui n'est pas réservé aux gestionnaires (fiches, listes, historique) ; pas de modification |
 | **Bénévole** | tout ce que fait le lecteur + créer/modifier objets et articles, actions rapides (prêts, retours, déplacements, interventions, consommations), ajouter photos et commentaires, exporter les listes d'objets |
-| **Gestionnaire** | tout ce que fait le bénévole + tiers (création, modification, anonymisation), sorties définitives et ventes, corbeille (restaurer / supprimer définitivement), regroupements, listes de valeurs et lieux, exports complets, vues publiques |
+| **Gestionnaire** | tout ce que fait le bénévole + tiers (anonymisation et export ; le bénévole les crée et les modifie, décision du 20/11/2026), sorties définitives et ventes, corbeille (restaurer / supprimer définitivement), regroupements, listes de valeurs et lieux, exports complets, vues publiques |
 | **Administrateur** | tout + comptes utilisateurs et rôles, champs personnalisés, paramètres, journal d'administration, mode démo, maintenance, mise à jour |
 
 Les rôles sont **globaux au portail** (§0). Chaque module déclare ses permissions (`stock.objet.modifier`, `stock.pret.creer`…) et la matrice rôle → permissions du module. Un module désactivé ne donne aucune permission.

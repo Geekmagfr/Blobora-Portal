@@ -18,7 +18,7 @@ final class ObjetDepot
     public const FILTRES = ['q', 'famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au'];
 
     private const COLONNES = 'id, code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
-        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le';
+        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le, provenance_id';
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -46,9 +46,9 @@ final class ObjetDepot
     {
         $pdo = $this->connexion->pdo();
         $pdo->prepare('INSERT INTO stock_objets (code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
-            .'etat_id, destination_id, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, recherche_texte, disponibilite_cache, cree_par) '
+            .'etat_id, destination_id, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, provenance_id, recherche_texte, disponibilite_cache, cree_par) '
             .'VALUES (:code, :famille, :categorie, :designation, :marque, :modele, :couleur, :serie, :marquage, :taille, '
-            .':etat, :destination, :lieu, :date_entree, :mode_entree, :prix, :commentaire, :recherche, :disponibilite, :auteur)')
+            .':etat, :destination, :lieu, :date_entree, :mode_entree, :prix, :commentaire, :provenance, :recherche, :disponibilite, :auteur)')
             ->execute(['code' => $code, 'famille' => $familleId, 'auteur' => $auteurId, 'disponibilite' => $disponibilite->value] + self::valeurs($code, $s));
 
         return (int) $pdo->lastInsertId();
@@ -59,7 +59,7 @@ final class ObjetDepot
     {
         $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET categorie_id = :categorie, designation = :designation, marque = :marque, modele = :modele, '
             .'couleur = :couleur, numero_serie = :serie, numero_marquage = :marquage, taille = :taille, etat_id = :etat, destination_id = :destination, '
-            .'lieu_id = :lieu, date_entree = :date_entree, mode_entree_id = :mode_entree, prix_vente_envisage = :prix, commentaire = :commentaire, '
+            .'lieu_id = :lieu, date_entree = :date_entree, mode_entree_id = :mode_entree, prix_vente_envisage = :prix, commentaire = :commentaire, provenance_id = :provenance, '
             .'recherche_texte = :recherche, version = version + 1 WHERE id = :id AND version = :version');
         $requete->execute(['id' => $objet->id, 'version' => $version] + self::valeurs($objet->code, $s));
 
@@ -186,6 +186,7 @@ final class ObjetDepot
             'mode_entree' => $s->modeEntreeId,
             'prix' => $s->prixVenteEnvisage,
             'commentaire' => $s->commentaire,
+            'provenance' => $s->provenanceId,
             'recherche' => $s->texteRecherche($code),
         ];
     }
@@ -218,6 +219,7 @@ final class ObjetDepot
             Disponibilite::from((string) $l['disponibilite_cache']),
             (int) $l['version'],
             null !== $l['supprime_le'],
+            null === $l['provenance_id'] ? null : (int) $l['provenance_id'],
         );
     }
 }

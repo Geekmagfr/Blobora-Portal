@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.tiers.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('core.tiers.titre') }}</h1>
+    {% if peut('core.tiers.creer') %}<a class="bouton" href="/tiers/nouveau"><span aria-hidden="true">＋</span> {{ t('core.tiers.nouveau') }}</a>{% endif %}
+</div>
+
+<form method="get" action="/tiers" class="carte filtres" role="search">
+    <div class="champ">
+        <label for="filtre-q">{{ t('core.tiers.recherche') }}</label>
+        <input id="filtre-q" name="q" type="search" value="{{ filtres.q }}" autocomplete="off">
+    </div>
+    <div class="champ">
+        <label for="filtre-type">{{ t('core.tiers.champs.type') }}</label>
+        <select id="filtre-type" name="type">
+            <option value="">{{ t('core.tiers.filtres.tous') }}</option>
+            {% for type in ['personne', 'organisation'] %}<option value="{{ type }}"{% if filtres.type == type %} selected{% endif %}>{{ t('core.tiers.types.' ~ type) }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label for="filtre-qualite">{{ t('core.tiers.champs.qualites') }}</label>
+        <select id="filtre-qualite" name="qualite">
+            <option value="">{{ t('core.tiers.filtres.toutes') }}</option>
+            {% for q in qualites %}<option value="{{ q.id }}"{% if filtres.qualite == q.id ~ '' %} selected{% endif %}>{{ q.libelle }}</option>{% endfor %}
+        </select>
+    </div>
+    <label class="case"><input type="checkbox" name="anonymises" value="1"{% if filtres.anonymises == '1' %} checked{% endif %}> {{ t('core.tiers.filtres.anonymises') }}</label>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('core.tiers.filtres.chercher') }}</button>
+        <a class="bouton bouton--secondaire" href="/tiers">{{ t('core.tiers.filtres.effacer') }}</a>
+    </div>
+</form>
+
+<div class="titre-actions">
+    <p class="note" role="status">{{ t('core.tiers.total', {nombre: total}) }}</p>
+    {% if peut('core.tiers.exporter') and total > 0 %}<a class="bouton bouton--secondaire bouton--petit" href="/tiers/export{{ requete_filtres ? '?' ~ requete_filtres : '' }}" download><span aria-hidden="true">⤓</span> {{ t('core.tiers.exporter') }}</a>{% endif %}
+</div>
+{% if lignes is empty %}
+    <p class="note">{{ t('core.tiers.aucun') }}</p>
+{% else %}
+    <ul class="liste-fiches">
+        {% for t_ in lignes %}
+            <li class="fiche-ligne{{ t_.anonymise_le ? ' fiche-ligne--inactive' : '' }}">
+                <a href="/tiers/{{ t_.id }}">
+                    <span class="fiche-ligne__titre">{{ t_.prenom ? t_.prenom ~ ' ' : '' }}{{ t_.nom }}</span>
+                    <span class="fiche-ligne__detail">{{ t('core.tiers.types.' ~ t_.type) }}{% if t_.qualites %} · {{ t_.qualites }}{% endif %}{% if t_.email %} · {{ t_.email }}{% endif %}{% if t_.telephone %} · {{ t_.telephone }}{% endif %}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if pages > 1 %}
+        <nav class="pagination" aria-label="{{ t('core.journal.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="/tiers?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="/tiers?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

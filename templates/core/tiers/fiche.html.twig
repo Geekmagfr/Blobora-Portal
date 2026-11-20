@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ tiers.nomComplet }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/tiers">← {{ t('core.tiers.titre') }}</a></p>
+<header class="fiche-entete">
+    <p class="fiche-entete__code"><span class="code-objet">T-{{ tiers.id }}</span> · {{ t('core.tiers.types.' ~ tiers.type.value) }}</p>
+    <h1>{{ tiers.nomComplet }}</h1>
+    <p class="fiche-entete__pastilles">
+        {% if tiers.estAnonymise %}<span class="pastille pastille--neutre">{{ t('core.tiers.anonymise_le', {date: tiers.anonymiseLe|date('d/m/Y')}) }}</span>{% endif %}
+        {% for q in qualites %}<span class="pastille pastille--info">{{ q }}</span>{% endfor %}
+    </p>
+    {% if not tiers.estAnonymise and peut('core.tiers.modifier') %}
+        <div class="actions actions--fiche"><a class="bouton" href="/tiers/{{ tiers.id }}/modifier"><span aria-hidden="true">✎</span> {{ t('core.tiers.actions.modifier') }}</a></div>
+    {% endif %}
+</header>
+
+{% if not tiers.estAnonymise %}
+<section class="carte" aria-labelledby="titre-coordonnees">
+    <h2 id="titre-coordonnees">{{ t('core.tiers.sections.coordonnees') }}</h2>
+    <dl class="details">
+        <div><dt>{{ t('core.tiers.champs.email') }}</dt><dd>{% if tiers.email %}<a href="mailto:{{ tiers.email }}">{{ tiers.email }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>{{ t('core.tiers.champs.telephone') }}</dt><dd>{% if tiers.telephone %}<a href="tel:{{ tiers.telephone|replace({' ': '', '.': ''}) }}">{{ tiers.telephone }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>{{ t('core.tiers.champs.adresse') }}</dt><dd>{{ tiers.adresse ? tiers.adresse|nl2br : '—' }}</dd></div>
+        <div><dt>{{ t('core.tiers.champs.identifiant_externe') }}</dt><dd>{{ tiers.identifiantExterne ?? '—' }}</dd></div>
+        <div><dt>{{ t('core.tiers.champs.informee') }}</dt><dd>{{ tiers.consentementLe ? t('core.tiers.informee_le', {date: tiers.consentementLe|date('d/m/Y')}) : t('core.tiers.non_informee') }}</dd></div>
+    </dl>
+    {% if tiers.notes %}<h3>{{ t('core.tiers.champs.notes') }}</h3><p class="texte-libre">{{ tiers.notes|nl2br }}</p>{% endif %}
+</section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-liens">
+    <h2 id="titre-liens">{{ t('core.tiers.sections.liens') }}</h2>
+    {% set aucun_lien = true %}
+    {% for section in liens %}
+        {% if section.elements is not empty %}
+            {% set aucun_lien = false %}
+            <h3>{{ t(section.titre) }}</h3>
+            <ul class="widget-liste">
+                {% for e in section.elements %}<li><a href="{{ e.url }}">{{ e.libelle }}</a>{% if e.detail is defined %} <span class="note">{{ e.detail }}</span>{% endif %}</li>{% endfor %}
+            </ul>
+        {% endif %}
+    {% endfor %}
+    {% if aucun_lien %}<p class="note">{{ t('core.tiers.aucun_lien') }}</p>{% endif %}
+</section>
+
+<section class="carte" id="compte" aria-labelledby="titre-compte">
+    <h2 id="titre-compte">{{ t('core.tiers.sections.compte') }}</h2>
+    <p>{% if compte %}{{ t('core.tiers.compte_lie', {nom: compte.nomAffiche, identifiant: compte.identifiant}) }}{% else %}{{ t('core.tiers.aucun_compte') }}{% endif %}</p>
+    {% if comptes is not empty %}
+        <form method="post" action="/tiers/{{ tiers.id }}/compte">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% include 'composants/champ.html.twig' with {nom: 'utilisateur', libelle: 'core.tiers.champs.compte', aide: 'core.tiers.aides.compte', type: 'select', requis: false, options: [{valeur: '0', libelle: 'core.tiers.aucun_compte'}]|merge(comptes), valeur: compte ? compte.id ~ '' : '0'} only %}
+            <div class="actions">
+                <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔗</span> {{ t('core.tiers.actions.lier') }}</button>
+            </div>
+        </form>
+    {% endif %}
+</section>
+
+{% if not tiers.estAnonymise and peut('core.tiers.anonymiser') %}
+<section class="carte carte--danger" id="anonymiser" aria-labelledby="titre-anonymiser">
+    <h2 id="titre-anonymiser">{{ t('core.tiers.anonymisation.titre') }}</h2>
+    <p>{{ t('core.tiers.anonymisation.explication') }}</p>
+    <form method="post" action="/tiers/{{ tiers.id }}/anonymiser">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'confirmation', libelle: 'core.tiers.anonymisation.confirmation', aide: 'core.tiers.anonymisation.aide', valeur: '', attributs: {autocomplete: 'off'}} only %}
+        <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">⊘</span> {{ t('core.tiers.anonymisation.bouton') }}</button>
+    </form>
+</section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}
+</section>
+{% endblock %}

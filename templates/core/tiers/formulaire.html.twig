@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ tiers ? t('core.tiers.modifier', {code: 'T-' ~ tiers.id}) : t('core.tiers.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ tiers ? '/tiers/' ~ tiers.id : '/tiers' }}">← {{ tiers ? tiers.nomComplet : t('core.tiers.titre') }}</a></p>
+<h1>{{ tiers ? t('core.tiers.modifier', {code: tiers.nomComplet}) : t('core.tiers.nouveau') }}</h1>
+{% if erreurs.general is defined %}
+    <p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}{% if tiers %} <a href="/tiers/{{ tiers.id }}/modifier">{{ t('core.tiers.recharger') }}</a>{% endif %}</p>
+{% elseif erreurs is not empty and erreurs.doublon is not defined %}
+    <p class="alerte alerte--erreur" role="alert">{{ t('core.tiers.erreurs.formulaire') }}</p>
+{% endif %}
+
+<form method="post" action="{{ tiers ? '/tiers/' ~ tiers.id : '/tiers' }}" class="formulaire-fiche" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if tiers %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+
+    {% if doublons is not empty %}
+        <div class="alerte alerte--info" role="alert">
+            <p>{{ t('core.tiers.doublons.texte') }}</p>
+            <ul>{% for d in doublons %}<li><a href="/tiers/{{ d.id }}">{{ d.nom }}</a></li>{% endfor %}</ul>
+            <label class="case"><input type="checkbox" name="confirmer_doublon" value="1"> {{ t('core.tiers.doublons.confirmer') }}</label>
+        </div>
+    {% endif %}
+
+    <fieldset class="carte">
+        <legend>{{ t('core.tiers.sections.identite') }}</legend>
+        <fieldset class="champ{{ erreurs.type is defined ? ' champ--erreur' : '' }}">
+            <legend>{{ t('core.tiers.champs.type') }} <span aria-hidden="true">*</span></legend>
+            {% for type in ['personne', 'organisation'] %}
+                <label class="case"><input type="radio" name="type" value="{{ type }}"{% if valeurs.type == type %} checked{% endif %}> {{ t('core.tiers.types.' ~ type) }}</label>
+            {% endfor %}
+            {% if erreurs.type is defined %}<p class="champ__erreur">{{ t(erreurs.type) }}</p>{% endif %}
+        </fieldset>
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'core.tiers.champs.nom', aide: 'core.tiers.aides.nom', valeur: valeurs.nom, erreur: erreurs.nom ?? null, attributs: {maxlength: 150, autocomplete: 'off'}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'prenom', libelle: 'core.tiers.champs.prenom', aide: 'core.tiers.aides.prenom', requis: false, valeur: valeurs.prenom, erreur: erreurs.prenom ?? null, attributs: {maxlength: 100, autocomplete: 'off'}} only %}
+        </div>
+    </fieldset>
+
+    <fieldset class="carte">
+        <legend>{{ t('core.tiers.sections.coordonnees') }}</legend>
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'email', libelle: 'core.tiers.champs.email', type: 'email', requis: false, valeur: valeurs.email, erreur: erreurs.email ?? null, attributs: {maxlength: 255, autocomplete: 'off'}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'telephone', libelle: 'core.tiers.champs.telephone', type: 'tel', requis: false, valeur: valeurs.telephone, erreur: erreurs.telephone ?? null, attributs: {maxlength: 30, autocomplete: 'off'}} only %}
+        </div>
+        {% include 'composants/champ.html.twig' with {nom: 'adresse', libelle: 'core.tiers.champs.adresse', type: 'textarea', lignes: 3, requis: false, valeur: valeurs.adresse, erreur: erreurs.adresse ?? null} only %}
+    </fieldset>
+
+    <fieldset class="carte{{ erreurs.qualites is defined ? ' champ--erreur' : '' }}">
+        <legend>{{ t('core.tiers.champs.qualites') }}</legend>
+        <div class="cases">
+            {% for q in qualites %}
+                <label class="case"><input type="checkbox" name="qualites[]" value="{{ q.id }}"{% if q.id in qualites_choisies %} checked{% endif %}> {{ q.libelle }}</label>
+            {% endfor %}
+        </div>
+        {% if erreurs.qualites is defined %}<p class="champ__erreur">{{ t(erreurs.qualites) }}</p>{% endif %}
+    </fieldset>
+
+    <fieldset class="carte">
+        <legend>{{ t('core.tiers.sections.complements') }}</legend>
+        {% include 'composants/champ.html.twig' with {nom: 'identifiant_externe', libelle: 'core.tiers.champs.identifiant_externe', aide: 'core.tiers.aides.identifiant_externe', requis: false, valeur: valeurs.identifiant_externe, erreur: erreurs.identifiant_externe ?? null, attributs: {maxlength: 100}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'notes', libelle: 'core.tiers.champs.notes', aide: 'core.tiers.aides.notes', type: 'textarea', requis: false, valeur: valeurs.notes, erreur: erreurs.notes ?? null} only %}
+    </fieldset>
+
+    {% if not deja_informee %}
+        <section class="carte information-rgpd{{ erreurs.informee is defined ? ' champ--erreur' : '' }}" aria-labelledby="titre-rgpd">
+            <h2 id="titre-rgpd">{{ t('core.tiers.rgpd.titre') }}</h2>
+            <p>{{ t('core.tiers.rgpd.mention', {association: association.nom ?? ''}) }}</p>
+            <label class="case"><input type="checkbox" name="informee" value="1"{% if valeurs.informee ?? false %} checked{% endif %}{% if erreurs.informee is defined %} aria-invalid="true" aria-describedby="erreur-informee"{% endif %}> {{ t('core.tiers.rgpd.case') }}</label>
+            <p class="champ__aide">{{ t('core.tiers.rgpd.aide') }}</p>
+            {% if erreurs.informee is defined %}<p class="champ__erreur" id="erreur-informee">{{ t(erreurs.informee) }}</p>{% endif %}
+        </section>
+    {% endif %}
+
+    <div class="actions actions--collantes">
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ tiers ? t('core.actions.enregistrer') : t('core.tiers.actions.creer') }}</button>
+        <a class="bouton bouton--secondaire" href="{{ tiers ? '/tiers/' ~ tiers.id : '/tiers' }}">{{ t('core.tiers.actions.annuler') }}</a>
+    </div>
+</form>
+{% endblock %}

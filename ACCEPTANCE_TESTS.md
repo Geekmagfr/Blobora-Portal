@@ -91,7 +91,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 5.3 | Listes de valeurs du noyau (`listes`, `listes_valeurs`) créées avec les codes qualifiés `stock.etat`, `stock.destination`, `stock.type_intervention`, `stock.mode_entree`, `stock.type_sortie`, `stock.priorite`, `stock.type_lieu`, `stock.categorie_article`, `stock.unite`, `core.qualite_tiers`, et les valeurs par défaut de `SPECIFICATION.md §6, §7.2, §8, §12.1` | AUTO |
 | 5.4 | Un gestionnaire peut ajouter, renommer, réordonner, désactiver une valeur ; une valeur `systeme` ne peut être désactivée ni supprimée ; une valeur utilisée ne peut être supprimée, seulement désactivée ou fusionnée (la fusion remplace les références et est journalisée) | AUTO |
 | 5.5 | Un bénévole voit les listes dans les formulaires mais reçoit 403 sur toute route d'administration des listes | AUTO (matrice) |
-| 5.6 | Familles : `velo` (préfixe `VELO`) et `accessoire` (préfixe `ACC`) créées avec `prochain_numero = 1` ; catégories par défaut de `SPECIFICATION.md §4.1` ; lieux : aucun par défaut, écran de création avec type et tiers rattaché optionnel (le champ tiers reste vide tant que la phase 8 n'existe pas) | AUTO + VPS |
+| 5.6 | Familles : `velo` (préfixe `VELO`) et `accessoire` (préfixe `ACC`) créées avec `prochain_numero = 1` ; catégories par défaut de `SPECIFICATION.md §4.1` ; lieux : aucun par défaut, écran de création avec type et tiers rattaché optionnel (choix du tiers depuis la phase 8) | AUTO + VPS |
 
 ### Phase 6 — Objets (`phase-06-objets`)
 
@@ -126,7 +126,20 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 
 ## Jalon 2 — L'atelier travaille (résumé ; détail au début du jalon)
 
-- **Phase 8 — Tiers** : création personne/organisation, qualités multiples, recherche, fiche avec tous les liens ; anonymisation remplace les données identifiantes, conserve toutes les clés étrangères et le journal ; consentement daté ; un compte peut être lié à un tiers.
+### Phase 8 — Tiers (`phase-08-tiers`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 8.1 | Validation : type, nom (150 car.), e-mail et téléphone vérifiés ; prénom ignoré pour une organisation ; case d'information **obligatoire pour une personne**, facultative pour une organisation, date enregistrée | AUTO |
+| 8.2 | Création par un bénévole ; doublon (même nom et prénom, ou même e-mail) signalé avec lien vers la fiche existante, création possible après confirmation | AUTO |
+| 8.3 | Modification avec verrouillage optimiste (409) ; le journal note les champs changés sans valeur personnelle et identifie le tiers par `T-id` | AUTO |
+| 8.4 | Qualités multiples ; recherche (nom, prénom, e-mail, téléphone), filtres type et qualité, pagination par 50 ; fusion d'une qualité sans doublon | AUTO |
+| 8.5 | Fiche : lieux chez ce tiers et objets dont il est la provenance (liens fournis par le module Stock) ; provenance choisie sur la fiche objet, tiers choisi sur la fiche lieu | AUTO |
+| 8.6 | Lien compte ↔ tiers par l'administrateur ; un compte n'est lié qu'à un tiers | AUTO |
+| 8.7 | Anonymisation (gestionnaire, mot ANONYMISER) : nom « Tiers anonymisé #id », autres champs vidés, lien au compte retiré, références conservées, fiche non modifiable, absent de la liste et des choix sauf filtre | AUTO |
+| 8.8 | Export CSV des tiers filtrés réservé au gestionnaire et journalisé ; lecteur : 403 sur toutes les routes tiers | AUTO |
+| 8.9 | Formulaire tiers lisible et utilisable à 360 px | VPS |
+
 - **Phase 9 — Objets confiés** : dépôt avec propriétaire obligatoire (contrainte base + message) ; disponibilité `confie_depose` → `confie_en_cours` → `confie_a_recuperer` au fil des interventions ; restitution crée le mouvement `retour_proprietaire` ; un objet confié est refusé au prêt et à la vente ; un don du propriétaire bascule la détention en conservant l'historique.
 - **Phase 10 — Prêts** : prêt multi-lignes ; réservation à date future ; `UNIQUE(objet_actif_id)` prouvé par un test de concurrence ; retour partiel ; retour dégradé propose une intervention ; prolongation journalisée ; prêts en retard sur le tableau de bord ; caution.
 - **Phase 11 — Interventions** : création depuis la fiche (« Signaler un problème »), priorité, bloquante ou non, vue Atelier triée par priorité puis date, clôture avec proposition d'état, temps passé, intervenant.
