@@ -7,6 +7,7 @@ namespace PortailAsso\Core\Service;
 use PortailAsso\Core\Domain\Securite\Role;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\SessionDepot;
 use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
 use Psr\Log\LoggerInterface;
@@ -18,13 +19,20 @@ use Psr\Log\LoggerInterface;
  * - Un administrateur ne peut ni se désactiver ni s'anonymiser lui-même.
  * - Désactiver, anonymiser, imposer un mot de passe provisoire : toutes les sessions du compte sont fermées.
  * - Suppression = anonymisation : aucune ligne n'est effacée.
+ * - Chaque opération est journalisée dans la même transaction ; nom, e-mail et
+ *   identifiant sont des données personnelles : leur changement est noté sans les valeurs.
  */
 final class GestionComptes
 {
+    public const TYPE = 'utilisateur';
+
+    public const CHAMPS_PERSONNELS = ['identifiant', 'nom_affiche', 'email'];
+
     public function __construct(
         private readonly UtilisateurDepot $utilisateurs,
         private readonly SessionDepot $sessions,
         private readonly Connexion $connexion,
+        private readonly JournalWriter $journal,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -48,14 +56,20 @@ final class GestionComptes
             return [null, $erreurs];
         }
         $nom = self::texte($saisie, 'nom_affiche');
-        $id = $this->utilisateurs->creer(
-            $identifiant,
-            '' === $nom ? $identifiant : $nom,
-            self::email($saisie),
-            Role::from(self::texte($saisie, 'role')),
-            password_hash(self::texteBrut($saisie, 'mot_de_passe'), PASSWORD_DEFAULT),
-            true,
-        );
+        $role = Role::from(self::texte($saisie, 'role'));
+        $id = $this->connexion->transaction(function () use ($identifiant, $nom, $saisie, $role, $auteur): int {
+            $id = $this->utilisateurs->creer(
+                $identifiant,
+                '' === $nom ? $identifiant : $nom,
+                self::email($saisie),
+                $role,
+                password_hash(self::texteBrut($saisie, 'mot_de_passe'), PASSWORD_DEFAULT),
+                true,
+            );
+            $this->journal->ecrire($auteur, self::TYPE, 'creation', ['entite_id' => $id, 'contexte' => ['role' => $role->value]]);
+
+            return $id;
+        });
         $this->logger->info('Compte {identifiant} créé par {auteur}.', ['identifiant' => $identifiant, 'auteur' => $auteur->identifiant]);
 
         return [$id, []];
@@ -79,10 +93,18 @@ final class GestionComptes
             $this->exigerAutreAdministrateur($cible);
         }
         $nom = self::texte($saisie, 'nom_affiche');
-        $modifie = $this->utilisateurs->modifier($cible->id, (int) self::texte($saisie, 'version'), '' === $nom ? $cible->identifiant : $nom, self::email($saisie), $role);
-        if (!$modifie) {
-            throw new OperationRefusee('core.utilisateurs.erreurs.conflit');
-        }
+        $nom = '' === $nom ? $cible->identifiant : $nom;
+        $email = self::email($saisie);
+        $this->connexion->transaction(function () use ($cible, $saisie, $nom, $email, $role, $auteur): void {
+            if (!$this->utilisateurs->modifier($cible->id, (int) self::texte($saisie, 'version'), $nom, $email, $role)) {
+                throw new OperationRefusee('core.utilisateurs.erreurs.conflit');
+            }
+            $this->journal->ecrireModifications($auteur, self::TYPE, $cible->id, null, [
+                'nom_affiche' => [$cible->nomAffiche, $nom],
+                'email' => [$cible->email, $email],
+                'role' => [$cible->role->value, $role->value],
+            ], self::CHAMPS_PERSONNELS);
+        });
         $this->logger->info('Compte {identifiant} modifié par {auteur} (rôle {role}).', ['identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant, 'role' => $role->value]);
 
         return [];
@@ -97,9 +119,10 @@ final class GestionComptes
         if ($cible->estAdministrateur()) {
             $this->exigerAutreAdministrateur($cible);
         }
-        $this->connexion->transaction(function () use ($cible): void {
+        $this->connexion->transaction(function () use ($cible, $auteur): void {
             $this->utilisateurs->definirActif($cible->id, false);
             $this->sessions->revoquerPourUtilisateur($cible->id);
+            $this->journal->ecrire($auteur, self::TYPE, 'desactivation', ['entite_id' => $cible->id]);
         });
         $this->logger->info('Compte {identifiant} désactivé par {auteur}.', ['identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant]);
     }
@@ -109,7 +132,10 @@ final class GestionComptes
         if ($cible->estAnonymise()) {
             throw new OperationRefusee('core.utilisateurs.erreurs.anonymise');
         }
-        $this->utilisateurs->definirActif($cible->id, true);
+        $this->connexion->transaction(function () use ($cible, $auteur): void {
+            $this->utilisateurs->definirActif($cible->id, true);
+            $this->journal->ecrire($auteur, self::TYPE, 'reactivation', ['entite_id' => $cible->id]);
+        });
         $this->logger->info('Compte {identifiant} réactivé par {auteur}.', ['identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant]);
     }
 
@@ -130,9 +156,10 @@ final class GestionComptes
         if ([] !== $erreurs) {
             return $erreurs;
         }
-        $this->connexion->transaction(function () use ($cible, $saisie): void {
+        $this->connexion->transaction(function () use ($cible, $saisie, $auteur): void {
             $this->utilisateurs->definirMotDePasse($cible->id, password_hash(self::texteBrut($saisie, 'mot_de_passe'), PASSWORD_DEFAULT), true);
             $this->sessions->revoquerPourUtilisateur($cible->id);
+            $this->journal->ecrire($auteur, self::TYPE, 'mot_de_passe_provisoire', ['entite_id' => $cible->id]);
         });
         $this->logger->info('Mot de passe provisoire défini pour {identifiant} par {auteur}.', ['identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant]);
 
@@ -142,7 +169,12 @@ final class GestionComptes
     /** @return int sessions fermées */
     public function fermerSessions(Utilisateur $cible, Utilisateur $auteur, ?int $saufSessionId = null): int
     {
-        $nombre = $this->sessions->revoquerPourUtilisateur($cible->id, $saufSessionId);
+        $nombre = $this->connexion->transaction(function () use ($cible, $auteur, $saufSessionId): int {
+            $nombre = $this->sessions->revoquerPourUtilisateur($cible->id, $saufSessionId);
+            $this->journal->ecrire($auteur, self::TYPE, 'sessions_fermees', ['entite_id' => $cible->id, 'contexte' => ['nombre' => $nombre]]);
+
+            return $nombre;
+        });
         $this->logger->info('{nombre} session(s) de {identifiant} fermée(s) par {auteur}.', ['nombre' => $nombre, 'identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant]);
 
         return $nombre;
@@ -157,9 +189,10 @@ final class GestionComptes
         if ($cible->estAdministrateur() && $cible->actif) {
             $this->exigerAutreAdministrateur($cible);
         }
-        $this->connexion->transaction(function () use ($cible): void {
+        $this->connexion->transaction(function () use ($cible, $auteur): void {
             $this->utilisateurs->anonymiser($cible->id);
             $this->sessions->revoquerPourUtilisateur($cible->id);
+            $this->journal->ecrire($auteur, self::TYPE, 'anonymisation', ['entite_id' => $cible->id]);
         });
         $this->logger->info('Compte #{id} anonymisé par {auteur}.', ['id' => $cible->id, 'auteur' => $auteur->identifiant]);
     }

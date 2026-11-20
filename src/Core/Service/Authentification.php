@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace PortailAsso\Core\Service;
 
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\SessionDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TentativeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
@@ -32,6 +34,8 @@ final class Authentification
         private readonly UtilisateurDepot $utilisateurs,
         private readonly SessionDepot $sessions,
         private readonly TentativeDepot $tentatives,
+        private readonly Connexion $connexion,
+        private readonly JournalWriter $journal,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -63,8 +67,13 @@ final class Authentification
             $this->utilisateurs->remplacerEmpreinte($utilisateur->id, password_hash($motDePasse, PASSWORD_DEFAULT));
         }
         $this->tentatives->enregistrer($identifiant, $ip, true);
-        $this->utilisateurs->noterConnexion($utilisateur->id);
-        [$jeton, $session] = $this->sessions->creer($utilisateur->id, $agent);
+        [$jeton, $session] = $this->connexion->transaction(function () use ($utilisateur, $agent): array {
+            $this->utilisateurs->noterConnexion($utilisateur->id);
+            $creee = $this->sessions->creer($utilisateur->id, $agent);
+            $this->journal->ecrire($utilisateur, 'utilisateur', 'connexion', ['entite_id' => $utilisateur->id]);
+
+            return $creee;
+        });
         $this->logger->info('Connexion de {identifiant}.', ['identifiant' => $utilisateur->identifiant]);
 
         return ResultatConnexion::reussie($utilisateur, $session, $jeton);
@@ -76,9 +85,14 @@ final class Authentification
             || $this->tentatives->echecsRecentsIp($ip, self::FENETRE_MINUTES) >= self::ECHECS_MAXIMUM;
     }
 
-    public function deconnecter(int $sessionId): void
+    public function deconnecter(int $sessionId, ?Utilisateur $utilisateur = null): void
     {
-        $this->sessions->revoquer($sessionId);
+        $this->connexion->transaction(function () use ($sessionId, $utilisateur): void {
+            $this->sessions->revoquer($sessionId);
+            if (null !== $utilisateur) {
+                $this->journal->ecrire($utilisateur, 'utilisateur', 'deconnexion', ['entite_id' => $utilisateur->id]);
+            }
+        });
     }
 
     /**
@@ -99,8 +113,11 @@ final class Authentification
         if ([] !== $erreurs) {
             return $erreurs;
         }
-        $this->utilisateurs->definirMotDePasse($utilisateur->id, password_hash($nouveau, PASSWORD_DEFAULT), false);
-        $this->sessions->revoquerPourUtilisateur($utilisateur->id, $sessionCourante);
+        $this->connexion->transaction(function () use ($utilisateur, $nouveau, $sessionCourante): void {
+            $this->utilisateurs->definirMotDePasse($utilisateur->id, password_hash($nouveau, PASSWORD_DEFAULT), false);
+            $this->sessions->revoquerPourUtilisateur($utilisateur->id, $sessionCourante);
+            $this->journal->ecrire($utilisateur, 'utilisateur', 'mot_de_passe_change', ['entite_id' => $utilisateur->id]);
+        });
         $this->logger->info('Mot de passe changé par {identifiant}.', ['identifiant' => $utilisateur->identifiant]);
 
         return [];

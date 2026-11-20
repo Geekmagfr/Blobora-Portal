@@ -6,6 +6,7 @@ namespace PortailAsso\Core\Install;
 
 use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\MigrationException;
 use PortailAsso\Core\Kernel\Config;
@@ -249,15 +250,21 @@ final class Installateur
 
     private function etapeAdministrateur(Connexion $connexion, DonneesInstallation $d): ResultatEtape
     {
-        $requete = $connexion->pdo()->prepare(
-            'INSERT INTO utilisateurs (identifiant, nom_affiche, mot_de_passe_hash, role, actif) VALUES (:identifiant, :nom, :hash, :role, 1)',
-        );
-        $requete->execute([
-            'identifiant' => $d->adminIdentifiant,
-            'nom' => $d->adminNom,
-            'hash' => password_hash($d->adminMotDePasse, PASSWORD_DEFAULT),
-            'role' => 'admin',
-        ]);
+        $connexion->transaction(static function (\PDO $pdo) use ($connexion, $d): void {
+            $pdo->prepare(
+                'INSERT INTO utilisateurs (identifiant, nom_affiche, mot_de_passe_hash, role, actif) VALUES (:identifiant, :nom, :hash, :role, 1)',
+            )->execute([
+                'identifiant' => $d->adminIdentifiant,
+                'nom' => $d->adminNom,
+                'hash' => password_hash($d->adminMotDePasse, PASSWORD_DEFAULT),
+                'role' => 'admin',
+            ]);
+            (new JournalWriter($connexion))->ecrire(null, 'utilisateur', 'creation', [
+                'entite_id' => (int) $pdo->lastInsertId(),
+                'commentaire' => 'Administrateur créé par l\'installation du portail.',
+                'contexte' => ['role' => 'admin'],
+            ]);
+        });
 
         return new ResultatEtape(Etape::Administrateur, StatutEtape::Faite);
     }

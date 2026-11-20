@@ -14,6 +14,8 @@ final class PermissionsNoyau
 
     public const PARAMETRES_GERER = 'core.parametre.gerer';
 
+    public const JOURNAL_CONSULTER = 'core.journal.consulter';
+
     /** @return array<string, string> code => clé de traduction du libellé */
     public static function toutes(): array
     {
@@ -21,6 +23,7 @@ final class PermissionsNoyau
             self::COMPTE_PERSONNEL => 'core.permissions.compte_personnel',
             self::UTILISATEURS_GERER => 'core.permissions.utilisateur_gerer',
             self::PARAMETRES_GERER => 'core.permissions.parametre_gerer',
+            self::JOURNAL_CONSULTER => 'core.permissions.journal_consulter',
         ];
     }
 
@@ -34,7 +37,7 @@ final class PermissionsNoyau
     {
         return [
             Role::Lecteur->value => [self::COMPTE_PERSONNEL],
-            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER],
+            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER],
         ];
     }
 }
