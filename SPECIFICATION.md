@@ -132,7 +132,7 @@ Chaque objet porte une **nature de détention** :
 - **Propriété de l'association** (le cas général) ;
 - **Confié** : l'objet appartient à un tiers (adhérent) et passe par l'atelier pour une intervention. Il n'entre pas dans le stock disponible, n'est ni prêtable ni vendable, et son cycle est : *déposé → en attente / en cours d'intervention → prêt à récupérer → rendu*.
 
-Un objet confié a obligatoirement un **propriétaire** (tiers). La fiche d'un objet confié met en avant le propriétaire, la demande et l'avancement de l'intervention. Un objet confié peut, sur décision explicite, devenir propriété de l'association (don par le propriétaire) : l'historique est conservé.
+Un objet confié a obligatoirement un **propriétaire** (tiers). Le mode d'entrée « Confié » n'est donc proposé qu'à partir de la phase 9, avec les tiers et le flux complet (décision du 20/11/2026). La fiche d'un objet confié met en avant le propriétaire, la demande et l'avancement de l'intervention. Un objet confié peut, sur décision explicite, devenir propriété de l'association (don par le propriétaire) : l'historique est conservé.
 
 ### 4.4. Champs du noyau système (fixes)
 

@@ -1,0 +1,285 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Modules\Stock\Service;
+
+use PortailAsso\Core\Domain\Listes\ValeurListe;
+use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
+use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
+use PortailAsso\Core\Service\OperationRefusee;
+use PortailAsso\Modules\Stock\Domain\DisponibiliteCalculator;
+use PortailAsso\Modules\Stock\Domain\FaitsDisponibilite;
+use PortailAsso\Modules\Stock\Domain\Famille;
+use PortailAsso\Modules\Stock\Domain\Objet;
+use PortailAsso\Modules\Stock\Domain\ReglesObjet;
+use PortailAsso\Modules\Stock\Domain\SaisieObjet;
+use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
+use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
+use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
+use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
+use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+
+/**
+ * Création, correction et déplacement des objets (SPECIFICATION.md §3, §4, §11 ;
+ * ACCEPTANCE_TESTS 6.1 à 6.6). Toute écriture se fait en une transaction avec
+ * son journal et, le cas échéant, son mouvement.
+ *
+ * Les valeurs proposées doivent être actives ; une valeur désactivée depuis
+ * reste acceptée pour l'objet qui la porte déjà (on peut corriger un autre champ
+ * sans être forcé de la changer). Le mode d'entrée « Confié » n'est pas proposé
+ * avant la phase 9, qui apporte le propriétaire obligatoire (décision du 20/11/2026).
+ */
+final class GestionObjets
+{
+    public const TYPE = 'stock.objet';
+
+    public const MODE_CONFIE = 'confie';
+
+    /** Listes de valeurs utilisées par la fiche, par champ. */
+    public const LISTES = [
+        'etat' => 'stock.etat',
+        'destination' => 'stock.destination',
+        'mode_entree' => 'stock.mode_entree',
+    ];
+
+    public function __construct(
+        private readonly ObjetDepot $objets,
+        private readonly FamilleDepot $familles,
+        private readonly CategorieDepot $categories,
+        private readonly LieuDepot $lieux,
+        private readonly ListeDepot $listes,
+        private readonly MouvementObjetDepot $mouvements,
+        private readonly Connexion $connexion,
+        private readonly JournalWriter $journal,
+        private readonly GestionReferentiels $referentiels,
+    ) {
+    }
+
+    /**
+     * Enregistre un objet. Si `nouveau_lieu` est saisi (et permis), le lieu est
+     * créé dans la même transaction que l'objet : tout ou rien.
+     *
+     * @param array<string, mixed> $saisie
+     * @param bool $peutCreerLieu gestionnaire, ou personne quand aucun lieu actif n'existe
+     *
+     * @return array{0: ?Objet, 1: array<string, string>}
+     */
+    public function creer(Famille $famille, array $saisie, Utilisateur $auteur, bool $peutCreerLieu = false): array
+    {
+        if (!$famille->actif) {
+            return [null, ['general' => 'stock.objets.erreurs.famille_inactive']];
+        }
+        $nouveauLieu = trim(\is_string($saisie['nouveau_lieu'] ?? null) ? $saisie['nouveau_lieu'] : '');
+        $creerLieu = '' !== $nouveauLieu;
+        [$donnees, $erreurs] = ReglesObjet::valider($saisie, self::aujourdhui(), !$creerLieu);
+        $erreurs += $this->verifierReferences($famille, $saisie, null, !$creerLieu);
+        $lieu = ['nom' => $nouveauLieu, 'type' => $saisie['nouveau_lieu_type'] ?? null];
+        if ($creerLieu && !$peutCreerLieu) {
+            $erreurs['nouveau_lieu'] = 'stock.objets.erreurs.nouveau_lieu_interdit';
+        } elseif ($creerLieu) {
+            foreach ($this->referentiels->verifierNouveauLieu($lieu) as $champ => $cle) {
+                $erreurs['nom' === $champ ? 'nouveau_lieu' : 'nouveau_lieu_type'] = $cle;
+            }
+        }
+        if (null === $donnees || [] !== $erreurs) {
+            return [null, $erreurs];
+        }
+        $id = $this->connexion->transaction(function () use ($famille, $donnees, $auteur, $creerLieu, $lieu): int {
+            if ($creerLieu) {
+                [$lieuId] = $this->referentiels->creerLieu($lieu, $auteur);
+                $donnees = $donnees->avecLieu((int) $lieuId);
+            }
+            $code = $famille->codeObjet($this->familles->reserverNumero($famille->id));
+            $id = $this->objets->creer($code, $famille->id, $donnees, $auteur->id, DisponibiliteCalculator::calculer(new FaitsDisponibilite()));
+            $this->mouvements->entree($id, $donnees->lieuId, null, $auteur->id);
+            $this->journal->ecrire($auteur, self::TYPE, 'creation', [
+                'entite_id' => $id,
+                'entite_code' => $code,
+                'nouvelle' => $donnees->designation,
+                'contexte' => ['lieu' => $this->lieux->parId($donnees->lieuId)?->nom, 'mode_entree' => $this->libelle($donnees->modeEntreeId)],
+            ]);
+
+            return $id;
+        });
+
+        return [$this->objets->parId($id), []];
+    }
+
+    /**
+     * Correction de la fiche (mode édition). Chaque champ modifié est journalisé
+     * avec ancienne et nouvelle valeur lisibles.
+     *
+     * @param array<string, mixed> $saisie
+     *
+     * @return array<string, string> erreurs par champ
+     *
+     * @throws OperationRefusee conflit de version (modifiée entre-temps)
+     */
+    public function modifier(Objet $objet, array $saisie, Utilisateur $auteur): array
+    {
+        [$donnees, $erreurs] = ReglesObjet::valider($saisie, self::aujourdhui());
+        $famille = $this->familles->parId($objet->familleId);
+        if (null !== $famille) {
+            $erreurs += $this->verifierReferences($famille, $saisie, $objet);
+        }
+        if (null === $donnees || [] !== $erreurs) {
+            return $erreurs;
+        }
+        $version = (int) (\is_scalar($saisie['version'] ?? null) ? $saisie['version'] : 0);
+        $this->connexion->transaction(function () use ($objet, $donnees, $version, $auteur): void {
+            if (!$this->objets->modifier($objet, $version, $donnees)) {
+                throw new OperationRefusee('stock.objets.erreurs.conflit');
+            }
+            if ($objet->lieuId !== $donnees->lieuId) {
+                $this->mouvements->changementLieu($objet->id, $objet->lieuId, $donnees->lieuId, null, $auteur->id);
+            }
+            $this->journal->ecrireModifications($auteur, self::TYPE, $objet->id, $objet->code, $this->changements($objet, $donnees));
+        });
+
+        return [];
+    }
+
+    /**
+     * Action « Déplacer » : nouveau lieu actif et différent de l'actuel, commentaire facultatif.
+     *
+     * @param array<string, mixed> $saisie lieu, commentaire, version
+     *
+     * @return array<string, string> erreurs par champ
+     *
+     * @throws OperationRefusee conflit de version
+     */
+    public function deplacer(Objet $objet, array $saisie, Utilisateur $auteur): array
+    {
+        $lieu = $this->lieux->parId((int) (\is_scalar($saisie['lieu'] ?? null) ? $saisie['lieu'] : 0));
+        $commentaire = \is_string($saisie['commentaire'] ?? null) ? trim($saisie['commentaire']) : '';
+        $erreurs = [];
+        if (null === $lieu || !$lieu->actif) {
+            $erreurs['lieu'] = 'stock.objets.erreurs.lieu';
+        } elseif ($lieu->id === $objet->lieuId) {
+            $erreurs['lieu'] = 'stock.objets.erreurs.meme_lieu';
+        }
+        if (mb_strlen($commentaire) > 2000) {
+            $erreurs['commentaire'] = 'stock.objets.erreurs.trop_long';
+        }
+        if ([] !== $erreurs || null === $lieu) {
+            return $erreurs;
+        }
+        $version = (int) (\is_scalar($saisie['version'] ?? null) ? $saisie['version'] : 0);
+        $commentaire = '' === $commentaire ? null : $commentaire;
+        $this->connexion->transaction(function () use ($objet, $lieu, $version, $commentaire, $auteur): void {
+            if (!$this->objets->changerLieu($objet, $version, $lieu->id)) {
+                throw new OperationRefusee('stock.objets.erreurs.conflit');
+            }
+            $this->mouvements->changementLieu($objet->id, $objet->lieuId, $lieu->id, $commentaire, $auteur->id);
+            $this->journal->ecrire($auteur, self::TYPE, 'deplacement', [
+                'entite_id' => $objet->id,
+                'entite_code' => $objet->code,
+                'champ' => 'lieu',
+                'ancienne' => $this->lieux->parId($objet->lieuId)?->nom,
+                'nouvelle' => $lieu->nom,
+                'commentaire' => $commentaire,
+            ]);
+        });
+
+        return [];
+    }
+
+    /**
+     * Recalcule et mémorise la disponibilité d'un objet. En phase 6, seuls la
+     * corbeille et la sortie existent ; les phases suivantes complètent les faits.
+     */
+    public function recalculerDisponibilite(Objet $objet): void
+    {
+        $this->objets->enregistrerDisponibilite($objet->id, DisponibiliteCalculator::calculer(new FaitsDisponibilite(dansLaCorbeille: $objet->supprime)));
+    }
+
+    /**
+     * Valeurs proposées dans les formulaires : actives, plus la valeur actuelle de l'objet.
+     *
+     * @return list<ValeurListe>
+     */
+    public function valeursProposees(string $champ, ?Objet $objet = null): array
+    {
+        $actuelle = null === $objet ? null : match ($champ) {
+            'etat' => $objet->etatId,
+            'destination' => $objet->destinationId,
+            'mode_entree' => $objet->modeEntreeId,
+            default => null,
+        };
+        $liste = $this->listes->liste(self::LISTES[$champ]);
+        $valeurs = [];
+        foreach (null === $liste ? [] : $this->listes->valeurs($liste->id) as $valeur) {
+            $proposee = ($valeur->actif && !('mode_entree' === $champ && self::MODE_CONFIE === $valeur->code)) || $valeur->id === $actuelle;
+            if ($proposee) {
+                $valeurs[] = $valeur;
+            }
+        }
+
+        return $valeurs;
+    }
+
+    /**
+     * Contrôle les références saisies contre les référentiels, pour signaler
+     * toutes les erreurs en une fois (les champs vides sont déjà signalés par ReglesObjet).
+     *
+     * @param array<string, mixed> $saisie
+     *
+     * @return array<string, string>
+     */
+    private function verifierReferences(Famille $famille, array $saisie, ?Objet $objet, bool $avecLieu = true): array
+    {
+        $id = static fn (string $champ): int => (int) (\is_scalar($saisie[$champ] ?? null) ? $saisie[$champ] : 0);
+        $erreurs = [];
+        $categorie = $this->categories->parId($id('categorie'));
+        if (null === $categorie || $categorie->familleId !== $famille->id || (!$categorie->actif && $categorie->id !== $objet?->categorieId)) {
+            $erreurs['categorie'] = 'stock.objets.erreurs.categorie';
+        }
+        foreach (['etat', 'destination', 'mode_entree'] as $champ) {
+            $ids = array_map(static fn (ValeurListe $v): int => $v->id, $this->valeursProposees($champ, $objet));
+            if (!\in_array($id($champ), $ids, true)) {
+                $erreurs[$champ] = 'stock.objets.erreurs.'.$champ;
+            }
+        }
+        $lieu = $this->lieux->parId($id('lieu'));
+        if ($avecLieu && (null === $lieu || (!$lieu->actif && $lieu->id !== $objet?->lieuId))) {
+            $erreurs['lieu'] = 'stock.objets.erreurs.lieu';
+        }
+
+        return $erreurs;
+    }
+
+    /** @return array<string, array{0: ?string, 1: ?string}> */
+    private function changements(Objet $o, SaisieObjet $s): array
+    {
+        return [
+            'categorie' => [$this->categories->parId($o->categorieId)?->libelle, $this->categories->parId($s->categorieId)?->libelle],
+            'designation' => [$o->designation, $s->designation],
+            'marque' => [$o->marque, $s->marque],
+            'modele' => [$o->modele, $s->modele],
+            'couleur' => [$o->couleur, $s->couleur],
+            'numero_serie' => [$o->numeroSerie, $s->numeroSerie],
+            'numero_marquage' => [$o->numeroMarquage, $s->numeroMarquage],
+            'taille' => [$o->taille, $s->taille],
+            'etat' => [$this->libelle($o->etatId), $this->libelle($s->etatId)],
+            'destination' => [$this->libelle($o->destinationId), $this->libelle($s->destinationId)],
+            'lieu' => [$this->lieux->parId($o->lieuId)?->nom, $this->lieux->parId($s->lieuId)?->nom],
+            'date_entree' => [$o->dateEntree->format('Y-m-d'), $s->dateEntree->format('Y-m-d')],
+            'mode_entree' => [$this->libelle($o->modeEntreeId), $this->libelle($s->modeEntreeId)],
+            'prix_vente_envisage' => [$o->prixVenteEnvisage, $s->prixVenteEnvisage],
+            'commentaire' => [$o->commentaire, $s->commentaire],
+        ];
+    }
+
+    private function libelle(int $valeurId): ?string
+    {
+        return $this->listes->valeur($valeurId)?->libelle;
+    }
+
+    private static function aujourdhui(): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable('today');
+    }
+}

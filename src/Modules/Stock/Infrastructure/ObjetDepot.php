@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Modules\Stock\Infrastructure;
+
+use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Modules\Stock\Domain\Disponibilite;
+use PortailAsso\Modules\Stock\Domain\Objet;
+use PortailAsso\Modules\Stock\Domain\SaisieObjet;
+
+/** Table `stock_objets` : lecture, écriture, recherche et filtres. */
+final class ObjetDepot
+{
+    public const PAR_PAGE = 50;
+
+    /** Filtres reconnus par rechercher(), tous facultatifs. */
+    public const FILTRES = ['q', 'famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au'];
+
+    private const COLONNES = 'id, code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
+        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le';
+
+    public function __construct(private readonly Connexion $connexion)
+    {
+    }
+
+    public function parCode(string $code): ?Objet
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT '.self::COLONNES.' FROM stock_objets WHERE code = :code');
+        $requete->execute(['code' => $code]);
+        $ligne = $requete->fetch();
+
+        return \is_array($ligne) ? self::hydrater($ligne) : null;
+    }
+
+    public function parId(int $id): ?Objet
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT '.self::COLONNES.' FROM stock_objets WHERE id = :id');
+        $requete->execute(['id' => $id]);
+        $ligne = $requete->fetch();
+
+        return \is_array($ligne) ? self::hydrater($ligne) : null;
+    }
+
+    public function creer(string $code, int $familleId, SaisieObjet $s, int $auteurId, Disponibilite $disponibilite): int
+    {
+        $pdo = $this->connexion->pdo();
+        $pdo->prepare('INSERT INTO stock_objets (code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
+            .'etat_id, destination_id, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, recherche_texte, disponibilite_cache, cree_par) '
+            .'VALUES (:code, :famille, :categorie, :designation, :marque, :modele, :couleur, :serie, :marquage, :taille, '
+            .':etat, :destination, :lieu, :date_entree, :mode_entree, :prix, :commentaire, :recherche, :disponibilite, :auteur)')
+            ->execute(['code' => $code, 'famille' => $familleId, 'auteur' => $auteurId, 'disponibilite' => $disponibilite->value] + self::valeurs($code, $s));
+
+        return (int) $pdo->lastInsertId();
+    }
+
+    /** @return bool false si la version a changé entre-temps */
+    public function modifier(Objet $objet, int $version, SaisieObjet $s): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET categorie_id = :categorie, designation = :designation, marque = :marque, modele = :modele, '
+            .'couleur = :couleur, numero_serie = :serie, numero_marquage = :marquage, taille = :taille, etat_id = :etat, destination_id = :destination, '
+            .'lieu_id = :lieu, date_entree = :date_entree, mode_entree_id = :mode_entree, prix_vente_envisage = :prix, commentaire = :commentaire, '
+            .'recherche_texte = :recherche, version = version + 1 WHERE id = :id AND version = :version');
+        $requete->execute(['id' => $objet->id, 'version' => $version] + self::valeurs($objet->code, $s));
+
+        return 1 === $requete->rowCount();
+    }
+
+    /** @return bool false si la version a changé entre-temps */
+    public function changerLieu(Objet $objet, int $version, int $lieuId): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET lieu_id = :lieu, version = version + 1 WHERE id = :id AND version = :version');
+        $requete->execute(['id' => $objet->id, 'version' => $version, 'lieu' => $lieuId]);
+
+        return 1 === $requete->rowCount();
+    }
+
+    public function enregistrerDisponibilite(int $id, Disponibilite $disponibilite): void
+    {
+        $this->connexion->pdo()->prepare('UPDATE stock_objets SET disponibilite_cache = :d WHERE id = :id')->execute(['id' => $id, 'd' => $disponibilite->value]);
+    }
+
+    /**
+     * Liste filtrée et paginée des objets hors corbeille, entrées les plus récentes d'abord.
+     * La recherche porte sur tous les mots saisis (ET), dans le code, la désignation, la marque, le
+     * modèle, la couleur, les numéros de série et de marquage, la taille et le commentaire ; la
+     * collation utf8mb4_unicode_ci la rend insensible à la casse et aux accents.
+     *
+     * @param array<string, string> $filtres
+     *
+     * @return array{0: list<array<string, mixed>>, 1: int}
+     */
+    public function rechercher(array $filtres, int $page): array
+    {
+        $conditions = ['o.supprime_le IS NULL'];
+        $parametres = [];
+        $mots = preg_split('/\s+/u', trim($filtres['q'] ?? ''), -1, \PREG_SPLIT_NO_EMPTY) ?: [];
+        foreach (\array_slice($mots, 0, 8) as $i => $mot) {
+            $conditions[] = "o.recherche_texte LIKE :mot{$i}";
+            $parametres['mot'.$i] = '%'.addcslashes($mot, '%_\\').'%';
+        }
+        foreach (['categorie' => 'o.categorie_id', 'etat' => 'o.etat_id', 'destination' => 'o.destination_id', 'lieu' => 'o.lieu_id'] as $filtre => $colonne) {
+            if (ctype_digit($filtres[$filtre] ?? '')) {
+                $conditions[] = "{$colonne} = :{$filtre}";
+                $parametres[$filtre] = (int) $filtres[$filtre];
+            }
+        }
+        if ('' !== ($filtres['famille'] ?? '')) {
+            $conditions[] = 'f.code = :famille';
+            $parametres['famille'] = $filtres['famille'];
+        }
+        foreach (['du' => '>=', 'au' => '<='] as $filtre => $operateur) {
+            if (1 === preg_match('/^\d{4}-\d{2}-\d{2}$/', $filtres[$filtre] ?? '')) {
+                $conditions[] = "o.date_entree {$operateur} :{$filtre}";
+                $parametres[$filtre] = $filtres[$filtre];
+            }
+        }
+        $depuis = ' FROM stock_objets o JOIN stock_familles f ON f.id = o.famille_id JOIN stock_categories c ON c.id = o.categorie_id '
+            .'JOIN stock_lieux l ON l.id = o.lieu_id JOIN listes_valeurs e ON e.id = o.etat_id JOIN listes_valeurs d ON d.id = o.destination_id '
+            .'WHERE '.implode(' AND ', $conditions);
+
+        $compte = $this->connexion->pdo()->prepare('SELECT COUNT(*)'.$depuis);
+        $compte->execute($parametres);
+        $total = (int) $compte->fetchColumn();
+
+        $requete = $this->connexion->pdo()->prepare('SELECT o.id, o.code, o.designation, o.marque, o.modele, o.date_entree, o.disponibilite_cache, '
+            .'f.libelle AS famille, c.libelle AS categorie, l.nom AS lieu, e.libelle AS etat, e.couleur AS etat_couleur, d.libelle AS destination'
+            .$depuis.' ORDER BY o.date_entree DESC, o.id DESC LIMIT '.self::PAR_PAGE.' OFFSET '.(max(1, $page) - 1) * self::PAR_PAGE);
+        $requete->execute($parametres);
+
+        return [array_values(array_filter($requete->fetchAll(), 'is_array')), $total];
+    }
+
+    /** @return array<string, mixed> */
+    private static function valeurs(string $code, SaisieObjet $s): array
+    {
+        return [
+            'categorie' => $s->categorieId,
+            'designation' => $s->designation,
+            'marque' => $s->marque,
+            'modele' => $s->modele,
+            'couleur' => $s->couleur,
+            'serie' => $s->numeroSerie,
+            'marquage' => $s->numeroMarquage,
+            'taille' => $s->taille,
+            'etat' => $s->etatId,
+            'destination' => $s->destinationId,
+            'lieu' => $s->lieuId,
+            'date_entree' => $s->dateEntree->format('Y-m-d'),
+            'mode_entree' => $s->modeEntreeId,
+            'prix' => $s->prixVenteEnvisage,
+            'commentaire' => $s->commentaire,
+            'recherche' => $s->texteRecherche($code),
+        ];
+    }
+
+    /** @param array<string, mixed> $l */
+    private static function hydrater(array $l): Objet
+    {
+        $texte = static fn (string $c): ?string => null === $l[$c] ? null : (string) $l[$c];
+
+        return new Objet(
+            (int) $l['id'],
+            (string) $l['code'],
+            (int) $l['famille_id'],
+            (int) $l['categorie_id'],
+            (string) $l['designation'],
+            $texte('marque'),
+            $texte('modele'),
+            $texte('couleur'),
+            $texte('numero_serie'),
+            $texte('numero_marquage'),
+            $texte('taille'),
+            (int) $l['etat_id'],
+            (int) $l['destination_id'],
+            (string) $l['detention'],
+            (int) $l['lieu_id'],
+            new \DateTimeImmutable((string) $l['date_entree']),
+            (int) $l['mode_entree_id'],
+            $texte('prix_vente_envisage'),
+            $texte('commentaire'),
+            Disponibilite::from((string) $l['disponibilite_cache']),
+            (int) $l['version'],
+            null !== $l['supprime_le'],
+        );
+    }
+}

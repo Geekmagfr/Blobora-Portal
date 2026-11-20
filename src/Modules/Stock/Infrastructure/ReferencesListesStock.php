@@ -17,6 +17,8 @@ final class ReferencesListesStock implements ReferencesListesInterface
     /** @var array<string, list<string>> table => colonnes */
     private const COLONNES = [
         'stock_lieux' => ['type_id'],
+        'stock_objets' => ['etat_id', 'destination_id', 'mode_entree_id'],
+        'stock_mouvements_objets' => ['type_sortie_id'],
     ];
 
     public function __construct(private readonly Connexion $connexion)

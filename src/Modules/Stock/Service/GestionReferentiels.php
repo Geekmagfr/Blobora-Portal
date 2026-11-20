@@ -292,6 +292,19 @@ final class GestionReferentiels
         return [];
     }
 
+    /**
+     * Contrôle la saisie d'un nouveau lieu sans rien écrire (création d'un lieu
+     * depuis le formulaire d'un objet).
+     *
+     * @param array<string, mixed> $saisie nom, type
+     *
+     * @return array<string, string> erreurs par champ (nom, type)
+     */
+    public function verifierNouveauLieu(array $saisie): array
+    {
+        return $this->validerLieu($saisie, 0)[1];
+    }
+
     public function activerLieu(Lieu $lieu, bool $actif, Utilisateur $auteur): void
     {
         if ($lieu->actif === $actif) {

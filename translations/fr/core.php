@@ -393,6 +393,11 @@ return [
             'suppression' => 'Suppression définitive',
             'fusion' => 'Fusion',
             'reordonnancement' => 'Changement d\'ordre',
+            'deplacement' => 'Déplacement',
+            'photo_ajoutee' => 'Photo ajoutée',
+            'photo_retiree' => 'Photo retirée',
+            'photo_principale' => 'Photo principale changée',
+            'photo_deplacee' => 'Ordre des photos changé',
             'anonymisation' => 'Suppression (anonymisation)',
             'mot_de_passe_provisoire' => 'Mot de passe provisoire attribué',
             'mot_de_passe_change' => 'Mot de passe changé',
@@ -439,6 +444,9 @@ return [
             'inconnu' => 'Module inconnu.',
             'dependance' => 'Ce module a besoin d\'un autre module qui n\'est pas coché.',
         ],
+    ],
+    'photo' => [
+        'prise' => 'Photo prise :',
     ],
     'listes' => [
         'titre' => 'Listes de valeurs',
@@ -546,6 +554,10 @@ return [
         '409' => [
             'titre' => 'Modification concurrente',
             'texte' => 'Quelqu\'un a modifié cette fiche entre-temps. Rechargez-la avant de recommencer.',
+        ],
+        '413' => [
+            'titre' => 'Envoi trop lourd',
+            'texte' => 'Le fichier envoyé dépasse la taille acceptée par le serveur. Revenez en arrière et choisissez une image plus légère.',
         ],
         '500' => [
             'titre' => 'Erreur interne',

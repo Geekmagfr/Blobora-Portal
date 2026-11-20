@@ -1,26 +1,39 @@
 {#
   Champ de formulaire accessible. Paramètres :
-  nom, libelle (clé), aide (clé, facultatif), valeur, type (text, password, email, select),
+  nom, libelle (clé), aide (clé, facultatif), valeur, type (text, password, email, date, select, textarea…),
   erreur (clé), requis (défaut true), autocomplete, options (select : liste de {valeur, libelle}),
-  parametres (remplacements de traduction).
+  parametres (remplacements de traduction), attributs (attributs HTML supplémentaires : max, inputmode, maxlength…).
 #}
 {% set id = 'champ-' ~ nom %}
-<div class="champ{{ erreur is defined and erreur ? ' champ--erreur' : '' }}">
+{% set en_erreur = erreur is defined and erreur %}
+{% set decrit_par = ((aide is defined ? id ~ '-aide' : '') ~ (en_erreur ? ' ' ~ id ~ '-erreur' : ''))|trim %}
+{% set type_champ = type ?? 'text' %}
+<div class="champ{{ en_erreur ? ' champ--erreur' : '' }}">
     <label for="{{ id }}">{{ t(libelle) }}{% if requis ?? true %} <span aria-hidden="true">*</span>{% endif %}</label>
-    {% if (type ?? 'text') == 'select' %}
-        <select id="{{ id }}" name="{{ nom }}"{% if aide is defined %} aria-describedby="{{ id }}-aide"{% endif %}>
+    {% if type_champ == 'select' %}
+        <select id="{{ id }}" name="{{ nom }}"
+            {%- if requis ?? true %} required{% endif %}
+            {%- if decrit_par %} aria-describedby="{{ decrit_par }}"{% endif %}
+            {%- if en_erreur %} aria-invalid="true"{% endif %}>
             {% for option in options %}
                 <option value="{{ option.valeur }}"{% if option.valeur == (valeur ?? '') %} selected{% endif %}>{{ t(option.libelle) }}</option>
             {% endfor %}
         </select>
+    {% elseif type_champ == 'textarea' %}
+        <textarea id="{{ id }}" name="{{ nom }}" rows="{{ lignes ?? 4 }}"
+            {%- if requis ?? true %} required{% endif %}
+            {%- for attribut, valeur_attribut in attributs ?? {} %} {{ attribut }}="{{ valeur_attribut }}"{% endfor %}
+            {%- if decrit_par %} aria-describedby="{{ decrit_par }}"{% endif %}
+            {%- if en_erreur %} aria-invalid="true"{% endif %}>{{ valeur ?? '' }}</textarea>
     {% else %}
-        <input id="{{ id }}" name="{{ nom }}" type="{{ type ?? 'text' }}"
-            {%- if (type ?? 'text') != 'password' %} value="{{ valeur ?? '' }}"{% endif %}
+        <input id="{{ id }}" name="{{ nom }}" type="{{ type_champ }}"
+            {%- if type_champ != 'password' %} value="{{ valeur ?? '' }}"{% endif %}
             {%- if requis ?? true %} required{% endif %}
             {%- if autocomplete is defined %} autocomplete="{{ autocomplete }}"{% endif %}
-            {%- if aide is defined or (erreur is defined and erreur) %} aria-describedby="{% if aide is defined %}{{ id }}-aide{% endif %}{% if erreur is defined and erreur %} {{ id }}-erreur{% endif %}"{% endif %}
-            {%- if erreur is defined and erreur %} aria-invalid="true"{% endif %}>
+            {%- for attribut, valeur_attribut in attributs ?? {} %} {{ attribut }}="{{ valeur_attribut }}"{% endfor %}
+            {%- if decrit_par %} aria-describedby="{{ decrit_par }}"{% endif %}
+            {%- if en_erreur %} aria-invalid="true"{% endif %}>
     {% endif %}
     {% if aide is defined %}<p class="champ__aide" id="{{ id }}-aide">{{ t(aide, parametres ?? {}) }}</p>{% endif %}
-    {% if erreur is defined and erreur %}<p class="champ__erreur" id="{{ id }}-erreur">{{ t(erreur, parametres ?? {}) }}</p>{% endif %}
+    {% if en_erreur %}<p class="champ__erreur" id="{{ id }}-erreur">{{ t(erreur, parametres ?? {}) }}</p>{% endif %}
 </div>

@@ -82,6 +82,24 @@ final class FamilleDepot
         return 1 === $requete->rowCount();
     }
 
+    /**
+     * Attribue le prochain numéro de la famille sous verrou de ligne : à appeler
+     * dans la transaction qui crée l'objet, pour que deux créations simultanées
+     * n'obtiennent jamais le même code et qu'un échec ne consomme pas de numéro.
+     */
+    public function reserverNumero(int $id): int
+    {
+        if (!$this->connexion->pdo()->inTransaction()) {
+            throw new \LogicException('reserverNumero() doit être appelé dans une transaction.');
+        }
+        $requete = $this->connexion->pdo()->prepare('SELECT prochain_numero FROM stock_familles WHERE id = :id FOR UPDATE');
+        $requete->execute(['id' => $id]);
+        $numero = (int) $requete->fetchColumn();
+        $this->connexion->pdo()->prepare('UPDATE stock_familles SET prochain_numero = prochain_numero + 1 WHERE id = :id')->execute(['id' => $id]);
+
+        return $numero;
+    }
+
     public function definirActif(int $id, bool $actif): void
     {
         $this->connexion->pdo()->prepare('UPDATE stock_familles SET actif = :actif, version = version + 1 WHERE id = :id')->execute(['id' => $id, 'actif' => $actif ? 1 : 0]);

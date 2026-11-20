@@ -12,18 +12,37 @@ final class Permissions
     /** Familles, catégories et lieux : gestionnaire, décision du 20/11/2026. */
     public const REFERENTIELS_GERER = 'stock.referentiel.gerer';
 
+    /** Consulter les fiches, listes et historiques d'objets : tout compte (lecteur et au-delà). */
+    public const OBJET_CONSULTER = 'stock.objet.consulter';
+
+    /** Créer, corriger, déplacer un objet et gérer ses photos : bénévole et au-delà (SPECIFICATION.md §17). */
+    public const OBJET_CREER = 'stock.objet.creer';
+
+    public const OBJET_MODIFIER = 'stock.objet.modifier';
+
+    public const OBJET_DEPLACER = 'stock.objet.deplacer';
+
+    public const PHOTO_GERER = 'stock.photo.gerer';
+
     /** @return array<string, string> code => clé du libellé */
     public static function toutes(): array
     {
         return [
+            self::OBJET_CONSULTER => 'stock.permissions.objet_consulter',
+            self::OBJET_CREER => 'stock.permissions.objet_creer',
+            self::OBJET_MODIFIER => 'stock.permissions.objet_modifier',
+            self::OBJET_DEPLACER => 'stock.permissions.objet_deplacer',
+            self::PHOTO_GERER => 'stock.permissions.photo_gerer',
             self::REFERENTIELS_GERER => 'stock.permissions.referentiel_gerer',
         ];
     }
 
-    /** @return array<string, list<string>> */
+    /** @return array<string, list<string>> permissions ajoutées par chaque rôle (cumulées vers le haut) */
     public static function matrice(): array
     {
         return [
+            Role::Lecteur->value => [self::OBJET_CONSULTER],
+            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER],
             Role::Gestionnaire->value => [self::REFERENTIELS_GERER],
         ];
     }

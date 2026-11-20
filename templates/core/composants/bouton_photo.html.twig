@@ -1,0 +1,15 @@
+{#
+  Bouton unique « Prendre une photo » : ouvre directement l'appareil photo du
+  téléphone (capture). Le champ fichier natif est masqué visuellement mais reste
+  focalisable ; son libellé, mis en forme comme un bouton, l'actionne.
+  Paramètres : id, nom, libelle (clé), envoi_auto (bool : soumet le formulaire
+  dès la photo prise), requis (bool).
+#}
+<div class="bouton-photo">
+    <input class="bouton-photo__champ" id="{{ id }}" name="{{ nom }}" type="file" accept="image/*" capture="environment"
+        aria-describedby="{{ id }}-statut"
+        data-photo-statut="{{ id }}-statut" data-texte-prise="{{ t('core.photo.prise') }}"
+        {%- if envoi_auto ?? false %} data-envoi-auto="1"{% endif %}{% if requis ?? false %} required{% endif %}>
+    <label class="bouton{{ (secondaire ?? false) ? ' bouton--secondaire' : '' }}" for="{{ id }}"><span aria-hidden="true">📷</span> {{ t(libelle) }}</label>
+    <span class="bouton-photo__statut" id="{{ id }}-statut" role="status"></span>
+</div>

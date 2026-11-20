@@ -1,0 +1,375 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Modules\Stock\Http;
+
+use PortailAsso\Core\Domain\Fichier\FichierRefuse;
+use PortailAsso\Core\Domain\Securite\Policy;
+use PortailAsso\Core\Http\Controller\ControleurAbstrait;
+use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
+use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
+use PortailAsso\Core\Kernel\Environnement;
+use PortailAsso\Core\Kernel\Http\HttpException;
+use PortailAsso\Core\Kernel\Http\Request;
+use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Traducteur;
+use PortailAsso\Core\Kernel\Vues;
+use PortailAsso\Core\Service\OperationRefusee;
+use PortailAsso\Core\Service\PhotoService;
+use PortailAsso\Modules\Stock\Domain\Famille;
+use PortailAsso\Modules\Stock\Domain\Objet;
+use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
+use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
+use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
+use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
+use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+use PortailAsso\Modules\Stock\Permissions;
+use PortailAsso\Modules\Stock\Service\GestionObjets;
+use PortailAsso\Modules\Stock\Service\GestionReferentiels;
+
+/**
+ * Objets : liste filtrée, création, fiche en consultation, édition explicite,
+ * action « Déplacer », historique (SPECIFICATION.md §3.1, §4, §14).
+ */
+final class ObjetsController extends ControleurAbstrait
+{
+    /** Champs du formulaire de fiche, dans l'ordre d'affichage. */
+    private const CHAMPS = ['nouveau_lieu', 'nouveau_lieu_type', 'categorie', 'designation', 'marque', 'modele', 'couleur', 'taille', 'numero_serie', 'numero_marquage',
+        'etat', 'destination', 'lieu', 'date_entree', 'mode_entree', 'prix_vente_envisage', 'commentaire', 'version'];
+
+    public function __construct(
+        private readonly Vues $vues,
+        private readonly ObjetDepot $objets,
+        private readonly FamilleDepot $familles,
+        private readonly CategorieDepot $categories,
+        private readonly LieuDepot $lieux,
+        private readonly ListeDepot $listes,
+        private readonly MouvementObjetDepot $mouvements,
+        private readonly GestionObjets $gestion,
+        private readonly PhotoService $photos,
+        private readonly JournalLecteur $journal,
+        private readonly Policy $policy,
+        private readonly Traducteur $traducteur,
+        private readonly Kernel $kernel,
+    ) {
+    }
+
+    /** Champs de fichier du formulaire de création : appareil photo et photo déjà enregistrée. */
+    private const CHAMPS_PHOTO = ['photo_camera', 'photo_galerie'];
+
+    public function liste(Request $requete): Response
+    {
+        $filtres = [];
+        foreach (ObjetDepot::FILTRES as $nom) {
+            $valeur = $requete->query($nom);
+            $filtres[$nom] = \is_string($valeur) ? trim($valeur) : '';
+        }
+        $page = max(1, (int) $requete->query('page', '1'));
+        [$lignes, $total] = $this->objets->rechercher($filtres, $page);
+        $miniatures = $this->photos->principales(GestionObjets::TYPE, array_map(static fn (array $l): int => (int) $l['id'], $lignes));
+
+        $categories = [];
+        foreach ($this->familles->toutes() as $famille) {
+            foreach ($this->categories->deLaFamille($famille->id) as $categorie) {
+                if ('' === $filtres['famille'] || $filtres['famille'] === $famille->code) {
+                    $categories[] = ['id' => $categorie->id, 'libelle' => $famille->libelle.' › '.$categorie->libelle];
+                }
+            }
+        }
+
+        return $this->vues->reponse('@stock/objets/liste.html.twig', [
+            'lignes' => $lignes,
+            'miniatures' => $miniatures,
+            'total' => $total,
+            'page' => $page,
+            'pages' => max(1, (int) ceil($total / ObjetDepot::PAR_PAGE)),
+            'filtres' => $filtres,
+            'filtres_actifs' => \count(array_filter($filtres, static fn (string $v): bool => '' !== $v)) - ('' !== $filtres['q'] ? 1 : 0),
+            'requete_filtres' => http_build_query(array_filter($filtres, static fn (string $v): bool => '' !== $v)),
+            'familles' => $this->familles->toutes(),
+            'categories' => $categories,
+            'etats' => $this->listes->valeursActives('stock.etat'),
+            'destinations' => $this->listes->valeursActives('stock.destination'),
+            'lieux' => $this->lieux->tous(),
+        ], $requete);
+    }
+
+    public function nouveau(Request $requete): Response
+    {
+        $code = $requete->query('famille');
+        $famille = \is_string($code) ? $this->familles->parCode($code) : null;
+        if (null === $famille || !$famille->actif) {
+            return $this->vues->reponse('@stock/objets/choix_famille.html.twig', [
+                'familles' => array_values(array_filter($this->familles->toutes(), static fn (Famille $f): bool => $f->actif)),
+            ], $requete);
+        }
+
+        return $this->formulaire($requete, $famille, null, ['date_entree' => (new \DateTimeImmutable('today'))->format('Y-m-d')], []);
+    }
+
+    public function creer(Request $requete): Response
+    {
+        $code = $requete->post('famille');
+        $famille = \is_string($code) ? $this->familles->parCode($code) : null;
+        if (null === $famille) {
+            throw HttpException::introuvable();
+        }
+        $auteur = $this->utilisateur($requete);
+        [$objet, $erreurs] = $this->gestion->creer($famille, $requete->toutPost(), $auteur, $this->peutCreerLieu($requete));
+        $photos = $this->photosEnvoyees($requete);
+        if (null === $objet) {
+            return $this->formulaire($requete, $famille, null, $this->saisie($requete), $erreurs, 422, false, [] !== $photos);
+        }
+
+        // Photos jointes à la création : un refus n'annule pas l'objet, il est signalé.
+        foreach ($photos as $televersement) {
+            try {
+                // Origine (is_uploaded_file) toujours vérifiée, sauf en environnement de test.
+                $this->photos->ajouter(GestionObjets::TYPE, $objet->id, $objet->code, $televersement, $auteur, Environnement::Test !== $this->kernel->config()->environnement());
+            } catch (FichierRefuse $e) {
+                return $this->rediriger($requete, '/objets/'.$objet->code.'#photos', 'stock.objets.messages.cree_photo_refusee', 'erreur', [
+                    'code' => $objet->code,
+                    'raison' => $this->traducteur->t($e->cleMessage, $e->parametres),
+                ]);
+            }
+        }
+
+        return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.objets.messages.cree', 'succes', ['code' => $objet->code]);
+    }
+
+    /** @return list<array<string, mixed>> fichiers réellement choisis dans le formulaire */
+    private function photosEnvoyees(Request $requete): array
+    {
+        $photos = [];
+        foreach (self::CHAMPS_PHOTO as $champ) {
+            $fichier = $requete->fichiers()[$champ] ?? null;
+            if (\is_array($fichier) && UPLOAD_ERR_NO_FILE !== (int) ($fichier['error'] ?? UPLOAD_ERR_NO_FILE)) {
+                $photos[] = $fichier;
+            }
+        }
+
+        return $photos;
+    }
+
+    /** Créer un lieu depuis la fiche : gestionnaire, ou n'importe quel créateur tant qu'aucun lieu actif n'existe. */
+    private function peutCreerLieu(Request $requete): bool
+    {
+        if ($this->policy->autorise($this->utilisateur($requete), Permissions::REFERENTIELS_GERER)) {
+            return true;
+        }
+        foreach ($this->lieux->tous() as $lieu) {
+            if ($lieu->actif) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function fiche(Request $requete, string $code): Response
+    {
+        $objet = $this->trouver($code);
+        if ($objet->code !== $code) {
+            return Response::redirection('/objets/'.$objet->code, 301);
+        }
+
+        return $this->vues->reponse('@stock/objets/fiche.html.twig', $this->contexteFiche($objet) + [
+            'photos' => $this->photos->photos(GestionObjets::TYPE, $objet->id),
+            'onglet' => 'fiche',
+        ], $requete);
+    }
+
+    public function historique(Request $requete, string $code): Response
+    {
+        $objet = $this->trouver($code);
+
+        return $this->vues->reponse('@stock/objets/historique.html.twig', $this->contexteFiche($objet) + [
+            'evenements' => $this->journal->historique(GestionObjets::TYPE, $objet->id, 200),
+            'mouvements' => $this->mouvements->delObjet($objet->id),
+            'onglet' => 'historique',
+        ], $requete);
+    }
+
+    public function edition(Request $requete, string $code): Response
+    {
+        $objet = $this->trouver($code);
+
+        return $this->formulaire($requete, $this->familleDe($objet), $objet, self::valeurs($objet), []);
+    }
+
+    public function enregistrer(Request $requete, string $code): Response
+    {
+        $objet = $this->trouver($code);
+        try {
+            $erreurs = $this->gestion->modifier($objet, $requete->toutPost(), $this->utilisateur($requete));
+        } catch (OperationRefusee $e) {
+            return $this->formulaire($requete, $this->familleDe($objet), $objet, $this->saisie($requete), ['general' => $e->cleMessage], 409, true);
+        }
+        if ([] !== $erreurs) {
+            return $this->formulaire($requete, $this->familleDe($objet), $objet, $this->saisie($requete), $erreurs, 422);
+        }
+
+        return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.objets.messages.modifie');
+    }
+
+    public function formulaireDeplacer(Request $requete, string $code): Response
+    {
+        $objet = $this->trouver($code);
+
+        return $this->pageDeplacer($requete, $objet, ['lieu' => '', 'commentaire' => '', 'version' => (string) $objet->version], []);
+    }
+
+    public function deplacer(Request $requete, string $code): Response
+    {
+        $objet = $this->trouver($code);
+        $saisie = [
+            'lieu' => self::texte($requete->post('lieu')),
+            'commentaire' => self::texte($requete->post('commentaire')),
+            'version' => self::texte($requete->post('version')),
+        ];
+        try {
+            $erreurs = $this->gestion->deplacer($objet, $saisie, $this->utilisateur($requete));
+        } catch (OperationRefusee $e) {
+            $relu = $this->trouver($code);
+
+            return $this->pageDeplacer($requete, $relu, ['version' => (string) $relu->version] + $saisie, ['general' => $e->cleMessage], 409);
+        }
+        if ([] !== $erreurs) {
+            return $this->pageDeplacer($requete, $objet, $saisie, $erreurs, 422);
+        }
+
+        return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.objets.messages.deplace', 'succes', ['lieu' => (string) $this->lieux->parId((int) $saisie['lieu'])?->nom]);
+    }
+
+    private function trouver(string $code): Objet
+    {
+        $objet = $this->objets->parCode(strtoupper($code));
+        if (null === $objet || $objet->supprime) {
+            throw HttpException::introuvable();
+        }
+
+        return $objet;
+    }
+
+    private function familleDe(Objet $objet): Famille
+    {
+        return $this->familles->parId($objet->familleId) ?? throw HttpException::introuvable();
+    }
+
+    /** @return array<string, mixed> en-tête et valeurs lisibles communs à la fiche et à l'historique */
+    private function contexteFiche(Objet $objet): array
+    {
+        $famille = $this->familleDe($objet);
+        $etat = $this->listes->valeur($objet->etatId);
+
+        return [
+            'objet' => $objet,
+            'famille' => $famille,
+            'categorie' => $this->categories->parId($objet->categorieId),
+            'etat' => $etat,
+            'destination' => $this->listes->valeur($objet->destinationId),
+            'mode_entree' => $this->listes->valeur($objet->modeEntreeId),
+            'lieu' => $this->lieux->parId($objet->lieuId),
+        ];
+    }
+
+    /**
+     * @param array<string, string> $valeurs
+     * @param array<string, string> $erreurs
+     */
+    private function formulaire(Request $requete, Famille $famille, ?Objet $objet, array $valeurs, array $erreurs, int $statut = 200, bool $conflit = false, bool $photoPerdue = false): Response
+    {
+        $categories = [];
+        foreach ($this->categories->deLaFamille($famille->id) as $categorie) {
+            if ($categorie->actif || $categorie->id === $objet?->categorieId) {
+                $categories[] = ['valeur' => (string) $categorie->id, 'libelle' => $categorie->libelle];
+            }
+        }
+        $lieux = [];
+        foreach ($this->lieux->tous() as $lieu) {
+            if ($lieu->actif || $lieu->id === $objet?->lieuId) {
+                $lieux[] = ['valeur' => (string) $lieu->id, 'libelle' => $lieu->nom];
+            }
+        }
+        $options = [];
+        foreach (array_keys(GestionObjets::LISTES) as $champ) {
+            $options[$champ] = array_map(static fn ($v): array => ['valeur' => (string) $v->id, 'libelle' => $v->libelle], $this->gestion->valeursProposees($champ, $objet));
+        }
+
+        return $this->vues->reponse('@stock/objets/formulaire.html.twig', [
+            'famille' => $famille,
+            'objet' => $objet,
+            'valeurs' => $valeurs + array_fill_keys(self::CHAMPS, ''),
+            'erreurs' => $erreurs,
+            'conflit' => $conflit,
+            'options' => ['categorie' => $categories, 'lieu' => $lieux] + $options,
+            'aujourdhui' => (new \DateTimeImmutable('today'))->format('Y-m-d'),
+            'peut_creer_lieu' => null === $objet && $this->peutCreerLieu($requete),
+            'types_lieu' => array_map(static fn ($v): array => ['valeur' => (string) $v->id, 'libelle' => $v->libelle], $this->listes->valeursActives(GestionReferentiels::LISTE_TYPES_LIEU)),
+            'type_lieu_defaut' => (string) $this->listes->valeurParCode(GestionReferentiels::LISTE_TYPES_LIEU, 'atelier')?->id,
+            'photo_perdue' => $photoPerdue,
+            'taille_max_mo' => $this->photos->tailleMaximumMo(),
+        ], $requete, $statut);
+    }
+
+    /**
+     * @param array<string, string> $valeurs
+     * @param array<string, string> $erreurs
+     */
+    private function pageDeplacer(Request $requete, Objet $objet, array $valeurs, array $erreurs, int $statut = 200): Response
+    {
+        $lieux = [];
+        foreach ($this->lieux->tous() as $lieu) {
+            if ($lieu->actif && $lieu->id !== $objet->lieuId) {
+                $lieux[] = ['valeur' => (string) $lieu->id, 'libelle' => $lieu->nom];
+            }
+        }
+
+        return $this->vues->reponse('@stock/objets/deplacer.html.twig', $this->contexteFiche($objet) + [
+            'valeurs' => $valeurs,
+            'erreurs' => $erreurs,
+            'options_lieux' => $lieux,
+        ], $requete, $statut);
+    }
+
+    /** @return array<string, string> */
+    private function saisie(Request $requete): array
+    {
+        $saisie = [];
+        foreach (self::CHAMPS as $champ) {
+            $saisie[$champ] = self::texte($requete->post($champ));
+        }
+
+        return $saisie;
+    }
+
+    /** @return array<string, string> */
+    private static function valeurs(Objet $o): array
+    {
+        return [
+            'categorie' => (string) $o->categorieId,
+            'designation' => $o->designation,
+            'marque' => (string) $o->marque,
+            'modele' => (string) $o->modele,
+            'couleur' => (string) $o->couleur,
+            'taille' => (string) $o->taille,
+            'numero_serie' => (string) $o->numeroSerie,
+            'numero_marquage' => (string) $o->numeroMarquage,
+            'etat' => (string) $o->etatId,
+            'destination' => (string) $o->destinationId,
+            'lieu' => (string) $o->lieuId,
+            'date_entree' => $o->dateEntree->format('Y-m-d'),
+            'mode_entree' => (string) $o->modeEntreeId,
+            'prix_vente_envisage' => null === $o->prixVenteEnvisage ? '' : str_replace('.', ',', $o->prixVenteEnvisage),
+            'commentaire' => (string) $o->commentaire,
+            'version' => (string) $o->version,
+        ];
+    }
+
+    private static function texte(mixed $valeur): string
+    {
+        return \is_string($valeur) ? $valeur : '';
+    }
+}

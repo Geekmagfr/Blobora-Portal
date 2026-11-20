@@ -159,6 +159,7 @@ final class Kernel
 
             $vues = new Vues($racine.'/templates', Environnement::Test === $env ? null : $cache, $env, $c->get(Traducteur::class), $c->get(RouteCollection::class), self::VERSION);
             $vues->definirNavigation(static fn (?Utilisateur $u): array => $kernel->navigation($u));
+            $vues->definirAutorisation(static fn (Utilisateur $u, string $permission): bool => $c->get(Policy::class)->autorise($u, $permission));
             $vues->definirAssociation(static fn (): array => $kernel->association());
             foreach ($c->get(ModuleRegistry::class)->dossiersTemplates() as $id => $dossier) {
                 $vues->ajouterEspaceDeNoms($id, $dossier);
@@ -372,6 +373,13 @@ final class Kernel
 
         [$route, $parametres] = $this->routes()->resoudre($requete->methode(), $requete->chemin());
         $requete = $requete->avecAttribut('_route', $route)->avecAttribut('_route_params', $parametres);
+
+        // Envoi plus lourd que post_max_size : PHP a jeté tout le corps (jeton CSRF compris).
+        // On l'explique (413) au lieu de répondre « jeton invalide ».
+        if ('POST' === $requete->methode() && [] === $requete->toutPost() && [] === $requete->fichiers()
+            && LimitesEnvoi::corpsRejete((int) $requete->serveur('CONTENT_LENGTH', 0))) {
+            throw new HttpException(413);
+        }
 
         // Route trouvée (sinon 404/405 ci-dessus), puis jeton anti-CSRF, puis droits.
         if (true === $requete->attribut('_verifier_csrf')) {
