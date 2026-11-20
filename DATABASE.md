@@ -167,7 +167,7 @@ Index fonctionnels sur `champs_perso` créés dynamiquement pour les champs *fil
 
 ## 5. Articles (suivi en quantité)
 
-### `articles`
+### `articles` (table `stock_articles`)
 | Colonne | Type | Notes |
 |---|---|---|
 | id | PK | |
@@ -181,16 +181,19 @@ Index fonctionnels sur `champs_perso` créés dynamiquement pour les champs *fil
 | prix_unitaire | DECIMAL(8,2) NULL | indicatif |
 | commentaire | TEXT NULL | |
 | champs_perso | JSON NULL | |
-| recherche_texte | TEXT | FULLTEXT |
-| photo_principale_id | FK photos NULL | |
+| recherche_texte | TEXT | recherche par LIKE (comme les objets) |
 | version, is_demo, supprime_le, cree_le, modifie_le | | |
 
-### `articles_quantites`
+`code` est posé juste après l'insertion (`ART-` + identifiant sur 6 chiffres). `champs_perso` et les photos d'article viendront avec les champs personnalisés (jalon suivant). `cree_par` FK utilisateurs. CHECK : seuil et prix ≥ 0.
+
+### `articles_quantites` (table `stock_articles_quantites`)
 Quantité par article et par lieu, **dérivée** des mouvements (recalculable) mais stockée pour la lecture.
 
-article_id FK, lieu_id FK, quantite DECIMAL(10,2) NOT NULL DEFAULT 0, modifie_le — PK (article_id, lieu_id).
+article_id FK, lieu_id FK, quantite DECIMAL(10,2) NOT NULL DEFAULT 0, modifie_le — PK (article_id, lieu_id). **CHECK `quantite >= 0`**.
 
-La quantité totale d'un article = somme sur ses lieux.
+La quantité totale d'un article = somme sur ses lieux. Chaque mouvement verrouille la ligne (`SELECT … FOR UPDATE`, créée à zéro si besoin), vérifie que le résultat reste ≥ 0, puis la modifie par `UPDATE` dans la transaction du mouvement et de son journal. `bin/console stock:recalculer-quantites [--corriger]` recalcule chaque quantité depuis les mouvements (transfert : − au lieu d'origine, + à la destination) et signale ou corrige les écarts (journalisés).
+
+*Créées par `stock/0008_articles` (phase 12), avec `stock_mouvements_articles` et `stock_interventions_articles`. Les quantités sont calculées en centièmes entiers côté PHP (pas de flottant, pas d'extension bcmath).*
 
 ---
 
@@ -259,8 +262,8 @@ Index : (objet_id, statut), (statut, priorite_id, date_prevue), (demandeur_id). 
 
 *Créée par `stock/0007_interventions` (phase 11), qui ajoute aussi la clé étrangère `stock_prets_lignes.intervention_creee_id` → `stock_interventions`.* `demandeur_id` est le propriétaire d'un objet confié (rempli automatiquement). À la clôture, `etat_apres_id` est appliqué à l'objet s'il diffère de son état. Les pièces consommées (`interventions_articles`) arrivent avec les articles (phase 12).
 
-### `interventions_articles`
-Pièces consommées. id, intervention_id FK, article_id FK, lieu_id FK, quantite DECIMAL(10,2), mouvement_id FK mouvements_articles (le mouvement de consommation créé).
+### `interventions_articles` (table `stock_interventions_articles`)
+Pièces consommées. id, intervention_id FK, article_id FK, lieu_id FK, quantite DECIMAL(10,2) (CHECK > 0), mouvement_id FK mouvements_articles (le mouvement de consommation créé), retire_le DATETIME NULL et mouvement_retrait_id FK NULL (pièce saisie par erreur et retirée : un mouvement de consommation positif remonte le stock ; la ligne reste, marquée retirée).
 
 ---
 
@@ -281,7 +284,7 @@ Pièces consommées. id, intervention_id FK, article_id FK, lieu_id FK, quantite
 | cree_par | FK utilisateurs | |
 | is_demo, cree_le | | |
 
-### `mouvements_articles`
+### `mouvements_articles` (table `stock_mouvements_articles`)
 | Colonne | Type | Notes |
 |---|---|---|
 | id | PK | |
@@ -290,12 +293,13 @@ Pièces consommées. id, intervention_id FK, article_id FK, lieu_id FK, quantite
 | date | DATETIME | |
 | lieu_id | FK lieux | lieu concerné (origine pour un transfert) |
 | lieu_destination_id | FK lieux NULL | transfert |
-| quantite | DECIMAL(10,2) | signée : négative pour consommation/sortie, libre pour ajustement |
+| quantite | DECIMAL(10,2) | signée, effet sur `lieu_id` : > 0 pour une entrée, < 0 pour une sortie, négative pour une consommation (positive pour un retrait), écart pour un ajustement ; transfert : quantité déplacée, > 0 (CHECK) |
 | intervention_id | FK interventions NULL | |
 | tiers_id | FK tiers NULL | fournisseur, donateur, destinataire |
 | objet_source_id | FK objets NULL | pièce récupérée sur un vélo démonté |
+| type_sortie_id | FK listes_valeurs (`stock.type_sortie`) NULL | motif d'une sortie (vendu, donné, détruit…, sauf « rendu au propriétaire ») |
 | prix_total | DECIMAL(8,2) NULL | |
-| motif | TEXT NULL | obligatoire pour un ajustement |
+| motif | TEXT NULL | obligatoire pour un ajustement (CHECK) |
 | cree_par | FK utilisateurs | |
 | is_demo, cree_le | | |
 
