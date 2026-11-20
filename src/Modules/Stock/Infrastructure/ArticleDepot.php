@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PortailAsso\Modules\Stock\Infrastructure;
 
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Service\ChampsPersonnalises;
 use PortailAsso\Modules\Stock\Domain\Article\Article;
 use PortailAsso\Modules\Stock\Domain\Article\EtatArticle;
 use PortailAsso\Modules\Stock\Domain\Article\SaisieArticle;
@@ -19,7 +20,7 @@ final class ArticleDepot
 {
     public const PAR_PAGE = 50;
 
-    private const COLONNES = 'a.id, a.code, a.designation, a.categorie_id, a.marque, a.reference, a.unite_id, a.etat, a.seuil_alerte, a.prix_unitaire, a.commentaire, a.version, a.supprime_le';
+    private const COLONNES = 'a.id, a.code, a.designation, a.categorie_id, a.marque, a.reference, a.unite_id, a.etat, a.seuil_alerte, a.prix_unitaire, a.commentaire, a.version, a.supprime_le, a.champs_perso';
 
     /** Total d'un article, tous lieux confondus. */
     private const TOTAL = '(SELECT COALESCE(SUM(q.quantite), 0) FROM stock_articles_quantites q WHERE q.article_id = a.id)';
@@ -41,8 +42,8 @@ final class ArticleDepot
     public function creer(SaisieArticle $s, int $auteurId): int
     {
         $pdo = $this->connexion->pdo();
-        $pdo->prepare('INSERT INTO stock_articles (designation, categorie_id, marque, reference, unite_id, etat, seuil_alerte, prix_unitaire, commentaire, recherche_texte, cree_par) '
-            .'VALUES (:designation, :categorie, :marque, :reference, :unite, :etat, :seuil, :prix, :commentaire, \'\', :auteur)')
+        $pdo->prepare('INSERT INTO stock_articles (designation, categorie_id, marque, reference, unite_id, etat, seuil_alerte, prix_unitaire, commentaire, champs_perso, recherche_texte, cree_par) '
+            .'VALUES (:designation, :categorie, :marque, :reference, :unite, :etat, :seuil, :prix, :commentaire, :champs, \'\', :auteur)')
             ->execute(self::valeurs($s) + ['auteur' => $auteurId]);
         $id = (int) $pdo->lastInsertId();
         $code = Article::codeDe($id);
@@ -54,7 +55,7 @@ final class ArticleDepot
     public function modifier(Article $a, int $version, SaisieArticle $s): bool
     {
         $requete = $this->connexion->pdo()->prepare('UPDATE stock_articles SET designation = :designation, categorie_id = :categorie, marque = :marque, reference = :reference, '
-            .'unite_id = :unite, etat = :etat, seuil_alerte = :seuil, prix_unitaire = :prix, commentaire = :commentaire, recherche_texte = :recherche, version = version + 1 '
+            .'unite_id = :unite, etat = :etat, seuil_alerte = :seuil, prix_unitaire = :prix, commentaire = :commentaire, champs_perso = :champs, recherche_texte = :recherche, version = version + 1 '
             .'WHERE id = :id AND version = :version');
         $requete->execute(self::valeurs($s) + ['id' => $a->id, 'version' => $version, 'recherche' => $s->texteRecherche($a->code)]);
 
@@ -152,13 +153,14 @@ final class ArticleDepot
      * Liste filtrée : total par article et unité.
      *
      * @param array{q?: string, categorie?: int, a_recommander?: bool, lieu?: int} $filtres
+     * @param array{0: list<string>, 1: array<string, int|string|float>} $champs conditions sur les champs personnalisés (FiltresChamps)
      *
      * @return array{0: list<array{article: Article, total: string, unite: string, categorie: string}>, 1: int}
      */
-    public function rechercher(array $filtres, int $page): array
+    public function rechercher(array $filtres, int $page, array $champs = [[], []]): array
     {
-        $where = ['a.supprime_le IS NULL'];
-        $parametres = [];
+        $where = ['a.supprime_le IS NULL', ...$champs[0]];
+        $parametres = $champs[1];
         $q = mb_strtolower(trim($filtres['q'] ?? ''));
         if ('' !== $q) {
             $where[] = 'a.recherche_texte LIKE :q';
@@ -342,6 +344,7 @@ final class ArticleDepot
             'seuil' => $s->seuilAlerte,
             'prix' => $s->prixUnitaire,
             'commentaire' => $s->commentaire,
+            'champs' => ChampsPersonnalises::encoder($s->champsPerso),
         ];
     }
 
@@ -362,6 +365,7 @@ final class ArticleDepot
             null === $l['commentaire'] ? null : (string) $l['commentaire'],
             (int) $l['version'],
             null !== $l['supprime_le'],
+            ChampsPersonnalises::decoder($l['champs_perso'] ?? null),
         );
     }
 }

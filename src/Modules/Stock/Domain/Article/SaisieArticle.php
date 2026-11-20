@@ -17,11 +17,21 @@ final readonly class SaisieArticle
         public ?string $seuilAlerte,
         public ?string $prixUnitaire,
         public ?string $commentaire,
+        /** @var array<string, mixed> valeurs des champs personnalisés, validées par le noyau */
+        public array $champsPerso = [],
+        /** Valeurs textuelles des champs personnalisés, ajoutées à la recherche. */
+        public string $texteChamps = '',
     ) {
+    }
+
+    /** @param array<string, mixed> $valeurs */
+    public function avecChamps(array $valeurs, string $texte): self
+    {
+        return new self($this->designation, $this->categorieId, $this->marque, $this->reference, $this->uniteId, $this->etat, $this->seuilAlerte, $this->prixUnitaire, $this->commentaire, $valeurs, $texte);
     }
 
     public function texteRecherche(string $code): string
     {
-        return mb_strtolower(implode(' ', array_filter([$code, $this->designation, $this->marque, $this->reference])));
+        return mb_strtolower(implode(' ', array_filter([$code, $this->designation, $this->marque, $this->reference, $this->texteChamps])));
     }
 }

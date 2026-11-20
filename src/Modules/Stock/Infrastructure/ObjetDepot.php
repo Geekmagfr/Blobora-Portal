@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PortailAsso\Modules\Stock\Infrastructure;
 
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Service\ChampsPersonnalises;
 use PortailAsso\Modules\Stock\Domain\Disponibilite;
 use PortailAsso\Modules\Stock\Domain\EtapeConfie;
 use PortailAsso\Modules\Stock\Domain\Objet;
@@ -20,7 +21,7 @@ final class ObjetDepot
     public const FILTRES = ['q', 'famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au', 'vue', 'type_sortie'];
 
     private const COLONNES = 'id, code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
-        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le, provenance_id, proprietaire_id, confie_etape, don_propose_le, don_propose_par, sortie_id';
+        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le, provenance_id, proprietaire_id, confie_etape, don_propose_le, don_propose_par, sortie_id, champs_perso';
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -83,9 +84,9 @@ final class ObjetDepot
         $pdo = $this->connexion->pdo();
         $pdo->prepare('INSERT INTO stock_objets (code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
             .'etat_id, destination_id, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, provenance_id, proprietaire_id, detention, confie_etape, '
-            .'recherche_texte, disponibilite_cache, cree_par) '
+            .'champs_perso, recherche_texte, disponibilite_cache, cree_par) '
             .'VALUES (:code, :famille, :categorie, :designation, :marque, :modele, :couleur, :serie, :marquage, :taille, '
-            .':etat, :destination, :lieu, :date_entree, :mode_entree, :prix, :commentaire, :provenance, :proprietaire, :detention, :etape, :recherche, :disponibilite, :auteur)')
+            .':etat, :destination, :lieu, :date_entree, :mode_entree, :prix, :commentaire, :provenance, :proprietaire, :detention, :etape, :champs, :recherche, :disponibilite, :auteur)')
             ->execute(['code' => $code, 'famille' => $familleId, 'auteur' => $auteurId, 'disponibilite' => $disponibilite->value,
                 'detention' => null === $s->proprietaireId ? 'association' : 'confie', 'etape' => null === $s->proprietaireId ? null : EtapeConfie::Depose->value] + self::valeurs($code, $s));
 
@@ -98,7 +99,7 @@ final class ObjetDepot
         $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET categorie_id = :categorie, designation = :designation, marque = :marque, modele = :modele, '
             .'couleur = :couleur, numero_serie = :serie, numero_marquage = :marquage, taille = :taille, etat_id = :etat, destination_id = :destination, '
             .'lieu_id = :lieu, date_entree = :date_entree, mode_entree_id = :mode_entree, prix_vente_envisage = :prix, commentaire = :commentaire, provenance_id = :provenance, proprietaire_id = :proprietaire, '
-            .'recherche_texte = :recherche, version = version + 1 WHERE id = :id AND version = :version');
+            .'champs_perso = :champs, recherche_texte = :recherche, version = version + 1 WHERE id = :id AND version = :version');
         $requete->execute(['id' => $objet->id, 'version' => $version] + self::valeurs($objet->code, $s));
 
         return 1 === $requete->rowCount();
@@ -191,12 +192,13 @@ final class ObjetDepot
      * collation utf8mb4_unicode_ci la rend insensible à la casse et aux accents.
      *
      * @param array<string, string> $filtres
+     * @param array{0: list<string>, 1: array<string, int|string|float>} $champs conditions sur les champs personnalisés (FiltresChamps)
      *
      * @return array{0: list<array<string, mixed>>, 1: int}
      */
-    public function rechercher(array $filtres, int $page): array
+    public function rechercher(array $filtres, int $page, array $champs = [[], []]): array
     {
-        [$depuis, $parametres] = self::filtrer($filtres);
+        [$depuis, $parametres] = self::filtrer($filtres, $champs);
 
         $compte = $this->connexion->pdo()->prepare('SELECT COUNT(*)'.$depuis);
         $compte->execute($parametres);
@@ -216,12 +218,13 @@ final class ObjetDepot
      * Ventes des objets filtrés (archives) : nombre et somme des prix réels.
      *
      * @param array<string, string> $filtres
+     * @param array{0: list<string>, 1: array<string, int|string|float>} $champs
      *
      * @return array{nombre: int, total: string}
      */
-    public function ventes(array $filtres): array
+    public function ventes(array $filtres, array $champs = [[], []]): array
     {
-        [$depuis, $parametres] = self::filtrer($filtres);
+        [$depuis, $parametres] = self::filtrer($filtres, $champs);
         $requete = $this->connexion->pdo()->prepare('SELECT COUNT(*), COALESCE(SUM(ms.prix), 0)'.$depuis.' AND ts.code = \'vendu\'');
         $requete->execute($parametres);
         $l = $requete->fetch(\PDO::FETCH_NUM) ?: [0, 0];
@@ -234,15 +237,16 @@ final class ObjetDepot
      * Les lignes sont lues une à une (pas de tableau en mémoire pour un gros stock).
      *
      * @param array<string, string> $filtres
+     * @param array{0: list<string>, 1: array<string, int|string|float>} $champs
      *
      * @return \Generator<int, array<string, mixed>>
      */
-    public function pourExport(array $filtres): \Generator
+    public function pourExport(array $filtres, array $champs = [[], []]): \Generator
     {
-        [$depuis, $parametres] = self::filtrer($filtres);
+        [$depuis, $parametres] = self::filtrer($filtres, $champs);
         $requete = $this->connexion->pdo()->prepare('SELECT o.code, f.libelle AS famille, c.libelle AS categorie, o.designation, o.marque, o.modele, o.couleur, o.taille, '
             .'o.numero_serie, o.numero_marquage, e.libelle AS etat, d.libelle AS destination, o.disponibilite_cache, o.detention, l.nom AS lieu, o.date_entree, '
-            .'me.libelle AS mode_entree, o.prix_vente_envisage, o.commentaire, o.cree_le, o.modifie_le, ts.libelle AS type_sortie, ms.date_effet AS date_sortie, ms.prix AS prix_sortie'
+            .'me.libelle AS mode_entree, o.prix_vente_envisage, o.commentaire, o.cree_le, o.modifie_le, ts.libelle AS type_sortie, ms.date_effet AS date_sortie, ms.prix AS prix_sortie, o.champs_perso'
             .str_replace(' WHERE ', ' JOIN listes_valeurs me ON me.id = o.mode_entree_id WHERE ', $depuis)
             .' ORDER BY o.date_entree DESC, o.id DESC');
         $requete->execute($parametres);
@@ -255,13 +259,14 @@ final class ObjetDepot
      * Clause FROM … WHERE commune à la liste et à l'export.
      *
      * @param array<string, string> $filtres
+     * @param array{0: list<string>, 1: array<string, int|string|float>} $champs
      *
-     * @return array{0: string, 1: array<string, int|string>}
+     * @return array{0: string, 1: array<string, int|string|float>}
      */
-    private static function filtrer(array $filtres): array
+    private static function filtrer(array $filtres, array $champs = [[], []]): array
     {
-        $conditions = ['o.supprime_le IS NULL'];
-        $parametres = [];
+        $conditions = ['o.supprime_le IS NULL', ...$champs[0]];
+        $parametres = $champs[1];
         $mots = preg_split('/\s+/u', trim($filtres['q'] ?? ''), -1, \PREG_SPLIT_NO_EMPTY) ?: [];
         foreach (\array_slice($mots, 0, 8) as $i => $mot) {
             $conditions[] = "o.recherche_texte LIKE :mot{$i}";
@@ -325,6 +330,7 @@ final class ObjetDepot
             'commentaire' => $s->commentaire,
             'provenance' => $s->provenanceId,
             'proprietaire' => $s->proprietaireId,
+            'champs' => ChampsPersonnalises::encoder($s->champsPerso),
             'recherche' => $s->texteRecherche($code),
         ];
     }
@@ -363,6 +369,7 @@ final class ObjetDepot
             null === $l['don_propose_le'] ? null : new \DateTimeImmutable((string) $l['don_propose_le'], new \DateTimeZone('UTC')),
             null === $l['don_propose_par'] ? null : (int) $l['don_propose_par'],
             null === $l['sortie_id'] ? null : (int) $l['sortie_id'],
+            ChampsPersonnalises::decoder($l['champs_perso'] ?? null),
         );
     }
 }

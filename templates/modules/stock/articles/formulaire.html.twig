@@ -12,6 +12,7 @@
     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
     {% if article %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
     <div class="carte">{% include '@stock/articles/_champs_fiche.html.twig' %}</div>
+    {% include 'composants/champs_perso_saisie.html.twig' with {champs: champs_perso, erreurs: erreurs} only %}
     {% if not article %}
         <fieldset class="carte">
             <legend>{{ t('stock.articles.stock_initial') }}</legend>

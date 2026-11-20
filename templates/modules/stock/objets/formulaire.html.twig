@@ -2,7 +2,7 @@
 
 {% block titre %}{{ objet ? t('stock.objets.modifier', {code: objet.code}) : t('stock.objets.nouveau_dans', {famille: famille.libelle}) }} — {{ parent() }}{% endblock %}
 
-{% block scripts %}<script src="/assets/js/photo.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/assets/js/photo.js" defer></script><script src="/assets/js/champs.js" defer></script>{% endblock %}
 
 {% block contenu %}
 <p><a href="{{ objet ? '/objets/' ~ objet.code : '/objets/nouveau' }}">← {{ objet ? objet.code : t('stock.objets.nouveau') }}</a></p>
@@ -39,6 +39,8 @@
             {% endfor %}
         </div>
     </fieldset>
+
+    {% include 'composants/champs_perso_saisie.html.twig' with {champs: champs_perso, erreurs: erreurs} only %}
 
     <fieldset class="carte">
         <legend>{{ t('stock.objets.sections.suivi') }}</legend>

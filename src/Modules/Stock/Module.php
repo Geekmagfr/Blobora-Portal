@@ -9,6 +9,7 @@ use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
 use PortailAsso\Modules\Stock\Console\FixturesObjets;
+use PortailAsso\Modules\Stock\Console\IndexerChamps;
 use PortailAsso\Modules\Stock\Console\RecalculerQuantites;
 use PortailAsso\Modules\Stock\Console\VerifierDisponibilites;
 use PortailAsso\Modules\Stock\Domain\ActionConfie;
@@ -23,6 +24,7 @@ use PortailAsso\Modules\Stock\Http\PretsController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
 use PortailAsso\Modules\Stock\Http\SortiesController;
 use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
+use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
 use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LiensTiersStock;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
@@ -90,7 +92,14 @@ final class Module extends ModuleAbstrait
 
     public function commandes(Container $conteneur): array
     {
-        return [$conteneur->get(FixturesObjets::class), $conteneur->get(RecalculerQuantites::class), $conteneur->get(VerifierDisponibilites::class)];
+        return [$conteneur->get(FixturesObjets::class), $conteneur->get(RecalculerQuantites::class), $conteneur->get(VerifierDisponibilites::class), $conteneur->get(IndexerChamps::class)];
+    }
+
+    public function ciblesChamps(Container $conteneur): array
+    {
+        $cibles = $conteneur->get(CiblesChampsStock::class);
+
+        return [$cibles->objets(), $cibles->articles()];
     }
 
     public function referencesListes(Container $conteneur): array

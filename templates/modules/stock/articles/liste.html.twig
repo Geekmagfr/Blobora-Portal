@@ -31,6 +31,7 @@
             {% for l in lieux %}<option value="{{ l.valeur }}"{% if filtres.lieu ~ '' == l.valeur %} selected{% endif %}>{{ l.libelle }}</option>{% endfor %}
         </select>
     </div>
+    {% include 'composants/champs_perso_filtres.html.twig' with {definitions: champs_filtres, cp: cp} only %}
     <div class="champ">
         <label class="case"><input type="checkbox" name="a_recommander" value="1"{% if filtres.a_recommander %} checked{% endif %}> {{ t('stock.articles.a_recommander') }}</label>
     </div>
@@ -56,7 +57,7 @@
         {% endfor %}
     </ul>
     {% if pages > 1 %}
-        {% set base = '/articles?q=' ~ filtres.q|url_encode ~ '&categorie=' ~ filtres.categorie ~ '&lieu=' ~ filtres.lieu ~ (filtres.a_recommander ? '&a_recommander=1' : '') %}
+        {% set base = '/articles?q=' ~ filtres.q|url_encode ~ '&categorie=' ~ filtres.categorie ~ '&lieu=' ~ filtres.lieu ~ (filtres.a_recommander ? '&a_recommander=1' : '') ~ (requete_cp ? '&' ~ requete_cp : '') %}
         <nav class="pagination" aria-label="{{ t('core.journal.pagination') }}">
             {% if page > 1 %}<a class="bouton bouton--secondaire" href="{{ base }}&amp;page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
             <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>

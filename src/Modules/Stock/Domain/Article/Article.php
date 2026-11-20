@@ -21,6 +21,8 @@ final readonly class Article
         public ?string $commentaire,
         public int $version,
         public bool $supprime,
+        /** @var array<string, mixed> valeurs des champs personnalisés */
+        public array $champsPerso = [],
     ) {
     }
 

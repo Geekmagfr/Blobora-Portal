@@ -23,6 +23,7 @@ use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+use PortailAsso\Modules\Stock\Service\ChampsStock;
 use PortailAsso\Modules\Stock\Service\GestionArticles;
 
 /**
@@ -44,6 +45,7 @@ final class ArticlesController extends ControleurAbstrait
         private readonly ObjetDepot $objets,
         private readonly InterventionDepot $interventions,
         private readonly JournalLecteur $journal,
+        private readonly ChampsStock $champs,
     ) {
     }
 
@@ -54,7 +56,8 @@ final class ArticlesController extends ControleurAbstrait
         $lieu = (int) (\is_string($requete->query('lieu')) ? $requete->query('lieu') : 0);
         $aRecommander = '1' === $requete->query('a_recommander');
         $page = max(1, (int) (\is_string($requete->query('page')) ? $requete->query('page') : 1));
-        [$lignes, $total] = $this->articles->rechercher(['q' => $q, 'categorie' => $categorie, 'lieu' => $lieu, 'a_recommander' => $aRecommander], $page);
+        $cp = $this->champs->filtres($this->champs->articles(), null, $requete->query('cp'), 'a');
+        [$lignes, $total] = $this->articles->rechercher(['q' => $q, 'categorie' => $categorie, 'lieu' => $lieu, 'a_recommander' => $aRecommander], $page, $cp['conditions']);
 
         return $this->vues->reponse('@stock/articles/liste.html.twig', [
             'lignes' => $lignes,
@@ -65,6 +68,9 @@ final class ArticlesController extends ControleurAbstrait
             'categories' => $this->gestion->valeursProposees('stock.categorie_article'),
             'lieux' => $this->optionsLieux(false),
             'nombre_a_recommander' => $this->articles->nombreARecommander(),
+            'champs_filtres' => $cp['definitions'],
+            'cp' => $cp['retenues'],
+            'requete_cp' => $cp['requete'],
         ], $requete);
     }
 
@@ -205,6 +211,7 @@ final class ArticlesController extends ControleurAbstrait
             'saisie' => $requete->toutPost(),
             'ouvert' => $ouvert,
             'historique' => $this->journal->historique(GestionArticles::TYPE, $article->id, 30),
+            'caracteristiques' => $this->champs->consultation($this->champs->articles(), null, null, $article->champsPerso),
         ], $requete, $statut);
     }
 
@@ -218,6 +225,7 @@ final class ArticlesController extends ControleurAbstrait
             'article' => $article,
             'valeurs' => $valeurs + array_fill_keys(self::CHAMPS, ''),
             'erreurs' => $erreurs,
+            'champs_perso' => $this->champs->saisie($this->champs->articles(), $this->champs->definitionsArticles(), $article->champsPerso ?? [], $requete->estEcriture() ? $requete->post('cp', []) : null),
         ] + $this->optionsFiche($article), $requete, $statut);
     }
 

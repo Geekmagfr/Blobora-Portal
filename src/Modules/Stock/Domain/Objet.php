@@ -36,6 +36,8 @@ final readonly class Objet
         public ?\DateTimeImmutable $donProposeLe = null,
         public ?int $donProposePar = null,
         public ?int $sortieId = null,
+        /** @var array<string, mixed> valeurs des champs personnalisés (SPECIFICATION.md §7.1) */
+        public array $champsPerso = [],
     ) {
     }
 
