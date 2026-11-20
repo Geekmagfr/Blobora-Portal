@@ -192,12 +192,27 @@ Les migrations ne sont jamais destructrices sans mention explicite dans `CHANGEL
 
 ## 8. Tâches planifiées
 
-Les tâches (purge de la corbeille, fichiers orphelins, retards de prêt, tiers à anonymiser, vérification des disponibilités) s'exécutent :
+Le portail fait régulièrement du ménage (sessions fermées et tentatives de connexion de plus de 30 jours ; plus tard : corbeille, fichiers orphelins, retards de prêt…). Trois façons de les déclencher, dans l'ordre de préférence :
 
-- par un **cron externe** (recommandé) appelant toutes les heures `https://votre-site/cron/<jeton>` — le jeton est affiché une fois dans *Paramètres → Maintenance* ; exemple : `0 * * * * curl -fsS https://votre-site/cron/XXXX > /dev/null` ;
-- ou, à défaut, de manière **paresseuse** : à la connexion d'un gestionnaire si la dernière exécution date de plus de 24 h.
+1. **Cron du serveur (VPS, recommandé)** — aucune adresse secrète n'est exposée. Ouvrir la crontab de l'utilisateur du serveur web :
 
-Chaque exécution est tracée dans *Maintenance → Tâches*.
+   ```bash
+   sudo crontab -u www-data -e
+   ```
+
+   et ajouter la ligne affichée dans *Paramètres → Tâches automatiques* (chemin adapté à l'installation) :
+
+   ```
+   7 * * * * php /var/www/portail-asso/bin/console taches >/dev/null 2>&1
+   ```
+
+   Les tâches dues s'exécutent toutes les heures. Pour tout lancer à la main : `php bin/console taches --toutes --verbeux`.
+
+2. **Adresse secrète (hébergement mutualisé sans cron)** — *Paramètres → Générer une adresse secrète* affiche **une seule fois** une adresse `https://votre-site/cron/<jeton>` à appeler toutes les heures par un service de cron externe (exemple : `0 * * * * curl -fsS https://votre-site/cron/<jeton> >/dev/null`). Seule une empreinte du jeton est conservée ; en générer une nouvelle invalide l'ancienne. Attention : l'adresse complète apparaît dans le journal d'accès du serveur web.
+
+3. **Mode paresseux (filet de sécurité)** — si rien n'a tourné depuis 24 heures, les tâches s'exécutent à la connexion d'un gestionnaire ou d'un administrateur.
+
+Chaque exécution est tracée (date, tâche, déclencheur, résultat) dans *Paramètres → Tâches automatiques* ; le bouton *Exécuter toutes les tâches maintenant* les lance immédiatement.
 
 ## 9. Sauvegarde et restauration
 

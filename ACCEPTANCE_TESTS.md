@@ -70,7 +70,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 
 | # | Critère | Vérif. |
 |---|---|---|
-| 4.1 | `JournalWriter::ecrire()` insère une ligne complète (`le`, `utilisateur_id`, `utilisateur_nom`, `entite_type`, `entite_id`, `entite_code`, `type_evenement`, `champ`, `ancienne_valeur`, `nouvelle_valeur`, `commentaire`, `contexte`) ; appelé dans une transaction annulée, la ligne n'existe pas ; appelé hors transaction, il lève une exception | AUTO |
+| 4.1 | `JournalWriter::ecrire()` insère une ligne complète (`le`, `utilisateur_id`, `entite_type`, `entite_id`, `entite_code`, `type_evenement`, `champ`, `ancienne_valeur`, `nouvelle_valeur`, `commentaire`, `contexte`) ; appelé dans une transaction annulée, la ligne n'existe pas ; appelé hors transaction, il lève une exception. Pas de copie du nom de l'auteur ; valeurs des données personnelles non conservées (ADR 0016) | AUTO |
 | 4.2 | Aucun code de l'application n'émet `UPDATE` ou `DELETE` sur `journal` (test statique par grep sur `src/` + test d'intégration avec un utilisateur SQL privé de ces droits) | AUTO |
 | 4.3 | Historique d'une entité : `/journal/{entite_type}/{entite_id}` affiche les événements du plus récent au plus ancien, lisibles (« Sophie — Modification état : Bon état → À réparer ») | AUTO + VPS |
 | 4.4 | Journal d'administration : filtres utilisateur, type, période, entité ; pagination ; réservé à `core.journal.consulter` | AUTO |

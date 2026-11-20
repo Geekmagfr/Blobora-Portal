@@ -50,6 +50,8 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 - Nom de stockage aléatoire (UUID), sans lien avec le nom fourni ; stockage dans `var/uploads/` **hors racine web**, servi par `/media/{uuid}` qui applique les droits et le masquage public.
 - Aucune exécution possible dans le stockage (hors racine ; `.htaccess` de secours pour la variante « tout dans la racine »).
 - Suppression physique uniquement si `fichiers.nb_references = 0` et hors délai de grâce ; purge des orphelins réservée à l'administrateur et journalisée.
+- Limites : taille (`fichiers.taille_max_mo`, 10 Mo par défaut, en plus de `upload_max_filesize`), 40 millions de pixels (bombes de décompression), redimensionnement à 1600 px et miniature de 320 px ; orientation EXIF appliquée avant ré-encodage.
+- `/media/{uuid}` : fichier `public` (logo de l'association) servi à tous ; sinon connexion exigée (403), les modules pouvant restreindre davantage ; identifiant inconnu → 404. `X-Content-Type-Options: nosniff`, `Content-Disposition: inline` avec un nom neutre, cache long `private` pour les fichiers non publics.
 
 ## 7. URL et identifiants
 
@@ -72,7 +74,8 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 ## 9. Journaux et logs
 
 - Le `journal` métier (ajout seul) et les logs techniques (`var/logs/`) ne contiennent jamais : mot de passe, jeton de session, jeton de réinitialisation ou d'API, clé secrète, contenu de fichier.
-- Les adresses IP ne sont conservées que dans `tentatives_connexion` (30 jours).
+- Les adresses IP ne sont conservées que dans `tentatives_connexion` (30 jours, purgées par la tâche `core.purge_tentatives`).
+- **Données personnelles dans le journal (ADR 0016)** : l'auteur est référencé par son identifiant de compte, sans copie de son nom ; pour l'identifiant, le nom et l'e-mail d'un compte (et plus tard les coordonnées d'un tiers), le journal note que le champ a changé, sans en conserver les valeurs. Une anonymisation efface donc vraiment la personne, journal compris.
 - Les erreurs affichées à l'utilisateur sont génériques ; le détail technique va dans les logs serveur.
 
 ## 10. Corbeille, archives, anonymisation
@@ -84,7 +87,8 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 ## 11. Maintenance et tâches planifiées
 
 - Écran de maintenance réservé à l'administrateur.
-- `/cron/{jeton}` : jeton comparé en temps constant, verrou contre l'exécution concurrente, journalisation de chaque exécution.
+- `/cron/{jeton}` : jeton de 32 octets aléatoires affiché une seule fois, seule son empreinte SHA-256 est conservée (`parametres.cron.jeton_hash`, valeur jamais recopiée dans le journal) ; comparaison en temps constant ; jeton absent ou faux → 404 ; verrou contre l'exécution concurrente (409) ; chaque exécution tracée dans `taches_executions`. Le chemin est masqué (`/cron/***`) dans les logs du portail, **mais le journal d'accès d'Apache contient l'URL complète** : préférer le cron du serveur (`bin/console taches`), qui n'expose aucun jeton ; sinon, régénérer le jeton en cas de doute.
+- Mode paresseux : à la connexion d'un gestionnaire ou d'un administrateur, si aucune tâche n'a tourné depuis 24 h ; une erreur n'empêche jamais la connexion.
 - Le mode démo ne peut être activé sur une base contenant des données réelles ; sa suppression n'agit que sur `is_demo = 1`.
 
 ## 12. Dépendances et chaîne de construction
