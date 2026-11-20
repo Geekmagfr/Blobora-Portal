@@ -154,7 +154,7 @@ tiers_id FK, qualite_id FK listes_valeurs (`qualite_tiers`), depuis_le DATE NULL
 | champs_perso | JSON NULL | `{"code_champ": valeur}` |
 | recherche_texte | TEXT | concaténation (code, désignation, marque, modèle, couleur, n° de série et de marquage, taille, commentaire) recalculée à chaque enregistrement ; recherche par `LIKE` sur chaque mot (insensible à la casse et aux accents par la collation `utf8mb4_unicode_ci`, codes partiels compris) — un index FULLTEXT ne trouve pas les fragments de code |
 | disponibilite_cache | ENUM('disponible','reserve','prete','en_intervention','confie_depose','confie_en_cours','confie_a_recuperer','sorti','corbeille') | cache, voir §9 |
-| sortie_id | BIGINT NULL | mouvement de sortie définitive, si sorti ; clé étrangère ajoutée en phase 13 |
+| sortie_id | FK mouvements_objets NULL | mouvement de sortie définitive tant que l'objet est sorti (objet de l'association seulement, CHECK) ; remis à NULL par l'annulation de la sortie |
 | version, is_demo, supprime_le, cree_par, cree_le, modifie_le | | |
 
 Index : (famille_id, categorie_id), lieu_id, etat_id, destination_id, mode_entree_id, disponibilite_cache, date_entree, numero_serie, numero_marquage, proprietaire_id.
@@ -274,15 +274,18 @@ Pièces consommées. id, intervention_id FK, article_id FK, lieu_id FK, quantite
 |---|---|---|
 | id | PK | |
 | objet_id | FK objets | |
-| type | ENUM('entree','changement_lieu','sortie','retour_proprietaire','depot_confie') | |
+| type | ENUM('entree','changement_lieu','sortie','retour_proprietaire','depot_confie','annulation_sortie') | |
+| date_effet | DATE NULL | date de la sortie, saisie (peut précéder l'enregistrement) ; obligatoire pour une sortie (CHECK) |
 | date | DATETIME | |
 | lieu_avant_id, lieu_apres_id | FK lieux NULL | |
-| type_sortie_id | FK listes_valeurs (`type_sortie`) NULL | vendu, donné, détruit, perdu, transféré |
+| type_sortie_id | FK listes_valeurs (`type_sortie`) NULL | vendu, donné, détruit, perdu, transféré ; obligatoire pour une sortie (CHECK) |
 | tiers_id | FK tiers NULL | acquéreur, donataire, structure destinataire, propriétaire |
 | prix | DECIMAL(8,2) NULL | vente |
 | commentaire | TEXT NULL | |
 | cree_par | FK utilisateurs | |
 | is_demo, cree_le | | |
+
+*`stock/0009_sorties` (phase 13) ajoute `date_effet`, le type `annulation_sortie`, la clé étrangère `stock_objets.sortie_id` et les CHECK de sortie. Le prix réel d'une vente est dans `prix` (le prix envisagé reste sur l'objet, les deux sont conservés). La disponibilité d'un objet dont `sortie_id` est renseigné est `sorti` ; `bin/console stock:verifier-disponibilites [--corriger]` recalcule toutes les disponibilités et signale les écarts avec le cache.*
 
 ### `mouvements_articles` (table `stock_mouvements_articles`)
 | Colonne | Type | Notes |

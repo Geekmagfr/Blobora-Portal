@@ -80,6 +80,9 @@ final class ObjetsController extends ControleurAbstrait
             $valeur = $requete->query($nom);
             $filtres[$nom] = \is_string($valeur) ? trim($valeur) : '';
         }
+        if (!\in_array($filtres['vue'], ['', 'archives', 'tous'], true)) {
+            $filtres['vue'] = '';
+        }
         $page = max(1, (int) $requete->query('page', '1'));
         [$lignes, $total] = $this->objets->rechercher($filtres, $page);
         $miniatures = $this->photos->principales(GestionObjets::TYPE, array_map(static fn (array $l): int => (int) $l['id'], $lignes));
@@ -100,13 +103,15 @@ final class ObjetsController extends ControleurAbstrait
             'page' => $page,
             'pages' => max(1, (int) ceil($total / ObjetDepot::PAR_PAGE)),
             'filtres' => $filtres,
-            'filtres_actifs' => \count(array_filter($filtres, static fn (string $v): bool => '' !== $v)) - ('' !== $filtres['q'] ? 1 : 0),
+            'filtres_actifs' => \count(array_filter($filtres, static fn (string $v): bool => '' !== $v)) - ('' !== $filtres['q'] ? 1 : 0) - ('' !== $filtres['vue'] ? 1 : 0),
             'requete_filtres' => http_build_query(array_filter($filtres, static fn (string $v): bool => '' !== $v)),
             'familles' => $this->familles->toutes(),
             'categories' => $categories,
             'etats' => $this->listes->valeursActives('stock.etat'),
             'destinations' => $this->listes->valeursActives('stock.destination'),
             'lieux' => $this->lieux->tous(),
+            'types_sortie' => $this->listes->valeursActives('stock.type_sortie'),
+            'ventes' => 'archives' === $filtres['vue'] ? $this->objets->ventes($filtres) : null,
         ], $requete);
     }
 
@@ -221,6 +226,7 @@ final class ObjetsController extends ControleurAbstrait
     public function edition(Request $requete, string $code): Response
     {
         $objet = $this->trouver($code);
+        $this->exigerModifiable($requete, $objet);
 
         return $this->formulaire($requete, $this->familleDe($objet), $objet, self::valeurs($objet), []);
     }
@@ -228,6 +234,7 @@ final class ObjetsController extends ControleurAbstrait
     public function enregistrer(Request $requete, string $code): Response
     {
         $objet = $this->trouver($code);
+        $this->exigerModifiable($requete, $objet);
         try {
             $erreurs = $this->gestion->modifier($objet, $requete->toutPost(), $this->utilisateur($requete));
         } catch (OperationRefusee $e) {
@@ -269,6 +276,14 @@ final class ObjetsController extends ControleurAbstrait
         return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.objets.messages.deplace', 'succes', ['lieu' => (string) $this->lieux->parId((int) $saisie['lieu'])?->nom]);
     }
 
+    /** Fiche archivée (objet sorti) : seul un gestionnaire la corrige (SPECIFICATION.md §19). */
+    private function exigerModifiable(Request $requete, Objet $objet): void
+    {
+        if ($objet->estArchive() && !$this->policy->autorise($this->utilisateur($requete), Permissions::SORTIE_GERER)) {
+            throw HttpException::interdit();
+        }
+    }
+
     public function trouver(string $code): Objet
     {
         $objet = $this->objets->parCode(strtoupper($code));
@@ -302,12 +317,25 @@ final class ObjetsController extends ControleurAbstrait
             'proprietaire' => null === $objet->proprietaireId ? null : ['id' => $objet->proprietaireId, 'nom' => $this->tiers->nomDe($objet->proprietaireId)],
             'confie' => $this->contexteConfie($objet),
             'pret_actif' => $this->pretActif($objet),
+            'sortie' => null === $objet->sortieId ? null : $this->sortieDe($objet->sortieId),
+            'sortable' => !$objet->estConfie() && !$objet->estArchive() && !$objet->supprime,
             'pretable' => $famille->pretable && Disponibilite::Disponible === $objet->disponibilite,
             'interventions' => $this->interventions->pourObjet($objet->id),
             'pieces_recuperees' => $this->articles->recupereesSur($objet->id),
             'peut_signaler' => !$objet->supprime && Disponibilite::Sorti !== $objet->disponibilite,
             'aujourdhui' => new \DateTimeImmutable('today'),
         ];
+    }
+
+    /** @return array<string, mixed>|null type, date, prix, destinataire (nom si permis), auteur */
+    private function sortieDe(int $mouvementId): ?array
+    {
+        $sortie = $this->mouvements->detailSortie($mouvementId);
+        if (null === $sortie) {
+            return null;
+        }
+
+        return $sortie + ['tiers_nom' => null === $sortie['tiers_id'] ? null : $this->tiers->nomDe($sortie['tiers_id'])];
     }
 
     /** @return array{id: int, code: string, reserve: bool, retour_prevu: \DateTimeImmutable, en_retard: bool}|null */

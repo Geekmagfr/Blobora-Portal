@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.sorties.titre') }} — {{ objet.code }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/objets/{{ objet.code }}">← {{ objet.code }}</a></p>
+<h1>{{ t('stock.sorties.titre') }}</h1>
+<p class="note"><span class="code-objet">{{ objet.code }}</span> {{ objet.designation }}</p>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('stock.sorties.erreurs.formulaire') }}</p>{% endif %}
+<p class="alerte alerte--info">{{ t('stock.sorties.explication') }}</p>
+{% if interventions_ouvertes > 0 %}<p class="alerte alerte--alerte">{{ t('stock.sorties.interventions_annulees', {nombre: interventions_ouvertes}) }}</p>{% endif %}
+
+<form method="post" action="/objets/{{ objet.code }}/sortie" class="formulaire carte" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version }}">
+    {% include 'composants/champ.html.twig' with {nom: 'type_sortie', libelle: 'stock.sorties.champs.type', type: 'select', options: [{valeur: '', libelle: 'stock.sorties.choisir'}]|merge(options_types), valeur: valeurs.type_sortie, erreur: erreurs.type_sortie ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'date', libelle: 'stock.sorties.champs.date', type: 'date', valeur: valeurs.date, erreur: erreurs.date ?? null, attributs: {max: aujourdhui}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'tiers', libelle: 'stock.sorties.champs.tiers', aide: 'stock.sorties.aides.tiers', type: 'select', requis: false,
+        options: [{valeur: '', libelle: 'stock.sorties.aucun_tiers'}]|merge(options_tiers), valeur: valeurs.tiers, erreur: erreurs.tiers ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'prix', libelle: 'stock.sorties.champs.prix', aide: 'stock.sorties.aides.prix',
+        type: 'text', requis: false, valeur: valeurs.prix, erreur: erreurs.prix ?? null, attributs: {inputmode: 'decimal'}} only %}
+    {% if objet.prixVenteEnvisage is not null %}<p class="note">{{ t('stock.sorties.prix_envisage', {prix: objet.prixVenteEnvisage|number_format(2, ',', ' ')}) }}</p>{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'stock.sorties.champs.commentaire', type: 'textarea', requis: false, valeur: valeurs.commentaire, erreur: erreurs.commentaire ?? null} only %}
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">📦</span> {{ t('stock.sorties.enregistrer') }}</button>
+        <a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}">{{ t('stock.sorties.annuler_saisie') }}</a>
+    </div>
+</form>
+{% endblock %}

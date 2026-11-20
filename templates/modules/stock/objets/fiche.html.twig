@@ -7,6 +7,30 @@
 {% block contenu %}
 {% include '@stock/objets/_entete.html.twig' %}
 {% if erreurs_action.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs_action.general) }}</p>{% endif %}
+{% if sortie %}
+    <section class="carte carte--archive" aria-labelledby="titre-sortie" id="sortie">
+        <h2 id="titre-sortie">{{ t('stock.sorties.titre_fiche', {type: sortie.type_sortie, date: sortie.date_effet|date('d/m/Y')}) }}</h2>
+        <dl class="consultation">
+            {% if sortie.tiers_id %}<dt>{{ t('stock.sorties.champs.tiers') }}</dt><dd>{% if peut('core.tiers.consulter') %}<a href="/tiers/{{ sortie.tiers_id }}">{{ sortie.tiers_nom }}</a>{% else %}{{ t('stock.sorties.tiers_masque') }}{% endif %}</dd>{% endif %}
+            {% if sortie.prix is not null %}<dt>{{ t('stock.sorties.champs.prix') }}</dt><dd>{{ sortie.prix|number_format(2, ',', ' ') }} €{% if objet.prixVenteEnvisage is not null %} <span class="note">({{ t('stock.sorties.prix_envisage', {prix: objet.prixVenteEnvisage|number_format(2, ',', ' ')}) }})</span>{% endif %}</dd>{% endif %}
+            {% if sortie.commentaire %}<dt>{{ t('stock.sorties.champs.commentaire') }}</dt><dd>{{ sortie.commentaire|nl2br }}</dd>{% endif %}
+            <dt>{{ t('stock.sorties.enregistree_par') }}</dt><dd>{{ sortie.auteur }}</dd>
+        </dl>
+        <p class="note">{{ t('stock.sorties.archive_explication') }}</p>
+        {% if peut('stock.sortie.gerer') %}
+            <details class="confirmation">
+                <summary class="bouton bouton--secondaire"><span aria-hidden="true">↶</span> {{ t('stock.sorties.annuler') }}</summary>
+                <form method="post" action="/objets/{{ objet.code }}/sortie/annuler">
+                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                    <input type="hidden" name="version" value="{{ objet.version }}">
+                    <p class="note">{{ t('stock.sorties.aides.annuler', {lieu: lieu.nom ?? ''}) }}</p>
+                    {% include 'composants/champ.html.twig' with {nom: 'motif', identifiant: 'motif-annulation-sortie', libelle: 'stock.sorties.champs.motif', type: 'textarea', valeur: ''} only %}
+                    <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">↶</span> {{ t('stock.sorties.annuler') }}</button>
+                </form>
+            </details>
+        {% endif %}
+    </section>
+{% endif %}
 {% if confie %}{% include '@stock/objets/_confie.html.twig' %}{% endif %}
 {% if pieces_recuperees is not empty %}
     {% import '@stock/articles/_macros.html.twig' as m %}
@@ -36,7 +60,7 @@
                 <li class="galerie__photo{{ photo.principale ? ' galerie__photo--principale' : '' }}" id="photo-{{ photo.id }}">
                     <a href="/media/{{ photo.uuid }}"><img src="/media/{{ photo.uuid }}/miniature" alt="{{ t('stock.photos.alt', {numero: loop.index, code: objet.code}) }}" loading="lazy"></a>
                     {% if photo.principale %}<span class="pastille pastille--info">{{ t('stock.photos.principale') }}</span>{% endif %}
-                    {% if peut('stock.photo.gerer') %}
+                    {% if peut('stock.photo.gerer') and (not sortie or peut('stock.sortie.gerer')) %}
                         <div class="galerie__actions">
                             {% if not photo.principale %}
                                 <form method="post" action="/objets/{{ objet.code }}/photos/{{ photo.id }}/principale">
@@ -70,7 +94,7 @@
             {% endfor %}
         </ul>
     {% endif %}
-    {% if peut('stock.photo.gerer') %}
+    {% if peut('stock.photo.gerer') and (not sortie or peut('stock.sortie.gerer')) %}
         <div class="carte" id="ajouter-photo">
             <h2>{{ t('stock.photos.actions.ajouter') }}</h2>
             <div class="photos-ajout">

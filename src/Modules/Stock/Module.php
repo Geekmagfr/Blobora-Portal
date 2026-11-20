@@ -10,6 +10,7 @@ use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
 use PortailAsso\Modules\Stock\Console\FixturesObjets;
 use PortailAsso\Modules\Stock\Console\RecalculerQuantites;
+use PortailAsso\Modules\Stock\Console\VerifierDisponibilites;
 use PortailAsso\Modules\Stock\Domain\ActionConfie;
 use PortailAsso\Modules\Stock\Http\ArticlesController;
 use PortailAsso\Modules\Stock\Http\ConfiesController;
@@ -20,6 +21,7 @@ use PortailAsso\Modules\Stock\Http\ObjetsController;
 use PortailAsso\Modules\Stock\Http\PhotosObjetController;
 use PortailAsso\Modules\Stock\Http\PretsController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
+use PortailAsso\Modules\Stock\Http\SortiesController;
 use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LiensTiersStock;
@@ -51,7 +53,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '0.2.0';
+        return '0.3.0';
     }
 
     public function permissions(): array
@@ -88,7 +90,7 @@ final class Module extends ModuleAbstrait
 
     public function commandes(Container $conteneur): array
     {
-        return [$conteneur->get(FixturesObjets::class), $conteneur->get(RecalculerQuantites::class)];
+        return [$conteneur->get(FixturesObjets::class), $conteneur->get(RecalculerQuantites::class), $conteneur->get(VerifierDisponibilites::class)];
     }
 
     public function referencesListes(Container $conteneur): array
@@ -111,6 +113,10 @@ final class Module extends ModuleAbstrait
         $routes->post($objet, [ObjetsController::class, 'enregistrer'], ['nom' => 'stock.objets.enregistrer', 'permission' => Permissions::OBJET_MODIFIER]);
         $routes->get($objet.'/deplacer', [ObjetsController::class, 'formulaireDeplacer'], ['nom' => 'stock.objets.deplacer_formulaire', 'permission' => Permissions::OBJET_DEPLACER]);
         $routes->post($objet.'/deplacer', [ObjetsController::class, 'deplacer'], ['nom' => 'stock.objets.deplacer', 'permission' => Permissions::OBJET_DEPLACER]);
+        $sortie = ['permission' => Permissions::SORTIE_GERER];
+        $routes->get($objet.'/sortie', [SortiesController::class, 'formulaire'], ['nom' => 'stock.sorties.formulaire'] + $sortie);
+        $routes->post($objet.'/sortie', [SortiesController::class, 'sortir'], ['nom' => 'stock.sorties.sortir'] + $sortie);
+        $routes->post($objet.'/sortie/annuler', [SortiesController::class, 'annuler'], ['nom' => 'stock.sorties.annuler'] + $sortie);
         $actionsConfie = implode('|', array_map(static fn (ActionConfie $a): string => $a->value, ActionConfie::cases()));
         $routes->post($objet.'/confie/{action:'.$actionsConfie.'}', [ConfiesController::class, 'avancer'], ['nom' => 'stock.confies.avancer', 'permission' => Permissions::CONFIE_GERER]);
         $routes->post($objet.'/don/proposer', [ConfiesController::class, 'proposerDon'], ['nom' => 'stock.confies.don_proposer', 'permission' => Permissions::CONFIE_GERER]);

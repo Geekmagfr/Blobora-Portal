@@ -195,7 +195,19 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 12.7 | « À recommander » : filtre de la liste et widget du tableau de bord ; lecteur : consultation seulement (403 sur les écritures) | AUTO |
 | 12.8 | Liste et fiche article utilisables à 360 px | VPS |
 
-- **Phase 13 — Sorties et ventes** : sortie définitive avec type, tiers (obligatoire selon type), prix ; archives consultables et non modifiables par un bénévole ; `disponibilite_cache` complet et `bin/console stock:verifier-disponibilites` sans écart sur le jeu de test ; tag `v0.2.0`.
+### Phase 13 — Sorties et ventes (`phase-13-sorties-ventes`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 13.1 | Vente : acquéreur et prix obligatoires, date non future, prix envisagé proposé et conservé avec le prix réel ; conflit de version 409 | AUTO |
+| 13.2 | Fiche archivée : type, date, prix, acquéreur ; consultable par tous ; non modifiable par un bénévole (correction, déplacement, photos : 403 ou refus) ; corrigeable par un gestionnaire | AUTO |
+| 13.3 | Archives : masquées de la liste Stock, vue « Archives » avec filtres (type, période de sortie) et total des ventes ; export avec type, date et prix de sortie | AUTO |
+| 13.4 | Blocages : prêt ou réservation en cours → refus ; interventions ouvertes annulées (« Objet sorti ») ; objet confié → refus ; destruction sans destinataire | AUTO |
+| 13.5 | Annulation d'une sortie (gestionnaire, motif obligatoire) : retour en stock dans son lieu, mouvement et journal | AUTO |
+| 13.6 | `bin/console stock:verifier-disponibilites` sans écart sur le jeu de test ; écart signalé (code 1) puis corrigé avec `--corriger` | AUTO |
+| 13.7 | Bouton « Vendre / Sortir » réservé au gestionnaire (403 pour le bénévole) | AUTO |
+| 13.8 | Formulaire de sortie et fiche archivée utilisables à 360 px ; tag `v0.2.0` et archive de la release | VPS |
+
 
 ## Jalon 3 — L'association s'organise (résumé)
 

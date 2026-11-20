@@ -41,6 +41,9 @@ final class ExportController extends ControleurAbstrait
         'commentaire' => 'stock.objets.champs.commentaire',
         'cree_le' => 'stock.export.colonnes.cree_le',
         'modifie_le' => 'stock.export.colonnes.modifie_le',
+        'type_sortie' => 'stock.sorties.champs.type',
+        'date_sortie' => 'stock.sorties.champs.date',
+        'prix_sortie' => 'stock.sorties.champs.prix',
     ];
 
     public function __construct(
@@ -66,7 +69,7 @@ final class ExportController extends ControleurAbstrait
                 $cellules[] = match ($colonne) {
                     'disponibilite_cache' => $this->traducteur->t('stock.disponibilites.'.$valeur),
                     'detention' => $this->traducteur->t('stock.export.detentions.'.$valeur),
-                    'prix_vente_envisage' => $csv->montant(null === $valeur ? null : (string) $valeur),
+                    'prix_vente_envisage', 'prix_sortie' => $csv->montant(null === $valeur ? null : (string) $valeur),
                     // Horodatages en base en UTC : ISO 8601 avec le fuseau.
                     'cree_le', 'modifie_le' => (new \DateTimeImmutable((string) $valeur, new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'),
                     default => null === $valeur ? null : (string) $valeur,

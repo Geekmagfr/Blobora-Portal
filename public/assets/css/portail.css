@@ -290,3 +290,6 @@ input[type="file"] { width: 100%; min-height: 44px; padding: .5rem 0; }
 .liste-simple li, .liste-mouvements li { padding: .4rem 0; border-bottom: 1px solid var(--couleur-bordure); overflow-wrap: anywhere; }
 .liste-simple li:last-child, .liste-mouvements li:last-child { border-bottom: 0; }
 form.en-ligne { display: inline-block; margin-left: .5rem; }
+
+/* Fiche archivée (phase 13). */
+.carte--archive { border-left: 4px solid var(--couleur-attenue); background: var(--couleur-surface); }
