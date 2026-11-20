@@ -30,6 +30,9 @@ final class Vues
     /** @var ?\Closure(?Utilisateur): list<array{libelle: string, url: string}> */
     private ?\Closure $navigation = null;
 
+    /** @var (\Closure(Utilisateur, string): bool)|null */
+    private ?\Closure $autorisation = null;
+
     public function __construct(
         string $dossierTemplates,
         ?string $dossierCache,
@@ -51,6 +54,13 @@ final class Vues
         $this->twig->addFunction(new TwigFunction('t', $this->traducteur->t(...)));
         $this->twig->addFunction(new TwigFunction('url', $this->routes->url(...)));
         $this->twig->addFunction(new TwigFunction('route_existe', $this->routes->aNom(...)));
+        // peut('stock.objet.modifier') : pour afficher ou masquer un bouton. Jamais une protection :
+        // la permission est vérifiée côté serveur par la route.
+        $this->twig->addFunction(new TwigFunction('peut', function (array $contexte, string $permission): bool {
+            $utilisateur = $contexte['utilisateur'] ?? null;
+
+            return null !== $this->autorisation && $utilisateur instanceof Utilisateur && ($this->autorisation)($utilisateur, $permission);
+        }, ['needs_context' => true]));
         $this->twig->addGlobal('app', [
             'version' => $this->version,
             'env' => $this->environnement->value,
@@ -74,7 +84,12 @@ final class Vues
         $this->association = $association;
     }
 
-    /** @param \Closure(?Utilisateur): list<array{libelle: string, url: string}> $navigation */
+    /** @param \Closure(Utilisateur, string): bool $autorisation */
+    public function definirAutorisation(\Closure $autorisation): void
+    {
+        $this->autorisation = $autorisation;
+    }
+
     public function definirNavigation(\Closure $navigation): void
     {
         $this->navigation = $navigation;

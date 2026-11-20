@@ -159,6 +159,7 @@ final class Kernel
 
             $vues = new Vues($racine.'/templates', Environnement::Test === $env ? null : $cache, $env, $c->get(Traducteur::class), $c->get(RouteCollection::class), self::VERSION);
             $vues->definirNavigation(static fn (?Utilisateur $u): array => $kernel->navigation($u));
+            $vues->definirAutorisation(static fn (Utilisateur $u, string $permission): bool => $c->get(Policy::class)->autorise($u, $permission));
             $vues->definirAssociation(static fn (): array => $kernel->association());
             foreach ($c->get(ModuleRegistry::class)->dossiersTemplates() as $id => $dossier) {
                 $vues->ajouterEspaceDeNoms($id, $dossier);
