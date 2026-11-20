@@ -92,6 +92,51 @@ final class ObjetDepot
      */
     public function rechercher(array $filtres, int $page): array
     {
+        [$depuis, $parametres] = self::filtrer($filtres);
+
+        $compte = $this->connexion->pdo()->prepare('SELECT COUNT(*)'.$depuis);
+        $compte->execute($parametres);
+        $total = (int) $compte->fetchColumn();
+
+        $requete = $this->connexion->pdo()->prepare('SELECT o.id, o.code, o.designation, o.marque, o.modele, o.date_entree, o.disponibilite_cache, '
+            .'f.libelle AS famille, c.libelle AS categorie, l.nom AS lieu, e.libelle AS etat, e.couleur AS etat_couleur, d.libelle AS destination'
+            .$depuis.' ORDER BY o.date_entree DESC, o.id DESC LIMIT '.self::PAR_PAGE.' OFFSET '.(max(1, $page) - 1) * self::PAR_PAGE);
+        $requete->execute($parametres);
+
+        return [array_values(array_filter($requete->fetchAll(), 'is_array')), $total];
+    }
+
+    /**
+     * Toutes les colonnes du noyau, libellés résolus, pour l'export CSV de la liste filtrée.
+     * Les lignes sont lues une à une (pas de tableau en mémoire pour un gros stock).
+     *
+     * @param array<string, string> $filtres
+     *
+     * @return \Generator<int, array<string, mixed>>
+     */
+    public function pourExport(array $filtres): \Generator
+    {
+        [$depuis, $parametres] = self::filtrer($filtres);
+        $requete = $this->connexion->pdo()->prepare('SELECT o.code, f.libelle AS famille, c.libelle AS categorie, o.designation, o.marque, o.modele, o.couleur, o.taille, '
+            .'o.numero_serie, o.numero_marquage, e.libelle AS etat, d.libelle AS destination, o.disponibilite_cache, o.detention, l.nom AS lieu, o.date_entree, '
+            .'me.libelle AS mode_entree, o.prix_vente_envisage, o.commentaire, o.cree_le, o.modifie_le'
+            .str_replace(' WHERE ', ' JOIN listes_valeurs me ON me.id = o.mode_entree_id WHERE ', $depuis)
+            .' ORDER BY o.date_entree DESC, o.id DESC');
+        $requete->execute($parametres);
+        while (\is_array($ligne = $requete->fetch())) {
+            yield $ligne;
+        }
+    }
+
+    /**
+     * Clause FROM … WHERE commune à la liste et à l'export.
+     *
+     * @param array<string, string> $filtres
+     *
+     * @return array{0: string, 1: array<string, int|string>}
+     */
+    private static function filtrer(array $filtres): array
+    {
         $conditions = ['o.supprime_le IS NULL'];
         $parametres = [];
         $mots = preg_split('/\s+/u', trim($filtres['q'] ?? ''), -1, \PREG_SPLIT_NO_EMPTY) ?: [];
@@ -119,16 +164,7 @@ final class ObjetDepot
             .'JOIN stock_lieux l ON l.id = o.lieu_id JOIN listes_valeurs e ON e.id = o.etat_id JOIN listes_valeurs d ON d.id = o.destination_id '
             .'WHERE '.implode(' AND ', $conditions);
 
-        $compte = $this->connexion->pdo()->prepare('SELECT COUNT(*)'.$depuis);
-        $compte->execute($parametres);
-        $total = (int) $compte->fetchColumn();
-
-        $requete = $this->connexion->pdo()->prepare('SELECT o.id, o.code, o.designation, o.marque, o.modele, o.date_entree, o.disponibilite_cache, '
-            .'f.libelle AS famille, c.libelle AS categorie, l.nom AS lieu, e.libelle AS etat, e.couleur AS etat_couleur, d.libelle AS destination'
-            .$depuis.' ORDER BY o.date_entree DESC, o.id DESC LIMIT '.self::PAR_PAGE.' OFFSET '.(max(1, $page) - 1) * self::PAR_PAGE);
-        $requete->execute($parametres);
-
-        return [array_values(array_filter($requete->fetchAll(), 'is_array')), $total];
+        return [$depuis, $parametres];
     }
 
     /** @return array<string, mixed> */

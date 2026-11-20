@@ -7,6 +7,7 @@ namespace PortailAsso\Core\Http\Controller;
 use PortailAsso\Core\Domain\Fichier\FichierRefuse;
 use PortailAsso\Core\Domain\Securite\DureeSession;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Export\Csv;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
 use PortailAsso\Core\Kernel\Environnement;
@@ -58,18 +59,29 @@ final class ParametresController extends ControleurAbstrait
 
     public function formulaire(Request $requete): Response
     {
-        return $this->afficher($requete, [
+        return $this->afficher($requete, $this->valeursEnregistrees(), []);
+    }
+
+    /** @return array<string, string> */
+    private function valeursEnregistrees(): array
+    {
+        return [
             'association' => (string) $this->parametres->lire('association.nom', ''),
             'session_duree' => (string) $this->parametres->lire('session.duree', DureeSession::Illimitee->value),
-        ], []);
+            'separateur_csv' => (string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule'),
+        ];
     }
 
     public function enregistrer(Request $requete): Response
     {
         $association = \is_string($requete->post('association')) ? trim($requete->post('association')) : '';
         $duree = DureeSession::tryFrom(\is_string($requete->post('session_duree')) ? $requete->post('session_duree') : '');
-        $valeurs = ['association' => $association, 'session_duree' => (string) $requete->post('session_duree')];
+        $separateur = $requete->post('separateur_csv');
+        $valeurs = ['association' => $association, 'session_duree' => (string) $requete->post('session_duree'), 'separateur_csv' => \is_string($separateur) ? $separateur : (string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule')];
         $erreurs = [];
+        if (null !== $separateur && !isset(Csv::REGLAGES[\is_string($separateur) ? $separateur : ''])) {
+            $erreurs['separateur_csv'] = 'core.parametres.erreurs.separateur';
+        }
         if ('' === $association || mb_strlen($association) > 150) {
             $erreurs['association'] = 'core.parametres.erreurs.association';
         }
@@ -95,6 +107,9 @@ final class ParametresController extends ControleurAbstrait
 
         $this->parametres->ecrire('association.nom', $association, $auteur);
         $this->parametres->ecrire('session.duree', $duree->value, $auteur);
+        if (\is_string($separateur)) {
+            $this->parametres->ecrire(Csv::PARAMETRE, $separateur, $auteur);
+        }
         if (null !== $nouveauLogo) {
             $this->remplacerLogo($nouveauLogo->uuid, $auteur);
         } elseif ('1' === $requete->post('supprimer_logo')) {
@@ -128,10 +143,7 @@ final class ParametresController extends ControleurAbstrait
         $jeton = bin2hex(random_bytes(32));
         $this->parametres->ecrire('cron.jeton_hash', hash('sha256', $jeton), $this->utilisateur($requete));
 
-        return $this->afficher($requete, [
-            'association' => (string) $this->parametres->lire('association.nom', ''),
-            'session_duree' => (string) $this->parametres->lire('session.duree', DureeSession::Illimitee->value),
-        ], [], 200, [], $jeton)->avecEntete('Cache-Control', 'no-store');
+        return $this->afficher($requete, $this->valeursEnregistrees(), [], 200, [], $jeton)->avecEntete('Cache-Control', 'no-store');
     }
 
     private function remplacerLogo(?string $uuid, Utilisateur $auteur): void
