@@ -32,9 +32,24 @@ final class MatriceAccesTest extends PortailInstalle
         return $routes;
     }
 
+    /** Valeurs plausibles par nom de paramètre, pour que chaque adresse fabriquée corresponde à sa route. */
+    private const EXEMPLES = [
+        'type' => 'utilisateur',
+        'uuid' => '00000000-0000-4000-8000-000000000000',
+        'jeton' => '0000000000000000000000000000000000000000000000000000000000000000',
+        'code' => 'X1',
+    ];
+
     private static function chemin(Route $route): string
     {
-        return $route->generer(array_fill_keys(self::parametres($route), '1'));
+        $valeurs = [];
+        foreach (self::parametres($route) as $nom) {
+            $valeurs[$nom] = self::EXEMPLES[$nom] ?? '1';
+        }
+        $chemin = $route->generer($valeurs);
+        self::assertNotNull($route->correspond($chemin), 'adresse d\'exemple invalide pour '.$route->motif());
+
+        return $chemin;
     }
 
     /** @return list<string> */
