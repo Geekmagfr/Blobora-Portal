@@ -1,0 +1,12 @@
+# Fichiers exclus de l'archive de distribution (git archive, bin/construire-archive).
+/tests export-ignore
+/.github export-ignore
+/docker export-ignore
+/docker-compose.yml export-ignore
+/.php-cs-fixer.dist.php export-ignore
+/phpstan.neon.dist export-ignore
+/phpunit.xml.dist export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/deploy.sh export-ignore
+/CLAUDE.md export-ignore
