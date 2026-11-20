@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.a_propos.changelog') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/a-propos">← {{ t('core.a_propos.titre') }}</a></p>
+<h1>{{ t('core.a_propos.changelog') }}</h1>
+<pre class="journal-modifications">{{ contenu }}</pre>
+{% endblock %}

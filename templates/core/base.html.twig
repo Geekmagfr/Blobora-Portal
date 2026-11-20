@@ -42,7 +42,7 @@
     </main>
     <footer class="pied">
         <span>{{ t('core.portail.nom') }} {{ app.version }}</span>
-        <span>{{ t('core.portail.licence') }}</span>
+        <span>{{ t('core.portail.licence') }}{% if utilisateur %} · <a href="/a-propos">{{ t('core.a_propos.titre') }}</a>{% endif %}</span>
     </footer>
 {% block scripts %}{% endblock %}
 </body>
