@@ -35,6 +35,15 @@ final class Permissions
 
     public const CONFIE_DON = 'stock.confie.don';
 
+    /**
+     * Prêts : consulter (l'emprunteur est une donnée personnelle : pas pour le
+     * lecteur, comme les tiers) ; prêter, remettre, enregistrer un retour, prolonger,
+     * annuler une réservation, rendre la caution (bénévole, SPECIFICATION.md §15).
+     */
+    public const PRET_CONSULTER = 'stock.pret.consulter';
+
+    public const PRET_CREER = 'stock.pret.creer';
+
     /** @return array<string, string> code => clé du libellé */
     public static function toutes(): array
     {
@@ -47,6 +56,8 @@ final class Permissions
             self::OBJET_EXPORTER => 'stock.permissions.objet_exporter',
             self::CONFIE_GERER => 'stock.permissions.confie_gerer',
             self::CONFIE_DON => 'stock.permissions.confie_don',
+            self::PRET_CONSULTER => 'stock.permissions.pret_consulter',
+            self::PRET_CREER => 'stock.permissions.pret_creer',
             self::REFERENTIELS_GERER => 'stock.permissions.referentiel_gerer',
         ];
     }
@@ -56,7 +67,7 @@ final class Permissions
     {
         return [
             Role::Lecteur->value => [self::OBJET_CONSULTER],
-            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER],
+            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER],
             Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON],
         ];
     }

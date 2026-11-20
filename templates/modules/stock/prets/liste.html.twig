@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.prets.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('stock.prets.titre') }}</h1>
+    {% if peut('stock.pret.creer') %}<a class="bouton" href="/prets/nouveau"><span aria-hidden="true">＋</span> {{ t('stock.prets.nouveau') }}</a>{% endif %}
+</div>
+
+<p class="pastilles">
+    <a class="pastille pastille--info" href="/prets?filtre=en_cours">{{ t('stock.prets.compteurs.en_cours', {nombre: compteurs.en_cours}) }}</a>
+    {% if compteurs.en_retard > 0 %}<a class="pastille pastille--alerte" href="/prets?filtre=en_retard">{{ t('stock.prets.compteurs.en_retard', {nombre: compteurs.en_retard}) }}</a>{% endif %}
+    {% if compteurs.a_remettre > 0 %}<a class="pastille pastille--alerte" href="/prets?filtre=a_remettre">{{ t('stock.prets.compteurs.a_remettre', {nombre: compteurs.a_remettre}) }}</a>{% endif %}
+    <a class="pastille pastille--neutre" href="/prets?filtre=reserve">{{ t('stock.prets.compteurs.reserve', {nombre: compteurs.reserve}) }}</a>
+</p>
+
+<form method="get" action="/prets" class="carte filtres" role="search">
+    <div class="champ">
+        <label for="filtre-q">{{ t('stock.prets.recherche') }}</label>
+        <input id="filtre-q" name="q" type="search" value="{{ q }}" autocomplete="off">
+    </div>
+    <div class="champ">
+        <label for="filtre-statut">{{ t('stock.prets.champs.statut') }}</label>
+        <select id="filtre-statut" name="filtre">
+            {% for f in filtres %}<option value="{{ f }}"{% if filtre == f %} selected{% endif %}>{{ t('stock.prets.filtres.' ~ f) }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('stock.prets.chercher') }}</button>
+        <a class="bouton bouton--secondaire" href="/prets">{{ t('stock.prets.effacer') }}</a>
+    </div>
+</form>
+
+<p class="note" role="status">{{ t('stock.prets.total', {nombre: total}) }}</p>
+{% if lignes is empty %}
+    <p class="note">{{ t('stock.prets.aucun') }}</p>
+{% else %}
+    <ul class="liste-fiches">
+        {% for l in lignes %}
+            {% set p = l.pret %}
+            <li class="fiche-ligne{{ p.statut.value in ['clos', 'annule'] ? ' fiche-ligne--inactive' : '' }}">
+                <a href="/prets/{{ p.id }}">
+                    <span class="fiche-ligne__titre"><span class="code-objet">{{ p.code() }}</span> {{ l.emprunteur }}</span>
+                    {% include '@stock/prets/_statut.html.twig' with {pret: p, aujourdhui: aujourdhui} only %}
+                    <span class="fiche-ligne__detail">{{ l.codes }} · {{ p.dateDebut|date('d/m/Y') }} → {{ p.dateRetourPrevue|date('d/m/Y') }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if pages > 1 %}
+        {% set base = '/prets?filtre=' ~ filtre|url_encode ~ (q ? '&q=' ~ q|url_encode : '') %}
+        <nav class="pagination" aria-label="{{ t('core.journal.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="{{ base }}&amp;page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="{{ base }}&amp;page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

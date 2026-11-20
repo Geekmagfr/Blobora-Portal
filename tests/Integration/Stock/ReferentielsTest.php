@@ -9,7 +9,7 @@ final class ReferentielsTest extends StockInstalle
 {
     public function testMigrationsEtValeursParDefaut(): void
     {
-        self::assertSame(['0001', '0002', '0003', '0004', '0005'], $this->pdo->query("SELECT version FROM migrations WHERE composant = 'stock' ORDER BY version")->fetchAll(\PDO::FETCH_COLUMN));
+        self::assertSame(['0001', '0002', '0003', '0004', '0005', '0006'], $this->pdo->query("SELECT version FROM migrations WHERE composant = 'stock' ORDER BY version")->fetchAll(\PDO::FETCH_COLUMN));
         self::assertSame(['accessoire' => 'ACC', 'velo' => 'VELO'], $this->pdo->query('SELECT code, prefixe_code FROM stock_familles ORDER BY code')->fetchAll(\PDO::FETCH_KEY_PAIR));
         self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM stock_familles WHERE prochain_numero = 1'));
         self::assertSame(['accessoire' => 15, 'velo' => 11], array_map('intval', $this->pdo->query('SELECT f.code, COUNT(*) FROM stock_categories c JOIN stock_familles f ON f.id = c.famille_id GROUP BY f.code ORDER BY f.code')->fetchAll(\PDO::FETCH_KEY_PAIR)));
@@ -17,7 +17,8 @@ final class ReferentielsTest extends StockInstalle
 
         $listes = $this->pdo->query('SELECT l.code, COUNT(v.id) FROM listes l LEFT JOIN listes_valeurs v ON v.liste_id = l.id GROUP BY l.code ORDER BY l.code')->fetchAll(\PDO::FETCH_KEY_PAIR);
         self::assertSame([
-            'core.qualite_tiers' => 7, 'stock.categorie_article' => 8, 'stock.destination' => 5, 'stock.etat' => 7, 'stock.mode_entree' => 6,
+            'core.qualite_tiers' => 7, 'stock.categorie_article' => 8, 'stock.destination' => 5, 'stock.etat' => 7,
+            'stock.mode_caution' => 4, 'stock.mode_entree' => 6,
             'stock.priorite' => 4, 'stock.type_intervention' => 6, 'stock.type_lieu' => 7, 'stock.type_sortie' => 6, 'stock.unite' => 3,
         ], array_map('intval', $listes));
         self::assertSame(['Neuf', 'Très bon', 'Bon', 'Moyen', 'À réparer', 'Pour pièces', 'Hors service'], $this->pdo->query("SELECT v.libelle FROM listes_valeurs v JOIN listes l ON l.id = v.liste_id WHERE l.code = 'stock.etat' ORDER BY v.ordre")->fetchAll(\PDO::FETCH_COLUMN));

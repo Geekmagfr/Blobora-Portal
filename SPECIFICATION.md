@@ -262,6 +262,15 @@ Règles :
 - au retour, si l'état est dégradé, l'application **propose de créer une intervention** ;
 - une **prolongation** modifie la date prévue et est journalisée ;
 - les prêts en retard sont visibles sur le tableau de bord ; les rappels par e-mail sont une évolution (§24).
+- un objet d'une famille non prêtable n'est pas prêtable.
+
+Décisions du 20/11/2026 (phase 10) :
+- **Réservation** : elle passe « en cours » par l'action **« Remettre à l'emprunteur »** (pas automatiquement à la date) ; l'état au départ est noté à ce moment. Les réservations dont la date est arrivée apparaissent « à remettre » sur le tableau de bord. Seule une réservation s'annule ; un prêt parti se termine par un retour.
+- **Retour dégradé** : tant que les interventions n'existent pas (phase 11), l'état de l'objet prend l'état au retour et un avis signale la dégradation ; le bouton « Créer une intervention » arrivera en phase 11.
+- **Caution** : forme choisie dans une liste administrable (« Modes de caution ») ; « Caution rendue » datée.
+- **Emprunteur absent des tiers** : création rapide dans le formulaire de prêt (nom, prénom, téléphone, e-mail, case d'information obligatoire, doublons signalés).
+- **Droits** : comme les tiers, les prêts (qui nomment l'emprunteur) sont réservés au bénévole et au-dessus ; le lecteur voit seulement qu'un objet est prêté ou réservé.
+- Durée proposée par défaut : 14 jours.
 
 ---
 

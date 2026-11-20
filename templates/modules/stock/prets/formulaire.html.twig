@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.prets.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/prets">← {{ t('stock.prets.titre') }}</a></p>
+<h1>{{ t('stock.prets.nouveau') }}</h1>
+
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('stock.prets.erreurs.formulaire') }}</p>{% endif %}
+
+<form method="post" action="/prets" class="formulaire" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+
+    <fieldset class="carte">
+        <legend>{{ t('stock.prets.objets') }}</legend>
+        <p class="note">{{ t('stock.prets.aides.objets') }}</p>
+        {% if objets_refuses is not empty %}
+            <ul class="alerte alerte--erreur" role="alert">
+                {% for r in objets_refuses %}<li><span class="code-objet">{{ r.code }}</span> : {{ t(r.message) }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+        {% if erreurs.objets is defined %}<p class="champ__erreur" id="erreur-objets">{{ t(erreurs.objets) }}</p>{% endif %}
+        <datalist id="objets-pretables">
+            {% for o in pretables %}<option value="{{ o.code }}">{{ o.code }} — {{ o.designation }}</option>{% endfor %}
+        </datalist>
+        {% for code in objets_choisis %}
+            <div class="champ">
+                <label for="objet-{{ loop.index }}">{{ t('stock.prets.objet_n', {n: loop.index}) }}{% if designations[code] %} — {{ designations[code] }}{% endif %}</label>
+                <input id="objet-{{ loop.index }}" name="objets[]" value="{{ code }}" list="objets-pretables" autocomplete="off" autocapitalize="characters">
+            </div>
+        {% endfor %}
+        {% for i in 1..lignes_libres %}
+            {% set n = objets_choisis|length + i %}
+            <div class="champ">
+                <label for="objet-{{ n }}">{{ t('stock.prets.objet_n', {n: n}) }}</label>
+                <input id="objet-{{ n }}" name="objets[]" value="" list="objets-pretables" autocomplete="off" autocapitalize="characters"{% if erreurs.objets is defined and loop.first and objets_choisis is empty %} aria-describedby="erreur-objets" aria-invalid="true"{% endif %}>
+            </div>
+        {% endfor %}
+    </fieldset>
+
+    <fieldset class="carte">
+        <legend>{{ t('stock.prets.champs.emprunteur') }}</legend>
+        {% include 'composants/champ.html.twig' with {nom: 'emprunteur', libelle: 'stock.prets.champs.emprunteur', aide: 'stock.prets.aides.emprunteur', type: 'select',
+            options: [{valeur: '', libelle: 'stock.prets.choisir_emprunteur'}, {valeur: 'nouveau', libelle: 'stock.prets.nouvel_emprunteur'}]|merge(options_emprunteurs), valeur: valeurs.emprunteur, erreur: erreurs.emprunteur ?? null} only %}
+        <details class="sous-section"{% if valeurs.emprunteur == 'nouveau' %} open{% endif %}>
+            <summary>{{ t('stock.prets.nouvel_emprunteur_titre') }}</summary>
+            <p class="note">{{ t('stock.prets.aides.nouvel_emprunteur') }}</p>
+            {% if doublons is not empty %}
+                <div class="alerte alerte--alerte" role="alert">
+                    <p>{{ t('stock.prets.doublons') }}</p>
+                    <ul>{% for d in doublons %}<li>{{ d.nom }} — <a href="/tiers/{{ d.id }}">{{ t('stock.prets.voir_tiers') }}</a></li>{% endfor %}</ul>
+                    <label class="case"><input type="checkbox" name="tiers_confirmer_doublon" value="1"> {{ t('stock.prets.confirmer_doublon') }}</label>
+                </div>
+            {% endif %}
+            {% include 'composants/champ.html.twig' with {nom: 'tiers_nom', libelle: 'core.tiers.champs.nom', type: 'text', requis: false, valeur: valeurs.tiers_nom, erreur: erreurs.tiers_nom ?? null, autocomplete: 'family-name'} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'tiers_prenom', libelle: 'core.tiers.champs.prenom', type: 'text', requis: false, valeur: valeurs.tiers_prenom, erreur: erreurs.tiers_prenom ?? null, autocomplete: 'given-name'} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'tiers_telephone', libelle: 'core.tiers.champs.telephone', type: 'tel', requis: false, valeur: valeurs.tiers_telephone, erreur: erreurs.tiers_telephone ?? null, autocomplete: 'tel'} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'tiers_email', libelle: 'core.tiers.champs.email', type: 'email', requis: false, valeur: valeurs.tiers_email, erreur: erreurs.tiers_email ?? null, autocomplete: 'email'} only %}
+            <div class="information-rgpd{{ erreurs.tiers_informee is defined ? ' champ--erreur' : '' }}">
+                <p>{{ t('core.tiers.rgpd.mention', {association: association.nom ?? ''}) }}</p>
+                <label class="case"><input type="checkbox" name="tiers_informee" value="1"{% if valeurs.tiers_informee ?? false %} checked{% endif %}{% if erreurs.tiers_informee is defined %} aria-invalid="true" aria-describedby="erreur-tiers_informee"{% endif %}> {{ t('core.tiers.rgpd.case') }}</label>
+                <p class="champ__aide">{{ t('core.tiers.rgpd.aide') }}</p>
+                {% if erreurs.tiers_informee is defined %}<p class="champ__erreur" id="erreur-tiers_informee">{{ t(erreurs.tiers_informee) }}</p>{% endif %}
+            </div>
+        </details>
+    </fieldset>
+
+    <fieldset class="carte">
+        <legend>{{ t('stock.prets.dates') }}</legend>
+        {% include 'composants/champ.html.twig' with {nom: 'date_debut', libelle: 'stock.prets.champs.date_debut', aide: 'stock.prets.aides.date_debut', type: 'date', valeur: valeurs.date_debut, erreur: erreurs.date_debut ?? null, attributs: {min: aujourdhui}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'date_retour_prevue', libelle: 'stock.prets.champs.date_retour_prevue', type: 'date', valeur: valeurs.date_retour_prevue, erreur: erreurs.date_retour_prevue ?? null, attributs: {min: aujourdhui}} only %}
+    </fieldset>
+
+    <fieldset class="carte">
+        <legend>{{ t('stock.prets.caution') }}</legend>
+        {% include 'composants/champ.html.twig' with {nom: 'caution_montant', libelle: 'stock.prets.champs.caution_montant', aide: 'stock.prets.aides.caution', type: 'text', requis: false, valeur: valeurs.caution_montant, erreur: erreurs.caution_montant ?? null, attributs: {inputmode: 'decimal'}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'caution_mode', libelle: 'stock.prets.champs.caution_mode', type: 'select', requis: false, options: [{valeur: '', libelle: 'stock.prets.choisir'}]|merge(modes_caution), valeur: valeurs.caution_mode, erreur: erreurs.caution_mode ?? null} only %}
+    </fieldset>
+
+    <div class="carte">
+        {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'stock.prets.champs.commentaire', type: 'textarea', requis: false, valeur: valeurs.commentaire, erreur: erreurs.commentaire ?? null} only %}
+    </div>
+
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🤝</span> {{ t('stock.prets.enregistrer') }}</button>
+        <a class="bouton bouton--secondaire" href="/prets">{{ t('stock.prets.annuler_saisie') }}</a>
+    </div>
+</form>
+{% endblock %}

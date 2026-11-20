@@ -196,37 +196,40 @@ La quantité totale d'un article = somme sur ses lieux.
 
 ## 6. Prêts
 
-### `prets`
+### `prets` (table `stock_prets`)
 | Colonne | Type | Notes |
 |---|---|---|
-| id | PK | |
+| id | PK | code lisible « P-12 » (journal, écrans) |
 | tiers_id | FK tiers | emprunteur |
 | statut | ENUM('reserve','en_cours','clos','annule') | |
-| date_debut | DATE | future → réservation |
-| date_retour_prevue | DATE | |
+| date_debut | DATE | future → réservation ; une remise anticipée la ramène au jour de la remise |
+| date_retour_prevue | DATE | CHECK ≥ date_debut ; modifiée par la prolongation (journalisée) |
+| remis_le | DATETIME NULL | remise à l'emprunteur (création d'un prêt immédiat, ou action « Remettre » d'une réservation) |
 | date_cloture | DATETIME NULL | toutes lignes revenues ou annulation |
-| caution_montant | DECIMAL(8,2) NULL | |
-| caution_mode | VARCHAR(50) NULL | |
+| caution_montant | DECIMAL(8,2) NULL | CHECK ≥ 0 |
+| caution_mode_id | FK listes_valeurs (`stock.mode_caution`) NULL | obligatoire si un montant est saisi (décision du 20/11/2026 : liste administrable) |
 | caution_rendue_le | DATE NULL | |
-| regroupement_id | FK regroupements NULL | si l'ensemble a été prêté d'un bloc |
+| regroupement_id | BIGINT NULL | si l'ensemble a été prêté d'un bloc ; clé étrangère ajoutée avec les regroupements (phase 14) |
 | commentaire | TEXT NULL | |
 | cree_par | FK utilisateurs | |
 | version, is_demo, cree_le, modifie_le | | |
 
-### `prets_lignes`
+### `prets_lignes` (table `stock_prets_lignes`)
 | Colonne | Type | Notes |
 |---|---|---|
 | id | PK | |
-| pret_id | FK prets | |
+| pret_id | FK prets | UNIQUE(pret_id, objet_id) |
 | objet_id | FK objets | |
-| etat_depart_id | FK listes_valeurs (`etat`) | |
+| etat_depart_id | FK listes_valeurs (`etat`) NULL | noté au départ (création d'un prêt immédiat, ou remise d'une réservation) |
 | date_retour_effective | DATE NULL | |
 | etat_retour_id | FK listes_valeurs NULL | |
 | commentaire_retour | TEXT NULL | |
-| intervention_creee_id | FK interventions NULL | si retour dégradé |
+| intervention_creee_id | BIGINT NULL | si retour dégradé ; clé étrangère ajoutée avec les interventions (phase 11) |
 | objet_actif_id | BIGINT UNSIGNED NULL, **UNIQUE** | = `objet_id` tant que la ligne est active, NULL sinon (voir règle) |
 
-**Règle d'exclusivité** : au plus une ligne active par objet. Une ligne est *active* si son prêt est `reserve` ou `en_cours` et que `date_retour_effective IS NULL`. Le service `Pret` positionne `objet_actif_id` à `objet_id` à la création et le remet à NULL au retour ou à l'annulation ; la contrainte `UNIQUE(objet_actif_id)` fait garantir l'exclusivité par la base elle-même, y compris en cas de saisies concurrentes.
+**Règle d'exclusivité** : au plus une ligne active par objet. Une ligne est *active* si son prêt est `reserve` ou `en_cours` et que `date_retour_effective IS NULL`. Le service `Pret` positionne `objet_actif_id` à `objet_id` à la création et le remet à NULL au retour ou à l'annulation ; la contrainte `UNIQUE(objet_actif_id)` fait garantir l'exclusivité par la base elle-même, y compris en cas de saisies concurrentes. Un CHECK impose `objet_actif_id IS NULL OR objet_actif_id = objet_id`. Le service vérifie d'abord la disponibilité sous `SELECT … FOR UPDATE` sur les objets ; l'index unique reste le dernier rempart (un conflit 23000 devient un refus propre, rien n'est écrit).
+
+*Créées par `stock/0006_prets` (phase 10), avec la liste `stock.mode_caution` (Chèque, Espèces, Virement, Pièce d'identité). Au retour, l'état de l'objet prend l'état constaté ; un état de rang plus élevé qu'au départ (ordre de la liste `stock.etat`) est une dégradation, signalée à l'écran et au journal.*
 
 ---
 

@@ -15,10 +15,13 @@ use PortailAsso\Modules\Stock\Http\ExportController;
 use PortailAsso\Modules\Stock\Http\LieuxController;
 use PortailAsso\Modules\Stock\Http\ObjetsController;
 use PortailAsso\Modules\Stock\Http\PhotosObjetController;
+use PortailAsso\Modules\Stock\Http\PretsController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
 use PortailAsso\Modules\Stock\Infrastructure\LiensTiersStock;
+use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ReferencesListesStock;
 use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
+use PortailAsso\Modules\Stock\Widget\WidgetPrets;
 use PortailAsso\Modules\Stock\Widget\WidgetStock;
 
 /**
@@ -58,13 +61,14 @@ final class Module extends ModuleAbstrait
     {
         return [
             ['libelle' => 'stock.navigation.objets', 'route' => 'stock.objets', 'permission' => Permissions::OBJET_CONSULTER, 'ordre' => 20],
+            ['libelle' => 'stock.navigation.prets', 'route' => 'stock.prets', 'permission' => Permissions::PRET_CONSULTER, 'ordre' => 25],
             ['libelle' => 'stock.navigation.referentiels', 'route' => 'stock.referentiels', 'permission' => Permissions::REFERENTIELS_GERER, 'ordre' => 50],
         ];
     }
 
     public function widgets(Container $conteneur): array
     {
-        return WidgetStock::tous($conteneur->get(TableauDeBordDepot::class));
+        return [...WidgetStock::tous($conteneur->get(TableauDeBordDepot::class)), new WidgetPrets($conteneur->get(PretDepot::class))];
     }
 
     public function liensTiers(Container $conteneur): array
@@ -103,6 +107,14 @@ final class Module extends ModuleAbstrait
         $routes->post($objet.'/don/retirer', [ConfiesController::class, 'retirerProposition'], ['nom' => 'stock.confies.don_retirer', 'permission' => Permissions::CONFIE_GERER]);
         $routes->post($objet.'/don/accepter', [ConfiesController::class, 'accepterDon'], ['nom' => 'stock.confies.don_accepter', 'permission' => Permissions::CONFIE_DON]);
         $routes->post($objet.'/don/refuser', [ConfiesController::class, 'refuserDon'], ['nom' => 'stock.confies.don_refuser', 'permission' => Permissions::CONFIE_DON]);
+        $pret = '/prets/{id:\\d+}';
+        $routes->get('/prets', [PretsController::class, 'liste'], ['nom' => 'stock.prets', 'permission' => Permissions::PRET_CONSULTER]);
+        $routes->get('/prets/nouveau', [PretsController::class, 'nouveau'], ['nom' => 'stock.prets.nouveau', 'permission' => Permissions::PRET_CREER]);
+        $routes->post('/prets', [PretsController::class, 'creer'], ['nom' => 'stock.prets.creer', 'permission' => Permissions::PRET_CREER]);
+        $routes->get($pret, [PretsController::class, 'fiche'], ['nom' => 'stock.prets.fiche', 'permission' => Permissions::PRET_CONSULTER]);
+        foreach (['remettre', 'retour', 'prolonger', 'annuler', 'caution'] as $action) {
+            $routes->post($pret.'/'.$action, [PretsController::class, $action], ['nom' => 'stock.prets.'.$action, 'permission' => Permissions::PRET_CREER]);
+        }
         $routes->post($objet.'/photos', [PhotosObjetController::class, 'ajouter'], ['nom' => 'stock.objets.photos.ajouter', 'permission' => Permissions::PHOTO_GERER]);
         foreach (['principale', 'monter', 'descendre', 'supprimer'] as $action) {
             $routes->post($photo.'/'.$action, [PhotosObjetController::class, $action], ['nom' => 'stock.objets.photos.'.$action, 'permission' => Permissions::PHOTO_GERER]);

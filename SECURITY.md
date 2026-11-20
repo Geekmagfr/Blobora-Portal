@@ -83,6 +83,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 - Restauration et suppression définitive : permission `core.corbeille.*` (gestionnaire), confirmation explicite, journalisation.
 - La suppression définitive ne détruit jamais le journal.
 - Suppression d'un compte ou d'un tiers = anonymisation ; aucun `DELETE` sur `utilisateurs` ni `tiers`. L'anonymisation d'un tiers (gestionnaire) exige de saisir le mot ANONYMISER, retire le lien au compte, conserve toutes les références et se journalise.
+- **Prêts** : consultation réservée au bénévole et au-dessus (ils nomment l'emprunteur) ; le journal note l'emprunteur `T-id`. Exclusivité d'un objet garantie par `UNIQUE(objet_actif_id)` et un verrou `FOR UPDATE`, y compris en concurrence.
 - **Export des tiers** réservé au gestionnaire (`core.tiers.exporter`), journalisé (`export` : nombre de lignes et filtres, sans le texte recherché, qui peut contenir un nom) ; réponse `Cache-Control: private, no-store`.
 
 ## 11. Maintenance et tâches planifiées

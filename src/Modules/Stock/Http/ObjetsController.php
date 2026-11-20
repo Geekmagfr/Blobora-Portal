@@ -21,14 +21,17 @@ use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Core\Service\PhotoService;
 use PortailAsso\Modules\Stock\Domain\ActionConfie;
+use PortailAsso\Modules\Stock\Domain\Disponibilite;
 use PortailAsso\Modules\Stock\Domain\EtapeConfie;
 use PortailAsso\Modules\Stock\Domain\Famille;
 use PortailAsso\Modules\Stock\Domain\Objet;
+use PortailAsso\Modules\Stock\Domain\Pret\StatutPret;
 use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
 use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Permissions;
 use PortailAsso\Modules\Stock\Service\GestionObjets;
 use PortailAsso\Modules\Stock\Service\GestionReferentiels;
@@ -59,6 +62,7 @@ final class ObjetsController extends ControleurAbstrait
         private readonly Kernel $kernel,
         private readonly TiersDepot $tiers,
         private readonly UtilisateurDepot $utilisateurs,
+        private readonly PretDepot $prets,
     ) {
     }
 
@@ -293,7 +297,22 @@ final class ObjetsController extends ControleurAbstrait
             'provenance' => null === $objet->provenanceId ? null : ['id' => $objet->provenanceId, 'nom' => $this->tiers->nomDe($objet->provenanceId)],
             'proprietaire' => null === $objet->proprietaireId ? null : ['id' => $objet->proprietaireId, 'nom' => $this->tiers->nomDe($objet->proprietaireId)],
             'confie' => $this->contexteConfie($objet),
+            'pret_actif' => $this->pretActif($objet),
+            'pretable' => $famille->pretable && Disponibilite::Disponible === $objet->disponibilite,
         ];
+    }
+
+    /** @return array{id: int, code: string, reserve: bool, retour_prevu: \DateTimeImmutable, en_retard: bool}|null */
+    private function pretActif(Objet $objet): ?array
+    {
+        $ligne = $this->prets->ligneActive($objet->id);
+        $pret = null === $ligne ? null : $this->prets->parId($ligne['pret_id']);
+        if (null === $pret) {
+            return null;
+        }
+
+        return ['id' => $pret->id, 'code' => $pret->code(), 'reserve' => StatutPret::Reserve === $pret->statut, 'retour_prevu' => $pret->dateRetourPrevue,
+            'debut' => $pret->dateDebut, 'en_retard' => $pret->enRetard(new \DateTimeImmutable('today'))];
     }
 
     /** @return array<string, mixed>|null étape, actions possibles, proposition de don, lieux d'un nouveau dépôt */
