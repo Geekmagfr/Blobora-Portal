@@ -13,6 +13,7 @@ use PortailAsso\Core\Http\Controller\ConnexionController;
 use PortailAsso\Core\Http\Controller\CronController;
 use PortailAsso\Core\Http\Controller\InstallationController;
 use PortailAsso\Core\Http\Controller\JournalController;
+use PortailAsso\Core\Http\Controller\ListesController;
 use PortailAsso\Core\Http\Controller\MediaController;
 use PortailAsso\Core\Http\Controller\MiseAJourController;
 use PortailAsso\Core\Http\Controller\MotDePasseController;
@@ -24,6 +25,8 @@ use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
 use PortailAsso\Core\Http\Middleware\SessionMiddleware;
 use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
+use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TentativeDepot;
@@ -36,6 +39,7 @@ use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Service\FichierService;
+use PortailAsso\Core\Service\GestionListes;
 use PortailAsso\Core\Taches\Planificateur;
 use PortailAsso\Core\Taches\PurgeSessions;
 use PortailAsso\Core\Taches\PurgeTentatives;
@@ -156,6 +160,9 @@ final class Kernel
             $vues = new Vues($racine.'/templates', Environnement::Test === $env ? null : $cache, $env, $c->get(Traducteur::class), $c->get(RouteCollection::class), self::VERSION);
             $vues->definirNavigation(static fn (?Utilisateur $u): array => $kernel->navigation($u));
             $vues->definirAssociation(static fn (): array => $kernel->association());
+            foreach ($c->get(ModuleRegistry::class)->dossiersTemplates() as $id => $dossier) {
+                $vues->ajouterEspaceDeNoms($id, $dossier);
+            }
 
             return $vues;
         });
@@ -182,6 +189,12 @@ final class Kernel
             $c->get(ParametreDepot::class),
             $c->get(LoggerInterface::class),
             $racine.'/var/uploads',
+        ));
+        $c->definir(GestionListes::class, static fn (Container $c): GestionListes => new GestionListes(
+            $c->get(ListeDepot::class),
+            $c->get(Connexion::class),
+            $c->get(JournalWriter::class),
+            $registre->referencesListes($c),
         ));
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
@@ -289,6 +302,18 @@ final class Kernel
             $r->post('/admin/parametres', [ParametresController::class, 'enregistrer'], ['nom' => 'core.parametres.enregistrer'] + $parametres);
             $r->post('/admin/parametres/taches', [ParametresController::class, 'lancerTaches'], ['nom' => 'core.parametres.taches'] + $parametres);
             $r->post('/admin/parametres/jeton-cron', [ParametresController::class, 'genererJetonCron'], ['nom' => 'core.parametres.jeton_cron'] + $parametres);
+            $r->post('/admin/parametres/modules', [ParametresController::class, 'enregistrerModules'], ['nom' => 'core.parametres.modules'] + $parametres);
+
+            $listes = ['permission' => PermissionsNoyau::LISTES_GERER];
+            $liste = '/admin/listes/{code:[a-z][a-z0-9_]{1,29}\.[a-z][a-z0-9_]{1,49}}';
+            $r->get('/admin/listes', [ListesController::class, 'index'], ['nom' => 'core.listes'] + $listes);
+            $r->get($liste, [ListesController::class, 'liste'], ['nom' => 'core.listes.liste'] + $listes);
+            $r->post($liste.'/valeurs', [ListesController::class, 'ajouter'], ['nom' => 'core.listes.ajouter'] + $listes);
+            $r->get($liste.'/valeurs/{id:\d+}', [ListesController::class, 'valeur'], ['nom' => 'core.listes.valeur'] + $listes);
+            $r->post($liste.'/valeurs/{id:\d+}', [ListesController::class, 'modifier'], ['nom' => 'core.listes.modifier'] + $listes);
+            foreach (['desactiver', 'reactiver', 'monter', 'descendre', 'supprimer', 'fusionner'] as $action) {
+                $r->post($liste.'/valeurs/{id:\d+}/'.$action, [ListesController::class, $action], ['nom' => 'core.listes.'.$action] + $listes);
+            }
 
             $journal = ['permission' => PermissionsNoyau::JOURNAL_CONSULTER];
             $r->get('/admin/journal', [JournalController::class, 'liste'], ['nom' => 'core.journal'] + $journal);
@@ -434,6 +459,9 @@ final class Kernel
         }
         if ($policy->autorise($utilisateur, PermissionsNoyau::UTILISATEURS_GERER)) {
             $entrees[] = ['libelle' => 'core.navigation.utilisateurs', 'url' => '/admin/utilisateurs'];
+        }
+        if ($policy->autorise($utilisateur, PermissionsNoyau::LISTES_GERER)) {
+            $entrees[] = ['libelle' => 'core.navigation.listes', 'url' => '/admin/listes'];
         }
         if ($policy->autorise($utilisateur, PermissionsNoyau::JOURNAL_CONSULTER)) {
             $entrees[] = ['libelle' => 'core.navigation.journal', 'url' => '/admin/journal'];
