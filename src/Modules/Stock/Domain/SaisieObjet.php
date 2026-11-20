@@ -30,6 +30,12 @@ final readonly class SaisieObjet
     ) {
     }
 
+    public function avecLieu(int $lieuId): self
+    {
+        return new self($this->categorieId, $this->designation, $this->marque, $this->modele, $this->couleur, $this->numeroSerie, $this->numeroMarquage,
+            $this->taille, $this->etatId, $this->destinationId, $lieuId, $this->dateEntree, $this->modeEntreeId, $this->prixVenteEnvisage, $this->commentaire);
+    }
+
     /** Texte sur lequel porte la recherche (code compris), recalculé à chaque enregistrement. */
     public function texteRecherche(string $code): string
     {

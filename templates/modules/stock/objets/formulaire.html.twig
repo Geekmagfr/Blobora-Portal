@@ -12,12 +12,18 @@
 {% elseif erreurs is not empty %}
     <p class="alerte alerte--erreur" role="alert">{{ t('stock.objets.erreurs.formulaire') }}</p>
 {% endif %}
-{% if options.lieu is empty %}
-    <p class="alerte alerte--info">{{ t('stock.objets.aucun_lieu') }}{% if peut('stock.referentiel.gerer') %} <a href="/stock/lieux/nouveau">{{ t('stock.lieux.actions.nouveau') }}</a>{% endif %}</p>
+{% if erreurs.nouveau_lieu is defined and not peut_creer_lieu %}
+    <p class="alerte alerte--erreur">{{ t(erreurs.nouveau_lieu) }}</p>
+{% endif %}
+{% if options.lieu is empty and not peut_creer_lieu %}
+    <p class="alerte alerte--info">{{ t('stock.objets.aucun_lieu') }}</p>
+{% endif %}
+{% if photo_perdue %}
+    <p class="alerte alerte--info">{{ t('stock.objets.photo_a_reprendre') }}</p>
 {% endif %}
 
 {% set choisir = [{valeur: '', libelle: 'stock.objets.choisir'}] %}
-<form method="post" action="{{ objet ? '/objets/' ~ objet.code : '/objets' }}" class="formulaire-fiche" novalidate>
+<form method="post" action="{{ objet ? '/objets/' ~ objet.code : '/objets' }}" class="formulaire-fiche" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
     {% if objet %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% else %}<input type="hidden" name="famille" value="{{ famille.code }}">{% endif %}
 
@@ -37,12 +43,43 @@
         <div class="champs-groupe">
             {% include 'composants/champ.html.twig' with {nom: 'etat', libelle: 'stock.objets.champs.etat', type: 'select', options: choisir|merge(options.etat), valeur: valeurs.etat, erreur: erreurs.etat ?? null} only %}
             {% include 'composants/champ.html.twig' with {nom: 'destination', libelle: 'stock.objets.champs.destination', type: 'select', options: choisir|merge(options.destination), valeur: valeurs.destination, erreur: erreurs.destination ?? null} only %}
-            {% include 'composants/champ.html.twig' with {nom: 'lieu', libelle: objet ? 'stock.objets.champs.lieu_correction' : 'stock.objets.champs.lieu_entree', aide: objet ? 'stock.objets.aides.lieu' : null, type: 'select', options: choisir|merge(options.lieu), valeur: valeurs.lieu, erreur: erreurs.lieu ?? null}|filter(v => v is not null) only %}
+            {% if options.lieu is not empty %}
+                {% include 'composants/champ.html.twig' with {nom: 'lieu', libelle: objet ? 'stock.objets.champs.lieu_correction' : 'stock.objets.champs.lieu_entree', aide: objet ? 'stock.objets.aides.lieu' : null, type: 'select', options: choisir|merge(options.lieu), valeur: valeurs.lieu, erreur: erreurs.lieu ?? null}|filter(v => v is not null) only %}
+            {% endif %}
             {% include 'composants/champ.html.twig' with {nom: 'date_entree', libelle: 'stock.objets.champs.date_entree', type: 'date', valeur: valeurs.date_entree, erreur: erreurs.date_entree ?? null, attributs: {max: aujourdhui}} only %}
             {% include 'composants/champ.html.twig' with {nom: 'mode_entree', libelle: 'stock.objets.champs.mode_entree', type: 'select', options: choisir|merge(options.mode_entree), valeur: valeurs.mode_entree, erreur: erreurs.mode_entree ?? null} only %}
             {% include 'composants/champ.html.twig' with {nom: 'prix_vente_envisage', libelle: 'stock.objets.champs.prix_vente_envisage', aide: 'stock.objets.aides.prix', requis: false, valeur: valeurs.prix_vente_envisage, erreur: erreurs.prix_vente_envisage ?? null, attributs: {inputmode: 'decimal'}} only %}
         </div>
     </fieldset>
+
+    {% if peut_creer_lieu %}
+        {% set lieu_ouvert = options.lieu is empty or valeurs.nouveau_lieu or erreurs.nouveau_lieu is defined or erreurs.nouveau_lieu_type is defined %}
+        <details class="carte nouveau-lieu" id="nouveau-lieu"{% if lieu_ouvert %} open{% endif %}>
+            <summary>{{ options.lieu is empty ? t('stock.objets.nouveau_lieu.titre_premier') : t('stock.objets.nouveau_lieu.ouvrir') }}</summary>
+            <p class="note">{{ options.lieu is empty ? t('stock.objets.nouveau_lieu.aide_premier') : t('stock.objets.nouveau_lieu.aide') }}</p>
+            <div class="champs-groupe">
+                {% include 'composants/champ.html.twig' with {nom: 'nouveau_lieu', libelle: 'stock.objets.nouveau_lieu.nom', requis: options.lieu is empty, valeur: valeurs.nouveau_lieu, erreur: erreurs.nouveau_lieu ?? null, attributs: {maxlength: 100}} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'nouveau_lieu_type', libelle: 'stock.objets.nouveau_lieu.type', type: 'select', options: types_lieu, valeur: valeurs.nouveau_lieu_type ?: type_lieu_defaut, erreur: erreurs.nouveau_lieu_type ?? null} only %}
+            </div>
+        </details>
+    {% endif %}
+
+    {% if not objet and peut('stock.photo.gerer') %}
+        <fieldset class="carte" id="photos-creation">
+            <legend>{{ t('stock.photos.titre') }}</legend>
+            <div class="photos-ajout">
+                <div class="champ">
+                    <label for="champ-photo_camera">{{ t('stock.photos.camera') }}</label>
+                    <input id="champ-photo_camera" name="photo_camera" type="file" accept="image/*" capture="environment">
+                </div>
+                <div class="champ">
+                    <label for="champ-photo_galerie">{{ t('stock.photos.fichier') }}</label>
+                    <input id="champ-photo_galerie" name="photo_galerie" type="file" accept="image/*">
+                </div>
+            </div>
+            <p class="note">{{ t('stock.photos.aide_creation', {maximum: taille_max_mo}) }}</p>
+        </fieldset>
+    {% endif %}
 
     <div class="carte">
         {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'stock.objets.champs.commentaire', type: 'textarea', requis: false, valeur: valeurs.commentaire, erreur: erreurs.commentaire ?? null} only %}

@@ -62,7 +62,7 @@
                 <form method="post" action="/objets/{{ objet.code }}/photos" enctype="multipart/form-data">
                     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
                     <label for="photo-fichier">{{ t('stock.photos.fichier') }}</label>
-                    <input id="photo-fichier" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+                    <input id="photo-fichier" name="photo" type="file" accept="image/*" required>
                     <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⤒</span> {{ t('stock.photos.actions.envoyer') }}</button>
                 </form>
             </div>

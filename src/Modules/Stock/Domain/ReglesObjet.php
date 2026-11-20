@@ -28,10 +28,11 @@ final class ReglesObjet
 
     /**
      * @param array<string, mixed> $saisie
+     * @param bool $lieuRequis false quand un nouveau lieu est créé avec l'objet (lieu attribué ensuite par avecLieu())
      *
      * @return array{0: ?SaisieObjet, 1: array<string, string>}
      */
-    public static function valider(array $saisie, \DateTimeImmutable $aujourdhui): array
+    public static function valider(array $saisie, \DateTimeImmutable $aujourdhui, bool $lieuRequis = true): array
     {
         $erreurs = [];
         $textes = [];
@@ -52,7 +53,7 @@ final class ReglesObjet
 
         $references = [];
         foreach (['categorie' => 'categorie', 'etat' => 'etat', 'destination' => 'destination', 'lieu' => 'lieu', 'mode_entree' => 'mode_entree'] as $champ => $cle) {
-            $references[$champ] = self::entier($saisie[$champ] ?? null);
+            $references[$champ] = 'lieu' === $champ && !$lieuRequis ? 0 : self::entier($saisie[$champ] ?? null);
             if (null === $references[$champ]) {
                 $erreurs[$champ] = 'stock.objets.erreurs.'.$cle;
             }

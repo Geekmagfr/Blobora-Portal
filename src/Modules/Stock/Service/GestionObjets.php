@@ -54,25 +54,44 @@ final class GestionObjets
         private readonly MouvementObjetDepot $mouvements,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly GestionReferentiels $referentiels,
     ) {
     }
 
     /**
+     * Enregistre un objet. Si `nouveau_lieu` est saisi (et permis), le lieu est
+     * créé dans la même transaction que l'objet : tout ou rien.
+     *
      * @param array<string, mixed> $saisie
+     * @param bool $peutCreerLieu gestionnaire, ou personne quand aucun lieu actif n'existe
      *
      * @return array{0: ?Objet, 1: array<string, string>}
      */
-    public function creer(Famille $famille, array $saisie, Utilisateur $auteur): array
+    public function creer(Famille $famille, array $saisie, Utilisateur $auteur, bool $peutCreerLieu = false): array
     {
         if (!$famille->actif) {
             return [null, ['general' => 'stock.objets.erreurs.famille_inactive']];
         }
-        [$donnees, $erreurs] = ReglesObjet::valider($saisie, self::aujourdhui());
-        $erreurs += $this->verifierReferences($famille, $saisie, null);
+        $nouveauLieu = trim(\is_string($saisie['nouveau_lieu'] ?? null) ? $saisie['nouveau_lieu'] : '');
+        $creerLieu = '' !== $nouveauLieu;
+        [$donnees, $erreurs] = ReglesObjet::valider($saisie, self::aujourdhui(), !$creerLieu);
+        $erreurs += $this->verifierReferences($famille, $saisie, null, !$creerLieu);
+        $lieu = ['nom' => $nouveauLieu, 'type' => $saisie['nouveau_lieu_type'] ?? null];
+        if ($creerLieu && !$peutCreerLieu) {
+            $erreurs['nouveau_lieu'] = 'stock.objets.erreurs.nouveau_lieu_interdit';
+        } elseif ($creerLieu) {
+            foreach ($this->referentiels->verifierNouveauLieu($lieu) as $champ => $cle) {
+                $erreurs['nom' === $champ ? 'nouveau_lieu' : 'nouveau_lieu_type'] = $cle;
+            }
+        }
         if (null === $donnees || [] !== $erreurs) {
             return [null, $erreurs];
         }
-        $id = $this->connexion->transaction(function () use ($famille, $donnees, $auteur): int {
+        $id = $this->connexion->transaction(function () use ($famille, $donnees, $auteur, $creerLieu, $lieu): int {
+            if ($creerLieu) {
+                [$lieuId] = $this->referentiels->creerLieu($lieu, $auteur);
+                $donnees = $donnees->avecLieu((int) $lieuId);
+            }
             $code = $famille->codeObjet($this->familles->reserverNumero($famille->id));
             $id = $this->objets->creer($code, $famille->id, $donnees, $auteur->id, DisponibiliteCalculator::calculer(new FaitsDisponibilite()));
             $this->mouvements->entree($id, $donnees->lieuId, null, $auteur->id);
@@ -210,7 +229,7 @@ final class GestionObjets
      *
      * @return array<string, string>
      */
-    private function verifierReferences(Famille $famille, array $saisie, ?Objet $objet): array
+    private function verifierReferences(Famille $famille, array $saisie, ?Objet $objet, bool $avecLieu = true): array
     {
         $id = static fn (string $champ): int => (int) (\is_scalar($saisie[$champ] ?? null) ? $saisie[$champ] : 0);
         $erreurs = [];
@@ -225,7 +244,7 @@ final class GestionObjets
             }
         }
         $lieu = $this->lieux->parId($id('lieu'));
-        if (null === $lieu || (!$lieu->actif && $lieu->id !== $objet?->lieuId)) {
+        if ($avecLieu && (null === $lieu || (!$lieu->actif && $lieu->id !== $objet?->lieuId))) {
             $erreurs['lieu'] = 'stock.objets.erreurs.lieu';
         }
 

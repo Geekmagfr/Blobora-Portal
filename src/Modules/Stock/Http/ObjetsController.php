@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace PortailAsso\Modules\Stock\Http;
 
+use PortailAsso\Core\Domain\Fichier\FichierRefuse;
+use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Http\Controller\ControleurAbstrait;
 use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
+use PortailAsso\Core\Kernel\Environnement;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Traducteur;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Core\Service\PhotoService;
@@ -20,7 +25,9 @@ use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+use PortailAsso\Modules\Stock\Permissions;
 use PortailAsso\Modules\Stock\Service\GestionObjets;
+use PortailAsso\Modules\Stock\Service\GestionReferentiels;
 
 /**
  * Objets : liste filtrée, création, fiche en consultation, édition explicite,
@@ -29,7 +36,7 @@ use PortailAsso\Modules\Stock\Service\GestionObjets;
 final class ObjetsController extends ControleurAbstrait
 {
     /** Champs du formulaire de fiche, dans l'ordre d'affichage. */
-    private const CHAMPS = ['categorie', 'designation', 'marque', 'modele', 'couleur', 'taille', 'numero_serie', 'numero_marquage',
+    private const CHAMPS = ['nouveau_lieu', 'nouveau_lieu_type', 'categorie', 'designation', 'marque', 'modele', 'couleur', 'taille', 'numero_serie', 'numero_marquage',
         'etat', 'destination', 'lieu', 'date_entree', 'mode_entree', 'prix_vente_envisage', 'commentaire', 'version'];
 
     public function __construct(
@@ -43,8 +50,14 @@ final class ObjetsController extends ControleurAbstrait
         private readonly GestionObjets $gestion,
         private readonly PhotoService $photos,
         private readonly JournalLecteur $journal,
+        private readonly Policy $policy,
+        private readonly Traducteur $traducteur,
+        private readonly Kernel $kernel,
     ) {
     }
+
+    /** Champs de fichier du formulaire de création : appareil photo et photo déjà enregistrée. */
+    private const CHAMPS_PHOTO = ['photo_camera', 'photo_galerie'];
 
     public function liste(Request $requete): Response
     {
@@ -103,12 +116,56 @@ final class ObjetsController extends ControleurAbstrait
         if (null === $famille) {
             throw HttpException::introuvable();
         }
-        [$objet, $erreurs] = $this->gestion->creer($famille, $requete->toutPost(), $this->utilisateur($requete));
+        $auteur = $this->utilisateur($requete);
+        [$objet, $erreurs] = $this->gestion->creer($famille, $requete->toutPost(), $auteur, $this->peutCreerLieu($requete));
+        $photos = $this->photosEnvoyees($requete);
         if (null === $objet) {
-            return $this->formulaire($requete, $famille, null, $this->saisie($requete), $erreurs, 422);
+            return $this->formulaire($requete, $famille, null, $this->saisie($requete), $erreurs, 422, false, [] !== $photos);
+        }
+
+        // Photos jointes à la création : un refus n'annule pas l'objet, il est signalé.
+        foreach ($photos as $televersement) {
+            try {
+                // Origine (is_uploaded_file) toujours vérifiée, sauf en environnement de test.
+                $this->photos->ajouter(GestionObjets::TYPE, $objet->id, $objet->code, $televersement, $auteur, Environnement::Test !== $this->kernel->config()->environnement());
+            } catch (FichierRefuse $e) {
+                return $this->rediriger($requete, '/objets/'.$objet->code.'#photos', 'stock.objets.messages.cree_photo_refusee', 'erreur', [
+                    'code' => $objet->code,
+                    'raison' => $this->traducteur->t($e->cleMessage, $e->parametres),
+                ]);
+            }
         }
 
         return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.objets.messages.cree', 'succes', ['code' => $objet->code]);
+    }
+
+    /** @return list<array<string, mixed>> fichiers réellement choisis dans le formulaire */
+    private function photosEnvoyees(Request $requete): array
+    {
+        $photos = [];
+        foreach (self::CHAMPS_PHOTO as $champ) {
+            $fichier = $requete->fichiers()[$champ] ?? null;
+            if (\is_array($fichier) && UPLOAD_ERR_NO_FILE !== (int) ($fichier['error'] ?? UPLOAD_ERR_NO_FILE)) {
+                $photos[] = $fichier;
+            }
+        }
+
+        return $photos;
+    }
+
+    /** Créer un lieu depuis la fiche : gestionnaire, ou n'importe quel créateur tant qu'aucun lieu actif n'existe. */
+    private function peutCreerLieu(Request $requete): bool
+    {
+        if ($this->policy->autorise($this->utilisateur($requete), Permissions::REFERENTIELS_GERER)) {
+            return true;
+        }
+        foreach ($this->lieux->tous() as $lieu) {
+            if ($lieu->actif) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function fiche(Request $requete, string $code): Response
@@ -222,7 +279,7 @@ final class ObjetsController extends ControleurAbstrait
      * @param array<string, string> $valeurs
      * @param array<string, string> $erreurs
      */
-    private function formulaire(Request $requete, Famille $famille, ?Objet $objet, array $valeurs, array $erreurs, int $statut = 200, bool $conflit = false): Response
+    private function formulaire(Request $requete, Famille $famille, ?Objet $objet, array $valeurs, array $erreurs, int $statut = 200, bool $conflit = false, bool $photoPerdue = false): Response
     {
         $categories = [];
         foreach ($this->categories->deLaFamille($famille->id) as $categorie) {
@@ -249,6 +306,11 @@ final class ObjetsController extends ControleurAbstrait
             'conflit' => $conflit,
             'options' => ['categorie' => $categories, 'lieu' => $lieux] + $options,
             'aujourdhui' => (new \DateTimeImmutable('today'))->format('Y-m-d'),
+            'peut_creer_lieu' => null === $objet && $this->peutCreerLieu($requete),
+            'types_lieu' => array_map(static fn ($v): array => ['valeur' => (string) $v->id, 'libelle' => $v->libelle], $this->listes->valeursActives(GestionReferentiels::LISTE_TYPES_LIEU)),
+            'type_lieu_defaut' => (string) $this->listes->valeurParCode(GestionReferentiels::LISTE_TYPES_LIEU, 'atelier')?->id,
+            'photo_perdue' => $photoPerdue,
+            'taille_max_mo' => $this->photos->tailleMaximumMo(),
         ], $requete, $statut);
     }
 

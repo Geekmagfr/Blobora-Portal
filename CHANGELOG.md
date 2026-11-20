@@ -12,6 +12,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Liste **Stock** : recherche (code partiel, désignation, marque, modèle, numéros, commentaire ; sans casse ni accents), filtres combinables dans l'adresse, pagination par 50, miniatures, action Déplacer depuis la liste ; affichage mobile sans défilement horizontal.
 - Disponibilité calculée par `DisponibiliteCalculator` (règle de priorité complète, testée) ; « Confié » non proposé avant la phase 9.
 - Permissions `stock.objet.consulter` (lecteur), `stock.objet.creer`, `stock.objet.modifier`, `stock.objet.deplacer`, `stock.photo.gerer` (bénévole) ; fonction de gabarit `peut()`.
+- Retours du test sur le VPS (20/11/2026) : photos prises avec l'appareil ou choisies dans les photos du téléphone **dès la création** de l'objet ; **premier lieu créé depuis la fiche** quand aucun n'existe (un gestionnaire peut toujours en créer un depuis la fiche) ; limites d'envoi de PHP relevées à 16 Mo (`public/.htaccess` pour mod_php, `public/.user.ini` pour PHP-FPM) ; un envoi trop lourd affiche « Envoi trop lourd » (413) au lieu d'un refus de jeton.
 - Migration `stock/0003_objets`.
 
 ### Phase 5 — Module Stock : référentiels
