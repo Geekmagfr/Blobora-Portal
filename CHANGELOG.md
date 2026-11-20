@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 6 — Objets
+- Fiche objet (champs du noyau fixe) : création en deux temps (famille, puis fiche), code `VELO-000001` attribué sous verrou, création = entrée (mouvement `entree` et journal dans la même transaction).
+- Fiche en **consultation** par défaut, **Modifier** → édition, **Enregistrer** ou **Annuler** ; toutes les erreurs signalées en une fois ; verrouillage optimiste (409 et lien pour recharger) ; chaque champ modifié journalisé avec ses valeurs lisibles.
+- Action **Déplacer** (nouveau lieu, commentaire) ; onglet **Historique** (mouvements et journal).
+- Photos : appareil photo du téléphone ou fichier, photo principale, ordre, retrait avec confirmation ; service `PhotoService` du noyau.
+- Liste **Stock** : recherche (code partiel, désignation, marque, modèle, numéros, commentaire ; sans casse ni accents), filtres combinables dans l'adresse, pagination par 50, miniatures, action Déplacer depuis la liste ; affichage mobile sans défilement horizontal.
+- Disponibilité calculée par `DisponibiliteCalculator` (règle de priorité complète, testée) ; « Confié » non proposé avant la phase 9.
+- Permissions `stock.objet.consulter` (lecteur), `stock.objet.creer`, `stock.objet.modifier`, `stock.objet.deplacer`, `stock.photo.gerer` (bénévole) ; fonction de gabarit `peut()`.
+- Migration `stock/0003_objets`.
+
 ### Phase 5 — Module Stock : référentiels
 - Module **Stock** (`src/Modules/Stock`), activable dans *Paramètres → Modules* ou par `bin/console modules:activer stock` ; l'activation mène à la mise à jour de la base, la désactivation masque menus et pages sans toucher aux données.
 - Listes de valeurs du noyau (`listes`, `listes_valeurs`) et écran *Listes* pour les gestionnaires : ajouter, renommer, colorer, réordonner, désactiver, supprimer si inutilisée, **fusionner** (références remplacées, journalisé) ; valeurs système protégées.
