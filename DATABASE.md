@@ -142,7 +142,9 @@ tiers_id FK, qualite_id FK listes_valeurs (`qualite_tiers`), depuis_le DATE NULL
 | etat_id | FK listes_valeurs (`etat`) | état physique |
 | destination_id | FK listes_valeurs (`destination`) | |
 | detention | ENUM('association','confie') | |
-| proprietaire_id | FK tiers NULL | **obligatoire si detention = confie** (contrainte applicative + CHECK) |
+| proprietaire_id | FK tiers NULL | **obligatoire si detention = confie** (contrainte applicative + CHECK `ck_stock_objets_proprietaire`) |
+| confie_etape | ENUM('depose','en_cours','a_recuperer','rendu') NULL | étape du cycle confié ; non NULL **si et seulement si** detention = confie (CHECK) ; avance par actions manuelles jusqu'à la phase 11 |
+| don_propose_le, don_propose_par | DATETIME NULL, FK utilisateurs NULL | don proposé par un bénévole, en attente d'un gestionnaire (objet confié seulement, CHECK) |
 | lieu_id | FK lieux | lieu actuel |
 | date_entree | DATE | |
 | mode_entree_id | FK listes_valeurs (`mode_entree`) | |
@@ -157,7 +159,7 @@ tiers_id FK, qualite_id FK listes_valeurs (`qualite_tiers`), depuis_le DATE NULL
 
 Index : (famille_id, categorie_id), lieu_id, etat_id, destination_id, mode_entree_id, disponibilite_cache, date_entree, numero_serie, numero_marquage, proprietaire_id.
 
-*Créée par `stock/0003_objets` (phase 6), avec `mouvements_objets`.* La photo principale est `photos.principale` (noyau, via `PhotoService`) : pas de colonne `photo_principale_id`. `proprietaire_id` et `provenance_id` ont leur clé étrangère vers `tiers` depuis `stock/0004` (phase 8) ; la provenance est saisie depuis la phase 8, le propriétaire en phase 9 ; jusque-là, le mode d'entrée « Confié » n'est pas proposé (décision du 20/11/2026). Le code est attribué par `FamilleDepot::reserverNumero()` (`SELECT … FOR UPDATE` sur la famille) dans la transaction de création : un échec ne consomme pas de numéro.
+*Créée par `stock/0003_objets` (phase 6), avec `mouvements_objets` ; `stock/0005_objets_confies` (phase 9) ajoute `confie_etape`, `don_propose_le`, `don_propose_par` et les CHECK de détention.* Un dépôt (création ou nouveau dépôt) écrit un mouvement `depot_confie` (tiers = propriétaire) ; la restitution un mouvement `retour_proprietaire` (tiers = propriétaire, `type_sortie_id` = `stock.type_sortie/rendu_proprietaire`, lieu quitté en `lieu_avant_id`). Le don accepté passe `detention` à `association`, copie le propriétaire dans `provenance_id`, met le mode d'entrée « Don » et la date d'entrée au jour du don. La photo principale est `photos.principale` (noyau, via `PhotoService`) : pas de colonne `photo_principale_id`. `proprietaire_id` et `provenance_id` ont leur clé étrangère vers `tiers` depuis `stock/0004` (phase 8) ; la provenance est saisie depuis la phase 8, le propriétaire en phase 9 ; jusque-là, le mode d'entrée « Confié » n'est pas proposé (décision du 20/11/2026). Le code est attribué par `FamilleDepot::reserverNumero()` (`SELECT … FOR UPDATE` sur la famille) dans la transaction de création : un échec ne consomme pas de numéro.
 
 Index fonctionnels sur `champs_perso` créés dynamiquement pour les champs *filtrables* (voir `ARCHITECTURE.md §7`).
 
@@ -418,8 +420,9 @@ id, nom VARCHAR(100) (préfixé par le composant : `core.purge_sessions`, `stock
 si supprime_le IS NOT NULL                                → corbeille
 sinon si sortie_id IS NOT NULL                            → sorti
 sinon si detention = 'confie' :
-     si aucune intervention ouverte                         → confie_depose (ou confie_a_recuperer si une intervention a déjà été terminée)
-     sinon                                                  → confie_en_cours
+     si confie_etape = rendu                                → sorti (rendu au propriétaire ; un « nouveau dépôt » le fait revenir)
+     sinon selon confie_etape                               → confie_depose / confie_en_cours / confie_a_recuperer
+     (phase 11 : les interventions feront avancer confie_etape)
 sinon si ∃ prets_lignes active avec pret.statut = en_cours → prete
 sinon si ∃ prets_lignes active avec pret.statut = reserve  → reserve
 sinon si ∃ interventions bloquante ∧ statut ∈ (a_faire, en_cours) → en_intervention
