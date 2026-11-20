@@ -356,6 +356,12 @@ Mode « Inventaire d'un lieu » : liste des objets attendus, pointage (manuel ou
 
 Un regroupement **référence** des objets existants, sans dupliquer leurs données ; chaque objet garde sa fiche et son historique. Un objet peut appartenir à plusieurs lots, mais à un seul ensemble actif. Un regroupement a une URL et un QR code. Prêter un ensemble crée un prêt multi-lignes.
 
+Décisions du 20/11/2026 (phase 15) :
+- **Droits** : le gestionnaire crée, compose (ajout par codes saisis ou scannés, ou depuis la fiche d'un objet), retire, clôt et rouvre ; tous consultent et impriment les étiquettes ; le bénévole prête un ensemble.
+- **Kit incomplet** : « Prêter l'ensemble » choisit les objets disponibles du kit et **signale** ceux qui ne partent pas (prêtés, en intervention…) ; le prêt reste lié à l'ensemble.
+- **Étiquettes** : planche imprimable (trois par ligne sur A4) : le regroupement puis chacun de ses objets ; ou l'étiquette d'un objet, en un ou plusieurs exemplaires. Chaque QR code donne l'adresse de la fiche.
+- Un objet sorti ou dans la corbeille ne rejoint pas un regroupement. Clore un ensemble libère ses objets. La vente d'un ensemble en une opération est reportée (chaque objet se vend sur sa fiche).
+
 ---
 
 ## 14. Recherche, filtres, listes et export

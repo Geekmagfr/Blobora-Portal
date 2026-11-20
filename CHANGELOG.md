@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 15 — Kits, lots et QR codes
+- **Kits et lots** (menu « Kits et lots ») : un **ensemble** réunit des objets prêtés ensemble (un objet n'est que dans un seul ensemble actif) ; un **lot** rassemble des objets pour une opération (un objet peut être dans plusieurs lots). Codes `ENS-000001`, `LOT-000001`.
+- Ajout d'objets par leurs codes, saisis ou scannés (l'adresse lue dans un QR code est acceptée), avec la liste des codes refusés et leur motif ; ajout depuis la fiche d'un objet ; retrait ; clôture (un ensemble clos libère ses objets) et réouverture. La fiche de l'objet montre ses kits et lots ; ajouts et retraits figurent dans son historique.
+- **Prêter l'ensemble** : un seul prêt avec les objets disponibles du kit ; ceux qui ne partent pas sont signalés.
+- **QR codes** sur la fiche d'un regroupement et **planche d'étiquettes** imprimable (regroupement et ses objets, ou un objet en plusieurs exemplaires).
+- Permissions `stock.regroupement.consulter` (lecteur) et `stock.regroupement.gerer` (gestionnaire). Migration `stock/0011_regroupements`.
+- Nouvelle dépendance `bacon/bacon-qr-code` (et `dasprid/enum`) ; extension PHP `iconv` ajoutée aux prérequis.
+
 ### Phase 14 — Champs personnalisés
 - **Administration** (`/admin/champs`, administrateur seulement) : créer, modifier, réordonner, désactiver, réactiver et supprimer des champs sur les **objets** et les **articles**. Types : texte court, texte long, nombre, montant, date, date et heure, oui/non, liste déroulante, sélection multiple, tiers, lieu, adresse web. Libellé, aide, bornes et unité, valeurs proposées, obligatoire, filtrable, visible en public. Chaque opération est journalisée.
 - **Portée** : un champ d'objet s'applique à tous les objets, à une famille ou à une catégorie (les champs « batterie » ne concernent que les VAE) ; dans le formulaire, les champs d'une catégorie n'apparaissent que pour celle-ci.
