@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.objets.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/objets">← {{ t('stock.objets.titre') }}</a></p>
+<h1>{{ t('stock.objets.nouveau') }}</h1>
+<p>{{ t('stock.objets.choisir_famille') }}</p>
+<div class="choix-famille">
+    {% for famille in familles %}
+        <a class="bouton bouton--grand" href="/objets/nouveau?famille={{ famille.code }}">{{ famille.libelle }}</a>
+    {% endfor %}
+</div>
+{% endblock %}

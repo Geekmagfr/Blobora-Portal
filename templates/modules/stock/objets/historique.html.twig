@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.journal.historique') }} — {{ objet.code }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@stock/objets/_entete.html.twig' %}
+
+<section aria-labelledby="titre-mouvements" class="carte">
+    <h2 id="titre-mouvements">{{ t('stock.mouvements.titre') }}</h2>
+    <ol class="journal">
+        {% for m in mouvements %}
+            <li class="journal__ligne">
+                <time class="journal__date" datetime="{{ (m.date ~ ' UTC')|date('c') }}">{{ (m.date ~ ' UTC')|date('d/m/Y H:i') }}</time>
+                <span class="journal__texte">
+                    <strong>{{ t('stock.mouvements.types.' ~ m.type) }}</strong>
+                    {%- if m.lieu_avant %} · {{ m.lieu_avant }} → {{ m.lieu_apres }}{% elseif m.lieu_apres %} · {{ m.lieu_apres }}{% endif %}
+                    {%- if m.commentaire %} <span class="note">— {{ m.commentaire }}</span>{% endif %}
+                </span>
+            </li>
+        {% endfor %}
+    </ol>
+</section>
+
+<section aria-labelledby="titre-historique" class="carte">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: evenements} only %}
+</section>
+{% endblock %}

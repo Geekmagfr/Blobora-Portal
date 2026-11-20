@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.objets.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('stock.objets.titre') }}</h1>
+    {% if peut('stock.objet.creer') %}<a class="bouton" href="/objets/nouveau"><span aria-hidden="true">＋</span> {{ t('stock.objets.nouveau') }}</a>{% endif %}
+</div>
+
+<form method="get" action="/objets" class="recherche" role="search">
+    <label for="recherche-q" class="visuellement-cache">{{ t('stock.objets.recherche.libelle') }}</label>
+    <input id="recherche-q" name="q" type="search" value="{{ filtres.q }}" placeholder="{{ t('stock.objets.recherche.exemple') }}" autocomplete="off">
+    {% for nom in ['famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au'] %}{% if filtres[nom] %}<input type="hidden" name="{{ nom }}" value="{{ filtres[nom] }}">{% endif %}{% endfor %}
+    <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('stock.objets.recherche.chercher') }}</button>
+</form>
+
+<details class="carte filtres-objets"{% if filtres_actifs > 0 %} open{% endif %}>
+    <summary>{{ t('stock.objets.filtres.titre') }}{% if filtres_actifs > 0 %} ({{ filtres_actifs }}){% endif %}</summary>
+    <form method="get" action="/objets" class="filtres">
+        {% if filtres.q %}<input type="hidden" name="q" value="{{ filtres.q }}">{% endif %}
+        <div class="champ">
+            <label for="filtre-famille">{{ t('stock.objets.champs.famille') }}</label>
+            <select id="filtre-famille" name="famille"><option value="">{{ t('stock.objets.filtres.toutes') }}</option>{% for f in familles %}<option value="{{ f.code }}"{% if filtres.famille == f.code %} selected{% endif %}>{{ f.libelle }}</option>{% endfor %}</select>
+        </div>
+        <div class="champ">
+            <label for="filtre-categorie">{{ t('stock.objets.champs.categorie') }}</label>
+            <select id="filtre-categorie" name="categorie"><option value="">{{ t('stock.objets.filtres.toutes') }}</option>{% for c in categories %}<option value="{{ c.id }}"{% if filtres.categorie == c.id ~ '' %} selected{% endif %}>{{ c.libelle }}</option>{% endfor %}</select>
+        </div>
+        {% for nom, valeurs_filtre in {etat: etats, destination: destinations} %}
+            <div class="champ">
+                <label for="filtre-{{ nom }}">{{ t('stock.objets.champs.' ~ nom) }}</label>
+                <select id="filtre-{{ nom }}" name="{{ nom }}"><option value="">{{ t('stock.objets.filtres.tous') }}</option>{% for v in valeurs_filtre %}<option value="{{ v.id }}"{% if filtres[nom] == v.id ~ '' %} selected{% endif %}>{{ v.libelle }}</option>{% endfor %}</select>
+            </div>
+        {% endfor %}
+        <div class="champ">
+            <label for="filtre-lieu">{{ t('stock.objets.champs.lieu') }}</label>
+            <select id="filtre-lieu" name="lieu"><option value="">{{ t('stock.objets.filtres.tous') }}</option>{% for l in lieux %}<option value="{{ l.id }}"{% if filtres.lieu == l.id ~ '' %} selected{% endif %}>{{ l.nom }}</option>{% endfor %}</select>
+        </div>
+        <div class="champ">
+            <label for="filtre-du">{{ t('stock.objets.filtres.entre_du') }}</label>
+            <input id="filtre-du" name="du" type="date" value="{{ filtres.du }}">
+        </div>
+        <div class="champ">
+            <label for="filtre-au">{{ t('stock.objets.filtres.entre_au') }}</label>
+            <input id="filtre-au" name="au" type="date" value="{{ filtres.au }}">
+        </div>
+        <div class="actions">
+            <button type="submit" class="bouton"><span aria-hidden="true">⚲</span> {{ t('stock.objets.filtres.appliquer') }}</button>
+            <a class="bouton bouton--secondaire" href="/objets">{{ t('stock.objets.filtres.effacer') }}</a>
+        </div>
+    </form>
+</details>
+
+<p class="note" role="status">{{ t('stock.objets.total', {nombre: total}) }}</p>
+{% if lignes is empty %}
+    <p class="note">{{ filtres_actifs > 0 or filtres.q ? t('stock.objets.aucun_resultat') : t('stock.objets.aucun') }}</p>
+{% else %}
+    <ul class="liste-objets">
+        {% for o in lignes %}
+            <li class="objet-ligne">
+                <a class="objet-ligne__lien" href="/objets/{{ o.code }}">
+                    {% if miniatures[o.id] is defined %}<img class="objet-ligne__miniature" src="/media/{{ miniatures[o.id] }}/miniature" alt="" width="64" height="64" loading="lazy">{% else %}<span class="objet-ligne__miniature objet-ligne__miniature--vide" aria-hidden="true">▢</span>{% endif %}
+                    <span class="objet-ligne__corps">
+                        <span class="objet-ligne__titre"><span class="code-objet">{{ o.code }}</span> {{ o.designation }}</span>
+                        <span class="objet-ligne__detail">
+                            {% include '@stock/objets/_etat.html.twig' with {libelle: o.etat, couleur: o.etat_couleur} only %}
+                            <span>{{ o.lieu }}</span>
+                            <span class="note">{{ o.categorie }}{% if o.disponibilite_cache != 'disponible' %} · {{ t('stock.disponibilites.' ~ o.disponibilite_cache) }}{% endif %}</span>
+                        </span>
+                    </span>
+                </a>
+                {% if peut('stock.objet.deplacer') %}<a class="bouton bouton--secondaire bouton--petit objet-ligne__action" href="/objets/{{ o.code }}/deplacer"><span aria-hidden="true">⇄</span> {{ t('stock.objets.actions.deplacer') }}<span class="visuellement-cache"> {{ o.code }}</span></a>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    {% if pages > 1 %}
+        <nav class="pagination" aria-label="{{ t('stock.objets.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="/objets?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="/objets?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

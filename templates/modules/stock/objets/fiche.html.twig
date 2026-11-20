@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ objet.code }} — {{ objet.designation }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@stock/objets/_entete.html.twig' %}
+
+<section id="photos" aria-labelledby="titre-photos" class="photos">
+    <h2 id="titre-photos" class="visuellement-cache">{{ t('stock.photos.titre') }}</h2>
+    {% if photos is empty %}
+        <p class="note">{{ t('stock.photos.aucune') }}</p>
+    {% else %}
+        <ul class="galerie">
+            {% for photo in photos %}
+                <li class="galerie__photo{{ photo.principale ? ' galerie__photo--principale' : '' }}" id="photo-{{ photo.id }}">
+                    <a href="/media/{{ photo.uuid }}"><img src="/media/{{ photo.uuid }}/miniature" alt="{{ t('stock.photos.alt', {numero: loop.index, code: objet.code}) }}" loading="lazy"></a>
+                    {% if photo.principale %}<span class="pastille pastille--info">{{ t('stock.photos.principale') }}</span>{% endif %}
+                    {% if peut('stock.photo.gerer') %}
+                        <div class="galerie__actions">
+                            {% if not photo.principale %}
+                                <form method="post" action="/objets/{{ objet.code }}/photos/{{ photo.id }}/principale">
+                                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                    <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">★</span> {{ t('stock.photos.actions.principale') }}<span class="visuellement-cache"> {{ loop.index }}</span></button>
+                                </form>
+                            {% endif %}
+                            {% if not loop.first %}
+                                <form method="post" action="/objets/{{ objet.code }}/photos/{{ photo.id }}/monter">
+                                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                    <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">←</span> {{ t('stock.photos.actions.avant') }}<span class="visuellement-cache"> {{ loop.index }}</span></button>
+                                </form>
+                            {% endif %}
+                            {% if not loop.last %}
+                                <form method="post" action="/objets/{{ objet.code }}/photos/{{ photo.id }}/descendre">
+                                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                    <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">→</span> {{ t('stock.photos.actions.apres') }}<span class="visuellement-cache"> {{ loop.index }}</span></button>
+                                </form>
+                            {% endif %}
+                            <details class="confirmation">
+                                <summary class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">🗑</span> {{ t('stock.photos.actions.supprimer') }}<span class="visuellement-cache"> {{ loop.index }}</span></summary>
+                                <form method="post" action="/objets/{{ objet.code }}/photos/{{ photo.id }}/supprimer">
+                                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                    <p class="note">{{ t('stock.photos.confirmer_suppression') }}</p>
+                                    <button type="submit" class="bouton bouton--danger bouton--petit">{{ t('stock.photos.actions.confirmer_suppression') }}</button>
+                                </form>
+                            </details>
+                        </div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if peut('stock.photo.gerer') %}
+        <div class="carte" id="ajouter-photo">
+            <h2>{{ t('stock.photos.actions.ajouter') }}</h2>
+            <div class="photos-ajout">
+                <form method="post" action="/objets/{{ objet.code }}/photos" enctype="multipart/form-data">
+                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                    <label for="photo-camera">{{ t('stock.photos.camera') }}</label>
+                    <input id="photo-camera" name="photo" type="file" accept="image/*" capture="environment" required>
+                    <button type="submit" class="bouton"><span aria-hidden="true">📷</span> {{ t('stock.photos.actions.envoyer') }}</button>
+                </form>
+                <form method="post" action="/objets/{{ objet.code }}/photos" enctype="multipart/form-data">
+                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                    <label for="photo-fichier">{{ t('stock.photos.fichier') }}</label>
+                    <input id="photo-fichier" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+                    <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⤒</span> {{ t('stock.photos.actions.envoyer') }}</button>
+                </form>
+            </div>
+            <p class="note">{{ t('stock.photos.aide') }}</p>
+        </div>
+    {% endif %}
+</section>
+
+<section aria-labelledby="titre-details" class="carte">
+    <h2 id="titre-details">{{ t('stock.objets.sections.description') }}</h2>
+    <dl class="details">
+        {% for champ, valeur in {marque: objet.marque, modele: objet.modele, couleur: objet.couleur, taille: objet.taille, numero_serie: objet.numeroSerie, numero_marquage: objet.numeroMarquage} %}
+            <div><dt>{{ t('stock.objets.champs.' ~ champ) }}</dt><dd>{{ valeur ?? '—' }}</dd></div>
+        {% endfor %}
+    </dl>
+</section>
+
+<section aria-labelledby="titre-suivi" class="carte">
+    <h2 id="titre-suivi">{{ t('stock.objets.sections.suivi') }}</h2>
+    <dl class="details">
+        <div><dt>{{ t('stock.objets.champs.etat') }}</dt><dd>{{ etat.libelle ?? '—' }}</dd></div>
+        <div><dt>{{ t('stock.objets.champs.destination') }}</dt><dd>{{ destination.libelle ?? '—' }}</dd></div>
+        <div><dt>{{ t('stock.objets.champs.disponibilite') }}</dt><dd>{{ t('stock.disponibilites.' ~ objet.disponibilite.value) }}</dd></div>
+        <div><dt>{{ t('stock.objets.champs.lieu') }}</dt><dd>{{ lieu.nom ?? '—' }}</dd></div>
+        <div><dt>{{ t('stock.objets.champs.date_entree') }}</dt><dd>{{ objet.dateEntree|date('d/m/Y') }}</dd></div>
+        <div><dt>{{ t('stock.objets.champs.mode_entree') }}</dt><dd>{{ mode_entree.libelle ?? '—' }}</dd></div>
+        <div><dt>{{ t('stock.objets.champs.prix_vente_envisage') }}</dt><dd>{{ objet.prixVenteEnvisage is null ? '—' : t('stock.objets.prix', {montant: objet.prixVenteEnvisage|number_format(2, ',', ' ')}) }}</dd></div>
+    </dl>
+</section>
+
+<section aria-labelledby="titre-commentaire" class="carte">
+    <h2 id="titre-commentaire">{{ t('stock.objets.champs.commentaire') }}</h2>
+    {% if objet.commentaire %}<p class="texte-libre">{{ objet.commentaire|nl2br }}</p>{% else %}<p class="note">—</p>{% endif %}
+</section>
+{% endblock %}

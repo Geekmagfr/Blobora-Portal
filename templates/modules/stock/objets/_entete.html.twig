@@ -1,0 +1,20 @@
+{# En-tête commun à la fiche et à son historique : titre, pastilles, actions rapides, onglets. #}
+<p><a href="/objets">← {{ t('stock.objets.titre') }}</a></p>
+<header class="fiche-entete">
+    <p class="fiche-entete__code"><span class="code-objet">{{ objet.code }}</span> · {{ famille.libelle }} › {{ categorie.libelle ?? '' }}</p>
+    <h1>{{ objet.designation }}</h1>
+    <p class="fiche-entete__pastilles">
+        {% include '@stock/objets/_etat.html.twig' with {libelle: etat.libelle ?? '', couleur: etat.couleur ?? null} only %}
+        <span class="pastille pastille--{{ objet.disponibilite.value == 'disponible' ? 'succes' : 'neutre' }}">{{ t('stock.disponibilites.' ~ objet.disponibilite.value) }}</span>
+        <span class="pastille pastille--info">{{ t('stock.objets.dans_lieu', {lieu: lieu.nom ?? ''}) }}</span>
+    </p>
+    <div class="actions actions--fiche">
+        {% if peut('stock.objet.modifier') %}<a class="bouton" href="/objets/{{ objet.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('stock.objets.actions.modifier') }}</a>{% endif %}
+        {% if peut('stock.objet.deplacer') %}<a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}/deplacer"><span aria-hidden="true">⇄</span> {{ t('stock.objets.actions.deplacer') }}</a>{% endif %}
+        {% if peut('stock.photo.gerer') and onglet == 'fiche' %}<a class="bouton bouton--secondaire" href="#ajouter-photo"><span aria-hidden="true">📷</span> {{ t('stock.photos.actions.ajouter') }}</a>{% endif %}
+    </div>
+</header>
+<nav class="onglets" aria-label="{{ t('stock.objets.onglets.titre') }}">
+    <a href="/objets/{{ objet.code }}"{% if onglet == 'fiche' %} aria-current="page"{% endif %}>{{ t('stock.objets.onglets.fiche') }}</a>
+    <a href="/objets/{{ objet.code }}/historique"{% if onglet == 'historique' %} aria-current="page"{% endif %}>{{ t('stock.objets.onglets.historique') }}</a>
+</nav>

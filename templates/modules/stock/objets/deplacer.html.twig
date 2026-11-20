@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.objets.actions.deplacer') }} — {{ objet.code }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/objets/{{ objet.code }}">← {{ objet.code }}</a></p>
+<h1>{{ t('stock.objets.deplacer.titre', {code: objet.code}) }}</h1>
+<p>{{ objet.designation }} — {{ t('stock.objets.dans_lieu', {lieu: lieu.nom ?? ''}) }}</p>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }} <a href="/objets/{{ objet.code }}/deplacer">{{ t('stock.objets.recharger') }}</a></p>{% endif %}
+{% if options_lieux is empty %}
+    <p class="alerte alerte--info">{{ t('stock.objets.deplacer.aucun_lieu') }}</p>
+{% else %}
+    <form method="post" action="/objets/{{ objet.code }}/deplacer" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <input type="hidden" name="version" value="{{ valeurs.version }}">
+        {% include 'composants/champ.html.twig' with {nom: 'lieu', libelle: 'stock.objets.deplacer.nouveau_lieu', type: 'select', options: [{valeur: '', libelle: 'stock.objets.choisir'}]|merge(options_lieux), valeur: valeurs.lieu, erreur: erreurs.lieu ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'stock.objets.deplacer.commentaire', type: 'textarea', lignes: 2, requis: false, valeur: valeurs.commentaire, erreur: erreurs.commentaire ?? null} only %}
+        <div class="actions">
+            <button type="submit" class="bouton"><span aria-hidden="true">⇄</span> {{ t('stock.objets.actions.deplacer') }}</button>
+            <a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}">{{ t('stock.objets.actions.annuler') }}</a>
+        </div>
+    </form>
+{% endif %}
+{% endblock %}

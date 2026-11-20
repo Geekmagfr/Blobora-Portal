@@ -180,3 +180,48 @@ input[type="file"] { width: 100%; min-height: 44px; padding: .5rem 0; }
 .pastille-couleur { flex: 0 0 auto; }
 .referentiels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
 .referentiels .carte { margin: 0; }
+
+/* Phase 6 : objets */
+.code-objet { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; letter-spacing: .02em; }
+.fiche-entete h1 { margin: .25rem 0 .5rem; }
+.fiche-entete__code { margin: 0; color: var(--couleur-attenue); }
+.fiche-entete__pastilles { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.pastille--etat { display: inline-flex; align-items: center; gap: .3rem; background: var(--couleur-surface); color: inherit; }
+.actions--fiche { margin: 0 0 1rem; }
+.onglets { display: flex; gap: .25rem; border-bottom: 2px solid var(--couleur-surface); margin: 0 0 1rem; }
+.onglets a { padding: .6rem 1rem; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; color: inherit; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.onglets a[aria-current="page"] { border-bottom-color: var(--couleur-primaire); font-weight: 600; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem 1.5rem; margin: 0; }
+.details div { min-width: 0; }
+.details dt { font-size: .8125rem; color: var(--couleur-attenue); }
+.details dd { margin: 0; overflow-wrap: anywhere; }
+.texte-libre { white-space: normal; overflow-wrap: anywhere; }
+.galerie { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .75rem; }
+.galerie__photo { display: flex; flex-direction: column; gap: .35rem; }
+.galerie__photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--rayon); border: 2px solid transparent; }
+.galerie__photo--principale img { border-color: var(--couleur-primaire); }
+.galerie__actions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.confirmation summary { list-style: none; cursor: pointer; }
+.confirmation summary::-webkit-details-marker { display: none; }
+.confirmation[open] form { margin-top: .4rem; }
+.photos-ajout { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.photos-ajout form { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.champs-groupe { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1rem; }
+.formulaire-fiche fieldset { border: 1px solid var(--couleur-bordure); }
+.formulaire-fiche legend { font-weight: 600; padding: 0 .25rem; }
+.actions--collantes { position: sticky; bottom: 0; background: var(--couleur-fond, #fff); padding: .75rem 0; border-top: 1px solid var(--couleur-surface); }
+.choix-famille { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.bouton--grand { min-height: 64px; justify-content: center; font-size: 1.125rem; }
+.recherche { display: flex; gap: .5rem; margin: 0 0 .75rem; }
+.recherche input { flex: 1; min-width: 0; min-height: 44px; }
+.filtres-objets summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.liste-objets { list-style: none; padding: 0; margin: 0; }
+.objet-ligne { display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid var(--couleur-surface); }
+.objet-ligne__lien { display: flex; align-items: center; gap: .75rem; flex: 1; min-width: 0; padding: .6rem 0; color: inherit; text-decoration: none; }
+.objet-ligne__lien:hover .objet-ligne__titre { text-decoration: underline; }
+.objet-ligne__miniature { flex: 0 0 64px; width: 64px; height: 64px; object-fit: cover; border-radius: var(--rayon); background: var(--couleur-surface); display: inline-flex; align-items: center; justify-content: center; color: var(--couleur-attenue); }
+.objet-ligne__corps { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.objet-ligne__titre { overflow-wrap: anywhere; }
+.objet-ligne__detail { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; font-size: .875rem; }
+.objet-ligne__action { flex: 0 0 auto; }
+.champ textarea { width: 100%; font: inherit; padding: .6rem .75rem; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); min-height: 6rem; }

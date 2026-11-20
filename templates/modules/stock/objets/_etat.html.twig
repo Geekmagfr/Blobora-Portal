@@ -1,0 +1,2 @@
+{# Pastille d'état physique, avec sa couleur de liste si elle en a une. Paramètres : libelle, couleur. #}
+<span class="pastille pastille--etat">{% if couleur %}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5" fill="{{ couleur }}"/></svg> {% endif %}{{ libelle }}</span>
