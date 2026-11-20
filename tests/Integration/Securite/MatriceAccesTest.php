@@ -45,6 +45,7 @@ final class MatriceAccesTest extends PortailInstalle
         'jeton' => ['0000000000000000000000000000000000000000000000000000000000000000'],
         'code' => ['X1', 'core.qualite_tiers', 'VELO-000001'],
         'famille' => ['velo'],
+        'action' => ['commencer'],
     ];
 
     private static function chemin(Route $route): string

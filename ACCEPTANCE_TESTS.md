@@ -140,7 +140,19 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 8.8 | Export CSV des tiers filtrés réservé au gestionnaire et journalisé ; lecteur : 403 sur toutes les routes tiers | AUTO |
 | 8.9 | Formulaire tiers lisible et utilisable à 360 px | VPS |
 
-- **Phase 9 — Objets confiés** : dépôt avec propriétaire obligatoire (contrainte base + message) ; disponibilité `confie_depose` → `confie_en_cours` → `confie_a_recuperer` au fil des interventions ; restitution crée le mouvement `retour_proprietaire` ; un objet confié est refusé au prêt et à la vente ; un don du propriétaire bascule la détention en conservant l'historique.
+### Phase 9 — Objets confiés (`phase-09-objets-confies`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 9.1 | Dépôt : mode « Confié par son propriétaire » proposé à la création, propriétaire obligatoire (message + CHECK en base), tiers anonymisé refusé ; mouvement `depot_confie` avec le propriétaire ; mode figé en correction | AUTO |
+| 9.2 | Cycle déposé → en cours → à récupérer → rendu par actions manuelles (décision du 20/11/2026), transitions interdites refusées (409), disponibilité recalculée à chaque étape ; les interventions (phase 11) prendront le relais | AUTO |
+| 9.3 | Restitution : mouvement `retour_proprietaire` (type de sortie « Rendu au propriétaire »), disponibilité `sorti`, plus de déplacement ; « Nouveau dépôt » sur la même fiche avec lieu obligatoire | AUTO |
+| 9.4 | Don : proposé par un bénévole, accepté ou refusé par un gestionnaire ; à l'acceptation, détention association, provenance = ancien propriétaire, mode « Don » daté du jour, historique conservé | AUTO |
+| 9.5 | Droits : lecteur 403 sur toutes les actions ; bénévole 403 sur accepter/refuser le don ; conflit de version 409 | AUTO |
+| 9.6 | Journal : étapes en libellés lisibles, propriétaire noté `T-id`, aucun nom de tiers | AUTO |
+| 9.7 | Un objet confié est refusé au prêt (phase 10) et à la vente (phase 13) : garanti par la priorité « confié » du calculateur, testé avec ces phases | AUTO (phases 10, 13) |
+| 9.8 | Fiche d'un objet confié lisible à 360 px : propriétaire, avancement, actions | VPS |
+
 - **Phase 10 — Prêts** : prêt multi-lignes ; réservation à date future ; `UNIQUE(objet_actif_id)` prouvé par un test de concurrence ; retour partiel ; retour dégradé propose une intervention ; prolongation journalisée ; prêts en retard sur le tableau de bord ; caution.
 - **Phase 11 — Interventions** : création depuis la fiche (« Signaler un problème »), priorité, bloquante ou non, vue Atelier triée par priorité puis date, clôture avec proposition d'état, temps passé, intervenant.
 - **Phase 12 — Articles** : quantités par lieu dérivées des mouvements et recalculables ; consommation depuis une intervention dans la même transaction ; `quantite >= 0` ; seuil d'alerte sur le tableau de bord ; récupération de pièce depuis un objet.

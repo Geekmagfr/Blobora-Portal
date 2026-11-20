@@ -10,6 +10,7 @@ use PortailAsso\Core\Http\Controller\ControleurAbstrait;
 use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
+use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
 use PortailAsso\Core\Kernel\Environnement;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\Request;
@@ -19,6 +20,8 @@ use PortailAsso\Core\Kernel\Traducteur;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Core\Service\PhotoService;
+use PortailAsso\Modules\Stock\Domain\ActionConfie;
+use PortailAsso\Modules\Stock\Domain\EtapeConfie;
 use PortailAsso\Modules\Stock\Domain\Famille;
 use PortailAsso\Modules\Stock\Domain\Objet;
 use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
@@ -37,7 +40,7 @@ use PortailAsso\Modules\Stock\Service\GestionReferentiels;
 final class ObjetsController extends ControleurAbstrait
 {
     /** Champs du formulaire de fiche, dans l'ordre d'affichage. */
-    private const CHAMPS = ['nouveau_lieu', 'nouveau_lieu_type', 'provenance', 'categorie', 'designation', 'marque', 'modele', 'couleur', 'taille', 'numero_serie', 'numero_marquage',
+    private const CHAMPS = ['nouveau_lieu', 'nouveau_lieu_type', 'provenance', 'proprietaire', 'categorie', 'designation', 'marque', 'modele', 'couleur', 'taille', 'numero_serie', 'numero_marquage',
         'etat', 'destination', 'lieu', 'date_entree', 'mode_entree', 'prix_vente_envisage', 'commentaire', 'version'];
 
     public function __construct(
@@ -55,6 +58,7 @@ final class ObjetsController extends ControleurAbstrait
         private readonly Traducteur $traducteur,
         private readonly Kernel $kernel,
         private readonly TiersDepot $tiers,
+        private readonly UtilisateurDepot $utilisateurs,
     ) {
     }
 
@@ -177,10 +181,22 @@ final class ObjetsController extends ControleurAbstrait
             return Response::redirection('/objets/'.$objet->code, 301);
         }
 
+        return $this->afficherFiche($requete, $objet);
+    }
+
+    /**
+     * Fiche en consultation, éventuellement avec le refus d'une action rapide
+     * (objet confié…) : message général et erreurs par champ, statut 409 ou 422.
+     *
+     * @param array<string, string> $erreurs
+     */
+    public function afficherFiche(Request $requete, Objet $objet, array $erreurs = [], int $statut = 200): Response
+    {
         return $this->vues->reponse('@stock/objets/fiche.html.twig', $this->contexteFiche($objet) + [
             'photos' => $this->photos->photos(GestionObjets::TYPE, $objet->id),
             'onglet' => 'fiche',
-        ], $requete);
+            'erreurs_action' => $erreurs,
+        ], $requete, $statut);
     }
 
     public function historique(Request $requete, string $code): Response
@@ -245,7 +261,7 @@ final class ObjetsController extends ControleurAbstrait
         return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.objets.messages.deplace', 'succes', ['lieu' => (string) $this->lieux->parId((int) $saisie['lieu'])?->nom]);
     }
 
-    private function trouver(string $code): Objet
+    public function trouver(string $code): Objet
     {
         $objet = $this->objets->parCode(strtoupper($code));
         if (null === $objet || $objet->supprime) {
@@ -275,6 +291,35 @@ final class ObjetsController extends ControleurAbstrait
             'mode_entree' => $this->listes->valeur($objet->modeEntreeId),
             'lieu' => $this->lieux->parId($objet->lieuId),
             'provenance' => null === $objet->provenanceId ? null : ['id' => $objet->provenanceId, 'nom' => $this->tiers->nomDe($objet->provenanceId)],
+            'proprietaire' => null === $objet->proprietaireId ? null : ['id' => $objet->proprietaireId, 'nom' => $this->tiers->nomDe($objet->proprietaireId)],
+            'confie' => $this->contexteConfie($objet),
+        ];
+    }
+
+    /** @return array<string, mixed>|null étape, actions possibles, proposition de don, lieux d'un nouveau dépôt */
+    private function contexteConfie(Objet $objet): ?array
+    {
+        if (!$objet->estConfie() || null === $objet->etapeConfie) {
+            return null;
+        }
+        $lieux = [];
+        if (EtapeConfie::Rendu === $objet->etapeConfie) {
+            foreach ($this->lieux->tous() as $lieu) {
+                if ($lieu->actif) {
+                    $lieux[] = ['valeur' => (string) $lieu->id, 'libelle' => $lieu->nom];
+                }
+            }
+        }
+
+        return [
+            'etape' => $objet->etapeConfie->value,
+            'etapes' => array_map(static fn (EtapeConfie $e): string => $e->value, EtapeConfie::cases()),
+            'rang' => (int) array_search($objet->etapeConfie, EtapeConfie::cases(), true),
+            'actions' => array_map(static fn (ActionConfie $a): string => $a->value, $objet->etapeConfie->actions()),
+            'don_possible' => $objet->etapeConfie->donPossible(),
+            'don_propose_le' => $objet->donProposeLe,
+            'don_propose_par' => null === $objet->donProposePar ? null : $this->utilisateurs->parId($objet->donProposePar)?->nomAffiche,
+            'lieux_depot' => $lieux,
         ];
     }
 
@@ -314,6 +359,8 @@ final class ObjetsController extends ControleurAbstrait
             'type_lieu_defaut' => (string) $this->listes->valeurParCode(GestionReferentiels::LISTE_TYPES_LIEU, 'atelier')?->id,
             'photo_perdue' => $photoPerdue,
             'options_tiers' => $this->tiers->choix($objet?->provenanceId),
+            'options_proprietaires' => $this->tiers->choix($objet?->proprietaireId),
+            'avec_proprietaire' => null === $objet || $objet->estConfie(),
             'taille_max_mo' => $this->photos->tailleMaximumMo(),
         ], $requete, $statut);
     }
@@ -367,6 +414,7 @@ final class ObjetsController extends ControleurAbstrait
             'date_entree' => $o->dateEntree->format('Y-m-d'),
             'mode_entree' => (string) $o->modeEntreeId,
             'provenance' => (string) $o->provenanceId,
+            'proprietaire' => (string) $o->proprietaireId,
             'prix_vente_envisage' => null === $o->prixVenteEnvisage ? '' : str_replace('.', ',', $o->prixVenteEnvisage),
             'commentaire' => (string) $o->commentaire,
             'version' => (string) $o->version,

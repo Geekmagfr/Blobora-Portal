@@ -75,7 +75,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 
 - Le `journal` métier (ajout seul) et les logs techniques (`var/logs/`) ne contiennent jamais : mot de passe, jeton de session, jeton de réinitialisation ou d'API, clé secrète, contenu de fichier.
 - Les adresses IP ne sont conservées que dans `tentatives_connexion` (30 jours, purgées par la tâche `core.purge_tentatives`).
-- **Données personnelles dans le journal (ADR 0016)** : l'auteur est référencé par son identifiant de compte, sans copie de son nom ; pour l'identifiant, le nom et l'e-mail d'un compte (et les coordonnées et notes d'un tiers ; un tiers cité ailleurs, comme la provenance d'un objet, l'est par son numéro `T-12`), le journal note que le champ a changé, sans en conserver les valeurs. Une anonymisation efface donc vraiment la personne, journal compris.
+- **Données personnelles dans le journal (ADR 0016)** : l'auteur est référencé par son identifiant de compte, sans copie de son nom ; pour l'identifiant, le nom et l'e-mail d'un compte (et les coordonnées et notes d'un tiers ; un tiers cité ailleurs, comme la provenance ou le propriétaire d'un objet, l'est par son numéro `T-12`), le journal note que le champ a changé, sans en conserver les valeurs. Une anonymisation efface donc vraiment la personne, journal compris.
 - Les erreurs affichées à l'utilisateur sont génériques ; le détail technique va dans les logs serveur.
 
 ## 10. Corbeille, archives, anonymisation

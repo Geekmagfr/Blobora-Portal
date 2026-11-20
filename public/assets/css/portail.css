@@ -227,8 +227,8 @@ input[type="file"] { width: 100%; min-height: 44px; padding: .5rem 0; }
 .champ textarea { width: 100%; font: inherit; padding: .6rem .75rem; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); min-height: 6rem; }
 .nouveau-lieu summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .photos-ajout input[type="file"] { max-width: 100%; }
-.bouton-photo { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
-.bouton-photo__champ { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.bouton-photo { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
+.bouton-photo__champ { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; clip-path: inset(50%); }
 .bouton-photo label.bouton { cursor: pointer; }
 .bouton-photo__champ:focus-visible + label { outline: 3px solid var(--couleur-primaire); outline-offset: 2px; }
 .bouton-photo__statut { font-size: .875rem; color: var(--couleur-attenue); overflow-wrap: anywhere; }
@@ -246,3 +246,14 @@ input[type="file"] { width: 100%; min-height: 44px; padding: .5rem 0; }
 .version-liste dt { font-weight: 600; }
 .version-liste dd { margin: 0 0 .5rem; }
 .journal-modifications { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem; background: var(--couleur-surface); padding: 1rem; border-radius: var(--rayon); max-height: 70vh; overflow: auto; }
+
+/* Objet confié : propriétaire, avancement par étapes (phase 9). */
+.carte--confie { border-left: 4px solid var(--couleur-alerte, #a15c00); }
+.progression { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem; padding: 0; margin: .75rem 0; counter-reset: etape; }
+.progression__etape { counter-increment: etape; flex: 1 1 6rem; padding: .4rem .6rem; border-radius: .4rem; background: var(--couleur-surface); color: var(--couleur-attenue); font-size: .95rem; }
+.progression__etape::before { content: counter(etape) ". "; }
+.progression__etape--faite { color: inherit; }
+.progression__etape--faite::after { content: " ✓"; }
+.progression__etape--actuelle { background: var(--couleur-primaire, #1f6b45); color: #fff; font-weight: 600; }
+.carte--interne { margin-top: 1rem; box-shadow: none; }
+.sous-section { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--couleur-bordure, #d9d9d9); }

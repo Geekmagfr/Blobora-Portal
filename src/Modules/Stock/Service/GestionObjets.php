@@ -10,8 +10,10 @@ use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
+use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Modules\Stock\Domain\DisponibiliteCalculator;
+use PortailAsso\Modules\Stock\Domain\EtapeConfie;
 use PortailAsso\Modules\Stock\Domain\FaitsDisponibilite;
 use PortailAsso\Modules\Stock\Domain\Famille;
 use PortailAsso\Modules\Stock\Domain\Objet;
@@ -30,8 +32,10 @@ use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
  *
  * Les valeurs proposées doivent être actives ; une valeur désactivée depuis
  * reste acceptée pour l'objet qui la porte déjà (on peut corriger un autre champ
- * sans être forcé de la changer). Le mode d'entrée « Confié » n'est pas proposé
- * avant la phase 9, qui apporte le propriétaire obligatoire (décision du 20/11/2026).
+ * sans être forcé de la changer). Le mode d'entrée « Confié » n'est proposé qu'à
+ * la création, avec un propriétaire obligatoire (phase 9) ; il ne se change ni ne
+ * se choisit ensuite : un objet confié devient un don par l'action dédiée
+ * (GestionConfies).
  */
 final class GestionObjets
 {
@@ -89,14 +93,22 @@ final class GestionObjets
         if (null === $donnees || [] !== $erreurs) {
             return [null, $erreurs];
         }
+        $donnees = $donnees->avecProprietaire($this->estModeConfie($donnees->modeEntreeId) ? $donnees->proprietaireId : null);
         $id = $this->connexion->transaction(function () use ($famille, $donnees, $auteur, $creerLieu, $lieu): int {
             if ($creerLieu) {
                 [$lieuId] = $this->referentiels->creerLieu($lieu, $auteur);
                 $donnees = $donnees->avecLieu((int) $lieuId);
             }
             $code = $famille->codeObjet($this->familles->reserverNumero($famille->id));
-            $id = $this->objets->creer($code, $famille->id, $donnees, $auteur->id, DisponibiliteCalculator::calculer(new FaitsDisponibilite()));
-            $this->mouvements->entree($id, $donnees->lieuId, null, $auteur->id);
+            $confie = null !== $donnees->proprietaireId;
+            $faits = $confie ? new FaitsDisponibilite(confie: true, etapeConfie: EtapeConfie::Depose) : new FaitsDisponibilite();
+            $id = $this->objets->creer($code, $famille->id, $donnees, $auteur->id, DisponibiliteCalculator::calculer($faits));
+            if (null !== $donnees->proprietaireId) {
+                $this->mouvements->depotConfie($id, null, $donnees->lieuId, $donnees->proprietaireId, null, $auteur->id);
+                $this->tiers->noterInteraction($donnees->proprietaireId);
+            } else {
+                $this->mouvements->entree($id, $donnees->lieuId, null, $auteur->id);
+            }
             if (null !== $donnees->provenanceId) {
                 $this->tiers->noterInteraction($donnees->provenanceId);
             }
@@ -104,7 +116,8 @@ final class GestionObjets
                 'entite_id' => $id,
                 'entite_code' => $code,
                 'nouvelle' => $donnees->designation,
-                'contexte' => ['lieu' => $this->lieux->parId($donnees->lieuId)?->nom, 'mode_entree' => $this->libelle($donnees->modeEntreeId)],
+                'contexte' => ['lieu' => $this->lieux->parId($donnees->lieuId)?->nom, 'mode_entree' => $this->libelle($donnees->modeEntreeId)]
+                    + ($confie ? ['proprietaire' => GestionTiers::code((int) $donnees->proprietaireId)] : []),
             ]);
 
             return $id;
@@ -133,6 +146,7 @@ final class GestionObjets
         if (null === $donnees || [] !== $erreurs) {
             return $erreurs;
         }
+        $donnees = $donnees->avecProprietaire($objet->estConfie() ? $donnees->proprietaireId : null);
         $version = (int) (\is_scalar($saisie['version'] ?? null) ? $saisie['version'] : 0);
         $this->connexion->transaction(function () use ($objet, $donnees, $version, $auteur): void {
             if (!$this->objets->modifier($objet, $version, $donnees)) {
@@ -158,6 +172,9 @@ final class GestionObjets
      */
     public function deplacer(Objet $objet, array $saisie, Utilisateur $auteur): array
     {
+        if (EtapeConfie::Rendu === $objet->etapeConfie) {
+            return ['general' => 'stock.confies.erreurs.rendu'];
+        }
         $lieu = $this->lieux->parId((int) (\is_scalar($saisie['lieu'] ?? null) ? $saisie['lieu'] : 0));
         $commentaire = \is_string($saisie['commentaire'] ?? null) ? trim($saisie['commentaire']) : '';
         $erreurs = [];
@@ -198,7 +215,7 @@ final class GestionObjets
      */
     public function recalculerDisponibilite(Objet $objet): void
     {
-        $this->objets->enregistrerDisponibilite($objet->id, DisponibiliteCalculator::calculer(new FaitsDisponibilite(dansLaCorbeille: $objet->supprime)));
+        $this->objets->enregistrerDisponibilite($objet->id, DisponibiliteCalculator::calculer($objet->faitsDisponibilite()));
     }
 
     /**
@@ -217,7 +234,13 @@ final class GestionObjets
         $liste = $this->listes->liste(self::LISTES[$champ]);
         $valeurs = [];
         foreach (null === $liste ? [] : $this->listes->valeurs($liste->id) as $valeur) {
-            $proposee = ($valeur->actif && !('mode_entree' === $champ && self::MODE_CONFIE === $valeur->code)) || $valeur->id === $actuelle;
+            // « Confié » : seulement à la création ; un objet confié garde ce mode (il en sort par le don).
+            $confie = 'mode_entree' === $champ && self::MODE_CONFIE === $valeur->code;
+            $proposee = match (true) {
+                'mode_entree' === $champ && null !== $objet && $objet->estConfie() => $valeur->id === $actuelle,
+                $confie => null === $objet && $valeur->actif,
+                default => $valeur->actif || $valeur->id === $actuelle,
+            };
             if ($proposee) {
                 $valeurs[] = $valeur;
             }
@@ -254,6 +277,13 @@ final class GestionObjets
                 $erreurs['provenance'] = 'stock.objets.erreurs.provenance';
             }
         }
+        $modeConfie = null !== $objet ? $objet->estConfie() : $this->estModeConfie($id('mode_entree'));
+        if ($modeConfie) {
+            $proprietaire = 0 === $id('proprietaire') ? null : $this->tiers->parId($id('proprietaire'));
+            if (null === $proprietaire || ($proprietaire->estAnonymise() && $proprietaire->id !== $objet?->proprietaireId)) {
+                $erreurs['proprietaire'] = 'stock.objets.erreurs.proprietaire';
+            }
+        }
         $lieu = $this->lieux->parId($id('lieu'));
         if ($avecLieu && (null === $lieu || (!$lieu->actif && $lieu->id !== $objet?->lieuId))) {
             $erreurs['lieu'] = 'stock.objets.erreurs.lieu';
@@ -281,9 +311,15 @@ final class GestionObjets
             'mode_entree' => [$this->libelle($o->modeEntreeId), $this->libelle($s->modeEntreeId)],
             'prix_vente_envisage' => [$o->prixVenteEnvisage, $s->prixVenteEnvisage],
             // Tiers noté par son numéro, jamais par son nom (ADR 0016).
-            'provenance' => [null === $o->provenanceId ? null : 'T-'.$o->provenanceId, null === $s->provenanceId ? null : 'T-'.$s->provenanceId],
+            'provenance' => [null === $o->provenanceId ? null : GestionTiers::code($o->provenanceId), null === $s->provenanceId ? null : GestionTiers::code($s->provenanceId)],
+            'proprietaire' => [null === $o->proprietaireId ? null : GestionTiers::code($o->proprietaireId), null === $s->proprietaireId ? null : GestionTiers::code($s->proprietaireId)],
             'commentaire' => [$o->commentaire, $s->commentaire],
         ];
+    }
+
+    public function estModeConfie(int $modeEntreeId): bool
+    {
+        return self::MODE_CONFIE === $this->listes->valeur($modeEntreeId)?->code;
     }
 
     private function libelle(int $valeurId): ?string

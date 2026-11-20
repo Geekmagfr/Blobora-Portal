@@ -1,0 +1,96 @@
+{# Panneau d'un objet confié (SPECIFICATION.md §4.3) : propriétaire, avancement, actions rapides et don.
+   Variables : objet, proprietaire, confie (contexteConfie), erreurs_action, csrf. #}
+{% macro jeton(objet, csrf) %}
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ objet.version }}">
+{% endmacro %}
+<section class="carte carte--confie" id="confie" aria-labelledby="titre-confie">
+    <h2 id="titre-confie">{{ t('stock.confies.titre') }}</h2>
+    <p>{{ t('stock.confies.par') }} :
+        <strong>{% if peut('core.tiers.consulter') %}<a href="/tiers/{{ proprietaire.id }}">{{ proprietaire.nom }}</a>{% else %}{{ proprietaire.nom }}{% endif %}</strong>
+    </p>
+
+    <h3 class="visuellement-cache">{{ t('stock.confies.progression') }}</h3>
+    <ol class="progression" aria-label="{{ t('stock.confies.progression') }}">
+        {% for etape in confie.etapes %}
+            <li class="progression__etape{{ loop.index0 < confie.rang ? ' progression__etape--faite' : '' }}{{ etape == confie.etape ? ' progression__etape--actuelle' : '' }}"{% if etape == confie.etape %} aria-current="step"{% endif %}>{{ t('stock.confies.etapes.' ~ etape) }}</li>
+        {% endfor %}
+    </ol>
+    {% if confie.etape != 'rendu' %}<p class="note">{{ t('stock.confies.explication') }}</p>{% endif %}
+
+    {% if peut('stock.confie.gerer') %}
+        <div class="actions">
+            {% for action in confie.actions %}
+                {% if action in ['commencer', 'terminer'] %}
+                    <form method="post" action="/objets/{{ objet.code }}/confie/{{ action }}">
+                        {{ _self.jeton(objet, csrf) }}
+                        <button type="submit" class="bouton"><span aria-hidden="true">{{ action == 'commencer' ? '🔧' : '✓' }}</span> {{ t('stock.confies.actions.' ~ action) }}</button>
+                    </form>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% if 'rendre' in confie.actions %}
+            <details class="confirmation">
+                <summary class="bouton bouton--secondaire"><span aria-hidden="true">↩</span> {{ t('stock.confies.actions.rendre') }}</summary>
+                <form method="post" action="/objets/{{ objet.code }}/confie/rendre">
+                    {{ _self.jeton(objet, csrf) }}
+                    <p class="note">{{ t('stock.confies.aides.rendre') }}</p>
+                    {% include 'composants/champ.html.twig' with {nom: 'commentaire', identifiant: 'commentaire-rendre', libelle: 'stock.confies.commentaire', type: 'textarea', requis: false, valeur: ''} only %}
+                    <button type="submit" class="bouton"><span aria-hidden="true">↩</span> {{ t('stock.confies.actions.rendre') }}</button>
+                </form>
+            </details>
+        {% endif %}
+        {% if 'nouveau-depot' in confie.actions %}
+            <form method="post" action="/objets/{{ objet.code }}/confie/nouveau-depot" class="carte carte--interne">
+                {{ _self.jeton(objet, csrf) }}
+                <h3>{{ t('stock.confies.actions.nouveau_depot') }}</h3>
+                <p class="note">{{ t('stock.confies.aides.nouveau_depot') }}</p>
+                {% include 'composants/champ.html.twig' with {nom: 'lieu', identifiant: 'lieu-depot', libelle: 'stock.confies.aides.lieu', type: 'select', options: [{valeur: '', libelle: 'stock.objets.choisir'}]|merge(confie.lieux_depot), valeur: '', erreur: erreurs_action.lieu ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'commentaire', identifiant: 'commentaire-depot', libelle: 'stock.confies.commentaire', type: 'textarea', requis: false, valeur: ''} only %}
+                <button type="submit" class="bouton"><span aria-hidden="true">⤓</span> {{ t('stock.confies.actions.nouveau_depot') }}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    {% if confie.don_possible and (peut('stock.confie.gerer') or confie.don_propose_le) %}
+        <div class="sous-section" id="don">
+            <h3>{{ t('stock.confies.don.titre') }}</h3>
+            {% if confie.don_propose_le %}
+                <p class="alerte alerte--info">{{ confie.don_propose_par
+                    ? t('stock.confies.don.propose', {date: confie.don_propose_le|date('d/m/Y'), nom: confie.don_propose_par})
+                    : t('stock.confies.don.propose_anonyme', {date: confie.don_propose_le|date('d/m/Y')}) }}</p>
+            {% endif %}
+            <p class="note">{{ t('stock.confies.don.explication') }}</p>
+            <div class="actions">
+                {% if peut('stock.confie.don') %}
+                    <details class="confirmation">
+                        <summary class="bouton"><span aria-hidden="true">🎁</span> {{ t(confie.don_propose_le ? 'stock.confies.actions.accepter_don' : 'stock.confies.actions.enregistrer_don') }}</summary>
+                        <form method="post" action="/objets/{{ objet.code }}/don/accepter">
+                            {{ _self.jeton(objet, csrf) }}
+                            {% include 'composants/champ.html.twig' with {nom: 'commentaire', identifiant: 'commentaire-don', libelle: 'stock.confies.commentaire', type: 'textarea', requis: false, valeur: ''} only %}
+                            <button type="submit" class="bouton"><span aria-hidden="true">🎁</span> {{ t(confie.don_propose_le ? 'stock.confies.actions.accepter_don' : 'stock.confies.actions.enregistrer_don') }}</button>
+                        </form>
+                    </details>
+                    {% if confie.don_propose_le %}
+                        <form method="post" action="/objets/{{ objet.code }}/don/refuser">
+                            {{ _self.jeton(objet, csrf) }}
+                            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✕</span> {{ t('stock.confies.actions.refuser_don') }}</button>
+                        </form>
+                    {% endif %}
+                {% elseif peut('stock.confie.gerer') %}
+                    {% if confie.don_propose_le %}
+                        <form method="post" action="/objets/{{ objet.code }}/don/retirer">
+                            {{ _self.jeton(objet, csrf) }}
+                            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✕</span> {{ t('stock.confies.actions.retirer_proposition') }}</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="/objets/{{ objet.code }}/don/proposer">
+                            {{ _self.jeton(objet, csrf) }}
+                            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🎁</span> {{ t('stock.confies.actions.proposer_don') }}</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</section>

@@ -28,13 +28,21 @@ final readonly class SaisieObjet
         public ?string $prixVenteEnvisage,
         public ?string $commentaire,
         public ?int $provenanceId = null,
+        public ?int $proprietaireId = null,
     ) {
     }
 
     public function avecLieu(int $lieuId): self
     {
         return new self($this->categorieId, $this->designation, $this->marque, $this->modele, $this->couleur, $this->numeroSerie, $this->numeroMarquage,
-            $this->taille, $this->etatId, $this->destinationId, $lieuId, $this->dateEntree, $this->modeEntreeId, $this->prixVenteEnvisage, $this->commentaire, $this->provenanceId);
+            $this->taille, $this->etatId, $this->destinationId, $lieuId, $this->dateEntree, $this->modeEntreeId, $this->prixVenteEnvisage, $this->commentaire, $this->provenanceId, $this->proprietaireId);
+    }
+
+    /** Le propriétaire n'a de sens que pour un objet confié : le service l'efface sinon. */
+    public function avecProprietaire(?int $proprietaireId): self
+    {
+        return new self($this->categorieId, $this->designation, $this->marque, $this->modele, $this->couleur, $this->numeroSerie, $this->numeroMarquage,
+            $this->taille, $this->etatId, $this->destinationId, $this->lieuId, $this->dateEntree, $this->modeEntreeId, $this->prixVenteEnvisage, $this->commentaire, $this->provenanceId, $proprietaireId);
     }
 
     /** Texte sur lequel porte la recherche (code compris), recalculé à chaque enregistrement. */

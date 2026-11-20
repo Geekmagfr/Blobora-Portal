@@ -6,6 +6,7 @@ namespace PortailAsso\Modules\Stock\Infrastructure;
 
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Modules\Stock\Domain\Disponibilite;
+use PortailAsso\Modules\Stock\Domain\EtapeConfie;
 use PortailAsso\Modules\Stock\Domain\Objet;
 use PortailAsso\Modules\Stock\Domain\SaisieObjet;
 
@@ -18,7 +19,7 @@ final class ObjetDepot
     public const FILTRES = ['q', 'famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au'];
 
     private const COLONNES = 'id, code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
-        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le, provenance_id';
+        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le, provenance_id, proprietaire_id, confie_etape, don_propose_le, don_propose_par';
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -46,10 +47,12 @@ final class ObjetDepot
     {
         $pdo = $this->connexion->pdo();
         $pdo->prepare('INSERT INTO stock_objets (code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
-            .'etat_id, destination_id, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, provenance_id, recherche_texte, disponibilite_cache, cree_par) '
+            .'etat_id, destination_id, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, provenance_id, proprietaire_id, detention, confie_etape, '
+            .'recherche_texte, disponibilite_cache, cree_par) '
             .'VALUES (:code, :famille, :categorie, :designation, :marque, :modele, :couleur, :serie, :marquage, :taille, '
-            .':etat, :destination, :lieu, :date_entree, :mode_entree, :prix, :commentaire, :provenance, :recherche, :disponibilite, :auteur)')
-            ->execute(['code' => $code, 'famille' => $familleId, 'auteur' => $auteurId, 'disponibilite' => $disponibilite->value] + self::valeurs($code, $s));
+            .':etat, :destination, :lieu, :date_entree, :mode_entree, :prix, :commentaire, :provenance, :proprietaire, :detention, :etape, :recherche, :disponibilite, :auteur)')
+            ->execute(['code' => $code, 'famille' => $familleId, 'auteur' => $auteurId, 'disponibilite' => $disponibilite->value,
+                'detention' => null === $s->proprietaireId ? 'association' : 'confie', 'etape' => null === $s->proprietaireId ? null : EtapeConfie::Depose->value] + self::valeurs($code, $s));
 
         return (int) $pdo->lastInsertId();
     }
@@ -59,7 +62,7 @@ final class ObjetDepot
     {
         $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET categorie_id = :categorie, designation = :designation, marque = :marque, modele = :modele, '
             .'couleur = :couleur, numero_serie = :serie, numero_marquage = :marquage, taille = :taille, etat_id = :etat, destination_id = :destination, '
-            .'lieu_id = :lieu, date_entree = :date_entree, mode_entree_id = :mode_entree, prix_vente_envisage = :prix, commentaire = :commentaire, provenance_id = :provenance, '
+            .'lieu_id = :lieu, date_entree = :date_entree, mode_entree_id = :mode_entree, prix_vente_envisage = :prix, commentaire = :commentaire, provenance_id = :provenance, proprietaire_id = :proprietaire, '
             .'recherche_texte = :recherche, version = version + 1 WHERE id = :id AND version = :version');
         $requete->execute(['id' => $objet->id, 'version' => $version] + self::valeurs($objet->code, $s));
 
@@ -71,6 +74,49 @@ final class ObjetDepot
     {
         $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET lieu_id = :lieu, version = version + 1 WHERE id = :id AND version = :version');
         $requete->execute(['id' => $objet->id, 'version' => $version, 'lieu' => $lieuId]);
+
+        return 1 === $requete->rowCount();
+    }
+
+    /**
+     * Fait avancer un objet confié dans son cycle ; un nouveau dépôt peut changer de lieu.
+     *
+     * @return bool false si la version a changé entre-temps
+     */
+    public function changerEtape(Objet $objet, int $version, EtapeConfie $etape, Disponibilite $disponibilite, ?int $lieuId = null): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET confie_etape = :etape, disponibilite_cache = :disponibilite, lieu_id = :lieu, '
+            .'don_propose_le = IF(:rendu = 1, NULL, don_propose_le), don_propose_par = IF(:rendu2 = 1, NULL, don_propose_par), version = version + 1 '
+            .'WHERE id = :id AND version = :version AND detention = \'confie\'');
+        $rendu = EtapeConfie::Rendu === $etape ? 1 : 0;
+        $requete->execute(['id' => $objet->id, 'version' => $version, 'etape' => $etape->value, 'disponibilite' => $disponibilite->value,
+            'lieu' => $lieuId ?? $objet->lieuId, 'rendu' => $rendu, 'rendu2' => $rendu]);
+
+        return 1 === $requete->rowCount();
+    }
+
+    /** Proposition de don (bénévole) ou son retrait (null). @return bool false si la version a changé */
+    public function proposerDon(Objet $objet, int $version, ?int $auteurId): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET don_propose_le = IF(:auteur IS NULL, NULL, UTC_TIMESTAMP()), don_propose_par = :auteur2, version = version + 1 '
+            .'WHERE id = :id AND version = :version AND detention = \'confie\'');
+        $requete->execute(['id' => $objet->id, 'version' => $version, 'auteur' => $auteurId, 'auteur2' => $auteurId]);
+
+        return 1 === $requete->rowCount();
+    }
+
+    /**
+     * Le propriétaire donne l'objet : il devient propriété de l'association, l'ancien
+     * propriétaire en devient la provenance, entrée « Don » à la date du don.
+     *
+     * @return bool false si la version a changé entre-temps
+     */
+    public function devenirDon(Objet $objet, int $version, int $modeDonId, \DateTimeImmutable $date, Disponibilite $disponibilite): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('UPDATE stock_objets SET detention = \'association\', provenance_id = proprietaire_id, proprietaire_id = NULL, confie_etape = NULL, '
+            .'don_propose_le = NULL, don_propose_par = NULL, mode_entree_id = :mode, date_entree = :date, disponibilite_cache = :disponibilite, version = version + 1 '
+            .'WHERE id = :id AND version = :version AND detention = \'confie\'');
+        $requete->execute(['id' => $objet->id, 'version' => $version, 'mode' => $modeDonId, 'date' => $date->format('Y-m-d'), 'disponibilite' => $disponibilite->value]);
 
         return 1 === $requete->rowCount();
     }
@@ -187,6 +233,7 @@ final class ObjetDepot
             'prix' => $s->prixVenteEnvisage,
             'commentaire' => $s->commentaire,
             'provenance' => $s->provenanceId,
+            'proprietaire' => $s->proprietaireId,
             'recherche' => $s->texteRecherche($code),
         ];
     }
@@ -220,6 +267,10 @@ final class ObjetDepot
             (int) $l['version'],
             null !== $l['supprime_le'],
             null === $l['provenance_id'] ? null : (int) $l['provenance_id'],
+            null === $l['proprietaire_id'] ? null : (int) $l['proprietaire_id'],
+            null === $l['confie_etape'] ? null : EtapeConfie::from((string) $l['confie_etape']),
+            null === $l['don_propose_le'] ? null : new \DateTimeImmutable((string) $l['don_propose_le'], new \DateTimeZone('UTC')),
+            null === $l['don_propose_par'] ? null : (int) $l['don_propose_par'],
         );
     }
 }

@@ -81,7 +81,8 @@ final class ObjetsTest extends StockInstalle
         self::assertStringContainsString('href="/objets/nouveau?famille=velo"', $choix->corps());
         $formulaire = $nav->get('/objets/nouveau?famille=velo');
         self::assertStringContainsString('value="'.(new \DateTimeImmutable('today'))->format('Y-m-d').'"', $formulaire->corps(), 'date d\'entrée par défaut : aujourd\'hui');
-        self::assertStringNotContainsString('>Confié par son propriétaire<', $formulaire->corps(), 'mode « Confié » réservé à la phase 9');
+        self::assertStringContainsString('>Confié par son propriétaire<', $formulaire->corps(), 'mode « Confié » proposé à la création (phase 9)');
+        self::assertStringContainsString('name="proprietaire"', $formulaire->corps());
 
         self::assertSame('VELO-000001', $this->creer($nav));
         $objet = $this->ligne("SELECT * FROM stock_objets WHERE code = 'VELO-000001'");
@@ -110,7 +111,7 @@ final class ObjetsTest extends StockInstalle
         $texte = self::texte($refus->corps());
         self::assertStringContainsString('Choisissez une catégorie de cette famille.', $texte);
         self::assertStringContainsString('La date d\'entrée ne peut pas être dans le futur.', $texte);
-        self::assertStringContainsString('Choisissez un mode d\'entrée.', $texte);
+        self::assertStringContainsString('Choisissez le propriétaire : un objet confié en a forcément un.', $texte);
         self::assertStringContainsString('value="Vélo signalé"', html_entity_decode($refus->corps()), 'la saisie est conservée');
         self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM stock_objets'));
         self::assertSame(1, $this->nombre("SELECT prochain_numero FROM stock_familles WHERE code = 'velo'"), 'aucun numéro consommé');

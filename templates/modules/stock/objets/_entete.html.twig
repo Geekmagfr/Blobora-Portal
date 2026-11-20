@@ -6,11 +6,12 @@
     <p class="fiche-entete__pastilles">
         {% include '@stock/objets/_etat.html.twig' with {libelle: etat.libelle ?? '', couleur: etat.couleur ?? null} only %}
         <span class="pastille pastille--{{ objet.disponibilite.value == 'disponible' ? 'succes' : 'neutre' }}">{{ t('stock.disponibilites.' ~ objet.disponibilite.value) }}</span>
-        <span class="pastille pastille--info">{{ t('stock.objets.dans_lieu', {lieu: lieu.nom ?? ''}) }}</span>
+        {% if not (confie and confie.etape == 'rendu') %}<span class="pastille pastille--info">{{ t('stock.objets.dans_lieu', {lieu: lieu.nom ?? ''}) }}</span>{% endif %}
+        {% if proprietaire %}<span class="pastille pastille--alerte">{{ t('stock.confies.par') }} {{ proprietaire.nom }}</span>{% endif %}
     </p>
     <div class="actions actions--fiche">
         {% if peut('stock.objet.modifier') %}<a class="bouton" href="/objets/{{ objet.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('stock.objets.actions.modifier') }}</a>{% endif %}
-        {% if peut('stock.objet.deplacer') %}<a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}/deplacer"><span aria-hidden="true">⇄</span> {{ t('stock.objets.actions.deplacer') }}</a>{% endif %}
+        {% if peut('stock.objet.deplacer') and not (confie and confie.etape == 'rendu') %}<a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}/deplacer"><span aria-hidden="true">⇄</span> {{ t('stock.objets.actions.deplacer') }}</a>{% endif %}
         {% if peut('stock.photo.gerer') and onglet == 'fiche' %}<a class="bouton bouton--secondaire" href="#ajouter-photo"><span aria-hidden="true">📷</span> {{ t('stock.photos.actions.ajouter') }}</a>{% endif %}
     </div>
 </header>

@@ -1,10 +1,10 @@
 {#
   Champ de formulaire accessible. Paramètres :
-  nom, libelle (clé), aide (clé, facultatif), valeur, type (text, password, email, date, select, textarea…),
+  nom, identifiant (facultatif : quand le même nom figure dans plusieurs formulaires de la page), libelle (clé), aide (clé, facultatif), valeur, type (text, password, email, date, select, textarea…),
   erreur (clé), requis (défaut true), autocomplete, options (select : liste de {valeur, libelle}),
   parametres (remplacements de traduction), attributs (attributs HTML supplémentaires : max, inputmode, maxlength…).
 #}
-{% set id = 'champ-' ~ nom %}
+{% set id = 'champ-' ~ (identifiant ?? nom) %}
 {% set en_erreur = erreur is defined and erreur %}
 {% set decrit_par = ((aide is defined ? id ~ '-aide' : '') ~ (en_erreur ? ' ' ~ id ~ '-erreur' : ''))|trim %}
 {% set type_champ = type ?? 'text' %}

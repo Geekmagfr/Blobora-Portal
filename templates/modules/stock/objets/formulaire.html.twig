@@ -51,6 +51,9 @@
             {% include 'composants/champ.html.twig' with {nom: 'date_entree', libelle: 'stock.objets.champs.date_entree', type: 'date', valeur: valeurs.date_entree, erreur: erreurs.date_entree ?? null, attributs: {max: aujourdhui}} only %}
             {% include 'composants/champ.html.twig' with {nom: 'provenance', libelle: 'stock.objets.champs.provenance', aide: 'stock.objets.aides.provenance', type: 'select', requis: false, options: [{valeur: '', libelle: 'stock.objets.provenance_inconnue'}]|merge(options_tiers), valeur: valeurs.provenance, erreur: erreurs.provenance ?? null} only %}
             {% include 'composants/champ.html.twig' with {nom: 'mode_entree', libelle: 'stock.objets.champs.mode_entree', type: 'select', options: choisir|merge(options.mode_entree), valeur: valeurs.mode_entree, erreur: erreurs.mode_entree ?? null} only %}
+            {% if avec_proprietaire %}
+                {% include 'composants/champ.html.twig' with {nom: 'proprietaire', libelle: 'stock.objets.champs.proprietaire', aide: 'stock.objets.aides.proprietaire', type: 'select', requis: objet is not null, options: [{valeur: '', libelle: 'stock.objets.choisir_proprietaire'}]|merge(options_proprietaires), valeur: valeurs.proprietaire, erreur: erreurs.proprietaire ?? null} only %}
+            {% endif %}
             {% include 'composants/champ.html.twig' with {nom: 'prix_vente_envisage', libelle: 'stock.objets.champs.prix_vente_envisage', aide: 'stock.objets.aides.prix', requis: false, valeur: valeurs.prix_vente_envisage, erreur: erreurs.prix_vente_envisage ?? null, attributs: {inputmode: 'decimal'}} only %}
         </div>
     </fieldset>
