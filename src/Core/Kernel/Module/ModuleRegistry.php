@@ -238,16 +238,23 @@ final class ModuleRegistry
         return $entrees;
     }
 
-    /** @return list<array{id: string, gabarit: string, permission?: string, ordre?: int, module: string}> */
-    public function widgets(): array
+    /**
+     * Widgets des modules actifs, triés par ordre ; l'identifiant doit porter le préfixe du module.
+     *
+     * @return list<WidgetInterface>
+     */
+    public function widgets(Container $conteneur): array
     {
         $widgets = [];
         foreach ($this->actifs() as $module) {
-            foreach ($module->widgets() as $widget) {
-                $widgets[] = $widget + ['module' => $module->id(), 'ordre' => 100];
+            foreach ($module->widgets($conteneur) as $widget) {
+                if (!str_starts_with($widget->id(), $module->id().'.')) {
+                    throw new \LogicException(sprintf('Le widget "%s" du module %s doit être préfixé "%s.".', $widget->id(), $module->id(), $module->id()));
+                }
+                $widgets[] = $widget;
             }
         }
-        usort($widgets, static fn (array $a, array $b): int => ($a['ordre'] ?? 100) <=> ($b['ordre'] ?? 100));
+        usort($widgets, static fn (WidgetInterface $a, WidgetInterface $b): int => $a->ordre() <=> $b->ordre());
 
         return $widgets;
     }

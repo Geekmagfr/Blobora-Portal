@@ -1,0 +1,10 @@
+{% if donnees.objets is empty %}
+    <p class="note">{{ t('stock.widgets.aucune_entree') }}</p>
+{% else %}
+    <ul class="widget-liste">
+        {% for o in donnees.objets %}
+            <li><a href="/objets/{{ o.code }}"><span class="code-objet">{{ o.code }}</span> {{ o.designation }}</a> <span class="note">{{ o.date_entree|date('d/m/Y') }} · {{ o.lieu }}</span></li>
+        {% endfor %}
+    </ul>
+    <p><a href="/objets">{{ t('stock.widgets.tout_le_stock') }}</a></p>
+{% endif %}

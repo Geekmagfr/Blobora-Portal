@@ -4,31 +4,51 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Http\Controller;
 
+use PortailAsso\Core\Domain\Securite\Policy;
+use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Kernel\Vues;
+use Psr\Log\LoggerInterface;
 
 /**
- * Page d'accueil provisoire du socle. Elle deviendra la page de connexion
- * (phase 3) puis le tableau de bord.
+ * Tableau de bord (SPECIFICATION.md §20) : le noyau affiche les widgets que
+ * déclarent les modules actifs, selon les permissions de l'utilisateur. Un
+ * widget dont les données ne peuvent être lues est remplacé par un message ;
+ * les autres s'affichent.
  */
-final class AccueilController
+final class AccueilController extends ControleurAbstrait
 {
     public function __construct(
         private readonly Vues $vues,
         private readonly ModuleRegistry $modules,
+        private readonly Policy $policy,
+        private readonly Container $conteneur,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
     public function index(Request $requete): Response
     {
+        $utilisateur = $this->utilisateur($requete);
+        $blocs = [];
+        foreach ($this->modules->widgets($this->conteneur) as $widget) {
+            if (null !== $widget->permission() && !$this->policy->autorise($utilisateur, $widget->permission())) {
+                continue;
+            }
+            try {
+                $blocs[] = ['id' => $widget->id(), 'titre' => $widget->titre(), 'gabarit' => $widget->gabarit(), 'donnees' => $widget->donnees($utilisateur), 'erreur' => false];
+            } catch (\Throwable $e) {
+                $this->logger->error('Widget {widget} en erreur : {message}', ['widget' => $widget->id(), 'message' => $e->getMessage(), 'exception' => $e]);
+                $blocs[] = ['id' => $widget->id(), 'titre' => $widget->titre(), 'gabarit' => null, 'donnees' => [], 'erreur' => true];
+            }
+        }
+
         return $this->vues->reponse('accueil.html.twig', [
-            'modules' => array_map(
-                static fn ($m): array => ['id' => $m->id(), 'libelle' => $m->libelle(), 'version' => $m->version()],
-                $this->modules->actifs(),
-            ),
+            'widgets' => $blocs,
             'menu' => $this->modules->menu(),
+            'aucun_module' => [] === $this->modules->actifs(),
         ], $requete);
     }
 }

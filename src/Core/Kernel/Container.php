@@ -20,6 +20,12 @@ final class Container
     /** @var array<string, true> */
     private array $enCours = [];
 
+    public function __construct()
+    {
+        // Le conteneur se fournit lui-même (widgets, tâches et références des modules en ont besoin).
+        $this->instances[self::class] = $this;
+    }
+
     /**
      * @template T of object
      *

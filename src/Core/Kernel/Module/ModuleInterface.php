@@ -53,9 +53,9 @@ interface ModuleInterface
     /**
      * Widgets du tableau de bord.
      *
-     * @return list<array{id: string, gabarit: string, permission?: string, ordre?: int}>
+     * @return list<WidgetInterface>
      */
-    public function widgets(): array;
+    public function widgets(Container $conteneur): array;
 
     /**
      * Tâches planifiées du module (purges, rappels…), exécutées par le planificateur du noyau.
@@ -71,6 +71,13 @@ interface ModuleInterface
      * @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface>
      */
     public function referencesListes(Container $conteneur): array;
+
+    /**
+     * Commandes `bin/console` du module (nom préfixé par l'identifiant du module).
+     *
+     * @return list<\PortailAsso\Core\Kernel\Console\CommandeInterface>
+     */
+    public function commandes(Container $conteneur): array;
 
     /** Dossier des migrations SQL du module, ou null s'il n'en a pas. */
     public function dossierMigrations(): ?string;
