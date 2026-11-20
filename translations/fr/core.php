@@ -17,6 +17,7 @@ return [
         'introduction' => 'Bienvenue sur le portail de l\'association. Les modules (stock, adhérents…) apparaîtront dans le menu au fur et à mesure de leur activation.',
         'modules_actifs' => 'Modules actifs',
         'aucun_module' => 'Aucun module n\'est encore activé.',
+        'widget_indisponible' => 'Ces informations sont momentanément indisponibles.',
     ],
     'installation' => [
         'titre' => 'Installation du portail',
@@ -290,6 +291,14 @@ return [
         'sections' => [
             'association' => 'Association',
             'sessions' => 'Connexion',
+            'exports' => 'Exports',
+        ],
+        'separateur_csv' => 'Séparateur des fichiers CSV',
+        'separateur_aide' => 'Le point-virgule s\'ouvre directement dans LibreOffice et Excel en français.',
+        'separateurs' => [
+            'point_virgule' => 'Point-virgule (;)',
+            'virgule' => 'Virgule (,)',
+            'tabulation' => 'Tabulation',
         ],
         'association' => 'Nom de l\'association',
         'logo' => 'Logo de l\'association',
@@ -308,6 +317,7 @@ return [
         'erreurs' => [
             'association' => 'Indiquez le nom de l\'association (150 caractères au maximum).',
             'duree' => 'Durée inconnue.',
+            'separateur' => 'Séparateur inconnu.',
         ],
     ],
     'fichiers' => [
@@ -444,6 +454,19 @@ return [
             'inconnu' => 'Module inconnu.',
             'dependance' => 'Ce module a besoin d\'un autre module qui n\'est pas coché.',
         ],
+    ],
+    'a_propos' => [
+        'titre' => 'À propos',
+        'presentation' => 'portail-asso est un portail web libre pour les associations loi 1901 : une connexion unique et des modules activables (stock, adhérents, dons…).',
+        'association' => 'Association',
+        'version' => 'Version',
+        'modules' => 'Modules actifs',
+        'auteurs' => 'Auteur',
+        'licence' => 'Licence',
+        'licence_explication' => 'logiciel libre : vous pouvez l\'utiliser, l\'étudier, le modifier et le partager ; une version modifiée proposée en ligne doit publier son code source.',
+        'source' => 'Code source',
+        'php' => 'Version de PHP',
+        'changelog' => 'Journal des modifications',
     ],
     'photo' => [
         'prise' => 'Photo prise :',

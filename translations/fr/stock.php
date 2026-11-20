@@ -17,6 +17,7 @@ return [
         'objet_modifier' => 'Corriger la fiche d\'un objet',
         'objet_deplacer' => 'Déplacer un objet',
         'photo_gerer' => 'Ajouter, ordonner et retirer les photos',
+        'objet_exporter' => 'Exporter la liste des objets (CSV)',
         'referentiel_gerer' => 'Gérer les familles, catégories et lieux du stock',
     ],
     'disponibilites' => [
@@ -163,6 +164,29 @@ return [
             'principale' => 'Photo principale changée.',
             'supprimee' => 'Photo retirée.',
         ],
+    ],
+    'export' => [
+        'bouton' => 'Exporter (CSV)',
+        'colonnes' => [
+            'code' => 'Code',
+            'numero_marquage' => 'Numéro de marquage',
+            'detention' => 'Détention',
+            'prix_vente_envisage' => 'Prix de vente envisagé',
+            'cree_le' => 'Créé le',
+            'modifie_le' => 'Modifié le',
+        ],
+        'detentions' => [
+            'association' => 'Association',
+            'confie' => 'Confié',
+        ],
+    ],
+    'widgets' => [
+        'disponibilites' => ['titre' => 'Le stock'],
+        'dernieres_entrees' => ['titre' => 'Dernières entrées'],
+        'derniers_deplacements' => ['titre' => 'Derniers déplacements'],
+        'aucune_entree' => 'Aucun objet enregistré pour l\'instant.',
+        'aucun_deplacement' => 'Aucun déplacement pour l\'instant.',
+        'tout_le_stock' => 'Voir tout le stock',
     ],
     'mouvements' => [
         'titre' => 'Mouvements',

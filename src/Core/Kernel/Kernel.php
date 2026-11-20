@@ -9,6 +9,7 @@ use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Http\ContexteSession;
 use PortailAsso\Core\Http\Controller\AccueilController;
+use PortailAsso\Core\Http\Controller\AProposController;
 use PortailAsso\Core\Http\Controller\ConnexionController;
 use PortailAsso\Core\Http\Controller\CronController;
 use PortailAsso\Core\Http\Controller\InstallationController;
@@ -51,7 +52,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '0.1.0-dev';
+    public const VERSION = '0.1.0';
 
     private readonly Container $conteneur;
 
@@ -276,6 +277,8 @@ final class Kernel
     {
         $routes->groupe('', static function (RouteCollection $r): void {
             $r->get('/', [AccueilController::class, 'index'], ['nom' => 'core.accueil']);
+            $r->get('/a-propos', [AProposController::class, 'index'], ['nom' => 'core.a_propos']);
+            $r->get('/a-propos/changelog', [AProposController::class, 'changelog'], ['nom' => 'core.a_propos.changelog']);
             $r->get('/sante', [SanteController::class, 'index'], ['nom' => 'core.sante', 'public' => true]);
 
             $r->get('/connexion', [ConnexionController::class, 'formulaire'], ['nom' => 'core.connexion', 'public' => true]);
