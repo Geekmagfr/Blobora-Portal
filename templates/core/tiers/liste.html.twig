@@ -8,6 +8,7 @@
     {% if peut('core.tiers.creer') %}<a class="bouton" href="/tiers/nouveau"><span aria-hidden="true">＋</span> {{ t('core.tiers.nouveau') }}</a>{% endif %}
 </div>
 
+{% include 'composants/vues_enregistrees.html.twig' with {cible: 'core.tiers'} %}
 <form method="get" action="/tiers" class="carte filtres" role="search">
     <div class="champ">
         <label for="filtre-q">{{ t('core.tiers.recherche') }}</label>

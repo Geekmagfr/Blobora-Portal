@@ -87,6 +87,13 @@ interface ModuleInterface
     public function ciblesChamps(Container $conteneur): array;
 
     /**
+     * Fiches du module qui passent par la corbeille (SPECIFICATION.md §19).
+     *
+     * @return list<\PortailAsso\Core\Domain\Corbeille\CorbeilleInterface>
+     */
+    public function corbeilles(Container $conteneur): array;
+
+    /**
      * Commandes `bin/console` du module (nom préfixé par l'identifiant du module).
      *
      * @return list<\PortailAsso\Core\Kernel\Console\CommandeInterface>

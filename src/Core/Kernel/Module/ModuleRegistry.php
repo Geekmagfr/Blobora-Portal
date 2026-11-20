@@ -299,6 +299,19 @@ final class ModuleRegistry
         return $cibles;
     }
 
+    /** @return array<string, \PortailAsso\Core\Domain\Corbeille\CorbeilleInterface> corbeilles des modules actifs, par type */
+    public function corbeilles(Container $conteneur): array
+    {
+        $corbeilles = [];
+        foreach ($this->actifs() as $module) {
+            foreach ($module->corbeilles($conteneur) as $corbeille) {
+                $corbeilles[$corbeille->type()] = $corbeille;
+            }
+        }
+
+        return $corbeilles;
+    }
+
     /** @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface> */
     public function referencesListes(Container $conteneur): array
     {

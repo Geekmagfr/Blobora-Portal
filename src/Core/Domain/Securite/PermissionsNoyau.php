@@ -16,6 +16,12 @@ final class PermissionsNoyau
 
     public const JOURNAL_CONSULTER = 'core.journal.consulter';
 
+    /** Corbeille : restaurer, supprimer définitivement (gestionnaire, SPECIFICATION.md §19). */
+    public const CORBEILLE_GERER = 'core.corbeille.gerer';
+
+    /** Retirer une vue enregistrée partagée par un autre utilisateur (gestionnaire, décision du 20/11/2026). */
+    public const VUES_PARTAGEES_GERER = 'core.vue.partagee.gerer';
+
     /** Champs personnalisés des fiches : administrateur (SPECIFICATION.md §7.1, §17 ; décision du 20/11/2026). */
     public const CHAMPS_GERER = 'core.champ.gerer';
 
@@ -42,6 +48,8 @@ final class PermissionsNoyau
             self::PARAMETRES_GERER => 'core.permissions.parametre_gerer',
             self::JOURNAL_CONSULTER => 'core.permissions.journal_consulter',
             self::CHAMPS_GERER => 'core.permissions.champ_gerer',
+            self::CORBEILLE_GERER => 'core.permissions.corbeille_gerer',
+            self::VUES_PARTAGEES_GERER => 'core.permissions.vue_partagee_gerer',
             self::LISTES_GERER => 'core.permissions.liste_gerer',
             self::TIERS_CONSULTER => 'core.permissions.tiers_consulter',
             self::TIERS_CREER => 'core.permissions.tiers_creer',
@@ -62,7 +70,7 @@ final class PermissionsNoyau
         return [
             Role::Lecteur->value => [self::COMPTE_PERSONNEL],
             Role::Benevole->value => [self::TIERS_CONSULTER, self::TIERS_CREER, self::TIERS_MODIFIER],
-            Role::Gestionnaire->value => [self::LISTES_GERER, self::TIERS_ANONYMISER, self::TIERS_EXPORTER],
+            Role::Gestionnaire->value => [self::LISTES_GERER, self::TIERS_ANONYMISER, self::TIERS_EXPORTER, self::CORBEILLE_GERER, self::VUES_PARTAGEES_GERER],
             Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER, self::CHAMPS_GERER],
         ];
     }

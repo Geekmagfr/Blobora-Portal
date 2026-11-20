@@ -11,6 +11,7 @@ use PortailAsso\Core\Infrastructure\Qr\CodeQr;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
+use PortailAsso\Core\Service\GestionVues;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFunction;
@@ -64,6 +65,12 @@ final class Vues
         }, ['needs_context' => true]));
         // qr('https://…/objets/VELO-000001', 120, 'QR code de VELO-000001') : SVG généré, sûr à insérer.
         $this->twig->addFunction(new TwigFunction('qr', CodeQr::svg(...), ['is_safe' => ['html']]));
+        // vues_enregistrees('stock.objets') : vues de la liste visibles par l'utilisateur connecté.
+        $this->twig->addFunction(new TwigFunction('vues_enregistrees', function (array $contexte, string $cible): array {
+            $utilisateur = $contexte['utilisateur'] ?? null;
+
+            return null !== $this->vuesEnregistrees && $utilisateur instanceof Utilisateur ? ($this->vuesEnregistrees)($utilisateur, $cible) : [];
+        }, ['needs_context' => true]));
         $this->twig->addGlobal('app', [
             'version' => $this->version,
             'env' => $this->environnement->value,
@@ -85,6 +92,15 @@ final class Vues
     public function definirAssociation(\Closure $association): void
     {
         $this->association = $association;
+    }
+
+    /** @var ?\Closure(Utilisateur, string): array<int, array<string, mixed>> */
+    private ?\Closure $vuesEnregistrees = null;
+
+    /** @param \Closure(Utilisateur, string): array<int, array<string, mixed>> $vues */
+    public function definirVuesEnregistrees(\Closure $vues): void
+    {
+        $this->vuesEnregistrees = $vues;
     }
 
     /** @param \Closure(Utilisateur, string): bool $autorisation */
@@ -111,6 +127,7 @@ final class Vues
             $contexte += [
                 'requete' => [
                     'chemin' => $requete->chemin(),
+                    'filtres' => GestionVues::filtres(http_build_query($requete->toutQuery())),
                     'htmx' => $requete->estHtmx(),
                 ],
                 'csp_nonce' => (string) $requete->attribut('csp_nonce', ''),
