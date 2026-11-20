@@ -83,8 +83,9 @@ final class Request
      * @param array<string, string> $entetes
      * @param array<string, string> $cookies
      * @param array<string, mixed> $serveur
+     * @param array<string, mixed> $fichiers
      */
-    public static function creer(string $methode, string $uri, array $post = [], array $entetes = [], array $cookies = [], array $serveur = []): self
+    public static function creer(string $methode, string $uri, array $post = [], array $entetes = [], array $cookies = [], array $serveur = [], array $fichiers = []): self
     {
         $parties = parse_url($uri);
         $query = [];
@@ -96,7 +97,7 @@ final class Request
             $entetesNormalises[strtolower($nom)] = $valeur;
         }
 
-        return new self(strtoupper($methode), self::normaliserChemin($parties['path'] ?? '/'), $query, $post, $entetesNormalises, $cookies, [], $serveur);
+        return new self(strtoupper($methode), self::normaliserChemin($parties['path'] ?? '/'), $query, $post, $entetesNormalises, $cookies, $fichiers, $serveur);
     }
 
     public static function normaliserChemin(string $chemin): string
