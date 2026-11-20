@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ liste.libelle }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/listes">← {{ t('core.listes.retour') }}</a></p>
+<h1>{{ liste.libelle }}</h1>
+{% if liste.aide %}<p class="note">{{ liste.aide }}</p>{% endif %}
+
+<ol class="liste-valeurs">
+    {% for valeur in valeurs %}
+        <li class="valeur{{ not valeur.actif ? ' valeur--inactive' : '' }}" id="valeur-{{ valeur.id }}">
+            <span class="valeur__nom">
+                {% if valeur.couleur %}<svg class="pastille-couleur" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="6" fill="{{ valeur.couleur }}"/></svg>{% endif %}
+                <a href="/admin/listes/{{ liste.code }}/valeurs/{{ valeur.id }}">{{ valeur.libelle }}</a>
+                {% include 'admin/listes/_pastilles.html.twig' with {valeur: valeur} only %}
+            </span>
+            <span class="valeur__ordre">
+                {% if not loop.first %}
+                    <form method="post" action="/admin/listes/{{ liste.code }}/valeurs/{{ valeur.id }}/monter">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">↑</span> {{ t('core.listes.actions.monter') }}<span class="visuellement-cache"> {{ valeur.libelle }}</span></button>
+                    </form>
+                {% endif %}
+                {% if not loop.last %}
+                    <form method="post" action="/admin/listes/{{ liste.code }}/valeurs/{{ valeur.id }}/descendre">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">↓</span> {{ t('core.listes.actions.descendre') }}<span class="visuellement-cache"> {{ valeur.libelle }}</span></button>
+                    </form>
+                {% endif %}
+            </span>
+        </li>
+    {% else %}
+        <li class="note">{{ t('core.listes.vide') }}</li>
+    {% endfor %}
+</ol>
+
+<form method="post" action="/admin/listes/{{ liste.code }}/valeurs" class="carte" id="ajouter">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <h2>{{ t('core.listes.ajouter') }}</h2>
+    {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'core.listes.champs.libelle', valeur: saisie.libelle, erreur: erreurs.libelle ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'couleur', libelle: 'core.listes.champs.couleur', aide: 'core.listes.aides.couleur', valeur: saisie.couleur, requis: false, erreur: erreurs.couleur ?? null} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('core.listes.actions.ajouter') }}</button>
+</form>
+{% endblock %}
