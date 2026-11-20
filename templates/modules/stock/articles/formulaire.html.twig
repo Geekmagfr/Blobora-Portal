@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = article ? t('stock.articles.modifier_titre', {code: article.code}) : t('stock.articles.nouveau') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ article ? '/articles/' ~ article.code : '/articles' }}">← {{ article ? article.code : t('stock.articles.titre') }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('stock.articles.erreurs.formulaire') }}</p>{% endif %}
+
+<form method="post" action="{{ article ? '/articles/' ~ article.code : '/articles' }}" class="formulaire" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if article %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+    <div class="carte">{% include '@stock/articles/_champs_fiche.html.twig' %}</div>
+    {% if not article %}
+        <fieldset class="carte">
+            <legend>{{ t('stock.articles.stock_initial') }}</legend>
+            <p class="note">{{ t('stock.articles.aides.stock_initial') }}</p>
+            {% include 'composants/champ.html.twig' with {nom: 'quantite_initiale', libelle: 'stock.articles.champs.quantite', type: 'text', requis: false, valeur: valeurs.quantite_initiale, erreur: erreurs.quantite_initiale ?? null, attributs: {inputmode: 'decimal'}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'lieu_initial', libelle: 'stock.objets.champs.lieu', type: 'select', requis: false, options: [{valeur: '', libelle: 'stock.articles.choisir'}]|merge(lieux), valeur: valeurs.lieu_initial, erreur: erreurs.lieu_initial ?? null} only %}
+        </fieldset>
+    {% endif %}
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('stock.articles.enregistrer') }}</button>
+        <a class="bouton bouton--secondaire" href="{{ article ? '/articles/' ~ article.code : '/articles' }}">{{ t('stock.articles.annuler_saisie') }}</a>
+    </div>
+</form>
+{% endblock %}

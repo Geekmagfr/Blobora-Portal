@@ -79,6 +79,44 @@
     </section>
 {% endif %}
 
+<section class="carte" aria-labelledby="titre-pieces" id="pieces">
+    {% import '@stock/articles/_macros.html.twig' as m %}
+    <h2 id="titre-pieces">{{ t('stock.articles.pieces_utilisees') }}</h2>
+    {% set actives = pieces|filter(p => not p.retiree) %}
+    {% if actives is empty %}
+        <p class="note">{{ t('stock.articles.aucune_piece') }}</p>
+    {% else %}
+        <ul class="liste-mouvements">
+            {% for p in actives %}
+                <li>
+                    <strong>{{ m.quantite(p.quantite) }} {{ p.unite|lower }}</strong> — <a href="/articles/{{ p.code }}">{{ p.designation }}</a> <span class="note">({{ p.lieu }})</span>
+                    {% if intervention.statut.estOuverte() and peut('stock.article.gerer') %}
+                        <form method="post" action="/interventions/{{ intervention.id }}/pieces/{{ p.id }}/retirer" class="en-ligne">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">✕</span> {{ t('stock.articles.retirer_piece') }}</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if intervention.statut.estOuverte() and peut('stock.article.gerer') %}
+        {% if choix_pieces is empty %}
+            <p class="note">{{ t('stock.articles.aucune_piece_en_stock') }}</p>
+        {% else %}
+            <details class="confirmation">
+                <summary class="bouton bouton--secondaire"><span aria-hidden="true">＋</span> {{ t('stock.articles.ajouter_piece') }}</summary>
+                <form method="post" action="/interventions/{{ intervention.id }}/pieces">
+                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                    {% include 'composants/champ.html.twig' with {nom: 'piece', libelle: 'stock.articles.champs.piece', type: 'select', options: [{valeur: '', libelle: 'stock.articles.choisir'}]|merge(choix_pieces), valeur: ''} only %}
+                    {% include 'composants/champ.html.twig' with {nom: 'quantite', identifiant: 'quantite-piece', libelle: 'stock.articles.champs.quantite', type: 'text', valeur: '1', attributs: {inputmode: 'decimal'}} only %}
+                    <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('stock.articles.ajouter_piece') }}</button>
+                </form>
+            </details>
+        {% endif %}
+    {% endif %}
+</section>
+
 <section class="carte" aria-labelledby="titre-historique">
     <h2 id="titre-historique">{{ t('stock.interventions.historique') }}</h2>
     {% include 'journal/_evenements.html.twig' with {evenements: historique} %}

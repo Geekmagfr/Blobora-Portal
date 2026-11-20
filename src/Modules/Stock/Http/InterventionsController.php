@@ -17,6 +17,7 @@ use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Modules\Stock\Domain\Intervention\Intervention;
 use PortailAsso\Modules\Stock\Domain\Intervention\ReglesIntervention;
 use PortailAsso\Modules\Stock\Domain\Objet;
+use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
@@ -43,6 +44,7 @@ final class InterventionsController extends ControleurAbstrait
         private readonly TiersDepot $tiers,
         private readonly UtilisateurDepot $utilisateurs,
         private readonly JournalLecteur $journal,
+        private readonly ArticleDepot $articles,
     ) {
     }
 
@@ -200,6 +202,8 @@ final class InterventionsController extends ControleurAbstrait
             'erreurs' => $erreurs,
             'saisie' => $requete->toutPost(),
             'historique' => $this->journal->historique(GestionInterventions::TYPE, $intervention->id, 50),
+            'pieces' => $this->articles->pieces($intervention->id),
+            'choix_pieces' => $intervention->statut->estOuverte() ? $this->articles->choixEnStock() : [],
         ], $requete, $statut);
     }
 

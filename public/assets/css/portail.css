@@ -284,3 +284,9 @@ input[type="file"] { width: 100%; min-height: 44px; padding: .5rem 0; }
 .carte-intervention__titre a { color: inherit; }
 .carte-intervention__description { overflow-wrap: anywhere; }
 .carte-intervention form { margin-top: .5rem; }
+
+/* Articles (phase 12). */
+.liste-simple, .liste-mouvements { list-style: none; padding: 0; margin: .25rem 0 .75rem; }
+.liste-simple li, .liste-mouvements li { padding: .4rem 0; border-bottom: 1px solid var(--couleur-bordure); overflow-wrap: anywhere; }
+.liste-simple li:last-child, .liste-mouvements li:last-child { border-bottom: 0; }
+form.en-ligne { display: inline-block; margin-left: .5rem; }

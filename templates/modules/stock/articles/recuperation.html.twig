@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.articles.recuperer_titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/objets/{{ objet.code }}">← {{ objet.code }}</a></p>
+<h1>{{ t('stock.articles.recuperer_titre') }}</h1>
+<p class="note"><span class="code-objet">{{ objet.code }}</span> {{ objet.designation }}</p>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('stock.articles.erreurs.formulaire') }}</p>{% endif %}
+{% if not possible %}
+    <p class="alerte alerte--alerte">{{ t('stock.articles.erreurs.recuperation_impossible') }}</p>
+{% else %}
+<form method="post" action="/objets/{{ objet.code }}/pieces" class="formulaire" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <div class="carte">
+        <p class="note">{{ t('stock.articles.aides.recuperation') }}</p>
+        {% include 'composants/champ.html.twig' with {nom: 'article', libelle: 'stock.articles.champs.article', type: 'select',
+            options: [{valeur: '', libelle: 'stock.articles.choisir'}, {valeur: 'nouveau', libelle: 'stock.articles.nouvel_article'}]|merge(options_articles), valeur: valeurs.article, erreur: erreurs.article ?? null} only %}
+        <details class="sous-section"{% if valeurs.article == 'nouveau' %} open{% endif %}>
+            <summary>{{ t('stock.articles.nouvel_article_titre') }}</summary>
+            <p class="note">{{ t('stock.articles.aides.nouvel_article') }}</p>
+            {% include '@stock/articles/_champs_fiche.html.twig' with {avec_etat: false} %}
+        </details>
+        {% include 'composants/champ.html.twig' with {nom: 'quantite', libelle: 'stock.articles.champs.quantite', type: 'text', valeur: valeurs.quantite, erreur: erreurs.quantite ?? null, attributs: {inputmode: 'decimal'}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'lieu', libelle: 'stock.articles.champs.lieu_rangement', type: 'select', options: [{valeur: '', libelle: 'stock.articles.choisir'}]|merge(lieux), valeur: valeurs.lieu ?: lieu_objet ~ '', erreur: erreurs.lieu ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'motif', libelle: 'stock.articles.champs.motif', type: 'textarea', requis: false, valeur: valeurs.motif, erreur: erreurs.motif ?? null} only %}
+    </div>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">⤓</span> {{ t('stock.articles.recuperer') }}</button>
+        <a class="bouton bouton--secondaire" href="/objets/{{ objet.code }}">{{ t('stock.articles.annuler_saisie') }}</a>
+    </div>
+</form>
+{% endif %}
+{% endblock %}
