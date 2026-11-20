@@ -57,6 +57,13 @@ interface ModuleInterface
      */
     public function widgets(): array;
 
+    /**
+     * Tâches planifiées du module (purges, rappels…), exécutées par le planificateur du noyau.
+     *
+     * @return list<\PortailAsso\Core\Taches\TacheInterface>
+     */
+    public function taches(Container $conteneur): array;
+
     /** Dossier des migrations SQL du module, ou null s'il n'en a pas. */
     public function dossierMigrations(): ?string;
 

@@ -46,6 +46,11 @@ abstract class ModuleAbstrait implements ModuleInterface
         return [];
     }
 
+    public function taches(Container $conteneur): array
+    {
+        return [];
+    }
+
     public function dossierMigrations(): ?string
     {
         $dossier = $this->racineProjet().'/migrations/'.$this->id();

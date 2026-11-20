@@ -252,6 +252,22 @@ final class ModuleRegistry
         return $widgets;
     }
 
+    /** @return list<\PortailAsso\Core\Taches\TacheInterface> */
+    public function taches(Container $conteneur): array
+    {
+        $taches = [];
+        foreach ($this->actifs() as $module) {
+            foreach ($module->taches($conteneur) as $tache) {
+                if (!str_starts_with($tache->nom(), $module->id().'.')) {
+                    throw new \LogicException(sprintf('La tâche "%s" du module %s doit être préfixée "%s.".', $tache->nom(), $module->id(), $module->id()));
+                }
+                $taches[] = $tache;
+            }
+        }
+
+        return $taches;
+    }
+
     /** @return array<string, string> composant => dossier de migrations, modules actifs seulement */
     public function dossiersMigrations(): array
     {

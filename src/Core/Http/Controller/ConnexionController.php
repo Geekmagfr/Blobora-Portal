@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Http\Controller;
 
+use PortailAsso\Core\Domain\Securite\Role;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\Authentification;
+use PortailAsso\Core\Taches\Planificateur;
+use Psr\Log\LoggerInterface;
 
 final class ConnexionController extends ControleurAbstrait
 {
     public function __construct(
         private readonly Vues $vues,
         private readonly Authentification $authentification,
+        private readonly Planificateur $planificateur,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -51,6 +56,9 @@ final class ConnexionController extends ControleurAbstrait
 
         $contexte = $this->contexte($requete);
         $contexte->ouvrir($resultat->utilisateur, $resultat->session, $resultat->jeton);
+        if ($resultat->utilisateur->role->inclut(Role::Gestionnaire)) {
+            $this->tachesEnRetard();
+        }
         if ($resultat->utilisateur->doitChangerMotDePasse) {
             return $this->rediriger($requete, '/mot-de-passe', 'core.mot_de_passe.provisoire', 'info');
         }
@@ -58,12 +66,28 @@ final class ConnexionController extends ControleurAbstrait
         return Response::redirection($retour, 303);
     }
 
+    /**
+     * Secours sans cron (SPECIFICATION.md §22.3) : si aucune tâche n'a tourné
+     * depuis 24 h, la connexion d'un gestionnaire les déclenche. Ne bloque
+     * jamais la connexion en cas d'erreur.
+     */
+    private function tachesEnRetard(): void
+    {
+        try {
+            if ($this->planificateur->enRetard()) {
+                $this->planificateur->executer('connexion');
+            }
+        } catch (\Throwable $e) {
+            $this->logger->error('Tâches au moment de la connexion : {message}', ['message' => $e->getMessage(), 'exception' => $e]);
+        }
+    }
+
     public function deconnecter(Request $requete): Response
     {
         $contexte = $this->contexte($requete);
         $session = $contexte->session();
         if (null !== $session) {
-            $this->authentification->deconnecter($session->id);
+            $this->authentification->deconnecter($session->id, $contexte->utilisateur());
         }
         $contexte->fermer();
 
