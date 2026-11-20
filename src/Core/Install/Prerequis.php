@@ -13,7 +13,7 @@ final class Prerequis
     public const PHP_MINIMUM = '8.2.0';
 
     /** Extensions obligatoires : l'absence de l'une d'elles bloque l'installation. */
-    public const EXTENSIONS = ['pdo_mysql', 'mbstring', 'fileinfo', 'json', 'intl', 'openssl'];
+    public const EXTENSIONS = ['pdo_mysql', 'mbstring', 'fileinfo', 'json', 'intl', 'openssl', 'iconv'];
 
     /** @var \Closure(string): bool */
     private readonly \Closure $extensionChargee;

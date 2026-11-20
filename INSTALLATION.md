@@ -18,7 +18,7 @@ Les sections §6 à §9 (assistant, mise à jour, tâches planifiées, sauvegard
 |---|---|---|
 | Serveur web | Apache 2.4 avec `mod_rewrite` et `.htaccess` autorisé (`AllowOverride All`) | Apache 2.4 ; Nginx possible, configuration en annexe A |
 | PHP | 8.2 | **8.4** |
-| Extensions PHP | `pdo_mysql`, `mbstring`, `fileinfo`, `json`, `intl`, `gd` **ou** `imagick`, `openssl` | idem + `opcache` |
+| Extensions PHP | `pdo_mysql`, `mbstring`, `fileinfo`, `json`, `intl`, `iconv` (QR codes), `gd` **ou** `imagick`, `openssl` | idem + `opcache` |
 | Base de données | MySQL 8.0 ou MariaDB 10.6 | MariaDB 10.11+ |
 | Réglages PHP | `upload_max_filesize` et `post_max_size` ≥ 16 Mo (réglés par `public/.htaccess` avec mod_php et `public/.user.ini` avec PHP-FPM ; sinon dans `php.ini`, puis redémarrer Apache ou PHP-FPM), `memory_limit` ≥ 128 Mo | 256 Mo |
 | HTTPS | Fortement recommandé (cookies `Secure`, caméra sur mobile exige HTTPS) | Certificat Let's Encrypt |
