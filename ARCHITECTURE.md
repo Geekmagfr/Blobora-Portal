@@ -28,6 +28,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 | 0015 | **Sessions stockées en base, pas dans les fichiers de session PHP** | Les fichiers de session sont effacés par le ramasse-miettes de PHP (~24 min sur Debian), incompatible avec « rester connecté » ; la base permet la fermeture côté serveur, la déconnexion de tous les appareils d'un compte et la désactivation immédiate | Sessions PHP natives avec cookie « se souvenir de moi » |
 | 0016 | **Journal sans copie des données personnelles** | Le journal est immuable : y recopier nom de l'auteur, e-mail ou identifiant rendrait l'anonymisation (droit à l'effacement) illusoire ; on garde l'identifiant du compte et l'on note qu'un champ personnel a changé, sans ses valeurs | Copie du nom et des valeurs ; réécriture du journal à l'anonymisation |
 | 0017 | **Références aux listes déclarées par les modules** | Les listes de valeurs sont au noyau, leurs utilisations dans les tables des modules ; chaque module fournit un objet qui compte et remplace ses références, appelé dans la transaction du noyau (suppression refusée si utilisée, fusion) | Lecture d'`information_schema` ; colonnes interrogées directement par le noyau |
+| 0018 | **Champs personnalisés : définitions au noyau, valeurs et index chez le module** | Une administration unique pour toutes les fiches ; chaque module déclare ses cibles, qui comptent les valeurs et entretiennent la colonne virtuelle indexée des champs filtrables (DDL hors transaction, noms issus d'un code contrôlé) ; pas de clé étrangère du noyau vers les familles du module | Le noyau lit et modifie les tables des modules ; une table de définitions par module |
 | 0014 | **Routeur, conteneur et console écrits dans le noyau ; dépendances d'exécution limitées à Twig et psr/log** | Besoins simples et stables ; surface d'attaque et maintenance réduites ; archive de distribution légère. Une bibliothèque n'est ajoutée qu'au moment où une phase en a réellement besoin (images, QR codes, PDF) | Routeur et conteneur tiers, `symfony/console` dès le socle |
 
 ---
@@ -182,11 +183,12 @@ Service `DisponibiliteCalculator::pour(Objet $o): Disponibilite` appliquant l'or
 
 ## 7. Champs personnalisés
 
-- Table `champs_definitions` (voir `DATABASE.md`).
-- Valeurs stockées dans la colonne JSON `objets.champs_perso` / `articles.champs_perso` sous la forme `{"code_champ": valeur}`, validées par `Domain/Champ/Validateur` selon le type (nombre borné, date ISO, identifiant de tiers existant…).
-- Filtrage : `JSON_EXTRACT` / `->>` avec **index fonctionnels** générés automatiquement pour les champs marqués *filtrables* (MySQL 8 : index sur expression ; MariaDB : colonne virtuelle indexée créée par migration dynamique contrôlée). Le texte intégral passe par une colonne `recherche_texte` (FULLTEXT) recalculée à l'enregistrement, qui concatène noyau + champs texte.
-- Un champ désactivé reste dans le JSON et l'historique ; un champ supprimé (autorisé seulement sans valeurs) disparaît.
-- Rendu : `Domain/Champ/Rendu` fournit, par type, le fragment Twig de consultation et d'édition, ce qui garantit l'uniformité du mode consultation/édition.
+- Table `champs_definitions` du noyau (voir `DATABASE.md` §10) ; administration réservée à l'administrateur (`core.champ.gerer`, `/admin/champs`).
+- Chaque module déclare ses **cibles** (`ModuleInterface::ciblesChamps()`, `CibleChampsInterface`) : `stock.objet` (portée : famille, catégorie facultative) et `stock.article`. La cible propose les portées, compte les fiches porteuses d'une valeur et entretient l'index (ADR 0018).
+- Valeurs stockées dans la colonne JSON `stock_objets.champs_perso` / `stock_articles.champs_perso` sous la forme `{"code_champ": valeur}`, validées par `Domain/Champ/Validateur` selon le type (nombre borné, date ISO, identifiant de tiers ou de lieu existant, URL http(s)…). Le service `ChampsPersonnalises` du noyau sert aux modules : validation, journal (`cp.<code>`, libellé du champ en contexte, tiers noté `T-n`), consultation, formulaire, export.
+- Filtrage : champs filtrables (liste, nombre, montant, date, oui/non) par une **colonne virtuelle indexée** `cp_<code>` (`GENERATED ALWAYS AS (CAST(JSON_UNQUOTE(JSON_EXTRACT(champs_perso, '$.code')) AS …)) VIRTUAL`) créée par la cible quand le champ devient filtrable, hors transaction ; à défaut, le filtre lit le JSON. `bin/console stock:indexer-champs` resynchronise. La recherche (`recherche_texte`, recalculée à l'enregistrement) inclut les champs textuels (texte, texte long, liste, sélection multiple, URL).
+- Un champ désactivé reste dans le JSON et l'historique ; un champ supprimé (autorisé seulement sans valeurs) disparaît, avec sa colonne virtuelle.
+- Rendu : `Domain/Champ/Rendu` et les gabarits `composants/champs_perso_saisie|consultation|filtres.html.twig` garantissent l'uniformité de la saisie et de la consultation. Dans le formulaire d'objet, les champs d'une catégorie ne s'affichent que pour celle-ci (`champs.js`, amélioration progressive ; le serveur ignore un champ qui ne s'applique pas).
 
 ---
 
