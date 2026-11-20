@@ -184,6 +184,12 @@ Alertes : un article sous son seuil apparaît sur le tableau de bord (« à reco
 
 Un article **ne se prête pas**. Si un élément doit être prêté individuellement (ex. une pompe d'atelier), c'est un objet.
 
+Décisions du 20/11/2026 (phase 12) :
+- **Droits** : le bénévole crée et corrige les articles et fait entrées, sorties, **ajustements d'inventaire (motif obligatoire)** et transferts ; tout est journalisé.
+- **Pièces utilisées** : à tout moment sur une intervention ouverte (« Ajouter une pièce », choix de l'article et du lieu où elle est prise) ; le stock baisse aussitôt ; une pièce saisie par erreur peut être retirée (le stock remonte).
+- **Récupération** sur un vélo de l'association (« Récupérer des pièces » sur sa fiche) : article existant, ou créé sur place à l'état « Récupération » ; l'entrée est liée au vélo. Pas de récupération sur un vélo confié.
+- Une quantité ne devient jamais négative : le mouvement est refusé (« Stock insuffisant »). L'ajustement se saisit en quantité comptée ; l'écart est calculé.
+
 ---
 
 ## 6. États, destinations et disponibilité

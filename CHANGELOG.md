@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 12 — Articles
+- **Pièces et consommables** (menu « Pièces ») : fiche (désignation, catégorie, unité, neuf ou récupération, marque, référence, seuil d'alerte, prix indicatif), code `ART-000001`, stock de départ à la création.
+- **Quantités par lieu** et **mouvements** depuis la fiche : entrée (fournisseur, prix), sortie (vendu, donné, détruit…), ajustement d'inventaire (quantité comptée, motif obligatoire), transfert. Quantités décimales (1,5 m, 0,25 L). Une quantité ne devient jamais négative.
+- **Pièces utilisées** sur une intervention ouverte (« Ajouter une pièce ») : stock diminué dans la même opération ; retrait d'une pièce saisie par erreur.
+- **Récupérer des pièces** sur un vélo de l'association, en choisissant l'article ou en le créant sur place.
+- **À recommander** : articles sous leur seuil, en filtre et sur le tableau de bord.
+- Commande `bin/console stock:recalculer-quantites [--corriger]`.
+- Permissions `stock.article.consulter` (lecteur) et `stock.article.gerer` (bénévole).
+- Migration `stock/0008_articles`.
+- Correctif : la fusion de valeurs de liste (type, priorité, état) met aussi à jour les interventions.
+
 ### Phase 11 — Interventions
 - **Signaler un problème** depuis la fiche d'un objet : description, type, priorité, date prévue, « l'objet ne peut pas être utilisé en attendant » (cochée par défaut). Une intervention bloquante rend l'objet « En intervention » : il n'est plus prêtable.
 - **Vue Atelier** (menu « Atelier ») pour tablette : cartes triées par priorité puis date, filtres statut / lieu / type, compteurs par priorité, bouton « Je m'en occupe ».
