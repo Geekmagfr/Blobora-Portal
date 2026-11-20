@@ -24,12 +24,15 @@ trap 'rm -rf "$travail"' EXIT
 git -C "$racine" archive --format=tar --prefix="${nom}/" HEAD | tar -x -C "$travail"
 (
     cd "$travail/$nom"
-    COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --classmap-authoritative --no-interaction --no-progress --quiet
+    COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --prefer-dist --optimize-autoloader --classmap-authoritative --no-interaction --no-progress --quiet
+    # Aucun dépôt Git embarqué (paquet installé depuis ses sources).
+    find vendor -name .git -prune -exec rm -rf {} +
     # var/ : seulement sa protection ; l'installateur crée cache/, logs/, uploads/.
     find var -mindepth 1 ! -name .htaccess -delete
-    for interdit in tests .git .github; do
+    for interdit in tests .git .github var/config.php var/installed.lock; do
         [[ ! -e "$interdit" ]] || { echo "✗ $interdit présent dans l'archive." >&2; exit 1; }
     done
+    if [[ -n "$(find . -name .git)" ]]; then echo "✗ dépôt Git embarqué dans l'archive." >&2; exit 1; fi
 )
 rm -f "$sortie/${nom}.zip"
 (cd "$travail" && zip -qr -X "$sortie/${nom}.zip" "$nom")

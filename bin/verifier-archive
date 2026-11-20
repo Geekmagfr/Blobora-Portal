@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Vérifie une archive de distribution (ACCEPTANCE_TESTS 7.6) : vendor/ présent ;
+# ni tests/, ni .github/, ni dépôt Git, ni données de var/.
+# Usage : bin/verifier-archive portail-asso-X.Y.Z.zip
+set -euo pipefail
+archive="${1:?Usage : bin/verifier-archive <archive.zip>}"
+liste="$(unzip -Z1 "$archive")"
+echec=0
+grep -Eq '^portail-asso-[^/]+/vendor/autoload\.php$' <<<"$liste" || { echo "✗ vendor/autoload.php absent"; echec=1; }
+grep -Eq '^portail-asso-[^/]+/public/index\.php$' <<<"$liste" || { echo "✗ public/index.php absent"; echec=1; }
+if grep -Eq '^portail-asso-[^/]+/(tests|\.github)/' <<<"$liste"; then echo "✗ tests/ ou .github/ présent"; echec=1; fi
+if grep -Eq '(^|/)\.git/' <<<"$liste"; then echo "✗ dépôt Git embarqué"; echec=1; fi
+donnees="$(grep -E '^portail-asso-[^/]+/var/.+' <<<"$liste" | grep -Ev '/var/\.htaccess$' || true)"
+if [[ -n "$donnees" ]]; then echo "✗ données dans var/ : $donnees"; echec=1; fi
+[[ $echec -eq 0 ]] && echo "✓ archive conforme ($(wc -l <<<"$liste") fichiers)"
+exit $echec

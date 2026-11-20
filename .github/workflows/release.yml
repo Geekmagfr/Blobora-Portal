@@ -26,12 +26,7 @@ jobs:
         run: bin/construire-archive "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP"
 
       - name: Vérifier son contenu
-        run: |
-          archive="$RUNNER_TEMP/portail-asso-${GITHUB_REF_NAME#v}.zip"
-          liste="$(unzip -Z1 "$archive")"
-          grep -q '/vendor/autoload.php$' <<<"$liste"
-          ! grep -Eq '/(tests|\.git|\.github)/' <<<"$liste"
-          ! grep -Eq '/var/(config\.php|installed\.lock|logs/|uploads/|cache/)' <<<"$liste"
+        run: bin/verifier-archive "$RUNNER_TEMP/portail-asso-${GITHUB_REF_NAME#v}.zip"
 
       - name: Notes de version (section du CHANGELOG)
         run: |
