@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 8 — Tiers
+- **Tiers** (noyau) : personnes et organisations, coordonnées minimales (nom, prénom, e-mail, téléphone, adresse, identifiant externe, notes), **qualités** multiples (liste administrable `core.qualite_tiers`). Menu « Tiers », liste avec recherche, filtres (type, qualité, anonymisés) et pagination.
+- **Droits** : le bénévole consulte, crée et modifie ; le gestionnaire anonymise et exporte ; le lecteur n'y a pas accès (décision du 20/11/2026).
+- **Information RGPD** : case obligatoire à la création d'une personne, date enregistrée (décision du 20/11/2026).
+- **Doublons** signalés (même nom et prénom, ou même e-mail) avec confirmation.
+- **Fiche** : coordonnées, qualités, compte lié, historique, et liens déclarés par les modules (Stock : objets apportés, lieux de stockage chez le tiers). Nouveau contrat de module `liensTiers()`.
+- **Lien compte ↔ tiers** (administrateur), un compte au plus par tiers.
+- **Anonymisation** (gestionnaire, mot de confirmation) : données identifiantes effacées, références et journal conservés.
+- **Export CSV** des tiers filtrés (gestionnaire), journalisé sans le texte recherché.
+- **Journal** : un tiers est noté `T-id` ; les changements de coordonnées sont notés sans valeur (ADR 0016).
+- **Stock** : provenance (tiers) sur la fiche objet ; tiers « chez qui » sur la fiche lieu ; migration `stock/0004` (clés étrangères vers `tiers`).
+- Migrations `core/0006_tiers`, `stock/0004_liens_tiers`.
+
 ## [0.1.0] — Jalon 1 : le portail et le stock existent
 
 Première version installable : portail (connexion unique, rôles, journal, fichiers, paramètres, tâches, mise à jour) et module Stock (référentiels, objets, photos, déplacements, recherche, export, tableau de bord). Archive `portail-asso-0.1.0.zip` jointe à la release GitHub pour une installation sans Git.
