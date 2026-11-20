@@ -2,6 +2,8 @@
 
 {% block titre %}{{ objet.code }} — {{ objet.designation }} — {{ parent() }}{% endblock %}
 
+{% block scripts %}<script src="/assets/js/photo.js" defer></script>{% endblock %}
+
 {% block contenu %}
 {% include '@stock/objets/_entete.html.twig' %}
 
@@ -55,9 +57,8 @@
             <div class="photos-ajout">
                 <form method="post" action="/objets/{{ objet.code }}/photos" enctype="multipart/form-data">
                     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
-                    <label for="photo-camera">{{ t('stock.photos.camera') }}</label>
-                    <input id="photo-camera" name="photo" type="file" accept="image/*" capture="environment" required>
-                    <button type="submit" class="bouton"><span aria-hidden="true">📷</span> {{ t('stock.photos.actions.envoyer') }}</button>
+                    {% include 'composants/bouton_photo.html.twig' with {id: 'photo-camera', nom: 'photo', libelle: 'stock.photos.actions.prendre', envoi_auto: true, requis: true} only %}
+                    <button type="submit" class="bouton bouton--secondaire" data-sans-js><span aria-hidden="true">⤒</span> {{ t('stock.photos.actions.envoyer') }}</button>
                 </form>
                 <form method="post" action="/objets/{{ objet.code }}/photos" enctype="multipart/form-data">
                     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">

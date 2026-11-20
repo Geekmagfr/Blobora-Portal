@@ -144,7 +144,6 @@ return [
         'aucune' => 'Aucune photo.',
         'alt' => 'Photo {numero} de {code}',
         'principale' => 'Photo principale',
-        'camera' => 'Prendre une photo avec l\'appareil',
         'fichier' => 'Ou choisir une photo déjà enregistrée',
         'aide_creation' => 'Facultatif. {maximum} Mo au plus par photo ; d\'autres photos pourront être ajoutées depuis la fiche.',
         'aide' => 'JPEG, PNG ou WebP. La position GPS et les autres informations cachées de la photo sont effacées ; l\'image est réduite à 1600 pixels.',
@@ -152,6 +151,7 @@ return [
         'actions' => [
             'ajouter' => 'Ajouter une photo',
             'envoyer' => 'Envoyer',
+            'prendre' => 'Prendre une photo',
             'principale' => 'Principale',
             'avant' => 'Avant',
             'apres' => 'Après',

@@ -445,6 +445,9 @@ return [
             'dependance' => 'Ce module a besoin d\'un autre module qui n\'est pas coché.',
         ],
     ],
+    'photo' => [
+        'prise' => 'Photo prise :',
+    ],
     'listes' => [
         'titre' => 'Listes de valeurs',
         'explication' => 'Ces listes alimentent les menus déroulants des fiches. Une valeur utilisée ne peut pas être supprimée : désactivez-la (elle reste visible sur les fiches existantes) ou fusionnez-la dans une autre.',
