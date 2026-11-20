@@ -86,6 +86,8 @@ fieldset.carte { min-width: 0; }
 .alerte p { margin: 0; }
 .alerte--erreur { background: var(--couleur-erreur-fond); border-color: var(--couleur-erreur); color: var(--couleur-erreur); }
 .alerte--succes { background: var(--couleur-succes-fond); border-color: var(--couleur-succes); color: var(--couleur-succes); }
+.alerte--alerte { background: var(--couleur-alerte-fond); border-color: var(--couleur-alerte); color: var(--couleur-alerte); }
+.alerte--info { background: #eaf2fb; border-color: #163f69; color: #163f69; }
 
 .verifications, .etapes { list-style: none; padding: 0; margin: 0; }
 .verification, .etape { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; padding: .5rem 0; border-bottom: 1px solid var(--couleur-surface); }
@@ -257,3 +259,15 @@ input[type="file"] { width: 100%; min-height: 44px; padding: .5rem 0; }
 .progression__etape--actuelle { background: var(--couleur-primaire, #1f6b45); color: #fff; font-weight: 600; }
 .carte--interne { margin-top: 1rem; box-shadow: none; }
 .sous-section { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--couleur-bordure, #d9d9d9); }
+
+/* Prêts (phase 10). */
+.pastilles { display: flex; flex-wrap: wrap; gap: .375rem; margin: .5rem 0 1rem; }
+.pastilles a.pastille { text-decoration: none; }
+.lignes-pret { list-style: none; padding: 0; margin: 0 0 1rem; }
+.ligne-pret { padding: .75rem 0; border-bottom: 1px solid var(--couleur-bordure); }
+.ligne-pret:last-child { border-bottom: 0; }
+.ligne-pret p { margin: .25rem 0; }
+.ligne-pret__objet { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; }
+.ligne-pret--revenue .ligne-pret__objet { color: var(--couleur-attenue); }
+.ligne-pret__retour { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin-top: .5rem; }
+.widget-sous-titre { font-size: 1rem; margin: 1rem 0 .25rem; }
