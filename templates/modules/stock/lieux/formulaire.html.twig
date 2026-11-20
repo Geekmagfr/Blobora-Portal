@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ lieu ? lieu.nom : t('stock.lieux.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/stock/lieux">← {{ t('stock.lieux.titre') }}</a></p>
+<h1>{% if lieu %}{{ lieu.nom }}{% if not lieu.actif %} <span class="pastille pastille--alerte">{{ t('stock.referentiels.etats.inactif') }}</span>{% endif %}{% else %}{{ t('stock.lieux.nouveau') }}{% endif %}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+{% if lieu %}<p class="note">{{ t('stock.referentiels.utilisations', {nombre: utilisations}) }}</p>{% endif %}
+
+<form method="post" action="{{ lieu ? '/stock/lieux/' ~ lieu.id : '/stock/lieux' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if lieu %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'stock.lieux.champs.nom', valeur: valeurs.nom, erreur: erreurs.nom ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'type', libelle: 'stock.lieux.champs.type', type: 'select', options: [{valeur: '', libelle: 'stock.lieux.choisir_type'}]|merge(options_types), valeur: valeurs.type, erreur: erreurs.type ?? null} only %}
+    {% for champ in ['adresse', 'commentaire'] %}
+        <div class="champ{{ erreurs[champ] is defined ? ' champ--erreur' : '' }}">
+            <label for="champ-{{ champ }}">{{ t('stock.lieux.champs.' ~ champ) }}</label>
+            <textarea id="champ-{{ champ }}" name="{{ champ }}" rows="3"{% if erreurs[champ] is defined %} aria-invalid="true" aria-describedby="champ-{{ champ }}-erreur"{% endif %}>{{ valeurs[champ] }}</textarea>
+            {% if erreurs[champ] is defined %}<p class="champ__erreur" id="champ-{{ champ }}-erreur">{{ t(erreurs[champ]) }}</p>{% endif %}
+        </div>
+    {% endfor %}
+    <p class="note">{{ t('stock.lieux.aides.tiers') }}</p>
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ lieu ? t('core.actions.enregistrer') : t('stock.lieux.actions.creer') }}</button>
+</form>
+
+{% if lieu %}
+<section class="carte" aria-labelledby="titre-disponibilite">
+    <h2 id="titre-disponibilite">{{ t('core.listes.sections.disponibilite') }}</h2>
+    <p class="note">{{ t('stock.lieux.aides.desactiver') }}</p>
+    <form method="post" action="/stock/lieux/{{ lieu.id }}/{{ lieu.actif ? 'desactiver' : 'reactiver' }}">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire">{% if lieu.actif %}<span aria-hidden="true">⏸</span> {{ t('core.listes.actions.desactiver') }}{% else %}<span aria-hidden="true">▶</span> {{ t('core.listes.actions.reactiver') }}{% endif %}</button>
+    </form>
+</section>
+{% if utilisations == 0 %}
+<section class="carte carte--danger" aria-labelledby="titre-suppression">
+    <h2 id="titre-suppression">{{ t('core.listes.sections.suppression') }}</h2>
+    <p class="note">{{ t('stock.referentiels.aides.supprimer') }}</p>
+    <form method="post" action="/stock/lieux/{{ lieu.id }}/supprimer">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('core.listes.actions.supprimer') }}</button>
+    </form>
+</section>
+{% endif %}
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}
+</section>
+{% endif %}
+{% endblock %}

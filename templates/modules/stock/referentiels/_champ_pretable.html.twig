@@ -1,0 +1,5 @@
+{# Case « prêtable ». Paramètre : coche (bool). #}
+<div class="champ">
+    <label class="case"><input type="checkbox" name="pretable" value="1"{% if coche %} checked{% endif %} aria-describedby="champ-pretable-aide"> {{ t('stock.familles.champs.pretable') }}</label>
+    <p class="champ__aide" id="champ-pretable-aide">{{ t('stock.familles.aides.pretable') }}</p>
+</div>

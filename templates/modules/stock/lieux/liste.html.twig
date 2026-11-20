@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.lieux.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/stock/referentiels">← {{ t('stock.referentiels.titre') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ t('stock.lieux.titre') }}</h1>
+    <a class="bouton" href="/stock/lieux/nouveau"><span aria-hidden="true">＋</span> {{ t('stock.lieux.actions.nouveau') }}</a>
+</div>
+{% if lieux is empty %}
+    <p class="note">{{ t('stock.lieux.aucun') }}</p>
+{% else %}
+    <ul class="liste-fiches">
+        {% for lieu in lieux %}
+            <li class="fiche-ligne{{ not lieu.actif ? ' fiche-ligne--inactive' : '' }}">
+                <a href="/stock/lieux/{{ lieu.id }}">
+                    <span class="fiche-ligne__titre">{{ lieu.nom }}</span>
+                    <span class="fiche-ligne__detail">{{ types[lieu.typeId].libelle ?? '' }}{% if lieu.adresse %} · {{ lieu.adresse|split("\n")|first }}{% endif %}</span>
+                    {% if not lieu.actif %}<span class="pastille pastille--alerte">{{ t('stock.referentiels.etats.inactif') }}</span>{% endif %}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

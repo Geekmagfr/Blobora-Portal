@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.familles.nouvelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/stock/referentiels">← {{ t('stock.referentiels.titre') }}</a></p>
+<h1>{{ t('stock.familles.nouvelle') }}</h1>
+<form method="post" action="/stock/familles" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'stock.familles.champs.libelle', aide: 'stock.familles.aides.libelle', valeur: valeurs.libelle, erreur: erreurs.libelle ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'prefixe', libelle: 'stock.familles.champs.prefixe', aide: 'stock.familles.aides.prefixe', valeur: valeurs.prefixe, erreur: erreurs.prefixe ?? null} only %}
+    {% include '@stock/referentiels/_champ_pretable.html.twig' with {coche: valeurs.pretable == '1'} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('stock.familles.actions.creer') }}</button>
+</form>
+{% endblock %}
