@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+## [0.2.0] — Jalon 2 : le stock vit
+
+L'association prête, répare, accueille les vélos de ses adhérents, gère ses pièces, vend et sort du stock : tiers, objets confiés, prêts, interventions et vue Atelier, pièces et consommables, sorties et archives. Le portail passe en 0.2.0, le module Stock en 0.3.0.
+
+### Phase 13 — Sorties et ventes
+- **Vendre / Sortir** un objet de l'association (gestionnaire) : vendu, donné, détruit, perdu ou volé, transféré ; date de sortie, acquéreur ou destinataire (obligatoire pour une vente, un don, un transfert), prix (obligatoire pour une vente ; le prix envisagé est proposé et conservé à côté du prix réel), commentaire.
+- **Fiche archivée** : bandeau « Vendu le … », acquéreur, prix ; consultable par tous, corrigeable seulement par un gestionnaire (correction, déplacement, photos).
+- **Archives** dans la liste Stock : vues « En stock », « Archives (sortis) », « Tous » ; filtres par type et période de sortie ; total des ventes ; l'export CSV gagne le type, la date et le prix de sortie.
+- Sortie refusée tant qu'un prêt ou une réservation est en cours ; interventions ouvertes annulées (« Objet sorti ») ; objet confié refusé (il se rend ou devient un don).
+- **Annuler la sortie** (gestionnaire, motif obligatoire) : l'objet revient en stock dans son lieu.
+- Commande `bin/console stock:verifier-disponibilites [--corriger]`.
+- Permission `stock.sortie.gerer` (gestionnaire). Migration `stock/0009_sorties`.
+
 ### Phase 12 — Articles
 - **Pièces et consommables** (menu « Pièces ») : fiche (désignation, catégorie, unité, neuf ou récupération, marque, référence, seuil d'alerte, prix indicatif), code `ART-000001`, stock de départ à la création.
 - **Quantités par lieu** et **mouvements** depuis la fiche : entrée (fournisseur, prix), sortie (vendu, donné, détruit…), ajustement d'inventaire (quantité comptée, motif obligatoire), transfert. Quantités décimales (1,5 m, 0,25 L). Une quantité ne devient jamais négative.

@@ -41,8 +41,8 @@ Objectif : prêter, réparer, consommer des pièces, accueillir les vélos des a
 | 9 ☑ | `phase-09-objets-confies` | Nature de détention, propriétaire, flux « vélo confié » (dépôt → en cours → à récupérer → rendu), action **Rendre au propriétaire**, contrainte « confié ≠ prêtable/vendable » | Scénario atelier participatif complet |
 | 10 ☑ | `phase-10-prets` | Prêts multi-lignes, réservations, retours partiels, états départ/retour, caution, prolongation, exclusivité garantie par `UNIQUE(objet_actif_id)`, retards sur le tableau de bord, actions **Prêter** / **Retour** | Second prêt sur le même objet refusé, y compris en concurrence |
 | 11 ☑ | `phase-11-interventions` | Interventions (type, priorité, statut, bloquante, demandeur, intervenant), vue Atelier, action **Signaler un problème**, proposition d'intervention au retour dégradé, mise à jour de l'état à la clôture | Vue Atelier utilisable sur tablette |
-| 12 ◐ | `phase-12-articles` | Articles en quantité, quantités par lieu, mouvements (entrée, sortie, ajustement, transfert), **consommation depuis une intervention**, seuils d'alerte, récupération de pièces sur un objet | Stock décrémenté dans la même transaction que l'intervention |
-| 13 ☐ | `phase-13-sorties-ventes` | Sorties définitives (vente, don, destruction, perte, transfert), prix, acquéreur, archives consultables, action **Vendre / Sortir**, `disponibilite_cache` complet et outil de vérification | Fiche vendue archivée avec prix et acquéreur ; **version 0.2.0** |
+| 12 ☑ | `phase-12-articles` | Articles en quantité, quantités par lieu, mouvements (entrée, sortie, ajustement, transfert), **consommation depuis une intervention**, seuils d'alerte, récupération de pièces sur un objet | Stock décrémenté dans la même transaction que l'intervention |
+| 13 ◐ | `phase-13-sorties-ventes` | Sorties définitives (vente, don, destruction, perte, transfert), prix, acquéreur, archives consultables, action **Vendre / Sortir**, `disponibilite_cache` complet et outil de vérification | Fiche vendue archivée avec prix et acquéreur ; **version 0.2.0** |
 
 ---
 

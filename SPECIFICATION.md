@@ -311,6 +311,13 @@ Type (vendu, donné, détruit, perdu/volé, transféré, rendu au propriétaire)
 
 Une vente conserve le prix envisagé et le prix réel, pour les statistiques.
 
+Décisions du 20/11/2026 (phase 13) :
+- **Droits** : « Vendre / Sortir », l'annulation d'une sortie et la correction d'une fiche archivée (photos comprises) sont réservées au gestionnaire.
+- **Blocages** : sortie refusée tant qu'un prêt ou une réservation est en cours ; les interventions ouvertes sont annulées avec le motif « Objet sorti ». Un objet confié ne « sort » pas : il est rendu à son propriétaire ou devient un don.
+- **Annulation** : une sortie faite par erreur s'annule (motif obligatoire) ; l'objet revient en stock dans son dernier lieu ; la sortie annulée reste dans l'historique.
+- **Archives** : la liste Stock masque les objets sortis ; les vues « Archives (sortis) » et « Tous » les affichent, avec le type et la date de sortie, le prix, un filtre par type et par période de sortie, et le total des ventes. L'export suit la vue choisie.
+- Le prix est obligatoire pour une vente (0 pour une vente symbolique) ; la date de sortie ne peut pas être future.
+
 ### 11.3. Changement de lieu
 
 Action « Déplacer » : nouveau lieu, commentaire. Ancien et nouveau lieu sont journalisés ; un objet a toujours exactement un lieu actuel.
