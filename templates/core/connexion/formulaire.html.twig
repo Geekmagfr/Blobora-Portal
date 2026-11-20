@@ -4,6 +4,7 @@
 
 {% block contenu %}
 <div class="etroit">
+    {% if association.logo %}<p class="connexion__logo"><img src="/media/{{ association.logo }}" alt="{{ association.nom ?? '' }}"></p>{% endif %}
     <h1>{{ t('core.connexion.titre') }}</h1>
     {% if deconnecte %}<p class="alerte alerte--succes" role="status">{{ t('core.connexion.deconnecte') }}</p>{% endif %}
     {% if erreur %}<p class="alerte alerte--erreur" role="alert">{{ t(erreur) }}</p>{% endif %}

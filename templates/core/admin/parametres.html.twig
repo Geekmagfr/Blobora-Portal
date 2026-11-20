@@ -3,13 +3,83 @@
 {% block titre %}{{ t('core.parametres.titre') }} — {{ parent() }}{% endblock %}
 
 {% block contenu %}
+{% set libelles_taches = {} %}
+{% for tache in taches %}{% set libelles_taches = libelles_taches|merge({(tache.nom): tache.libelle}) %}{% endfor %}
 {% set options_durees = [] %}
 {% for duree in durees %}{% set options_durees = options_durees|merge([{valeur: duree.value, libelle: 'core.parametres.durees.' ~ duree.value}]) %}{% endfor %}
 <h1>{{ t('core.parametres.titre') }}</h1>
-<form method="post" action="/admin/parametres" class="carte">
+
+{% if jeton_cron %}
+    <section class="carte carte--alerte" aria-labelledby="titre-jeton" role="alert">
+        <h2 id="titre-jeton">{{ t('core.taches.jeton.titre') }}</h2>
+        <p>{{ t('core.taches.jeton.une_fois') }}</p>
+        <p><code class="code-copiable">{{ url_cron }}</code></p>
+        <p class="note">{{ t('core.taches.jeton.exemple') }}</p>
+        <p><code class="code-copiable">{{ commande_cron }}</code></p>
+    </section>
+{% endif %}
+
+<form method="post" action="/admin/parametres" enctype="multipart/form-data" class="carte">
     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <h2>{{ t('core.parametres.sections.association') }}</h2>
     {% include 'composants/champ.html.twig' with {nom: 'association', libelle: 'core.parametres.association', valeur: valeurs.association, erreur: erreurs.association ?? null} only %}
+
+    <div class="champ{{ erreurs.logo is defined ? ' champ--erreur' : '' }}">
+        <label for="champ-logo">{{ t('core.parametres.logo') }}</label>
+        {% if logo %}<p class="apercu-logo"><img src="/media/{{ logo }}/miniature" alt="{{ t('core.parametres.logo_actuel') }}"></p>{% endif %}
+        <input id="champ-logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="champ-logo-aide">
+        <p class="champ__aide" id="champ-logo-aide">{{ t('core.parametres.logo_aide', {maximum: taille_max_mo}) }}</p>
+        {% if erreurs.logo is defined %}<p class="champ__erreur" role="alert">{{ t(erreurs.logo, parametres_erreur) }}</p>{% endif %}
+        {% if logo %}
+            <label class="case"><input type="checkbox" name="supprimer_logo" value="1"> {{ t('core.parametres.supprimer_logo') }}</label>
+        {% endif %}
+    </div>
+
+    <h2>{{ t('core.parametres.sections.sessions') }}</h2>
     {% include 'composants/champ.html.twig' with {nom: 'session_duree', libelle: 'core.parametres.session_duree', aide: 'core.parametres.session_aide', type: 'select', options: options_durees, valeur: valeurs.session_duree, erreur: erreurs.session_duree ?? null} only %}
     <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
 </form>
+
+<section class="carte" id="taches" aria-labelledby="titre-taches">
+    <h2 id="titre-taches">{{ t('core.taches.titre') }}</h2>
+    <p>{{ t('core.taches.explication') }}</p>
+    <ul class="liste">
+        {% for tache in taches %}<li>{{ t(tache.libelle) }}</li>{% endfor %}
+    </ul>
+    <h3>{{ t('core.taches.cron.titre') }}</h3>
+    <p class="note">{{ t('core.taches.cron.aide') }}</p>
+    <p><code class="code-copiable">{{ ligne_crontab }}</code></p>
+
+    <h3>{{ t('core.taches.dernieres') }}</h3>
+    {% if executions is empty %}
+        <p class="note">{{ t('core.taches.aucune') }}</p>
+    {% else %}
+        <div class="tableau-defilant">
+            <table class="tableau">
+                <thead><tr><th scope="col">{{ t('core.taches.colonnes.date') }}</th><th scope="col">{{ t('core.taches.colonnes.tache') }}</th><th scope="col">{{ t('core.taches.colonnes.declencheur') }}</th><th scope="col">{{ t('core.taches.colonnes.resultat') }}</th></tr></thead>
+                <tbody>
+                    {% for e in executions %}
+                        <tr>
+                            <td>{{ (e.debut_le ~ ' UTC')|date('d/m/Y H:i') }}</td>
+                            <td>{{ libelles_taches[e.nom] is defined ? t(libelles_taches[e.nom]) : e.nom }}</td>
+                            <td>{{ t('core.taches.declencheurs.' ~ e.declencheur) }}</td>
+                            <td>{% if e.resultat == 'ok' %}<span class="pastille pastille--succes">{{ t('core.taches.resultats.ok') }}</span>{% elseif e.resultat == 'erreur' %}<span class="pastille pastille--erreur">{{ t('core.taches.resultats.erreur') }}</span>{% else %}<span class="pastille pastille--neutre">{{ t('core.taches.resultats.en_cours') }}</span>{% endif %} <span class="note">{{ e.rapport }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+    <div class="actions">
+        <form method="post" action="/admin/parametres/taches">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">▶</span> {{ t('core.taches.executer') }}</button>
+        </form>
+        <form method="post" action="/admin/parametres/jeton-cron">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔑</span> {{ jeton_cron_existe ? t('core.taches.jeton.regenerer') : t('core.taches.jeton.generer') }}</button>
+        </form>
+    </div>
+    <p class="note">{{ t('core.taches.jeton.aide') }}</p>
+</section>
 {% endblock %}
