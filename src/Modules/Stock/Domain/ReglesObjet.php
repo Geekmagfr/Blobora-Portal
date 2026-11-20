@@ -96,6 +96,7 @@ final class ReglesObjet
             $prix,
             '' === $commentaire ? null : $commentaire,
             self::entier($saisie['provenance'] ?? null),
+            self::entier($saisie['proprietaire'] ?? null),
         ), []];
     }
 

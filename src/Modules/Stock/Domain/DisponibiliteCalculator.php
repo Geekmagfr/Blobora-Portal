@@ -16,9 +16,10 @@ final class DisponibiliteCalculator
         return match (true) {
             $faits->dansLaCorbeille => Disponibilite::Corbeille,
             $faits->sorti => Disponibilite::Sorti,
+            $faits->confie && EtapeConfie::Rendu === $faits->etapeConfie => Disponibilite::Sorti,
             $faits->confie => match ($faits->etapeConfie) {
-                'en_cours' => Disponibilite::ConfieEnCours,
-                'a_recuperer' => Disponibilite::ConfieARecuperer,
+                EtapeConfie::EnCours => Disponibilite::ConfieEnCours,
+                EtapeConfie::ARecuperer => Disponibilite::ConfieARecuperer,
                 default => Disponibilite::ConfieDepose,
             },
             $faits->pretActif => Disponibilite::Prete,

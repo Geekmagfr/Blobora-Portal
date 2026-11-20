@@ -12,12 +12,12 @@ namespace PortailAsso\Modules\Stock\Domain;
  */
 final readonly class FaitsDisponibilite
 {
-    /** @param 'depose'|'en_cours'|'a_recuperer'|null $etapeConfie */
+    /** Un objet confié rendu à son propriétaire compte comme sorti (`sorti = true`). */
     public function __construct(
         public bool $dansLaCorbeille = false,
         public bool $sorti = false,
         public bool $confie = false,
-        public ?string $etapeConfie = null,
+        public ?EtapeConfie $etapeConfie = null,
         public bool $pretActif = false,
         public bool $pretAVenir = false,
         public bool $interventionBloquante = false,

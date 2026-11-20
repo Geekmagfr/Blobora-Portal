@@ -31,6 +31,21 @@ final readonly class Objet
         public int $version,
         public bool $supprime,
         public ?int $provenanceId = null,
+        public ?int $proprietaireId = null,
+        public ?EtapeConfie $etapeConfie = null,
+        public ?\DateTimeImmutable $donProposeLe = null,
+        public ?int $donProposePar = null,
     ) {
+    }
+
+    public function estConfie(): bool
+    {
+        return 'confie' === $this->detention;
+    }
+
+    /** Faits connus de l'objet lui-même ; les prêts et interventions s'y ajouteront (phases 10, 11). */
+    public function faitsDisponibilite(): FaitsDisponibilite
+    {
+        return new FaitsDisponibilite(dansLaCorbeille: $this->supprime, confie: $this->estConfie(), etapeConfie: $this->etapeConfie);
     }
 }
