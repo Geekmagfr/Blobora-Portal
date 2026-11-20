@@ -8,6 +8,15 @@
 {% include '@stock/objets/_entete.html.twig' %}
 {% if erreurs_action.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs_action.general) }}</p>{% endif %}
 {% if confie %}{% include '@stock/objets/_confie.html.twig' %}{% endif %}
+{% if pieces_recuperees is not empty %}
+    {% import '@stock/articles/_macros.html.twig' as m %}
+    <section class="carte" aria-labelledby="titre-pieces-recuperees">
+        <h2 id="titre-pieces-recuperees">{{ t('stock.articles.pieces_recuperees') }}</h2>
+        <ul class="liste-mouvements">
+            {% for p in pieces_recuperees %}<li><strong>{{ m.quantite(p.quantite) }} {{ p.unite|lower }}</strong> — <a href="/articles/{{ p.code }}">{{ p.designation }}</a> <span class="note">{{ p.date|date('d/m/Y') }}</span></li>{% endfor %}
+        </ul>
+    </section>
+{% endif %}
 {% if interventions is not empty and peut('stock.intervention.consulter') %}
     <section class="carte" aria-labelledby="titre-interventions" id="interventions">
         <h2 id="titre-interventions">{{ t('stock.interventions.titre_objet') }}</h2>

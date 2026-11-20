@@ -1,0 +1,11 @@
+{% import '@stock/articles/_macros.html.twig' as m %}
+{% if donnees.lignes is empty %}
+    <p class="note">{{ t('stock.widgets.articles.rien') }}</p>
+{% else %}
+    <p class="pastilles"><a class="pastille pastille--alerte" href="/articles?a_recommander=1">{{ t('stock.articles.compteur_a_recommander', {nombre: donnees.nombre}) }}</a></p>
+    <ul class="widget-liste">
+        {% for l in donnees.lignes %}
+            <li><a href="/articles/{{ l.article.code }}">{{ l.article.designation }}</a> <span class="note">{{ t('stock.widgets.articles.reste', {quantite: m.quantite(l.total), unite: l.unite|lower, seuil: m.quantite(l.article.seuilAlerte)}) }}</span></li>
+        {% endfor %}
+    </ul>
+{% endif %}

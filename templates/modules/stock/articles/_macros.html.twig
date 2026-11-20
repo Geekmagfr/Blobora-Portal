@@ -1,0 +1,2 @@
+{# Quantité d'article lisible : « 3 », « 1,5 », « 0,25 » (décimal « 1.50 » de la base). #}
+{% macro quantite(valeur) %}{{ (valeur * 1)|number_format(2, ',', ' ')|trim('0', 'right')|trim(',', 'right') }}{% endmacro %}

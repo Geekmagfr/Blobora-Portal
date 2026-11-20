@@ -53,6 +53,15 @@ final class Permissions
 
     public const INTERVENTION_GERER = 'stock.intervention.gerer';
 
+    /**
+     * Articles : consultation pour tous ; le bénévole crée, corrige, fait entrées,
+     * sorties, ajustements (motif) et transferts, consomme et récupère des pièces
+     * (SPECIFICATION.md §15, décision du 20/11/2026).
+     */
+    public const ARTICLE_CONSULTER = 'stock.article.consulter';
+
+    public const ARTICLE_GERER = 'stock.article.gerer';
+
     /** @return array<string, string> code => clé du libellé */
     public static function toutes(): array
     {
@@ -69,6 +78,8 @@ final class Permissions
             self::PRET_CREER => 'stock.permissions.pret_creer',
             self::INTERVENTION_CONSULTER => 'stock.permissions.intervention_consulter',
             self::INTERVENTION_GERER => 'stock.permissions.intervention_gerer',
+            self::ARTICLE_CONSULTER => 'stock.permissions.article_consulter',
+            self::ARTICLE_GERER => 'stock.permissions.article_gerer',
             self::REFERENTIELS_GERER => 'stock.permissions.referentiel_gerer',
         ];
     }
@@ -77,8 +88,8 @@ final class Permissions
     public static function matrice(): array
     {
         return [
-            Role::Lecteur->value => [self::OBJET_CONSULTER, self::INTERVENTION_CONSULTER],
-            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER],
+            Role::Lecteur->value => [self::OBJET_CONSULTER, self::INTERVENTION_CONSULTER, self::ARTICLE_CONSULTER],
+            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER, self::ARTICLE_GERER],
             Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON],
         ];
     }

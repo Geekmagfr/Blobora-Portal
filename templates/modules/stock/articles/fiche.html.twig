@@ -1,0 +1,102 @@
+{% extends 'base.html.twig' %}
+{% import '@stock/articles/_macros.html.twig' as m %}
+
+{% block titre %}{{ article.code }} — {{ t('stock.articles.titre') }} — {{ parent() }}{% endblock %}
+
+{% macro jeton(csrf) %}<input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">{% endmacro %}
+
+{% block contenu %}
+{% set u = unite.libelle|default('')|lower %}
+<p><a href="/articles">← {{ t('stock.articles.titre') }}</a></p>
+<p class="note"><span class="code-objet">{{ article.code }}</span> · {{ categorie.libelle ?? '' }}{% if article.etat.value == 'recuperation' %} · {{ t('stock.articles.etats.recuperation') }}{% endif %}</p>
+<div class="titre-actions">
+    <h1>{{ article.designation }}</h1>
+    {% if peut('stock.article.gerer') %}<a class="bouton bouton--secondaire" href="/articles/{{ article.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('stock.articles.modifier') }}</a>{% endif %}
+</div>
+<p class="pastilles">
+    <span class="pastille {{ a_recommander ? 'pastille--alerte' : 'pastille--info' }}">{{ t('stock.articles.en_stock', {quantite: m.quantite(total), unite: u}) }}</span>
+    {% if a_recommander %}<span class="pastille pastille--alerte">{{ t('stock.articles.a_recommander') }}</span>{% endif %}
+</p>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+
+<section class="carte" aria-labelledby="titre-quantites">
+    <h2 id="titre-quantites">{{ t('stock.articles.quantites_par_lieu') }}</h2>
+    {% if quantites is empty %}
+        <p class="note">{{ t('stock.articles.aucune_quantite') }}</p>
+    {% else %}
+        <ul class="liste-simple">{% for q in quantites %}<li><strong>{{ m.quantite(q.quantite) }} {{ u }}</strong> — {{ q.lieu }}</li>{% endfor %}</ul>
+    {% endif %}
+    <dl class="consultation">
+        {% if article.seuilAlerte is not null %}<dt>{{ t('stock.articles.champs.seuil_alerte') }}</dt><dd>{{ m.quantite(article.seuilAlerte) }} {{ u }}</dd>{% endif %}
+        {% if article.marque or article.reference %}<dt>{{ t('stock.articles.champs.marque') }} / {{ t('stock.articles.champs.reference') }}</dt><dd>{{ [article.marque, article.reference]|filter(v => v)|join(' · ') }}</dd>{% endif %}
+        {% if article.prixUnitaire is not null %}<dt>{{ t('stock.articles.champs.prix_unitaire') }}</dt><dd>{{ article.prixUnitaire|number_format(2, ',', ' ') }} €</dd>{% endif %}
+        {% if article.commentaire %}<dt>{{ t('stock.articles.champs.commentaire') }}</dt><dd>{{ article.commentaire|nl2br }}</dd>{% endif %}
+    </dl>
+</section>
+
+{% if peut('stock.article.gerer') %}
+    <section class="carte" aria-labelledby="titre-mouvement" id="mouvements-saisie">
+        <h2 id="titre-mouvement">{{ t('stock.articles.mouvement_titre') }}</h2>
+        {% set lieux_choix = [{valeur: '', libelle: 'stock.articles.choisir'}]|merge(lieux) %}
+        {% set lieux_stock = [{valeur: '', libelle: 'stock.articles.choisir'}]|merge(quantites|map(q => {valeur: q.lieu_id ~ '', libelle: q.lieu ~ ' (' ~ m.quantite(q.quantite) ~ ')'})) %}
+        {% for type in ['entree', 'sortie', 'ajustement', 'transfert'] %}
+            {% set ici = ouvert == type %}
+            {% set e = ici ? erreurs : {} %}
+            {% set s = ici ? saisie : {} %}
+            <details class="confirmation"{% if ici %} open{% endif %}>
+                <summary class="bouton {{ type == 'entree' ? '' : 'bouton--secondaire' }}"><span aria-hidden="true">{{ {entree: '⤓', sortie: '⤒', ajustement: '⚖', transfert: '⇄'}[type] }}</span> {{ t('stock.articles.mouvements.' ~ type) }}</summary>
+                <form method="post" action="/articles/{{ article.code }}/mouvements/{{ type }}">
+                    {{ _self.jeton(csrf) }}
+                    <p class="note">{{ t('stock.articles.aides.' ~ type) }}</p>
+                    {% include 'composants/champ.html.twig' with {nom: 'lieu', identifiant: 'lieu-' ~ type, libelle: type == 'transfert' ? 'stock.articles.champs.lieu_origine' : 'stock.objets.champs.lieu', type: 'select',
+                        options: type in ['entree', 'ajustement'] ? lieux_choix : lieux_stock, valeur: s.lieu ?? '', erreur: e.lieu ?? null} only %}
+                    {% if type == 'transfert' %}
+                        {% include 'composants/champ.html.twig' with {nom: 'destination', identifiant: 'destination-' ~ type, libelle: 'stock.articles.champs.destination', type: 'select', options: lieux_choix, valeur: s.destination ?? '', erreur: e.destination ?? null} only %}
+                    {% endif %}
+                    {% include 'composants/champ.html.twig' with {nom: 'quantite', identifiant: 'quantite-' ~ type, libelle: type == 'ajustement' ? 'stock.articles.champs.quantite_comptee' : 'stock.articles.champs.quantite', type: 'text',
+                        valeur: s.quantite ?? '', erreur: e.quantite ?? null, attributs: {inputmode: 'decimal'}} only %}
+                    {% if type == 'sortie' %}
+                        {% include 'composants/champ.html.twig' with {nom: 'type_sortie', identifiant: 'type-sortie-' ~ type, libelle: 'stock.articles.champs.type_sortie', type: 'select', options: [{valeur: '', libelle: 'stock.articles.choisir'}]|merge(types_sortie), valeur: s.type_sortie ?? '', erreur: e.type_sortie ?? null} only %}
+                    {% endif %}
+                    {% if type in ['entree', 'sortie'] %}
+                        {% if peut('core.tiers.consulter') %}
+                            {% include 'composants/champ.html.twig' with {nom: 'tiers', identifiant: 'tiers-' ~ type, libelle: type == 'entree' ? 'stock.articles.champs.provenance' : 'stock.articles.champs.destinataire', type: 'select', requis: false,
+                                options: [{valeur: '', libelle: 'stock.articles.aucun_tiers'}]|merge(options_tiers), valeur: s.tiers ?? '', erreur: e.tiers ?? null} only %}
+                        {% endif %}
+                        {% include 'composants/champ.html.twig' with {nom: 'prix_total', identifiant: 'prix-' ~ type, libelle: 'stock.articles.champs.prix_total', type: 'text', requis: false, valeur: s.prix_total ?? '', erreur: e.prix_total ?? null, attributs: {inputmode: 'decimal'}} only %}
+                    {% endif %}
+                    {% include 'composants/champ.html.twig' with {nom: 'motif', identifiant: 'motif-' ~ type, libelle: type == 'ajustement' ? 'stock.articles.champs.motif_obligatoire' : 'stock.articles.champs.motif', type: 'textarea', requis: type == 'ajustement', valeur: s.motif ?? '', erreur: e.motif ?? null} only %}
+                    <button type="submit" class="bouton">{{ t('stock.articles.mouvements.' ~ type) }}</button>
+                </form>
+            </details>
+        {% endfor %}
+    </section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-mouvements">
+    <h2 id="titre-mouvements">{{ t('stock.articles.derniers_mouvements') }}</h2>
+    {% if mouvements is empty %}
+        <p class="note">{{ t('stock.articles.aucun_mouvement') }}</p>
+    {% else %}
+        <ul class="liste-mouvements">
+            {% for mv in mouvements %}
+                <li>
+                    <strong>{{ t('stock.articles.types.' ~ mv.type) }}</strong>
+                    {% if mv.type == 'transfert' %}{{ m.quantite(mv.quantite) }} {{ u }} · {{ mv.lieu }} → {{ mv.destination }}{% else %}{{ mv.quantite > 0 ? '+' : '' }}{{ m.quantite(mv.quantite) }} {{ u }} · {{ mv.lieu }}{% endif %}
+                    {% if mv.type_sortie %} · {{ mv.type_sortie }}{% endif %}
+                    {% if mv.intervention_id %} · <a href="/interventions/{{ mv.intervention_id }}">I-{{ mv.intervention_id }}</a>{% endif %}
+                    {% if mv.objet_source %} · {{ t('stock.articles.recuperee_sur') }} <a href="/objets/{{ mv.objet_source }}">{{ mv.objet_source }}</a>{% endif %}
+                    {% if mv.tiers_id and peut('core.tiers.consulter') %} · <a href="/tiers/{{ mv.tiers_id }}">{{ t('stock.articles.voir_tiers') }}</a>{% endif %}
+                    {% if mv.prix_total %} · {{ mv.prix_total|number_format(2, ',', ' ') }} €{% endif %}
+                    <span class="note"> — {{ mv.date|date('d/m/Y H:i') }} · {{ mv.auteur }}{% if mv.motif %} · {{ mv.motif }}{% endif %}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('stock.articles.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} %}
+</section>
+{% endblock %}

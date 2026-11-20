@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+{% import '@stock/articles/_macros.html.twig' as m %}
+
+{% block titre %}{{ t('stock.articles.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('stock.articles.titre') }}</h1>
+    {% if peut('stock.article.gerer') %}<a class="bouton" href="/articles/nouveau"><span aria-hidden="true">＋</span> {{ t('stock.articles.nouveau') }}</a>{% endif %}
+</div>
+{% if nombre_a_recommander > 0 %}
+    <p class="pastilles"><a class="pastille pastille--alerte" href="/articles?a_recommander=1">{{ t('stock.articles.compteur_a_recommander', {nombre: nombre_a_recommander}) }}</a></p>
+{% endif %}
+
+<form method="get" action="/articles" class="carte filtres" role="search">
+    <div class="champ">
+        <label for="filtre-q">{{ t('stock.articles.recherche') }}</label>
+        <input id="filtre-q" name="q" type="search" value="{{ filtres.q }}" autocomplete="off">
+    </div>
+    <div class="champ">
+        <label for="filtre-categorie">{{ t('stock.articles.champs.categorie') }}</label>
+        <select id="filtre-categorie" name="categorie">
+            <option value="">{{ t('stock.articles.toutes') }}</option>
+            {% for v in categories %}<option value="{{ v.id }}"{% if filtres.categorie == v.id %} selected{% endif %}>{{ v.libelle }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label for="filtre-lieu">{{ t('stock.objets.champs.lieu') }}</label>
+        <select id="filtre-lieu" name="lieu">
+            <option value="">{{ t('stock.articles.tous_lieux') }}</option>
+            {% for l in lieux %}<option value="{{ l.valeur }}"{% if filtres.lieu ~ '' == l.valeur %} selected{% endif %}>{{ l.libelle }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label class="case"><input type="checkbox" name="a_recommander" value="1"{% if filtres.a_recommander %} checked{% endif %}> {{ t('stock.articles.a_recommander') }}</label>
+    </div>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('stock.articles.chercher') }}</button>
+        <a class="bouton bouton--secondaire" href="/articles">{{ t('stock.articles.effacer') }}</a>
+    </div>
+</form>
+
+<p class="note" role="status">{{ t('stock.articles.total', {nombre: total}) }}</p>
+{% if lignes is empty %}
+    <p class="note">{{ t('stock.articles.aucun') }}</p>
+{% else %}
+    <ul class="liste-fiches">
+        {% for l in lignes %}
+            <li class="fiche-ligne">
+                <a href="/articles/{{ l.article.code }}">
+                    <span class="fiche-ligne__titre"><span class="code-objet">{{ l.article.code }}</span> {{ l.article.designation }}</span>
+                    <span class="pastille {{ l.article.aRecommander(l.total) ? 'pastille--alerte' : 'pastille--info' }}">{{ m.quantite(l.total) }} {{ l.unite|lower }}{% if l.article.aRecommander(l.total) %} · {{ t('stock.articles.a_recommander') }}{% endif %}</span>
+                    <span class="fiche-ligne__detail">{{ l.categorie }}{% if l.article.etat.value == 'recuperation' %} · {{ t('stock.articles.etats.recuperation') }}{% endif %}{% if l.article.marque %} · {{ l.article.marque }}{% endif %}{% if l.article.reference %} {{ l.article.reference }}{% endif %}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if pages > 1 %}
+        {% set base = '/articles?q=' ~ filtres.q|url_encode ~ '&categorie=' ~ filtres.categorie ~ '&lieu=' ~ filtres.lieu ~ (filtres.a_recommander ? '&a_recommander=1' : '') %}
+        <nav class="pagination" aria-label="{{ t('core.journal.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="{{ base }}&amp;page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="{{ base }}&amp;page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

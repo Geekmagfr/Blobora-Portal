@@ -85,6 +85,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 - Suppression d'un compte ou d'un tiers = anonymisation ; aucun `DELETE` sur `utilisateurs` ni `tiers`. L'anonymisation d'un tiers (gestionnaire) exige de saisir le mot ANONYMISER, retire le lien au compte, conserve toutes les références et se journalise.
 - **Prêts** : consultation réservée au bénévole et au-dessus (ils nomment l'emprunteur) ; le journal note l'emprunteur `T-id`. Exclusivité d'un objet garantie par `UNIQUE(objet_actif_id)` et un verrou `FOR UPDATE`, y compris en concurrence.
 - **Interventions** : le lecteur consulte la vue Atelier et les fiches sans le nom du demandeur (affiché « Objet confié ») ; toute écriture exige `stock.intervention.gerer` (bénévole).
+- **Articles** : écritures réservées à `stock.article.gerer` ; quantité ≥ 0 garantie par verrou et CHECK ; le fournisseur ou destinataire d'un mouvement n'est nommé qu'à qui peut consulter les tiers, et noté `T-id` au journal.
 - **Export des tiers** réservé au gestionnaire (`core.tiers.exporter`), journalisé (`export` : nombre de lignes et filtres, sans le texte recherché, qui peut contenir un nom) ; réponse `Cache-Control: private, no-store`.
 
 ## 11. Maintenance et tâches planifiées

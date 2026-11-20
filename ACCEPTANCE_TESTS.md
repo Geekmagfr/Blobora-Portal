@@ -182,7 +182,19 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 11.7 | Lecteur : vue Atelier et fiches en lecture, aucune action (403) ; widget « Atelier » du tableau de bord | AUTO |
 | 11.8 | Vue Atelier utilisable sur tablette (1024 px) et téléphone (360 px) | VPS |
 
-- **Phase 12 — Articles** : quantités par lieu dérivées des mouvements et recalculables ; consommation depuis une intervention dans la même transaction ; `quantite >= 0` ; seuil d'alerte sur le tableau de bord ; récupération de pièce depuis un objet.
+### Phase 12 — Articles (`phase-12-articles`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 12.1 | Règles : quantités décimales (2 chiffres) sans erreur d'arrondi, fiche (désignation, catégorie, unité, état, seuil, prix), code `ART-000001`, seuil « à recommander » | AUTO |
+| 12.2 | Création avec stock de départ ; entrée (fournisseur, prix), sortie (motif de sortie), transfert (décimal), ajustement (quantité comptée, motif obligatoire, écart journalisé) | AUTO |
+| 12.3 | `quantite >= 0` : sortie ou consommation au-delà du stock refusée sans rien écrire ; la base refuse une quantité négative | AUTO |
+| 12.4 | Quantités recalculables : `stock:recalculer-quantites` sans écart ; écart signalé puis corrigé avec `--corriger` et journalisé | AUTO |
+| 12.5 | Pièce utilisée sur une intervention ouverte : stock diminué dans la même transaction, mouvement lié ; retrait (stock rétabli, une seule fois) ; plus d'ajout une fois l'intervention close | AUTO |
+| 12.6 | Récupération sur un vélo : article créé sur place (« Récupération ») ou existant, entrée liée au vélo, visible sur les deux fiches ; refusée sur un vélo confié | AUTO |
+| 12.7 | « À recommander » : filtre de la liste et widget du tableau de bord ; lecteur : consultation seulement (403 sur les écritures) | AUTO |
+| 12.8 | Liste et fiche article utilisables à 360 px | VPS |
+
 - **Phase 13 — Sorties et ventes** : sortie définitive avec type, tiers (obligatoire selon type), prix ; archives consultables et non modifiables par un bénévole ; `disponibilite_cache` complet et `bin/console stock:verifier-disponibilites` sans écart sur le jeu de test ; tag `v0.2.0`.
 
 ## Jalon 3 — L'association s'organise (résumé)
