@@ -271,3 +271,16 @@ input[type="file"] { width: 100%; min-height: 44px; padding: .5rem 0; }
 .ligne-pret--revenue .ligne-pret__objet { color: var(--couleur-attenue); }
 .ligne-pret__retour { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin-top: .5rem; }
 .widget-sous-titre { font-size: 1rem; margin: 1rem 0 .25rem; }
+
+/* Interventions et vue Atelier (phase 11) : cartes lisibles sur tablette. */
+.cartes-interventions { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.carte-intervention { background: var(--couleur-fond); border: 1px solid var(--couleur-bordure); border-left: 6px solid #757575; border-radius: var(--rayon); padding: .75rem var(--espace); }
+.carte-intervention--urgent { border-left-color: #c62828; }
+.carte-intervention--important { border-left-color: #ef6c00; }
+.carte-intervention--a_prevoir { border-left-color: #1565c0; }
+.carte-intervention p { margin: .25rem 0; }
+.carte-intervention__tete { display: flex; flex-wrap: wrap; gap: .25rem; }
+.carte-intervention__titre { font-weight: 600; font-size: 1.05rem; }
+.carte-intervention__titre a { color: inherit; }
+.carte-intervention__description { overflow-wrap: anywhere; }
+.carte-intervention form { margin-top: .5rem; }
