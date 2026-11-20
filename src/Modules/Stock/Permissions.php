@@ -44,6 +44,15 @@ final class Permissions
 
     public const PRET_CREER = 'stock.pret.creer';
 
+    /**
+     * Interventions : la vue Atelier et les fiches sont consultables par le lecteur
+     * (tablette au mur de l'atelier) ; le bénévole fait tout le reste : signaler,
+     * corriger, prendre en charge, clôturer, annuler (décision du 20/11/2026).
+     */
+    public const INTERVENTION_CONSULTER = 'stock.intervention.consulter';
+
+    public const INTERVENTION_GERER = 'stock.intervention.gerer';
+
     /** @return array<string, string> code => clé du libellé */
     public static function toutes(): array
     {
@@ -58,6 +67,8 @@ final class Permissions
             self::CONFIE_DON => 'stock.permissions.confie_don',
             self::PRET_CONSULTER => 'stock.permissions.pret_consulter',
             self::PRET_CREER => 'stock.permissions.pret_creer',
+            self::INTERVENTION_CONSULTER => 'stock.permissions.intervention_consulter',
+            self::INTERVENTION_GERER => 'stock.permissions.intervention_gerer',
             self::REFERENTIELS_GERER => 'stock.permissions.referentiel_gerer',
         ];
     }
@@ -66,8 +77,8 @@ final class Permissions
     public static function matrice(): array
     {
         return [
-            Role::Lecteur->value => [self::OBJET_CONSULTER],
-            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER],
+            Role::Lecteur->value => [self::OBJET_CONSULTER, self::INTERVENTION_CONSULTER],
+            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER],
             Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON],
         ];
     }
