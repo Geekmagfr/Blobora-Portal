@@ -39,11 +39,11 @@ abstract class PortailInstalle extends TestCase
             'admin_nom' => 'Eric',
             'admin_mot_de_passe' => self::MOT_DE_PASSE,
             'admin_confirmation' => self::MOT_DE_PASSE,
-            'modules' => [],
+            'modules' => array_map(static fn (ModuleInterface $m): string => $m->id(), $this->modulesInstalles()),
         ];
-        [$donnees] = DonneesInstallation::valider($saisie, []);
+        [$donnees] = DonneesInstallation::valider($saisie, $saisie['modules']);
         self::assertNotNull($donnees);
-        self::assertTrue(Installateur::reussie((new Installateur($this->racine->chemin, new ModuleRegistry()))->installer($donnees)));
+        self::assertTrue(Installateur::reussie((new Installateur($this->racine->chemin, new ModuleRegistry($this->modulesInstalles())))->installer($donnees)));
     }
 
     protected function tearDown(): void
@@ -56,10 +56,20 @@ abstract class PortailInstalle extends TestCase
         }
     }
 
-    /** @param list<ModuleInterface> $modules */
-    protected function navigateur(array $modules = [], string $ip = '192.0.2.10'): Navigateur
+    /**
+     * Modules installés et activés avec le portail (aucun par défaut).
+     *
+     * @return list<ModuleInterface>
+     */
+    protected function modulesInstalles(): array
     {
-        return new Navigateur($this->racine->chemin, $modules, $ip);
+        return [];
+    }
+
+    /** @param list<ModuleInterface>|null $modules null : les modules installés */
+    protected function navigateur(?array $modules = null, string $ip = '192.0.2.10'): Navigateur
+    {
+        return new Navigateur($this->racine->chemin, $modules ?? $this->modulesInstalles(), $ip);
     }
 
     /** Compte créé directement en base (mot de passe définitif, non provisoire). */
