@@ -41,6 +41,29 @@
         </ul>
     </section>
 {% endif %}
+{% set ajout_possible = peut('stock.regroupement.gerer') and not sortie and not objet.supprime and regroupements_actifs|filter(r => r.code not in regroupements|map(x => x.code)) is not empty %}
+{% if (regroupements is not empty and peut('stock.regroupement.consulter')) or ajout_possible %}
+    <section class="carte" aria-labelledby="titre-regroupements" id="regroupements">
+        <h2 id="titre-regroupements">{{ t('stock.regroupements.titre_objet') }}</h2>
+        {% if regroupements is not empty %}
+            <ul class="liste-mouvements">
+                {% for r in regroupements %}<li><a href="/regroupements/{{ r.code }}"><span class="code-objet">{{ r.code }}</span> {{ r.nom }}</a> <span class="note">{{ t('stock.regroupements.types.' ~ r.type) }}{% if r.statut == 'clos' %} · {{ t('stock.regroupements.statuts.clos') }}{% endif %}</span></li>{% endfor %}
+            </ul>
+        {% endif %}
+        {% if ajout_possible %}
+            <form method="post" action="/objets/{{ objet.code }}/regroupements" class="formulaire-ligne">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <div class="champ">
+                    <label for="champ-regroupement">{{ t('stock.regroupements.ajouter_a') }}</label>
+                    <select id="champ-regroupement" name="regroupement" required>
+                        {% for r in regroupements_actifs|filter(r => r.code not in regroupements|map(x => x.code)) %}<option value="{{ r.id }}">{{ r.code }} — {{ r.nom }}</option>{% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">＋</span> {{ t('stock.regroupements.actions.ajouter_objet') }}</button>
+            </form>
+        {% endif %}
+    </section>
+{% endif %}
 {% if interventions is not empty and peut('stock.intervention.consulter') %}
     <section class="carte" aria-labelledby="titre-interventions" id="interventions">
         <h2 id="titre-interventions">{{ t('stock.interventions.titre_objet') }}</h2>

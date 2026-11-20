@@ -9,7 +9,7 @@
 
 {% block contenu %}
 <p><a href="/prets">← {{ t('stock.prets.titre') }}</a></p>
-<p class="note"><span class="code-objet">{{ pret.code() }}</span></p>
+<p class="note"><span class="code-objet">{{ pret.code() }}</span>{% if ensemble %} · {{ t('stock.prets.pour_ensemble') }} <a href="/regroupements/{{ ensemble }}">{{ ensemble }}</a>{% endif %}</p>
 <h1>{{ t('stock.prets.titre_fiche', {nom: emprunteur.nom ?? '—'}) }}</h1>
 <p class="pastilles">{% include '@stock/prets/_statut.html.twig' with {pret: pret, aujourdhui: aujourdhui} only %}</p>
 

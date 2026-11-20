@@ -7,6 +7,7 @@ namespace PortailAsso\Core\Kernel;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Http\ContexteSession;
 use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
+use PortailAsso\Core\Infrastructure\Qr\CodeQr;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
@@ -61,6 +62,8 @@ final class Vues
 
             return null !== $this->autorisation && $utilisateur instanceof Utilisateur && ($this->autorisation)($utilisateur, $permission);
         }, ['needs_context' => true]));
+        // qr('https://…/objets/VELO-000001', 120, 'QR code de VELO-000001') : SVG généré, sûr à insérer.
+        $this->twig->addFunction(new TwigFunction('qr', CodeQr::svg(...), ['is_safe' => ['html']]));
         $this->twig->addGlobal('app', [
             'version' => $this->version,
             'env' => $this->environnement->value,

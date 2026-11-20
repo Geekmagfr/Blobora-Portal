@@ -37,6 +37,22 @@ final class PretDepot
         return \is_array($ligne) ? self::hydrater($ligne) : null;
     }
 
+    /** Prêt fait pour un ensemble (SPECIFICATION.md §13). */
+    public function lierRegroupement(int $pretId, int $regroupementId): void
+    {
+        $this->connexion->pdo()->prepare('UPDATE stock_prets SET regroupement_id = :regroupement WHERE id = :id')->execute(['id' => $pretId, 'regroupement' => $regroupementId]);
+    }
+
+    /** Code de l'ensemble pour lequel le prêt a été fait, ou null. */
+    public function ensembleDe(int $pretId): ?string
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT r.code FROM stock_prets p JOIN stock_regroupements r ON r.id = p.regroupement_id WHERE p.id = :id');
+        $requete->execute(['id' => $pretId]);
+        $code = $requete->fetchColumn();
+
+        return false === $code ? null : (string) $code;
+    }
+
     public function creer(SaisiePret $s, int $tiersId, StatutPret $statut, int $auteurId): int
     {
         $pdo = $this->connexion->pdo();

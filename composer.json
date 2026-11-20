@@ -9,12 +9,14 @@
     ],
     "require": {
         "php": ">=8.2",
+        "ext-fileinfo": "*",
+        "ext-iconv": "*",
+        "ext-intl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
-        "ext-mbstring": "*",
-        "ext-fileinfo": "*",
-        "ext-json": "*",
-        "ext-intl": "*",
+        "bacon/bacon-qr-code": "^3.0",
         "psr/log": "^3.0",
         "twig/twig": "^3.14"
     },

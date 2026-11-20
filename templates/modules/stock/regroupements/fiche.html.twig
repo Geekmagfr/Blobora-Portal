@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ regroupement.code }} — {{ regroupement.nom }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set r = regroupement %}
+{% set gerer = peut('stock.regroupement.gerer') %}
+<p><a href="/regroupements">← {{ t('stock.regroupements.titre') }}</a></p>
+<header class="fiche-entete fiche-entete--qr">
+    <div>
+        <p class="fiche-entete__code"><span class="code-objet">{{ r.code }}</span> · {{ t('stock.regroupements.types.' ~ r.type.value) }}</p>
+        <h1>{{ r.nom }}</h1>
+        <p class="fiche-entete__pastilles">
+            <span class="pastille pastille--{{ r.estActif ? 'succes' : 'neutre' }}">{{ t('stock.regroupements.statuts.' ~ r.statut.value) }}</span>
+            <span class="pastille pastille--info">{{ t('stock.regroupements.nombre_objets', {nombre: objets|length}) }}</span>
+            {% if r.estEnsemble and objets is not empty %}<span class="pastille pastille--{{ disponibles == objets|length ? 'succes' : 'alerte' }}">{{ t('stock.regroupements.disponibles', {nombre: disponibles, total: objets|length}) }}</span>{% endif %}
+        </p>
+        <div class="actions actions--fiche">
+            {% if r.estEnsemble and r.estActif and disponibles > 0 and peut('stock.pret.creer') %}<a class="bouton" href="/prets/nouveau?ensemble={{ r.code }}"><span aria-hidden="true">🤝</span> {{ t('stock.regroupements.actions.preter') }}</a>{% endif %}
+            {% if gerer and r.estActif %}<a class="bouton bouton--secondaire" href="/regroupements/{{ r.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('stock.regroupements.actions.modifier') }}</a>{% endif %}
+            <a class="bouton bouton--secondaire" href="/regroupements/{{ r.code }}/etiquettes"><span aria-hidden="true">▣</span> {{ t('stock.etiquettes.action_planche') }}</a>
+        </div>
+    </div>
+    <figure class="qr-fiche">
+        {{ qr(adresse, 132, t('stock.etiquettes.qr_de', {code: r.code})) }}
+        <figcaption class="note">{{ t('stock.etiquettes.legende') }}</figcaption>
+    </figure>
+</header>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+{% if r.description %}<section class="carte"><p class="texte-libre">{{ r.description|nl2br }}</p></section>{% endif %}
+
+<section class="carte" aria-labelledby="titre-objets" id="objets">
+    <h2 id="titre-objets">{{ t('stock.regroupements.objets') }}</h2>
+    {% if ajoutes is not empty %}<p class="alerte alerte--succes" role="status">{{ t('stock.regroupements.messages.ajoutes', {nombre: ajoutes|length}) }}</p>{% endif %}
+    {% if refus is not empty %}
+        <div class="alerte alerte--erreur" role="alert">
+            <p>{{ t('stock.regroupements.refus.titre') }}</p>
+            <ul>{% for code, motif in refus %}<li><span class="code-objet">{{ code }}</span> : {{ t(motif[0], motif[1]) }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+    {% if objets is empty %}
+        <p class="note">{{ t('stock.regroupements.vide') }}</p>
+    {% else %}
+        <ul class="liste-objets">
+            {% for o in objets %}
+                <li class="objet-ligne">
+                    <a class="objet-ligne__lien" href="/objets/{{ o.code }}">
+                        <span class="objet-ligne__corps">
+                            <span class="objet-ligne__titre"><span class="code-objet">{{ o.code }}</span> {{ o.designation }}</span>
+                            <span class="objet-ligne__detail">
+                                {% include '@stock/objets/_etat.html.twig' with {libelle: o.etat, couleur: o.etat_couleur} only %}
+                                <span>{{ o.lieu }}</span>
+                                <span class="note">{{ o.categorie }} · {{ t('stock.disponibilites.' ~ o.disponibilite) }}</span>
+                            </span>
+                        </span>
+                    </a>
+                    {% if gerer and r.estActif %}
+                        <form method="post" action="/regroupements/{{ r.code }}/objets/{{ o.code }}/retirer" class="objet-ligne__action">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">✕</span> {{ t('stock.regroupements.actions.retirer') }}<span class="visuellement-cache"> {{ o.code }}</span></button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if gerer and r.estActif %}
+        <form method="post" action="/regroupements/{{ r.code }}/objets" class="formulaire-ajout">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% include 'composants/champ.html.twig' with {nom: 'codes', libelle: 'stock.regroupements.champs.codes', aide: 'stock.regroupements.aides.codes', type: 'textarea', lignes: 3, valeur: codes, attributs: {autocapitalize: 'characters', spellcheck: 'false'}} only %}
+            <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('stock.regroupements.actions.ajouter') }}</button>
+        </form>
+    {% endif %}
+</section>
+
+{% if gerer %}
+    <section class="carte" aria-labelledby="titre-statut">
+        <h2 id="titre-statut">{{ t(r.estActif ? 'stock.regroupements.sections.clore' : 'stock.regroupements.sections.rouvrir') }}</h2>
+        <p class="note">{{ t(r.estActif ? 'stock.regroupements.aides.clore_' ~ r.type.value : 'stock.regroupements.aides.rouvrir') }}</p>
+        <form method="post" action="/regroupements/{{ r.code }}/{{ r.estActif ? 'clore' : 'rouvrir' }}">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="version" value="{{ r.version }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">{{ r.estActif ? '⏸' : '▶' }}</span> {{ t(r.estActif ? 'stock.regroupements.actions.clore' : 'stock.regroupements.actions.rouvrir') }}</button>
+        </form>
+    </section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}
+</section>
+{% endblock %}

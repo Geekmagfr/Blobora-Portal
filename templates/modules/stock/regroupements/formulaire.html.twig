@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = regroupement ? t('stock.regroupements.modifier_titre', {code: regroupement.code}) : t(type.value == 'ensemble' ? 'stock.regroupements.nouveau_ensemble' : 'stock.regroupements.nouveau_lot') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ regroupement ? '/regroupements/' ~ regroupement.code : '/regroupements' }}">← {{ regroupement ? regroupement.code : t('stock.regroupements.titre') }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs.general is defined %}
+    <p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }} <a href="/regroupements/{{ regroupement.code }}/modifier">{{ t('stock.regroupements.recharger') }}</a></p>
+{% elseif erreurs is not empty %}
+    <p class="alerte alerte--erreur" role="alert">{{ t('stock.regroupements.erreurs.formulaire') }}</p>
+{% endif %}
+<p class="note">{{ t('stock.regroupements.aides.' ~ type.value) }}</p>
+
+<form method="post" action="{{ regroupement ? '/regroupements/' ~ regroupement.code : '/regroupements' }}" class="carte formulaire" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if regroupement %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% else %}<input type="hidden" name="type" value="{{ type.value }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'stock.regroupements.champs.nom', aide: 'stock.regroupements.aides.nom_' ~ type.value, valeur: valeurs.nom, erreur: erreurs.nom ?? null, attributs: {maxlength: 100}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'description', libelle: 'stock.regroupements.champs.description', type: 'textarea', requis: false, valeur: valeurs.description, erreur: erreurs.description ?? null} only %}
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ regroupement ? t('core.actions.enregistrer') : t('stock.regroupements.actions.creer') }}</button>
+        <a class="bouton bouton--secondaire" href="{{ regroupement ? '/regroupements/' ~ regroupement.code : '/regroupements' }}">{{ t('stock.regroupements.actions.annuler') }}</a>
+    </div>
+</form>
+{% endblock %}

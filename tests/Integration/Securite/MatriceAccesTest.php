@@ -42,7 +42,8 @@ final class MatriceAccesTest extends PortailInstalle
     private const EXEMPLES = [
         'uuid' => ['00000000-0000-4000-8000-000000000000'],
         'jeton' => ['0000000000000000000000000000000000000000000000000000000000000000'],
-        'code' => ['X1', 'core.qualite_tiers', 'VELO-000001', 'ART-000001'],
+        'code' => ['X1', 'core.qualite_tiers', 'VELO-000001', 'ART-000001', 'ENS-000001'],
+        'objet' => ['VELO-000001'],
         'piece' => ['1'],
         'famille' => ['velo'],
         'action' => ['commencer'],
@@ -52,16 +53,24 @@ final class MatriceAccesTest extends PortailInstalle
 
     private static function chemin(Route $route): string
     {
-        $valeurs = array_fill_keys(self::parametres($route), '1');
-        foreach (array_keys($valeurs) as $nom) {
-            foreach (self::EXEMPLES[$nom] ?? ['1'] as $exemple) {
-                $valeurs[$nom] = $exemple;
-                if (null !== $route->correspond($route->generer($valeurs + array_fill_keys(self::parametres($route), '1')))) {
-                    break;
+        // Première combinaison d'exemples (produit cartésien) que la route accepte.
+        $combinaisons = [[]];
+        foreach (self::parametres($route) as $nom) {
+            $suivantes = [];
+            foreach ($combinaisons as $combinaison) {
+                foreach (self::EXEMPLES[$nom] ?? ['1'] as $exemple) {
+                    $suivantes[] = $combinaison + [$nom => $exemple];
                 }
             }
+            $combinaisons = $suivantes;
         }
-        $chemin = $route->generer($valeurs);
+        $chemin = $route->generer($combinaisons[0]);
+        foreach ($combinaisons as $valeurs) {
+            if (null !== $route->correspond($route->generer($valeurs))) {
+                $chemin = $route->generer($valeurs);
+                break;
+            }
+        }
         self::assertNotNull($route->correspond($chemin), 'adresse d\'exemple invalide pour '.$route->motif());
 
         return $chemin;
@@ -156,7 +165,7 @@ final class MatriceAccesTest extends PortailInstalle
         $this->creerCompte('lecteur', Role::Lecteur);
         $policy = $this->navigateur([new ModuleEssai(), new ModuleStock()])->kernel()->conteneur()->get(Policy::class);
 
-        self::assertSame(['core.compte.personnel', 'essai.voir', 'stock.objet.consulter', 'stock.intervention.consulter', 'stock.article.consulter'], $policy->permissionsDuRole(Role::Lecteur), 'aucune permission d\'écriture');
+        self::assertSame(['core.compte.personnel', 'essai.voir', 'stock.objet.consulter', 'stock.intervention.consulter', 'stock.article.consulter', 'stock.regroupement.consulter'], $policy->permissionsDuRole(Role::Lecteur), 'aucune permission d\'écriture');
         foreach ($this->routes() as $route) {
             if (!$route->estEcriture() || $route->estPublique() || \in_array($route->permission(), $policy->permissionsDuRole(Role::Lecteur), true)) {
                 continue;

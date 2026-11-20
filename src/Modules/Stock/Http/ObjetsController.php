@@ -34,6 +34,7 @@ use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
+use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
 use PortailAsso\Modules\Stock\Permissions;
 use PortailAsso\Modules\Stock\Service\ChampsStock;
 use PortailAsso\Modules\Stock\Service\GestionObjets;
@@ -69,6 +70,7 @@ final class ObjetsController extends ControleurAbstrait
         private readonly InterventionDepot $interventions,
         private readonly ArticleDepot $articles,
         private readonly ChampsStock $champs,
+        private readonly RegroupementDepot $regroupements,
     ) {
     }
 
@@ -214,6 +216,7 @@ final class ObjetsController extends ControleurAbstrait
             'photos' => $this->photos->photos(GestionObjets::TYPE, $objet->id),
             'onglet' => 'fiche',
             'erreurs_action' => $erreurs,
+            'regroupements_actifs' => $this->regroupements->actifs(),
         ], $requete, $statut);
     }
 
@@ -329,6 +332,7 @@ final class ObjetsController extends ControleurAbstrait
             'pieces_recuperees' => $this->articles->recupereesSur($objet->id),
             'peut_signaler' => !$objet->supprime && Disponibilite::Sorti !== $objet->disponibilite,
             'aujourdhui' => new \DateTimeImmutable('today'),
+            'regroupements' => $this->regroupements->deLObjet($objet->id),
             'caracteristiques' => $this->champs->consultation($this->champs->objets(), $objet->familleId, $objet->categorieId, $objet->champsPerso),
         ];
     }

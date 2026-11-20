@@ -14,11 +14,14 @@ use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\OperationRefusee;
+use PortailAsso\Modules\Stock\Domain\Disponibilite;
 use PortailAsso\Modules\Stock\Domain\Pret\Pret;
 use PortailAsso\Modules\Stock\Domain\Pret\ReglesPret;
 use PortailAsso\Modules\Stock\Domain\Pret\StatutPret;
+use PortailAsso\Modules\Stock\Domain\Regroupement\Regroupement;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
+use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
 use PortailAsso\Modules\Stock\Service\GestionPrets;
 
 /**
@@ -42,6 +45,7 @@ final class PretsController extends ControleurAbstrait
         private readonly ListeDepot $listes,
         private readonly UtilisateurDepot $utilisateurs,
         private readonly JournalLecteur $journal,
+        private readonly RegroupementDepot $regroupements,
     ) {
     }
 
@@ -70,9 +74,16 @@ final class PretsController extends ControleurAbstrait
     {
         $jour = $this->gestion->aujourdhui();
         $code = \is_string($requete->query('objet')) ? $requete->query('objet') : '';
+        $codes = ReglesPret::codes($code);
+        // « Prêter l'ensemble » : objets disponibles du kit ; les autres sont signalés (décision du 20/11/2026).
+        $ensemble = $this->ensemble($requete->query('ensemble'));
+        if (null !== $ensemble) {
+            $codes = array_column(array_filter($this->regroupements->objets($ensemble->id), static fn (array $o): bool => Disponibilite::Disponible->value === $o['disponibilite']), 'code');
+        }
 
         return $this->formulaire($requete, [
-            'objets' => ReglesPret::codes($code),
+            'ensemble' => $ensemble->code ?? '',
+            'objets' => $codes,
             'date_debut' => $jour->format('Y-m-d'),
             'date_retour_prevue' => $jour->modify('+'.ReglesPret::DUREE_PAR_DEFAUT.' days')->format('Y-m-d'),
         ], [], []);
@@ -180,6 +191,7 @@ final class PretsController extends ControleurAbstrait
             'lignes' => $this->prets->lignes($pret->id),
             'etats' => $this->listes->valeursActives('stock.etat'),
             'caution_mode' => $mode?->libelle,
+            'ensemble' => $this->prets->ensembleDe($pret->id),
             'auteur' => $auteur?->nomAffiche,
             'en_retard' => $pret->enRetard($jour),
             'a_remettre' => $pret->aRemettre($jour),
@@ -222,6 +234,9 @@ final class PretsController extends ControleurAbstrait
             'erreurs' => $erreurs,
             'doublons' => $doublons,
             'aujourdhui' => $this->gestion->aujourdhui()->format('Y-m-d'),
+            'ensemble' => $this->ensemble($valeurs['ensemble'] ?? null),
+            'ensemble_absents' => null === ($e = $this->ensemble($valeurs['ensemble'] ?? null)) ? []
+                : array_values(array_filter($this->regroupements->objets($e->id), static fn (array $o): bool => !\in_array($o['code'], $objetsChoisis, true))),
         ], $requete, $statut);
     }
 
@@ -234,9 +249,18 @@ final class PretsController extends ControleurAbstrait
             $valeurs[$champ] = \is_string($valeur) ? $valeur : '';
         }
         $valeurs['objets'] = ReglesPret::codes($requete->post('objets'));
+        $valeurs['ensemble'] = $this->ensemble($requete->post('ensemble'))->code ?? '';
         $valeurs['tiers_informee'] = null !== $requete->post('tiers_informee');
 
         return $valeurs;
+    }
+
+    /** Ensemble actif désigné par son code, ou null. */
+    private function ensemble(mixed $code): ?Regroupement
+    {
+        $r = \is_string($code) && '' !== $code ? $this->regroupements->parCode($code) : null;
+
+        return null !== $r && $r->estEnsemble() && $r->estActif() ? $r : null;
     }
 
     private function trouver(string $id): Pret
