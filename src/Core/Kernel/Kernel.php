@@ -374,6 +374,13 @@ final class Kernel
         [$route, $parametres] = $this->routes()->resoudre($requete->methode(), $requete->chemin());
         $requete = $requete->avecAttribut('_route', $route)->avecAttribut('_route_params', $parametres);
 
+        // Envoi plus lourd que post_max_size : PHP a jeté tout le corps (jeton CSRF compris).
+        // On l'explique (413) au lieu de répondre « jeton invalide ».
+        if ('POST' === $requete->methode() && [] === $requete->toutPost() && [] === $requete->fichiers()
+            && LimitesEnvoi::corpsRejete((int) $requete->serveur('CONTENT_LENGTH', 0))) {
+            throw new HttpException(413);
+        }
+
         // Route trouvée (sinon 404/405 ci-dessus), puis jeton anti-CSRF, puis droits.
         if (true === $requete->attribut('_verifier_csrf')) {
             CsrfMiddleware::verifier($requete);

@@ -552,6 +552,10 @@ return [
             'titre' => 'Modification concurrente',
             'texte' => 'Quelqu\'un a modifié cette fiche entre-temps. Rechargez-la avant de recommencer.',
         ],
+        '413' => [
+            'titre' => 'Envoi trop lourd',
+            'texte' => 'Le fichier envoyé dépasse la taille acceptée par le serveur. Revenez en arrière et choisissez une image plus légère.',
+        ],
         '500' => [
             'titre' => 'Erreur interne',
             'texte' => 'Le portail a rencontré un problème inattendu. L\'incident a été enregistré.',

@@ -19,3 +19,10 @@ DirectoryIndex index.php
     # En-têtes de sécurité complémentaires pour les fichiers statiques
     Header always set X-Content-Type-Options "nosniff"
 </IfModule>
+
+# Photos prises au téléphone : 3 à 8 Mo chacune, au-delà des 2 Mo par défaut de PHP.
+# (Apache avec mod_php ; avec PHP-FPM, voir public/.user.ini.)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 16M
+    php_value post_max_size 20M
+</IfModule>

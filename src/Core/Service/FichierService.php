@@ -9,6 +9,7 @@ use PortailAsso\Core\Domain\Fichier\FichierRefuse;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
+use PortailAsso\Core\Kernel\LimitesEnvoi;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -187,9 +188,12 @@ final class FichierService
         return $this->dossier.'/'.($miniature && null !== $fichier->cheminMiniature ? $fichier->cheminMiniature : $fichier->chemin);
     }
 
+    /** Taille maximale annoncée : le paramètre du portail, ou moins si la configuration de PHP l'impose. */
     public function tailleMaximumMo(): int
     {
-        return max(1, (int) $this->parametres->lire('fichiers.taille_max_mo', 10));
+        $parametre = max(1, (int) $this->parametres->lire('fichiers.taille_max_mo', 10));
+
+        return max(1, min($parametre, intdiv(LimitesEnvoi::fichierOctets(), 1024 * 1024)));
     }
 
     private function charger(string $source, string $mime): \GdImage

@@ -28,7 +28,7 @@ final class StructureTest extends TestCase
         $contenu = array_values(array_diff(scandir($this->racine.'/public') ?: [], ['.', '..']));
         sort($contenu);
 
-        self::assertSame(['.htaccess', 'assets', 'index.php'], $contenu);
+        self::assertSame(['.htaccess', '.user.ini', 'assets', 'index.php'], $contenu, '.user.ini : limites d\'envoi pour PHP-FPM, jamais servi (fichiers cachés refusés par .htaccess)');
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->racine.'/public/assets', \FilesystemIterator::SKIP_DOTS)) as $fichier) {
             /** @var \SplFileInfo $fichier */
             self::assertNotSame('php', $fichier->getExtension(), 'aucun PHP dans assets : '.$fichier->getPathname());

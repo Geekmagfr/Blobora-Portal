@@ -31,6 +31,11 @@ final class PhotoService
     ) {
     }
 
+    public function tailleMaximumMo(): int
+    {
+        return $this->fichiers->tailleMaximumMo();
+    }
+
     /** @return list<Photo> principale d'abord, puis dans l'ordre */
     public function photos(string $entiteType, int $entiteId): array
     {
