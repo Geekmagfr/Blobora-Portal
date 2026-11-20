@@ -284,6 +284,13 @@ Champs : objet, type (liste), description, priorité (Urgent · Important · À 
 
 Vue « Atelier » : toutes les interventions ouvertes triées par priorité puis date, filtrables par lieu et type, utilisable sur tablette au mur de l'atelier.
 
+Décisions du 20/11/2026 (phase 11) :
+- **Objet confié** : ouvrir une intervention le passe « en cours » ; clôturer la dernière intervention ouverte le passe « à récupérer ». Les boutons manuels de la fiche restent pour une petite réparation faite sans intervention. Le propriétaire est noté comme demandeur.
+- **« Signaler un problème »** : l'intervention est **bloquante par défaut** (case « L'objet ne peut pas être utilisé en attendant » cochée, décochable pour un détail).
+- **Retour de prêt dégradé** : la fiche du prêt propose **« Créer l'intervention »** pour chaque objet revenu en moins bon état ; le formulaire est prérempli (remarque au retour, priorité « Important ») et l'intervention est rattachée à la ligne de prêt.
+- **Droits** : le bénévole signale, prend en charge (« Je m'en occupe »), corrige, clôture et annule ; le lecteur consulte la vue Atelier et les fiches (tablette au mur), sans le nom du demandeur.
+- Temps passé saisi en minutes ou en heures (« 45 », « 1h30 »).
+
 ---
 
 ## 11. Entrées, sorties et ventes

@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 11 — Interventions
+- **Signaler un problème** depuis la fiche d'un objet : description, type, priorité, date prévue, « l'objet ne peut pas être utilisé en attendant » (cochée par défaut). Une intervention bloquante rend l'objet « En intervention » : il n'est plus prêtable.
+- **Vue Atelier** (menu « Atelier ») pour tablette : cartes triées par priorité puis date, filtres statut / lieu / type, compteurs par priorité, bouton « Je m'en occupe ».
+- **Fiche d'intervention** : correction, prise en charge, **clôture** (temps passé en minutes ou heures, ce qui a été fait, état de l'objet après, appliqué à l'objet), annulation avec motif, historique.
+- **Objets confiés** : ouvrir une intervention les passe « en cours », clôturer la dernière les passe « à récupérer » ; les boutons manuels restent (décision du 20/11/2026).
+- **Retour de prêt dégradé** : bouton « Créer l'intervention » sur la fiche du prêt, formulaire prérempli, intervention rattachée au prêt.
+- Interventions sur la fiche objet, sur la fiche du tiers demandeur et dans un widget « Atelier » du tableau de bord.
+- Permissions `stock.intervention.consulter` (lecteur) et `stock.intervention.gerer` (bénévole).
+- Migration `stock/0007_interventions`.
+
 ### Phase 10 — Prêts
 - **Prêter** depuis la fiche d'un objet ou le menu « Prêts » : un ou plusieurs objets en une opération (codes avec liste de choix), emprunteur existant ou **créé sur place** (case d'information obligatoire, doublons signalés), dates (14 jours proposés), caution (montant et forme), commentaire.
 - **Réservation** quand le début est futur ; action **« Remettre à l'emprunteur »** le jour venu (décision du 20/11/2026) ; annulation d'une réservation.

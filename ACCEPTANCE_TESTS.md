@@ -169,7 +169,19 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 10.10 | Formulaire de prêt et fiche de prêt utilisables à 360 px | VPS |
 | 10.11 | Retour dégradé → proposition de créer une intervention | AUTO (phase 11) |
 
-- **Phase 11 — Interventions** : création depuis la fiche (« Signaler un problème »), priorité, bloquante ou non, vue Atelier triée par priorité puis date, clôture avec proposition d'état, temps passé, intervenant.
+### Phase 11 — Interventions (`phase-11-interventions`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 11.1 | Règles : type, priorité, description obligatoires ; date prévue ; temps passé en minutes ou heures (99 h au plus) ; retard | AUTO |
+| 11.2 | « Signaler un problème » depuis la fiche objet, bloquante par défaut ; bloquante → « En intervention », prêt refusé ; non bloquante → disponible ; journal de l'intervention et de l'objet | AUTO |
+| 11.3 | Vue Atelier : tri par priorité puis date prévue, filtres statut / lieu / type, compteurs par priorité ; « Je m'en occupe » depuis la vue (on y reste) | AUTO |
+| 11.4 | Correction (journal champ par champ, 409 si conflit) ; clôture avec temps passé, commentaire et état après appliqué à l'objet ; annulation avec motif | AUTO |
+| 11.5 | Objet confié : ouverture → « en cours », clôture de la dernière → « à récupérer », propriétaire demandeur, interventions sur la fiche du tiers ; objet rendu : plus d'intervention | AUTO |
+| 11.6 | Retour de prêt dégradé : bouton « Créer l'intervention », formulaire prérempli, intervention rattachée à la ligne (une seule fois) | AUTO |
+| 11.7 | Lecteur : vue Atelier et fiches en lecture, aucune action (403) ; widget « Atelier » du tableau de bord | AUTO |
+| 11.8 | Vue Atelier utilisable sur tablette (1024 px) et téléphone (360 px) | VPS |
+
 - **Phase 12 — Articles** : quantités par lieu dérivées des mouvements et recalculables ; consommation depuis une intervention dans la même transaction ; `quantite >= 0` ; seuil d'alerte sur le tableau de bord ; récupération de pièce depuis un objet.
 - **Phase 13 — Sorties et ventes** : sortie définitive avec type, tiers (obligatoire selon type), prix ; archives consultables et non modifiables par un bénévole ; `disponibilite_cache` complet et `bin/console stock:verifier-disponibilites` sans écart sur le jeu de test ; tag `v0.2.0`.
 
