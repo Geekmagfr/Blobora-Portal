@@ -20,7 +20,7 @@
             {% if erreurs[champ] is defined %}<p class="champ__erreur" id="champ-{{ champ }}-erreur">{{ t(erreurs[champ]) }}</p>{% endif %}
         </div>
     {% endfor %}
-    <p class="note">{{ t('stock.lieux.aides.tiers') }}</p>
+    {% include 'composants/champ.html.twig' with {nom: 'tiers', libelle: 'stock.lieux.champs.tiers', aide: 'stock.lieux.aides.tiers', type: 'select', requis: false, options: [{valeur: '', libelle: 'stock.lieux.aucun_tiers'}]|merge(options_tiers), valeur: valeurs.tiers, erreur: erreurs.tiers ?? null} only %}
     <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ lieu ? t('core.actions.enregistrer') : t('stock.lieux.actions.creer') }}</button>
 </form>
 

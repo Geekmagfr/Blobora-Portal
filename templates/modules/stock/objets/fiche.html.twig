@@ -90,6 +90,7 @@
         <div><dt>{{ t('stock.objets.champs.lieu') }}</dt><dd>{{ lieu.nom ?? '—' }}</dd></div>
         <div><dt>{{ t('stock.objets.champs.date_entree') }}</dt><dd>{{ objet.dateEntree|date('d/m/Y') }}</dd></div>
         <div><dt>{{ t('stock.objets.champs.mode_entree') }}</dt><dd>{{ mode_entree.libelle ?? '—' }}</dd></div>
+        <div><dt>{{ t('stock.objets.champs.provenance') }}</dt><dd>{% if provenance %}{% if peut('core.tiers.consulter') %}<a href="/tiers/{{ provenance.id }}">{{ provenance.nom }}</a>{% else %}{{ provenance.nom }}{% endif %}{% else %}—{% endif %}</dd></div>
         <div><dt>{{ t('stock.objets.champs.prix_vente_envisage') }}</dt><dd>{{ objet.prixVenteEnvisage is null ? '—' : t('stock.objets.prix', {montant: objet.prixVenteEnvisage|number_format(2, ',', ' ')}) }}</dd></div>
     </dl>
 </section>

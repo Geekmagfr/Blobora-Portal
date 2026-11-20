@@ -8,6 +8,7 @@ use PortailAsso\Core\Domain\Listes\ValeurListe;
 use PortailAsso\Core\Http\Controller\ControleurAbstrait;
 use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
+use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
@@ -20,7 +21,7 @@ use PortailAsso\Modules\Stock\Service\GestionReferentiels;
 /** Lieux de stockage (permission stock.referentiel.gerer). */
 final class LieuxController extends ControleurAbstrait
 {
-    private const CHAMPS = ['nom', 'type', 'adresse', 'commentaire', 'version'];
+    private const CHAMPS = ['nom', 'type', 'adresse', 'commentaire', 'tiers', 'version'];
 
     public function __construct(
         private readonly Vues $vues,
@@ -28,6 +29,7 @@ final class LieuxController extends ControleurAbstrait
         private readonly ListeDepot $listes,
         private readonly GestionReferentiels $gestion,
         private readonly JournalLecteur $journal,
+        private readonly TiersDepot $tiers,
     ) {
     }
 
@@ -41,7 +43,7 @@ final class LieuxController extends ControleurAbstrait
 
     public function nouveau(Request $requete): Response
     {
-        return $this->formulaire($requete, null, ['nom' => '', 'type' => '', 'adresse' => '', 'commentaire' => '', 'version' => ''], []);
+        return $this->formulaire($requete, null, ['nom' => '', 'type' => '', 'adresse' => '', 'commentaire' => '', 'tiers' => '', 'version' => ''], []);
     }
 
     public function creer(Request $requete): Response
@@ -135,7 +137,7 @@ final class LieuxController extends ControleurAbstrait
     /** @return array<string, string> */
     private static function valeurs(Lieu $lieu): array
     {
-        return ['nom' => $lieu->nom, 'type' => (string) $lieu->typeId, 'adresse' => (string) $lieu->adresse, 'commentaire' => (string) $lieu->commentaire, 'version' => (string) $lieu->version];
+        return ['nom' => $lieu->nom, 'type' => (string) $lieu->typeId, 'adresse' => (string) $lieu->adresse, 'commentaire' => (string) $lieu->commentaire, 'tiers' => (string) $lieu->tiersId, 'version' => (string) $lieu->version];
     }
 
     /**
@@ -158,6 +160,7 @@ final class LieuxController extends ControleurAbstrait
             'valeurs' => $valeurs,
             'erreurs' => $erreurs,
             'options_types' => $options,
+            'options_tiers' => $this->tiers->choix($lieu?->tiersId),
             'utilisations' => null === $lieu ? 0 : $this->gestion->utilisationsLieu($lieu),
             'historique' => null === $lieu ? [] : $this->journal->historique(GestionReferentiels::LIEU, $lieu->id, 20),
         ], $requete, $statut);

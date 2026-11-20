@@ -30,6 +30,7 @@ final readonly class Objet
         public Disponibilite $disponibilite,
         public int $version,
         public bool $supprime,
+        public ?int $provenanceId = null,
     ) {
     }
 }

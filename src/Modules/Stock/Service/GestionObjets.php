@@ -9,6 +9,7 @@ use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
+use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Modules\Stock\Domain\DisponibiliteCalculator;
 use PortailAsso\Modules\Stock\Domain\FaitsDisponibilite;
@@ -55,6 +56,7 @@ final class GestionObjets
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
         private readonly GestionReferentiels $referentiels,
+        private readonly TiersDepot $tiers,
     ) {
     }
 
@@ -95,6 +97,9 @@ final class GestionObjets
             $code = $famille->codeObjet($this->familles->reserverNumero($famille->id));
             $id = $this->objets->creer($code, $famille->id, $donnees, $auteur->id, DisponibiliteCalculator::calculer(new FaitsDisponibilite()));
             $this->mouvements->entree($id, $donnees->lieuId, null, $auteur->id);
+            if (null !== $donnees->provenanceId) {
+                $this->tiers->noterInteraction($donnees->provenanceId);
+            }
             $this->journal->ecrire($auteur, self::TYPE, 'creation', [
                 'entite_id' => $id,
                 'entite_code' => $code,
@@ -243,6 +248,12 @@ final class GestionObjets
                 $erreurs[$champ] = 'stock.objets.erreurs.'.$champ;
             }
         }
+        if (0 !== $id('provenance')) {
+            $provenance = $this->tiers->parId($id('provenance'));
+            if (null === $provenance || ($provenance->estAnonymise() && $provenance->id !== $objet?->provenanceId)) {
+                $erreurs['provenance'] = 'stock.objets.erreurs.provenance';
+            }
+        }
         $lieu = $this->lieux->parId($id('lieu'));
         if ($avecLieu && (null === $lieu || (!$lieu->actif && $lieu->id !== $objet?->lieuId))) {
             $erreurs['lieu'] = 'stock.objets.erreurs.lieu';
@@ -269,6 +280,8 @@ final class GestionObjets
             'date_entree' => [$o->dateEntree->format('Y-m-d'), $s->dateEntree->format('Y-m-d')],
             'mode_entree' => [$this->libelle($o->modeEntreeId), $this->libelle($s->modeEntreeId)],
             'prix_vente_envisage' => [$o->prixVenteEnvisage, $s->prixVenteEnvisage],
+            // Tiers noté par son numéro, jamais par son nom (ADR 0016).
+            'provenance' => [null === $o->provenanceId ? null : 'T-'.$o->provenanceId, null === $s->provenanceId ? null : 'T-'.$s->provenanceId],
             'commentaire' => [$o->commentaire, $s->commentaire],
         ];
     }

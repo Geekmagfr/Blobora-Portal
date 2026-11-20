@@ -9,6 +9,7 @@ use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
+use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Modules\Stock\Domain\Categorie;
 use PortailAsso\Modules\Stock\Domain\Famille;
@@ -49,6 +50,7 @@ final class GestionReferentiels
         private readonly ListeDepot $listes,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly TiersDepot $tiers,
     ) {
     }
 
@@ -255,7 +257,7 @@ final class GestionReferentiels
             return [null, $erreurs];
         }
         $id = $this->connexion->transaction(function () use ($donnees, $auteur): int {
-            $id = $this->lieux->creer($donnees['nom'], $donnees['type']->id, $donnees['adresse'], $donnees['commentaire']);
+            $id = $this->lieux->creer($donnees['nom'], $donnees['type']->id, $donnees['adresse'], $donnees['commentaire'], $donnees['tiers']);
             $this->journal->ecrire($auteur, self::LIEU, 'creation', ['entite_id' => $id, 'entite_code' => $donnees['nom'], 'contexte' => ['type' => $donnees['type']->code]]);
 
             return $id;
@@ -273,12 +275,12 @@ final class GestionReferentiels
      */
     public function modifierLieu(Lieu $lieu, array $saisie, Utilisateur $auteur): array
     {
-        [$donnees, $erreurs] = $this->validerLieu($saisie, $lieu->id, $lieu->typeId);
+        [$donnees, $erreurs] = $this->validerLieu($saisie, $lieu->id, $lieu->typeId, $lieu->tiersId);
         if (null === $donnees) {
             return $erreurs;
         }
         $this->connexion->transaction(function () use ($lieu, $saisie, $donnees, $auteur): void {
-            if (!$this->lieux->modifier($lieu->id, self::version($saisie), $donnees['nom'], $donnees['type']->id, $donnees['adresse'], $donnees['commentaire'])) {
+            if (!$this->lieux->modifier($lieu->id, self::version($saisie), $donnees['nom'], $donnees['type']->id, $donnees['adresse'], $donnees['commentaire'], $donnees['tiers'])) {
                 throw new OperationRefusee('stock.referentiels.erreurs.conflit');
             }
             $this->journal->ecrireModifications($auteur, self::LIEU, $lieu->id, $donnees['nom'], [
@@ -286,6 +288,8 @@ final class GestionReferentiels
                 'type' => [$this->listes->valeur($lieu->typeId)?->libelle, $donnees['type']->libelle],
                 'adresse' => [$lieu->adresse, $donnees['adresse']],
                 'commentaire' => [$lieu->commentaire, $donnees['commentaire']],
+                // Le tiers est noté par son numéro, jamais par son nom (ADR 0016).
+                'tiers' => [null === $lieu->tiersId ? null : 'T-'.$lieu->tiersId, null === $donnees['tiers'] ? null : 'T-'.$donnees['tiers']],
             ], self::CHAMPS_PERSONNELS_LIEU);
         });
 
@@ -336,9 +340,9 @@ final class GestionReferentiels
     /**
      * @param array<string, mixed> $saisie
      *
-     * @return array{0: ?array{nom: string, type: \PortailAsso\Core\Domain\Listes\ValeurListe, adresse: ?string, commentaire: ?string}, 1: array<string, string>}
+     * @return array{0: ?array{nom: string, type: \PortailAsso\Core\Domain\Listes\ValeurListe, adresse: ?string, commentaire: ?string, tiers: ?int}, 1: array<string, string>}
      */
-    private function validerLieu(array $saisie, int $saufId, ?int $typeActuel = null): array
+    private function validerLieu(array $saisie, int $saufId, ?int $typeActuel = null, ?int $tiersActuel = null): array
     {
         $erreurs = [];
         $nom = $this->champ($erreurs, 'nom', static fn () => ReglesReferentiels::libelle($saisie['nom'] ?? null));
@@ -354,11 +358,16 @@ final class GestionReferentiels
         }
         $adresse = $this->champ($erreurs, 'adresse', static fn () => ReglesReferentiels::texteLibre($saisie['adresse'] ?? null));
         $commentaire = $this->champ($erreurs, 'commentaire', static fn () => ReglesReferentiels::texteLibre($saisie['commentaire'] ?? null, 2000));
+        $tiersId = (int) (\is_scalar($saisie['tiers'] ?? null) ? $saisie['tiers'] : 0);
+        $tiers = 0 === $tiersId ? null : $this->tiers->parId($tiersId);
+        if (0 !== $tiersId && (null === $tiers || ($tiers->estAnonymise() && $tiers->id !== $tiersActuel))) {
+            $erreurs['tiers'] = 'stock.lieux.erreurs.tiers';
+        }
         if ([] !== $erreurs || null === $nom || null === $type) {
             return [null, $erreurs];
         }
 
-        return [['nom' => $nom, 'type' => $type, 'adresse' => $adresse, 'commentaire' => $commentaire], []];
+        return [['nom' => $nom, 'type' => $type, 'adresse' => $adresse, 'commentaire' => $commentaire, 'tiers' => $tiers?->id], []];
     }
 
     // ---- Outils ---------------------------------------------------------

@@ -38,6 +38,7 @@ return [
         'modifier' => 'Modifier {code}',
         'choisir_famille' => 'Quel type d\'objet entre dans le stock ?',
         'choisir' => '— Choisir —',
+        'provenance_inconnue' => '— Inconnue ou anonyme —',
         'dans_lieu' => 'Lieu : {lieu}',
         'prix' => '{montant} €',
         'recharger' => 'Recharger la fiche',
@@ -82,12 +83,15 @@ return [
             'lieu_correction' => 'Lieu actuel',
             'date_entree' => 'Date d\'entrée',
             'mode_entree' => 'Mode d\'entrée',
+            'provenance' => 'Provenance',
             'prix_vente_envisage' => 'Prix de vente envisagé (€)',
             'commentaire' => 'Commentaire',
+            'tiers' => 'Chez',
         ],
         'aides' => [
             'designation' => 'Ce qu\'on lit en premier dans les listes. Exemple : VTC Peugeot bleu.',
             'prix' => 'Facultatif, par exemple 45 ou 45,50.',
+            'provenance' => 'Qui a donné, vendu ou apporté l\'objet (facultatif). Une personne absente de la liste s\'enregistre dans Tiers.',
             'lieu' => 'Pour un simple déplacement, préférez l\'action « Déplacer », qui permet un commentaire.',
         ],
         'recherche' => [
@@ -132,6 +136,7 @@ return [
             'lieu' => 'Choisissez un lieu actif.',
             'meme_lieu' => 'L\'objet est déjà dans ce lieu.',
             'mode_entree' => 'Choisissez un mode d\'entrée.',
+            'provenance' => 'Tiers inconnu ou anonymisé.',
             'date' => 'Date invalide.',
             'date_future' => 'La date d\'entrée ne peut pas être dans le futur.',
             'prix' => 'Prix invalide : un montant positif, par exemple 45 ou 45,50.',
@@ -179,6 +184,11 @@ return [
             'association' => 'Association',
             'confie' => 'Confié',
         ],
+    ],
+    'tiers' => [
+        'provenance' => 'Objets qu\'il a apportés',
+        'proprietaire' => 'Ses objets confiés à l\'atelier',
+        'lieux' => 'Lieux de stockage chez lui',
     ],
     'widgets' => [
         'disponibilites' => ['titre' => 'Le stock'],
@@ -272,6 +282,7 @@ return [
         'aucun' => 'Aucun lieu pour l\'instant : créez au moins l\'atelier avant d\'enregistrer des objets.',
         'resume' => '{nombre} lieu(x) actif(s).',
         'choisir_type' => '— Choisir —',
+        'aucun_tiers' => '— Personne —',
         'champs' => [
             'nom' => 'Nom du lieu',
             'type' => 'Type de lieu',
@@ -279,7 +290,7 @@ return [
             'commentaire' => 'Commentaire',
         ],
         'aides' => [
-            'tiers' => 'Pour un lieu « chez un bénévole » ou « chez un partenaire », la personne ou l\'organisation pourra être rattachée quand la gestion des tiers sera disponible.',
+            'tiers' => 'Pour un lieu « chez un bénévole » ou « chez un partenaire » : la personne ou l\'organisation qui l\'accueille.',
             'desactiver' => 'Un lieu désactivé n\'est plus proposé ; les objets qui s\'y trouvent y restent.',
         ],
         'actions' => [
@@ -297,6 +308,7 @@ return [
         'erreurs' => [
             'nom_pris' => 'Un lieu porte déjà ce nom.',
             'type' => 'Choisissez un type de lieu.',
+            'tiers' => 'Tiers inconnu ou anonymisé.',
         ],
     ],
     'journal' => [
@@ -315,6 +327,8 @@ return [
             'type' => 'type',
             'adresse' => 'adresse',
             'commentaire' => 'commentaire',
+            'tiers' => 'tiers',
+            'provenance' => 'provenance',
             'categorie' => 'catégorie',
             'designation' => 'désignation',
             'marque' => 'marque',

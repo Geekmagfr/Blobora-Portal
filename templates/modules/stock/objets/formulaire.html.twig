@@ -49,6 +49,7 @@
                 {% include 'composants/champ.html.twig' with {nom: 'lieu', libelle: objet ? 'stock.objets.champs.lieu_correction' : 'stock.objets.champs.lieu_entree', aide: objet ? 'stock.objets.aides.lieu' : null, type: 'select', options: choisir|merge(options.lieu), valeur: valeurs.lieu, erreur: erreurs.lieu ?? null}|filter(v => v is not null) only %}
             {% endif %}
             {% include 'composants/champ.html.twig' with {nom: 'date_entree', libelle: 'stock.objets.champs.date_entree', type: 'date', valeur: valeurs.date_entree, erreur: erreurs.date_entree ?? null, attributs: {max: aujourdhui}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'provenance', libelle: 'stock.objets.champs.provenance', aide: 'stock.objets.aides.provenance', type: 'select', requis: false, options: [{valeur: '', libelle: 'stock.objets.provenance_inconnue'}]|merge(options_tiers), valeur: valeurs.provenance, erreur: erreurs.provenance ?? null} only %}
             {% include 'composants/champ.html.twig' with {nom: 'mode_entree', libelle: 'stock.objets.champs.mode_entree', type: 'select', options: choisir|merge(options.mode_entree), valeur: valeurs.mode_entree, erreur: erreurs.mode_entree ?? null} only %}
             {% include 'composants/champ.html.twig' with {nom: 'prix_vente_envisage', libelle: 'stock.objets.champs.prix_vente_envisage', aide: 'stock.objets.aides.prix', requis: false, valeur: valeurs.prix_vente_envisage, erreur: erreurs.prix_vente_envisage ?? null, attributs: {inputmode: 'decimal'}} only %}
         </div>

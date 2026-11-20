@@ -95,6 +95,7 @@ final class ReglesObjet
             (int) $references['mode_entree'],
             $prix,
             '' === $commentaire ? null : $commentaire,
+            self::entier($saisie['provenance'] ?? null),
         ), []];
     }
 

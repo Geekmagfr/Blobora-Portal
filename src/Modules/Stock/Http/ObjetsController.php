@@ -9,6 +9,7 @@ use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Http\Controller\ControleurAbstrait;
 use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
+use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
 use PortailAsso\Core\Kernel\Environnement;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\Request;
@@ -36,7 +37,7 @@ use PortailAsso\Modules\Stock\Service\GestionReferentiels;
 final class ObjetsController extends ControleurAbstrait
 {
     /** Champs du formulaire de fiche, dans l'ordre d'affichage. */
-    private const CHAMPS = ['nouveau_lieu', 'nouveau_lieu_type', 'categorie', 'designation', 'marque', 'modele', 'couleur', 'taille', 'numero_serie', 'numero_marquage',
+    private const CHAMPS = ['nouveau_lieu', 'nouveau_lieu_type', 'provenance', 'categorie', 'designation', 'marque', 'modele', 'couleur', 'taille', 'numero_serie', 'numero_marquage',
         'etat', 'destination', 'lieu', 'date_entree', 'mode_entree', 'prix_vente_envisage', 'commentaire', 'version'];
 
     public function __construct(
@@ -53,6 +54,7 @@ final class ObjetsController extends ControleurAbstrait
         private readonly Policy $policy,
         private readonly Traducteur $traducteur,
         private readonly Kernel $kernel,
+        private readonly TiersDepot $tiers,
     ) {
     }
 
@@ -272,6 +274,7 @@ final class ObjetsController extends ControleurAbstrait
             'destination' => $this->listes->valeur($objet->destinationId),
             'mode_entree' => $this->listes->valeur($objet->modeEntreeId),
             'lieu' => $this->lieux->parId($objet->lieuId),
+            'provenance' => null === $objet->provenanceId ? null : ['id' => $objet->provenanceId, 'nom' => $this->tiers->nomDe($objet->provenanceId)],
         ];
     }
 
@@ -310,6 +313,7 @@ final class ObjetsController extends ControleurAbstrait
             'types_lieu' => array_map(static fn ($v): array => ['valeur' => (string) $v->id, 'libelle' => $v->libelle], $this->listes->valeursActives(GestionReferentiels::LISTE_TYPES_LIEU)),
             'type_lieu_defaut' => (string) $this->listes->valeurParCode(GestionReferentiels::LISTE_TYPES_LIEU, 'atelier')?->id,
             'photo_perdue' => $photoPerdue,
+            'options_tiers' => $this->tiers->choix($objet?->provenanceId),
             'taille_max_mo' => $this->photos->tailleMaximumMo(),
         ], $requete, $statut);
     }
@@ -362,6 +366,7 @@ final class ObjetsController extends ControleurAbstrait
             'lieu' => (string) $o->lieuId,
             'date_entree' => $o->dateEntree->format('Y-m-d'),
             'mode_entree' => (string) $o->modeEntreeId,
+            'provenance' => (string) $o->provenanceId,
             'prix_vente_envisage' => null === $o->prixVenteEnvisage ? '' : str_replace('.', ',', $o->prixVenteEnvisage),
             'commentaire' => (string) $o->commentaire,
             'version' => (string) $o->version,
