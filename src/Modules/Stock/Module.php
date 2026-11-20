@@ -9,12 +9,14 @@ use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
 use PortailAsso\Modules\Stock\Http\LieuxController;
+use PortailAsso\Modules\Stock\Http\ObjetsController;
+use PortailAsso\Modules\Stock\Http\PhotosObjetController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
 use PortailAsso\Modules\Stock\Infrastructure\ReferencesListesStock;
 
 /**
  * Module Stock : vélos, accessoires, pièces, prêts, interventions, atelier
- * (SPECIFICATION.md §4–§6, §9–§14). Phase 5 : référentiels.
+ * (SPECIFICATION.md §4–§6, §9–§14). Phase 5 : référentiels ; phase 6 : objets.
  */
 final class Module extends ModuleAbstrait
 {
@@ -32,7 +34,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '0.1.0';
+        return '0.2.0';
     }
 
     public function permissions(): array
@@ -48,6 +50,7 @@ final class Module extends ModuleAbstrait
     public function menu(): array
     {
         return [
+            ['libelle' => 'stock.navigation.objets', 'route' => 'stock.objets', 'permission' => Permissions::OBJET_CONSULTER, 'ordre' => 20],
             ['libelle' => 'stock.navigation.referentiels', 'route' => 'stock.referentiels', 'permission' => Permissions::REFERENTIELS_GERER, 'ordre' => 50],
         ];
     }
@@ -59,6 +62,23 @@ final class Module extends ModuleAbstrait
 
     public function routes(RouteCollection $routes): void
     {
+        $consulter = ['permission' => Permissions::OBJET_CONSULTER];
+        $objet = '/objets/{code:[A-Za-z][A-Za-z0-9]{1,9}-\d{6}}';
+        $photo = $objet.'/photos/{photo:\d+}';
+        $routes->get('/objets', [ObjetsController::class, 'liste'], ['nom' => 'stock.objets'] + $consulter);
+        $routes->get('/objets/nouveau', [ObjetsController::class, 'nouveau'], ['nom' => 'stock.objets.nouveau', 'permission' => Permissions::OBJET_CREER]);
+        $routes->post('/objets', [ObjetsController::class, 'creer'], ['nom' => 'stock.objets.creer', 'permission' => Permissions::OBJET_CREER]);
+        $routes->get($objet, [ObjetsController::class, 'fiche'], ['nom' => 'stock.objets.fiche'] + $consulter);
+        $routes->get($objet.'/historique', [ObjetsController::class, 'historique'], ['nom' => 'stock.objets.historique'] + $consulter);
+        $routes->get($objet.'/modifier', [ObjetsController::class, 'edition'], ['nom' => 'stock.objets.edition', 'permission' => Permissions::OBJET_MODIFIER]);
+        $routes->post($objet, [ObjetsController::class, 'enregistrer'], ['nom' => 'stock.objets.enregistrer', 'permission' => Permissions::OBJET_MODIFIER]);
+        $routes->get($objet.'/deplacer', [ObjetsController::class, 'formulaireDeplacer'], ['nom' => 'stock.objets.deplacer_formulaire', 'permission' => Permissions::OBJET_DEPLACER]);
+        $routes->post($objet.'/deplacer', [ObjetsController::class, 'deplacer'], ['nom' => 'stock.objets.deplacer', 'permission' => Permissions::OBJET_DEPLACER]);
+        $routes->post($objet.'/photos', [PhotosObjetController::class, 'ajouter'], ['nom' => 'stock.objets.photos.ajouter', 'permission' => Permissions::PHOTO_GERER]);
+        foreach (['principale', 'monter', 'descendre', 'supprimer'] as $action) {
+            $routes->post($photo.'/'.$action, [PhotosObjetController::class, $action], ['nom' => 'stock.objets.photos.'.$action, 'permission' => Permissions::PHOTO_GERER]);
+        }
+
         $gerer = ['permission' => Permissions::REFERENTIELS_GERER];
         $famille = '/stock/familles/{famille:[a-z][a-z0-9_]{0,19}}';
         $categorie = $famille.'/categories/{id:\d+}';

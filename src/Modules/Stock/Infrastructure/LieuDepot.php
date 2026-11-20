@@ -63,14 +63,19 @@ final class LieuDepot
         $this->connexion->pdo()->prepare('UPDATE stock_lieux SET actif = :actif, version = version + 1 WHERE id = :id')->execute(['id' => $id, 'actif' => $actif ? 1 : 0]);
     }
 
-    /** Objets et articles rangés dans ce lieu (tables des phases 6 et 11). */
+    /** Objets rangés ou passés par ce lieu, articles qui s'y trouvent (phases 6 et 12). */
     public function utilisations(int $id): int
     {
         $total = 0;
-        foreach (['stock_objets' => 'lieu_id', 'stock_articles_quantites' => 'lieu_id'] as $table => $colonne) {
+        $references = [
+            ['stock_objets', 'lieu_id = :id'],
+            ['stock_mouvements_objets', '(lieu_avant_id = :id OR lieu_apres_id = :id2)'],
+            ['stock_articles_quantites', 'lieu_id = :id'],
+        ];
+        foreach ($references as [$table, $condition]) {
             if ($this->connexion->tableExiste($table)) {
-                $requete = $this->connexion->pdo()->prepare("SELECT COUNT(*) FROM {$table} WHERE {$colonne} = :id");
-                $requete->execute(['id' => $id]);
+                $requete = $this->connexion->pdo()->prepare("SELECT COUNT(*) FROM {$table} WHERE {$condition}");
+                $requete->execute(str_contains($condition, ':id2') ? ['id' => $id, 'id2' => $id] : ['id' => $id]);
                 $total += (int) $requete->fetchColumn();
             }
         }
