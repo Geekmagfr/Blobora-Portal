@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Modules\Stock\Domain;
+
+/**
+ * Validation de la saisie d'un objet, sans accès aux données (testée
+ * unitairement). Renvoie la saisie normalisée et les erreurs par champ (clés de
+ * traduction).
+ */
+final class ReglesObjet
+{
+    /** Longueurs maximales, alignées sur les colonnes de `stock_objets`. */
+    private const LONGUEURS = [
+        'designation' => 200,
+        'marque' => 100,
+        'modele' => 100,
+        'couleur' => 100,
+        'numero_serie' => 100,
+        'numero_marquage' => 50,
+        'taille' => 30,
+    ];
+
+    private const COMMENTAIRE_MAX = 20000;
+
+    public const PRIX_MAX = 999999.99;
+
+    /**
+     * @param array<string, mixed> $saisie
+     *
+     * @return array{0: ?SaisieObjet, 1: array<string, string>}
+     */
+    public static function valider(array $saisie, \DateTimeImmutable $aujourdhui): array
+    {
+        $erreurs = [];
+        $textes = [];
+        foreach (self::LONGUEURS as $champ => $max) {
+            $valeur = self::ligne($saisie[$champ] ?? null);
+            if (mb_strlen($valeur) > $max) {
+                $erreurs[$champ] = 'stock.objets.erreurs.trop_long';
+            }
+            $textes[$champ] = '' === $valeur ? null : $valeur;
+        }
+        if (null === $textes['designation']) {
+            $erreurs['designation'] = 'stock.objets.erreurs.designation';
+        }
+        $commentaire = \is_string($saisie['commentaire'] ?? null) ? trim(str_replace("\r\n", "\n", $saisie['commentaire'])) : '';
+        if (mb_strlen($commentaire) > self::COMMENTAIRE_MAX) {
+            $erreurs['commentaire'] = 'stock.objets.erreurs.trop_long';
+        }
+
+        $references = [];
+        foreach (['categorie' => 'categorie', 'etat' => 'etat', 'destination' => 'destination', 'lieu' => 'lieu', 'mode_entree' => 'mode_entree'] as $champ => $cle) {
+            $references[$champ] = self::entier($saisie[$champ] ?? null);
+            if (null === $references[$champ]) {
+                $erreurs[$champ] = 'stock.objets.erreurs.'.$cle;
+            }
+        }
+
+        $date = self::date($saisie['date_entree'] ?? null);
+        if (null === $date) {
+            $erreurs['date_entree'] = 'stock.objets.erreurs.date';
+        } elseif ($date > $aujourdhui->setTime(0, 0)) {
+            $erreurs['date_entree'] = 'stock.objets.erreurs.date_future';
+        }
+
+        $prix = null;
+        $prixSaisi = self::ligne($saisie['prix_vente_envisage'] ?? null);
+        if ('' !== $prixSaisi) {
+            $prix = self::prix($prixSaisi);
+            if (null === $prix) {
+                $erreurs['prix_vente_envisage'] = 'stock.objets.erreurs.prix';
+            }
+        }
+
+        if ([] !== $erreurs || null === $date || null === $textes['designation']) {
+            return [null, $erreurs];
+        }
+
+        return [new SaisieObjet(
+            (int) $references['categorie'],
+            $textes['designation'],
+            $textes['marque'],
+            $textes['modele'],
+            $textes['couleur'],
+            $textes['numero_serie'],
+            $textes['numero_marquage'],
+            $textes['taille'],
+            (int) $references['etat'],
+            (int) $references['destination'],
+            (int) $references['lieu'],
+            $date,
+            (int) $references['mode_entree'],
+            $prix,
+            '' === $commentaire ? null : $commentaire,
+        ), []];
+    }
+
+    /** « 120 », « 120,5 », « 1 200,50 € » → « 120.00 », « 120.50 », « 1200.50 » ; null si invalide. */
+    public static function prix(string $saisie): ?string
+    {
+        $normalise = str_replace([' ', "\u{00A0}", "\u{202F}", '€'], '', $saisie);
+        $normalise = str_replace(',', '.', $normalise);
+        if (1 !== preg_match('/^\d{1,6}(\.\d{1,2})?$/', $normalise) || (float) $normalise > self::PRIX_MAX) {
+            return null;
+        }
+
+        return number_format((float) $normalise, 2, '.', '');
+    }
+
+    private static function date(mixed $saisie): ?\DateTimeImmutable
+    {
+        if (!\is_string($saisie) || 1 !== preg_match('/^\d{4}-\d{2}-\d{2}$/', $saisie)) {
+            return null;
+        }
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $saisie);
+        if (false === $date || $date->format('Y-m-d') !== $saisie || (int) $date->format('Y') < 1900) {
+            return null;
+        }
+
+        return $date;
+    }
+
+    private static function entier(mixed $saisie): ?int
+    {
+        return \is_string($saisie) && 1 === preg_match('/^[1-9]\d{0,18}$/', $saisie) ? (int) $saisie : null;
+    }
+
+    private static function ligne(mixed $saisie): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', \is_string($saisie) ? $saisie : ''));
+    }
+}
