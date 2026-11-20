@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+## [0.1.0] — Jalon 1 : le portail et le stock existent
+
+Première version installable : portail (connexion unique, rôles, journal, fichiers, paramètres, tâches, mise à jour) et module Stock (référentiels, objets, photos, déplacements, recherche, export, tableau de bord). Archive `portail-asso-0.1.0.zip` jointe à la release GitHub pour une installation sans Git.
+
+### Phase 7 — Export et tableau de bord
+- **Export CSV** de la liste d'objets courante (filtres et recherche appliqués) : UTF-8 avec BOM, en-têtes en français, toutes les colonnes du noyau, dates ISO, montants à la française ; séparateur réglable dans *Paramètres → Exports* (point-virgule par défaut) ; formules neutralisées (une cellule commençant par `=`, `+`, `-` ou `@` est préfixée d'une apostrophe). Permission `stock.objet.exporter` (bénévole).
+- **Tableau de bord** : l'accueil affiche les widgets déclarés par les modules actifs (`WidgetInterface`), selon les droits ; un widget en erreur n'empêche pas les autres. Stock : « Le stock » (objets par famille et disponibilité, chaque famille active comprise), « Dernières entrées », « Derniers déplacements ».
+- **À propos** (pied de page, comptes connectés) : versions du portail et des modules, association, auteur, licence, code source, journal des modifications.
+- Commandes console déclarées par les modules (`CommandeInterface`) ; `bin/console stock:fixtures-objets 5000` génère un jeu de test (refusé en production sans `--forcer`) ; liste filtrée mesurée sous 500 ms avec 5 000 objets.
+- Publication : `bin/construire-archive <version>` et workflow GitHub « Publication » déclenché par un tag `vX.Y.Z` (archive avec `vendor/`, sans `tests/`, `.git` ni données de `var/`).
+- Version du portail : **0.1.0**.
+
 ### Phase 6 — Objets
 - Fiche objet (champs du noyau fixe) : création en deux temps (famille, puis fiche), code `VELO-000001` attribué sous verrou, création = entrée (mouvement `entree` et journal dans la même transaction).
 - Fiche en **consultation** par défaut, **Modifier** → édition, **Enregistrer** ou **Annuler** ; toutes les erreurs signalées en une fois ; verrouillage optimiste (409 et lien pour recharger) ; chaque champ modifié journalisé avec ses valeurs lisibles.

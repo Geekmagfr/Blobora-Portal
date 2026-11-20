@@ -28,7 +28,7 @@ L'assistant d'installation vérifie chacun de ces points et refuse de continuer 
 
 ## 2. Installation sur hébergement mutualisé (archive)
 
-1. Télécharger l'archive `portail-asso-X.Y.Z.zip` depuis la page *Releases* du dépôt. Elle contient déjà `vendor/`.
+1. Télécharger l'archive `portail-asso-X.Y.Z.zip` depuis la page *Releases* du dépôt. Elle contient déjà `vendor/` ; `var/` n'y contient que sa protection, l'assistant crée le reste. (Elle est construite par `bin/construire-archive X.Y.Z`, lancé automatiquement par GitHub à chaque tag `vX.Y.Z`.)
 2. Décompresser localement.
 3. Déposer les fichiers par FTP/SFTP :
    - **Cas A (recommandé)** : la racine web de l'hébergement peut pointer vers un sous-dossier → déposer tout, faire pointer la racine vers `public/`.
