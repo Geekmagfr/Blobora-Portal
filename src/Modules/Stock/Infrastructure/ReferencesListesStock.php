@@ -19,6 +19,8 @@ final class ReferencesListesStock implements ReferencesListesInterface
         'stock_lieux' => ['type_id'],
         'stock_objets' => ['etat_id', 'destination_id', 'mode_entree_id'],
         'stock_mouvements_objets' => ['type_sortie_id'],
+        'stock_prets' => ['caution_mode_id'],
+        'stock_prets_lignes' => ['etat_depart_id', 'etat_retour_id'],
     ];
 
     public function __construct(private readonly Connexion $connexion)

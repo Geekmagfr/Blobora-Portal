@@ -34,6 +34,40 @@ final class ObjetDepot
         return \is_array($ligne) ? self::hydrater($ligne) : null;
     }
 
+    /**
+     * Verrouille les objets jusqu'à la fin de la transaction (prêt : vérification
+     * de disponibilité puis écriture sans qu'un autre prêt s'intercale).
+     *
+     * @param list<int> $ids
+     */
+    public function verrouiller(array $ids): void
+    {
+        if ([] === $ids) {
+            return;
+        }
+        $marques = implode(', ', array_fill(0, \count($ids), '?'));
+        $this->connexion->pdo()->prepare("SELECT id FROM stock_objets WHERE id IN ({$marques}) ORDER BY id FOR UPDATE")->execute(array_values($ids));
+    }
+
+    /** État physique constaté (retour de prêt) ; la version change, comme pour une correction. */
+    public function changerEtat(int $id, int $etatId): void
+    {
+        $this->connexion->pdo()->prepare('UPDATE stock_objets SET etat_id = :etat, version = version + 1 WHERE id = :id')->execute(['id' => $id, 'etat' => $etatId]);
+    }
+
+    /**
+     * Objets de familles prêtables, disponibles, pour la liste de choix du formulaire de prêt.
+     *
+     * @return list<array{code: string, designation: string}>
+     */
+    public function pretables(int $limite = 500): array
+    {
+        $requete = $this->connexion->pdo()->query('SELECT o.code, o.designation FROM stock_objets o JOIN stock_familles f ON f.id = o.famille_id '
+            ."WHERE f.pretable = 1 AND o.disponibilite_cache = 'disponible' AND o.supprime_le IS NULL ORDER BY o.code LIMIT ".$limite);
+
+        return array_map(static fn (array $l): array => ['code' => (string) $l['code'], 'designation' => (string) $l['designation']], $requete ? $requete->fetchAll(\PDO::FETCH_ASSOC) : []);
+    }
+
     public function parId(int $id): ?Objet
     {
         $requete = $this->connexion->pdo()->prepare('SELECT '.self::COLONNES.' FROM stock_objets WHERE id = :id');

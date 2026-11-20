@@ -210,15 +210,6 @@ final class GestionObjets
     }
 
     /**
-     * Recalcule et mémorise la disponibilité d'un objet. En phase 6, seuls la
-     * corbeille et la sortie existent ; les phases suivantes complètent les faits.
-     */
-    public function recalculerDisponibilite(Objet $objet): void
-    {
-        $this->objets->enregistrerDisponibilite($objet->id, DisponibiliteCalculator::calculer($objet->faitsDisponibilite()));
-    }
-
-    /**
      * Valeurs proposées dans les formulaires : actives, plus la valeur actuelle de l'objet.
      *
      * @return list<ValeurListe>

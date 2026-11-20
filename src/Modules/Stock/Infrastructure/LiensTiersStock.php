@@ -9,8 +9,8 @@ use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 
 /**
  * Ce que le Stock rattache à un tiers : objets dont il est la provenance ou le
- * propriétaire, lieux de stockage chez lui. Les phases suivantes ajoutent prêts,
- * interventions et sorties.
+ * propriétaire, lieux de stockage chez lui, prêts (phase 10). Les phases
+ * suivantes ajoutent interventions et sorties.
  */
 final class LiensTiersStock implements LiensTiersInterface
 {
@@ -31,12 +31,20 @@ final class LiensTiersStock implements LiensTiersInterface
                 'detail' => (new \DateTimeImmutable((string) $o['date_entree']))->format('d/m/Y'),
             ], $requete->fetchAll(\PDO::FETCH_ASSOC));
         };
+        $prets = $pdo->prepare('SELECT p.id, p.date_debut, p.date_retour_prevue, (SELECT GROUP_CONCAT(o.code ORDER BY o.code SEPARATOR \', \') FROM stock_prets_lignes l '
+            .'JOIN stock_objets o ON o.id = l.objet_id WHERE l.pret_id = p.id) AS codes FROM stock_prets p WHERE p.tiers_id = :t ORDER BY p.date_debut DESC, p.id DESC LIMIT 50');
+        $prets->execute(['t' => $tiersId]);
         $lieux = $pdo->prepare('SELECT id, nom FROM stock_lieux WHERE tiers_id = :t ORDER BY nom');
         $lieux->execute(['t' => $tiersId]);
 
         return [
             ['titre' => 'stock.tiers.provenance', 'elements' => $objets('provenance_id')],
             ['titre' => 'stock.tiers.proprietaire', 'elements' => $objets('proprietaire_id')],
+            ['titre' => 'stock.tiers.prets', 'elements' => array_map(static fn (array $p): array => [
+                'libelle' => 'P-'.$p['id'].' — '.$p['codes'],
+                'url' => '/prets/'.$p['id'],
+                'detail' => (new \DateTimeImmutable((string) $p['date_debut']))->format('d/m/Y').' → '.(new \DateTimeImmutable((string) $p['date_retour_prevue']))->format('d/m/Y'),
+            ], $prets->fetchAll(\PDO::FETCH_ASSOC))],
             ['titre' => 'stock.tiers.lieux', 'elements' => array_map(static fn (array $l): array => ['libelle' => (string) $l['nom'], 'url' => '/stock/lieux/'.$l['id']], $lieux->fetchAll(\PDO::FETCH_ASSOC))],
         ];
     }
