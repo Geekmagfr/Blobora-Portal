@@ -1,0 +1,27 @@
+{# Carte d'intervention (vue Atelier, fiche objet, tableau de bord). Variables : l (ligne de InterventionDepot), aujourdhui, csrf, avec_objet. #}
+{% set i = l.intervention %}
+<li class="carte-intervention carte-intervention--{{ l.priorite_code }}">
+    <p class="carte-intervention__tete">
+        {% include '@stock/objets/_etat.html.twig' with {libelle: l.priorite, couleur: l.priorite_couleur} only %}
+        <span class="pastille {{ i.statut.value == 'en_cours' ? 'pastille--info' : 'pastille--neutre' }}">{{ t('stock.interventions.statuts.' ~ i.statut.value) }}</span>
+        {% if i.bloquante and i.statut.estOuverte() %}<span class="pastille pastille--alerte">{{ t('stock.interventions.bloquante_court') }}</span>{% endif %}
+        {% if l.confie %}<span class="pastille pastille--alerte">{{ t('stock.interventions.confie') }}</span>{% endif %}
+        {% if i.enRetard(aujourdhui) %}<span class="pastille pastille--alerte">{{ t('stock.interventions.en_retard') }}</span>{% endif %}
+    </p>
+    <p class="carte-intervention__titre"><a href="/interventions/{{ i.id }}"><span class="code-objet">{{ i.code() }}</span>{% if avec_objet ?? true %} · <span class="code-objet">{{ l.code }}</span> {{ l.designation }}{% else %} · {{ l.type }}{% endif %}</a></p>
+    <p class="carte-intervention__description">{{ i.description|length > 160 ? i.description|slice(0, 157) ~ '…' : i.description }}</p>
+    <p class="note">
+        {% if avec_objet ?? true %}{{ l.type }} · {{ l.lieu }}{% endif %}
+        {% if i.datePrevue %} · {{ t('stock.interventions.prevue_le', {date: i.datePrevue|date('d/m/Y')}) }}{% endif %}
+        {% if l.intervenant %} · {{ t('stock.interventions.par', {nom: l.intervenant}) }}{% endif %}
+        {% if i.statut.value == 'terminee' and i.dateRealisation %} · {{ t('stock.interventions.terminee_le', {date: i.dateRealisation|date('d/m/Y')}) }}{% endif %}
+    </p>
+    {% if i.statut.value == 'a_faire' and peut('stock.intervention.gerer') and csrf is defined %}
+        <form method="post" action="/interventions/{{ i.id }}/prendre">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="version" value="{{ i.version }}">
+            <input type="hidden" name="retour" value="atelier">
+            <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">✋</span> {{ t('stock.interventions.actions.prendre') }}</button>
+        </form>
+    {% endif %}
+</li>

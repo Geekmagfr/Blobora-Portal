@@ -1,0 +1,12 @@
+{% if donnees.par_priorite is empty %}
+    <p class="note">{{ t('stock.widgets.interventions.aucune') }}</p>
+{% else %}
+    <p class="pastilles">
+        {% for p in donnees.par_priorite %}<a href="/atelier">{% include '@stock/objets/_etat.html.twig' with {libelle: t('stock.interventions.compteur', {priorite: p.libelle, nombre: p.nombre}), couleur: p.couleur} only %}</a>{% endfor %}
+    </p>
+    <ul class="widget-liste">
+        {% for l in donnees.prochaines %}
+            <li><a href="/interventions/{{ l.intervention.id }}"><span class="code-objet">{{ l.code }}</span> {{ l.designation }}</a> <span class="note">{{ l.priorite }} · {{ l.intervention.description|length > 60 ? l.intervention.description|slice(0, 57) ~ '…' : l.intervention.description }}</span></li>
+        {% endfor %}
+    </ul>
+{% endif %}

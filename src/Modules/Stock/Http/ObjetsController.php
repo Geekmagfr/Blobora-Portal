@@ -28,6 +28,7 @@ use PortailAsso\Modules\Stock\Domain\Objet;
 use PortailAsso\Modules\Stock\Domain\Pret\StatutPret;
 use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
 use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
+use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
@@ -63,6 +64,7 @@ final class ObjetsController extends ControleurAbstrait
         private readonly TiersDepot $tiers,
         private readonly UtilisateurDepot $utilisateurs,
         private readonly PretDepot $prets,
+        private readonly InterventionDepot $interventions,
     ) {
     }
 
@@ -299,6 +301,9 @@ final class ObjetsController extends ControleurAbstrait
             'confie' => $this->contexteConfie($objet),
             'pret_actif' => $this->pretActif($objet),
             'pretable' => $famille->pretable && Disponibilite::Disponible === $objet->disponibilite,
+            'interventions' => $this->interventions->pourObjet($objet->id),
+            'peut_signaler' => !$objet->supprime && Disponibilite::Sorti !== $objet->disponibilite,
+            'aujourdhui' => new \DateTimeImmutable('today'),
         ];
     }
 

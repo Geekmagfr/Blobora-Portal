@@ -87,12 +87,12 @@ final class PretDepot
      * Lignes d'un prêt avec l'objet et les libellés d'état.
      *
      * @return list<array{id: int, objet_id: int, code: string, designation: string, etat_actuel_id: int, etat_depart_id: ?int, etat_depart: ?string, etat_depart_ordre: ?int,
-     *     date_retour_effective: ?string, etat_retour: ?string, commentaire_retour: ?string, revenue: bool}>
+     *     date_retour_effective: ?string, etat_retour: ?string, commentaire_retour: ?string, revenue: bool, degradee: bool, intervention_creee_id: ?int}>
      */
     public function lignes(int $pretId): array
     {
         $requete = $this->connexion->pdo()->prepare('SELECT l.id, l.objet_id, o.code, o.designation, o.etat_id AS etat_actuel_id, l.etat_depart_id, d.libelle AS etat_depart, d.ordre AS etat_depart_ordre, '
-            .'l.date_retour_effective, r.libelle AS etat_retour, l.commentaire_retour FROM stock_prets_lignes l JOIN stock_objets o ON o.id = l.objet_id '
+            .'l.date_retour_effective, r.libelle AS etat_retour, r.ordre AS etat_retour_ordre, l.commentaire_retour, l.intervention_creee_id FROM stock_prets_lignes l JOIN stock_objets o ON o.id = l.objet_id '
             .'LEFT JOIN listes_valeurs d ON d.id = l.etat_depart_id LEFT JOIN listes_valeurs r ON r.id = l.etat_retour_id WHERE l.pret_id = :pret ORDER BY o.code');
         $requete->execute(['pret' => $pretId]);
         $lignes = [];
@@ -110,6 +110,8 @@ final class PretDepot
                 'etat_retour' => null === $l['etat_retour'] ? null : (string) $l['etat_retour'],
                 'commentaire_retour' => null === $l['commentaire_retour'] ? null : (string) $l['commentaire_retour'],
                 'revenue' => null !== $l['date_retour_effective'],
+                'degradee' => null !== $l['etat_retour_ordre'] && null !== $l['etat_depart_ordre'] && (int) $l['etat_retour_ordre'] > (int) $l['etat_depart_ordre'],
+                'intervention_creee_id' => null === $l['intervention_creee_id'] ? null : (int) $l['intervention_creee_id'],
             ];
         }
 
@@ -160,6 +162,28 @@ final class PretDepot
         $requete->execute(['id' => $ligneId, 'date' => $date->format('Y-m-d'), 'etat' => $etatRetourId, 'commentaire' => $commentaire]);
 
         return 1 === $requete->rowCount();
+    }
+
+    /** Retour dégradé : l'intervention créée depuis la fiche du prêt (une seule par ligne). */
+    public function lierIntervention(int $ligneId, int $objetId, int $interventionId): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('UPDATE stock_prets_lignes SET intervention_creee_id = :intervention WHERE id = :id AND objet_id = :objet '
+            .'AND date_retour_effective IS NOT NULL AND intervention_creee_id IS NULL');
+        $requete->execute(['id' => $ligneId, 'objet' => $objetId, 'intervention' => $interventionId]);
+
+        return 1 === $requete->rowCount();
+    }
+
+    /** @return array{id: int, pret_id: int, objet_id: int, commentaire_retour: ?string, intervention_creee_id: ?int}|null */
+    public function ligne(int $ligneId): ?array
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT id, pret_id, objet_id, commentaire_retour, intervention_creee_id FROM stock_prets_lignes WHERE id = :id');
+        $requete->execute(['id' => $ligneId]);
+        $l = $requete->fetch(\PDO::FETCH_ASSOC);
+
+        return \is_array($l) ? ['id' => (int) $l['id'], 'pret_id' => (int) $l['pret_id'], 'objet_id' => (int) $l['objet_id'],
+            'commentaire_retour' => null === $l['commentaire_retour'] ? null : (string) $l['commentaire_retour'],
+            'intervention_creee_id' => null === $l['intervention_creee_id'] ? null : (int) $l['intervention_creee_id']] : null;
     }
 
     /** Annulation d'une réservation : toutes ses lignes sont libérées. */

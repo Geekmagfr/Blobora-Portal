@@ -154,7 +154,7 @@ final class MatriceAccesTest extends PortailInstalle
         $this->creerCompte('lecteur', Role::Lecteur);
         $policy = $this->navigateur([new ModuleEssai(), new ModuleStock()])->kernel()->conteneur()->get(Policy::class);
 
-        self::assertSame(['core.compte.personnel', 'essai.voir', 'stock.objet.consulter'], $policy->permissionsDuRole(Role::Lecteur), 'aucune permission d\'écriture');
+        self::assertSame(['core.compte.personnel', 'essai.voir', 'stock.objet.consulter', 'stock.intervention.consulter'], $policy->permissionsDuRole(Role::Lecteur), 'aucune permission d\'écriture');
         foreach ($this->routes() as $route) {
             if (!$route->estEcriture() || $route->estPublique() || \in_array($route->permission(), $policy->permissionsDuRole(Role::Lecteur), true)) {
                 continue;

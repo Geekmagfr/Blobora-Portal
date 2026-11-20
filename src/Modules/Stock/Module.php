@@ -12,15 +12,18 @@ use PortailAsso\Modules\Stock\Console\FixturesObjets;
 use PortailAsso\Modules\Stock\Domain\ActionConfie;
 use PortailAsso\Modules\Stock\Http\ConfiesController;
 use PortailAsso\Modules\Stock\Http\ExportController;
+use PortailAsso\Modules\Stock\Http\InterventionsController;
 use PortailAsso\Modules\Stock\Http\LieuxController;
 use PortailAsso\Modules\Stock\Http\ObjetsController;
 use PortailAsso\Modules\Stock\Http\PhotosObjetController;
 use PortailAsso\Modules\Stock\Http\PretsController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
+use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LiensTiersStock;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ReferencesListesStock;
 use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
+use PortailAsso\Modules\Stock\Widget\WidgetInterventions;
 use PortailAsso\Modules\Stock\Widget\WidgetPrets;
 use PortailAsso\Modules\Stock\Widget\WidgetStock;
 
@@ -62,13 +65,15 @@ final class Module extends ModuleAbstrait
         return [
             ['libelle' => 'stock.navigation.objets', 'route' => 'stock.objets', 'permission' => Permissions::OBJET_CONSULTER, 'ordre' => 20],
             ['libelle' => 'stock.navigation.prets', 'route' => 'stock.prets', 'permission' => Permissions::PRET_CONSULTER, 'ordre' => 25],
+            ['libelle' => 'stock.navigation.atelier', 'route' => 'stock.atelier', 'permission' => Permissions::INTERVENTION_CONSULTER, 'ordre' => 30],
             ['libelle' => 'stock.navigation.referentiels', 'route' => 'stock.referentiels', 'permission' => Permissions::REFERENTIELS_GERER, 'ordre' => 50],
         ];
     }
 
     public function widgets(Container $conteneur): array
     {
-        return [...WidgetStock::tous($conteneur->get(TableauDeBordDepot::class)), new WidgetPrets($conteneur->get(PretDepot::class))];
+        return [...WidgetStock::tous($conteneur->get(TableauDeBordDepot::class)), new WidgetPrets($conteneur->get(PretDepot::class)),
+            new WidgetInterventions($conteneur->get(InterventionDepot::class))];
     }
 
     public function liensTiers(Container $conteneur): array
@@ -107,6 +112,16 @@ final class Module extends ModuleAbstrait
         $routes->post($objet.'/don/retirer', [ConfiesController::class, 'retirerProposition'], ['nom' => 'stock.confies.don_retirer', 'permission' => Permissions::CONFIE_GERER]);
         $routes->post($objet.'/don/accepter', [ConfiesController::class, 'accepterDon'], ['nom' => 'stock.confies.don_accepter', 'permission' => Permissions::CONFIE_DON]);
         $routes->post($objet.'/don/refuser', [ConfiesController::class, 'refuserDon'], ['nom' => 'stock.confies.don_refuser', 'permission' => Permissions::CONFIE_DON]);
+        $intervention = '/interventions/{id:\\d+}';
+        $routes->get('/atelier', [InterventionsController::class, 'atelier'], ['nom' => 'stock.atelier', 'permission' => Permissions::INTERVENTION_CONSULTER]);
+        $routes->get($objet.'/interventions/nouvelle', [InterventionsController::class, 'nouvelle'], ['nom' => 'stock.interventions.nouvelle', 'permission' => Permissions::INTERVENTION_GERER]);
+        $routes->post($objet.'/interventions', [InterventionsController::class, 'creer'], ['nom' => 'stock.interventions.creer', 'permission' => Permissions::INTERVENTION_GERER]);
+        $routes->get($intervention, [InterventionsController::class, 'fiche'], ['nom' => 'stock.interventions.fiche', 'permission' => Permissions::INTERVENTION_CONSULTER]);
+        $routes->get($intervention.'/modifier', [InterventionsController::class, 'edition'], ['nom' => 'stock.interventions.edition', 'permission' => Permissions::INTERVENTION_GERER]);
+        $routes->post($intervention, [InterventionsController::class, 'enregistrer'], ['nom' => 'stock.interventions.enregistrer', 'permission' => Permissions::INTERVENTION_GERER]);
+        foreach (['prendre', 'cloturer', 'annuler'] as $action) {
+            $routes->post($intervention.'/'.$action, [InterventionsController::class, $action], ['nom' => 'stock.interventions.'.$action, 'permission' => Permissions::INTERVENTION_GERER]);
+        }
         $pret = '/prets/{id:\\d+}';
         $routes->get('/prets', [PretsController::class, 'liste'], ['nom' => 'stock.prets', 'permission' => Permissions::PRET_CONSULTER]);
         $routes->get('/prets/nouveau', [PretsController::class, 'nouveau'], ['nom' => 'stock.prets.nouveau', 'permission' => Permissions::PRET_CREER]);

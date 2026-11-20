@@ -235,7 +235,7 @@ La quantité totale d'un article = somme sur ses lieux.
 
 ## 7. Interventions
 
-### `interventions`
+### `interventions` (table `stock_interventions`)
 | Colonne | Type | Notes |
 |---|---|---|
 | id | PK | |
@@ -255,7 +255,9 @@ La quantité totale d'un article = somme sur ses lieux.
 | cree_par | FK utilisateurs | |
 | version, is_demo, cree_le, modifie_le | | |
 
-Index : (objet_id, statut), (statut, priorite_id, date_prevue).
+Index : (objet_id, statut), (statut, priorite_id, date_prevue), (demandeur_id). CHECK : une intervention terminée a une `date_realisation`. Code lisible « I-12 ».
+
+*Créée par `stock/0007_interventions` (phase 11), qui ajoute aussi la clé étrangère `stock_prets_lignes.intervention_creee_id` → `stock_interventions`.* `demandeur_id` est le propriétaire d'un objet confié (rempli automatiquement). À la clôture, `etat_apres_id` est appliqué à l'objet s'il diffère de son état. Les pièces consommées (`interventions_articles`) arrivent avec les articles (phase 12).
 
 ### `interventions_articles`
 Pièces consommées. id, intervention_id FK, article_id FK, lieu_id FK, quantite DECIMAL(10,2), mouvement_id FK mouvements_articles (le mouvement de consommation créé).
@@ -425,7 +427,7 @@ sinon si sortie_id IS NOT NULL                            → sorti
 sinon si detention = 'confie' :
      si confie_etape = rendu                                → sorti (rendu au propriétaire ; un « nouveau dépôt » le fait revenir)
      sinon selon confie_etape                               → confie_depose / confie_en_cours / confie_a_recuperer
-     (phase 11 : les interventions feront avancer confie_etape)
+     (ouvrir une intervention passe l'étape à en_cours ; clôturer la dernière ouverte la passe à a_recuperer ; boutons manuels conservés)
 sinon si ∃ prets_lignes active avec pret.statut = en_cours → prete
 sinon si ∃ prets_lignes active avec pret.statut = reserve  → reserve
 sinon si ∃ interventions bloquante ∧ statut ∈ (a_faire, en_cours) → en_intervention
