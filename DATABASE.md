@@ -396,8 +396,8 @@ id, identifiant VARCHAR(50) (minuscules), ip VARBINARY(16), reussie TINYINT(1), 
 ### `jetons_api` *(évolution)*
 id, utilisateur_id FK, libelle, jeton_hash CHAR(64), dernier_usage_le, expire_le NULL, revoque_le NULL.
 
-### `vues_enregistrees`
-id, utilisateur_id FK, nom, cible ENUM('objet','article','pret','intervention','tiers'), filtres JSON, partagee TINYINT(1), cree_le.
+### `vues_enregistrees` (migration `core/0008`)
+id, utilisateur_id FK, cible VARCHAR(40) (liste qualifiée par son composant : `stock.objets`, `stock.articles`, `stock.prets`, `stock.atelier`, `core.tiers`), nom VARCHAR(80), filtres VARCHAR(2000) (chaîne de requête nettoyée : sans pagination ni paramètre vide), partagee TINYINT(1), cree_le. Une vue partagée est visible de tous ; son auteur ou un gestionnaire la retire.
 
 ---
 
@@ -462,7 +462,9 @@ sinon                                                      → disponible
 
 **Invariants garantis par les services (et testés)** : un objet confié n'est ni prêtable ni vendable ; un objet sorti ou en corbeille n'accepte plus de prêt ni d'intervention ; la consommation d'un article par une intervention crée exactement un `mouvements_articles` et met à jour `articles_quantites` dans la même transaction ; tout service d'écriture produit au moins une ligne de journal dans la même transaction ; suppression d'un compte = anonymisation, jamais `DELETE` ; `fichiers.nb_references` cohérent avec `photos` (vérifié par la maintenance).
 
-**Suppression définitive d'un objet** (corbeille → purge) : suppression des `photos`, décrément de `fichiers.nb_references` (fichier supprimé si 0 et hors délai de grâce), suppression des `prets_lignes`, `interventions`, `mouvements_objets`, `regroupements_objets` de l'objet ; le `journal` conserve toutes les lignes avec `entite_code`.
+**Corbeille** (phase 16, ADR 0019) : `supprime_le` marque une fiche à la corbeille (objets, articles, regroupements ; les tiers ne passent pas par la corbeille : leur suppression est l'anonymisation). Rétention : paramètre `corbeille.retention_jours` (7, 30 par défaut, 90, 0 = illimitée), appliquée par la tâche `core.purge_corbeille`.
+
+**Suppression définitive d'un objet** (corbeille → purge, décision du 20/11/2026 : tout supprimer) : suppression des `photos` (décrément de `fichiers.nb_references`, fichier effacé à 0), des `regroupements_objets`, des `interventions` de l'objet et de leurs `interventions_articles`, des `prets_lignes` (un prêt resté sans ligne est supprimé), des `mouvements_objets` ; les `mouvements_articles` restent (quantités inchangées) avec `intervention_id` et `objet_source_id` remis à NULL. **Article** : suppression de ses `interventions_articles`, `mouvements_articles`, `articles_quantites`. **Regroupement** : suppression de sa composition, `prets.regroupement_id` remis à NULL. Le `journal` conserve toutes les lignes avec `entite_code` et note `suppression_definitive`.
 
 **Anonymisation d'un tiers** : `nom = 'Tiers anonymisé #id'`, `prenom/email/telephone/adresse/notes = NULL`, `identifiant_externe = NULL`, `anonymise_le = NOW()` ; toutes les clés étrangères restent ; journalisée.
 

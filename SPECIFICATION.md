@@ -368,7 +368,7 @@ Décisions du 20/11/2026 (phase 15) :
 
 - **Recherche globale** (barre unique) : code, désignation, marque, modèle, numéro de série, numéro de marquage, tiers, commentaire, champs personnalisés texte.
 - **Filtres combinables** : famille, catégorie, état, destination, disponibilité, lieu, détention, période d'entrée, période de sortie, prêts en retard, interventions ouvertes, champs personnalisés filtrables.
-- **Vues enregistrées** : un utilisateur peut sauvegarder une combinaison de filtres (« VAE disponibles à la vente »).
+- **Vues enregistrées** : un utilisateur peut sauvegarder une combinaison de filtres (« VAE disponibles à la vente »). Décision du 20/11/2026 : vues personnelles, ou partagées avec toute l'équipe (retirées par leur auteur ou un gestionnaire) ; sur les listes Stock, Pièces, Prêts, Atelier et Tiers.
 - **Export CSV** de toute liste filtrée (objets, articles, prêts, interventions, tiers selon droits), encodage UTF-8, séparateur configurable. Dans le MVP : indispensable pour l'assurance, l'AG et les inventaires.
 - **Import CSV** : évolution (§24), l'association n'ayant pas de fichier existant.
 
@@ -429,6 +429,12 @@ Règles : toute permission est **vérifiée côté serveur** ; cacher un bouton 
 
 - **Archives** : objets sortis. Consultables, filtrables, non modifiables sauf correction par un gestionnaire (journalisée).
 - **Corbeille** : fiches supprimées par erreur (objets, articles, tiers, regroupements). Marquage `supprimé le`, rien n'est détruit. Restauration par un gestionnaire ; suppression définitive après confirmation explicite, journalisée ; durée de rétention automatique configurable (7, 30, 90 jours, illimitée). Un objet dans la corbeille ne peut avoir de prêt actif (le système refuse la suppression ou l'avertit).
+
+Décisions du 20/11/2026 (phase 16) :
+- **Mise à la corbeille** : par le bénévole pour les objets et les articles (une fiche archivée : gestionnaire), par le gestionnaire pour les kits et lots. Refusée pour un objet prêté ou réservé, ou portant une intervention ouverte.
+- **Tiers** : pas de corbeille ; leur suppression reste l'anonymisation (§8, §21).
+- **Suppression définitive** : tout ce qui dépend de la fiche est supprimé (photos, lignes de prêt — un prêt sans autre ligne disparaît —, interventions et leurs pièces, mouvements, composition des kits) ; les quantités d'articles ne changent pas ; le journal garde tout.
+- Purge automatique par la tâche planifiée ; rétention par défaut 30 jours.
 
 ---
 
