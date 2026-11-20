@@ -40,12 +40,13 @@ final class MatriceAccesTest extends PortailInstalle
 
     /** Valeurs plausibles, essayées dans l'ordre jusqu'à ce que l'adresse fabriquée corresponde à sa route. */
     private const EXEMPLES = [
-        'type' => ['utilisateur'],
         'uuid' => ['00000000-0000-4000-8000-000000000000'],
         'jeton' => ['0000000000000000000000000000000000000000000000000000000000000000'],
-        'code' => ['X1', 'core.qualite_tiers', 'VELO-000001'],
+        'code' => ['X1', 'core.qualite_tiers', 'VELO-000001', 'ART-000001'],
+        'piece' => ['1'],
         'famille' => ['velo'],
         'action' => ['commencer'],
+        'type' => ['utilisateur', 'entree'],
     ];
 
     private static function chemin(Route $route): string
@@ -154,7 +155,7 @@ final class MatriceAccesTest extends PortailInstalle
         $this->creerCompte('lecteur', Role::Lecteur);
         $policy = $this->navigateur([new ModuleEssai(), new ModuleStock()])->kernel()->conteneur()->get(Policy::class);
 
-        self::assertSame(['core.compte.personnel', 'essai.voir', 'stock.objet.consulter', 'stock.intervention.consulter'], $policy->permissionsDuRole(Role::Lecteur), 'aucune permission d\'écriture');
+        self::assertSame(['core.compte.personnel', 'essai.voir', 'stock.objet.consulter', 'stock.intervention.consulter', 'stock.article.consulter'], $policy->permissionsDuRole(Role::Lecteur), 'aucune permission d\'écriture');
         foreach ($this->routes() as $route) {
             if (!$route->estEcriture() || $route->estPublique() || \in_array($route->permission(), $policy->permissionsDuRole(Role::Lecteur), true)) {
                 continue;
