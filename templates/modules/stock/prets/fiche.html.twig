@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ pret.code() }} — {{ t('stock.prets.titre') }} — {{ parent() }}{% endblock %}
+
+{% macro jeton(pret, csrf) %}
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ pret.version }}">
+{% endmacro %}
+
+{% block contenu %}
+<p><a href="/prets">← {{ t('stock.prets.titre') }}</a></p>
+<p class="note"><span class="code-objet">{{ pret.code() }}</span></p>
+<h1>{{ t('stock.prets.titre_fiche', {nom: emprunteur.nom ?? '—'}) }}</h1>
+<p class="pastilles">{% include '@stock/prets/_statut.html.twig' with {pret: pret, aujourdhui: aujourdhui} only %}</p>
+
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+{% if en_retard %}<p class="alerte alerte--alerte">{{ t('stock.prets.retard_depuis', {date: pret.dateRetourPrevue|date('d/m/Y')}) }}</p>{% endif %}
+
+<section class="carte" aria-labelledby="titre-pret">
+    <h2 id="titre-pret">{{ t('stock.prets.informations') }}</h2>
+    <dl class="consultation">
+        <dt>{{ t('stock.prets.champs.emprunteur') }}</dt>
+        <dd>{% if peut('core.tiers.consulter') %}<a href="/tiers/{{ emprunteur.id }}">{{ emprunteur.nom }}</a>{% else %}{{ emprunteur.nom }}{% endif %}</dd>
+        <dt>{{ t('stock.prets.champs.date_debut') }}</dt><dd>{{ pret.dateDebut|date('d/m/Y') }}{% if pret.remisLe %} · {{ t('stock.prets.remis_le', {date: pret.remisLe|date('d/m/Y')}) }}{% endif %}</dd>
+        <dt>{{ t('stock.prets.champs.date_retour_prevue') }}</dt><dd>{{ pret.dateRetourPrevue|date('d/m/Y') }}</dd>
+        {% if pret.dateCloture %}<dt>{{ t('stock.prets.champs.date_cloture') }}</dt><dd>{{ pret.dateCloture|date('d/m/Y') }}</dd>{% endif %}
+        <dt>{{ t('stock.prets.caution') }}</dt>
+        <dd>{% if pret.cautionMontant is not null %}{{ pret.cautionMontant|number_format(2, ',', ' ') }} € · {{ caution_mode ?? '—' }}{% if pret.cautionRendueLe %} · {{ t('stock.prets.caution_rendue_le', {date: pret.cautionRendueLe|date('d/m/Y')}) }}{% else %} · <strong>{{ t('stock.prets.caution_a_rendre') }}</strong>{% endif %}{% else %}{{ t('stock.prets.sans_caution') }}{% endif %}</dd>
+        {% if pret.commentaire %}<dt>{{ t('stock.prets.champs.commentaire') }}</dt><dd>{{ pret.commentaire|nl2br }}</dd>{% endif %}
+        <dt>{{ t('stock.prets.enregistre_par') }}</dt><dd>{{ auteur ?? '—' }} · {{ pret.creeLe|date('d/m/Y') }}</dd>
+    </dl>
+</section>
+
+{% set actif = pret.statut.value in ['reserve', 'en_cours'] %}
+{% if peut('stock.pret.creer') and (actif or pret.cautionARendre()) %}
+    <section class="carte" aria-labelledby="titre-actions">
+        <h2 id="titre-actions">{{ t('stock.prets.actions_titre') }}</h2>
+        {% if pret.statut.value == 'reserve' or (pret.cautionARendre() and not actif) %}
+        <div class="actions">
+            {% if pret.statut.value == 'reserve' %}
+                <form method="post" action="/prets/{{ pret.id }}/remettre">
+                    {{ _self.jeton(pret, csrf) }}
+                    <button type="submit" class="bouton"><span aria-hidden="true">🤝</span> {{ t('stock.prets.actions.remettre') }}</button>
+                </form>
+            {% endif %}
+            {% if pret.cautionARendre() and not actif %}
+                <form method="post" action="/prets/{{ pret.id }}/caution">
+                    {{ _self.jeton(pret, csrf) }}
+                    <button type="submit" class="bouton"><span aria-hidden="true">💶</span> {{ t('stock.prets.actions.caution') }}</button>
+                </form>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% if actif %}
+            <details class="confirmation"{% if erreurs.date_retour_prevue is defined %} open{% endif %}>
+                <summary class="bouton bouton--secondaire"><span aria-hidden="true">📅</span> {{ t('stock.prets.actions.prolonger') }}</summary>
+                <form method="post" action="/prets/{{ pret.id }}/prolonger">
+                    {{ _self.jeton(pret, csrf) }}
+                    {% include 'composants/champ.html.twig' with {nom: 'date_retour_prevue', libelle: 'stock.prets.nouvelle_date', type: 'date', valeur: saisie.date_retour_prevue ?? pret.dateRetourPrevue|date('Y-m-d'), erreur: erreurs.date_retour_prevue ?? null, attributs: {min: aujourdhui|date('Y-m-d')}} only %}
+                    {% include 'composants/champ.html.twig' with {nom: 'commentaire', identifiant: 'commentaire-prolongation', libelle: 'stock.prets.champs.commentaire', type: 'textarea', requis: false, valeur: '', erreur: erreurs.commentaire ?? null} only %}
+                    <button type="submit" class="bouton"><span aria-hidden="true">📅</span> {{ t('stock.prets.actions.prolonger') }}</button>
+                </form>
+            </details>
+        {% endif %}
+        {% if pret.statut.value == 'reserve' %}
+            <details class="confirmation">
+                <summary class="bouton bouton--secondaire"><span aria-hidden="true">✕</span> {{ t('stock.prets.actions.annuler') }}</summary>
+                <form method="post" action="/prets/{{ pret.id }}/annuler">
+                    {{ _self.jeton(pret, csrf) }}
+                    <p class="note">{{ t('stock.prets.aides.annuler') }}</p>
+                    <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">✕</span> {{ t('stock.prets.actions.annuler') }}</button>
+                </form>
+            </details>
+        {% endif %}
+    </section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-objets" id="retour">
+    <h2 id="titre-objets">{{ t('stock.prets.objets') }}</h2>
+    {% set retour_possible = peut('stock.pret.creer') and pret.statut.value == 'en_cours' %}
+    {% if retour_possible %}
+        <form method="post" action="/prets/{{ pret.id }}/retour">
+            {{ _self.jeton(pret, csrf) }}
+            <p class="note">{{ t('stock.prets.aides.retour') }}</p>
+            {% if erreurs.lignes is defined %}<p class="champ__erreur">{{ t(erreurs.lignes) }}</p>{% endif %}
+    {% endif %}
+    <ul class="lignes-pret">
+        {% for l in lignes %}
+            <li class="ligne-pret{{ l.revenue ? ' ligne-pret--revenue' : '' }}">
+                <p class="ligne-pret__objet">
+                    {% if retour_possible and not l.revenue %}<label class="case"><input type="checkbox" name="lignes[]" value="{{ l.id }}"{% if (saisie.lignes ?? [])|filter(v => v == l.id ~ '') is not empty or lignes|filter(x => not x.revenue)|length == 1 %} checked{% endif %}>{% endif %}
+                    <span class="code-objet">{{ l.code }}</span> {{ l.designation }}
+                    {% if retour_possible and not l.revenue %}</label>{% endif %}
+                    <a href="/objets/{{ l.code }}" class="note">{{ t('stock.prets.voir_objet') }}</a>
+                </p>
+                <p class="note">
+                    {{ t('stock.prets.etat_depart') }} : {{ l.etat_depart ?? '—' }}
+                    {% if l.revenue %} · {{ t('stock.prets.revenu_le', {date: l.date_retour_effective|date('d/m/Y')}) }} · {{ t('stock.prets.etat_retour') }} : {{ l.etat_retour }}{% if l.commentaire_retour %} · {{ l.commentaire_retour }}{% endif %}{% endif %}
+                </p>
+                {% if retour_possible and not l.revenue %}
+                    <div class="ligne-pret__retour">
+                        {% set choisi = (saisie.etat ?? {})[l.id] ?? (l.etat_depart_id ?? l.etat_actuel_id) %}
+                        <div class="champ{{ erreurs['etat.' ~ l.id] is defined ? ' champ--erreur' : '' }}">
+                            <label for="etat-{{ l.id }}">{{ t('stock.prets.etat_retour') }}</label>
+                            <select id="etat-{{ l.id }}" name="etat[{{ l.id }}]">
+                                {% for e in etats %}<option value="{{ e.id }}"{% if choisi ~ '' == e.id ~ '' %} selected{% endif %}>{{ e.libelle }}</option>{% endfor %}
+                            </select>
+                            {% if erreurs['etat.' ~ l.id] is defined %}<p class="champ__erreur">{{ t(erreurs['etat.' ~ l.id]) }}</p>{% endif %}
+                        </div>
+                        <div class="champ">
+                            <label for="commentaire-retour-{{ l.id }}">{{ t('stock.prets.commentaire_retour') }}</label>
+                            <input id="commentaire-retour-{{ l.id }}" name="commentaire_retour[{{ l.id }}]" value="{{ (saisie.commentaire_retour ?? {})[l.id] ?? '' }}" maxlength="2000">
+                        </div>
+                    </div>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    {% if retour_possible %}
+            <button type="submit" class="bouton"><span aria-hidden="true">↩</span> {{ t('stock.prets.actions.retour') }}</button>
+        </form>
+    {% endif %}
+</section>
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('stock.prets.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} %}
+</section>
+{% endblock %}

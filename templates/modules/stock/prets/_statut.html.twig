@@ -1,0 +1,8 @@
+{# Pastille de statut d'un prêt, avec le retard et la réservation à remettre. Variables : pret, aujourdhui. #}
+{% if pret.enRetard(aujourdhui) %}
+    <span class="pastille pastille--alerte">{{ t('stock.prets.en_retard') }}</span>
+{% elseif pret.aRemettre(aujourdhui) %}
+    <span class="pastille pastille--alerte">{{ t('stock.prets.a_remettre') }}</span>
+{% else %}
+    <span class="pastille {{ pret.statut.value in ['clos', 'annule'] ? 'pastille--neutre' : 'pastille--info' }}">{{ t('stock.prets.statuts.' ~ pret.statut.value) }}</span>
+{% endif %}

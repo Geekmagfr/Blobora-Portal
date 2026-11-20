@@ -1,0 +1,22 @@
+<p class="pastilles">
+    <a class="pastille pastille--info" href="/prets?filtre=en_cours">{{ t('stock.prets.compteurs.en_cours', {nombre: donnees.compteurs.en_cours}) }}</a>
+    <a class="pastille {{ donnees.compteurs.en_retard > 0 ? 'pastille--alerte' : 'pastille--neutre' }}" href="/prets?filtre=en_retard">{{ t('stock.prets.compteurs.en_retard', {nombre: donnees.compteurs.en_retard}) }}</a>
+    <a class="pastille {{ donnees.compteurs.a_remettre > 0 ? 'pastille--alerte' : 'pastille--neutre' }}" href="/prets?filtre=a_remettre">{{ t('stock.prets.compteurs.a_remettre', {nombre: donnees.compteurs.a_remettre}) }}</a>
+</p>
+{% if donnees.retards is not empty %}
+    <h3 class="widget-sous-titre">{{ t('stock.widgets.prets.retards') }}</h3>
+    <ul class="widget-liste">
+        {% for l in donnees.retards %}
+            <li><a href="/prets/{{ l.pret.id }}"><span class="code-objet">{{ l.pret.code() }}</span> {{ l.emprunteur }}</a> <span class="note">{{ t('stock.widgets.prets.prevu_le', {date: l.pret.dateRetourPrevue|date('d/m/Y')}) }} · {{ l.codes }}</span></li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% if donnees.a_remettre is not empty %}
+    <h3 class="widget-sous-titre">{{ t('stock.widgets.prets.a_remettre') }}</h3>
+    <ul class="widget-liste">
+        {% for l in donnees.a_remettre %}
+            <li><a href="/prets/{{ l.pret.id }}"><span class="code-objet">{{ l.pret.code() }}</span> {{ l.emprunteur }}</a> <span class="note">{{ l.pret.dateDebut|date('d/m/Y') }} · {{ l.codes }}</span></li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% if donnees.retards is empty and donnees.a_remettre is empty %}<p class="note">{{ t('stock.widgets.prets.rien') }}</p>{% endif %}
