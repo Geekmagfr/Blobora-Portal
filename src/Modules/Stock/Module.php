@@ -9,6 +9,8 @@ use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
 use PortailAsso\Modules\Stock\Console\FixturesObjets;
+use PortailAsso\Modules\Stock\Domain\ActionConfie;
+use PortailAsso\Modules\Stock\Http\ConfiesController;
 use PortailAsso\Modules\Stock\Http\ExportController;
 use PortailAsso\Modules\Stock\Http\LieuxController;
 use PortailAsso\Modules\Stock\Http\ObjetsController;
@@ -95,6 +97,12 @@ final class Module extends ModuleAbstrait
         $routes->post($objet, [ObjetsController::class, 'enregistrer'], ['nom' => 'stock.objets.enregistrer', 'permission' => Permissions::OBJET_MODIFIER]);
         $routes->get($objet.'/deplacer', [ObjetsController::class, 'formulaireDeplacer'], ['nom' => 'stock.objets.deplacer_formulaire', 'permission' => Permissions::OBJET_DEPLACER]);
         $routes->post($objet.'/deplacer', [ObjetsController::class, 'deplacer'], ['nom' => 'stock.objets.deplacer', 'permission' => Permissions::OBJET_DEPLACER]);
+        $actionsConfie = implode('|', array_map(static fn (ActionConfie $a): string => $a->value, ActionConfie::cases()));
+        $routes->post($objet.'/confie/{action:'.$actionsConfie.'}', [ConfiesController::class, 'avancer'], ['nom' => 'stock.confies.avancer', 'permission' => Permissions::CONFIE_GERER]);
+        $routes->post($objet.'/don/proposer', [ConfiesController::class, 'proposerDon'], ['nom' => 'stock.confies.don_proposer', 'permission' => Permissions::CONFIE_GERER]);
+        $routes->post($objet.'/don/retirer', [ConfiesController::class, 'retirerProposition'], ['nom' => 'stock.confies.don_retirer', 'permission' => Permissions::CONFIE_GERER]);
+        $routes->post($objet.'/don/accepter', [ConfiesController::class, 'accepterDon'], ['nom' => 'stock.confies.don_accepter', 'permission' => Permissions::CONFIE_DON]);
+        $routes->post($objet.'/don/refuser', [ConfiesController::class, 'refuserDon'], ['nom' => 'stock.confies.don_refuser', 'permission' => Permissions::CONFIE_DON]);
         $routes->post($objet.'/photos', [PhotosObjetController::class, 'ajouter'], ['nom' => 'stock.objets.photos.ajouter', 'permission' => Permissions::PHOTO_GERER]);
         foreach (['principale', 'monter', 'descendre', 'supprimer'] as $action) {
             $routes->post($photo.'/'.$action, [PhotosObjetController::class, $action], ['nom' => 'stock.objets.photos.'.$action, 'permission' => Permissions::PHOTO_GERER]);
