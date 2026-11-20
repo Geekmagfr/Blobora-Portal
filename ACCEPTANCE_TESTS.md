@@ -153,7 +153,22 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 9.7 | Un objet confié est refusé au prêt (phase 10) et à la vente (phase 13) : garanti par la priorité « confié » du calculateur, testé avec ces phases | AUTO (phases 10, 13) |
 | 9.8 | Fiche d'un objet confié lisible à 360 px : propriétaire, avancement, actions | VPS |
 
-- **Phase 10 — Prêts** : prêt multi-lignes ; réservation à date future ; `UNIQUE(objet_actif_id)` prouvé par un test de concurrence ; retour partiel ; retour dégradé propose une intervention ; prolongation journalisée ; prêts en retard sur le tableau de bord ; caution.
+### Phase 10 — Prêts (`phase-10-prets`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 10.1 | Règles : début pas dans le passé, retour ≥ début, caution (montant, forme obligatoire si montant), codes d'objets nettoyés, prolongation, dégradation par rang d'état | AUTO |
+| 10.2 | Prêt multi-lignes en une opération ; état au départ noté ; disponibilité « Prêté » ; journal du prêt et de chaque objet, emprunteur noté `T-id` | AUTO |
+| 10.3 | Second prêt du même objet refusé (message) ; la base refuse une seconde ligne active ; **concurrence** : une transaction concurrente non validée fait attendre puis refuser (409) le second prêt, sans rien écrire | AUTO |
+| 10.4 | Réservation (début futur) : disponibilité « Réservé », action « Remettre » (état au départ, début ramené au jour), annulation d'une réservation seulement ; conflit de version 409 | AUTO |
+| 10.5 | Retour partiel puis total (clos) ; l'état de l'objet suit le retour ; retour dégradé signalé (avis + journal) ; ligne déjà revenue refusée | AUTO |
+| 10.6 | Prolongation journalisée (ancienne → nouvelle date) ; caution « à rendre » puis rendue | AUTO |
+| 10.7 | Emprunteur créé sur place avec case d'information obligatoire, doublon signalé ; objets refusés expliqués (confié, famille non prêtable, code inconnu) | AUTO |
+| 10.8 | Retards : filtre, alerte sur la fiche, widget « Prêts » du tableau de bord, pastille sur la fiche objet | AUTO |
+| 10.9 | Lecteur : 403 sur toutes les routes de prêt, ni nom d'emprunteur ni widget ; voit seulement « Prêté » | AUTO |
+| 10.10 | Formulaire de prêt et fiche de prêt utilisables à 360 px | VPS |
+| 10.11 | Retour dégradé → proposition de créer une intervention | AUTO (phase 11) |
+
 - **Phase 11 — Interventions** : création depuis la fiche (« Signaler un problème »), priorité, bloquante ou non, vue Atelier triée par priorité puis date, clôture avec proposition d'état, temps passé, intervenant.
 - **Phase 12 — Articles** : quantités par lieu dérivées des mouvements et recalculables ; consommation depuis une intervention dans la même transaction ; `quantite >= 0` ; seuil d'alerte sur le tableau de bord ; récupération de pièce depuis un objet.
 - **Phase 13 — Sorties et ventes** : sortie définitive avec type, tiers (obligatoire selon type), prix ; archives consultables et non modifiables par un bénévole ; `disponibilite_cache` complet et `bin/console stock:verifier-disponibilites` sans écart sur le jeu de test ; tag `v0.2.0`.

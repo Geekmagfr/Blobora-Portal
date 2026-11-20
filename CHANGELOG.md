@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 10 — Prêts
+- **Prêter** depuis la fiche d'un objet ou le menu « Prêts » : un ou plusieurs objets en une opération (codes avec liste de choix), emprunteur existant ou **créé sur place** (case d'information obligatoire, doublons signalés), dates (14 jours proposés), caution (montant et forme), commentaire.
+- **Réservation** quand le début est futur ; action **« Remettre à l'emprunteur »** le jour venu (décision du 20/11/2026) ; annulation d'une réservation.
+- **Retours** partiels ou complets avec l'état constaté ; l'état de l'objet suit ; **retour dégradé signalé** (la proposition d'intervention arrive en phase 11) ; le prêt se clôt au dernier retour.
+- **Prolongation** journalisée ; **caution rendue** datée.
+- **Exclusivité** : un objet n'a qu'un prêt actif, garanti par la base (`UNIQUE(objet_actif_id)`), y compris en concurrence (test dédié).
+- **Retards** : filtre, alerte sur la fiche du prêt et de l'objet, widget « Prêts » du tableau de bord (en cours, en retard, à remettre).
+- Liste des prêts filtrable (statut, retard, à remettre, recherche emprunteur / objet / numéro) ; prêts sur la fiche du tiers.
+- Permissions `stock.pret.consulter` et `stock.pret.creer` (bénévole) ; le lecteur voit seulement « Prêté ».
+- Nouvelle liste administrable « Modes de caution ».
+- Migration `stock/0006_prets`.
+- Styles des alertes « information » et « attention » (utilisées depuis la phase 9 sans style).
+
 ### Phase 9 — Objets confiés
 - **Dépôt** d'un objet par son propriétaire : mode d'entrée « Confié par son propriétaire » à la création, propriétaire (tiers) obligatoire, mouvement « Dépôt ».
 - **Avancement manuel** sur la fiche (décision du 20/11/2026) : « Commencer la réparation », « Prêt à récupérer », « Rendre au propriétaire » ; frise des étapes (déposé, en cours, à récupérer, rendu). Les interventions (phase 11) prendront le relais.
