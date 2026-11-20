@@ -111,7 +111,7 @@ Boutons avec **icône + libellé texte** (pas d'émojis seuls : rendu variable e
 
 ### 4.1. Familles et catégories
 
-Deux familles au départ : **Vélo** et **Accessoire**. Chaque objet appartient à une **catégorie** de sa famille. Les catégories sont gérées par l'administrateur.
+Deux familles au départ : **Vélo** et **Accessoire**. Chaque objet appartient à une **catégorie** de sa famille. Les familles et les catégories sont gérées par les gestionnaires (décision du 20/11/2026) ; une famille peut être ajoutée (ex. « Trottinette ») et n'est jamais supprimée.
 
 - Vélo : ville, VAE, VTT, enfant, cargo, route, pliant, randonnée, draisienne, tandem, autre…
 - Accessoire : casque, antivol, éclairage, pompe, porte-bagages, panier, sacoche, remorque, siège enfant, béquille, roue, selle, pédales, matériel d'atelier, autre…
@@ -217,9 +217,9 @@ Règles :
 
 ### 7.2. Listes de valeurs
 
-L'administrateur gère les valeurs de : états, destinations, catégories, types d'intervention, modes d'entrée, types de sortie, qualités de tiers, priorités. Une valeur utilisée ne peut être supprimée, seulement désactivée ou **fusionnée** dans une autre (fusion journalisée).
+Les gestionnaires (et l'administrateur) gèrent les valeurs de : états, destinations, catégories, types d'intervention, modes d'entrée, types de sortie, qualités de tiers, priorités. Une valeur utilisée ne peut être supprimée, seulement désactivée ou **fusionnée** dans une autre (fusion journalisée).
 
-Les utilisateurs non administrateurs choisissent dans les listes sans les modifier.
+Lecteurs et bénévoles choisissent dans les listes sans les modifier.
 
 ---
 
