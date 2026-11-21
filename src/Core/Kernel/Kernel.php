@@ -15,6 +15,7 @@ use PortailAsso\Core\Http\Controller\ConnexionController;
 use PortailAsso\Core\Http\Controller\ConsultationPubliqueController;
 use PortailAsso\Core\Http\Controller\CorbeilleController;
 use PortailAsso\Core\Http\Controller\CronController;
+use PortailAsso\Core\Http\Controller\DemoController;
 use PortailAsso\Core\Http\Controller\InstallationController;
 use PortailAsso\Core\Http\Controller\JournalController;
 use PortailAsso\Core\Http\Controller\ListesController;
@@ -40,6 +41,7 @@ use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
 use PortailAsso\Core\Infrastructure\Persistence\ReferencesListesNoyau;
 use PortailAsso\Core\Infrastructure\Persistence\TentativeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
+use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\MaintenanceMiddleware;
 use PortailAsso\Core\Kernel\Http\Pipeline;
@@ -52,9 +54,11 @@ use PortailAsso\Core\Service\ConservationDonnees;
 use PortailAsso\Core\Service\FichierService;
 use PortailAsso\Core\Service\GestionChamps;
 use PortailAsso\Core\Service\GestionCorbeille;
+use PortailAsso\Core\Service\GestionDemo;
 use PortailAsso\Core\Service\GestionListes;
 use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\GestionVues;
+use PortailAsso\Core\Service\PhotoService;
 use PortailAsso\Core\Service\Publications;
 use PortailAsso\Core\Taches\Planificateur;
 use PortailAsso\Core\Taches\PurgeCorbeille;
@@ -227,6 +231,16 @@ final class Kernel
             $c->get(GestionTiers::class),
             $registre->liensTiers($c),
         ));
+        $c->definir(GestionDemo::class, static fn (Container $c): GestionDemo => new GestionDemo(
+            $c->get(Connexion::class),
+            $c->get(ParametreDepot::class),
+            $c->get(UtilisateurDepot::class),
+            $c->get(GestionTiers::class),
+            $c->get(ListeDepot::class),
+            $c->get(PhotoService::class),
+            $c->get(JournalWriter::class),
+            $registre->jeuxDemo($c),
+        ));
         $c->definir(Publications::class, static fn (Container $c): Publications => new Publications($registre->publications($c)));
         $c->definir(GestionCorbeille::class, static fn (Container $c): GestionCorbeille => new GestionCorbeille(
             $registre->corbeilles($c),
@@ -240,7 +254,7 @@ final class Kernel
         $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);
         $c->definir(SessionMiddleware::class, static fn (Container $c): SessionMiddleware => new SessionMiddleware(
             $c->get(\PortailAsso\Core\Infrastructure\Persistence\SessionDepot::class),
-            $c->get(\PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot::class),
+            $c->get(UtilisateurDepot::class),
             $c->get(ParametreDepot::class),
             $c->get(LoggerInterface::class),
             $https,
@@ -352,6 +366,10 @@ final class Kernel
             $parametres = ['permission' => PermissionsNoyau::PARAMETRES_GERER];
             $r->get('/admin/parametres', [ParametresController::class, 'formulaire'], ['nom' => 'core.parametres'] + $parametres);
             $r->post('/admin/parametres', [ParametresController::class, 'enregistrer'], ['nom' => 'core.parametres.enregistrer'] + $parametres);
+            $demo = ['permission' => PermissionsNoyau::DEMO_GERER];
+            $r->get('/admin/demo', [DemoController::class, 'page'], ['nom' => 'core.demo'] + $demo);
+            $r->post('/admin/demo/charger', [DemoController::class, 'charger'], ['nom' => 'core.demo.charger'] + $demo);
+            $r->post('/admin/demo/supprimer', [DemoController::class, 'supprimer'], ['nom' => 'core.demo.supprimer'] + $demo);
             $r->get('/admin/public', [ConsultationPubliqueController::class, 'formulaire'], ['nom' => 'core.public'] + $parametres);
             $r->post('/admin/public', [ConsultationPubliqueController::class, 'enregistrer'], ['nom' => 'core.public.enregistrer'] + $parametres);
             $r->get('/api/v1/public/sante', [ConsultationPubliqueController::class, 'sante'], ['nom' => 'core.api.public.sante', 'public' => true, 'middlewares' => [ConsultationPubliqueMiddleware::class]]);
@@ -568,21 +586,22 @@ final class Kernel
     /**
      * Nom et logo de l'association pour la mise en page (vides si la base n'est pas joignable).
      *
-     * @return array{nom: ?string, logo: ?string}
+     * @return array{nom: ?string, logo: ?string, demo: bool}
      */
     public function association(): array
     {
         if (!$this->config->estInstallee() || '' === $this->config->chaine('db.dsn')) {
-            return ['nom' => null, 'logo' => null];
+            return ['nom' => null, 'logo' => null, 'demo' => false];
         }
         try {
             $parametres = $this->conteneur->get(ParametreDepot::class);
             $nom = $parametres->lire('association.nom');
             $logo = $parametres->lire('association.logo');
 
-            return ['nom' => \is_string($nom) ? $nom : null, 'logo' => \is_string($logo) ? $logo : null];
+            // « demo » : bannière du mode démonstration sur toutes les pages (SPECIFICATION.md §22.5).
+            return ['nom' => \is_string($nom) ? $nom : null, 'logo' => \is_string($logo) ? $logo : null, 'demo' => true === $parametres->lire(GestionDemo::PARAMETRE, false)];
         } catch (\PDOException) {
-            return ['nom' => null, 'logo' => null];
+            return ['nom' => null, 'logo' => null, 'demo' => false];
         }
     }
 

@@ -17,6 +17,8 @@ final class Utilisateur
         public readonly ?\DateTimeImmutable $derniereConnexion,
         public readonly ?\DateTimeImmutable $anonymiseLe,
         public readonly int $version,
+        /** Compte de démonstration (SPECIFICATION.md §22.5) : ce qu'il crée part avec la démo. */
+        public readonly bool $estDemo = false,
     ) {
     }
 

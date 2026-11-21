@@ -349,3 +349,10 @@ form.en-ligne { display: inline-block; margin-left: .5rem; }
 .catalogue__detail { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; font-size: .9rem; }
 .public-prix { font-size: 1.25rem; font-weight: 700; }
 .public-contact { margin-top: 2rem; }
+
+/* Mode démonstration (phase 20) */
+.bandeau-demo { margin: 0; padding: .6rem 1rem; text-align: center; background: #fff4cc; color: #5c4400; border-bottom: 1px solid #e6cf7a; font-weight: 600; }
+.bandeau-demo a { color: inherit; }
+.comptes-demo { border-collapse: collapse; }
+.comptes-demo th, .comptes-demo td { padding: .4rem .8rem; border-bottom: 1px solid var(--couleur-bordure); text-align: left; }
+.comptes-demo code { font-size: 1.05rem; }

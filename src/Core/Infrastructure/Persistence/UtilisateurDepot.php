@@ -10,7 +10,7 @@ use PortailAsso\Core\Domain\Securite\Utilisateur;
 /** Accès à la table `utilisateurs`. Requêtes préparées exclusivement. */
 final class UtilisateurDepot
 {
-    private const COLONNES = 'id, identifiant, nom_affiche, email, role, actif, doit_changer_mdp, derniere_connexion_le, anonymise_le, version';
+    private const COLONNES = 'id, identifiant, nom_affiche, email, role, actif, doit_changer_mdp, derniere_connexion_le, anonymise_le, version, is_demo';
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -167,6 +167,7 @@ final class UtilisateurDepot
             $date($ligne['derniere_connexion_le']),
             $date($ligne['anonymise_le']),
             (int) $ligne['version'],
+            1 === (int) ($ligne['is_demo'] ?? 0),
         );
     }
 }

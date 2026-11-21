@@ -108,11 +108,11 @@
             {% endfor %}
         {% endif %}
         {% if erreurs.modules is defined %}<p class="champ__erreur">{{ t(erreurs.modules) }}</p>{% endif %}
-        <label class="case case--inactive">
-            <input type="checkbox" name="demo" value="1" disabled aria-describedby="aide-demo">
+        <label class="case">
+            <input type="checkbox" name="demo" value="1" aria-describedby="aide-demo"{% if (saisie.demo ?? '') == '1' %} checked{% endif %}>
             {{ t('core.installation.demo.libelle') }}
         </label>
-        <p class="champ__aide" id="aide-demo">{{ t('core.installation.demo.indisponible') }}</p>
+        <p class="champ__aide" id="aide-demo">{{ t('core.installation.demo.aide') }}</p>
     </fieldset>
 
     <div class="actions">

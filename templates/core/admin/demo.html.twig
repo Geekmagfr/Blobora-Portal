@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.demo.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.demo.titre') }}</h1>
+<p>{{ t('core.demo.introduction') }}</p>
+
+{% if erreur %}
+    <div class="alerte alerte--erreur" role="alert">{{ t(erreur) }}</div>
+{% endif %}
+
+{% if comptes is not empty %}
+    <section class="carte" aria-labelledby="titre-comptes">
+        <h2 id="titre-comptes">{{ t('core.demo.comptes.titre') }}</h2>
+        <div class="alerte alerte--alerte" role="status">{{ t('core.demo.comptes.une_fois') }}</div>
+        <table class="comptes-demo">
+            <thead><tr><th scope="col">{{ t('core.demo.comptes.role') }}</th><th scope="col">{{ t('core.demo.comptes.identifiant') }}</th><th scope="col">{{ t('core.demo.comptes.mot_de_passe') }}</th></tr></thead>
+            <tbody>
+                {% for compte in comptes %}
+                    <tr><td>{{ t('core.roles.' ~ compte.role) }}</td><td><code>{{ compte.identifiant }}</code></td><td><code>{{ compte.mot_de_passe }}</code></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endif %}
+
+{% if not disponible %}
+    <p class="note">{{ t('core.demo.erreurs.indisponible') }}</p>
+{% elseif not actif %}
+    <section class="carte" aria-labelledby="titre-charger">
+        <h2 id="titre-charger">{{ t('core.demo.charger.titre') }}</h2>
+        <p>{{ t('core.demo.charger.contenu') }}</p>
+        {% if reelles is not empty %}
+            <p>{{ t('core.demo.erreurs.donnees_reelles') }}</p>
+            <ul>{% for cle, nombre in reelles %}<li>{{ t(cle, {nombre: nombre}) }}</li>{% endfor %}</ul>
+        {% else %}
+            <form method="post" action="/admin/demo/charger">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <button type="submit" class="bouton"><span aria-hidden="true">🧪</span> {{ t('core.demo.charger.bouton') }}</button>
+            </form>
+        {% endif %}
+    </section>
+{% else %}
+    <section class="carte" aria-labelledby="titre-supprimer">
+        <h2 id="titre-supprimer">{{ t('core.demo.supprimer.titre') }}</h2>
+        <p>{{ t('core.demo.supprimer.contenu') }}</p>
+        {% if liens is not empty %}
+            <div class="alerte alerte--alerte" role="status">
+                <p>{{ t('core.demo.erreurs.liens') }}</p>
+                <ul>{% for lien in liens %}<li>{{ t(lien.cle, {nombre: lien.nombre}) }}</li>{% endfor %}</ul>
+            </div>
+        {% elseif compte_demo %}
+            <p class="note">{{ t('core.demo.erreurs.compte_demo') }}</p>
+        {% else %}
+            <form method="post" action="/admin/demo/supprimer">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <label class="case"><input type="checkbox" name="confirmer" value="1" required> {{ t('core.demo.supprimer.confirmer') }}</label>
+                <div class="actions">
+                    <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('core.demo.supprimer.bouton') }}</button>
+                </div>
+            </form>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

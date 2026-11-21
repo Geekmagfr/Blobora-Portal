@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Http\Controller;
 
+use PortailAsso\Core\Install\DemoApresInstallation;
 use PortailAsso\Core\Install\DonneesInstallation;
 use PortailAsso\Core\Install\Installateur;
 use PortailAsso\Core\Install\JetonFormulaire;
@@ -80,13 +81,21 @@ final class InstallationController
 
         $resultats = $installateur->installer($donnees);
         $reussie = Installateur::reussie($resultats);
+        [$comptesDemo, $erreurDemo] = $reussie && $donnees->demo
+            ? DemoApresInstallation::charger($this->kernel->racine(), $this->modules, $donnees->adminIdentifiant)
+            : [[], null];
 
         $reponse = $this->vues->reponse('installation/resultat.html.twig', [
             'resultats' => $resultats,
             'reussie' => $reussie,
+            'demo_comptes' => $comptesDemo,
+            'demo_erreur' => $erreurDemo,
             'jeton' => JetonFormulaire::lireOuCreer($requete),
             'saisie' => $this->saisieAffichable($saisie),
         ], $requete, $reussie ? 200 : 500);
+        if ([] !== $comptesDemo) {
+            $reponse->avecEntete('Cache-Control', 'no-store');
+        }
 
         return JetonFormulaire::poser($reponse, JetonFormulaire::lireOuCreer($requete), $requete->estSecurisee());
     }

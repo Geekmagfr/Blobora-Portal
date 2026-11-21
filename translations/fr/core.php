@@ -87,6 +87,7 @@ return [
         'demo' => [
             'libelle' => 'Charger des données de démonstration',
             'indisponible' => 'Pas encore disponible : les données de démonstration arriveront avec les modules.',
+            'aide' => 'Objets, pièces, prêts, interventions et personnes fictives, avec quatre comptes de démonstration (un par rôle) dont les mots de passe s\'afficheront une seule fois. Tout se supprime ensuite en un clic, sans toucher aux données réelles.',
         ],
         'actions' => [
             'tester' => 'Tester la connexion',
@@ -115,6 +116,7 @@ return [
             'aucun_module' => 'aucun module choisi',
             'demo_non_demandee' => 'non demandées',
             'demo_indisponible' => 'pas encore disponibles',
+            'demo_apres' => 'chargées juste après l\'installation',
             'statuts' => [
                 'faite' => 'Fait',
                 'deja_faite' => 'Déjà fait',
@@ -192,6 +194,7 @@ return [
         'tiers_modifier' => 'Modifier un tiers',
         'tiers_anonymiser' => 'Anonymiser un tiers',
         'tiers_exporter' => 'Exporter la liste des tiers (CSV)',
+        'demo_gerer' => 'Charger ou supprimer les données de démonstration',
     ],
     'actions' => [
         'enregistrer' => 'Enregistrer',
@@ -1028,6 +1031,49 @@ return [
             'origine' => 'Adresse non valable : indiquez par exemple https://www.mon-asso.fr, sans chemin.',
             'origines_max' => 'Trop d\'adresses.',
             'contact' => 'Texte de contact trop long.',
+        ],
+    ],
+    'demo' => [
+        'titre' => 'Démonstration',
+        'bandeau' => 'Mode démonstration : les objets, personnes et prêts affichés sont fictifs.',
+        'gerer' => 'Gérer la démonstration',
+        'resume' => 'charger ou supprimer les données de démonstration.',
+        'introduction' => 'Les données de démonstration permettent de découvrir le portail : objets, pièces, prêts, interventions, kits et lots, personnes fictives et quatre comptes de démonstration. Elles sont marquées et se suppriment sans toucher aux données réelles.',
+        'charger' => [
+            'titre' => 'Charger la démonstration',
+            'contenu' => 'Possible seulement tant que le portail ne contient aucune donnée réelle (objets, pièces, prêts, personnes…). Tout ce que les comptes de démonstration créeront ensuite fera partie de la démonstration.',
+            'bouton' => 'Charger les données de démonstration',
+        ],
+        'supprimer' => [
+            'titre' => 'Supprimer la démonstration',
+            'contenu' => 'Supprime les données de démonstration et tout ce que les comptes de démonstration ont créé ; ces comptes sont anonymisés. Les données réelles, les comptes réels et le journal ne sont pas touchés.',
+            'confirmer' => 'Je confirme la suppression définitive des données de démonstration.',
+            'bouton' => 'Supprimer la démonstration',
+        ],
+        'comptes' => [
+            'titre' => 'Comptes de démonstration',
+            'une_fois' => 'Notez ces mots de passe maintenant : ils ne seront plus jamais affichés. Pour en changer, passez par Utilisateurs.',
+            'role' => 'Rôle',
+            'identifiant' => 'Identifiant',
+            'mot_de_passe' => 'Mot de passe',
+        ],
+        'supprimee' => 'Démonstration supprimée : les données réelles sont intactes.',
+        'reelles' => [
+            'tiers' => '{nombre} personne(s) ou organisation(s)',
+        ],
+        'liens' => [
+            'photos' => '{nombre} photo(s) ajoutée(s) par un compte réel sur une fiche de démonstration',
+        ],
+        'erreurs' => [
+            'indisponible' => 'Aucun module actif ne fournit de données de démonstration.',
+            'deja_chargee' => 'La démonstration est déjà chargée.',
+            'absente' => 'La démonstration n\'est pas chargée.',
+            'donnees_reelles' => 'Le portail contient déjà des données réelles : la démonstration ne peut pas être chargée.',
+            'liens' => 'Des données réelles sont liées aux données de démonstration : supprimer la démonstration les modifierait. Corrigez d\'abord ces fiches :',
+            'compte_demo' => 'Un compte de démonstration ne peut pas supprimer la démonstration : connectez-vous avec un compte administrateur réel.',
+            'confirmer' => 'Cochez la case de confirmation.',
+            'chargement' => 'Le chargement a échoué ; le détail est dans le journal des erreurs.',
+            'installation' => 'Le portail est installé, mais la démonstration n\'a pas été chargée :',
         ],
     ],
 ];

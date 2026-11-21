@@ -39,6 +39,9 @@ final class PermissionsNoyau
 
     public const TIERS_EXPORTER = 'core.tiers.exporter';
 
+    /** Mode démonstration : charger ou supprimer le jeu de démo (administrateur, SPECIFICATION.md §22.5). */
+    public const DEMO_GERER = 'core.demo.gerer';
+
     /** @return array<string, string> code => clé de traduction du libellé */
     public static function toutes(): array
     {
@@ -56,6 +59,7 @@ final class PermissionsNoyau
             self::TIERS_MODIFIER => 'core.permissions.tiers_modifier',
             self::TIERS_ANONYMISER => 'core.permissions.tiers_anonymiser',
             self::TIERS_EXPORTER => 'core.permissions.tiers_exporter',
+            self::DEMO_GERER => 'core.permissions.demo_gerer',
         ];
     }
 
@@ -71,7 +75,7 @@ final class PermissionsNoyau
             Role::Lecteur->value => [self::COMPTE_PERSONNEL],
             Role::Benevole->value => [self::TIERS_CONSULTER, self::TIERS_CREER, self::TIERS_MODIFIER],
             Role::Gestionnaire->value => [self::LISTES_GERER, self::TIERS_ANONYMISER, self::TIERS_EXPORTER, self::CORBEILLE_GERER, self::VUES_PARTAGEES_GERER],
-            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER, self::CHAMPS_GERER],
+            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER, self::CHAMPS_GERER, self::DEMO_GERER],
         ];
     }
 }
