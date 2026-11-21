@@ -13,6 +13,7 @@ use PortailAsso\Modules\Stock\Console\FixturesObjets;
 use PortailAsso\Modules\Stock\Console\IndexerChamps;
 use PortailAsso\Modules\Stock\Console\RecalculerQuantites;
 use PortailAsso\Modules\Stock\Console\VerifierDisponibilites;
+use PortailAsso\Modules\Stock\Demo\JeuDemoStock;
 use PortailAsso\Modules\Stock\Domain\ActionConfie;
 use PortailAsso\Modules\Stock\Http\Api\PublicApiController;
 use PortailAsso\Modules\Stock\Http\ArticlesController;
@@ -116,6 +117,11 @@ final class Module extends ModuleAbstrait
     public function corbeilles(Container $conteneur): array
     {
         return [$conteneur->get(CorbeilleObjets::class), $conteneur->get(CorbeilleArticles::class), $conteneur->get(CorbeilleRegroupements::class)];
+    }
+
+    public function jeuxDemo(Container $conteneur): array
+    {
+        return [$conteneur->get(JeuDemoStock::class)];
     }
 
     public function publications(Container $conteneur): array
