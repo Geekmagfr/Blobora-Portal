@@ -16,6 +16,7 @@
     {% if application %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
     {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'core.applications.champs.nom', aide: 'core.applications.aides.nom', valeur: valeurs.nom, attributs: {maxlength: 100}, erreur: erreurs.nom ?? null} only %}
     {% include 'composants/champ.html.twig' with {nom: 'adresses', libelle: 'core.applications.champs.adresses', aide: http_autorise ? 'core.applications.aides.adresses_http' : 'core.applications.aides.adresses', type: 'textarea', lignes: 3, valeur: valeurs.adresses, erreur: erreurs.adresses ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'deconnexion', libelle: 'core.applications.champs.deconnexion', aide: 'core.applications.aides.deconnexion', valeur: valeurs.deconnexion ?? '', requis: false, attributs: {maxlength: 500, inputmode: 'url'}, erreur: erreurs.deconnexion ?? null} only %}
     {% include 'composants/champ.html.twig' with {nom: 'role', libelle: 'core.applications.champs.role', aide: 'core.applications.aides.role', type: 'select', options: options_roles, valeur: valeurs.role, erreur: erreurs.role ?? null} only %}
     {% if application %}
         <label class="case"><input type="checkbox" name="active" value="1"{% if valeurs.active %} checked{% endif %}> {{ t('core.applications.champs.active') }}</label>

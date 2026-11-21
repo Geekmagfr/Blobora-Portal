@@ -182,6 +182,8 @@ final class GestionDemo
             foreach ($comptes as $id) {
                 $pdo->prepare('DELETE FROM vues_enregistrees WHERE utilisateur_id = :id')->execute(['id' => $id]);
                 $pdo->prepare('DELETE FROM sessions WHERE utilisateur_id = :id')->execute(['id' => $id]);
+                $pdo->prepare('DELETE FROM groupes_membres WHERE utilisateur_id = :id')->execute(['id' => $id]);
+                $pdo->prepare('UPDATE oidc_jetons SET revoque = 1 WHERE utilisateur_id = :id')->execute(['id' => $id]);
                 $this->utilisateurs->anonymiser($id);
             }
             foreach ($this->jeux as $jeu) {

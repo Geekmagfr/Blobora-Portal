@@ -12,7 +12,7 @@ use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Service\Identite\ContexteOidc;
 
 /**
- * Portées OpenID Connect acceptées : openid (obligatoire), profile, email.
+ * Portées OpenID Connect acceptées : openid (obligatoire), profile, email, groups.
  *
  * Au point « jeton », le code est **réclamé** ici de façon atomique (avant
  * qu'un jeton soit émis) : deux échanges simultanés du même code ne peuvent
@@ -20,7 +20,7 @@ use PortailAsso\Core\Service\Identite\ContexteOidc;
  */
 final class DepotPortees implements ScopeRepositoryInterface
 {
-    public const PORTEES = ['openid', 'profile', 'email'];
+    public const PORTEES = ['openid', 'profile', 'email', 'groups'];
 
     public function __construct(
         private readonly Connexion $connexion,

@@ -247,11 +247,15 @@ sudo -u www-data php occ app:install user_oidc        # « OpenID Connect user b
 sudo -u www-data php occ user_oidc:provider portail \
     --clientid='<identifiant>' --clientsecret='<secret>' \
     --discoveryuri='https://<portail>/.well-known/openid-configuration' \
-    --mapping-display-name=name --mapping-email=email
+    --mapping-display-name=name --mapping-email=email \
+    --scope='openid email profile groups' --group-provisioning=1 --mapping-groups=groups
 ```
 
-Le bouton « Se connecter avec portail » apparaît sur la page de connexion de Nextcloud ; la connexion locale et les autres comptes restent inchangés (instance partagée : ne pas imposer la redirection automatique). Les groupes et la déconnexion à distance viennent en phase 25.
+**Groupes** (phase 25) : à chaque connexion, Nextcloud reçoit les groupes du membre (un par rôle, et les groupes libres de Paramètres → Groupes), affichés avec le préfixe (« LET — Bénévoles »). Créez dans Talk des conversations **réservées à ces groupes**. Ne réglez **pas** de « liste blanche de groupes » (`--group-whitelist-regex`) : avec les identifiants uniques de `user_oidc`, elle empêche Nextcloud de retirer un membre d'un groupe qu'il a quitté dans le portail. Seuls les comptes créés par le portail reçoivent ces groupes ; les autres communautés ne sont pas touchées.
 
+**Déconnexion à distance** : dans le portail, fiche de l'application, « Adresse de déconnexion » = `https://<votre-nextcloud>/apps/user_oidc/backchannel-logout/portail` (le dernier mot est l'identifiant choisi dans `occ user_oidc:provider` ; ajoutez `/index.php` si votre Nextcloud l'utilise dans ses adresses). Désactiver, anonymiser ou rétrograder un compte, lui donner un mot de passe provisoire ou fermer ses sessions ferme alors aussitôt ses sessions Nextcloud. Le portail doit pouvoir joindre Nextcloud (extension PHP `curl`, ou `allow_url_fopen`).
+
+Le bouton « Se connecter avec portail » apparaît sur la page de connexion de Nextcloud ; la connexion locale et les autres comptes restent inchangés (instance partagée : ne pas imposer la redirection automatique). 
 Si Nextcloud et le portail sont sur le **même serveur** et que Nextcloud refuse d'appeler le portail (adresse locale), ajouter `'allow_local_remote_servers' => true` dans `config/config.php` de Nextcloud. La recette automatisée (`tests/e2e/nextcloud.sh`) rejoue tout ce parcours contre un vrai Nextcloud.
 
 ## 9. Sauvegarde et restauration

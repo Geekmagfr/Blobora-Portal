@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 25 — Groupes et déconnexion à distance
+- **Paramètres → Groupes** (administrateur) : **préfixe** des groupes (par défaut les initiales de l'association, « LET — »), aperçu des groupes transmis, **groupes libres** (Bureau, Atelier…) avec leurs membres, archivage.
+- Les applications connectées reçoivent les **groupes** de chaque membre (portée `groups`) : un par rôle (un gestionnaire est aussi « Bénévoles » et « Lecteurs ») et ses groupes libres, avec un identifiant stable — renommer un groupe ou changer le préfixe ne casse pas les conversations Talk.
+- **Déconnexion à distance** : adresse de déconnexion par application ; désactiver, anonymiser, rétrograder un compte, lui donner un mot de passe provisoire ou fermer ses sessions ferme aussitôt ses sessions Nextcloud (OpenID Connect Back-Channel Logout). Un compte désactivé quitte ses groupes.
+- Recette contre un vrai Nextcloud étendue : groupes créés avec le préfixe, groupe libre ajouté, session fermée par la désactivation.
+- Migration `core/0011_groupes` ; permission `core.groupe.gerer`.
+
 ### Phase 24 — Fournisseur d'identité
 - Le portail devient **fournisseur d'identité OpenID Connect** : les applications connectées (Nextcloud avec `user_oidc`…) proposent « Se connecter avec le portail ».
 - **Paramètres → Applications connectées** (administrateur) : nom, adresses de retour, **rôle minimal** (Bénévole et plus par défaut), suspension, secret **affiché une seule fois** et renouvelable ; adresse de découverte à recopier.

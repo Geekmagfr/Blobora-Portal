@@ -36,14 +36,14 @@ final class GestionApplications
      */
     public function creer(array $saisie, Utilisateur $auteur): array
     {
-        [$nom, $adresses, $role, $erreurs] = $this->valider($saisie);
+        [$nom, $adresses, $role, $erreurs, $deconnexion] = $this->valider($saisie);
         if ([] !== $erreurs) {
             return [null, null, $erreurs];
         }
         $secret = self::aleatoire(32);
         $clientId = bin2hex(random_bytes(16));
-        $id = $this->connexion->transaction(function () use ($nom, $adresses, $role, $clientId, $secret, $auteur): int {
-            $id = $this->applications->creer($nom, $clientId, password_hash($secret, PASSWORD_DEFAULT), $adresses, $role);
+        $id = $this->connexion->transaction(function () use ($nom, $adresses, $role, $clientId, $secret, $auteur, $deconnexion): int {
+            $id = $this->applications->creer($nom, $clientId, password_hash($secret, PASSWORD_DEFAULT), $adresses, $role, $deconnexion);
             $this->journal->ecrire($auteur, self::TYPE, 'creation', ['entite_id' => $id, 'entite_code' => $nom, 'contexte' => ['role_minimal' => $role->value, 'adresses' => $adresses]]);
 
             return $id;
@@ -59,7 +59,7 @@ final class GestionApplications
      */
     public function modifier(Application $application, array $saisie, Utilisateur $auteur): array
     {
-        [$nom, $adresses, $role, $erreurs] = $this->valider($saisie);
+        [$nom, $adresses, $role, $erreurs, $deconnexion] = $this->valider($saisie);
         if ([] !== $erreurs) {
             return $erreurs;
         }
@@ -69,11 +69,12 @@ final class GestionApplications
             'nom' => [$application->nom, $nom],
             'adresses_retour' => [implode(' ', $application->adressesRetour), implode(' ', $adresses)],
             'role_minimal' => [$application->roleMinimal->value, $role->value],
+            'adresse_deconnexion' => [$application->adresseDeconnexion, $deconnexion],
             'active' => [$application->active, $active],
         ], static fn (array $c): bool => $c[0] !== $c[1]);
 
-        $enregistre = $this->connexion->transaction(function () use ($application, $version, $nom, $adresses, $role, $active, $changements, $auteur): bool {
-            if (!$this->applications->modifier($application->id, $version, $nom, $adresses, $role, $active)) {
+        $enregistre = $this->connexion->transaction(function () use ($application, $version, $nom, $adresses, $role, $active, $changements, $auteur, $deconnexion): bool {
+            if (!$this->applications->modifier($application->id, $version, $nom, $adresses, $role, $active, $deconnexion)) {
                 return false;
             }
             $this->journal->ecrireModifications($auteur, self::TYPE, $application->id, $nom, $changements);
@@ -99,14 +100,15 @@ final class GestionApplications
     /**
      * @param array<string, mixed> $saisie
      *
-     * @return array{0: string, 1: list<string>, 2: \PortailAsso\Core\Domain\Securite\Role, 3: array<string, string>}
+     * @return array{0: string, 1: list<string>, 2: \PortailAsso\Core\Domain\Securite\Role, 3: array<string, string>, 4: ?string}
      */
     private function valider(array $saisie): array
     {
         [$nom, $erreurNom] = ReglesApplication::nom(\is_string($saisie['nom'] ?? null) ? $saisie['nom'] : '');
         [$adresses, $erreurAdresses] = ReglesApplication::adressesRetour(\is_string($saisie['adresses'] ?? null) ? $saisie['adresses'] : '', $this->emetteur->httpAutorise());
+        [$deconnexion, $erreurDeconnexion] = ReglesApplication::adresseDeconnexion(\is_string($saisie['deconnexion'] ?? null) ? $saisie['deconnexion'] : '', $this->emetteur->httpAutorise());
 
-        return [$nom, $adresses, ReglesApplication::role($saisie['role'] ?? null), array_filter(['nom' => $erreurNom, 'adresses' => $erreurAdresses])];
+        return [$nom, $adresses, ReglesApplication::role($saisie['role'] ?? null), array_filter(['nom' => $erreurNom, 'adresses' => $erreurAdresses, 'deconnexion' => $erreurDeconnexion]), $deconnexion];
     }
 
     private static function aleatoire(int $octets): string

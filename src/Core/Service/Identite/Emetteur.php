@@ -15,15 +15,26 @@ use PortailAsso\Core\Kernel\Http\Request;
  */
 final class Emetteur
 {
+    /** Origine de la requête en cours (mémorisée par le noyau), quand app.url n'est pas réglée. */
+    private string $origine = '';
+
     public function __construct(private readonly Config $config)
     {
     }
 
-    public function adresse(Request $requete): string
+    public function surRequete(Request $requete): void
+    {
+        $this->origine = $requete->origine();
+    }
+
+    public function adresse(?Request $requete = null): string
     {
         $url = rtrim($this->config->chaine('app.url'), '/');
+        if ('' !== $url) {
+            return $url;
+        }
 
-        return '' !== $url ? $url : $requete->origine();
+        return null !== $requete ? $requete->origine() : $this->origine;
     }
 
     public function disponible(Request $requete): bool

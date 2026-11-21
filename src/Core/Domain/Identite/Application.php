@@ -22,6 +22,8 @@ final class Application
         public readonly bool $active,
         public readonly int $version,
         public readonly \DateTimeImmutable $creeLe,
+        /** Déconnexion « back-channel » (null : l'application n'est pas prévenue). */
+        public readonly ?string $adresseDeconnexion = null,
     ) {
     }
 

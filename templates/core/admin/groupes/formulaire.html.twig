@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% set titre = groupe ? groupe.nom : t('core.groupes.nouveau.titre') %}
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/groupes">← {{ t('core.groupes.titre') }}</a></p>
+<h1>{{ titre }}</h1>
+{% if erreurs.version is defined %}
+    <div class="alerte alerte--erreur" role="alert">{{ t(erreurs.version) }}</div>
+{% endif %}
+<form method="post" action="{{ groupe ? '/admin/groupes/' ~ groupe.id : '/admin/groupes' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if groupe %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'core.groupes.champs.nom', aide: 'core.groupes.aides.nom', valeur: valeurs.nom, attributs: {maxlength: 80}, erreur: erreurs.nom ?? null} only %}
+    <p class="note">{{ t('core.groupes.transmis_sous', {nom: prefixe ~ (valeurs.nom ?: '…')}) }}</p>
+    {% include 'composants/champ.html.twig' with {nom: 'description', libelle: 'core.groupes.champs.description', valeur: valeurs.description, requis: false, attributs: {maxlength: 255}, erreur: erreurs.description ?? null} only %}
+    {% if groupe %}
+        <label class="case"><input type="checkbox" name="actif" value="1"{% if valeurs.actif %} checked{% endif %}> {{ t('core.groupes.champs.actif') }}</label>
+        <fieldset>
+            <legend>{{ t('core.groupes.champs.membres') }}</legend>
+            {% if comptes is empty %}
+                <p class="note">{{ t('core.groupes.aucun_compte') }}</p>
+            {% endif %}
+            {% for compte in comptes %}
+                <label class="case"><input type="checkbox" name="membres[]" value="{{ compte.id }}"{% if compte.id in valeurs.membres %} checked{% endif %}> {{ compte.nomAffiche }} <span class="note">({{ t('core.roles.' ~ compte.role.value) }})</span></label>
+            {% endfor %}
+        </fieldset>
+    {% endif %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t(groupe ? 'core.groupes.actions.enregistrer' : 'core.groupes.actions.creer') }}</button>
+</form>
+{% endblock %}

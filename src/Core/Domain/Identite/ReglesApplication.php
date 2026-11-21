@@ -58,6 +58,17 @@ final class ReglesApplication
         return [array_values($adresses), null];
     }
 
+    /** @return array{0: ?string, 1: ?string} adresse de déconnexion (facultative), clé d'erreur éventuelle */
+    public static function adresseDeconnexion(string $saisie, bool $httpAutorise): array
+    {
+        $adresse = trim($saisie);
+        if ('' === $adresse) {
+            return [null, null];
+        }
+
+        return self::adresseValide($adresse, $httpAutorise) ? [$adresse, null] : [$adresse, 'core.applications.erreurs.adresse_deconnexion'];
+    }
+
     public static function adresseValide(string $adresse, bool $httpAutorise): bool
     {
         if (\strlen($adresse) > self::ADRESSE_MAX || 1 === preg_match('/[\s\x00-\x1f<>"\\\\]/', $adresse)) {
