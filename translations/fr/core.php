@@ -304,7 +304,11 @@ return [
             'sessions' => 'Connexion',
             'exports' => 'Exports',
             'corbeille' => 'Corbeille',
+            'rgpd' => 'Données personnelles',
         ],
+        'conservation' => 'Durée de conservation — {qualite}',
+        'conservation_aide' => 'Durée pendant laquelle les coordonnées d\'un tiers sont gardées après sa dernière interaction (prêt, dépôt, achat…). Un tiers qui a plusieurs qualités suit la plus longue. Passé ce délai, il est proposé à l\'anonymisation aux gestionnaires.',
+        'annees' => '{nombre} an(s)',
         'retention_corbeille' => 'Durée de conservation dans la corbeille',
         'retention_aide' => 'Passé ce délai, les fiches de la corbeille sont supprimées définitivement par la tâche planifiée (le journal garde leur trace).',
         'retentions' => [
@@ -336,6 +340,7 @@ return [
         'enregistres' => 'Paramètres enregistrés.',
         'erreurs' => [
             'retention' => 'Choisissez une durée proposée.',
+            'conservation' => 'Choisissez une durée de conservation proposée.',
             'association' => 'Indiquez le nom de l\'association (150 caractères au maximum).',
             'duree' => 'Durée inconnue.',
             'separateur' => 'Séparateur inconnu.',
@@ -429,6 +434,7 @@ return [
             'objet_retire' => 'Objet retiré',
             'reouverture' => 'Réouverture',
             'corbeille' => 'Mise à la corbeille',
+            'export_donnees' => 'Export de ses données (droit d\'accès)',
             'restauration' => 'Restauration',
             'suppression_definitive' => 'Suppression définitive',
             'regroupement_ajout' => 'Ajouté à un kit ou un lot',
@@ -659,6 +665,38 @@ return [
     ],
     'photo' => [
         'prise' => 'Photo prise :',
+    ],
+    'rgpd' => [
+        'titre' => 'Tiers à anonymiser',
+        'explication' => 'Ces personnes et organisations n\'ont plus eu d\'échange avec l\'association depuis la durée de conservation prévue pour leurs qualités. Anonymiser remplace leurs coordonnées par « Tiers anonymisé #n » ; les prêts, ventes et l\'historique restent cohérents. Rien n\'est fait automatiquement.',
+        'durees' => 'Durées de conservation après la dernière interaction :',
+        'sans_qualite' => 'Sans qualité : {nombre} ans. Réglage dans les paramètres.',
+        'anonymisables' => 'Durée écoulée ({nombre})',
+        'aucun' => 'Aucun tiers n\'a dépassé sa durée de conservation.',
+        'derniere_interaction' => 'dernière interaction le {date}',
+        'cree_sans_interaction' => 'aucune interaction depuis sa création',
+        'echeance' => 'à anonymiser depuis le {date}',
+        'aide_anonymiser' => 'L\'anonymisation est irréversible. Les tiers cochés sont traités un par un et notés dans le journal.',
+        'confirmer' => 'Je confirme l\'anonymisation des tiers cochés',
+        'en_attente' => 'Durée écoulée, mais encore engagés ({nombre})',
+        'aide_attente' => 'Ils apparaîtront dans la liste ci-dessus une fois leurs engagements terminés.',
+        'rappel' => '{nombre} tiers ont dépassé leur durée de conservation : à anonymiser.',
+        'engagements' => [
+            'compte' => 'compte utilisateur actif',
+        ],
+        'export' => [
+            'bouton' => 'Exporter ses données',
+            'objet' => 'Données personnelles détenues par l\'association (droit d\'accès, RGPD article 15)',
+        ],
+        'actions' => [
+            'anonymiser' => 'Anonymiser les tiers cochés',
+        ],
+        'messages' => [
+            'anonymises' => '{nombre} tiers anonymisé(s).',
+        ],
+        'erreurs' => [
+            'confirmation' => 'Cochez la case de confirmation pour anonymiser.',
+        ],
     ],
     'corbeille' => [
         'titre' => 'Corbeille',
