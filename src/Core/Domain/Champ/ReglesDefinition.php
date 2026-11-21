@@ -104,6 +104,9 @@ final class ReglesDefinition
             $erreurs['filtrable'] = 'core.champs.erreurs.filtrable';
         }
         $public = $publiable && $coche('public');
+        if ($public && !$type->estPubliable()) {
+            $erreurs['public'] = 'core.champs.erreurs.public';
+        }
 
         if ([] !== $erreurs) {
             return [null, $erreurs];

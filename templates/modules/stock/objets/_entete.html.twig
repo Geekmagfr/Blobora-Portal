@@ -10,6 +10,7 @@
         {% if not (confie and confie.etape == 'rendu') and not sortie %}<span class="pastille pastille--info">{{ t('stock.objets.dans_lieu', {lieu: lieu.nom ?? ''}) }}</span>{% endif %}
         {% if proprietaire %}<span class="pastille pastille--alerte">{{ t('stock.confies.par') }} {{ proprietaire.nom }}</span>{% endif %}
         {% if pret_actif and pret_actif.en_retard %}<span class="pastille pastille--alerte">{{ t('stock.prets.en_retard') }}</span>{% endif %}
+        {% if publie %}<a class="pastille pastille--succes" href="/public/objets/{{ objet.code }}"><span aria-hidden="true">🌐</span> {{ t('stock.public.publie') }}</a>{% endif %}
     </p>
     {% if pret_actif %}
         <p class="note">

@@ -30,6 +30,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 | 0017 | **Références aux listes déclarées par les modules** | Les listes de valeurs sont au noyau, leurs utilisations dans les tables des modules ; chaque module fournit un objet qui compte et remplace ses références, appelé dans la transaction du noyau (suppression refusée si utilisée, fusion) | Lecture d'`information_schema` ; colonnes interrogées directement par le noyau |
 | 0018 | **Champs personnalisés : définitions au noyau, valeurs et index chez le module** | Une administration unique pour toutes les fiches ; chaque module déclare ses cibles, qui comptent les valeurs et entretiennent la colonne virtuelle indexée des champs filtrables (DDL hors transaction, noms issus d'un code contrôlé) ; pas de clé étrangère du noyau vers les familles du module | Le noyau lit et modifie les tables des modules ; une table de définitions par module |
 | 0019 | **Corbeille du noyau, fiches gérées par leur module** | Une seule page, une seule rétention et une seule tâche de purge pour tous les modules ; chaque module déclare ses corbeilles (`CorbeilleInterface`) et seul il sait restaurer ou supprimer ses fiches et leurs dépendances | Corbeille par module ; suppressions en cascade par clés étrangères |
+| 0020 | **Consultation publique : publications déclarées par les modules, liste blanche, cache sans cookie** | Le module seul sait ce qui est publiable ; une requête qui ne lit que des colonnes autorisées ne peut pas laisser fuir une colonne ajoutée plus tard ; les réponses anonymes sont mises en cache sans cookie | Masquer à l'affichage les colonnes sensibles des requêtes internes (liste noire) ; table de vitrine alimentée à chaque modification |
 | 0014 | **Routeur, conteneur et console écrits dans le noyau ; dépendances d'exécution limitées à Twig et psr/log** | Besoins simples et stables ; surface d'attaque et maintenance réduites ; archive de distribution légère. Une bibliothèque n'est ajoutée qu'au moment où une phase en a réellement besoin (images, QR codes, PDF) | Routeur et conteneur tiers, `symfony/console` dès le socle |
 
 ---
@@ -215,7 +216,7 @@ Préfixe `/api/v1`. Réponses JSON (`application/json; charset=utf-8`), erreurs 
 | GET | `/api/v1/public/categories` | catégories pour construire les filtres |
 | GET | `/api/v1/public/sante` | version, état (pour le plugin WP) |
 
-Cache : `Cache-Control: public, max-age=300`, `ETag` ; CORS limité aux origines configurées (le domaine WordPress).
+Cache : `Cache-Control: public, max-age=300`, `ETag` ; CORS limité aux origines configurées (le domaine WordPress). Détail des réponses : `API.md` ; accès, cache sans cookie et liste blanche : ADR 0020.
 
 **Authentifié (évolution)** : jetons personnels (`Authorization: Bearer`) rattachés à un utilisateur et donc à ses permissions, rotation et révocation par l'administrateur ; routes miroir des ressources (`/api/v1/objets`, `/prets`, …). Spécifié dans `API.md` quand le besoin se présentera ; la structure du code (contrôleurs `Api/` partageant les services métier) le rend direct.
 

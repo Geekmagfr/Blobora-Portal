@@ -36,6 +36,7 @@ use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
 use PortailAsso\Modules\Stock\Permissions;
+use PortailAsso\Modules\Stock\Service\CataloguePublic;
 use PortailAsso\Modules\Stock\Service\ChampsStock;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleObjets;
 use PortailAsso\Modules\Stock\Service\GestionObjets;
@@ -73,6 +74,7 @@ final class ObjetsController extends ControleurAbstrait
         private readonly ChampsStock $champs,
         private readonly RegroupementDepot $regroupements,
         private readonly CorbeilleObjets $corbeille,
+        private readonly CataloguePublic $catalogue,
     ) {
     }
 
@@ -330,6 +332,7 @@ final class ObjetsController extends ControleurAbstrait
         $etat = $this->listes->valeur($objet->etatId);
 
         return [
+            'publie' => $this->catalogue->estPublie($objet->code),
             'objet' => $objet,
             'famille' => $famille,
             'categorie' => $this->categories->parId($objet->categorieId),

@@ -69,7 +69,10 @@ final class SessionMiddleware implements MiddlewareInterface
             }
             $this->sessions->enregistrerDonnees($session->id, $donnees);
         }
-        if ($nouveauJetonAnonyme && !$contexte->estConnecte()) {
+        // Réponse publique mise en cache (consultation publique) : aucun cookie, sinon un cache
+        // partagé le servirait à tous les visiteurs (ADR 0020).
+        $miseEnCachePublique = str_starts_with((string) $reponse->entete('Cache-Control'), 'public');
+        if ($nouveauJetonAnonyme && !$contexte->estConnecte() && !$miseEnCachePublique) {
             $reponse->avecCookie(self::COOKIE_CSRF, $contexte->jetonCsrf(), ['secure' => $securise, 'sameSite' => 'Strict']);
         }
 

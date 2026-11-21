@@ -8,6 +8,7 @@
 {% set options_durees = [] %}
 {% for duree in durees %}{% set options_durees = options_durees|merge([{valeur: duree.value, libelle: 'core.parametres.durees.' ~ duree.value}]) %}{% endfor %}
 <h1>{{ t('core.parametres.titre') }}</h1>
+<p><a href="/admin/public"><span aria-hidden="true">🌐</span> {{ t('core.public.titre') }}</a> — {{ t('core.public.resume') }}</p>
 
 {% if jeton_cron %}
     <section class="carte carte--alerte" aria-labelledby="titre-jeton" role="alert">

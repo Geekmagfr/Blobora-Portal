@@ -94,6 +94,13 @@ interface ModuleInterface
     public function corbeilles(Container $conteneur): array;
 
     /**
+     * Contenus publiés en consultation publique (SPECIFICATION.md §18, ADR 0020).
+     *
+     * @return list<\PortailAsso\Core\Domain\Public\PublicationInterface>
+     */
+    public function publications(Container $conteneur): array;
+
+    /**
      * Commandes `bin/console` du module (nom préfixé par l'identifiant du module).
      *
      * @return list<\PortailAsso\Core\Kernel\Console\CommandeInterface>

@@ -12,6 +12,7 @@ use PortailAsso\Core\Http\Controller\AccueilController;
 use PortailAsso\Core\Http\Controller\AProposController;
 use PortailAsso\Core\Http\Controller\ChampsController;
 use PortailAsso\Core\Http\Controller\ConnexionController;
+use PortailAsso\Core\Http\Controller\ConsultationPubliqueController;
 use PortailAsso\Core\Http\Controller\CorbeilleController;
 use PortailAsso\Core\Http\Controller\CronController;
 use PortailAsso\Core\Http\Controller\InstallationController;
@@ -25,6 +26,7 @@ use PortailAsso\Core\Http\Controller\SanteController;
 use PortailAsso\Core\Http\Controller\TiersController;
 use PortailAsso\Core\Http\Controller\UtilisateursController;
 use PortailAsso\Core\Http\Controller\VuesController;
+use PortailAsso\Core\Http\Middleware\ConsultationPubliqueMiddleware;
 use PortailAsso\Core\Http\Middleware\ContexteAnonymeMiddleware;
 use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
 use PortailAsso\Core\Http\Middleware\SessionMiddleware;
@@ -53,6 +55,7 @@ use PortailAsso\Core\Service\GestionCorbeille;
 use PortailAsso\Core\Service\GestionListes;
 use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\GestionVues;
+use PortailAsso\Core\Service\Publications;
 use PortailAsso\Core\Taches\Planificateur;
 use PortailAsso\Core\Taches\PurgeCorbeille;
 use PortailAsso\Core\Taches\PurgeSessions;
@@ -224,6 +227,7 @@ final class Kernel
             $c->get(GestionTiers::class),
             $registre->liensTiers($c),
         ));
+        $c->definir(Publications::class, static fn (Container $c): Publications => new Publications($registre->publications($c)));
         $c->definir(GestionCorbeille::class, static fn (Container $c): GestionCorbeille => new GestionCorbeille(
             $registre->corbeilles($c),
             $c->get(ParametreDepot::class),
@@ -348,6 +352,9 @@ final class Kernel
             $parametres = ['permission' => PermissionsNoyau::PARAMETRES_GERER];
             $r->get('/admin/parametres', [ParametresController::class, 'formulaire'], ['nom' => 'core.parametres'] + $parametres);
             $r->post('/admin/parametres', [ParametresController::class, 'enregistrer'], ['nom' => 'core.parametres.enregistrer'] + $parametres);
+            $r->get('/admin/public', [ConsultationPubliqueController::class, 'formulaire'], ['nom' => 'core.public'] + $parametres);
+            $r->post('/admin/public', [ConsultationPubliqueController::class, 'enregistrer'], ['nom' => 'core.public.enregistrer'] + $parametres);
+            $r->get('/api/v1/public/sante', [ConsultationPubliqueController::class, 'sante'], ['nom' => 'core.api.public.sante', 'public' => true, 'middlewares' => [ConsultationPubliqueMiddleware::class]]);
             $r->post('/admin/parametres/taches', [ParametresController::class, 'lancerTaches'], ['nom' => 'core.parametres.taches'] + $parametres);
             $r->post('/admin/parametres/jeton-cron', [ParametresController::class, 'genererJetonCron'], ['nom' => 'core.parametres.jeton_cron'] + $parametres);
             $r->post('/admin/parametres/modules', [ParametresController::class, 'enregistrerModules'], ['nom' => 'core.parametres.modules'] + $parametres);

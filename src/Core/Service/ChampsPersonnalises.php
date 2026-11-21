@@ -47,6 +47,63 @@ final class ChampsPersonnalises
         return array_values(array_filter($this->definitions->pourFamille($cible->code(), $familleId), static fn (DefinitionChamp $d): bool => $d->filtrable && $d->type->estFiltrable()));
     }
 
+    /**
+     * Champs personnalisés montrés en consultation publique : actifs, marqués
+     * « visible en public », d'un type publiable (jamais tiers ni lieu). La
+     * portée (famille, catégorie) reste à appliquer fiche par fiche (sAppliqueA).
+     *
+     * @return list<DefinitionChamp>
+     */
+    public function publics(CibleChampsInterface $cible): array
+    {
+        if (!$cible->publiable()) {
+            return [];
+        }
+
+        return array_values(array_filter($this->definitions->personnalises($cible->code()), static fn (DefinitionChamp $d): bool => $d->actif && $d->public && $d->type->estPubliable()));
+    }
+
+    /**
+     * Visibilité publique des champs fixes de la cible (champs système).
+     *
+     * @return array<string, bool> code => visible en public
+     */
+    public function systemesPublics(CibleChampsInterface $cible): array
+    {
+        $publics = [];
+        foreach ($this->definitions->tous($cible->code()) as $d) {
+            if ($d->systeme) {
+                $publics[$d->code] = $cible->publiable() && $d->public;
+            }
+        }
+
+        return $publics;
+    }
+
+    /**
+     * Valeurs publiques d'une fiche, mises en forme comme à l'écran.
+     *
+     * @param list<DefinitionChamp> $definitions champs publics (publics())
+     * @param array<string, mixed> $valeurs
+     *
+     * @return list<array{code: string, libelle: string, valeur: string}>
+     */
+    public static function valeursPubliques(array $definitions, ?int $familleId, ?int $categorieId, array $valeurs): array
+    {
+        $lignes = [];
+        foreach ($definitions as $d) {
+            if (!$d->type->estPubliable() || !$d->sAppliqueA($familleId, $categorieId)) {
+                continue;
+            }
+            $texte = Rendu::texte($d, $valeurs[$d->code] ?? null, static fn (): ?string => null);
+            if (null !== $texte) {
+                $lignes[] = ['code' => $d->code, 'libelle' => $d->libelle, 'valeur' => $texte];
+            }
+        }
+
+        return $lignes;
+    }
+
     /** @return list<DefinitionChamp> champs actifs de la cible, pour l'export */
     public function actifs(CibleChampsInterface $cible): array
     {

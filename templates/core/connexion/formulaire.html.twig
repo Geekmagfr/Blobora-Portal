@@ -16,5 +16,8 @@
         <button type="submit" class="bouton bouton--large"><span aria-hidden="true">→</span> {{ t('core.connexion.action') }}</button>
     </form>
     <p class="note">{{ t('core.connexion.oubli') }}</p>
+    {% for catalogue in catalogues %}
+        <p><a href="{{ catalogue.url }}"><span aria-hidden="true">👁</span> {{ t('core.public.voir_catalogue', {catalogue: t(catalogue.libelle)}) }}</a></p>
+    {% endfor %}
 </div>
 {% endblock %}

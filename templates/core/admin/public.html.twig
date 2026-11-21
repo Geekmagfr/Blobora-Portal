@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.public.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.public.titre') }}</h1>
+<p>{{ t('core.public.introduction') }}</p>
+
+<form method="post" action="/admin/public" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+
+    <h2>{{ t('core.public.sections.etat') }}</h2>
+    <label class="case"><input type="checkbox" name="actif" value="1"{% if valeurs.actif %} checked{% endif %}> {{ t('core.public.actif') }}</label>
+    <p class="champ__aide">{{ t('core.public.actif_aide') }}</p>
+
+    {% for p in publications %}
+        <fieldset class="champs-groupe">
+            <legend>{{ t(p.libelle) }} — {{ t(p.libelle_choix) }}</legend>
+            {% for code, libelle in p.choix %}
+                <label class="case"><input type="checkbox" name="choix[{{ p.code }}][]" value="{{ code }}"{% if code in p.retenus %} checked{% endif %}> {{ libelle }}</label>
+            {% endfor %}
+        </fieldset>
+        <p class="champ__aide">{{ t('core.public.nombre_publie', {nombre: p.nombre}) }}
+            {% if route_existe(p.route) %}<a href="{{ url(p.route) }}"><span aria-hidden="true">👁</span> {{ t('core.public.voir') }}</a>{% endif %}</p>
+    {% endfor %}
+    <p class="note">{{ t('core.public.jamais_public') }}</p>
+
+    <h2>{{ t('core.public.sections.pages') }}</h2>
+    {% include 'composants/champ.html.twig' with {nom: 'contact', libelle: 'core.public.contact', aide: 'core.public.contact_aide', parametres: {maximum: contact_max}, type: 'textarea', lignes: 5, requis: false, valeur: valeurs.contact, erreur: erreurs.contact ?? null, attributs: {maxlength: contact_max}} only %}
+    <label class="case"><input type="checkbox" name="indexation" value="1"{% if valeurs.indexation %} checked{% endif %}> {{ t('core.public.indexation') }}</label>
+    <p class="champ__aide">{{ t('core.public.indexation_aide') }}</p>
+
+    <h2>{{ t('core.public.sections.api') }}</h2>
+    <p>{{ t('core.public.api_aide') }} <code>{{ url('core.api.public.sante') }}</code></p>
+    {% include 'composants/champ.html.twig' with {nom: 'origines', libelle: 'core.public.origines', aide: 'core.public.origines_aide', parametres: {maximum: origines_max}, type: 'textarea', lignes: 3, requis: false, valeur: valeurs.origines, erreur: erreurs.origines ?? null} only %}
+
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+    </div>
+</form>
+{% endblock %}

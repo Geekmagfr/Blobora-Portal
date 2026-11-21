@@ -1,0 +1,37 @@
+{#- Mise en page des pages publiques (SPECIFICATION.md §18) : identique pour tous les
+    visiteurs (aucun compte, aucun jeton, aucun script en ligne), donc mise en cache. -#}
+<!DOCTYPE html>
+<html lang="{{ app.langue }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if not public.indexation or public.apercu %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    <title>{% block titre %}{{ association.nom ?? t('core.portail.nom') }}{% endblock %}</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/assets/css/portail.css">
+</head>
+<body class="public">
+    <a class="lien-evitement" href="#contenu">{{ t('core.portail.aller_au_contenu') }}</a>
+    <header class="entete">
+        <span class="entete__marque">
+            {%- if association.logo %}<img class="entete__logo" src="/media/{{ association.logo }}/miniature" alt="" width="40" height="40">{% endif -%}
+            <span>{{ association.nom ?? t('core.portail.nom') }}</span>
+        </span>
+    </header>
+    <main id="contenu" class="contenu">
+        {% if public.apercu %}
+            <div class="alerte alerte--alerte" role="status">{{ t('core.public.apercu') }}</div>
+        {% endif %}
+        {% block contenu %}{% endblock %}
+        {% if public.contact != '' %}
+            <section class="carte public-contact" aria-labelledby="titre-contact">
+                <h2 id="titre-contact">{{ t('core.public.nous_contacter') }}</h2>
+                <p class="texte-libre">{{ public.contact|nl2br }}</p>
+            </section>
+        {% endif %}
+    </main>
+    <footer class="pied">
+        <span>{{ t('core.public.pied') }}</span>
+    </footer>
+</body>
+</html>

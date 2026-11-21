@@ -71,6 +71,11 @@ abstract class ModuleAbstrait implements ModuleInterface
         return [];
     }
 
+    public function publications(Container $conteneur): array
+    {
+        return [];
+    }
+
     public function referencesListes(Container $conteneur): array
     {
         return [];

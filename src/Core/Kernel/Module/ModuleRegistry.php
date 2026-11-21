@@ -312,6 +312,17 @@ final class ModuleRegistry
         return $corbeilles;
     }
 
+    /** @return list<\PortailAsso\Core\Domain\Public\PublicationInterface> publications des modules actifs */
+    public function publications(Container $conteneur): array
+    {
+        $publications = [];
+        foreach ($this->actifs() as $module) {
+            array_push($publications, ...$module->publications($conteneur));
+        }
+
+        return $publications;
+    }
+
     /** @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface> */
     public function referencesListes(Container $conteneur): array
     {

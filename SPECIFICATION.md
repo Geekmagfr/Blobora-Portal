@@ -428,6 +428,7 @@ Règles : toute permission est **vérifiée côté serveur** ; cacher un bouton 
 - Ce qui est public : les objets dont la **destination** est Prêt ou Vente, **disponibles**, propriété de l'association ; uniquement les champs marqués *visibles en public* (§7.1) et les photos. Jamais : tiers, numéros de série, prix d'achat, commentaires internes, lieux précis, interventions.
 - Pages publiques : `/public/objets` (liste filtrable par famille, catégorie, taille) et `/public/objets/VELO-000123`.
 - **API publique JSON** en lecture seule : `GET /api/v1/public/objets`, `GET /api/v1/public/objets/{code}` ; mêmes règles de masquage ; cache HTTP.
+- Phase 18 (décisions du 21/11/2026) : l'administrateur **choisit les destinations publiées** (Prêt et Vente par défaut) dans Paramètres → Consultation publique ; les objets **réservés restent masqués** (seuls les disponibles sont publics) ; un **texte de contact** libre (horaires, adresse, e-mail) figure en bas des pages publiques ; l'**indexation** par les moteurs de recherche est réglable et **interdite par défaut** (`noindex`). Un champ de type tiers ou lieu n'est jamais publiable ; les légendes des photos ne sont pas publiées. Consultation désactivée : les comptes connectés voient un aperçu. Détail : `API.md`, ADR 0020.
 - **Plugin WordPress** `portail-asso-wp` (dossier `wp-plugin/` du dépôt, GPLv2+) : shortcode et bloc `[pa_stock liste="vente" categorie="vae"]` qui interroge l'API et affiche une grille responsive, avec cache côté WordPress et lien vers la fiche publique. Aucune écriture, aucun compte partagé.
 
 ---
