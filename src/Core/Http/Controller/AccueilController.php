@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Http\Controller;
 
+use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
 use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Kernel\Vues;
+use PortailAsso\Core\Service\ConservationDonnees;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -49,6 +51,9 @@ final class AccueilController extends ControleurAbstrait
             'widgets' => $blocs,
             'menu' => $this->modules->menu(),
             'aucun_module' => [] === $this->modules->actifs(),
+            // Rappel RGPD des gestionnaires : tiers dont la durée de conservation est écoulée (§21).
+            'a_anonymiser' => $this->policy->autorise($utilisateur, PermissionsNoyau::TIERS_ANONYMISER)
+                ? $this->conteneur->get(ConservationDonnees::class)->nombreAAnonymiser(new \DateTimeImmutable('now', new \DateTimeZone('UTC'))) : 0,
         ], $requete);
     }
 }

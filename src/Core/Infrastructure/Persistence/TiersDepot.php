@@ -118,6 +118,28 @@ final class TiersDepot
             ->execute(['id' => $id]);
     }
 
+    /**
+     * Tiers non anonymisés, avec ce qu'il faut pour la conservation (SPECIFICATION.md §21).
+     *
+     * @return list<array{id: int, nom: string, reference: \DateTimeImmutable, derniere_interaction: ?\DateTimeImmutable, compte_actif: bool, qualites: list<string>}>
+     */
+    public function pourConservation(): array
+    {
+        $requete = $this->connexion->pdo()->query('SELECT t.id, t.nom, t.prenom, t.cree_le, t.derniere_interaction_le, (u.id IS NOT NULL AND u.actif = 1 AND u.anonymise_le IS NULL) AS compte_actif, '
+            .'(SELECT GROUP_CONCAT(v.code) FROM tiers_qualites tq JOIN listes_valeurs v ON v.id = tq.qualite_id WHERE tq.tiers_id = t.id) AS qualites '
+            .'FROM tiers t LEFT JOIN utilisateurs u ON u.id = t.utilisateur_id WHERE t.anonymise_le IS NULL AND t.supprime_le IS NULL ORDER BY t.nom, t.prenom, t.id');
+        $utc = new \DateTimeZone('UTC');
+
+        return array_map(static fn (array $l): array => [
+            'id' => (int) $l['id'],
+            'nom' => self::nom((string) $l['nom'], null === $l['prenom'] ? null : (string) $l['prenom']),
+            'reference' => new \DateTimeImmutable((string) ($l['derniere_interaction_le'] ?? $l['cree_le']), $utc),
+            'derniere_interaction' => null === $l['derniere_interaction_le'] ? null : new \DateTimeImmutable((string) $l['derniere_interaction_le'], $utc),
+            'compte_actif' => 1 === (int) $l['compte_actif'],
+            'qualites' => null === $l['qualites'] ? [] : explode(',', (string) $l['qualites']),
+        ], $requete ? $requete->fetchAll(\PDO::FETCH_ASSOC) : []);
+    }
+
     public function noterInteraction(int $id): void
     {
         $this->connexion->pdo()->prepare('UPDATE tiers SET derniere_interaction_le = UTC_TIMESTAMP() WHERE id = :id')->execute(['id' => $id]);

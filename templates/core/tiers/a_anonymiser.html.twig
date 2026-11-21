@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.rgpd.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/tiers">← {{ t('core.tiers.titre') }}</a></p>
+<h1>{{ t('core.rgpd.titre') }}</h1>
+<p>{{ t('core.rgpd.explication') }}</p>
+<p class="note">{{ t('core.rgpd.durees') }} {% for q in qualites %}{{ q.libelle }} : {{ t('core.parametres.annees', {nombre: q.annees}) }}{{ loop.last ? '.' : ' · ' }}{% endfor %} {{ t('core.rgpd.sans_qualite', {nombre: annees_defaut}) }}</p>
+
+<form method="post" action="/tiers/a-anonymiser" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <h2>{{ t('core.rgpd.anonymisables', {nombre: anonymisables|length}) }}</h2>
+    {% if anonymisables is empty %}
+        <p class="note">{{ t('core.rgpd.aucun') }}</p>
+    {% else %}
+        <ul class="liste-mouvements">
+            {% for t_ in anonymisables %}
+                <li><label class="case"><input type="checkbox" name="tiers[]" value="{{ t_.id }}" checked> <a href="/tiers/{{ t_.id }}">{{ t_.nom }}</a> <span class="note">T-{{ t_.id }} · {{ t_.derniere_interaction ? t('core.rgpd.derniere_interaction', {date: t_.derniere_interaction|date('d/m/Y')}) : t('core.rgpd.cree_sans_interaction') }} · {{ t('core.rgpd.echeance', {date: t_.echeance|date('d/m/Y')}) }}</span></label></li>
+            {% endfor %}
+        </ul>
+        <div class="carte carte--danger">
+            <p class="note">{{ t('core.rgpd.aide_anonymiser') }}</p>
+            <label class="case"><input type="checkbox" name="confirmer" value="1" required> {{ t('core.rgpd.confirmer') }}</label>
+            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">⊘</span> {{ t('core.rgpd.actions.anonymiser') }}</button>
+        </div>
+    {% endif %}
+</form>
+
+{% if en_attente is not empty %}
+<section class="carte" aria-labelledby="titre-attente">
+    <h2 id="titre-attente">{{ t('core.rgpd.en_attente', {nombre: en_attente|length}) }}</h2>
+    <p class="note">{{ t('core.rgpd.aide_attente') }}</p>
+    <ul class="liste-mouvements">
+        {% for t_ in en_attente %}
+            <li><a href="/tiers/{{ t_.id }}">{{ t_.nom }}</a> <span class="note">T-{{ t_.id }} · {% for r in t_.raisons %}{{ t(r) }}{{ loop.last ? '' : ', ' }}{% endfor %}</span></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

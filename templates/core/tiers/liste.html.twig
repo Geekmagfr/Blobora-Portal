@@ -5,7 +5,10 @@
 {% block contenu %}
 <div class="titre-actions">
     <h1>{{ t('core.tiers.titre') }}</h1>
-    {% if peut('core.tiers.creer') %}<a class="bouton" href="/tiers/nouveau"><span aria-hidden="true">＋</span> {{ t('core.tiers.nouveau') }}</a>{% endif %}
+    <span class="actions">
+        {% if peut('core.tiers.anonymiser') %}<a class="bouton bouton--secondaire" href="/tiers/a-anonymiser"><span aria-hidden="true">⏳</span> {{ t('core.rgpd.titre') }}</a>{% endif %}
+        {% if peut('core.tiers.creer') %}<a class="bouton" href="/tiers/nouveau"><span aria-hidden="true">＋</span> {{ t('core.tiers.nouveau') }}</a>{% endif %}
+    </span>
 </div>
 
 {% include 'composants/vues_enregistrees.html.twig' with {cible: 'core.tiers'} %}

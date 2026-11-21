@@ -2,6 +2,7 @@
 
 {% block contenu %}
     <h1>{{ t('core.accueil.titre', {nom: utilisateur.nomAffiche}) }}</h1>
+    {% if a_anonymiser > 0 %}<p class="alerte alerte--alerte"><a href="/tiers/a-anonymiser">{{ t('core.rgpd.rappel', {nombre: a_anonymiser}) }}</a></p>{% endif %}
     {% if aucun_module %}
         <p class="note">{{ t('core.accueil.aucun_module') }}</p>
     {% elseif widgets is empty %}

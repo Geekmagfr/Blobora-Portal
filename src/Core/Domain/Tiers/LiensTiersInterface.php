@@ -16,4 +16,12 @@ interface LiensTiersInterface
      *                                                                                                          titre : clé de traduction
      */
     public function liens(int $tiersId): array;
+
+    /**
+     * Engagements en cours qui empêchent de proposer l'anonymisation du tiers à la
+     * fin de sa durée de conservation (prêt en cours, objet confié pas encore rendu…).
+     *
+     * @return list<string> clés de traduction, une par engagement
+     */
+    public function engagementsEnCours(int $tiersId): array;
 }

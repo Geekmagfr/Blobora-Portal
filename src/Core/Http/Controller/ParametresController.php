@@ -7,8 +7,10 @@ namespace PortailAsso\Core\Http\Controller;
 use PortailAsso\Core\Domain\Fichier\FichierRefuse;
 use PortailAsso\Core\Domain\Securite\DureeSession;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Domain\Tiers\ConservationTiers;
 use PortailAsso\Core\Infrastructure\Export\Csv;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
 use PortailAsso\Core\Kernel\Environnement;
 use PortailAsso\Core\Kernel\Http\Request;
@@ -18,6 +20,7 @@ use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\FichierService;
 use PortailAsso\Core\Service\GestionCorbeille;
 use PortailAsso\Core\Service\GestionModules;
+use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Core\Taches\Planificateur;
 use Psr\Log\LoggerInterface;
@@ -38,7 +41,20 @@ final class ParametresController extends ControleurAbstrait
         private readonly Kernel $kernel,
         private readonly LoggerInterface $logger,
         private readonly GestionModules $gestionModules,
+        private readonly ListeDepot $listes,
     ) {
+    }
+
+    /** @return array<string, string> code de qualité => années de conservation (texte) */
+    private function conservationEnregistree(): array
+    {
+        $durees = ConservationTiers::depuisParametre($this->parametres->lire(ConservationTiers::PARAMETRE, []));
+        $annees = [];
+        foreach ($this->listes->valeursActives(GestionTiers::LISTE_QUALITES) as $q) {
+            $annees[$q->code] = (string) intdiv($durees[$q->code] ?? ConservationTiers::jours(ConservationTiers::ANNEES_PAR_DEFAUT), 365);
+        }
+
+        return $annees;
     }
 
     /** Coche ou décoche les modules ; un module activé avec des migrations mène à la mise à jour. */
@@ -63,7 +79,7 @@ final class ParametresController extends ControleurAbstrait
         return $this->afficher($requete, $this->valeursEnregistrees(), []);
     }
 
-    /** @return array<string, string> */
+    /** @return array<string, string|array<string, string>> */
     private function valeursEnregistrees(): array
     {
         return [
@@ -71,6 +87,7 @@ final class ParametresController extends ControleurAbstrait
             'session_duree' => (string) $this->parametres->lire('session.duree', DureeSession::Illimitee->value),
             'separateur_csv' => (string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule'),
             'retention_corbeille' => (string) GestionCorbeille::retention($this->parametres),
+            'conservation' => $this->conservationEnregistree(),
         ];
     }
 
@@ -82,7 +99,20 @@ final class ParametresController extends ControleurAbstrait
         $retention = \is_string($requete->post('retention_corbeille')) ? $requete->post('retention_corbeille') : (string) GestionCorbeille::retention($this->parametres);
         $valeurs = ['association' => $association, 'session_duree' => (string) $requete->post('session_duree'), 'separateur_csv' => \is_string($separateur) ? $separateur : (string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule'),
             'retention_corbeille' => $retention];
+        $conservation = \is_array($requete->post('conservation')) ? $requete->post('conservation') : [];
+        $valeurs['conservation'] = $this->conservationEnregistree();
+        $durees = [];
+        foreach (array_keys($valeurs['conservation']) as $code) {
+            $annees = \is_string($conservation[$code] ?? null) ? $conservation[$code] : $valeurs['conservation'][$code];
+            $valeurs['conservation'][$code] = $annees;
+            $durees[$code] = ConservationTiers::jours((int) $annees);
+        }
         $erreurs = [];
+        foreach ($valeurs['conservation'] as $annees) {
+            if (!ctype_digit($annees) || !\in_array((int) $annees, ConservationTiers::ANNEES, true)) {
+                $erreurs['conservation'] = 'core.parametres.erreurs.conservation';
+            }
+        }
         if (!\in_array((int) $retention, GestionCorbeille::RETENTIONS, true) || !ctype_digit($retention)) {
             $erreurs['retention_corbeille'] = 'core.parametres.erreurs.retention';
         }
@@ -115,6 +145,7 @@ final class ParametresController extends ControleurAbstrait
         $this->parametres->ecrire('association.nom', $association, $auteur);
         $this->parametres->ecrire('session.duree', $duree->value, $auteur);
         $this->parametres->ecrire(GestionCorbeille::PARAMETRE, (int) $retention, $auteur);
+        $this->parametres->ecrire(ConservationTiers::PARAMETRE, $durees, $auteur);
         if (\is_string($separateur)) {
             $this->parametres->ecrire(Csv::PARAMETRE, $separateur, $auteur);
         }
@@ -177,7 +208,7 @@ final class ParametresController extends ControleurAbstrait
     }
 
     /**
-     * @param array<string, string> $valeurs
+     * @param array<string, string|array<string, string>> $valeurs
      * @param array<string, string> $erreurs
      * @param array<string, scalar> $parametresErreur
      */
@@ -191,6 +222,8 @@ final class ParametresController extends ControleurAbstrait
             'erreurs' => $erreurs,
             'parametres_erreur' => $parametresErreur + ['maximum' => $this->fichiers->tailleMaximumMo()],
             'durees' => DureeSession::cases(),
+            'qualites' => $this->listes->valeursActives(GestionTiers::LISTE_QUALITES),
+            'annees_conservation' => ConservationTiers::ANNEES,
             'logo' => \is_string($logo) ? $logo : null,
             'taille_max_mo' => $this->fichiers->tailleMaximumMo(),
             'taches' => $this->planificateur->taches(),
