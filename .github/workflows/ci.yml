@@ -71,6 +71,41 @@ jobs:
         env:
           PORTAIL_TEST_WP: ${{ runner.temp }}/wordpress
 
+  recette-nextcloud:
+    name: Recette Nextcloud (OpenID Connect)
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: racine
+          MARIADB_DATABASE: portail_oidc
+          MARIADB_USER: portail
+          MARIADB_PASSWORD: portail
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      PORTAIL_DB_DSN: "mysql:host=127.0.0.1;port=3306;dbname=portail_oidc;charset=utf8mb4"
+      PORTAIL_DB_UTILISATEUR: portail
+      PORTAIL_DB_MOT_DE_PASSE: portail
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, pdo_sqlite, mbstring, intl, gd, fileinfo, zip, exif, curl, xml, posix
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress --no-dev
+      - name: Vrai Nextcloud 35 + user_oidc, connexion par le portail (tests/e2e/nextcloud.sh)
+        run: tests/e2e/nextcloud.sh "$RUNNER_TEMP/recette-nextcloud"
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: tail -n 50 "$RUNNER_TEMP"/recette-nextcloud/*.log "$RUNNER_TEMP"/recette-nextcloud/nextcloud-data/nextcloud.log || true
+
   plugin-wordpress:
     name: Plugin WordPress (syntaxe PHP 7.4)
     runs-on: ubuntu-latest
