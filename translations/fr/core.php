@@ -1136,4 +1136,11 @@ return [
             'controle' => 'Après une restauration, ouvrez cette page : les contrôles signalent les photos introuvables et les fichiers orphelins.',
         ],
     ],
+    'pwa' => [
+        'hors_ligne' => [
+            'titre' => 'Pas de connexion',
+            'texte' => 'Le portail a besoin d\'Internet pour afficher les fiches à jour. Vérifiez la connexion du téléphone puis réessayez.',
+            'reessayer' => 'Réessayer',
+        ],
+    ],
 ];

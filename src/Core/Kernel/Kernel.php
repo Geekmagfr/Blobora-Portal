@@ -24,6 +24,7 @@ use PortailAsso\Core\Http\Controller\MediaController;
 use PortailAsso\Core\Http\Controller\MiseAJourController;
 use PortailAsso\Core\Http\Controller\MotDePasseController;
 use PortailAsso\Core\Http\Controller\ParametresController;
+use PortailAsso\Core\Http\Controller\PwaController;
 use PortailAsso\Core\Http\Controller\SanteController;
 use PortailAsso\Core\Http\Controller\TiersController;
 use PortailAsso\Core\Http\Controller\UtilisateursController;
@@ -78,7 +79,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '0.3.0';
+    public const VERSION = '1.0.0';
 
     private readonly Container $conteneur;
 
@@ -346,6 +347,11 @@ final class Kernel
             $r->get('/a-propos', [AProposController::class, 'index'], ['nom' => 'core.a_propos']);
             $r->get('/a-propos/changelog', [AProposController::class, 'changelog'], ['nom' => 'core.a_propos.changelog']);
             $r->get('/sante', [SanteController::class, 'index'], ['nom' => 'core.sante', 'public' => true]);
+            // Application installable (PWA) : demandées par le navigateur avant toute connexion.
+            $r->get('/manifest.webmanifest', [PwaController::class, 'manifeste'], ['nom' => 'core.pwa.manifeste', 'public' => true]);
+            $r->get('/pwa/icone-{taille:192|512}.png', [PwaController::class, 'icone'], ['nom' => 'core.pwa.icone', 'public' => true]);
+            $r->get('/sw.js', [PwaController::class, 'serviceWorker'], ['nom' => 'core.pwa.service_worker', 'public' => true]);
+            $r->get('/hors-ligne', [PwaController::class, 'horsLigne'], ['nom' => 'core.pwa.hors_ligne', 'public' => true]);
 
             $r->get('/connexion', [ConnexionController::class, 'formulaire'], ['nom' => 'core.connexion', 'public' => true]);
             $r->post('/connexion', [ConnexionController::class, 'connecter'], ['nom' => 'core.connexion.envoyer', 'public' => true]);

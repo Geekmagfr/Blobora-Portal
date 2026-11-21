@@ -29,6 +29,7 @@ use PortailAsso\Modules\Stock\Http\PublicController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
 use PortailAsso\Modules\Stock\Http\RegroupementsController;
 use PortailAsso\Modules\Stock\Http\SortiesController;
+use PortailAsso\Modules\Stock\Http\StatistiquesController;
 use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
 use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
@@ -68,7 +69,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '0.4.0';
+        return '1.0.0';
     }
 
     public function permissions(): array
@@ -90,6 +91,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'stock.navigation.regroupements', 'route' => 'stock.regroupements', 'permission' => Permissions::REGROUPEMENT_CONSULTER, 'ordre' => 27],
             ['libelle' => 'stock.navigation.inventaires', 'route' => 'stock.inventaires', 'permission' => Permissions::INVENTAIRE_POINTER, 'ordre' => 35],
             ['libelle' => 'stock.navigation.atelier', 'route' => 'stock.atelier', 'permission' => Permissions::INTERVENTION_CONSULTER, 'ordre' => 30],
+            ['libelle' => 'stock.navigation.statistiques', 'route' => 'stock.statistiques', 'permission' => Permissions::STATISTIQUES_CONSULTER, 'ordre' => 45],
             ['libelle' => 'stock.navigation.referentiels', 'route' => 'stock.referentiels', 'permission' => Permissions::REFERENTIELS_GERER, 'ordre' => 50],
         ];
     }
@@ -203,6 +205,9 @@ final class Module extends ModuleAbstrait
         $routes->post($objet.'/regroupements', [RegroupementsController::class, 'ajouterDepuisObjet'], ['nom' => 'stock.regroupements.ajouter_objet'] + $gererRegroupements);
         $routes->get($objet.'/etiquette', [RegroupementsController::class, 'etiquetteObjet'], ['nom' => 'stock.objets.etiquette'] + $consulter);
 
+        $statistiques = ['permission' => Permissions::STATISTIQUES_CONSULTER];
+        $routes->get('/statistiques', [StatistiquesController::class, 'page'], ['nom' => 'stock.statistiques'] + $statistiques);
+        $routes->get('/statistiques.csv', [StatistiquesController::class, 'csv'], ['nom' => 'stock.statistiques.csv'] + $statistiques);
         $inventaire = '/inventaires/{id:\\d+}';
         $pointer = ['permission' => Permissions::INVENTAIRE_POINTER];
         $cloturer = ['permission' => Permissions::INVENTAIRE_CLOTURER];

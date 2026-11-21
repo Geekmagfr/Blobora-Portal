@@ -224,6 +224,20 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 - **Phase 21 — Maintenance** : rapport d'orphelins exact sur un jeu construit, délai de grâce respecté, suppression journalisée ; cohérence base ↔ fichiers ; recalcul des disponibilités ; procédure de sauvegarde/restauration rejouée sur le VPS.
 - **Phase 22 — Finalisation** : installable comme PWA ; audit RGAA des parcours principaux sans blocage ; `composer audit` propre ; tous les critères `AUTO` des phases 1 à 21 verts ; `ACCEPTANCE_TESTS.md` rejoué intégralement sur le VPS ; `v1.0.0`.
 
+### Recette de la 1.0.0 sur le VPS (à cocher par Eric)
+
+Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.sh` puis `bin/console demo:charger --admin <id>` :
+
+- [ ] **Téléphone** : ouvrir le portail en HTTPS, « Ajouter à l'écran d'accueil » ; l'icône et le nom sont ceux de l'association ; couper le réseau → page « Hors ligne », la reconnexion recharge.
+- [ ] **Parcours bénévole** (compte de démo Bénévole) : rechercher un vélo, ouvrir sa fiche, prêter puis rendre un objet, ouvrir une intervention.
+- [ ] **Parcours gestionnaire** : Statistiques de l'année, export CSV ouvert dans un tableur, taux de réemploi plausible.
+- [ ] **Parcours administrateur** : Paramètres → Maintenance, lancer les contrôles (aucun écart attendu après la démo) ; Consultation publique activée, `/public/objets` sans donnée personnelle.
+- [ ] **WordPress** : le shortcode `[pa_stock liste="vente"]` affiche la grille.
+- [ ] **Clavier seul** : connexion, menu, formulaire de prêt, sans souris ; le focus reste visible.
+- [ ] **Sauvegarde/restauration** : procédure d'`INSTALLATION.md §9` rejouée.
+- [ ] **Démo supprimée** (`bin/console demo:supprimer --admin <id>`) : plus de bannière, données réelles intactes.
+- [ ] **Archive** : après le tag `v1.0.0`, la release GitHub contient `portail-asso-1.0.0.zip` et le plugin ; l'archive s'installe par l'assistant web sur un hébergement vierge.
+
 ---
 
 ## Critères transversaux (toutes phases)

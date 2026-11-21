@@ -238,7 +238,9 @@ final class TiersDepot
     private function remplacerQualites(int $id, array $qualites): void
     {
         $pdo = $this->connexion->pdo();
-        $actuelles = array_map('intval', $pdo->query('SELECT qualite_id FROM tiers_qualites WHERE tiers_id = '.$id)->fetchAll(\PDO::FETCH_COLUMN));
+        $lecture = $pdo->prepare('SELECT qualite_id FROM tiers_qualites WHERE tiers_id = :tiers');
+        $lecture->execute(['tiers' => $id]);
+        $actuelles = array_map('intval', $lecture->fetchAll(\PDO::FETCH_COLUMN));
         $retirer = array_diff($actuelles, $qualites);
         $ajouter = array_diff($qualites, $actuelles);
         $suppression = $pdo->prepare('DELETE FROM tiers_qualites WHERE tiers_id = :t AND qualite_id = :q');

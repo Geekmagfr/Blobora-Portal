@@ -70,6 +70,26 @@ final class ObjetDepot
         return array_map(static fn (array $l): array => ['code' => (string) $l['code'], 'designation' => (string) $l['designation']], $requete ? $requete->fetchAll(\PDO::FETCH_ASSOC) : []);
     }
 
+    /**
+     * Tous les objets, par lots (contrôles de maintenance sur de gros volumes).
+     *
+     * @return \Generator<int, Objet>
+     */
+    public function tous(int $lot = 1000): \Generator
+    {
+        $dernier = 0;
+        do {
+            $requete = $this->connexion->pdo()->prepare('SELECT '.self::COLONNES.' FROM stock_objets WHERE id > :dernier ORDER BY id LIMIT '.max(1, $lot));
+            $requete->execute(['dernier' => $dernier]);
+            $lignes = array_values(array_filter($requete->fetchAll(), 'is_array'));
+            foreach ($lignes as $ligne) {
+                $objet = self::hydrater($ligne);
+                $dernier = $objet->id;
+                yield $objet->id => $objet;
+            }
+        } while (\count($lignes) === $lot);
+    }
+
     public function parId(int $id): ?Objet
     {
         $requete = $this->connexion->pdo()->prepare('SELECT '.self::COLONNES.' FROM stock_objets WHERE id = :id');

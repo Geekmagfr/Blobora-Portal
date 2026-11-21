@@ -30,6 +30,26 @@ final class Disponibilites
     public function calculer(Objet $objet): Disponibilite
     {
         $ligne = $this->prets->ligneActive($objet->id);
+
+        return self::deduire($objet, $ligne['statut'] ?? null, $this->interventions->bloquanteOuverte($objet->id));
+    }
+
+    /**
+     * Même calcul que calculer(), pour tous les objets, en trois requêtes (maintenance).
+     *
+     * @return \Generator<int, array{0: Objet, 1: Disponibilite}> par identifiant d'objet
+     */
+    public function calculerTout(): \Generator
+    {
+        $statuts = $this->prets->statutsActifs();
+        $bloquees = $this->interventions->objetsBloques();
+        foreach ($this->objets->tous() as $id => $objet) {
+            yield $id => [$objet, self::deduire($objet, $statuts[$id] ?? null, isset($bloquees[$id]))];
+        }
+    }
+
+    private static function deduire(Objet $objet, ?StatutPret $statutPret, bool $interventionBloquante): Disponibilite
+    {
         $faits = $objet->faitsDisponibilite();
 
         return DisponibiliteCalculator::calculer(new FaitsDisponibilite(
@@ -37,9 +57,9 @@ final class Disponibilites
             sorti: $faits->sorti,
             confie: $faits->confie,
             etapeConfie: $faits->etapeConfie,
-            pretActif: StatutPret::EnCours === ($ligne['statut'] ?? null),
-            pretAVenir: StatutPret::Reserve === ($ligne['statut'] ?? null),
-            interventionBloquante: $this->interventions->bloquanteOuverte($objet->id),
+            pretActif: StatutPret::EnCours === $statutPret,
+            pretAVenir: StatutPret::Reserve === $statutPret,
+            interventionBloquante: $interventionBloquante,
         ));
     }
 

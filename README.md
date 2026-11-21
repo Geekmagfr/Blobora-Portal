@@ -12,7 +12,7 @@ Première association utilisatrice : Léognan en transition. Créé par Eric Fou
 
 ## État
 
-Phase 0 (spécification et architecture) terminée. Développement du jalon 1 en cours — voir `ROADMAP.md`.
+**Version 1.0.0** (novembre 2026) : noyau et module Stock complets — prêts, atelier, interventions, pièces, ventes, kits et QR codes, inventaire, RGPD, consultation publique et plugin WordPress, mode démonstration, maintenance, statistiques, installable sur téléphone (PWA). Prochains modules : Adhérents, Dons — voir `ROADMAP.md`.
 
 ## Documentation
 
@@ -25,7 +25,9 @@ Phase 0 (spécification et architecture) terminée. Développement du jalon 1 en
 | [`INSTALLATION.md`](INSTALLATION.md) | Installation, mise à jour, sauvegarde |
 | [`ROADMAP.md`](ROADMAP.md) | Jalons et phases |
 | [`CLAUDE.md`](CLAUDE.md) | Règles de travail pour le développement assisté par Claude Code |
+| [`API.md`](API.md) | API publique en lecture (catalogue) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historique des versions |
+| [`docs/revue-securite-1.0.0.md`](docs/revue-securite-1.0.0.md) | Revue de sécurité de la version 1.0.0 |
 
 ## Installation rapide
 

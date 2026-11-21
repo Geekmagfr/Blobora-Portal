@@ -78,6 +78,9 @@ final class Permissions
 
     public const INVENTAIRE_CLOTURER = 'stock.inventaire.cloturer';
 
+    /** Statistiques simples, montants des ventes compris : gestionnaire (décision du 21/11/2026). */
+    public const STATISTIQUES_CONSULTER = 'stock.statistiques.consulter';
+
     /** @return array<string, string> code => clé du libellé */
     public static function toutes(): array
     {
@@ -102,6 +105,7 @@ final class Permissions
             self::INVENTAIRE_POINTER => 'stock.permissions.inventaire_pointer',
             self::INVENTAIRE_CLOTURER => 'stock.permissions.inventaire_cloturer',
             self::REFERENTIELS_GERER => 'stock.permissions.referentiel_gerer',
+            self::STATISTIQUES_CONSULTER => 'stock.permissions.statistiques_consulter',
         ];
     }
 
@@ -111,7 +115,7 @@ final class Permissions
         return [
             Role::Lecteur->value => [self::OBJET_CONSULTER, self::INTERVENTION_CONSULTER, self::ARTICLE_CONSULTER, self::REGROUPEMENT_CONSULTER],
             Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER, self::ARTICLE_GERER, self::INVENTAIRE_POINTER],
-            Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON, self::SORTIE_GERER, self::REGROUPEMENT_GERER, self::INVENTAIRE_CLOTURER],
+            Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON, self::SORTIE_GERER, self::REGROUPEMENT_GERER, self::INVENTAIRE_CLOTURER, self::STATISTIQUES_CONSULTER],
         ];
     }
 }

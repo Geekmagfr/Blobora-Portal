@@ -86,6 +86,18 @@ final class InterventionDepot
         return 1 === $requete->rowCount();
     }
 
+    /**
+     * Objets ayant une intervention bloquante ouverte (maintenance).
+     *
+     * @return array<int, true>
+     */
+    public function objetsBloques(): array
+    {
+        $ids = $this->connexion->pdo()->query("SELECT DISTINCT objet_id FROM stock_interventions WHERE bloquante = 1 AND statut IN ('a_faire', 'en_cours')")->fetchAll(\PDO::FETCH_COLUMN);
+
+        return array_fill_keys(array_map('intval', $ids), true);
+    }
+
     public function bloquanteOuverte(int $objetId): bool
     {
         return $this->compter('objet_id = :objet AND bloquante = 1 AND statut IN (\'a_faire\', \'en_cours\')', ['objet' => $objetId]) > 0;

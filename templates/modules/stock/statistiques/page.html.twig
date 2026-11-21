@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.statistiques.titre') }} {{ annee }} — {{ parent() }}{% endblock %}
+
+{% set total = stats.total %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('stock.statistiques.titre') }} {{ annee }}</h1>
+    <a class="bouton bouton--secondaire" href="/statistiques.csv?annee={{ annee }}"><span aria-hidden="true">⤓</span> {{ t('stock.statistiques.exporter') }}</a>
+</div>
+
+<form method="get" action="/statistiques" class="filtres">
+    <div class="champ">
+        <label for="annee">{{ t('stock.statistiques.annee') }}</label>
+        <select id="annee" name="annee">
+            {% for a in annees %}<option value="{{ a }}"{% if a == annee %} selected{% endif %}>{{ a }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('stock.statistiques.afficher') }}</button></div>
+</form>
+
+<ul class="chiffres" aria-label="{{ t('stock.statistiques.resume') }}">
+    <li class="chiffre"><span class="chiffre__valeur">{{ total.entrees }}</span> <span class="chiffre__libelle">{{ t('stock.statistiques.colonnes.entrees') }}</span></li>
+    <li class="chiffre"><span class="chiffre__valeur">{{ total.sorties }}</span> <span class="chiffre__libelle">{{ t('stock.statistiques.colonnes.sorties') }}</span></li>
+    <li class="chiffre"><span class="chiffre__valeur">{{ total.vendus }}</span> <span class="chiffre__libelle">{{ t('stock.statistiques.ventes', {montant: total.montant|replace({'.': ','})}) }}</span></li>
+    <li class="chiffre"><span class="chiffre__valeur">{{ total.reemploi is null ? '—' : (total.reemploi|number_format(1, ',', ' ') ~ ' %') }}</span> <span class="chiffre__libelle">{{ t('stock.statistiques.colonnes.reemploi') }}</span></li>
+    <li class="chiffre"><span class="chiffre__valeur">{{ total.prets }}</span> <span class="chiffre__libelle">{{ t('stock.statistiques.colonnes.prets') }}</span></li>
+    <li class="chiffre"><span class="chiffre__valeur">{{ total.interventions }}</span> <span class="chiffre__libelle">{{ t('stock.statistiques.colonnes.interventions') }}</span></li>
+</ul>
+<p class="note">{{ t('stock.statistiques.reemploi_aide') }}</p>
+
+<h2>{{ t('stock.statistiques.par_mois') }}</h2>
+<div class="tableau-defilant">
+    <table class="tableau tableau--chiffres">
+        <caption class="visuellement-cache">{{ t('stock.statistiques.par_mois') }} {{ annee }}</caption>
+        <thead>
+            <tr>
+                <th scope="col">{{ t('stock.statistiques.colonnes.mois') }}</th>
+                {% for c in ['entrees', 'sorties', 'vendus', 'donnes', 'autres', 'montant', 'reemploi', 'prets', 'interventions', 'consommations'] %}<th scope="col">{{ t('stock.statistiques.colonnes.' ~ c) }}</th>{% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in stats.mois %}
+                <tr>
+                    <th scope="row">{{ t('stock.statistiques.mois.' ~ l.mois) }}</th>
+                    <td>{{ l.entrees }}</td><td>{{ l.sorties }}</td><td>{{ l.vendus }}</td><td>{{ l.donnes }}</td><td>{{ l.autres_sorties }}</td>
+                    <td>{{ l.montant|replace({'.': ','}) }} €</td><td>{{ l.reemploi is null ? '—' : (l.reemploi|number_format(1, ',', ' ') ~ ' %') }}</td>
+                    <td>{{ l.prets }}</td><td>{{ l.interventions }}</td><td>{{ l.consommations }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row">{{ t('stock.statistiques.total') }}</th>
+                <td>{{ total.entrees }}</td><td>{{ total.sorties }}</td><td>{{ total.vendus }}</td><td>{{ total.donnes }}</td><td>{{ total.autres_sorties }}</td>
+                <td>{{ total.montant|replace({'.': ','}) }} €</td><td>{{ total.reemploi is null ? '—' : (total.reemploi|number_format(1, ',', ' ') ~ ' %') }}</td>
+                <td>{{ total.prets }}</td><td>{{ total.interventions }}</td><td>{{ total.consommations }}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<h2>{{ t('stock.statistiques.pieces') }}</h2>
+{% if stats.pieces is empty %}
+    <p class="note">{{ t('stock.statistiques.aucune_piece') }}</p>
+{% else %}
+    <ol class="liste">
+        {% for p in stats.pieces %}
+            <li><a href="/articles/{{ p.code }}">{{ p.designation }}</a> — {{ p.quantite|replace({'.00': '', '.': ','}) }} {{ p.unite }}</li>
+        {% endfor %}
+    </ol>
+{% endif %}
+{% endblock %}

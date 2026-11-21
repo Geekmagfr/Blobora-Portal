@@ -85,6 +85,21 @@ final class PretDepot
             ->execute(['pret' => $pretId, 'objet' => $objetId, 'depart' => $depart ? 1 : 0]);
     }
 
+    /**
+     * Statut du prêt actif de chaque objet prêté ou réservé (maintenance).
+     *
+     * @return array<int, StatutPret> objet => statut
+     */
+    public function statutsActifs(): array
+    {
+        $statuts = [];
+        foreach ($this->connexion->pdo()->query('SELECT l.objet_actif_id, p.statut FROM stock_prets_lignes l JOIN stock_prets p ON p.id = l.pret_id WHERE l.objet_actif_id IS NOT NULL')->fetchAll() as $l) {
+            $statuts[(int) $l['objet_actif_id']] = StatutPret::from((string) $l['statut']);
+        }
+
+        return $statuts;
+    }
+
     /** @return array{pret_id: int, statut: StatutPret, date_retour_prevue: string, tiers_id: int}|null */
     public function ligneActive(int $objetId): ?array
     {
