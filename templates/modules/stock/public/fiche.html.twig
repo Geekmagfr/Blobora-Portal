@@ -1,0 +1,34 @@
+{% extends 'public/base.html.twig' %}
+{% set titre = fiche.designation ?? (fiche.categorie.libelle ~ ' ' ~ fiche.code) %}
+
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/public/objets"><span aria-hidden="true">←</span> {{ t('stock.public.retour') }}</a></p>
+<h1>{{ titre }}</h1>
+<p class="pastilles">
+    <span class="pastille pastille--info">{{ fiche.destination.libelle }}</span>
+    <span class="pastille pastille--neutre">{{ fiche.famille.libelle }} · {{ fiche.categorie.libelle }}</span>
+    <span class="code-objet">{{ fiche.code }}</span>
+</p>
+{% if fiche.prix_vente_envisage ?? null %}<p class="public-prix">{{ t('stock.public.prix', {prix: fiche.prix_vente_envisage|replace({'.': ','})}) }}</p>{% endif %}
+
+{% if fiche.photos is not empty %}
+    <ul class="galerie">
+        {% for photo in fiche.photos %}
+            <li class="galerie__photo"><a href="{{ photo.url }}"><img src="{{ photo.miniature }}" alt="{{ t('stock.public.photo', {numero: loop.index, titre: titre}) }}" loading="lazy"></a></li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<dl class="consultation">
+    {% for code in ['marque', 'modele', 'couleur', 'taille', 'etat'] %}
+        {% if fiche[code] ?? null %}
+            <div><dt>{{ t('stock.public.champs.' ~ code) }}</dt><dd>{{ fiche[code] }}</dd></div>
+        {% endif %}
+    {% endfor %}
+    {% for c in fiche.caracteristiques %}
+        <div><dt>{{ c.libelle }}</dt><dd>{{ c.valeur }}</dd></div>
+    {% endfor %}
+</dl>
+{% endblock %}

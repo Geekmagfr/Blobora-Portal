@@ -1,0 +1,84 @@
+{% extends 'public/base.html.twig' %}
+
+{% block titre %}{{ t('stock.public.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('stock.public.titre') }}</h1>
+
+<form method="get" action="/public/objets" class="filtres carte" role="search" aria-label="{{ t('stock.public.filtrer') }}">
+    {% if choix.destinations|length > 1 %}
+        <div class="champ">
+            <label for="filtre-destination">{{ t('stock.public.filtres.destination') }}</label>
+            <select id="filtre-destination" name="destination">
+                <option value="">{{ t('stock.public.filtres.toutes') }}</option>
+                {% for code, libelle in choix.destinations %}<option value="{{ code }}"{% if filtres.destination == code %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+            </select>
+        </div>
+    {% endif %}
+    <div class="champ">
+        <label for="filtre-categorie">{{ t('stock.public.filtres.categorie') }}</label>
+        <select id="filtre-categorie" name="categorie">
+            <option value="">{{ t('stock.public.filtres.toutes') }}</option>
+            {% set famille_courante = null %}
+            {% for c in choix.categories %}
+                {% if c.famille_code != famille_courante %}
+                    {% if famille_courante is not null %}</optgroup>{% endif %}
+                    <optgroup label="{{ c.famille }}">
+                    {% set famille_courante = c.famille_code %}
+                {% endif %}
+                <option value="{{ c.categorie_code }}"{% if filtres.categorie == c.categorie_code %} selected{% endif %}>{{ c.categorie }} ({{ c.nombre }})</option>
+            {% endfor %}
+            {% if famille_courante is not null %}</optgroup>{% endif %}
+        </select>
+    </div>
+    {% if choix.tailles is not empty %}
+        <div class="champ">
+            <label for="filtre-taille">{{ t('stock.public.filtres.taille') }}</label>
+            <select id="filtre-taille" name="taille">
+                <option value="">{{ t('stock.public.filtres.toutes') }}</option>
+                {% for taille in choix.tailles %}<option value="{{ taille }}"{% if filtres.taille == taille %} selected{% endif %}>{{ taille }}</option>{% endfor %}
+            </select>
+        </div>
+    {% endif %}
+    {% if filtres.famille != '' %}<input type="hidden" name="famille" value="{{ filtres.famille }}">{% endif %}
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔍</span> {{ t('stock.public.filtrer') }}</button>
+        {% if requete_filtres %}<a class="bouton bouton--secondaire" href="/public/objets"><span aria-hidden="true">✕</span> {{ t('stock.public.tout_voir') }}</a>{% endif %}
+    </div>
+</form>
+
+<p role="status">{{ t('stock.public.nombre', {nombre: total}) }}</p>
+
+{% if fiches is empty %}
+    <p class="note">{{ t('stock.public.aucun') }}</p>
+{% else %}
+    <ul class="catalogue">
+        {% for f in fiches %}
+            {% set titre = f.designation ?? (f.categorie.libelle ~ ' ' ~ f.code) %}
+            <li class="catalogue__carte">
+                <a class="catalogue__lien" href="/public/objets/{{ f.code }}">
+                    {% if f.photos is not empty %}
+                        <img class="catalogue__photo" src="{{ f.photos[0].miniature }}" alt="" loading="lazy" width="320" height="240">
+                    {% else %}
+                        <span class="catalogue__photo catalogue__photo--absente" aria-hidden="true">🚲</span>
+                    {% endif %}
+                    <span class="catalogue__titre">{{ titre }}</span>
+                </a>
+                <span class="catalogue__detail">
+                    <span class="pastille pastille--info">{{ f.destination.libelle }}</span>
+                    <span>{{ f.categorie.libelle }}</span>
+                    {% if f.taille ?? null %}<span>{{ t('stock.public.taille', {taille: f.taille}) }}</span>{% endif %}
+                    {% if f.prix_vente_envisage ?? null %}<strong>{{ t('stock.public.prix', {prix: f.prix_vente_envisage|replace({'.': ','})}) }}</strong>{% endif %}
+                </span>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if pages > 1 %}
+        <nav class="pagination" aria-label="{{ t('stock.public.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="/public/objets?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="/public/objets?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

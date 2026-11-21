@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PortailAsso\Modules\Stock;
 
+use PortailAsso\Core\Http\Middleware\ConsultationPubliqueMiddleware;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
@@ -13,6 +14,7 @@ use PortailAsso\Modules\Stock\Console\IndexerChamps;
 use PortailAsso\Modules\Stock\Console\RecalculerQuantites;
 use PortailAsso\Modules\Stock\Console\VerifierDisponibilites;
 use PortailAsso\Modules\Stock\Domain\ActionConfie;
+use PortailAsso\Modules\Stock\Http\Api\PublicApiController;
 use PortailAsso\Modules\Stock\Http\ArticlesController;
 use PortailAsso\Modules\Stock\Http\ConfiesController;
 use PortailAsso\Modules\Stock\Http\ExportController;
@@ -22,6 +24,7 @@ use PortailAsso\Modules\Stock\Http\LieuxController;
 use PortailAsso\Modules\Stock\Http\ObjetsController;
 use PortailAsso\Modules\Stock\Http\PhotosObjetController;
 use PortailAsso\Modules\Stock\Http\PretsController;
+use PortailAsso\Modules\Stock\Http\PublicController;
 use PortailAsso\Modules\Stock\Http\ReferentielsController;
 use PortailAsso\Modules\Stock\Http\RegroupementsController;
 use PortailAsso\Modules\Stock\Http\SortiesController;
@@ -35,6 +38,7 @@ use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleArticles;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleObjets;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleRegroupements;
+use PortailAsso\Modules\Stock\Service\PublicationObjets;
 use PortailAsso\Modules\Stock\Widget\WidgetArticles;
 use PortailAsso\Modules\Stock\Widget\WidgetInterventions;
 use PortailAsso\Modules\Stock\Widget\WidgetPrets;
@@ -114,6 +118,11 @@ final class Module extends ModuleAbstrait
         return [$conteneur->get(CorbeilleObjets::class), $conteneur->get(CorbeilleArticles::class), $conteneur->get(CorbeilleRegroupements::class)];
     }
 
+    public function publications(Container $conteneur): array
+    {
+        return [$conteneur->get(PublicationObjets::class)];
+    }
+
     public function referencesListes(Container $conteneur): array
     {
         return [new ReferencesListesStock($conteneur->get(Connexion::class))];
@@ -123,6 +132,19 @@ final class Module extends ModuleAbstrait
     {
         $consulter = ['permission' => Permissions::OBJET_CONSULTER];
         $objet = '/objets/{code:[A-Za-z][A-Za-z0-9]{1,9}-\d{6}}';
+
+        // Consultation publique (SPECIFICATION.md §18, ADR 0020) : routes sans connexion, ouvertes
+        // ou fermées par ConsultationPubliqueMiddleware selon le réglage de l'administrateur.
+        $public = ['public' => true, 'middlewares' => [ConsultationPubliqueMiddleware::class]];
+        $objetPublic = '/public/objets/{code:[A-Z][A-Z0-9]{1,9}-\d{6}}';
+        $photoPublique = $objetPublic.'/photos/{uuid:[a-f0-9-]{36}}';
+        $routes->get('/public/objets', [PublicController::class, 'liste'], ['nom' => 'stock.public.objets'] + $public);
+        $routes->get($objetPublic, [PublicController::class, 'fiche'], ['nom' => 'stock.public.objet'] + $public);
+        $routes->get($photoPublique, [PublicController::class, 'photo'], ['nom' => 'stock.public.photo'] + $public);
+        $routes->get($photoPublique.'/miniature', [PublicController::class, 'miniature'], ['nom' => 'stock.public.miniature'] + $public);
+        $routes->get('/api/v1/public/objets', [PublicApiController::class, 'objets'], ['nom' => 'stock.api.public.objets'] + $public);
+        $routes->get('/api/v1/public/objets/{code:[A-Z][A-Z0-9]{1,9}-\d{6}}', [PublicApiController::class, 'objet'], ['nom' => 'stock.api.public.objet'] + $public);
+        $routes->get('/api/v1/public/categories', [PublicApiController::class, 'categories'], ['nom' => 'stock.api.public.categories'] + $public);
         $photo = $objet.'/photos/{photo:\d+}';
         $routes->get('/objets', [ObjetsController::class, 'liste'], ['nom' => 'stock.objets'] + $consulter);
         $routes->get('/objets/export', [ExportController::class, 'objets'], ['nom' => 'stock.objets.export', 'permission' => Permissions::OBJET_EXPORTER]);
