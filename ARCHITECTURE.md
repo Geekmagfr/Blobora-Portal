@@ -225,9 +225,11 @@ Cache : `Cache-Control: public, max-age=300`, `ETag` ; CORS limité aux origines
 ## 10. Plugin WordPress `portail-asso-wp`
 
 - Dossier `wp-plugin/portail-asso-wp/` du dépôt (publiable séparément), licence GPLv2+, aucune dépendance au code du portail.
-- Réglages : URL de l'instance portail-asso, durée de cache (défaut 5 min), texte de lien.
+- Réglages : URL de l'instance portail-asso, durée de cache (défaut 5 min), texte de lien ; « Tester la connexion » (`/sante`) et « Vider le cache » (numéro de génération dans la clé des transients : vidage sans requête SQL, compatible avec un cache d'objets persistant).
 - Shortcode `[pa_stock liste="vente|pret" famille="velo|accessoire" categorie="…" colonnes="3"]` et bloc Gutenberg équivalent. Les modules futurs pourront ajouter leurs propres shortcodes (`[pa_adhesion]`…).
-- Récupération côté serveur (`wp_remote_get`) avec `transients` pour le cache ; rendu d'une grille responsive (photo, désignation, catégorie, taille, état) avec lien vers la fiche publique ; échappement systématique des données reçues.
+- Récupération côté serveur (`wp_remote_get`) avec `transients` pour le cache, et copie de secours de 24 h servie si le portail ne répond pas (jamais pour une réponse 401 ou 404) ; rendu d'une grille responsive (photo, désignation, destination, catégorie, taille, prix) ; la fiche s'affiche sur la même page (`?pa_objet=VELO-000123`), avec un lien vers la fiche publique du portail ; filtres Catégorie et Taille facultatifs (`filtres="oui"`), pages numérotées (`?pa_page=`) ; échappement systématique des données reçues, adresses (photos, liens) acceptées seulement si elles pointent vers le portail réglé.
+- Bloc sans étape de construction (`assets/js/bloc.js` utilise les bibliothèques de WordPress), aperçu par `ServerSideRender` : même code PHP que le shortcode.
+- Compatible PHP 7.4 (vérifié par la CI) ; testé de bout en bout contre un vrai WordPress (`PluginWordpressTest`) ; archive `portail-asso-wp-X.Y.Z.zip` jointe à chaque release, exclue de l'archive du portail.
 - Aucune écriture, aucun compte, aucune donnée personnelle.
 
 ---
