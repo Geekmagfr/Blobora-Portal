@@ -9,7 +9,11 @@ Usage : nextcloud_oidc.py <url-portail> <url-nextcloud> <identifiant-admin> <mot
 2. déclare le portail dans Nextcloud (occ user_oidc:provider) ;
 3. joue le navigateur d'une bénévole : Nextcloud → portail (connexion) → Nextcloud ;
 4. vérifie que Nextcloud a créé le compte avec le nom et l'adresse du portail,
-   et qu'une lectrice est refusée par le portail.
+   et qu'une lectrice est refusée par le portail ;
+5. groupes (phase 25) : groupes par rôle et groupe libre créés dans Nextcloud
+   avec le préfixe, à la connexion suivante ;
+6. compte désactivé dans le portail : sa session Nextcloud est fermée
+   (déconnexion back-channel).
 """
 import html
 import json
@@ -34,7 +38,7 @@ class Navigateur:
     def requete(self, url, donnees=None):
         corps = urllib.parse.urlencode(donnees).encode() if donnees is not None else None
         try:
-            r = self.ouvreur.open(urllib.request.Request(url, data=corps), timeout=60)
+            r = self.ouvreur.open(urllib.request.Request(url, data=corps, headers={'OCS-APIRequest': 'true'}), timeout=60)
             return r.status, dict(r.headers), r.read().decode('utf-8', 'replace')
         except urllib.error.HTTPError as e:
             return e.code, dict(e.headers), e.read().decode('utf-8', 'replace')
@@ -75,14 +79,16 @@ _, _, page = admin.suivre(PORTAIL + '/connexion')
 admin.suivre(PORTAIL + '/connexion', {'_csrf': jeton_csrf(page), 'identifiant': ADMIN, 'mot_de_passe': MDP})
 _, _, page = admin.suivre(PORTAIL + '/admin/applications/nouvelle')
 retour = NEXTCLOUD + '/index.php/apps/user_oidc/code'
-statut, _, page = admin.suivre(PORTAIL + '/admin/applications', {'_csrf': jeton_csrf(page), 'nom': 'Nextcloud', 'adresses': retour, 'role': 'benevole'})
+deconnexion = NEXTCLOUD + '/index.php/apps/user_oidc/backchannel-logout/portail'
+statut, _, page = admin.suivre(PORTAIL + '/admin/applications', {'_csrf': jeton_csrf(page), 'nom': 'Nextcloud', 'adresses': retour, 'deconnexion': deconnexion, 'role': 'benevole'})
 client_id = re.search(r'client ID\)</dt><dd><code>([a-f0-9]{32})</code>', page)
 secret = re.search(r'client secret\)</dt><dd><code>([A-Za-z0-9_-]{43})</code>', page)
 verifier(statut == 200 and client_id and secret, 'application créée, secret affiché une fois')
 
 # 2. Fournisseur déclaré dans Nextcloud.
 occ('user_oidc:provider', 'portail', '--clientid=' + client_id.group(1), '--clientsecret=' + secret.group(1),
-    '--discoveryuri=' + PORTAIL + '/.well-known/openid-configuration', '--mapping-display-name=name', '--mapping-email=email')
+    '--discoveryuri=' + PORTAIL + '/.well-known/openid-configuration', '--mapping-display-name=name', '--mapping-email=email',
+    '--scope=openid email profile groups', '--group-provisioning=1', '--mapping-groups=groups')
 fournisseurs = json.loads(occ('user_oidc:provider', '--output=json'))
 identifiant = next(p['id'] for p in fournisseurs if p['identifier'] == 'portail')
 
@@ -103,7 +109,33 @@ compte = next((u for u in utilisateurs.values() if u.get('display_name') == 'Bé
 verifier(compte is not None and compte.get('email') == 'benevole-oidc@example.org', 'compte créé dans Nextcloud avec le nom et l\'adresse du portail')
 verifier('benevole-oidc' not in json.dumps(list(utilisateurs.keys())), 'identifiant Nextcloud opaque (ni identifiant ni numéro du portail)')
 
-# 4. Lectrice : refusée par le portail, aucun compte créé dans Nextcloud.
+def groupes_nextcloud():
+    groupes = json.loads(occ('group:list', '--output=json', '--info'))
+    return {g.get('displayName', gid): g.get('users', []) for gid, g in groupes.items()} if isinstance(groupes, dict) else {}
+
+uid = next(u for u, info in utilisateurs.items() if info.get('display_name') == 'Bénévole OIDC')
+groupes = groupes_nextcloud()
+verifier(uid in groupes.get('EO — Bénévoles', []) and uid in groupes.get('EO — Lecteurs', []), 'groupes par rôle créés dans Nextcloud avec le préfixe (' + ', '.join(sorted(groupes)) + ')')
+verifier(uid not in groupes.get('EO — Gestionnaires', []), 'pas de groupe d\'un rôle supérieur')
+
+# 5. Groupe libre ajouté dans le portail : présent dans Nextcloud à la connexion suivante.
+_, _, page = admin.suivre(PORTAIL + '/admin/groupes/nouveau')
+statut, url, page = admin.suivre(PORTAIL + '/admin/groupes', {'_csrf': jeton_csrf(page), 'nom': 'Atelier', 'description': ''})
+version = re.search(r'name="version" value="(\d+)"', page).group(1)
+membre_id = re.search(r'name="membres\[\]" value="(\d+)"> Bénévole OIDC', page).group(1)
+admin.suivre(url, {'_csrf': jeton_csrf(page), 'nom': 'Atelier', 'description': '', 'actif': '1', 'version': version, 'membres[]': membre_id})
+membre, (statut, url, page) = connexion_par_le_portail('benevole-oidc')
+verifier(uid in groupes_nextcloud().get('EO — Atelier', []), 'groupe libre « Atelier » transmis à la connexion suivante')
+
+# 6. Compte désactivé dans le portail : session Nextcloud fermée aussitôt.
+statut, _, _ = membre.suivre(NEXTCLOUD + '/ocs/v2.php/cloud/user?format=json')
+verifier(statut == 200, 'session Nextcloud ouverte avant la désactivation')
+_, _, fiche = admin.suivre(PORTAIL + '/admin/utilisateurs/' + membre_id)
+admin.suivre(PORTAIL + '/admin/utilisateurs/' + membre_id + '/desactiver', {'_csrf': jeton_csrf(fiche)})
+statut, _, _ = membre.suivre(NEXTCLOUD + '/ocs/v2.php/cloud/user?format=json')
+verifier(statut == 401, 'session Nextcloud fermée par la déconnexion back-channel (HTTP %d)' % statut)
+
+# 7. Lectrice : refusée par le portail, aucun compte créé dans Nextcloud.
 _, (statut, url, page) = connexion_par_le_portail('lectrice-oidc')
 verifier(statut == 403 and url.startswith(PORTAIL + '/oidc/autoriser'), 'lectrice refusée par le portail, sans retour vers Nextcloud')
 print('Recette Nextcloud réussie.')
