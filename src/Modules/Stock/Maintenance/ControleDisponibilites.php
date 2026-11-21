@@ -76,12 +76,7 @@ final class ControleDisponibilites implements ControleInterface
     private function ecarts(): array
     {
         $ecarts = [];
-        foreach ($this->objets->tousLesIds() as $id) {
-            $objet = $this->objets->parId($id);
-            if (null === $objet) {
-                continue;
-            }
-            $calculee = $this->disponibilites->calculer($objet);
+        foreach ($this->disponibilites->calculerTout() as [$objet, $calculee]) {
             if ($calculee !== $objet->disponibilite) {
                 $ecarts[] = [$objet, $calculee];
             }
