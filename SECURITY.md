@@ -49,7 +49,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 - **Ré-encodage** systématique de l'image (neutralise les charges utiles, supprime les métadonnées EXIF dont la géolocalisation), limite de dimensions et de taille.
 - Nom de stockage aléatoire (UUID), sans lien avec le nom fourni ; stockage dans `var/uploads/` **hors racine web**, servi par `/media/{uuid}` qui applique les droits et le masquage public.
 - Aucune exécution possible dans le stockage (hors racine ; `.htaccess` de secours pour la variante « tout dans la racine »).
-- Suppression physique uniquement si `fichiers.nb_references = 0` et hors délai de grâce ; purge des orphelins réservée à l'administrateur et journalisée.
+- Suppression physique uniquement si `fichiers.nb_references = 0` et hors délai de grâce ; purge des orphelins réservée à l'administrateur et journalisée. Phase 21 : chaque orphelin est revérifié au moment de sa suppression (aucune photo, pas le logo), le chemin doit rester dans `var/uploads` (`realpath`), confirmation explicite exigée.
 - Limites : taille (`fichiers.taille_max_mo`, 10 Mo par défaut, en plus de `upload_max_filesize`), 40 millions de pixels (bombes de décompression), redimensionnement à 1600 px et miniature de 320 px ; orientation EXIF appliquée avant ré-encodage.
 - `/media/{uuid}` : fichier `public` (logo de l'association) servi à tous ; sinon connexion exigée (403), les modules pouvant restreindre davantage ; identifiant inconnu → 404. `X-Content-Type-Options: nosniff`, `Content-Disposition: inline` avec un nom neutre, cache long `private` pour les fichiers non publics.
 
