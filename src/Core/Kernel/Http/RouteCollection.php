@@ -43,6 +43,7 @@ final class RouteCollection
             $options['permission'] ?? null,
             $this->composant,
             $options['public'] ?? false,
+            $options['sans_csrf'] ?? false,
         );
         $this->routes[] = $route;
         if (null !== $route->nom()) {

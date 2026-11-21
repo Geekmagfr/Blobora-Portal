@@ -10,6 +10,13 @@ namespace PortailAsso\Core\Kernel\Http;
  */
 final class SecurityHeadersMiddleware implements MiddlewareInterface
 {
+    /**
+     * En-tête interne (jamais envoyé) : origine supplémentaire admise par
+     * « form-action », pour un formulaire de connexion suivi d'une redirection
+     * vers une application connectée (fournisseur d'identité).
+     */
+    public const FORM_ACTION = 'X-Portail-Form-Action';
+
     public function __construct(private readonly bool $https = false)
     {
     }
@@ -18,6 +25,9 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
     {
         $nonce = rtrim(strtr(base64_encode(random_bytes(18)), '+/', '-_'), '=');
         $reponse = $suivant($requete->avecAttribut('csp_nonce', $nonce));
+        $actionSupplementaire = $reponse->entete(self::FORM_ACTION);
+        $reponse->sansEntete(self::FORM_ACTION);
+        $formAction = "form-action 'self'".(null !== $actionSupplementaire && 1 === preg_match('#^https?://[a-z0-9.-]+(:\d{1,5})?$#', $actionSupplementaire) ? ' '.$actionSupplementaire : '');
 
         $csp = implode('; ', [
             "default-src 'self'",
@@ -27,7 +37,7 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
             "font-src 'self'",
             "connect-src 'self'",
             "frame-ancestors 'none'",
-            "form-action 'self'",
+            $formAction,
             "base-uri 'self'",
             "object-src 'none'",
         ]);

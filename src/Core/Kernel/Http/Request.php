@@ -152,6 +152,12 @@ final class Request
         return $this->entetes[strtolower($nom)] ?? $defaut;
     }
 
+    /** @return array<string, string> tous les en-têtes, noms en minuscules */
+    public function entetes(): array
+    {
+        return $this->entetes;
+    }
+
     public function cookie(string $nom, ?string $defaut = null): ?string
     {
         $valeur = $this->cookies[$nom] ?? null;

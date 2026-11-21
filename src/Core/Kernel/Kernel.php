@@ -9,6 +9,7 @@ use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Http\ContexteSession;
 use PortailAsso\Core\Http\Controller\AccueilController;
+use PortailAsso\Core\Http\Controller\ApplicationsController;
 use PortailAsso\Core\Http\Controller\AProposController;
 use PortailAsso\Core\Http\Controller\ChampsController;
 use PortailAsso\Core\Http\Controller\ConnexionController;
@@ -16,6 +17,7 @@ use PortailAsso\Core\Http\Controller\ConsultationPubliqueController;
 use PortailAsso\Core\Http\Controller\CorbeilleController;
 use PortailAsso\Core\Http\Controller\CronController;
 use PortailAsso\Core\Http\Controller\DemoController;
+use PortailAsso\Core\Http\Controller\IdentiteController;
 use PortailAsso\Core\Http\Controller\InstallationController;
 use PortailAsso\Core\Http\Controller\JournalController;
 use PortailAsso\Core\Http\Controller\ListesController;
@@ -401,6 +403,21 @@ final class Kernel
             $r->post('/admin/demo/supprimer', [DemoController::class, 'supprimer'], ['nom' => 'core.demo.supprimer'] + $demo);
             $r->get('/admin/public', [ConsultationPubliqueController::class, 'formulaire'], ['nom' => 'core.public'] + $parametres);
             $r->post('/admin/public', [ConsultationPubliqueController::class, 'enregistrer'], ['nom' => 'core.public.enregistrer'] + $parametres);
+            $applications = ['permission' => PermissionsNoyau::APPLICATIONS_GERER];
+            $application = '/admin/applications/{id:\\d+}';
+            $r->get('/admin/applications', [ApplicationsController::class, 'liste'], ['nom' => 'core.applications'] + $applications);
+            $r->get('/admin/applications/nouvelle', [ApplicationsController::class, 'nouvelle'], ['nom' => 'core.applications.nouvelle'] + $applications);
+            $r->post('/admin/applications', [ApplicationsController::class, 'creer'], ['nom' => 'core.applications.creer'] + $applications);
+            $r->get($application, [ApplicationsController::class, 'fiche'], ['nom' => 'core.applications.fiche'] + $applications);
+            $r->post($application, [ApplicationsController::class, 'modifier'], ['nom' => 'core.applications.modifier'] + $applications);
+            $r->post($application.'/secret', [ApplicationsController::class, 'renouvelerSecret'], ['nom' => 'core.applications.secret'] + $applications);
+            // Fournisseur d'identité OpenID Connect (ADR 0023) : droits vérifiés par le contrôleur ;
+            // « jeton » et « utilisateur » sont appelés de serveur à serveur (secret ou jeton, sans session ni CSRF).
+            $r->get('/.well-known/openid-configuration', [IdentiteController::class, 'decouverte'], ['nom' => 'core.identite.decouverte', 'public' => true]);
+            $r->get('/oidc/cles', [IdentiteController::class, 'cles'], ['nom' => 'core.identite.cles', 'public' => true]);
+            $r->get('/oidc/autoriser', [IdentiteController::class, 'autoriser'], ['nom' => 'core.identite.autoriser', 'public' => true]);
+            $r->post('/oidc/jeton', [IdentiteController::class, 'jeton'], ['nom' => 'core.identite.jeton', 'public' => true, 'sans_csrf' => true]);
+            $r->ajouter(['GET', 'POST'], '/oidc/utilisateur', [IdentiteController::class, 'infos'], ['nom' => 'core.identite.utilisateur', 'public' => true, 'sans_csrf' => true]);
             $r->get('/api/v1/public/sante', [ConsultationPubliqueController::class, 'sante'], ['nom' => 'core.api.public.sante', 'public' => true, 'middlewares' => [ConsultationPubliqueMiddleware::class]]);
             $r->post('/admin/parametres/taches', [ParametresController::class, 'lancerTaches'], ['nom' => 'core.parametres.taches'] + $parametres);
             $r->post('/admin/parametres/jeton-cron', [ParametresController::class, 'genererJetonCron'], ['nom' => 'core.parametres.jeton_cron'] + $parametres);
@@ -504,7 +521,7 @@ final class Kernel
         }
 
         // Route trouvée (sinon 404/405 ci-dessus), puis jeton anti-CSRF, puis droits.
-        if (true === $requete->attribut('_verifier_csrf')) {
+        if (true === $requete->attribut('_verifier_csrf') && !$route->sansCsrf()) {
             CsrfMiddleware::verifier($requete);
         }
         $refus = $this->controlerAcces($requete, $route);
