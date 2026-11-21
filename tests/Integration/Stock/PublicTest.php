@@ -60,6 +60,9 @@ final class PublicTest extends StockInstalle
         $this->pdo->exec("UPDATE champs_definitions SET public = 1 WHERE cible = 'stock.objet' AND code = 'taille_roues'");
         $champs = json_encode(['taille_roues' => '26"', 'reference_fabricant' => 'REF-SECRETE', 'donateur_cp' => $tiers], JSON_THROW_ON_ERROR);
 
+        // Les disponibilités ci-dessous sont posées directement (sans prêt ni intervention) :
+        // la maintenance quotidienne, lancée à la connexion d'un administrateur, les corrigerait.
+        $this->pdo->exec("INSERT INTO taches_executions (nom, declencheur, debut_le, fin_le, resultat, rapport) VALUES ('core.maintenance', 'cron', UTC_TIMESTAMP(), UTC_TIMESTAMP(), 'ok', 'test')");
         $this->objet('VELO-000001', 'vente', 'disponible', 'Vélo de ville vert', ['provenance_id' => $tiers, 'champs_perso' => $champs]);
         $this->objet('VELO-000002', 'pret', 'reserve', 'Vélo réservé');
         $this->objet('VELO-000003', 'don', 'disponible', 'Vélo à donner');
