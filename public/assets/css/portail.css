@@ -356,3 +356,9 @@ form.en-ligne { display: inline-block; margin-left: .5rem; }
 .comptes-demo { border-collapse: collapse; }
 .comptes-demo th, .comptes-demo td { padding: .4rem .8rem; border-bottom: 1px solid var(--couleur-bordure); text-align: left; }
 .comptes-demo code { font-size: 1.05rem; }
+
+/* Maintenance (phase 21) */
+.liste-controles { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.controle { padding-bottom: 1rem; border-bottom: 1px solid var(--couleur-bordure); }
+.controle:last-child { border-bottom: 0; }
+.controle__titre { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: 1.05rem; margin: 0 0 .25rem; }

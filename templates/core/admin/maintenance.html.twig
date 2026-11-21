@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.entretien.titre') }} — {{ parent() }}{% endblock %}
+
+{% set libelles_taches = {} %}
+{% for tache in taches %}{% set libelles_taches = libelles_taches|merge({(tache.nom): tache.libelle}) %}{% endfor %}
+
+{% block contenu %}
+<h1>{{ t('core.entretien.titre') }}</h1>
+<p>{{ t('core.entretien.introduction') }}</p>
+
+<section class="carte" aria-labelledby="titre-informations">
+    <h2 id="titre-informations">{{ t('core.entretien.informations.titre') }}</h2>
+    <dl class="consultation">
+        <div><dt>{{ t('core.entretien.informations.portail') }}</dt><dd>{{ informations.portail }}</dd></div>
+        {% for m in informations.modules %}<div><dt>{{ t(m.libelle) }}</dt><dd>{{ m.version }}</dd></div>{% endfor %}
+        <div><dt>{{ t('core.entretien.informations.php') }}</dt><dd>{{ informations.php }}</dd></div>
+        <div><dt>{{ t('core.entretien.informations.base') }}</dt><dd>{{ informations.base }}</dd></div>
+        <div><dt>{{ t('core.entretien.informations.fichiers') }}</dt><dd>{{ t('core.entretien.informations.fichiers_valeur', {nombre: informations.fichiers, taille: (informations.octets / 1048576)|number_format(1, ',', ' ')}) }}</dd></div>
+        {% if informations.libre is not null %}<div><dt>{{ t('core.entretien.informations.libre') }}</dt><dd>{{ t('core.entretien.informations.go', {taille: (informations.libre / 1073741824)|number_format(1, ',', ' ')}) }}</dd></div>{% endif %}
+    </dl>
+</section>
+
+<section class="carte" id="controles" aria-labelledby="titre-controles">
+    <h2 id="titre-controles">{{ t('core.entretien.controles.titre') }}</h2>
+    <p class="note">{{ t('core.entretien.controles.explication') }}</p>
+    <ul class="liste-controles">
+        {% for item in controles %}
+            {% set c = item.controle %}
+            <li class="controle">
+                <h3 class="controle__titre">
+                    {% if item.ecarts.estVide() %}<span class="pastille pastille--succes"><span aria-hidden="true">✓</span> {{ t('core.entretien.controles.ok') }}</span>
+                    {% else %}<span class="pastille pastille--alerte"><span aria-hidden="true">!</span> {{ t('core.entretien.controles.ecarts', {nombre: item.ecarts.nombre}) }}</span>{% endif %}
+                    {{ t(c.libelle()) }}
+                </h3>
+                <p class="note">{{ t(c.aide()) }}{% if c.automatique() %} {{ t('core.entretien.controles.automatique') }}{% endif %}</p>
+                {% if not item.ecarts.estVide() %}
+                    <details>
+                        <summary>{{ t('core.entretien.controles.voir') }}</summary>
+                        <ul class="liste">{% for exemple in item.ecarts.exemples %}<li><code>{{ exemple }}</code></li>{% endfor %}</ul>
+                        {% if item.ecarts.nombre > item.ecarts.exemples|length %}<p class="note">{{ t('core.entretien.controles.et_autres', {nombre: item.ecarts.nombre - item.ecarts.exemples|length}) }}</p>{% endif %}
+                    </details>
+                    <form method="post" action="/admin/maintenance/controles/{{ c.code() }}">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔧</span> {{ t('core.entretien.controles.reparer') }}</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="carte" id="orphelins" aria-labelledby="titre-orphelins">
+    <h2 id="titre-orphelins">{{ t('core.entretien.orphelins.titre') }}</h2>
+    <p class="note">{{ t('core.entretien.orphelins.explication', {jours: delai_grace}) }}</p>
+    {% if orphelins is empty %}
+        <p>{{ t('core.entretien.orphelins.aucun') }}</p>
+    {% else %}
+        <div class="tableau-defilant">
+            <table class="tableau">
+                <thead><tr><th scope="col">{{ t('core.entretien.orphelins.fichier') }}</th><th scope="col">{{ t('core.entretien.orphelins.taille') }}</th><th scope="col">{{ t('core.entretien.orphelins.detecte') }}</th><th scope="col">{{ t('core.entretien.orphelins.supprimable') }}</th></tr></thead>
+                <tbody>
+                    {% for o in orphelins %}
+                        <tr>
+                            <td><code>{{ o.chemin }}</code>{% if o.fichier_uuid %} <span class="note">{{ t('core.entretien.orphelins.sans_fiche') }}</span>{% endif %}</td>
+                            <td>{{ t('core.entretien.orphelins.ko', {taille: (o.taille_octets / 1024)|number_format(0, ',', ' ')}) }}</td>
+                            <td>{{ o.detecte_le|date('d/m/Y H:i') }}</td>
+                            <td>{% if o.supprimable %}<span class="pastille pastille--alerte">{{ t('core.entretien.orphelins.maintenant') }}</span>{% else %}{{ o.supprimable_le|date('d/m/Y') }}{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+    <div class="actions">
+        <form method="post" action="/admin/maintenance/orphelins/rechercher">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔍</span> {{ t('core.entretien.orphelins.rechercher') }}</button>
+        </form>
+    </div>
+    {% if orphelins_supprimables > 0 %}
+        <form method="post" action="/admin/maintenance/orphelins/supprimer">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <label class="case"><input type="checkbox" name="confirmer" value="1" required> {{ t('core.entretien.orphelins.confirmation', {nombre: orphelins_supprimables}) }}</label>
+            <div class="actions">
+                <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('core.entretien.orphelins.supprimer') }}</button>
+            </div>
+        </form>
+    {% endif %}
+</section>
+
+<section class="carte" id="taches" aria-labelledby="titre-taches">
+    <h2 id="titre-taches">{{ t('core.taches.titre') }}</h2>
+    {% if executions is empty %}
+        <p class="note">{{ t('core.taches.aucune') }}</p>
+    {% else %}
+        <div class="tableau-defilant">
+            <table class="tableau">
+                <thead><tr><th scope="col">{{ t('core.taches.colonnes.date') }}</th><th scope="col">{{ t('core.taches.colonnes.tache') }}</th><th scope="col">{{ t('core.taches.colonnes.resultat') }}</th></tr></thead>
+                <tbody>
+                    {% for e in executions %}
+                        <tr>
+                            <td>{{ (e.debut_le ~ ' UTC')|date('d/m/Y H:i') }}</td>
+                            <td>{{ libelles_taches[e.nom] is defined ? t(libelles_taches[e.nom]) : e.nom }}</td>
+                            <td>{% if e.resultat == 'ok' %}<span class="pastille pastille--succes">{{ t('core.taches.resultats.ok') }}</span>{% elseif e.resultat == 'erreur' %}<span class="pastille pastille--erreur">{{ t('core.taches.resultats.erreur') }}</span>{% else %}<span class="pastille pastille--neutre">{{ t('core.taches.resultats.en_cours') }}</span>{% endif %} <span class="note">{{ e.rapport }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+    <p><a href="/admin/parametres#taches">{{ t('core.entretien.taches_reglages') }}</a></p>
+</section>
+
+<section class="carte" aria-labelledby="titre-sauvegarde">
+    <h2 id="titre-sauvegarde">{{ t('core.entretien.sauvegarde.titre') }}</h2>
+    <p>{{ t('core.entretien.sauvegarde.texte') }}</p>
+    <ol class="liste">
+        <li>{{ t('core.entretien.sauvegarde.base') }}</li>
+        <li>{{ t('core.entretien.sauvegarde.fichiers') }}</li>
+        <li>{{ t('core.entretien.sauvegarde.configuration') }}</li>
+    </ol>
+    <p class="note">{{ t('core.entretien.sauvegarde.controle') }}</p>
+</section>
+{% endblock %}
