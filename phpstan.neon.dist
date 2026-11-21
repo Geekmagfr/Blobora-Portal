@@ -5,5 +5,7 @@ parameters:
         - tests
     excludePaths:
         - tests/Fixtures/racine/*
+        # Scénario exécuté dans WordPress : fonctions WordPress inconnues de PHPStan.
+        - tests/Support/wordpress/*
     tmpDir: var/cache/phpstan
     treatPhpDocTypesAsCertain: false
