@@ -11,7 +11,7 @@ use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 /** Table `applications_connectees` (DATABASE.md, migration core/0010). */
 final class ApplicationDepot
 {
-    private const COLONNES = 'id, nom, client_id, adresses_retour, role_minimal, active, version, cree_le';
+    private const COLONNES = 'id, nom, client_id, adresses_retour, adresse_deconnexion, role_minimal, active, version, cree_le';
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -53,12 +53,13 @@ final class ApplicationDepot
     }
 
     /** @param list<string> $adresses */
-    public function creer(string $nom, string $clientId, string $empreinte, array $adresses, Role $role): int
+    public function creer(string $nom, string $clientId, string $empreinte, array $adresses, Role $role, ?string $deconnexion = null): int
     {
         $this->connexion->pdo()->prepare(
-            'INSERT INTO applications_connectees (nom, client_id, secret_hash, adresses_retour, role_minimal, active, version, cree_le, modifie_le) '
-            .'VALUES (:nom, :client, :secret, :adresses, :role, 1, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
+            'INSERT INTO applications_connectees (nom, client_id, secret_hash, adresses_retour, adresse_deconnexion, role_minimal, active, version, cree_le, modifie_le) '
+            .'VALUES (:nom, :client, :secret, :adresses, :deconnexion, :role, 1, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
         )->execute([
+            'deconnexion' => $deconnexion,
             'nom' => $nom,
             'client' => $clientId,
             'secret' => $empreinte,
@@ -74,10 +75,10 @@ final class ApplicationDepot
      *
      * @return bool false en cas de conflit de version (verrouillage optimiste)
      */
-    public function modifier(int $id, int $version, string $nom, array $adresses, Role $role, bool $active): bool
+    public function modifier(int $id, int $version, string $nom, array $adresses, Role $role, bool $active, ?string $deconnexion = null): bool
     {
         $requete = $this->connexion->pdo()->prepare(
-            'UPDATE applications_connectees SET nom = :nom, adresses_retour = :adresses, role_minimal = :role, active = :active, '
+            'UPDATE applications_connectees SET nom = :nom, adresses_retour = :adresses, adresse_deconnexion = :deconnexion, role_minimal = :role, active = :active, '
             .'version = version + 1, modifie_le = UTC_TIMESTAMP() WHERE id = :id AND version = :version',
         );
         $requete->execute([
@@ -87,6 +88,7 @@ final class ApplicationDepot
             'adresses' => json_encode($adresses, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
             'role' => $role->value,
             'active' => $active ? 1 : 0,
+            'deconnexion' => $deconnexion,
         ]);
 
         return 1 === $requete->rowCount();
@@ -112,6 +114,7 @@ final class ApplicationDepot
             active: 1 === (int) $ligne['active'],
             version: (int) $ligne['version'],
             creeLe: new \DateTimeImmutable((string) $ligne['cree_le'], new \DateTimeZone('UTC')),
+            adresseDeconnexion: null !== $ligne['adresse_deconnexion'] ? (string) $ligne['adresse_deconnexion'] : null,
         );
     }
 }

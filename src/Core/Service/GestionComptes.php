@@ -6,10 +6,12 @@ namespace PortailAsso\Core\Service;
 
 use PortailAsso\Core\Domain\Securite\Role;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Identite\GroupeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\SessionDepot;
 use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
+use PortailAsso\Core\Service\Identite\FinAcces;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,6 +36,8 @@ final class GestionComptes
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
         private readonly LoggerInterface $logger,
+        private readonly FinAcces $finAcces,
+        private readonly GroupeDepot $groupes,
     ) {
     }
 
@@ -106,6 +110,10 @@ final class GestionComptes
             ], self::CHAMPS_PERSONNELS);
         });
         $this->logger->info('Compte {identifiant} modifié par {auteur} (rôle {role}).', ['identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant, 'role' => $role->value]);
+        if (!$role->inclut($cible->role)) {
+            // Rôle abaissé : fin d'accès aux applications que le nouveau rôle n'ouvre plus.
+            $this->finAcces->couper($cible->id, $role);
+        }
 
         return [];
     }
@@ -122,9 +130,11 @@ final class GestionComptes
         $this->connexion->transaction(function () use ($cible, $auteur): void {
             $this->utilisateurs->definirActif($cible->id, false);
             $this->sessions->revoquerPourUtilisateur($cible->id);
-            $this->journal->ecrire($auteur, self::TYPE, 'desactivation', ['entite_id' => $cible->id]);
+            $groupes = $this->groupes->retirerDeTous($cible->id);
+            $this->journal->ecrire($auteur, self::TYPE, 'desactivation', ['entite_id' => $cible->id, 'contexte' => ['groupes_quittes' => $groupes]]);
         });
         $this->logger->info('Compte {identifiant} désactivé par {auteur}.', ['identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant]);
+        $this->finAcces->couper($cible->id);
     }
 
     public function reactiver(Utilisateur $cible, Utilisateur $auteur): void
@@ -162,6 +172,7 @@ final class GestionComptes
             $this->journal->ecrire($auteur, self::TYPE, 'mot_de_passe_provisoire', ['entite_id' => $cible->id]);
         });
         $this->logger->info('Mot de passe provisoire défini pour {identifiant} par {auteur}.', ['identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant]);
+        $this->finAcces->couper($cible->id);
 
         return [];
     }
@@ -176,6 +187,7 @@ final class GestionComptes
             return $nombre;
         });
         $this->logger->info('{nombre} session(s) de {identifiant} fermée(s) par {auteur}.', ['nombre' => $nombre, 'identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant]);
+        $this->finAcces->couper($cible->id);
 
         return $nombre;
     }
@@ -192,9 +204,11 @@ final class GestionComptes
         $this->connexion->transaction(function () use ($cible, $auteur): void {
             $this->utilisateurs->anonymiser($cible->id);
             $this->sessions->revoquerPourUtilisateur($cible->id);
+            $this->groupes->retirerDeTous($cible->id);
             $this->journal->ecrire($auteur, self::TYPE, 'anonymisation', ['entite_id' => $cible->id]);
         });
         $this->logger->info('Compte #{id} anonymisé par {auteur}.', ['id' => $cible->id, 'auteur' => $auteur->identifiant]);
+        $this->finAcces->couper($cible->id);
     }
 
     private function exigerAutreAdministrateur(Utilisateur $cible): void

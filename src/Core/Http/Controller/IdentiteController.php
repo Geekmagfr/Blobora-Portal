@@ -53,6 +53,7 @@ final class IdentiteController extends ControleurAbstrait
         private readonly UtilisateurDepot $utilisateurs,
         private readonly SujetOpaque $sujets,
         private readonly Policy $policy,
+        private readonly JetonIdentite $jetonsIdentite,
     ) {
     }
 
@@ -75,7 +76,9 @@ final class IdentiteController extends ControleurAbstrait
             'subject_types_supported' => ['pairwise'],
             'id_token_signing_alg_values_supported' => ['RS256'],
             'scopes_supported' => DepotPortees::PORTEES,
-            'claims_supported' => ['iss', 'sub', 'aud', 'exp', 'iat', 'auth_time', 'nonce', 'name', 'email', 'email_verified'],
+            'claims_supported' => ['iss', 'sub', 'aud', 'exp', 'iat', 'auth_time', 'nonce', 'name', 'email', 'email_verified', 'groups'],
+            'backchannel_logout_supported' => true,
+            'backchannel_logout_session_supported' => false,
             'token_endpoint_auth_methods_supported' => ['client_secret_basic', 'client_secret_post'],
             'code_challenge_methods_supported' => ['S256'],
             'request_parameter_supported' => false,
@@ -197,7 +200,7 @@ final class IdentiteController extends ControleurAbstrait
         $portees = $validee->getAttribute('oauth_scopes');
         $portees = \is_array($portees) ? array_values(array_map(static fn (mixed $p): string => $p instanceof ScopeEntityInterface ? $p->getIdentifier() : (string) $p, $portees)) : [];
 
-        return Response::json(['sub' => $this->sujets->pour($application->clientId, $compte->id)] + JetonIdentite::revendications($compte, $portees))
+        return Response::json(['sub' => $this->sujets->pour($application->clientId, $compte->id)] + $this->jetonsIdentite->revendications($compte, $portees))
             ->avecEntete('Cache-Control', 'no-store');
     }
 

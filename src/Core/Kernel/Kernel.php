@@ -17,6 +17,7 @@ use PortailAsso\Core\Http\Controller\ConsultationPubliqueController;
 use PortailAsso\Core\Http\Controller\CorbeilleController;
 use PortailAsso\Core\Http\Controller\CronController;
 use PortailAsso\Core\Http\Controller\DemoController;
+use PortailAsso\Core\Http\Controller\GroupesController;
 use PortailAsso\Core\Http\Controller\IdentiteController;
 use PortailAsso\Core\Http\Controller\InstallationController;
 use PortailAsso\Core\Http\Controller\JournalController;
@@ -35,6 +36,9 @@ use PortailAsso\Core\Http\Middleware\ConsultationPubliqueMiddleware;
 use PortailAsso\Core\Http\Middleware\ContexteAnonymeMiddleware;
 use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
 use PortailAsso\Core\Http\Middleware\SessionMiddleware;
+use PortailAsso\Core\Infrastructure\Http\ClientHttp;
+use PortailAsso\Core\Infrastructure\Http\ClientHttpEnregistre;
+use PortailAsso\Core\Infrastructure\Http\ClientHttpInterface;
 use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
 use PortailAsso\Core\Infrastructure\Persistence\ChampDepot;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
@@ -62,6 +66,7 @@ use PortailAsso\Core\Service\GestionDemo;
 use PortailAsso\Core\Service\GestionListes;
 use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\GestionVues;
+use PortailAsso\Core\Service\Identite\Emetteur;
 use PortailAsso\Core\Service\Maintenance\ControleFichiersAbsents;
 use PortailAsso\Core\Service\Maintenance\ControleReferencesFichiers;
 use PortailAsso\Core\Service\Maintenance\GestionMaintenance;
@@ -180,6 +185,8 @@ final class Kernel
         $c->definir(Traducteur::class, static fn (): Traducteur => new Traducteur($racine.'/translations', $config->chaine('app.langue', 'fr')));
         $c->definir(RouteCollection::class, static fn (): RouteCollection => new RouteCollection());
         $c->definir(Connexion::class, static fn (): Connexion => Connexion::depuisConfig($config));
+        // Requêtes sortantes : jamais de réseau pendant les tests (fichier var/http-sortant.jsonl).
+        $c->definir(ClientHttpInterface::class, static fn (): ClientHttpInterface => Environnement::Test === $env ? new ClientHttpEnregistre($racine.'/var/http-sortant.jsonl') : new ClientHttp());
         $kernel = $this;
         $c->definir(Vues::class, static function (Container $c) use ($racine, $env, $kernel): Vues {
             $cache = $racine.'/var/cache/twig';
@@ -411,6 +418,14 @@ final class Kernel
             $r->get($application, [ApplicationsController::class, 'fiche'], ['nom' => 'core.applications.fiche'] + $applications);
             $r->post($application, [ApplicationsController::class, 'modifier'], ['nom' => 'core.applications.modifier'] + $applications);
             $r->post($application.'/secret', [ApplicationsController::class, 'renouvelerSecret'], ['nom' => 'core.applications.secret'] + $applications);
+            $groupes = ['permission' => PermissionsNoyau::GROUPES_GERER];
+            $groupe = '/admin/groupes/{id:\\d+}';
+            $r->get('/admin/groupes', [GroupesController::class, 'liste'], ['nom' => 'core.groupes'] + $groupes);
+            $r->post('/admin/groupes/prefixe', [GroupesController::class, 'prefixe'], ['nom' => 'core.groupes.prefixe'] + $groupes);
+            $r->get('/admin/groupes/nouveau', [GroupesController::class, 'nouveau'], ['nom' => 'core.groupes.nouveau'] + $groupes);
+            $r->post('/admin/groupes', [GroupesController::class, 'creer'], ['nom' => 'core.groupes.creer'] + $groupes);
+            $r->get($groupe, [GroupesController::class, 'fiche'], ['nom' => 'core.groupes.fiche'] + $groupes);
+            $r->post($groupe, [GroupesController::class, 'modifier'], ['nom' => 'core.groupes.modifier'] + $groupes);
             // Fournisseur d'identité OpenID Connect (ADR 0023) : droits vérifiés par le contrôleur ;
             // « jeton » et « utilisateur » sont appelés de serveur à serveur (secret ou jeton, sans session ni CSRF).
             $r->get('/.well-known/openid-configuration', [IdentiteController::class, 'decouverte'], ['nom' => 'core.identite.decouverte', 'public' => true]);
@@ -474,6 +489,7 @@ final class Kernel
         } catch (\Throwable $e) {
             return $this->reponseErreur($requete, $e);
         }
+        $this->conteneur->get(Emetteur::class)->surRequete($requete);
 
         $pipeline = (new Pipeline())
             ->ajouter(new SecurityHeadersMiddleware('https' === parse_url($this->config->chaine('app.url'), PHP_URL_SCHEME)));

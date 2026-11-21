@@ -47,6 +47,12 @@ final class DepotJetons implements AccessTokenRepositoryInterface
                 'expire' => $accessTokenEntity->getExpiryDateTime()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
                 'client' => $accessTokenEntity->getClient()->getIdentifier(),
             ]);
+            // Comptes déjà connectés à l'application : destinataires de la déconnexion back-channel.
+            $this->connexion->pdo()->prepare(
+                'INSERT INTO applications_comptes (application_id, utilisateur_id, premiere_connexion, derniere_connexion) '
+                .'SELECT a.id, :utilisateur, UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM applications_connectees a WHERE a.client_id = :client '
+                .'ON DUPLICATE KEY UPDATE derniere_connexion = UTC_TIMESTAMP()',
+            )->execute(['utilisateur' => (int) $accessTokenEntity->getUserIdentifier(), 'client' => $accessTokenEntity->getClient()->getIdentifier()]);
         } catch (\PDOException $e) {
             if ('23000' === $e->getCode()) {
                 throw UniqueTokenIdentifierConstraintViolationException::create();

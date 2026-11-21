@@ -40,7 +40,7 @@ final class ApplicationsController extends ControleurAbstrait
 
     public function nouvelle(Request $requete): Response
     {
-        return $this->formulaire($requete, null, ['nom' => '', 'adresses' => '', 'role' => Role::Benevole->value, 'active' => true], []);
+        return $this->formulaire($requete, null, ['nom' => '', 'adresses' => '', 'deconnexion' => '', 'role' => Role::Benevole->value, 'active' => true], []);
     }
 
     public function creer(Request $requete): Response
@@ -61,6 +61,7 @@ final class ApplicationsController extends ControleurAbstrait
         return $this->formulaire($requete, $application, [
             'nom' => $application->nom,
             'adresses' => implode("\n", $application->adressesRetour),
+            'deconnexion' => $application->adresseDeconnexion ?? '',
             'role' => $application->roleMinimal->value,
             'active' => $application->active,
             'version' => $application->version,
@@ -109,6 +110,7 @@ final class ApplicationsController extends ControleurAbstrait
             'nom' => \is_string($requete->post('nom')) ? $requete->post('nom') : '',
             'adresses' => \is_string($requete->post('adresses')) ? $requete->post('adresses') : '',
             'role' => \is_string($requete->post('role')) ? $requete->post('role') : '',
+            'deconnexion' => \is_string($requete->post('deconnexion')) ? $requete->post('deconnexion') : '',
         ];
     }
 
