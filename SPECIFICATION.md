@@ -15,9 +15,9 @@ portail-asso est un **monolithe modulaire** : une seule application, une seule b
 
 | Appartient au **noyau** (sections de ce document) | Appartient au **module Stock** |
 |---|---|
-| Principes généraux (§3), Tiers (§8), Champs personnalisés et listes (§7, mécanisme), Journal (§15), Photos et fichiers (§16), Utilisateurs et rôles (§17), Consultation publique – cadre (§18), Corbeille – mécanisme (§19), Tableau de bord – cadre (§20), RGPD (§21), Installation / mise à jour / maintenance (§22), Sécurité (§23), Licence (§28) | Objets (§4), Articles (§5), États et disponibilité (§6), Prêts (§9), Interventions (§10), Entrées / sorties / ventes (§11), Lieux et mouvements (§12), Regroupements (§13), Recherche et export (§14), listes publiques d'objets et plugin WordPress (§18), indicateurs du tableau de bord (§20) |
+| Principes généraux (§3), Tiers (§8), Champs personnalisés et listes (§7, mécanisme), Journal (§15), Photos et fichiers (§16), Utilisateurs et rôles (§17), fournisseur d'identité, groupes et événements diffusés (§17.1–§17.3), Consultation publique – cadre (§18), Corbeille – mécanisme (§19), Tableau de bord – cadre (§20), RGPD (§21), Installation / mise à jour / maintenance (§22), Sécurité (§23), Licence (§28) | Objets (§4), Articles (§5), États et disponibilité (§6), Prêts (§9), Interventions (§10), Entrées / sorties / ventes (§11), Lieux et mouvements (§12), Regroupements (§13), Recherche et export (§14), listes publiques d'objets et plugin WordPress (§18), indicateurs du tableau de bord (§20) |
 
-Modules prévus ensuite : **Adhérents** (adhésions, cotisations) et **Dons** (dons, reçus fiscaux), chacun avec sa propre spécification (`modules/<nom>/SPECIFICATION.md`). Tant qu'un seul module existe, noyau et Stock sont décrits dans ce fichier ; la partie Stock sera déplacée dans `modules/stock/SPECIFICATION.md` à l'arrivée du deuxième module.
+Modules prévus ensuite : **Messagerie** (connexion à Nextcloud Talk, notifications ; `modules/messagerie/SPECIFICATION.md`), **Adhérents** (adhésions, cotisations) et **Dons** (dons, reçus fiscaux), chacun avec sa propre spécification (`modules/<nom>/SPECIFICATION.md`). Tant qu'un seul module existe, noyau et Stock sont décrits dans ce fichier ; la partie Stock sera déplacée dans `modules/stock/SPECIFICATION.md` à l'arrivée du deuxième module.
 
 Un utilisateur se connecte **une seule fois** au portail et accède à tous les modules que son rôle lui ouvre. Les rôles (§17) sont **globaux** : un utilisateur a un rôle pour tout le portail ; les permissions, elles, sont déclarées par module, ce qui permettra plus tard un rôle par module sans refonte.
 
@@ -420,6 +420,30 @@ Règles : toute permission est **vérifiée côté serveur** ; cacher un bouton 
 
 **Sessions** (décision du 19/11/2026) : par défaut, un utilisateur **reste connecté** tant qu'il ne se déconnecte pas. L'administrateur peut imposer une déconnexion automatique après 12 heures, 7 jours ou 30 jours d'inactivité (*Paramètres*), recommandée si les appareils de l'atelier sont partagés. Le bouton « Se déconnecter » est présent sur toutes les pages ; l'administrateur peut déconnecter tous les appareils d'un compte. Désactiver un compte ou lui attribuer un mot de passe provisoire ferme ses sessions.
 
+### 17.1. Fournisseur d'identité et applications connectées (jalon 5)
+
+*Décisions du 21/11/2026, à valider avec la PR `phase-23-specification-messagerie`.*
+
+Le portail peut servir de **fournisseur d'identité OpenID Connect** à des applications de l'association (au départ Nextcloud pour Talk, plus tard un wiki, Paheko…) : un membre s'y connecte avec son compte du portail, sans second mot de passe.
+
+- **Paramètres → Applications connectées** (administrateur) : ajouter une application (nom, adresses de retour autorisées, adresse de déconnexion back-channel), afficher **une seule fois** son identifiant et son secret, choisir les **rôles autorisés** (par défaut Bénévole et plus), activer ou suspendre, révoquer le secret. Chaque changement est journalisé.
+- **Connexion** : flux « code d'autorisation » avec PKCE, adresses de retour comparées à l'identique, code à usage unique et de courte durée (60 s), jetons signés par une clé de l'installation. Si la personne n'est pas connectée au portail, l'écran de connexion habituel s'affiche (mêmes protections : limitation des tentatives, mot de passe provisoire à remplacer). Un rôle non autorisé reçoit une page claire, sans retour vers l'application.
+- **Informations transmises** : identifiant opaque et stable par application (jamais le numéro interne ni l'identifiant de connexion), nom affiché, adresse e-mail si le compte en a une, groupes (§17.2). Rien d'autre.
+- **Fin d'accès** : désactiver un compte, lui retirer un rôle autorisé, fermer ses sessions ou l'anonymiser **prévient chaque application** (déconnexion back-channel) et refuse toute nouvelle connexion. Les comptes créés dans l'application restent sous la responsabilité de son administrateur.
+- **Pas de consentement à l'écran** : les applications sont déclarées par l'administrateur, elles font partie de l'association.
+- Exige le **HTTPS**. L'installation génère la clé de signature ; « Renouveler la clé » garde l'ancienne publiée le temps que les jetons en cours expirent.
+
+### 17.2. Groupes (jalon 5)
+
+- Un **groupe par rôle**, automatique (Lecteurs, Bénévoles, Gestionnaires, Administrateurs ; un rôle inclut les rôles inférieurs : un gestionnaire est aussi dans « Bénévoles » et « Lecteurs »).
+- Des **groupes libres** créés par l'administrateur (Bureau, Atelier, Bourse aux vélos…), auxquels il ajoute ou retire des comptes. Un compte désactivé ou anonymisé sort de tous les groupes.
+- Les groupes sont transmis aux applications connectées avec un **préfixe** propre à l'installation, réglable par l'administrateur (par exemple « LET — » pour Léognan en transition) ; quand le module Messagerie est actif, ce réglage figure aussi sur sa page Paramètres → Messagerie, qui réunit toutes les options de la messagerie, pour ne jamais se confondre avec ceux d'autres communautés.
+- Les groupes ne donnent **aucune permission dans le portail** (les permissions restent celles du rôle, §17) ; ils servent aux applications connectées et, plus tard, aux modules.
+
+### 17.3. Événements diffusés (jalon 5)
+
+Un module peut **déclarer des événements** (« Objet confié », plus tard « Prêt en retard »…) et un autre module peut **les diffuser** (au départ, Messagerie vers Talk). Le noyau enregistre chaque événement dans une **boîte d'envoi**, dans la même transaction que l'écriture métier ; l'envoi est tenté juste après, puis réessayé par la tâche planifiée (au plus 24 h, puis abandon signalé à l'administrateur). Aucun événement n'est émis pour une ligne de démonstration. Un événement ne porte pas de donnée personnelle : un code, un libellé, un lien vers la fiche. Les lignes de la boîte d'envoi sont purgées après 30 jours.
+
 ---
 
 ## 18. Consultation publique et intégration WordPress
@@ -545,6 +569,9 @@ Chaque jalon livre une version **utilisable** par les bénévoles, avec tests, m
 
 ### Jalon 4 — Le portail s'ouvre
 Consultation publique, API publique, **plugin WordPress**, mode démo complet, maintenance (orphelins, cohérence, cron), statistiques simples, PWA installable, accessibilité RGAA, performances, documentation finale, publication de la version 1.0 (noyau + Stock).
+
+### Jalon 5 — Le portail se connecte
+**Noyau** : fournisseur d'identité OpenID Connect et applications connectées, groupes, événements diffusés. **Module Messagerie** : connexion à Nextcloud Talk par le portail, notification des objets confiés (`modules/messagerie/SPECIFICATION.md`). Version 1.1.0.
 
 ### Jalons suivants — Nouveaux modules
 Spécification puis développement des modules Adhérents et Dons (voir `ROADMAP.md`).

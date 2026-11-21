@@ -224,6 +224,13 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 - **Phase 21 — Maintenance** : rapport d'orphelins exact sur un jeu construit, délai de grâce respecté, suppression journalisée ; cohérence base ↔ fichiers ; recalcul des disponibilités ; procédure de sauvegarde/restauration rejouée sur le VPS.
 - **Phase 22 — Finalisation** : installable comme PWA ; audit RGAA des parcours principaux sans blocage ; `composer audit` propre ; tous les critères `AUTO` des phases 1 à 21 verts ; `ACCEPTANCE_TESTS.md` rejoué intégralement sur le VPS ; `v1.0.0`.
 
+## Jalon 5 — Le portail se connecte (résumé)
+
+- **Phase 23 — Spécification** : `modules/messagerie/SPECIFICATION.md`, SPECIFICATION.md §17.1–§17.3 et ADR 0023–0025 relus et validés (DOC).
+- **Phase 24 — Fournisseur d'identité** : découverte et JWKS conformes ; code d'autorisation à usage unique, expiré après 60 s ; PKCE obligatoire (absent ou faux → refus) ; adresse de retour différente d'un seul caractère → refus sans redirection ; jeton signé, `iss`, `aud`, `nonce`, expiration vérifiés ; identifiant opaque différent par application ; rôle non autorisé → page de refus ; secret affiché une seule fois et haché (AUTO) ; **recette contre un vrai Nextcloud avec `user_oidc`** : connexion de bout en bout (AUTO) ; connexion depuis l'application Talk du téléphone (VPS).
+- **Phase 25 — Groupes** : groupes par rôle (avec les rôles inférieurs) et groupes libres transmis avec le préfixe ; compte désactivé ou anonymisé → sorti des groupes, déconnexion back-channel envoyée et signée, nouvelle connexion refusée (AUTO) ; autre communauté non visible dans l'autocomplétion après réglage de Nextcloud (VPS).
+- **Phase 26 — Messagerie** : objet confié → une ligne dans la boîte d'envoi dans la même transaction, aucune si la transaction est annulée ni pour une ligne de démo ; message signé envoyé, sans donnée personnelle du déposant ; Nextcloud injoignable → l'enregistrement réussit et l'envoi est réessayé puis abandonné après 24 h ; secret du robot chiffré, jamais réaffiché ; matrice d'accès verte (AUTO) ; message reçu dans la conversation de l'atelier (VPS) ; tag `v1.1.0`.
+
 ### Recette de la 1.0.0 sur le VPS (à cocher par Eric)
 
 Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.sh` puis `bin/console demo:charger --admin <id>` :
