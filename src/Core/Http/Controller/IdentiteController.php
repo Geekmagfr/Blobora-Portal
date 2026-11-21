@@ -7,6 +7,9 @@ namespace PortailAsso\Core\Http\Controller;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use PortailAsso\Core\Domain\Identite\Application;
+use PortailAsso\Core\Domain\Identite\ReglesApplication;
+use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
+use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
 use PortailAsso\Core\Infrastructure\Identite\Oauth\DepotJetons;
 use PortailAsso\Core\Infrastructure\Identite\Oauth\DepotPortees;
@@ -49,6 +52,7 @@ final class IdentiteController extends ControleurAbstrait
         private readonly DepotJetons $jetons,
         private readonly UtilisateurDepot $utilisateurs,
         private readonly SujetOpaque $sujets,
+        private readonly Policy $policy,
     ) {
     }
 
@@ -96,7 +100,16 @@ final class IdentiteController extends ControleurAbstrait
         $application = $this->applications->parClientId(self::chaine($requete->query('client_id')));
         $retour = self::chaine($requete->query('redirect_uri'));
         if (null === $application || !$application->active || !\in_array($retour, $application->adressesRetour, true)) {
-            return $this->vues->reponse('identite/erreur.html.twig', ['message' => 'core.identite.erreurs.demande_inconnue'], $requete, 400)->avecEntete('Cache-Control', 'no-store');
+            $connecte = $this->contexte($requete)->utilisateur();
+
+            return $this->vues->reponse('identite/erreur.html.twig', [
+                'message' => 'core.identite.erreurs.demande_inconnue',
+                'anonyme' => null === $connecte,
+                // Diagnostic réservé aux administrateurs des applications : rien n'est révélé aux autres.
+                'diagnostic' => $this->policy->autorise($connecte, PermissionsNoyau::APPLICATIONS_GERER)
+                    ? $this->diagnostic(self::chaine($requete->query('client_id')), $retour, $application)
+                    : null,
+            ], $requete, 400)->avecEntete('Cache-Control', 'no-store');
         }
 
         // Paramètres refusés avant même league : PKCE S256 obligatoire, portée openid, réponse « code ».
@@ -191,6 +204,28 @@ final class IdentiteController extends ControleurAbstrait
     private static function accesValide(Application $application, \PortailAsso\Core\Domain\Securite\Utilisateur $compte): bool
     {
         return $application->active && $compte->actif && !$compte->estAnonymise() && $application->autorise($compte->role);
+    }
+
+    /**
+     * Aide à l'administrateur : adresse de retour reçue, découpée, comparée aux
+     * adresses autorisées. Volontairement sans bouton « ajouter » : un lien piégé
+     * ferait sinon autoriser l'adresse d'un tiers d'un simple clic.
+     *
+     * @return array<string, mixed>
+     */
+    private function diagnostic(string $clientId, string $retour, ?Application $application): array
+    {
+        return [
+            'client_id' => $clientId,
+            'application' => $application,
+            'adresse' => $retour,
+            'parties' => '' !== $retour ? ReglesApplication::parties($retour) : null,
+            'valide' => ReglesApplication::adresseValide($retour, $this->emetteur->httpAutorise()),
+            'comparaisons' => null === $application ? [] : array_map(
+                static fn (string $autorisee): array => ['adresse' => $autorisee, 'differences' => ReglesApplication::differences($retour, $autorisee)],
+                $application->adressesRetour,
+            ),
+        ];
     }
 
     private function indisponible(Request $requete): Response

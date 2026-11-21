@@ -5,5 +5,58 @@
 {% block contenu %}
 <h1>{{ t('core.identite.titre') }}</h1>
 <div class="alerte alerte--erreur" role="alert">{{ t(message, {application: application ?? ''}) }}</div>
+
+{% if diagnostic ?? null %}
+    <section class="carte" aria-labelledby="titre-diagnostic">
+        <h2 id="titre-diagnostic">{{ t('core.identite.diagnostic.titre') }}</h2>
+        <p class="note">{{ t('core.identite.diagnostic.reserve') }}</p>
+
+        <h3>{{ t('core.identite.diagnostic.adresse_recue') }}</h3>
+        {% if diagnostic.adresse %}
+            <p><code>{{ diagnostic.adresse }}</code></p>
+            <dl class="details">
+                {% for partie, valeur in diagnostic.parties %}
+                    <div><dt>{{ t('core.identite.diagnostic.parties.' ~ partie) }}</dt><dd><code>{{ valeur ?: '—' }}</code></dd></div>
+                {% endfor %}
+            </dl>
+        {% else %}
+            <p>{{ t('core.identite.diagnostic.adresse_absente') }}</p>
+        {% endif %}
+
+        <h3>{{ t('core.identite.diagnostic.que_faire') }}</h3>
+        {% if diagnostic.application is null %}
+            <p>{{ t('core.identite.diagnostic.client_inconnu', {client: diagnostic.client_id ?: '—'}) }}</p>
+            <p><a href="/admin/applications"><span aria-hidden="true">🔗</span> {{ t('core.identite.diagnostic.chemin_liste') }}</a></p>
+        {% elseif not diagnostic.application.active %}
+            <p>{{ t('core.identite.diagnostic.suspendue', {application: diagnostic.application.nom}) }}</p>
+            <p><a href="/admin/applications/{{ diagnostic.application.id }}"><span aria-hidden="true">🔗</span> {{ t('core.identite.diagnostic.chemin', {application: diagnostic.application.nom}) }}</a></p>
+        {% elseif not diagnostic.valide %}
+            <p>{{ t('core.identite.diagnostic.invalide') }}</p>
+        {% else %}
+            <p>{{ t('core.identite.diagnostic.ajouter', {application: diagnostic.application.nom}) }}</p>
+            <p><code>{{ diagnostic.adresse }}</code></p>
+            <p><a href="/admin/applications/{{ diagnostic.application.id }}"><span aria-hidden="true">🔗</span> {{ t('core.identite.diagnostic.chemin', {application: diagnostic.application.nom}) }}</a></p>
+            <p class="note">{{ t('core.identite.diagnostic.prudence') }}</p>
+            {% if diagnostic.comparaisons is not empty %}
+                <h3>{{ t('core.identite.diagnostic.comparaison') }}</h3>
+                <ul>
+                    {% for comparaison in diagnostic.comparaisons %}
+                        <li>
+                            <code>{{ comparaison.adresse }}</code>
+                            <ul>
+                                {% for difference in comparaison.differences %}
+                                    <li>{{ t('core.identite.diagnostic.difference', {partie: t('core.identite.diagnostic.parties.' ~ difference.partie), recue: difference.recue ?: '—', autorisee: difference.autorisee ?: '—'}) }}</li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endif %}
+    </section>
+{% elseif anonyme ?? false %}
+    <p class="note">{{ t('core.identite.diagnostic.se_connecter') }}</p>
+{% endif %}
+
 <p><a href="/"><span aria-hidden="true">🏠</span> {{ t('core.identite.accueil') }}</a></p>
 {% endblock %}

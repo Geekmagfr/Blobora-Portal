@@ -82,6 +82,50 @@ final class ReglesApplication
         return strtolower($parties['scheme']).'://'.strtolower($parties['host']).(isset($parties['port']) ? ':'.$parties['port'] : '');
     }
 
+    /**
+     * Découpe une adresse pour l'aide aux administrateurs : schéma, hôte, port,
+     * chemin, paramètres.
+     *
+     * @return array{schema: string, hote: string, port: string, chemin: string, parametres: string}
+     */
+    public static function parties(string $adresse): array
+    {
+        $p = parse_url($adresse);
+        $p = false === $p ? [] : $p;
+
+        return [
+            'schema' => strtolower((string) ($p['scheme'] ?? '')),
+            'hote' => strtolower((string) ($p['host'] ?? '')),
+            'port' => isset($p['port']) ? (string) $p['port'] : '',
+            'chemin' => (string) ($p['path'] ?? ''),
+            'parametres' => (string) ($p['query'] ?? ''),
+        ];
+    }
+
+    /**
+     * Ce qui distingue l'adresse reçue d'une adresse autorisée (comparaison à
+     * l'identique, comme league/oauth2-server) ; liste vide si elles sont égales
+     * à la casse près du schéma et de l'hôte.
+     *
+     * @return list<array{partie: string, recue: string, autorisee: string}>
+     */
+    public static function differences(string $recue, string $autorisee): array
+    {
+        $a = self::parties($recue);
+        $b = self::parties($autorisee);
+        $differences = [];
+        foreach ($a as $partie => $valeur) {
+            if ($valeur !== $b[$partie]) {
+                $differences[] = ['partie' => $partie, 'recue' => $valeur, 'autorisee' => $b[$partie]];
+            }
+        }
+        if ([] === $differences && $recue !== $autorisee) {
+            $differences[] = ['partie' => 'casse', 'recue' => $recue, 'autorisee' => $autorisee];
+        }
+
+        return $differences;
+    }
+
     public static function role(mixed $saisie): Role
     {
         return \is_string($saisie) ? (Role::tryFrom($saisie) ?? Role::Benevole) : Role::Benevole;

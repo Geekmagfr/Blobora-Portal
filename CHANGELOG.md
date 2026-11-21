@@ -8,6 +8,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Le portail devient **fournisseur d'identité OpenID Connect** : les applications connectées (Nextcloud avec `user_oidc`…) proposent « Se connecter avec le portail ».
 - **Paramètres → Applications connectées** (administrateur) : nom, adresses de retour, **rôle minimal** (Bénévole et plus par défaut), suspension, secret **affiché une seule fois** et renouvelable ; adresse de découverte à recopier.
 - Sécurité : flux « code d'autorisation » seulement, **PKCE obligatoire**, code de 60 s à usage unique, identifiant opaque propre à chaque application, clé de signature chiffrée en base, refus clair (sans retour vers l'application) pour un rôle non autorisé ou une demande inconnue.
+- **Diagnostic pour l'administrateur** sur la page de refus d'une connexion : adresse de retour reçue, découpée (schéma, domaine, port, chemin), différences avec les adresses autorisées, et chemin exact pour l'ajouter dans Paramètres → Applications connectées (sans bouton d'ajout en un clic, par prudence).
 - `.htaccess` : les fichiers cachés restent interdits, sauf `/.well-known/` (Apache répondait 403 à l'adresse de découverte).
 - Recette automatisée contre un **vrai Nextcloud 35 avec user_oidc** (`tests/e2e/nextcloud.sh`, job de CI).
 - Migration `core/0010_applications_connectees` ; permission `core.application.gerer` ; dépendances `league/oauth2-server` et `nyholm/psr7` (ADR 0023) ; `INSTALLATION.md` § 8 ter, `API.md` § 2.

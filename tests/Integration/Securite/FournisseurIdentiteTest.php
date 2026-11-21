@@ -222,6 +222,42 @@ final class FournisseurIdentiteTest extends PortailInstalle
         }
     }
 
+    public function testDiagnosticDeLAdresseDeRetourPourLAdministrateur(): void
+    {
+        $admin = $this->admin();
+        $app = $this->creerApplication($admin);
+        $recue = 'https://cloud.example.org/index.php/apps/user_oidc/code';
+
+        $page = $admin->get(self::demande($app['client_id'], ['redirect_uri' => $recue]));
+        self::assertSame(400, $page->statut());
+        self::assertNull($page->entete('Location'));
+        $corps = html_entity_decode($page->corps(), \ENT_QUOTES);
+        self::assertStringContainsString('Diagnostic pour l\'administrateur', $corps);
+        self::assertStringContainsString('<code>'.$recue.'</code>', $corps);
+        self::assertStringContainsString('Paramètres → Applications connectées → Nextcloud → Adresses de retour autorisées', $corps);
+        self::assertStringContainsString('Chemin : reçu « /index.php/apps/user_oidc/code », autorisé « /apps/user_oidc/code »', $corps);
+        self::assertStringNotContainsString('Domaine : reçu', $corps);
+        // Aucun formulaire : l'administrateur recopie lui-même l'adresse (pas d'ajout d'un clic depuis un lien).
+        self::assertStringNotContainsString('<form method="post" action="/admin/applications', $corps);
+
+        $inconnue = html_entity_decode($admin->get(self::demande(str_repeat('a', 32)))->corps(), \ENT_QUOTES);
+        self::assertStringContainsString('Aucune application connectée ne porte l\'identifiant « '.str_repeat('a', 32).' »', $inconnue);
+        $http = html_entity_decode($admin->get(self::demande($app['client_id'], ['redirect_uri' => 'https://cloud.example.org/code#x']))->corps(), \ENT_QUOTES);
+        self::assertStringContainsString('ne peut pas être autorisée telle quelle', $http);
+
+        // Bénévole connecté : message seul ; visiteur : invitation à se connecter, rien d'autre.
+        $this->creerCompte('sophie', Role::Benevole);
+        $this->pdo->exec("UPDATE utilisateurs SET doit_changer_mdp = 0 WHERE identifiant = 'sophie'");
+        $membre = $this->navigateur(ip: '198.51.100.6');
+        $membre->connecter('sophie', self::MOT_DE_PASSE);
+        $vue = $membre->get(self::demande($app['client_id'], ['redirect_uri' => $recue]))->corps();
+        self::assertStringNotContainsString('Diagnostic', $vue);
+        self::assertStringNotContainsString('index.php/apps/user_oidc', $vue);
+        $anonyme = $this->navigateur(ip: '198.51.100.7')->get(self::demande($app['client_id'], ['redirect_uri' => $recue]))->corps();
+        self::assertStringNotContainsString('index.php/apps/user_oidc', $anonyme);
+        self::assertStringContainsString('Administrateur ? Connectez-vous au portail', html_entity_decode($anonyme, \ENT_QUOTES));
+    }
+
     public function testRoleNonAutoriseEtApplicationSuspendue(): void
     {
         $admin = $this->admin();

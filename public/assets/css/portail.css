@@ -370,4 +370,4 @@ form.en-ligne { display: inline-block; margin-left: .5rem; }
 .chiffre__valeur { font-size: 1.6rem; font-weight: 700; color: var(--couleur-primaire); }
 .chiffre__libelle { font-size: .9rem; }
 .tableau--chiffres td { text-align: right; font-variant-numeric: tabular-nums; }
-.details code, .note code, p > code { overflow-wrap: anywhere; word-break: break-all; }
+.details code, .note code, p > code, .carte li > code { overflow-wrap: anywhere; word-break: break-all; }
