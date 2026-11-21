@@ -56,6 +56,23 @@ final class StructureTest extends TestCase
         self::assertStringContainsString('Require all denied', $htaccess);
     }
 
+    /**
+     * Fichiers cachés interdits, sauf /.well-known/ (découverte OpenID Connect) :
+     * Apache rapporte « .well-known » comme nom de fichier quand le chemin n'existe pas
+     * sur le disque ; un filtre « ^\. » répondait alors 403 à Nextcloud (constaté sur le VPS).
+     */
+    public function testFichiersCachesInterditsSaufWellKnown(): void
+    {
+        foreach (['/.htaccess', '/public/.htaccess'] as $fichier) {
+            $htaccess = (string) file_get_contents($this->racine.$fichier);
+            self::assertSame(1, preg_match('/<FilesMatch "([^"]+)">\s*Require all denied/', $htaccess, $m), $fichier);
+            foreach (['.htaccess', '.env', '.git', '.user.ini', '.well-knownx'] as $cache) {
+                self::assertSame(1, preg_match('/'.$m[1].'/', $cache), $fichier.' doit interdire '.$cache);
+            }
+            self::assertSame(0, preg_match('/'.$m[1].'/', '.well-known'), $fichier.' doit laisser passer .well-known');
+        }
+    }
+
     public function testLeDepotNeContientNiSecretNiDonnees(): void
     {
         $gitignore = (string) file_get_contents($this->racine.'/.gitignore');

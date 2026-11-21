@@ -14,7 +14,8 @@ DirectoryIndex index.php
 </IfModule>
 
 # Jamais de fichier caché
-<FilesMatch "^\.">
+# (sauf /.well-known/, chemin normalisé : découverte OpenID Connect du fournisseur d'identité)
+<FilesMatch "^\.(?!well-known$)">
     Require all denied
 </FilesMatch>
 

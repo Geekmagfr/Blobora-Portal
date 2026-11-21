@@ -9,6 +9,7 @@ Options -Indexes
 <IfModule !mod_rewrite.c>
     Require all denied
 </IfModule>
-<FilesMatch "^\.">
+# (sauf /.well-known/, chemin normalisé : découverte OpenID Connect du fournisseur d'identité)
+<FilesMatch "^\.(?!well-known$)">
     Require all denied
 </FilesMatch>
