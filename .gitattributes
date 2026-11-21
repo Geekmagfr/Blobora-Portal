@@ -10,3 +10,5 @@
 /.gitignore export-ignore
 /deploy.sh export-ignore
 /CLAUDE.md export-ignore
+# Plugin WordPress : archive séparée (portail-asso-wp-X.Y.Z.zip), installée sur WordPress, pas sur le portail.
+/wp-plugin export-ignore

@@ -223,6 +223,16 @@ Le portail fait régulièrement du ménage (sessions fermées et tentatives de c
 
 Chaque exécution est tracée (date, tâche, déclencheur, résultat) dans *Paramètres → Tâches automatiques* ; le bouton *Exécuter toutes les tâches maintenant* les lance immédiatement.
 
+## 8 bis. Plugin WordPress (catalogue sur le site de l'association)
+
+1. Sur le portail : **Paramètres → Consultation publique** → cocher « Activer », choisir les destinations publiées, Enregistrer.
+2. Récupérer l'archive `portail-asso-wp-X.Y.Z.zip` jointe à la release GitHub (ou, depuis le dépôt : `cd wp-plugin && zip -r portail-asso-wp.zip portail-asso-wp`).
+3. WordPress : **Extensions → Ajouter → Téléverser une extension**, choisir l'archive, Activer.
+4. **Réglages → Portail-asso** : adresse du portail (`https://portail.mon-asso.fr`), durée du cache (5 minutes), puis « Tester la connexion ».
+5. Sur une page : bloc « Catalogue portail-asso », ou shortcode `[pa_stock liste="vente" filtres="oui"]` (attributs : `liste`, `famille`, `categorie`, `taille`, `colonnes`, `par_page`, `filtres`).
+
+Le plugin interroge l'API depuis le serveur WordPress : aucun réglage CORS n'est nécessaire. Il fonctionne avec WordPress 6.0 ou plus et PHP 7.4 ou plus.
+
 ## 9. Sauvegarde et restauration
 
 À sauvegarder, ensemble et au même moment :

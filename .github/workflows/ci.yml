@@ -64,5 +64,21 @@ jobs:
         run: composer cs
       - name: Analyse statique (PHPStan niveau 6)
         run: composer analyse
+      - name: WordPress pour le test du plugin (PluginWordpressTest)
+        run: git clone --quiet --depth 1 --branch 6.8.3 https://github.com/WordPress/WordPress.git "$RUNNER_TEMP/wordpress"
       - name: Tests (PHPUnit, base MariaDB obligatoire)
         run: composer test
+        env:
+          PORTAIL_TEST_WP: ${{ runner.temp }}/wordpress
+
+  plugin-wordpress:
+    name: Plugin WordPress (syntaxe PHP 7.4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          coverage: none
+      - name: Syntaxe compatible PHP 7.4 (minimum annoncé par le plugin)
+        run: find wp-plugin -name '*.php' -print0 | xargs -0 -n1 php -l

@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 19 — Plugin WordPress
+- Nouveau plugin **`wp-plugin/portail-asso-wp`** (GPLv2+, version 1.0.0, WordPress 6.0+, PHP 7.4+), indépendant du code du portail : il lit l'API publique.
+- **Réglages → Portail-asso** : adresse du portail, durée du cache (5 minutes par défaut), texte du lien ; boutons « Tester la connexion » et « Vider le cache ».
+- **Shortcode `[pa_stock]`** et **bloc « Catalogue portail-asso »** (réglages dans la barre latérale, aperçu dans l'éditeur) : grille responsive (photo, désignation, destination, catégorie, taille, prix), attributs `liste`, `famille`, `categorie`, `taille`, `colonnes`, `par_page`, `filtres`.
+- **Fiche sur la même page** du site, avec un lien vers la fiche publique du portail ; **filtres** Catégorie et Taille en option ; **pages numérotées**.
+- Cache des réponses, et **copie de secours** affichée 24 h si le portail ne répond pas ; message sobre pour le visiteur, détail pour les administrateurs.
+- Toutes les données reçues sont échappées ; les adresses de photos et de liens ne sont acceptées que si elles pointent vers le portail réglé ; aucune écriture, aucun compte, aucune donnée personnelle.
+- Test de bout en bout contre un vrai WordPress (`PluginWordpressTest`), vérification PHP 7.4 en CI, archive `portail-asso-wp-X.Y.Z.zip` jointe aux releases. `INSTALLATION.md` § 8 bis.
+
 ### Phase 18 — Consultation publique et API
 - **Paramètres → Consultation publique** (administrateur) : activer ou non (désactivée par défaut), choisir les **destinations publiées** (Prêt et Vente par défaut), texte de contact, autorisation d'indexation par les moteurs de recherche (non par défaut), sites autorisés à appeler l'API depuis le navigateur (CORS). Chaque réglage est journalisé.
 - **Pages publiques** `/public/objets` (filtres destination, catégorie, taille ; grille de cartes avec photo) et `/public/objets/VELO-000123` (photos, champs publics, prix, texte de contact). Seuls les objets de l'association, disponibles, à destination publiée. Lien « Voir le catalogue » sur la page de connexion ; pastille « Visible sur le catalogue public » sur la fiche interne d'un objet publié.

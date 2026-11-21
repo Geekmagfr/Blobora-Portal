@@ -1,0 +1,23 @@
+/* Catalogue portail-asso : styles discrets, qui héritent des couleurs et polices du thème. */
+.pa-catalogue { margin: 1.5em 0; }
+.pa-catalogue__filtres { display: flex; flex-wrap: wrap; gap: .75em 1.5em; align-items: flex-end; margin-bottom: 1.5em; }
+.pa-catalogue__filtres p { margin: 0; }
+.pa-catalogue__filtres label { display: block; font-weight: 600; margin-bottom: .25em; }
+.pa-catalogue__grille { list-style: none; margin: 0 0 1.5em; padding: 0; display: grid; gap: 1.25em; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+@media (min-width: 900px) { .pa-catalogue__grille { grid-template-columns: repeat(var(--pa-colonnes, 3), minmax(0, 1fr)); } }
+.pa-carte { margin: 0; display: flex; flex-direction: column; gap: .5em; }
+.pa-carte__lien { display: flex; flex-direction: column; gap: .5em; text-decoration: none; color: inherit; }
+.pa-carte__lien:hover .pa-carte__titre, .pa-carte__lien:focus .pa-carte__titre { text-decoration: underline; }
+.pa-carte__photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: rgba(127, 127, 127, .12); }
+.pa-carte__titre { font-weight: 700; overflow-wrap: anywhere; }
+.pa-carte__details { display: flex; flex-wrap: wrap; gap: .25em .6em; align-items: center; font-size: .9em; margin: 0; }
+.pa-pastille { padding: .05em .55em; border-radius: 1em; border: 1px solid currentColor; font-size: .9em; }
+.pa-prix { font-weight: 700; }
+.pa-catalogue__pagination { display: flex; flex-wrap: wrap; gap: 1em; justify-content: center; align-items: center; }
+.pa-fiche__photos { list-style: none; margin: 1em 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75em; }
+.pa-fiche__photos img { display: block; width: 10rem; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.pa-fiche__caracteristiques { display: grid; grid-template-columns: max-content 1fr; gap: .35em 1.25em; margin: 1em 0; }
+.pa-fiche__caracteristiques dt { font-weight: 600; }
+.pa-fiche__caracteristiques dd { margin: 0; }
+.pa-catalogue__filtres select, .pa-catalogue__filtres button { font: inherit; min-height: 2.75em; padding: .35em .75em; border-radius: 6px; }
+.pa-catalogue__filtres button { cursor: pointer; }
