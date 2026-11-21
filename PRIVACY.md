@@ -30,7 +30,7 @@ Identifiant, nom affiché, e-mail facultatif, mot de passe **haché** (jamais li
 
 ### Applications connectées (Nextcloud…)
 
-Quand un membre se connecte à une application connectée avec son compte du portail, le portail transmet à cette application : un identifiant opaque propre à l'application, son nom affiché et son e-mail s'il en a un. Rien d'autre. Ce que l'application conserve ensuite (compte, messages) relève de son propre traitement et doit figurer au registre.
+Quand un membre se connecte à une application connectée avec son compte du portail, le portail transmet à cette application : un identifiant opaque propre à l'application, son nom affiché, son e-mail s'il en a un, et ses groupes (rôle et groupes libres, phase 25). Rien d'autre. À la désactivation ou l'anonymisation du compte, le portail demande à l'application de fermer ses sessions ; la suppression du compte côté application reste à faire par son administrateur. Ce que l'application conserve ensuite (compte, messages) relève de son propre traitement et doit figurer au registre.
 
 ### Les photos
 

@@ -437,6 +437,7 @@ Le portail peut servir de **fournisseur d'identité OpenID Connect** à des appl
 
 - Un **groupe par rôle**, automatique (Lecteurs, Bénévoles, Gestionnaires, Administrateurs ; un rôle inclut les rôles inférieurs : un gestionnaire est aussi dans « Bénévoles » et « Lecteurs »).
 - Des **groupes libres** créés par l'administrateur (Bureau, Atelier, Bourse aux vélos…), auxquels il ajoute ou retire des comptes. Un compte désactivé ou anonymisé sort de tous les groupes.
+- Chaque groupe est transmis avec un identifiant **stable** (« role-benevole », « groupe-12 ») et un nom affiché préfixé : renommer un groupe ou changer le préfixe renomme le groupe dans l'application, sans en créer un autre (phase 25). Un groupe libre peut être **archivé** : il n'est plus transmis, ses membres sont conservés.
 - Les groupes sont transmis aux applications connectées avec un **préfixe** propre à l'installation, réglable par l'administrateur (par exemple « LET — » pour Léognan en transition) ; quand le module Messagerie est actif, ce réglage figure aussi sur sa page Paramètres → Messagerie, qui réunit toutes les options de la messagerie, pour ne jamais se confondre avec ceux d'autres communautés.
 - Les groupes ne donnent **aucune permission dans le portail** (les permissions restent celles du rôle, §17) ; ils servent aux applications connectées et, plus tard, aux modules.
 

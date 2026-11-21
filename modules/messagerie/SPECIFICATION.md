@@ -42,7 +42,7 @@ Quand un bénévole enregistre un **objet confié** (Stock, §4.3), un message p
 ### 3.1. Paramètres → Messagerie (administrateur)
 
 Toutes les options de la messagerie sont réunies sur cette page (décision du 21/11/2026), même celles qui relèvent du noyau :
-- **Préfixe des groupes** transmis à Nextcloud (par exemple « LET — »), avec un aperçu des noms obtenus. Le changer renomme les groupes côté Nextcloud à la connexion suivante de chacun : un avertissement le rappelle, car les conversations Talk liées aux anciens noms doivent alors être rattachées aux nouveaux.
+- **Préfixe des groupes** transmis à Nextcloud (par exemple « LET — »), avec un aperçu des noms obtenus. Le changer renomme les groupes côté Nextcloud à la connexion suivante de chacun, sans en créer de nouveaux (identifiant stable) : les conversations Talk liées aux groupes sont conservées. Livré en phase 25 sur Paramètres → Groupes, repris sur cette page en phase 26.
 - **Rôles autorisés** à se connecter à Nextcloud (Bénévole et plus par défaut) — raccourci vers l'application connectée correspondante (§17.1 du noyau).
 - **Groupes libres** : lien vers leur gestion (§17.2 du noyau).
 - **Adresse** de Nextcloud et lien « Ouvrir la messagerie » ajouté au menu du portail (nouvel onglet), visible des rôles autorisés.
