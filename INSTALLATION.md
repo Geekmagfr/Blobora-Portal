@@ -235,17 +235,75 @@ Le plugin interroge l'API depuis le serveur WordPress : aucun réglage CORS n'es
 
 ## 9. Sauvegarde et restauration
 
-À sauvegarder, ensemble et au même moment :
+### 9.1. Que sauvegarder
 
-| Quoi | Où | Comment |
+À sauvegarder **ensemble et au même moment** (une base sans ses photos, ou l'inverse, donne des photos introuvables ou des fichiers orphelins) :
+
+| Quoi | Où | Contient |
 |---|---|---|
-| Base de données | serveur SQL | `mysqldump --single-transaction portail_asso > portail-AAAAMMJJ.sql` ou l'outil de l'hébergeur |
-| Données et photos | `var/uploads/` | copie du dossier |
-| Configuration | `var/config.php` | copie du fichier (contient les secrets : à protéger) |
+| Base de données | serveur SQL | fiches, prêts, journal, comptes, paramètres |
+| Données et photos | `var/uploads/` | photos ré-encodées et miniatures, logo |
+| Configuration | `var/config.php` | accès à la base, clé de l'application : **secrets, à protéger** |
 
-Restauration : réimporter la base, restaurer `var/uploads/` et `var/config.php`, déployer la **même version** du code que celle sauvegardée, puis lancer *Maintenance → Vérifier la cohérence* qui signale les photos référencées absentes et les fichiers orphelins. Ne jamais restaurer une base plus récente que le code : mettre à jour le code d'abord.
+`var/installed.lock`, `var/cache/` et `var/logs/` ne sont pas nécessaires : le verrou se recrée à la main (`touch var/installed.lock`), le cache se reconstruit seul.
 
-Fréquence conseillée : quotidienne pour la base (quelques Mo), hebdomadaire pour les photos, à chaque modification pour la configuration.
+Fréquence conseillée : quotidienne pour la base (quelques Mo), hebdomadaire pour les photos, à chaque modification pour la configuration. Gardez plusieurs générations (7 jours, 4 semaines) et au moins une copie **hors du serveur**.
+
+### 9.2. Sauvegarde sur un VPS
+
+```bash
+cd /var/www/portailasso
+JOUR=$(date +%F)
+mkdir -p ~/sauvegardes
+# Base : cohérente sans bloquer le portail (InnoDB)
+sudo mysqldump --single-transaction --routines --default-character-set=utf8mb4 NOM_BASE > ~/sauvegardes/portail-$JOUR.sql
+# Photos et configuration
+tar czf ~/sauvegardes/fichiers-$JOUR.tar.gz -C var uploads config.php
+chmod 600 ~/sauvegardes/*-$JOUR.*
+```
+
+Pour l'automatiser, ces lignes vont dans un script lancé chaque nuit par la crontab de votre compte (`crontab -e`, par exemple `30 3 * * * ~/sauvegarde-portail.sh`), suivi d'une copie hors du serveur (`rsync`, `rclone`…). Le nom de la base est dans `var/config.php` (ligne `dsn`).
+
+### 9.3. Sauvegarde sur un hébergement mutualisé
+
+1. **Base** : outil de sauvegarde de l'hébergeur, ou phpMyAdmin → Exporter (format SQL, méthode rapide).
+2. **Photos et configuration** : télécharger par FTP le dossier `var/uploads/` et le fichier `var/config.php`.
+
+### 9.4. Restauration
+
+1. Déployer la **même version** du code que celle sauvegardée (`git checkout vX.Y.Z` ou archive de cette version). Ne jamais restaurer une base plus récente que le code ; pour passer à une version plus récente, restaurer d'abord, puis mettre à jour (§ 7).
+2. Recréer une base vide et importer la sauvegarde :
+   ```bash
+   sudo mysql -e "CREATE DATABASE NOM_BASE CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   sudo mysql NOM_BASE < ~/sauvegardes/portail-AAAA-MM-JJ.sql
+   ```
+   (mutualisé : phpMyAdmin → Importer). Redonner ses droits à l'utilisateur SQL du portail s'il a fallu le recréer.
+3. Restaurer les fichiers et le verrou :
+   ```bash
+   tar xzf ~/sauvegardes/fichiers-AAAA-MM-JJ.tar.gz -C var
+   touch var/installed.lock
+   sudo chown -R www-data:www-data var && sudo chmod -R g+w var
+   ```
+4. `php bin/console migrate` (rien à faire si la version est la même), puis se connecter en administrateur.
+5. **Paramètres → Maintenance** : tous les contrôles doivent être « Cohérent ». Sinon :
+   - *Photos et fichiers introuvables* : la sauvegarde de `var/uploads/` est incomplète ou plus ancienne que la base ; la restaurer à nouveau, ou « Réparer » pour retirer ces photos de leurs fiches ;
+   - *Fichiers orphelins* : fichiers plus récents que la base ; ils seront supprimables après le délai de grâce de 7 jours ;
+   - *Disponibilité*, *quantités*, *compteurs* : « Réparer » (ou attendre la maintenance quotidienne).
+
+### 9.5. S'entraîner
+
+Restaurer une sauvegarde sur une base et un dossier de test (procédure ci-dessus, nom de base différent) au moins une fois par an, et après chaque changement d'hébergement : une sauvegarde jamais relue n'est pas une sauvegarde.
+
+## 9 bis. Maintenance
+
+**Paramètres → Maintenance** (administrateur) :
+
+- **Informations** : versions du portail, des modules, de PHP et de la base ; nombre et taille des fichiers ; espace libre.
+- **Contrôles de cohérence**, refaits à chaque ouverture : photos introuvables sur le disque, compteurs d'utilisation des fichiers, disponibilité des objets, quantités de pièces, photos de fiches disparues. Les trois caches (compteurs, disponibilités, quantités) sont corrigés chaque jour par la tâche « Maintenance quotidienne » ; les autres se réparent d'un clic, avec journalisation.
+- **Fichiers orphelins** : fichiers que plus rien n'utilise, recherchés chaque jour ; supprimables par l'administrateur, avec confirmation, **7 jours** après leur détection, et journalisés. Les fichiers cachés (`.htaccess`…) sont ignorés.
+- **Tâches automatiques** : dernières exécutions (réglages dans Paramètres → Tâches automatiques).
+
+En ligne de commande, `php bin/console stock:verifier-disponibilites [--corriger]` et `php bin/console stock:recalculer-quantites [--corriger]` font les mêmes contrôles pour le Stock.
 
 ## 10. Désinstallation
 

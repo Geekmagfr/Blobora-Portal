@@ -312,6 +312,17 @@ final class ModuleRegistry
         return $corbeilles;
     }
 
+    /** @return list<\PortailAsso\Core\Domain\Maintenance\ControleInterface> contrôles de maintenance des modules actifs */
+    public function controles(Container $conteneur): array
+    {
+        $controles = [];
+        foreach ($this->actifs() as $module) {
+            array_push($controles, ...$module->controles($conteneur));
+        }
+
+        return $controles;
+    }
+
     /** @return list<\PortailAsso\Core\Domain\Demo\JeuDemoInterface> jeux de démonstration des modules actifs */
     public function jeuxDemo(Container $conteneur): array
     {

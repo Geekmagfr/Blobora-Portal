@@ -19,6 +19,7 @@ use PortailAsso\Core\Http\Controller\DemoController;
 use PortailAsso\Core\Http\Controller\InstallationController;
 use PortailAsso\Core\Http\Controller\JournalController;
 use PortailAsso\Core\Http\Controller\ListesController;
+use PortailAsso\Core\Http\Controller\MaintenanceController;
 use PortailAsso\Core\Http\Controller\MediaController;
 use PortailAsso\Core\Http\Controller\MiseAJourController;
 use PortailAsso\Core\Http\Controller\MotDePasseController;
@@ -58,8 +59,13 @@ use PortailAsso\Core\Service\GestionDemo;
 use PortailAsso\Core\Service\GestionListes;
 use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\GestionVues;
+use PortailAsso\Core\Service\Maintenance\ControleFichiersAbsents;
+use PortailAsso\Core\Service\Maintenance\ControleReferencesFichiers;
+use PortailAsso\Core\Service\Maintenance\GestionMaintenance;
+use PortailAsso\Core\Service\Maintenance\GestionOrphelins;
 use PortailAsso\Core\Service\PhotoService;
 use PortailAsso\Core\Service\Publications;
+use PortailAsso\Core\Taches\Maintenance;
 use PortailAsso\Core\Taches\Planificateur;
 use PortailAsso\Core\Taches\PurgeCorbeille;
 use PortailAsso\Core\Taches\PurgeSessions;
@@ -246,9 +252,21 @@ final class Kernel
             $registre->corbeilles($c),
             $c->get(ParametreDepot::class),
         ));
+        $c->definir(GestionOrphelins::class, static fn (Container $c): GestionOrphelins => new GestionOrphelins(
+            $c->get(Connexion::class),
+            $c->get(FichierService::class),
+            $c->get(ParametreDepot::class),
+            $c->get(JournalWriter::class),
+            $racine.'/var/uploads',
+        ));
+        $c->definir(GestionMaintenance::class, static fn (Container $c): GestionMaintenance => new GestionMaintenance(
+            [$c->get(ControleFichiersAbsents::class), $c->get(ControleReferencesFichiers::class), ...$registre->controles($c)],
+            $c->get(GestionOrphelins::class),
+        ));
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
-            [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)), ...$registre->taches($c)],
+            [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
+                new Maintenance($c->get(GestionMaintenance::class)), ...$registre->taches($c)],
             $c->get(LoggerInterface::class),
         ));
         $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);
@@ -366,6 +384,11 @@ final class Kernel
             $parametres = ['permission' => PermissionsNoyau::PARAMETRES_GERER];
             $r->get('/admin/parametres', [ParametresController::class, 'formulaire'], ['nom' => 'core.parametres'] + $parametres);
             $r->post('/admin/parametres', [ParametresController::class, 'enregistrer'], ['nom' => 'core.parametres.enregistrer'] + $parametres);
+            $maintenance = ['permission' => PermissionsNoyau::MAINTENANCE_GERER];
+            $r->get('/admin/maintenance', [MaintenanceController::class, 'page'], ['nom' => 'core.entretien'] + $maintenance);
+            $r->post('/admin/maintenance/controles/{code:[a-z]+\.[a-z_]+}', [MaintenanceController::class, 'reparer'], ['nom' => 'core.entretien.reparer'] + $maintenance);
+            $r->post('/admin/maintenance/orphelins/rechercher', [MaintenanceController::class, 'rechercherOrphelins'], ['nom' => 'core.entretien.orphelins.rechercher'] + $maintenance);
+            $r->post('/admin/maintenance/orphelins/supprimer', [MaintenanceController::class, 'purgerOrphelins'], ['nom' => 'core.entretien.orphelins.supprimer'] + $maintenance);
             $demo = ['permission' => PermissionsNoyau::DEMO_GERER];
             $r->get('/admin/demo', [DemoController::class, 'page'], ['nom' => 'core.demo'] + $demo);
             $r->post('/admin/demo/charger', [DemoController::class, 'charger'], ['nom' => 'core.demo.charger'] + $demo);

@@ -1185,4 +1185,12 @@ return [
             'mouvements_reels' => '{nombre} mouvement(s) fait(s) par un compte de démonstration sur un objet réel.',
         ],
     ],
+    'maintenance' => [
+        'disponibilites' => 'Disponibilité des objets',
+        'disponibilites_aide' => 'Disponibilité mémorisée de chaque objet comparée à celle déduite de ses prêts, interventions, sortie et dépôt.',
+        'quantites' => 'Quantités de pièces',
+        'quantites_aide' => 'Quantité de chaque pièce dans chaque lieu comparée à la somme de ses mouvements. Une quantité calculée négative (mouvements incohérents) n\'est jamais corrigée seule : à examiner.',
+        'photos_sans_fiche' => 'Photos de fiches disparues',
+        'photos_sans_fiche_aide' => 'Photos rattachées à un objet, une pièce, une intervention ou un kit qui n\'existe plus. « Réparer » les détache ; leurs fichiers deviennent des orphelins.',
+    ],
 ];

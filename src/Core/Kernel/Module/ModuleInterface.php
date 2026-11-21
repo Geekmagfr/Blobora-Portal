@@ -94,6 +94,13 @@ interface ModuleInterface
     public function corbeilles(Container $conteneur): array;
 
     /**
+     * Contrôles de cohérence de l'écran Maintenance (ADR 0022).
+     *
+     * @return list<\PortailAsso\Core\Domain\Maintenance\ControleInterface>
+     */
+    public function controles(Container $conteneur): array;
+
+    /**
      * Jeu de données de démonstration du module (SPECIFICATION.md §22.5, ADR 0021).
      *
      * @return list<\PortailAsso\Core\Domain\Demo\JeuDemoInterface>

@@ -496,6 +496,8 @@ L'hébergement mutualisé n'offre pas toujours de cron. Les tâches (purge de la
 
 `INSTALLATION.md` documente la sauvegarde (base SQL + répertoire de données + fichier de configuration) et la restauration, avec un **contrôle de cohérence** (fichiers référencés absents, fichiers orphelins) lancé depuis l'écran de maintenance.
 
+Phase 21 (décisions du 21/11/2026) : écran **Paramètres → Maintenance** (administrateur). Les fichiers orphelins sont recherchés chaque jour et supprimés **par l'administrateur, d'un clic**, une fois le délai de grâce de 7 jours écoulé (journalisé). Les caches recalculables (disponibilité des objets, quantités de pièces, compteurs d'utilisation des fichiers) sont **corrigés automatiquement** chaque jour. Les photos dont le fichier a disparu sont **signalées et retirées d'un clic** (journalisé), l'écran conseillant d'abord de restaurer `var/uploads`.
+
 ### 22.5. Mode démo
 
 Activable **uniquement à l'installation sur une base vide**, ou par l'administrateur si la base ne contient aucune donnée réelle. Toutes les lignes de démonstration portent un marqueur `is_demo` ; les images sont des SVG génériques. Bannière sur toutes les pages. La désactivation supprime exclusivement les lignes et fichiers marqués, et ne touche jamais aux comptes réels ni à la structure. Jeu de données : ≥ 30 objets variés, ≥ 15 articles, 6 lieux, 10 tiers, prêts en cours et en retard, interventions ouvertes, objets confiés, vendus, ensembles, lots, 4 utilisateurs (un par rôle).

@@ -57,11 +57,11 @@ final class TachesTest extends PortailInstalle
         $reponse = $anonyme->get('/cron/'.$jeton);
         self::assertSame(200, $reponse->statut());
         self::assertStringContainsString('core.purge_sessions : faite', $reponse->corps());
-        self::assertSame(['core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('web'));
+        self::assertSame(['core.maintenance' => 1, 'core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('web'));
         self::assertSame(['ok'], $this->pdo->query('SELECT DISTINCT resultat FROM taches_executions')->fetchAll(\PDO::FETCH_COLUMN));
 
         self::assertStringContainsString('pas_due', $anonyme->get('/cron/'.$jeton)->corps());
-        self::assertSame(['core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions(), 'tâches non dues : rien de relancé');
+        self::assertSame(['core.maintenance' => 1, 'core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions(), 'tâches non dues : rien de relancé');
 
         // Le jeton n'apparaît ni dans le journal ni dans les journaux techniques.
         $journal = implode(' ', $this->pdo->query("SELECT CONCAT_WS(' ', entite_code, ancienne_valeur, nouvelle_valeur, commentaire, contexte) FROM journal")->fetchAll(\PDO::FETCH_COLUMN));
@@ -100,14 +100,14 @@ final class TachesTest extends PortailInstalle
         rewind($sortie);
         self::assertSame(0, $code);
         self::assertStringContainsString('[faite] core.purge_sessions', (string) stream_get_contents($sortie));
-        self::assertSame(['core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('cron'));
+        self::assertSame(['core.maintenance' => 1, 'core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('cron'));
 
         $admin = $this->admin();
         $reponse = $admin->post('/admin/parametres/taches', [], true, '/admin/parametres');
         self::assertSame(303, $reponse->statut());
-        self::assertSame(['core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('admin'), 'forcé même si non dû');
+        self::assertSame(['core.maintenance' => 1, 'core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('admin'), 'forcé même si non dû');
         $page = $admin->get('/admin/parametres');
-        self::assertStringContainsString('3 tâche(s) exécutée(s).', $page->corps());
+        self::assertStringContainsString('4 tâche(s) exécutée(s).', $page->corps());
         self::assertStringContainsString('administrateur', $page->corps());
         self::assertStringContainsString('bin/console taches', $page->corps());
     }
@@ -139,13 +139,13 @@ final class TachesTest extends PortailInstalle
         self::assertSame([], $this->executions(), 'un bénévole ne déclenche rien');
 
         $this->navigateur(ip: '192.0.2.61')->connecter('gaelle', self::MOT_DE_PASSE);
-        self::assertSame(['core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('connexion'));
+        self::assertSame(['core.maintenance' => 1, 'core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('connexion'));
 
         $this->navigateur(ip: '192.0.2.62')->connecter('gaelle', self::MOT_DE_PASSE);
-        self::assertSame(3, array_sum($this->executions()), 'pas de nouvelle exécution moins de 24 h après');
+        self::assertSame(4, array_sum($this->executions()), 'pas de nouvelle exécution moins de 24 h après');
 
         $this->pdo->exec('UPDATE taches_executions SET debut_le = debut_le - INTERVAL 25 HOUR');
         $this->navigateur(ip: '192.0.2.63')->connecter('gaelle', self::MOT_DE_PASSE);
-        self::assertSame(6, array_sum($this->executions()), 'plus de 24 h sans exécution : relancées');
+        self::assertSame(8, array_sum($this->executions()), 'plus de 24 h sans exécution : relancées');
     }
 }

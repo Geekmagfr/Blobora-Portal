@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 21 — Maintenance
+- **Paramètres → Maintenance** (administrateur) : informations (versions, fichiers, espace libre), contrôles de cohérence, fichiers orphelins, dernières tâches, rappel de la sauvegarde.
+- **Contrôles** : photos et fichiers introuvables sur le disque, compteurs d'utilisation des fichiers, disponibilité des objets, quantités de pièces, photos de fiches disparues ; écarts détaillés, bouton « Réparer » (journalisé).
+- **Maintenance quotidienne** (nouvelle tâche planifiée) : corrige seule les disponibilités, quantités et compteurs ; recherche les fichiers orphelins.
+- **Fichiers orphelins** : liste avec date de détection ; suppression par l'administrateur, avec confirmation, après un délai de grâce de 7 jours, revérifiée et journalisée.
+- `INSTALLATION.md` : sauvegarde (VPS et mutualisé), restauration pas à pas avec contrôle de cohérence, exercice de restauration, écran de maintenance.
+- Migration `core/0009_fichiers_orphelins` ; permission `core.entretien.gerer` ; ADR 0022.
+
 ### Phase 20 — Mode démonstration
 - **Paramètres → Démonstration** (administrateur), option de l'assistant d'installation et commandes `bin/console demo:charger --admin <id>` / `demo:supprimer --admin <id>`.
 - Jeu complet : 6 lieux, 35 objets (disponibles, prêtés dont un en retard, réservé, en intervention, confiés aux trois étapes, vendus, donné, détruit), 16 pièces avec entrées, ventes et consommations, 5 prêts dont un prêt de kit, interventions ouvertes et clôturée, un kit et un lot, 10 personnes et organisations fictives (adresses en example.org), photos dessinées.
