@@ -304,11 +304,12 @@ final class Installateur
 
     private function etapeDemo(DonneesInstallation $d): ResultatEtape
     {
-        // Aucun module ne fournit encore de jeu de démonstration (phase 20).
+        // La démo est chargée juste après le verrou, par un noyau complet (DemoApresInstallation) :
+        // elle passe par les services des modules et crée ses comptes au nom de l'administrateur.
         return new ResultatEtape(
             Etape::Demo,
             StatutEtape::SansObjet,
-            $d->demo ? 'core.installation.etapes.demo_indisponible' : 'core.installation.etapes.demo_non_demandee',
+            $d->demo ? 'core.installation.etapes.demo_apres' : 'core.installation.etapes.demo_non_demandee',
         );
     }
 

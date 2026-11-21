@@ -18,6 +18,7 @@
             <span>{{ association.nom ?? t('core.portail.nom') }}</span>
         </span>
     </header>
+    {% if association.demo ?? false %}<p class="bandeau-demo" role="note"><span aria-hidden="true">🧪</span> {{ t('core.demo.bandeau') }}</p>{% endif %}
     <main id="contenu" class="contenu">
         {% if public.apercu %}
             <div class="alerte alerte--alerte" role="status">{{ t('core.public.apercu') }}</div>

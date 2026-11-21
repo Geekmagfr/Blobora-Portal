@@ -500,6 +500,14 @@ L'hébergement mutualisé n'offre pas toujours de cron. Les tâches (purge de la
 
 Activable **uniquement à l'installation sur une base vide**, ou par l'administrateur si la base ne contient aucune donnée réelle. Toutes les lignes de démonstration portent un marqueur `is_demo` ; les images sont des SVG génériques. Bannière sur toutes les pages. La désactivation supprime exclusivement les lignes et fichiers marqués, et ne touche jamais aux comptes réels ni à la structure. Jeu de données : ≥ 30 objets variés, ≥ 15 articles, 6 lieux, 10 tiers, prêts en cours et en retard, interventions ouvertes, objets confiés, vendus, ensembles, lots, 4 utilisateurs (un par rôle).
 
+Phase 20 (décisions du 21/11/2026) :
+- Les **4 comptes de démo** (`demo-lecteur`, `demo-benevole`, `demo-gestionnaire`, `demo-admin`) ont des **mots de passe aléatoires**, affichés **une seule fois** à l'administrateur qui charge la démo (page Démonstration, résultat de l'assistant ou `bin/console`).
+- **Tout ce que crée un compte de démo est une donnée de démo** et part avec elle ; ce que créent les comptes réels est toujours conservé.
+- « Donnée réelle » qui interdit le chargement : tiers, objets, pièces, prêts, interventions, kits et lots, inventaires non marqués. Les comptes utilisateurs, lieux, familles et listes n'en sont pas.
+- La suppression est **refusée** tant qu'une fiche réelle est liée à la démo (objet réel rangé dans un lieu de démo, prêt réel à une personne de démo, ligne de prêt ou de kit mêlant les deux…) ; la page Démonstration liste ces liens. Un lieu de démo encore cité par l'historique d'une fiche réelle est conservé, désactivé.
+- Les comptes de démo sont **anonymisés** (jamais supprimés : le journal, en ajout seul, garde leurs lignes, marquées `is_demo` dès l'écriture). Un compte de démo ne peut pas supprimer la démo.
+- Les illustrations sont des PNG dessinés par le portail (pas de SVG servi : risque de script). La numérotation des objets reprend après le dernier objet réel.
+
 ---
 
 ## 23. Sécurité

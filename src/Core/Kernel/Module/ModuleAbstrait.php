@@ -76,6 +76,11 @@ abstract class ModuleAbstrait implements ModuleInterface
         return [];
     }
 
+    public function jeuxDemo(Container $conteneur): array
+    {
+        return [];
+    }
+
     public function referencesListes(Container $conteneur): array
     {
         return [];

@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Kernel\Console;
 
+use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\MigrationException;
+use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
+use PortailAsso\Core\Install\DemoApresInstallation;
 use PortailAsso\Core\Install\DonneesInstallation;
 use PortailAsso\Core\Install\Installateur;
 use PortailAsso\Core\Install\ResultatEtape;
 use PortailAsso\Core\Kernel\Kernel;
 use PortailAsso\Core\Kernel\Traducteur;
+use PortailAsso\Core\Service\GestionDemo;
 use PortailAsso\Core\Service\GestionModules;
 use PortailAsso\Core\Service\OperationRefusee;
 
@@ -56,6 +60,8 @@ final class Console
             'modules:activer' => $this->changerModule((string) ($arguments[1] ?? ''), true),
             'modules:desactiver' => $this->changerModule((string) ($arguments[1] ?? ''), false),
             'version' => $this->ecrire('portail-asso '.Kernel::VERSION),
+            'demo:charger' => $this->chargerDemo(self::options(\array_slice($arguments, 1))),
+            'demo:supprimer' => $this->supprimerDemo(self::options(\array_slice($arguments, 1))),
             'aide', 'help', '--help', '-h' => $this->aide(),
             default => $this->commandeDeModule($commande, \array_slice($arguments, 1)),
         };
@@ -162,7 +168,77 @@ final class Console
             return $this->echec('Installation interrompue : corrigez la cause puis relancez la même commande (les étapes réussies ne seront pas refaites).');
         }
 
-        return $this->ecrire('Installation terminée. Administrateur : '.$donnees->adminIdentifiant);
+        $this->ecrire('Installation terminée. Administrateur : '.$donnees->adminIdentifiant);
+        if ($donnees->demo) {
+            [$comptes, $erreur] = DemoApresInstallation::charger($this->kernel->racine(), $registre, $donnees->adminIdentifiant);
+            if (null !== $erreur) {
+                return $this->echec('Démonstration non chargée : '.$traducteur->t($erreur));
+            }
+            $this->afficherComptesDemo($comptes);
+        }
+
+        return 0;
+    }
+
+    /** @param array<string, string|true> $options */
+    private function chargerDemo(array $options): int
+    {
+        $auteur = $this->administrateur($options);
+        if (null === $auteur) {
+            return $this->echec('Usage : bin/console demo:charger --admin <identifiant d\'un administrateur>');
+        }
+        try {
+            $comptes = $this->kernel->conteneur()->get(GestionDemo::class)->charger($auteur);
+        } catch (OperationRefusee $e) {
+            return $this->echec($this->kernel->conteneur()->get(Traducteur::class)->t($e->cleMessage));
+        }
+        $this->ecrire('Démonstration chargée.');
+        $this->afficherComptesDemo($comptes);
+
+        return 0;
+    }
+
+    /** @param array<string, string|true> $options */
+    private function supprimerDemo(array $options): int
+    {
+        $auteur = $this->administrateur($options);
+        if (null === $auteur || $auteur->estDemo) {
+            return $this->echec('Usage : bin/console demo:supprimer --admin <identifiant d\'un administrateur réel>');
+        }
+        $demo = $this->kernel->conteneur()->get(GestionDemo::class);
+        $traducteur = $this->kernel->conteneur()->get(Traducteur::class);
+        try {
+            $bilan = $demo->supprimer($auteur);
+        } catch (OperationRefusee $e) {
+            $this->echec($traducteur->t($e->cleMessage));
+            foreach ($demo->liens() as $lien) {
+                $this->echec('  - '.$traducteur->t($lien['cle'], ['nombre' => $lien['nombre']]));
+            }
+
+            return 1;
+        }
+
+        return $this->ecrire(sprintf('Démonstration supprimée (%d comptes de démo anonymisés, %d tiers supprimés).', $bilan['comptes'], $bilan['tiers']));
+    }
+
+    /** @param array<string, string|true> $options */
+    private function administrateur(array $options): ?Utilisateur
+    {
+        if (!$this->kernel->config()->estInstallee() || !\is_string($options['admin'] ?? null)) {
+            return null;
+        }
+        $utilisateur = $this->kernel->conteneur()->get(UtilisateurDepot::class)->avecEmpreinte($options['admin'])[0] ?? null;
+
+        return null !== $utilisateur && $utilisateur->estAdministrateur() && $utilisateur->actif ? $utilisateur : null;
+    }
+
+    /** @param list<array{identifiant: string, mot_de_passe: string, role: string}> $comptes */
+    private function afficherComptesDemo(array $comptes): void
+    {
+        $this->ecrire('Comptes de démonstration (mots de passe affichés une seule fois) :');
+        foreach ($comptes as $compte) {
+            $this->ecrire(sprintf('  %-14s %-20s %s', $compte['role'], $compte['identifiant'], $compte['mot_de_passe']));
+        }
     }
 
     /**
@@ -303,6 +379,10 @@ final class Console
               modules:activer <id> | modules:desactiver <id>
                                  Active ou désactive un module (puis : migrate)
               migrate            Applique les migrations en attente (noyau puis modules actifs)
+              demo:charger --admin <identifiant>
+                                 Charge les données de démonstration (base sans donnée réelle)
+              demo:supprimer --admin <identifiant>
+                                 Supprime les données de démonstration (seulement elles)
               taches [--toutes] [--verbeux]
                                  Exécute les tâches planifiées dues (cron du serveur, toutes les heures)
               migrations:etat    Liste les migrations et leur état

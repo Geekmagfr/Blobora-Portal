@@ -62,8 +62,8 @@ Objectif : prêter, réparer, consommer des pièces, accueillir les vélos des a
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
 | 18 ☑ | `phase-18-public-api` | Paramètre consultation publique, pages `/public/*`, masquage par champ, API `/api/v1/public/*`, cache HTTP, CORS, `API.md` | Test : aucune donnée non publique dans les réponses |
-| 19 ◐ | `phase-19-plugin-wordpress` | `wp-plugin/portail-asso-wp` : réglages, shortcode `[pa_stock]`, bloc Gutenberg, cache, échappement | Vélos à vendre affichés sur le site WordPress de l'association |
-| 20 ☐ | `phase-20-demo` | Jeu de données Stock complet (`is_demo`), SVG, bannière, chargement à l'installation ou sur base vide, suppression sécurisée | Désactivation ne supprime que `is_demo = 1` (test avec données mêlées) |
+| 19 ☑ | `phase-19-plugin-wordpress` | `wp-plugin/portail-asso-wp` : réglages, shortcode `[pa_stock]`, bloc Gutenberg, cache, échappement | Vélos à vendre affichés sur le site WordPress de l'association |
+| 20 ◐ | `phase-20-demo` | Jeu de données Stock complet (`is_demo`), SVG, bannière, chargement à l'installation ou sur base vide, suppression sécurisée | Désactivation ne supprime que `is_demo = 1` (test avec données mêlées) |
 | 21 ☐ | `phase-21-maintenance` | Écran de maintenance : orphelins (rapport, délai de grâce), cohérence base ↔ fichiers, recalcul des disponibilités, exécutions des tâches, procédure de sauvegarde/restauration documentée | Rapport d'orphelins exact ; `INSTALLATION.md` complet |
 | 22 ☐ | `phase-22-finalisation` | PWA (manifest, service worker statique), accessibilité RGAA, performances (index, pagination, cache), statistiques simples, revue de sécurité complète, `ACCEPTANCE_TESTS.md` rejoué, documentation finale, archive de distribution par GitHub Actions | **Version 1.0.0** publiée (noyau + Stock) |
 

@@ -129,6 +129,21 @@ final class AssistantHttpTest extends TestCase
         self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM utilisateurs WHERE role = 'admin'")->fetchColumn());
     }
 
+    /** Phase 20 : option « charger les données de démonstration » de l'assistant. */
+    public function testInstallationAvecDemonstration(): void
+    {
+        $kernel = new Kernel($this->racine->chemin, Config::charger($this->racine->chemin.'/var', []), new ModuleRegistry([new \PortailAsso\Modules\Stock\Module()]));
+        $resultat = $kernel->handle(Request::creer('POST', '/install', $this->formulaire(['modules' => ['stock'], 'demo' => '1', '_jeton' => self::JETON]), ['Host' => 'portail.example.org'], ['pa_install_jeton' => self::JETON]));
+
+        self::assertSame(200, $resultat->statut(), $resultat->corps());
+        self::assertStringContainsString('Installation terminée avec succès', $resultat->corps());
+        self::assertSame('no-store', $resultat->entete('Cache-Control'));
+        self::assertSame(4, preg_match_all('#<code>demo-[a-z]+</code></td><td><code>[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}</code>#', $resultat->corps()));
+        self::assertSame(35, (int) $this->pdo->query('SELECT COUNT(*) FROM stock_objets WHERE is_demo = 1')->fetchColumn());
+        self::assertSame('true', $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'demo.actif'")->fetchColumn());
+        self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal j JOIN utilisateurs u ON u.id = j.utilisateur_id WHERE j.entite_type = 'demo' AND u.identifiant = 'eric'")->fetchColumn(), 'chargée au nom de l\'administrateur installé');
+    }
+
     public function testMaintenanceTantQuUneMigrationAttend(): void
     {
         $this->requete('POST', '/install', $this->formulaire());

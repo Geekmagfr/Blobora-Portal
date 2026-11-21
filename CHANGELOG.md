@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 20 — Mode démonstration
+- **Paramètres → Démonstration** (administrateur), option de l'assistant d'installation et commandes `bin/console demo:charger --admin <id>` / `demo:supprimer --admin <id>`.
+- Jeu complet : 6 lieux, 35 objets (disponibles, prêtés dont un en retard, réservé, en intervention, confiés aux trois étapes, vendus, donné, détruit), 16 pièces avec entrées, ventes et consommations, 5 prêts dont un prêt de kit, interventions ouvertes et clôturée, un kit et un lot, 10 personnes et organisations fictives (adresses en example.org), photos dessinées.
+- **4 comptes de démo** (un par rôle) aux mots de passe aléatoires affichés une seule fois. Tout ce qu'ils créent fait partie de la démo.
+- **Bannière** « Mode démonstration » sur toutes les pages, y compris publiques.
+- Chargement seulement sans donnée réelle ; **suppression** refusée tant qu'une fiche réelle est liée à la démo (la page dit lesquelles), puis limitée aux lignes de démo : données réelles inchangées (vérifié par empreinte), comptes de démo anonymisés, journal conservé, fichiers effacés, numérotation reprise après le dernier objet réel.
+- Noyau : `ModuleInterface::jeuxDemo()`, `GestionDemo`, `ImagesDemo`, permission `core.demo.gerer` ; ADR 0021.
+
 ### Phase 19 — Plugin WordPress
 - Nouveau plugin **`wp-plugin/portail-asso-wp`** (GPLv2+, version 1.0.0, WordPress 6.0+, PHP 7.4+), indépendant du code du portail : il lit l'API publique.
 - **Réglages → Portail-asso** : adresse du portail, durée du cache (5 minutes par défaut), texte du lien ; boutons « Tester la connexion » et « Vider le cache ».

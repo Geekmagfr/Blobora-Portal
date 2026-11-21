@@ -34,6 +34,10 @@
             </div>
         {% endif %}
     </header>
+    {% if association.demo ?? false %}
+        <p class="bandeau-demo" role="note"><span aria-hidden="true">🧪</span> {{ t('core.demo.bandeau') }}
+            {%- if utilisateur and peut('core.demo.gerer') %} <a href="/admin/demo">{{ t('core.demo.gerer') }}</a>{% endif %}</p>
+    {% endif %}
     <main id="contenu" class="contenu">
         {% for message in messages %}
             <div class="alerte alerte--{{ message.type }}" role="{{ message.type == 'erreur' ? 'alert' : 'status' }}">{{ t(message.cle, message.parametres) }}</div>

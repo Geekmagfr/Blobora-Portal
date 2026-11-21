@@ -19,6 +19,23 @@
 
 {% if reussie %}
     <p class="alerte alerte--succes" role="status">{{ t('core.installation.resultat.succes') }}</p>
+    {% if demo_erreur %}
+        <p class="alerte alerte--alerte" role="status">{{ t('core.demo.erreurs.installation') }} {{ t(demo_erreur) }}</p>
+    {% endif %}
+    {% if demo_comptes is not empty %}
+        <section class="carte" aria-labelledby="titre-comptes">
+            <h2 id="titre-comptes">{{ t('core.demo.comptes.titre') }}</h2>
+            <div class="alerte alerte--alerte" role="status">{{ t('core.demo.comptes.une_fois') }}</div>
+            <table class="comptes-demo">
+                <thead><tr><th scope="col">{{ t('core.demo.comptes.role') }}</th><th scope="col">{{ t('core.demo.comptes.identifiant') }}</th><th scope="col">{{ t('core.demo.comptes.mot_de_passe') }}</th></tr></thead>
+                <tbody>
+                    {% for compte in demo_comptes %}
+                        <tr><td>{{ t('core.roles.' ~ compte.role) }}</td><td><code>{{ compte.identifiant }}</code></td><td><code>{{ compte.mot_de_passe }}</code></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
     <p><a class="bouton" href="/">{{ t('core.installation.actions.acceder') }}</a></p>
 {% else %}
     <div class="alerte alerte--erreur" role="alert">

@@ -94,6 +94,13 @@ interface ModuleInterface
     public function corbeilles(Container $conteneur): array;
 
     /**
+     * Jeu de données de démonstration du module (SPECIFICATION.md §22.5, ADR 0021).
+     *
+     * @return list<\PortailAsso\Core\Domain\Demo\JeuDemoInterface>
+     */
+    public function jeuxDemo(Container $conteneur): array;
+
+    /**
      * Contenus publiés en consultation publique (SPECIFICATION.md §18, ADR 0020).
      *
      * @return list<\PortailAsso\Core\Domain\Public\PublicationInterface>

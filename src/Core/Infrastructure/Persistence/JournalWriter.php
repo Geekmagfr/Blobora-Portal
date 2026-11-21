@@ -36,10 +36,12 @@ final class JournalWriter
             throw new \LogicException('JournalWriter::ecrire() doit être appelé dans une transaction, avec l\'opération qu\'il décrit.');
         }
         $pdo->prepare(
-            'INSERT INTO journal (le, utilisateur_id, entite_type, entite_id, entite_code, type_evenement, champ, ancienne_valeur, nouvelle_valeur, commentaire, contexte) '
-            .'VALUES (UTC_TIMESTAMP(3), :utilisateur, :type, :id, :code, :evenement, :champ, :ancienne, :nouvelle, :commentaire, :contexte)',
+            'INSERT INTO journal (le, utilisateur_id, entite_type, entite_id, entite_code, type_evenement, champ, ancienne_valeur, nouvelle_valeur, commentaire, contexte, is_demo) '
+            .'VALUES (UTC_TIMESTAMP(3), :utilisateur, :type, :id, :code, :evenement, :champ, :ancienne, :nouvelle, :commentaire, :contexte, :demo)',
         )->execute([
             'utilisateur' => $auteur?->id,
+            // Ligne écrite par un compte de démonstration : marquée dès l'insertion (le journal n'est jamais modifié).
+            'demo' => true === $auteur?->estDemo ? 1 : 0,
             'type' => $entiteType,
             'id' => $details['entite_id'] ?? null,
             'code' => isset($details['entite_code']) ? mb_substr($details['entite_code'], 0, 100) : null,

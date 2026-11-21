@@ -196,6 +196,41 @@ final class PhotoService
         }
     }
 
+    /**
+     * Démonstration : marque `is_demo = 1` les photos de ces fiches (de démo) et leurs fichiers.
+     *
+     * @param list<int> $ids
+     */
+    public function marquerDemo(string $entiteType, array $ids): void
+    {
+        foreach (array_chunk(array_values(array_unique($ids)), 500) as $lot) {
+            $marques = implode(', ', array_fill(0, \count($lot), '?'));
+            $this->connexion->pdo()->prepare("UPDATE photos SET is_demo = 1 WHERE entite_type = ? AND entite_id IN ({$marques})")->execute([$entiteType, ...$lot]);
+        }
+        $this->connexion->pdo()->exec('UPDATE fichiers f JOIN photos p ON p.fichier_id = f.id SET f.is_demo = 1 WHERE p.is_demo = 1');
+    }
+
+    /**
+     * Démonstration : retire les photos marquées ; renvoie les fichiers à effacer
+     * après validation de la transaction (effacerOrphelins).
+     *
+     * @return list<string> uuid des fichiers détachés
+     */
+    public function detacherDemo(): array
+    {
+        $uuids = [];
+        foreach ($this->connexion->pdo()->query('SELECT p.id, f.uuid FROM photos p JOIN fichiers f ON f.id = p.fichier_id WHERE p.is_demo = 1')->fetchAll() as $ligne) {
+            $fichier = $this->fichiers->parUuid((string) $ligne['uuid']);
+            $this->connexion->pdo()->prepare('DELETE FROM photos WHERE id = :id AND is_demo = 1')->execute(['id' => $ligne['id']]);
+            if (null !== $fichier) {
+                $this->fichiers->dereferencer($fichier);
+                $uuids[] = $fichier->uuid;
+            }
+        }
+
+        return $uuids;
+    }
+
     /** @param array<string, mixed> $l */
     private static function hydrater(array $l): Photo
     {
