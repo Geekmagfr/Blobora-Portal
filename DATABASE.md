@@ -308,6 +308,18 @@ Pièces consommées. id, intervention_id FK, article_id FK, lieu_id FK, quantite
 
 ---
 
+### 8.1. Inventaires (migration `stock/0012`, phase 17)
+
+**`stock_inventaires`** : id (code lisible `INV-000001`), lieu_id FK, lieu_en_cours_id (= lieu_id tant que l'inventaire est en cours, sinon NULL ; UNIQUE : un seul inventaire en cours par lieu ; CHECK de cohérence avec le statut), statut ENUM('en_cours','clos','annule'), commentaire, ouvert_par, ouvert_le, clos_par, clos_le, version, is_demo.
+
+**`stock_inventaires_objets`** : inventaire_id, objet_id (UNIQUE ensemble), attendu (1 : dans le lieu à l'ouverture, hors objets prêtés, sortis, à la corbeille ou rendus ; 0 : pointé ici sans être attendu), trouve_le, trouve_par, decision ENUM('perdu','deplace','ramene','laisse') NULL (notée à la clôture), lieu_destination_id (obligatoire pour `deplace`, CHECK).
+
+**`stock_inventaires_articles`** : inventaire_id, article_id (UNIQUE ensemble), quantite_attendue (quantité du lieu à l'ouverture), quantite_comptee NULL (pas encore comptée), compte_par, compte_le.
+
+À la clôture (gestionnaire, une transaction) : `perdu` → sortie « Perdu ou volé » (mouvement `sortie`, commentaire « Inventaire INV-… ») ; `deplace` et `ramene` → mouvement `changement_lieu` ; chaque article compté dont la quantité diffère de la quantité actuelle → mouvement `ajustement` (motif « Inventaire INV-… »).
+
+---
+
 ## 9. Regroupements
 
 *Créées par `stock/0011_regroupements` (phase 15).*

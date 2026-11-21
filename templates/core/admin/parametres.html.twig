@@ -41,6 +41,20 @@
     <h2>{{ t('core.parametres.sections.corbeille') }}</h2>
     {% include 'composants/champ.html.twig' with {nom: 'retention_corbeille', libelle: 'core.parametres.retention_corbeille', aide: 'core.parametres.retention_aide', type: 'select', options: [{valeur: '7', libelle: 'core.parametres.retentions.7'}, {valeur: '30', libelle: 'core.parametres.retentions.30'}, {valeur: '90', libelle: 'core.parametres.retentions.90'}, {valeur: '0', libelle: 'core.parametres.retentions.0'}], valeur: valeurs.retention_corbeille, erreur: erreurs.retention_corbeille ?? null} only %}
 
+    <h2>{{ t('core.parametres.sections.rgpd') }}</h2>
+    <p class="note">{{ t('core.parametres.conservation_aide') }}</p>
+    {% if erreurs.conservation is defined %}<p class="champ__erreur">{{ t(erreurs.conservation) }}</p>{% endif %}
+    <div class="champs-groupe">
+        {% for q in qualites %}
+            <div class="champ">
+                <label for="conservation-{{ q.code }}">{{ t('core.parametres.conservation', {qualite: q.libelle}) }}</label>
+                <select id="conservation-{{ q.code }}" name="conservation[{{ q.code }}]">
+                    {% for a in annees_conservation %}<option value="{{ a }}"{% if (valeurs.conservation[q.code] ?? '') == a ~ '' %} selected{% endif %}>{{ t('core.parametres.annees', {nombre: a}) }}</option>{% endfor %}
+                </select>
+            </div>
+        {% endfor %}
+    </div>
+
     <h2>{{ t('core.parametres.sections.sessions') }}</h2>
     {% include 'composants/champ.html.twig' with {nom: 'session_duree', libelle: 'core.parametres.session_duree', aide: 'core.parametres.session_aide', type: 'select', options: options_durees, valeur: valeurs.session_duree, erreur: erreurs.session_duree ?? null} only %}
     <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>

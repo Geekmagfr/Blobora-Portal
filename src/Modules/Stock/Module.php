@@ -17,6 +17,7 @@ use PortailAsso\Modules\Stock\Http\ArticlesController;
 use PortailAsso\Modules\Stock\Http\ConfiesController;
 use PortailAsso\Modules\Stock\Http\ExportController;
 use PortailAsso\Modules\Stock\Http\InterventionsController;
+use PortailAsso\Modules\Stock\Http\InventairesController;
 use PortailAsso\Modules\Stock\Http\LieuxController;
 use PortailAsso\Modules\Stock\Http\ObjetsController;
 use PortailAsso\Modules\Stock\Http\PhotosObjetController;
@@ -59,7 +60,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '0.3.0';
+        return '0.4.0';
     }
 
     public function permissions(): array
@@ -79,6 +80,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'stock.navigation.articles', 'route' => 'stock.articles', 'permission' => Permissions::ARTICLE_CONSULTER, 'ordre' => 22],
             ['libelle' => 'stock.navigation.prets', 'route' => 'stock.prets', 'permission' => Permissions::PRET_CONSULTER, 'ordre' => 25],
             ['libelle' => 'stock.navigation.regroupements', 'route' => 'stock.regroupements', 'permission' => Permissions::REGROUPEMENT_CONSULTER, 'ordre' => 27],
+            ['libelle' => 'stock.navigation.inventaires', 'route' => 'stock.inventaires', 'permission' => Permissions::INVENTAIRE_POINTER, 'ordre' => 35],
             ['libelle' => 'stock.navigation.atelier', 'route' => 'stock.atelier', 'permission' => Permissions::INTERVENTION_CONSULTER, 'ordre' => 30],
             ['libelle' => 'stock.navigation.referentiels', 'route' => 'stock.referentiels', 'permission' => Permissions::REFERENTIELS_GERER, 'ordre' => 50],
         ];
@@ -160,6 +162,19 @@ final class Module extends ModuleAbstrait
         }
         $routes->post($objet.'/regroupements', [RegroupementsController::class, 'ajouterDepuisObjet'], ['nom' => 'stock.regroupements.ajouter_objet'] + $gererRegroupements);
         $routes->get($objet.'/etiquette', [RegroupementsController::class, 'etiquetteObjet'], ['nom' => 'stock.objets.etiquette'] + $consulter);
+
+        $inventaire = '/inventaires/{id:\\d+}';
+        $pointer = ['permission' => Permissions::INVENTAIRE_POINTER];
+        $cloturer = ['permission' => Permissions::INVENTAIRE_CLOTURER];
+        $routes->get('/inventaires', [InventairesController::class, 'liste'], ['nom' => 'stock.inventaires'] + $pointer);
+        $routes->post('/inventaires', [InventairesController::class, 'ouvrir'], ['nom' => 'stock.inventaires.ouvrir'] + $pointer);
+        $routes->get($inventaire, [InventairesController::class, 'fiche'], ['nom' => 'stock.inventaires.fiche'] + $pointer);
+        $routes->post($inventaire.'/pointer', [InventairesController::class, 'pointer'], ['nom' => 'stock.inventaires.pointer'] + $pointer);
+        $routes->post($inventaire.'/objets/{objet:\\d+}/depointer', [InventairesController::class, 'depointer'], ['nom' => 'stock.inventaires.depointer'] + $pointer);
+        $routes->post($inventaire.'/compter', [InventairesController::class, 'compter'], ['nom' => 'stock.inventaires.compter'] + $pointer);
+        $routes->get($inventaire.'/cloture', [InventairesController::class, 'cloture'], ['nom' => 'stock.inventaires.cloture'] + $cloturer);
+        $routes->post($inventaire.'/cloturer', [InventairesController::class, 'cloturer'], ['nom' => 'stock.inventaires.cloturer'] + $cloturer);
+        $routes->post($inventaire.'/annuler', [InventairesController::class, 'annuler'], ['nom' => 'stock.inventaires.annuler'] + $cloturer);
 
         $article = '/articles/{code:[Aa][Rr][Tt]-\\d{6}}';
         $gererArticles = ['permission' => Permissions::ARTICLE_GERER];

@@ -73,6 +73,11 @@ final class Permissions
 
     public const REGROUPEMENT_GERER = 'stock.regroupement.gerer';
 
+    /** Inventaire : le bénévole ouvre, pointe et compte ; le gestionnaire clôt (écarts) ou annule (décision du 20/11/2026, phase 17). */
+    public const INVENTAIRE_POINTER = 'stock.inventaire.pointer';
+
+    public const INVENTAIRE_CLOTURER = 'stock.inventaire.cloturer';
+
     /** @return array<string, string> code => clé du libellé */
     public static function toutes(): array
     {
@@ -94,6 +99,8 @@ final class Permissions
             self::SORTIE_GERER => 'stock.permissions.sortie_gerer',
             self::REGROUPEMENT_CONSULTER => 'stock.permissions.regroupement_consulter',
             self::REGROUPEMENT_GERER => 'stock.permissions.regroupement_gerer',
+            self::INVENTAIRE_POINTER => 'stock.permissions.inventaire_pointer',
+            self::INVENTAIRE_CLOTURER => 'stock.permissions.inventaire_cloturer',
             self::REFERENTIELS_GERER => 'stock.permissions.referentiel_gerer',
         ];
     }
@@ -103,8 +110,8 @@ final class Permissions
     {
         return [
             Role::Lecteur->value => [self::OBJET_CONSULTER, self::INTERVENTION_CONSULTER, self::ARTICLE_CONSULTER, self::REGROUPEMENT_CONSULTER],
-            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER, self::ARTICLE_GERER],
-            Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON, self::SORTIE_GERER, self::REGROUPEMENT_GERER],
+            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER, self::ARTICLE_GERER, self::INVENTAIRE_POINTER],
+            Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON, self::SORTIE_GERER, self::REGROUPEMENT_GERER, self::INVENTAIRE_CLOTURER],
         ];
     }
 }

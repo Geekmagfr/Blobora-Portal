@@ -1,0 +1,99 @@
+# PRIVACY.md — Données personnelles (RGPD)
+
+Ce document aide l'association qui utilise portail-asso à respecter le Règlement général sur la protection des données (RGPD). Il contient :
+
+1. ce que le portail conserve et comment il le protège ;
+2. un **modèle de mention d'information** à remettre aux personnes ;
+3. un **modèle de fiche du registre des traitements** (article 30 du RGPD).
+
+Les modèles sont à adapter : ils ne remplacent pas l'avis d'un conseil juridique. L'association reste responsable du traitement ; les développeurs du logiciel ne reçoivent aucune donnée.
+
+---
+
+## 1. Ce que le portail conserve
+
+### Les tiers (personnes et organisations en lien avec l'association)
+
+| Donnée | Pourquoi | Obligatoire |
+|---|---|---|
+| Nom, prénom | Identifier l'emprunteur, le donateur, le propriétaire d'un vélo confié | Nom oui |
+| Téléphone, e-mail | Prévenir d'un retour de prêt, d'un vélo réparé | Non |
+| Adresse | Seulement si utile (convention de prêt, reçu) | Non |
+| Qualités (adhérent, emprunteur, donateur…) | Savoir à quel titre la personne est connue ; régler la durée de conservation | Non |
+| Notes | Informations pratiques ; **ne jamais y écrire de donnée sensible** (santé, opinions…) | Non |
+| Date d'information de la personne | Preuve que la mention lui a été remise | Oui pour une personne |
+| Prêts, dépôts, ventes, interventions | Suivi du matériel | — |
+
+### Les comptes utilisateurs (bénévoles et responsables)
+
+Identifiant, nom affiché, e-mail facultatif, mot de passe **haché** (jamais lisible), rôle, dates de connexion. Les adresses IP ne servent qu'à bloquer les essais de mot de passe répétés et sont effacées après 30 jours.
+
+### Les photos
+
+Les photos d'objets sont réduites et débarrassées de **toutes leurs métadonnées** (dont la position GPS) dès leur envoi. Évitez de photographier des personnes.
+
+### Le journal
+
+Le journal garde l'historique des opérations (qui a fait quoi, quand). Il **ne recopie pas** les coordonnées des personnes : un tiers y est désigné par son numéro (« T-12 ») et l'on y note qu'une coordonnée a changé sans en garder la valeur. L'anonymisation d'un tiers ne laisse donc aucune donnée personnelle dans le journal.
+
+### Protection
+
+Mots de passe hachés, connexion chiffrée (HTTPS) recommandée, droits par rôle vérifiés par le serveur (un lecteur ne voit pas les tiers), fichiers et configuration hors de la partie publique du site, sauvegardes à protéger comme la base elle-même (voir `INSTALLATION.md`).
+
+---
+
+## 2. Les droits des personnes, dans le portail
+
+| Droit | Où | Qui |
+|---|---|---|
+| **Information** | Case « La personne a été informée de l'usage de ses données », obligatoire à la création d'une personne | Bénévole |
+| **Accès et portabilité** | Fiche du tiers → **Exporter ses données** : un fichier JSON avec la fiche, ses qualités, ses prêts, dépôts, interventions et l'historique | Gestionnaire |
+| **Rectification** | Fiche du tiers → Modifier | Bénévole |
+| **Effacement** | Fiche du tiers → **Anonymiser** (irréversible) : nom remplacé par « Tiers anonymisé #n », coordonnées effacées ; prêts et historique restent cohérents | Gestionnaire |
+| **Limitation de la durée** | **Tiers à anonymiser** (menu Tiers) : ceux qui ont dépassé leur durée de conservation | Gestionnaire |
+
+Chaque export et chaque anonymisation est noté au journal.
+
+### Durées de conservation
+
+Réglées dans **Paramètres → Données personnelles**, par qualité (1, 2, 3, 5 ou 10 ans), **3 ans par défaut** après la dernière interaction (prêt, dépôt, achat…). Un tiers qui a plusieurs qualités suit la plus longue. Exemple : 10 ans pour un donateur qui a reçu un reçu fiscal (obligation comptable), 3 ans pour un emprunteur.
+
+Le portail **propose** l'anonymisation ; il ne la fait pas seul. Un tiers dont la durée est écoulée mais qui a encore un prêt en cours, un vélo confié pas rendu, une intervention ouverte ou un compte actif est mis de côté jusqu'à la fin de cet engagement. Un rappel s'affiche sur l'accueil des gestionnaires.
+
+---
+
+## 3. Modèle de mention d'information
+
+> À remettre (papier, affichage à l'atelier ou message) à chaque personne enregistrée.
+
+**Vos données personnelles à [NOM DE L'ASSOCIATION]**
+
+[NOM DE L'ASSOCIATION], association loi 1901, [ADRESSE], enregistre vos nom, prénom et, si vous les donnez, vos téléphone, e-mail et adresse, ainsi que les prêts, dépôts, dons, achats et réparations qui vous concernent.
+
+- **Pourquoi ?** Pour gérer le prêt et la réparation de vélos et de matériel, les dépôts, les dons et les ventes, et vous contacter à leur sujet.
+- **Sur quelle base ?** L'exécution de l'engagement que vous prenez avec nous (prêt, dépôt, réparation) et l'intérêt légitime de l'association à suivre son matériel.
+- **Qui les voit ?** Seuls les bénévoles et responsables de l'association habilités. Elles ne sont ni vendues, ni transmises, ni utilisées pour de la publicité.
+- **Combien de temps ?** [3 ans] après votre dernier échange avec nous ([10 ans] pour les donateurs ayant reçu un reçu fiscal), puis elles sont anonymisées.
+- **Vos droits :** accès, rectification, effacement, limitation et opposition. Écrivez à [ADRESSE E-MAIL OU POSTALE]. Vous pouvez aussi saisir la CNIL (www.cnil.fr).
+
+---
+
+## 4. Modèle de fiche du registre des traitements
+
+| Rubrique | Contenu (à compléter) |
+|---|---|
+| Responsable du traitement | [NOM DE L'ASSOCIATION], représentée par [PRÉSIDENT·E], [ADRESSE], [CONTACT] |
+| Nom du traitement | Gestion du matériel de l'association (prêts, dépôts, réparations, dons, ventes) — logiciel portail-asso |
+| Finalités | Suivi des objets et pièces ; prêts et réservations ; vélos confiés en réparation ; dons et ventes ; contact des personnes concernées |
+| Base légale | Exécution d'un contrat (prêt, dépôt, réparation) ; intérêt légitime (traçabilité du matériel) |
+| Personnes concernées | Adhérents, emprunteurs, donateurs, acheteurs, propriétaires de vélos confiés, partenaires et fournisseurs (personnes physiques) ; bénévoles utilisateurs du portail |
+| Données | Identité (nom, prénom) ; coordonnées (téléphone, e-mail, adresse, facultatifs) ; qualités ; historique des prêts, dépôts, interventions, dons et ventes ; pour les utilisateurs : identifiant, rôle, dates de connexion |
+| Données sensibles | Aucune (consigne : ne rien en noter dans les champs libres) |
+| Destinataires | Bénévoles et responsables habilités de l'association ; hébergeur [NOM] (sous-traitant technique) |
+| Transferts hors UE | Aucun [à vérifier selon l'hébergeur] |
+| Durées de conservation | [3 ans] après la dernière interaction par défaut, réglables par qualité ; anonymisation proposée ensuite ; tentatives de connexion : 30 jours ; corbeille : [30 jours] |
+| Sécurité | Accès par compte personnel et rôle ; mots de passe hachés ; HTTPS ; photos sans métadonnées ; journal sans coordonnées ; sauvegardes protégées |
+
+---
+
+Pour toute question technique sur le logiciel : https://github.com/Geekmagfr/portail-asso.

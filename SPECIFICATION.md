@@ -347,6 +347,13 @@ Chaque mouvement est horodaté, attribué, commenté, et journalisé.
 
 Mode « Inventaire d'un lieu » : liste des objets attendus, pointage (manuel ou par **scan de QR code**), écarts constatés → mouvements d'ajustement ou passage en *Perdu*.
 
+Décisions du 20/11/2026 (phase 17) :
+- **Droits** : le bénévole ouvre un inventaire, pointe (caméra du téléphone, douchette, saisie ou bouton « Trouvé ») et compte les pièces ; le gestionnaire clôt ou annule.
+- **Objets attendus** : ceux du lieu à l'ouverture, hors objets prêtés, sortis, à la corbeille ou rendus à leur propriétaire. Un objet d'un autre lieu pointé ici est signalé.
+- **Clôture, objet par objet** : un manquant est déclaré « Perdu ou volé » (sortie), déplacé vers le lieu où il est, ou laissé à revérifier (choix par défaut) ; un objet confié ne passe pas en perdu ; un objet trouvé ici venant d'un autre lieu y est rangé ou laissé. Tout est appliqué en une fois et journalisé.
+- **Pièces** : l'inventaire compte aussi les articles du lieu ; à la clôture, chaque quantité comptée différente devient un ajustement d'inventaire. Les pièces non comptées ne changent pas.
+- **Scan** : lecture des QR codes par la caméra avec la bibliothèque libre jsQR (Apache 2.0), livrée avec le portail ; un seul inventaire en cours par lieu.
+
 ---
 
 ## 13. Regroupements : ensembles et lots
@@ -456,6 +463,7 @@ Statistiques simples (jalon 4) : entrées/sorties par mois, ventes (nombre, mont
 - **Anonymisation** : remplace les données identifiantes par « Tiers anonymisé #n » ; les prêts, ventes et l'historique restent cohérents.
 - **Droit d'accès** : export de toutes les données d'un tiers en un clic (gestionnaire).
 - Mention d'information affichée à la création d'un tiers ; `PRIVACY.md` fournit un modèle de mention et de registre des traitements.
+- Phase 17 : durées réglables par qualité (1, 2, 3, 5 ou 10 ans ; la plus longue des qualités d'un tiers s'applique ; sans qualité : 3 ans) ; la page « Tiers à anonymiser » propose l'anonymisation (jamais automatique, confirmation exigée) et met à part les tiers encore engagés (prêt ou réservation, objet confié, intervention ouverte, compte actif) ; l'export des données est un fichier JSON (fiche, qualités, liens, historique), journalisé.
 - Les photos sont débarrassées de leurs métadonnées (§16) ; les journaux ne contiennent pas d'adresse IP au-delà de la détection d'abus de connexion (conservation 30 jours).
 
 ---

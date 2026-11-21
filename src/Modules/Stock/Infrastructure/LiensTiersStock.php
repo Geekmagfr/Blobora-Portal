@@ -56,4 +56,27 @@ final class LiensTiersStock implements LiensTiersInterface
             ['titre' => 'stock.tiers.lieux', 'elements' => array_map(static fn (array $l): array => ['libelle' => (string) $l['nom'], 'url' => '/stock/lieux/'.$l['id']], $lieux->fetchAll(\PDO::FETCH_ASSOC))],
         ];
     }
+
+    public function engagementsEnCours(int $tiersId): array
+    {
+        $pdo = $this->connexion->pdo();
+        $engagements = [];
+        $prets = $pdo->prepare("SELECT COUNT(*) FROM stock_prets WHERE tiers_id = :t AND statut IN ('reserve', 'en_cours')");
+        $prets->execute(['t' => $tiersId]);
+        if ((int) $prets->fetchColumn() > 0) {
+            $engagements[] = 'stock.tiers.engagements.pret';
+        }
+        $confies = $pdo->prepare("SELECT COUNT(*) FROM stock_objets WHERE proprietaire_id = :t AND detention = 'confie' AND (confie_etape IS NULL OR confie_etape <> 'rendu') AND supprime_le IS NULL");
+        $confies->execute(['t' => $tiersId]);
+        if ((int) $confies->fetchColumn() > 0) {
+            $engagements[] = 'stock.tiers.engagements.confie';
+        }
+        $interventions = $pdo->prepare("SELECT COUNT(*) FROM stock_interventions WHERE demandeur_id = :t AND statut IN ('a_faire', 'en_cours')");
+        $interventions->execute(['t' => $tiersId]);
+        if ((int) $interventions->fetchColumn() > 0) {
+            $engagements[] = 'stock.tiers.engagements.intervention';
+        }
+
+        return $engagements;
+    }
 }

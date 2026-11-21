@@ -9,7 +9,7 @@ final class ReferentielsTest extends StockInstalle
 {
     public function testMigrationsEtValeursParDefaut(): void
     {
-        self::assertSame(['0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008', '0009', '0010', '0011'], $this->pdo->query("SELECT version FROM migrations WHERE composant = 'stock' ORDER BY version")->fetchAll(\PDO::FETCH_COLUMN));
+        self::assertSame(['0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008', '0009', '0010', '0011', '0012'], $this->pdo->query("SELECT version FROM migrations WHERE composant = 'stock' ORDER BY version")->fetchAll(\PDO::FETCH_COLUMN));
         self::assertSame(['accessoire' => 'ACC', 'velo' => 'VELO'], $this->pdo->query('SELECT code, prefixe_code FROM stock_familles ORDER BY code')->fetchAll(\PDO::FETCH_KEY_PAIR));
         self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM stock_familles WHERE prochain_numero = 1'));
         self::assertSame(['accessoire' => 15, 'velo' => 11], array_map('intval', $this->pdo->query('SELECT f.code, COUNT(*) FROM stock_categories c JOIN stock_familles f ON f.id = c.famille_id GROUP BY f.code ORDER BY f.code')->fetchAll(\PDO::FETCH_KEY_PAIR)));

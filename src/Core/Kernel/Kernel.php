@@ -37,6 +37,7 @@ use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
 use PortailAsso\Core\Infrastructure\Persistence\ReferencesListesNoyau;
 use PortailAsso\Core\Infrastructure\Persistence\TentativeDepot;
+use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\MaintenanceMiddleware;
 use PortailAsso\Core\Kernel\Http\Pipeline;
@@ -45,10 +46,12 @@ use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use PortailAsso\Core\Service\ConservationDonnees;
 use PortailAsso\Core\Service\FichierService;
 use PortailAsso\Core\Service\GestionChamps;
 use PortailAsso\Core\Service\GestionCorbeille;
 use PortailAsso\Core\Service\GestionListes;
+use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\GestionVues;
 use PortailAsso\Core\Taches\Planificateur;
 use PortailAsso\Core\Taches\PurgeCorbeille;
@@ -62,7 +65,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '0.2.0';
+    public const VERSION = '0.3.0';
 
     private readonly Container $conteneur;
 
@@ -215,6 +218,12 @@ final class Kernel
             $c->get(JournalWriter::class),
             $registre->ciblesChamps($c),
         ));
+        $c->definir(ConservationDonnees::class, static fn (Container $c): ConservationDonnees => new ConservationDonnees(
+            $c->get(TiersDepot::class),
+            $c->get(ParametreDepot::class),
+            $c->get(GestionTiers::class),
+            $registre->liensTiers($c),
+        ));
         $c->definir(GestionCorbeille::class, static fn (Container $c): GestionCorbeille => new GestionCorbeille(
             $registre->corbeilles($c),
             $c->get(ParametreDepot::class),
@@ -315,12 +324,15 @@ final class Kernel
             $fiche = '/tiers/{id:\d+}';
             $r->get('/tiers', [TiersController::class, 'liste'], ['nom' => 'core.tiers', 'permission' => PermissionsNoyau::TIERS_CONSULTER]);
             $r->get('/tiers/export', [TiersController::class, 'exporter'], ['nom' => 'core.tiers.export', 'permission' => PermissionsNoyau::TIERS_EXPORTER]);
+            $r->get('/tiers/a-anonymiser', [TiersController::class, 'aAnonymiser'], ['nom' => 'core.tiers.a_anonymiser', 'permission' => PermissionsNoyau::TIERS_ANONYMISER]);
+            $r->post('/tiers/a-anonymiser', [TiersController::class, 'anonymiserSelection'], ['nom' => 'core.tiers.anonymiser_selection', 'permission' => PermissionsNoyau::TIERS_ANONYMISER]);
             $r->get('/tiers/nouveau', [TiersController::class, 'nouveau'], ['nom' => 'core.tiers.nouveau', 'permission' => PermissionsNoyau::TIERS_CREER]);
             $r->post('/tiers', [TiersController::class, 'creer'], ['nom' => 'core.tiers.creer', 'permission' => PermissionsNoyau::TIERS_CREER]);
             $r->get($fiche, [TiersController::class, 'fiche'], ['nom' => 'core.tiers.fiche', 'permission' => PermissionsNoyau::TIERS_CONSULTER]);
             $r->get($fiche.'/modifier', [TiersController::class, 'edition'], ['nom' => 'core.tiers.edition', 'permission' => PermissionsNoyau::TIERS_MODIFIER]);
             $r->post($fiche, [TiersController::class, 'enregistrer'], ['nom' => 'core.tiers.enregistrer', 'permission' => PermissionsNoyau::TIERS_MODIFIER]);
             $r->post($fiche.'/compte', [TiersController::class, 'lierCompte'], ['nom' => 'core.tiers.compte', 'permission' => PermissionsNoyau::UTILISATEURS_GERER]);
+            $r->get($fiche.'/donnees', [TiersController::class, 'donnees'], ['nom' => 'core.tiers.donnees', 'permission' => PermissionsNoyau::TIERS_EXPORTER]);
             $r->post($fiche.'/anonymiser', [TiersController::class, 'anonymiser'], ['nom' => 'core.tiers.anonymiser', 'permission' => PermissionsNoyau::TIERS_ANONYMISER]);
 
             $gerer = ['permission' => PermissionsNoyau::UTILISATEURS_GERER];

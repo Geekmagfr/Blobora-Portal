@@ -43,7 +43,7 @@ final class MatriceAccesTest extends PortailInstalle
         'uuid' => ['00000000-0000-4000-8000-000000000000'],
         'jeton' => ['0000000000000000000000000000000000000000000000000000000000000000'],
         'code' => ['X1', 'core.qualite_tiers', 'VELO-000001', 'ART-000001', 'ENS-000001'],
-        'objet' => ['VELO-000001'],
+        'objet' => ['VELO-000001', '1'],
         'piece' => ['1'],
         'famille' => ['velo'],
         'action' => ['commencer'],

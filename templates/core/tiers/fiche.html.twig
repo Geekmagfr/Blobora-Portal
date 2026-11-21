@@ -11,9 +11,10 @@
         {% if tiers.estAnonymise %}<span class="pastille pastille--neutre">{{ t('core.tiers.anonymise_le', {date: tiers.anonymiseLe|date('d/m/Y')}) }}</span>{% endif %}
         {% for q in qualites %}<span class="pastille pastille--info">{{ q }}</span>{% endfor %}
     </p>
-    {% if not tiers.estAnonymise and peut('core.tiers.modifier') %}
-        <div class="actions actions--fiche"><a class="bouton" href="/tiers/{{ tiers.id }}/modifier"><span aria-hidden="true">✎</span> {{ t('core.tiers.actions.modifier') }}</a></div>
-    {% endif %}
+    <div class="actions actions--fiche">
+        {% if not tiers.estAnonymise and peut('core.tiers.modifier') %}<a class="bouton" href="/tiers/{{ tiers.id }}/modifier"><span aria-hidden="true">✎</span> {{ t('core.tiers.actions.modifier') }}</a>{% endif %}
+        {% if peut('core.tiers.exporter') %}<a class="bouton bouton--secondaire" href="/tiers/{{ tiers.id }}/donnees" download><span aria-hidden="true">⤓</span> {{ t('core.rgpd.export.bouton') }}</a>{% endif %}
+    </div>
 </header>
 
 {% if not tiers.estAnonymise %}

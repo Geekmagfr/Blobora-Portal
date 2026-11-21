@@ -1,0 +1,165 @@
+{% extends 'base.html.twig' %}
+{% import '@stock/articles/_macros.html.twig' as m %}
+
+{% block titre %}{{ inventaire.code }} — {{ lieu.nom ?? '' }} — {{ parent() }}{% endblock %}
+
+{% block scripts %}<script src="/assets/vendor/jsqr/jsQR.min.js" defer></script><script src="/assets/js/scan.js" defer></script>{% endblock %}
+
+{% block contenu %}
+{% set en_cours = inventaire.estEnCours %}
+<p><a href="/inventaires">← {{ t('stock.inventaires.titre') }}</a></p>
+<header class="fiche-entete">
+    <p class="fiche-entete__code"><span class="code-objet">{{ inventaire.code }}</span> · {{ t('stock.inventaires.ouvert_le', {date: inventaire.ouvertLe|date('d/m/Y')}) }}</p>
+    <h1>{{ t('stock.inventaires.titre_fiche', {lieu: lieu.nom ?? ''}) }}</h1>
+    <p class="fiche-entete__pastilles">
+        <span class="pastille pastille--{{ en_cours ? 'info' : 'neutre' }}">{{ t('stock.inventaires.statuts.' ~ inventaire.statut.value) }}</span>
+        <span class="pastille pastille--{{ a_trouver is empty ? 'succes' : 'alerte' }}">{{ t('stock.inventaires.progression', {trouves: trouves|length, attendus: trouves|length + a_trouver|length}) }}</span>
+        {% if ailleurs is not empty %}<span class="pastille pastille--info">{{ t('stock.inventaires.nombre_ailleurs', {nombre: ailleurs|length}) }}</span>{% endif %}
+    </p>
+    {% if inventaire.commentaire %}<p class="note">{{ inventaire.commentaire }}</p>{% endif %}
+    {% if en_cours and peut('stock.inventaire.cloturer') %}
+        <div class="actions actions--fiche">
+            <a class="bouton" href="/inventaires/{{ inventaire.id }}/cloture"><span aria-hidden="true">✓</span> {{ t('stock.inventaires.actions.cloturer') }}</a>
+        </div>
+    {% endif %}
+</header>
+
+{% if en_cours %}
+<section class="carte" id="scan" aria-labelledby="titre-scan">
+    <h2 id="titre-scan">{{ t('stock.inventaires.pointer') }}</h2>
+    <form method="post" action="/inventaires/{{ inventaire.id }}/pointer" class="scan" data-scan{% if camera %} data-scan-auto{% endif %}>
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <input type="hidden" name="camera" value="" data-scan-camera>
+        <div class="formulaire-ligne">
+            <div class="champ">
+                <label for="champ-code">{{ t('stock.inventaires.champs.code') }}</label>
+                <input id="champ-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus data-scan-cible aria-describedby="aide-code">
+            </div>
+            <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('stock.inventaires.actions.pointer') }}</button>
+            <button type="button" class="bouton bouton--secondaire" data-scan-demarrer hidden><span aria-hidden="true">📷</span> {{ t('stock.inventaires.actions.camera') }}</button>
+        </div>
+        <p class="champ__aide" id="aide-code">{{ t('stock.inventaires.aides.code') }}</p>
+        <div class="scan__video" data-scan-zone hidden>
+            <video data-scan-video playsinline muted></video>
+            <p class="note" data-scan-etat aria-live="polite">{{ t('stock.inventaires.camera.vise') }}</p>
+            <button type="button" class="bouton bouton--secondaire bouton--petit" data-scan-arreter><span aria-hidden="true">■</span> {{ t('stock.inventaires.actions.arreter') }}</button>
+        </div>
+        <p class="note" data-scan-indisponible hidden>{{ t('stock.inventaires.camera.indisponible') }}</p>
+    </form>
+</section>
+{% endif %}
+
+<section class="carte" id="objets" aria-labelledby="titre-a-trouver">
+    <h2 id="titre-a-trouver">{{ t('stock.inventaires.a_trouver', {nombre: a_trouver|length}) }}</h2>
+    {% if a_trouver is empty %}<p class="note">{{ t('stock.inventaires.tout_trouve') }}</p>{% endif %}
+    <ul class="liste-mouvements">
+        {% for o in a_trouver %}
+            <li class="ligne-inventaire">
+                <span><span class="code-objet">{{ o.code }}</span> {{ o.designation }} <span class="note">{{ o.categorie }}</span></span>
+                {% if en_cours %}
+                    <form method="post" action="/inventaires/{{ inventaire.id }}/pointer">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <input type="hidden" name="code" value="{{ o.code }}">
+                        <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">✓</span> {{ t('stock.inventaires.actions.trouve') }}<span class="visuellement-cache"> {{ o.code }}</span></button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    {% if ailleurs is not empty %}
+        <h3>{{ t('stock.inventaires.ailleurs', {nombre: ailleurs|length}) }}</h3>
+        <ul class="liste-mouvements">
+            {% for o in ailleurs %}
+                <li class="ligne-inventaire">
+                    <span><span class="code-objet">{{ o.code }}</span> {{ o.designation }} <span class="note">{{ t('stock.inventaires.attendu_a', {lieu: o.lieu_actuel}) }}</span></span>
+                    {% if en_cours %}{% include '@stock/inventaires/_depointer.html.twig' %}{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if imprevus is not empty %}
+        <h3>{{ t('stock.inventaires.imprevus', {nombre: imprevus|length}) }}</h3>
+        <ul class="liste-mouvements">
+            {% for o in imprevus %}
+                <li class="ligne-inventaire">
+                    <span><span class="code-objet">{{ o.code }}</span> {{ o.designation }} <span class="note">{{ t('stock.disponibilites.' ~ o.disponibilite) }}</span></span>
+                    {% if en_cours %}{% include '@stock/inventaires/_depointer.html.twig' %}{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if trouves is not empty %}
+        <details>
+            <summary>{{ t('stock.inventaires.trouves', {nombre: trouves|length}) }}</summary>
+            <ul class="liste-mouvements">
+                {% for o in trouves %}
+                    <li class="ligne-inventaire">
+                        <span><span class="code-objet">{{ o.code }}</span> {{ o.designation }}</span>
+                        {% if en_cours %}{% include '@stock/inventaires/_depointer.html.twig' %}{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+</section>
+
+<section class="carte" id="articles" aria-labelledby="titre-articles">
+    <h2 id="titre-articles">{{ t('stock.inventaires.pieces') }}</h2>
+    {% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('stock.inventaires.erreurs.comptage') }}</p>{% endif %}
+    {% if articles is empty and not en_cours %}<p class="note">{{ t('stock.inventaires.aucune_piece') }}</p>{% endif %}
+    <form method="post" action="/inventaires/{{ inventaire.id }}/compter" novalidate>
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% if articles is not empty %}
+            <table class="tableau tableau--inventaire">
+                <thead><tr><th scope="col">{{ t('stock.inventaires.colonnes.article') }}</th><th scope="col">{{ t('stock.inventaires.colonnes.attendue') }}</th><th scope="col">{{ t('stock.inventaires.colonnes.comptee') }}</th></tr></thead>
+                <tbody>
+                    {% for a in articles %}
+                        {% set erreur = erreurs['quantites.' ~ a.article_id] ?? null %}
+                        <tr>
+                            <th scope="row"><a href="/articles/{{ a.code }}">{{ a.designation }}</a> <span class="note">{{ a.code }}</span></th>
+                            <td>{{ m.quantite(a.attendue) }} {{ a.unite|lower }}</td>
+                            <td>
+                                {% if en_cours %}
+                                    <label class="visuellement-cache" for="quantite-{{ a.article_id }}">{{ t('stock.inventaires.colonnes.comptee') }} — {{ a.designation }}</label>
+                                    <input id="quantite-{{ a.article_id }}" name="quantites[{{ a.article_id }}]" inputmode="decimal" size="6" value="{{ saisie.quantites[a.article_id] ?? (a.comptee is null ? '' : m.quantite(a.comptee)) }}"{% if erreur %} aria-invalid="true"{% endif %}>
+                                {% else %}{{ a.comptee is null ? '—' : m.quantite(a.comptee) }}{% endif %}
+                                {% if a.comptee is not null and a.comptee != a.attendue %}<span class="pastille pastille--alerte">{{ t('stock.inventaires.ecart') }}</span>{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+        {% if en_cours %}
+            <details class="formulaire-ajout"{% if erreurs.nouvel_article is defined or erreurs.nouvelle_quantite is defined %} open{% endif %}>
+                <summary>{{ t('stock.inventaires.autre_piece') }}</summary>
+                <div class="formulaire-ligne">
+                    {% include 'composants/champ.html.twig' with {nom: 'nouvel_article', libelle: 'stock.inventaires.champs.article', requis: false, valeur: saisie.nouvel_article ?? '', erreur: erreurs.nouvel_article ?? null, attributs: {placeholder: 'ART-000001', autocapitalize: 'characters'}} only %}
+                    {% include 'composants/champ.html.twig' with {nom: 'nouvelle_quantite', libelle: 'stock.inventaires.colonnes.comptee', requis: false, valeur: saisie.nouvelle_quantite ?? '', erreur: erreurs.nouvelle_quantite ?? null, attributs: {inputmode: 'decimal'}} only %}
+                </div>
+            </details>
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">💾</span> {{ t('stock.inventaires.actions.compter') }}</button>
+        {% endif %}
+    </form>
+</section>
+
+{% if en_cours and peut('stock.inventaire.cloturer') %}
+<section class="carte carte--danger" aria-labelledby="titre-annuler">
+    <h2 id="titre-annuler">{{ t('stock.inventaires.annuler_titre') }}</h2>
+    <details class="confirmation">
+        <summary class="bouton bouton--danger"><span aria-hidden="true">✕</span> {{ t('stock.inventaires.actions.annuler') }}</summary>
+        <form method="post" action="/inventaires/{{ inventaire.id }}/annuler">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="version" value="{{ inventaire.version }}">
+            <p class="note">{{ t('stock.inventaires.aides.annuler') }}</p>
+            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">✕</span> {{ t('stock.inventaires.actions.confirmer_annulation') }}</button>
+        </form>
+    </details>
+</section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}
+</section>
+{% endblock %}
