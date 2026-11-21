@@ -106,6 +106,20 @@ Pour vérifier la connexion depuis le plugin WordPress (401 si la consultation e
 
 Mêmes règles, en HTML : `/public/objets` (filtres destination, catégorie, taille ; 24 par page) et `/public/objets/{code}`. Les photos : `/public/objets/{code}/photos/{uuid}` et `…/miniature`. Le texte de contact réglé par l'administrateur figure en bas de chaque page. `<meta name="robots" content="noindex, nofollow">` tant que l'indexation n'est pas autorisée.
 
-## 2. API authentifiée (évolution)
+## 2. Fournisseur d'identité OpenID Connect
+
+Pour les **applications connectées** déclarées par un administrateur (Paramètres → Applications connectées ; SPECIFICATION.md §17.1, ADR 0023). HTTPS obligatoire en production.
+
+| Point | Rôle |
+|---|---|
+| `GET /.well-known/openid-configuration` | Découverte (émetteur = `app.url`) |
+| `GET /oidc/cles` | Clés publiques (JWKS, RS256, `kid`) |
+| `GET /oidc/autoriser` | Autorisation : `response_type=code`, `scope` avec `openid` (+ `profile`, `email`), `redirect_uri` identique à une adresse déclarée, `state`, `nonce`, **`code_challenge` + `code_challenge_method=S256` obligatoires**, `prompt=none` accepté |
+| `POST /oidc/jeton` | Échange du code (`client_secret_basic` ou `client_secret_post`, `code_verifier`) → `access_token` (10 min), `id_token` ; pas de `refresh_token` |
+| `GET` ou `POST /oidc/utilisateur` | `Authorization: Bearer <access_token>` → `sub`, `name`, `email`, `email_verified` (toujours `false`) selon les portées |
+
+Le `sub` est propre à chaque application : deux applications ne peuvent pas recouper leurs comptes. Erreurs au format OAuth 2 (`invalid_request`, `invalid_grant`, `invalid_client`, `invalid_scope`, `login_required`).
+
+## 3. API authentifiée (évolution)
 
 Non disponible. Jetons personnels (`Authorization: Bearer`) rattachés à un utilisateur et à ses permissions, quand un besoin réel se présentera (`ARCHITECTURE.md §9`).

@@ -233,6 +233,27 @@ Chaque exécution est tracée (date, tâche, déclencheur, résultat) dans *Para
 
 Le plugin interroge l'API depuis le serveur WordPress : aucun réglage CORS n'est nécessaire. Il fonctionne avec WordPress 6.0 ou plus et PHP 7.4 ou plus.
 
+## 8 ter. Connexion à Nextcloud par le portail (fournisseur d'identité)
+
+Le portail doit être servi en **HTTPS**. Côté **portail** :
+
+1. **Paramètres → Applications connectées → Nouvelle application** : nom (« Nextcloud — messagerie »), adresse de retour `https://<votre-nextcloud>/apps/user_oidc/code` (ou `…/index.php/apps/user_oidc/code` si Nextcloud n'a pas d'adresses « propres »), rôle minimal (Bénévole par défaut).
+2. Recopier l'**adresse de découverte**, l'**identifiant** et le **secret** affichés : le secret ne sera plus jamais montré.
+
+Côté **Nextcloud** (administrateur, une fois) :
+
+```bash
+sudo -u www-data php occ app:install user_oidc        # « OpenID Connect user backend »
+sudo -u www-data php occ user_oidc:provider portail \
+    --clientid='<identifiant>' --clientsecret='<secret>' \
+    --discoveryuri='https://<portail>/.well-known/openid-configuration' \
+    --mapping-display-name=name --mapping-email=email
+```
+
+Le bouton « Se connecter avec portail » apparaît sur la page de connexion de Nextcloud ; la connexion locale et les autres comptes restent inchangés (instance partagée : ne pas imposer la redirection automatique). Les groupes et la déconnexion à distance viennent en phase 25.
+
+Si Nextcloud et le portail sont sur le **même serveur** et que Nextcloud refuse d'appeler le portail (adresse locale), ajouter `'allow_local_remote_servers' => true` dans `config/config.php` de Nextcloud. La recette automatisée (`tests/e2e/nextcloud.sh`) rejoue tout ce parcours contre un vrai Nextcloud.
+
 ## 9. Sauvegarde et restauration
 
 ### 9.1. Que sauvegarder

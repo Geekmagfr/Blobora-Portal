@@ -15,6 +15,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 - Formulaire de connexion protégé contre le CSRF (« login CSRF ») par double soumission (cookie `pa_csrf`, `SameSite=Strict`).
 - Paramètre `retour` après connexion : chemin interne uniquement (pas de redirection ouverte).
 - Authentification **unique pour tout le portail** : une session, tous les modules ; aucun module n'implémente sa propre connexion.
+- **Fournisseur d'identité OpenID Connect** (phase 24, ADR 0023) pour les applications connectées (Nextcloud…) : `league/oauth2-server` pour le cœur OAuth 2, couche OpenID Connect du noyau. Seul le flux « code d'autorisation » existe ; **PKCE S256 obligatoire** ; adresses de retour comparées à l'identique (https, sans fragment ni identifiants ; http seulement hors production) ; une demande dont l'application ou l'adresse est inconnue n'est **jamais redirigée** ; code de 60 s **réclamé atomiquement** (deux échanges simultanés ne réussissent pas tous deux) ; jetons d'accès de 10 min, aucun jeton de rafraîchissement ; jeton d'identité RS256 (`kid`), `sub` = HMAC propre à chaque application (ni numéro interne ni identifiant) ; secret des applications affiché une seule fois, haché, comparé en temps constant même si l'application est inconnue ; clé privée de signature **chiffrée** en base (AES-256-GCM, clé dérivée de `app.cle`) ; `userinfo` refuse un jeton dont le compte a été désactivé, anonymisé ou rétrogradé, ou l'application suspendue ; HTTPS exigé en production ; l'origine de l'application n'est ajoutée à `form-action` (CSP) que sur la page de connexion qui la concerne.
 
 ## 2. Autorisation
 
@@ -42,6 +43,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 - Jeton par session sur **toute** requête modifiante (POST, PUT, PATCH, DELETE), formulaires classiques et requêtes htmx (en-tête).
 - Les routes modifiantes refusent GET.
 - L'API publique est en lecture seule ; l'API authentifiée future utilisera des jetons porteurs, insensibles au CSRF.
+- Exceptions explicites (option de route `sans_csrf`, refusée par le routeur sur une route non publique) : `POST /oidc/jeton` (authentifié par le secret de l'application) et `/oidc/utilisateur` (jeton porteur), appelés de serveur à serveur, sans session.
 
 ## 6. Fichiers téléversés
 
@@ -101,7 +103,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 
 ## 12. Dépendances et chaîne de construction
 
-- Dépendances Composer minimales et justifiées ; `composer audit` dans la CI ; `vendor/` non commité, construit par GitHub Actions pour l'archive de distribution.
+- Dépendances Composer minimales et justifiées ; `composer audit` dans la CI ; `league/oauth2-server` et ses dépendances (`lcobucci/jwt`, `defuse/php-encryption`, `league/uri`, `league/event`, interfaces PSR-7) ajoutées en phase 24 avec `nyholm/psr7` (ADR 0023) ; `vendor/` non commité, construit par GitHub Actions pour l'archive de distribution.
 - Versions de PHP supportées : ≥ 8.2, cible 8.4 ; les versions en fin de vie sont retirées du support à la version majeure suivante.
 
 ## 13. Vie privée
