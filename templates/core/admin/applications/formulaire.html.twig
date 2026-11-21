@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% set titre = application ? application.nom : t('core.applications.nouvelle.titre') %}
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set options_roles = [] %}
+{% for role in roles %}{% set options_roles = options_roles|merge([{valeur: role, libelle: 'core.roles.' ~ role}]) %}{% endfor %}
+<p><a href="/admin/applications">← {{ t('core.applications.retour_liste') }}</a></p>
+<h1>{{ titre }}</h1>
+{% if erreurs.version is defined %}
+    <div class="alerte alerte--erreur" role="alert">{{ t(erreurs.version) }}</div>
+{% endif %}
+<form method="post" action="{{ application ? '/admin/applications/' ~ application.id : '/admin/applications' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if application %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'core.applications.champs.nom', aide: 'core.applications.aides.nom', valeur: valeurs.nom, attributs: {maxlength: 100}, erreur: erreurs.nom ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'adresses', libelle: 'core.applications.champs.adresses', aide: http_autorise ? 'core.applications.aides.adresses_http' : 'core.applications.aides.adresses', type: 'textarea', lignes: 3, valeur: valeurs.adresses, erreur: erreurs.adresses ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'role', libelle: 'core.applications.champs.role', aide: 'core.applications.aides.role', type: 'select', options: options_roles, valeur: valeurs.role, erreur: erreurs.role ?? null} only %}
+    {% if application %}
+        <label class="case"><input type="checkbox" name="active" value="1"{% if valeurs.active %} checked{% endif %}> {{ t('core.applications.champs.active') }}</label>
+        <dl class="details">
+            <div><dt>{{ t('core.applications.champs.client_id') }}</dt><dd><code>{{ application.clientId }}</code></dd></div>
+        </dl>
+    {% endif %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t(application ? 'core.applications.actions.enregistrer' : 'core.applications.actions.creer') }}</button>
+</form>
+{% if application %}
+    <section class="carte" aria-labelledby="titre-secret">
+        <h2 id="titre-secret">{{ t('core.applications.renouveler.titre') }}</h2>
+        <p>{{ t('core.applications.renouveler.contenu') }}</p>
+        <form method="post" action="/admin/applications/{{ application.id }}/secret">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <label class="case"><input type="checkbox" name="confirmer" value="1" required> {{ t('core.applications.renouveler.confirmer') }}</label>
+            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🔑</span> {{ t('core.applications.actions.renouveler') }}</button>
+        </form>
+    </section>
+{% endif %}
+{% endblock %}

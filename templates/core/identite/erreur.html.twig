@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.identite.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.identite.titre') }}</h1>
+<div class="alerte alerte--erreur" role="alert">{{ t(message, {application: application ?? ''}) }}</div>
+<p><a href="/"><span aria-hidden="true">🏠</span> {{ t('core.identite.accueil') }}</a></p>
+{% endblock %}

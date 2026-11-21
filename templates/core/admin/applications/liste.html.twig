@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.applications.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/parametres">← {{ t('core.applications.retour_parametres') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ t('core.applications.titre') }}</h1>
+    <a class="bouton" href="/admin/applications/nouvelle"><span aria-hidden="true">＋</span> {{ t('core.applications.actions.nouvelle') }}</a>
+</div>
+<p>{{ t('core.applications.introduction') }}</p>
+{% if not disponible %}
+    <div class="alerte alerte--alerte" role="status">{{ t('core.identite.erreurs.https') }}</div>
+{% endif %}
+<p>{{ t('core.applications.decouverte') }} <code>{{ decouverte }}</code></p>
+{% if applications is empty %}
+    <p class="note">{{ t('core.applications.aucune') }}</p>
+{% else %}
+    <ul class="liste-fiches">
+        {% for application in applications %}
+            <li class="fiche-ligne{{ not application.active ? ' fiche-ligne--inactive' : '' }}">
+                <a href="/admin/applications/{{ application.id }}">
+                    <span class="fiche-ligne__titre">{{ application.nom }}</span>
+                    <span class="fiche-ligne__detail">{{ t('core.applications.acces', {role: t('core.roles.' ~ application.roleMinimal.value)}) }}</span>
+                    {% if not application.active %}<span class="pastille pastille--alerte">{{ t('core.applications.etats.suspendue') }}</span>{% endif %}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}
