@@ -65,9 +65,10 @@
         </div>
     {% endif %}
     {% if cible.publiable %}
-        <div class="champ">
-            <label class="case"><input type="checkbox" name="public" value="1"{% if valeurs.public %} checked{% endif %} aria-describedby="aide-public"> {{ t('core.champs.champs.public') }}</label>
+        <div class="champ{{ erreurs.public is defined ? ' champ--erreur' : '' }}">
+            <label class="case"><input type="checkbox" name="public" value="1"{% if valeurs.public %} checked{% endif %} aria-describedby="aide-public{{ erreurs.public is defined ? ' erreur-public' : '' }}"> {{ t('core.champs.champs.public') }}</label>
             <p class="champ__aide" id="aide-public">{{ t('core.champs.aides.public') }}</p>
+            {% if erreurs.public is defined %}<p class="champ__erreur" id="erreur-public">{{ t(erreurs.public) }}</p>{% endif %}
         </div>
     {% endif %}
     <div class="actions">

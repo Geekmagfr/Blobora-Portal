@@ -7,8 +7,11 @@ namespace PortailAsso\Core\Http\Controller;
 use PortailAsso\Core\Domain\Securite\Role;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\Authentification;
+use PortailAsso\Core\Service\ConsultationPublique;
+use PortailAsso\Core\Service\Publications;
 use PortailAsso\Core\Taches\Planificateur;
 use Psr\Log\LoggerInterface;
 
@@ -19,7 +22,30 @@ final class ConnexionController extends ControleurAbstrait
         private readonly Authentification $authentification,
         private readonly Planificateur $planificateur,
         private readonly LoggerInterface $logger,
+        private readonly ConsultationPublique $consultation,
+        private readonly Publications $publications,
+        private readonly RouteCollection $routes,
     ) {
+    }
+
+    /**
+     * Liens vers les pages publiques, si la consultation publique est active.
+     *
+     * @return list<array{libelle: string, url: string}>
+     */
+    private function catalogues(): array
+    {
+        if (!$this->consultation->actif()) {
+            return [];
+        }
+        $liens = [];
+        foreach ($this->publications->toutes() as $p) {
+            if ($this->routes->aNom($p->routeListe())) {
+                $liens[] = ['libelle' => $p->libelle(), 'url' => $this->routes->url($p->routeListe())];
+            }
+        }
+
+        return $liens;
     }
 
     public function formulaire(Request $requete): Response
@@ -29,6 +55,7 @@ final class ConnexionController extends ControleurAbstrait
         }
 
         return $this->vues->reponse('connexion/formulaire.html.twig', [
+            'catalogues' => $this->catalogues(),
             'retour' => self::retourSur($requete->query('retour')),
             'deconnecte' => '1' === $requete->query('deconnecte'),
             'identifiant' => '',
@@ -47,6 +74,7 @@ final class ConnexionController extends ControleurAbstrait
         $resultat = $this->authentification->connecter($identifiant, $motDePasse, $ip, \is_string($requete->entete('user-agent')) ? $requete->entete('user-agent') : null);
         if (!$resultat->estReussie() || null === $resultat->utilisateur || null === $resultat->session || null === $resultat->jeton) {
             return $this->vues->reponse('connexion/formulaire.html.twig', [
+                'catalogues' => $this->catalogues(),
                 'retour' => $retour,
                 'deconnecte' => false,
                 'identifiant' => $identifiant,

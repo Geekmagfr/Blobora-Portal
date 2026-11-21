@@ -54,4 +54,13 @@ enum TypeChamp: string
     {
         return self::Nombre === $this || self::Montant === $this;
     }
+
+    /**
+     * Peut être montré en consultation publique : jamais un tiers (donnée personnelle)
+     * ni un lieu (lieux précis, SPECIFICATION.md §18).
+     */
+    public function estPubliable(): bool
+    {
+        return self::Tiers !== $this && self::Lieu !== $this;
+    }
 }
