@@ -1,0 +1,43 @@
+{#
+  Vues enregistrées d'une liste (SPECIFICATION.md §14). Inclus sans « only » : utilise utilisateur, csrf, requete.
+  Paramètre : cible (« stock.objets »). Le formulaire enregistre les filtres de l'adresse courante.
+#}
+{% set vues = vues_enregistrees(cible) %}
+{% set retour = requete.chemin ~ (requete.filtres ? '?' ~ requete.filtres : '') %}
+<div class="vues-enregistrees">
+    {% if vues is not empty %}
+        <nav aria-label="{{ t('core.vues.titre') }}">
+            <ul class="vues-enregistrees__liste">
+                {% for v in vues %}
+                    <li>
+                        <a class="pastille {{ v.filtres == requete.filtres ? 'pastille--succes' : 'pastille--info' }}" href="{{ requete.chemin }}?{{ v.filtres }}"{% if v.filtres == requete.filtres %} aria-current="page"{% endif %}>{{ v.partagee ? '👥 ' : '' }}{{ v.nom }}</a>
+                        {% if v.supprimable %}
+                            <form method="post" action="/vues/{{ v.id }}/supprimer" class="vues-enregistrees__retirer">
+                                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                <input type="hidden" name="retour" value="{{ requete.chemin }}">
+                                <button type="submit" class="bouton-lien" title="{{ t('core.vues.retirer', {nom: v.nom}) }}"><span aria-hidden="true">✕</span><span class="visuellement-cache">{{ t('core.vues.retirer', {nom: v.nom}) }}</span></button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+    {% if requete.filtres %}
+        <details class="vues-enregistrees__ajout">
+            <summary>{{ t('core.vues.enregistrer') }}</summary>
+            <form method="post" action="/vues" class="formulaire-ligne">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <input type="hidden" name="cible" value="{{ cible }}">
+                <input type="hidden" name="filtres" value="{{ requete.filtres }}">
+                <input type="hidden" name="retour" value="{{ retour }}">
+                <div class="champ">
+                    <label for="vue-nom">{{ t('core.vues.nom') }}</label>
+                    <input id="vue-nom" name="nom" maxlength="80" required placeholder="{{ t('core.vues.exemple') }}">
+                </div>
+                <label class="case"><input type="checkbox" name="partagee" value="1"> {{ t('core.vues.partagee') }}</label>
+                <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">☆</span> {{ t('core.vues.actions.enregistrer') }}</button>
+            </form>
+        </details>
+    {% endif %}
+</div>

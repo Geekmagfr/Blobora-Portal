@@ -47,7 +47,7 @@ final class MatriceAccesTest extends PortailInstalle
         'piece' => ['1'],
         'famille' => ['velo'],
         'action' => ['commencer'],
-        'type' => ['utilisateur', 'entree'],
+        'type' => ['utilisateur', 'entree', 'stock.objet'],
         'cible' => ['stock.objet'],
     ];
 

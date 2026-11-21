@@ -12,6 +12,7 @@ use PortailAsso\Core\Http\Controller\AccueilController;
 use PortailAsso\Core\Http\Controller\AProposController;
 use PortailAsso\Core\Http\Controller\ChampsController;
 use PortailAsso\Core\Http\Controller\ConnexionController;
+use PortailAsso\Core\Http\Controller\CorbeilleController;
 use PortailAsso\Core\Http\Controller\CronController;
 use PortailAsso\Core\Http\Controller\InstallationController;
 use PortailAsso\Core\Http\Controller\JournalController;
@@ -23,6 +24,7 @@ use PortailAsso\Core\Http\Controller\ParametresController;
 use PortailAsso\Core\Http\Controller\SanteController;
 use PortailAsso\Core\Http\Controller\TiersController;
 use PortailAsso\Core\Http\Controller\UtilisateursController;
+use PortailAsso\Core\Http\Controller\VuesController;
 use PortailAsso\Core\Http\Middleware\ContexteAnonymeMiddleware;
 use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
 use PortailAsso\Core\Http\Middleware\SessionMiddleware;
@@ -45,8 +47,11 @@ use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Service\FichierService;
 use PortailAsso\Core\Service\GestionChamps;
+use PortailAsso\Core\Service\GestionCorbeille;
 use PortailAsso\Core\Service\GestionListes;
+use PortailAsso\Core\Service\GestionVues;
 use PortailAsso\Core\Taches\Planificateur;
+use PortailAsso\Core\Taches\PurgeCorbeille;
 use PortailAsso\Core\Taches\PurgeSessions;
 use PortailAsso\Core\Taches\PurgeTentatives;
 use Psr\Log\LoggerInterface;
@@ -165,6 +170,7 @@ final class Kernel
 
             $vues = new Vues($racine.'/templates', Environnement::Test === $env ? null : $cache, $env, $c->get(Traducteur::class), $c->get(RouteCollection::class), self::VERSION);
             $vues->definirNavigation(static fn (?Utilisateur $u): array => $kernel->navigation($u));
+            $vues->definirVuesEnregistrees(static fn (Utilisateur $u, string $cible): array => $c->get(GestionVues::class)->visibles($cible, $u));
             $vues->definirAutorisation(static fn (Utilisateur $u, string $permission): bool => $c->get(Policy::class)->autorise($u, $permission));
             $vues->definirAssociation(static fn (): array => $kernel->association());
             foreach ($c->get(ModuleRegistry::class)->dossiersTemplates() as $id => $dossier) {
@@ -209,9 +215,13 @@ final class Kernel
             $c->get(JournalWriter::class),
             $registre->ciblesChamps($c),
         ));
+        $c->definir(GestionCorbeille::class, static fn (Container $c): GestionCorbeille => new GestionCorbeille(
+            $registre->corbeilles($c),
+            $c->get(ParametreDepot::class),
+        ));
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
-            [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), ...$registre->taches($c)],
+            [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)), ...$registre->taches($c)],
             $c->get(LoggerInterface::class),
         ));
         $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);
@@ -352,6 +362,16 @@ final class Kernel
             foreach (['monter', 'descendre', 'desactiver', 'reactiver', 'supprimer'] as $action) {
                 $r->post($champ.'/'.$action, [ChampsController::class, $action], ['nom' => 'core.champs.'.$action] + $champs);
             }
+
+            $corbeille = ['permission' => PermissionsNoyau::CORBEILLE_GERER];
+            $element = '/corbeille/{type:[a-z][a-z0-9_]{1,29}\.[a-z][a-z0-9_]{1,30}}/{id:\d+}';
+            $r->get('/corbeille', [CorbeilleController::class, 'liste'], ['nom' => 'core.corbeille'] + $corbeille);
+            $r->post($element.'/restaurer', [CorbeilleController::class, 'restaurer'], ['nom' => 'core.corbeille.restaurer'] + $corbeille);
+            $r->post($element.'/supprimer', [CorbeilleController::class, 'supprimer'], ['nom' => 'core.corbeille.supprimer'] + $corbeille);
+
+            $vues = ['permission' => PermissionsNoyau::COMPTE_PERSONNEL];
+            $r->post('/vues', [VuesController::class, 'enregistrer'], ['nom' => 'core.vues.enregistrer'] + $vues);
+            $r->post('/vues/{id:\d+}/supprimer', [VuesController::class, 'supprimer'], ['nom' => 'core.vues.supprimer'] + $vues);
 
             $r->get('/admin/journal', [JournalController::class, 'liste'], ['nom' => 'core.journal'] + $journal);
             $r->get('/journal/{type:[a-z][a-z0-9_.]{0,39}}/{id:\d+}', [JournalController::class, 'historique'], ['nom' => 'core.journal.historique'] + $journal);
@@ -509,6 +529,9 @@ final class Kernel
         }
         if ($policy->autorise($utilisateur, PermissionsNoyau::LISTES_GERER)) {
             $entrees[] = ['libelle' => 'core.navigation.listes', 'url' => '/admin/listes'];
+        }
+        if ($policy->autorise($utilisateur, PermissionsNoyau::CORBEILLE_GERER)) {
+            $entrees[] = ['libelle' => 'core.navigation.corbeille', 'url' => '/corbeille'];
         }
         if ($policy->autorise($utilisateur, PermissionsNoyau::CHAMPS_GERER)) {
             $entrees[] = ['libelle' => 'core.navigation.champs', 'url' => '/admin/champs'];

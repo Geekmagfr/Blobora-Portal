@@ -38,6 +38,9 @@
     <h2>{{ t('core.parametres.sections.exports') }}</h2>
     {% include 'composants/champ.html.twig' with {nom: 'separateur_csv', libelle: 'core.parametres.separateur_csv', aide: 'core.parametres.separateur_aide', type: 'select', options: [{valeur: 'point_virgule', libelle: 'core.parametres.separateurs.point_virgule'}, {valeur: 'virgule', libelle: 'core.parametres.separateurs.virgule'}, {valeur: 'tabulation', libelle: 'core.parametres.separateurs.tabulation'}], valeur: valeurs.separateur_csv, erreur: erreurs.separateur_csv ?? null} only %}
 
+    <h2>{{ t('core.parametres.sections.corbeille') }}</h2>
+    {% include 'composants/champ.html.twig' with {nom: 'retention_corbeille', libelle: 'core.parametres.retention_corbeille', aide: 'core.parametres.retention_aide', type: 'select', options: [{valeur: '7', libelle: 'core.parametres.retentions.7'}, {valeur: '30', libelle: 'core.parametres.retentions.30'}, {valeur: '90', libelle: 'core.parametres.retentions.90'}, {valeur: '0', libelle: 'core.parametres.retentions.0'}], valeur: valeurs.retention_corbeille, erreur: erreurs.retention_corbeille ?? null} only %}
+
     <h2>{{ t('core.parametres.sections.sessions') }}</h2>
     {% include 'composants/champ.html.twig' with {nom: 'session_duree', libelle: 'core.parametres.session_duree', aide: 'core.parametres.session_aide', type: 'select', options: options_durees, valeur: valeurs.session_duree, erreur: erreurs.session_duree ?? null} only %}
     <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>

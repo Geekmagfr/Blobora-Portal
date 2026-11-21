@@ -85,6 +85,21 @@
     </section>
 {% endif %}
 
+{% if gerer %}
+<section class="carte carte--danger" aria-labelledby="titre-corbeille">
+    <h2 id="titre-corbeille">{{ t('stock.corbeille.titre') }}</h2>
+    <details class="confirmation">
+        <summary class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('stock.corbeille.actions.regroupement') }}</summary>
+        <form method="post" action="/regroupements/{{ r.code }}/corbeille">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="version" value="{{ r.version }}">
+            <p class="note">{{ t('stock.corbeille.aides.regroupement') }}</p>
+            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('stock.corbeille.confirmer') }}</button>
+        </form>
+    </details>
+</section>
+{% endif %}
+
 <section class="carte" aria-labelledby="titre-historique">
     <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
     {% include 'journal/_evenements.html.twig' with {evenements: historique} only %}

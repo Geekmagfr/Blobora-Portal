@@ -16,6 +16,7 @@ use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Kernel;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\FichierService;
+use PortailAsso\Core\Service\GestionCorbeille;
 use PortailAsso\Core\Service\GestionModules;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Core\Taches\Planificateur;
@@ -69,6 +70,7 @@ final class ParametresController extends ControleurAbstrait
             'association' => (string) $this->parametres->lire('association.nom', ''),
             'session_duree' => (string) $this->parametres->lire('session.duree', DureeSession::Illimitee->value),
             'separateur_csv' => (string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule'),
+            'retention_corbeille' => (string) GestionCorbeille::retention($this->parametres),
         ];
     }
 
@@ -77,8 +79,13 @@ final class ParametresController extends ControleurAbstrait
         $association = \is_string($requete->post('association')) ? trim($requete->post('association')) : '';
         $duree = DureeSession::tryFrom(\is_string($requete->post('session_duree')) ? $requete->post('session_duree') : '');
         $separateur = $requete->post('separateur_csv');
-        $valeurs = ['association' => $association, 'session_duree' => (string) $requete->post('session_duree'), 'separateur_csv' => \is_string($separateur) ? $separateur : (string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule')];
+        $retention = \is_string($requete->post('retention_corbeille')) ? $requete->post('retention_corbeille') : (string) GestionCorbeille::retention($this->parametres);
+        $valeurs = ['association' => $association, 'session_duree' => (string) $requete->post('session_duree'), 'separateur_csv' => \is_string($separateur) ? $separateur : (string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule'),
+            'retention_corbeille' => $retention];
         $erreurs = [];
+        if (!\in_array((int) $retention, GestionCorbeille::RETENTIONS, true) || !ctype_digit($retention)) {
+            $erreurs['retention_corbeille'] = 'core.parametres.erreurs.retention';
+        }
         if (null !== $separateur && !isset(Csv::REGLAGES[\is_string($separateur) ? $separateur : ''])) {
             $erreurs['separateur_csv'] = 'core.parametres.erreurs.separateur';
         }
@@ -107,6 +114,7 @@ final class ParametresController extends ControleurAbstrait
 
         $this->parametres->ecrire('association.nom', $association, $auteur);
         $this->parametres->ecrire('session.duree', $duree->value, $auteur);
+        $this->parametres->ecrire(GestionCorbeille::PARAMETRE, (int) $retention, $auteur);
         if (\is_string($separateur)) {
             $this->parametres->ecrire(Csv::PARAMETRE, $separateur, $auteur);
         }

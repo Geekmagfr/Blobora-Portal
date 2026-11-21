@@ -158,6 +158,44 @@ final class PhotoService
         }
     }
 
+    /**
+     * Suppression définitive d'une fiche : retire toutes ses photos et
+     * décrémente leurs fichiers, dans la transaction de l'appelant (aucun journal
+     * ici : l'appelant journalise la suppression). Passer ensuite le résultat à
+     * effacerOrphelins(), une fois la transaction validée.
+     *
+     * @return list<string> UUID des fichiers concernés
+     */
+    public function detacherTout(string $entiteType, int $entiteId): array
+    {
+        $uuids = [];
+        foreach ($this->photos($entiteType, $entiteId) as $photo) {
+            $fichier = $this->fichiers->parUuid($photo->uuid);
+            $this->connexion->pdo()->prepare('DELETE FROM photos WHERE id = :id')->execute(['id' => $photo->id]);
+            if (null !== $fichier) {
+                $this->fichiers->dereferencer($fichier);
+                $uuids[] = $fichier->uuid;
+            }
+        }
+
+        return $uuids;
+    }
+
+    /**
+     * Efface du disque les fichiers qui ne sont plus référencés nulle part.
+     *
+     * @param list<string> $uuids
+     */
+    public function effacerOrphelins(array $uuids): void
+    {
+        foreach (array_unique($uuids) as $uuid) {
+            $fichier = $this->fichiers->parUuid($uuid);
+            if (null !== $fichier && 0 === $fichier->nbReferences) {
+                $this->fichiers->supprimer($fichier);
+            }
+        }
+    }
+
     /** @param array<string, mixed> $l */
     private static function hydrater(array $l): Photo
     {

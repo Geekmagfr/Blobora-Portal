@@ -314,3 +314,16 @@ form.en-ligne { display: inline-block; margin-left: .5rem; }
     .planche-etiquettes { grid-template-columns: repeat(3, 1fr); gap: 2mm; margin: 0; }
     .etiquette { border-color: #999; color: #000; }
 }
+
+/* Corbeille et vues enregistrées (phase 16) */
+.liste-corbeille { list-style: none; padding: 0; margin: 0; }
+.corbeille-ligne { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding: .75rem 0; border-bottom: 1px solid var(--couleur-bordure); }
+.corbeille-ligne__texte { display: flex; flex-direction: column; min-width: 0; }
+.corbeille-ligne__actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.vues-enregistrees { margin: .5rem 0 1rem; }
+.vues-enregistrees__liste { list-style: none; padding: 0; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.vues-enregistrees__liste li { display: inline-flex; align-items: center; gap: .125rem; }
+.vues-enregistrees__liste .pastille { text-decoration: none; display: inline-flex; align-items: center; min-height: 32px; }
+.vues-enregistrees__retirer { display: inline; }
+.bouton-lien { background: none; border: 0; padding: .25rem .5rem; min-height: 32px; color: var(--couleur-attenue); cursor: pointer; }
+.bouton-lien:hover, .bouton-lien:focus-visible { color: var(--couleur-erreur); }

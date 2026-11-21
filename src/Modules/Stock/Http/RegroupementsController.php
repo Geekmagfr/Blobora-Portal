@@ -18,6 +18,7 @@ use PortailAsso\Modules\Stock\Domain\Regroupement\Regroupement;
 use PortailAsso\Modules\Stock\Domain\Regroupement\TypeRegroupement;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
+use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleRegroupements;
 use PortailAsso\Modules\Stock\Service\GestionRegroupements;
 
 /**
@@ -36,6 +37,7 @@ final class RegroupementsController extends ControleurAbstrait
         private readonly JournalLecteur $journal,
         private readonly AdresseAbsolue $adresses,
         private readonly Traducteur $traducteur,
+        private readonly CorbeilleRegroupements $corbeille,
     ) {
     }
 
@@ -173,6 +175,19 @@ final class RegroupementsController extends ControleurAbstrait
         }
 
         return $this->rediriger($requete, '/regroupements/'.$r->code, 'stock.regroupements.messages.rouvert');
+    }
+
+    /** Mise à la corbeille (gestionnaire). Restauration : /corbeille. */
+    public function corbeille(Request $requete, string $code): Response
+    {
+        $r = $this->trouver($code);
+        try {
+            $this->corbeille->mettre($r, $requete->toutPost(), $this->utilisateur($requete));
+        } catch (OperationRefusee $e) {
+            return $this->rediriger($requete, '/regroupements/'.$r->code, $e->cleMessage, 'erreur');
+        }
+
+        return $this->rediriger($requete, '/regroupements', 'stock.corbeille.messages.regroupement', 'succes', ['code' => $r->code]);
     }
 
     /** Planche d'étiquettes : le regroupement, puis chacun de ses objets. */

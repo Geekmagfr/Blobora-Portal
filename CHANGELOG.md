@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 16 — Corbeille et vues enregistrées
+- **Mettre à la corbeille** un objet ou un article saisi par erreur (bénévole ; fiche archivée : gestionnaire), un kit ou un lot (gestionnaire). Refusé pour un objet prêté, réservé ou en intervention. La fiche disparaît des listes, des choix et du tableau de bord.
+- Page **Corbeille** (gestionnaire) : fiches de tous les modules, date de mise à la corbeille et de purge prévue ; **Restaurer** (photos, historique, kits et lots, quantités reviennent) ; **Supprimer définitivement** avec case de confirmation : la fiche et ce qui en dépend sont effacés (photos et fichiers compris), le journal garde la trace.
+- **Rétention** réglable dans les paramètres (7, 30, 90 jours ou illimitée ; 30 par défaut), appliquée par la nouvelle tâche planifiée « Purge de la corbeille ».
+- **Vues enregistrées** sur les listes Stock, Pièces, Prêts, Atelier et Tiers : enregistrer les filtres courants sous un nom, pour soi ou partagés avec l'équipe ; une vue partagée se retire par son auteur ou un gestionnaire.
+- Les tiers ne passent pas par la corbeille : leur suppression reste l'anonymisation.
+- Permissions `core.corbeille.gerer` et `core.vue.partagee.gerer` (gestionnaire). Migration `core/0008_vues_enregistrees`.
+
 ### Phase 15 — Kits, lots et QR codes
 - **Kits et lots** (menu « Kits et lots ») : un **ensemble** réunit des objets prêtés ensemble (un objet n'est que dans un seul ensemble actif) ; un **lot** rassemble des objets pour une opération (un objet peut être dans plusieurs lots). Codes `ENS-000001`, `LOT-000001`.
 - Ajout d'objets par leurs codes, saisis ou scannés (l'adresse lue dans un QR code est acceptée), avec la liste des codes refusés et leur motif ; ajout depuis la fiche d'un objet ; retrait ; clôture (un ensemble clos libère ses objets) et réouverture. La fiche de l'objet montre ses kits et lots ; ajouts et retraits figurent dans son historique.

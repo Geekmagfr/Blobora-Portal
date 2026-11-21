@@ -10,6 +10,7 @@
     </p>
 {% endif %}
 
+{% include 'composants/vues_enregistrees.html.twig' with {cible: 'stock.atelier'} %}
 <form method="get" action="/atelier" class="carte filtres" role="search">
     <div class="champ">
         <label for="filtre-statut">{{ t('stock.interventions.champs.statut') }}</label>

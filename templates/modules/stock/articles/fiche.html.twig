@@ -101,4 +101,18 @@
     <h2 id="titre-historique">{{ t('stock.articles.historique') }}</h2>
     {% include 'journal/_evenements.html.twig' with {evenements: historique} %}
 </section>
+{% if peut('stock.article.gerer') %}
+<section class="carte carte--danger" aria-labelledby="titre-corbeille">
+    <h2 id="titre-corbeille">{{ t('stock.corbeille.titre') }}</h2>
+    <details class="confirmation">
+        <summary class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('stock.corbeille.actions.article') }}</summary>
+        <form method="post" action="/articles/{{ article.code }}/corbeille">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="version" value="{{ article.version }}">
+            <p class="note">{{ t('stock.corbeille.aides.article') }}</p>
+            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('stock.corbeille.confirmer') }}</button>
+        </form>
+    </details>
+</section>
+{% endif %}
 {% endblock %}

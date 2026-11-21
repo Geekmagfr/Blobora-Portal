@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.corbeille.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.corbeille.titre') }}</h1>
+<p>{{ t('core.corbeille.explication') }}</p>
+<p class="note">{{ retention == 0 ? t('core.corbeille.retention_illimitee') : t('core.corbeille.retention', {jours: retention}) }}</p>
+{% for groupe in groupes %}
+    {% set type = groupe.corbeille.type %}
+    <section class="carte" aria-labelledby="titre-{{ type|replace({'.': '-'}) }}">
+        <h2 id="titre-{{ type|replace({'.': '-'}) }}">{{ t(groupe.corbeille.libelle) }} ({{ groupe.elements|length }})</h2>
+        <ul class="liste-corbeille">
+            {% for ligne in groupe.elements %}
+                {% set e = ligne.element %}
+                <li class="corbeille-ligne">
+                    <span class="corbeille-ligne__texte">
+                        <span><span class="code-objet">{{ e.code }}</span> {{ e.libelle }}</span>
+                        <span class="note">{{ t('core.corbeille.supprimee_le', {date: e.supprimeLe|date('d/m/Y')}) }}{% if e.detail %} · {{ e.detail }}{% endif %}{% if ligne.purge_le %} · {{ t('core.corbeille.purge_le', {date: ligne.purge_le|date('d/m/Y')}) }}{% endif %}</span>
+                    </span>
+                    <span class="corbeille-ligne__actions">
+                        <form method="post" action="/corbeille/{{ type }}/{{ e.id }}/restaurer">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">↶</span> {{ t('core.corbeille.actions.restaurer') }}<span class="visuellement-cache"> {{ e.code }}</span></button>
+                        </form>
+                        <details class="confirmation">
+                            <summary class="bouton bouton--danger bouton--petit"><span aria-hidden="true">🗑</span> {{ t('core.corbeille.actions.supprimer') }}<span class="visuellement-cache"> {{ e.code }}</span></summary>
+                            <form method="post" action="/corbeille/{{ type }}/{{ e.id }}/supprimer">
+                                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                <p class="note">{{ t('core.corbeille.aides.supprimer') }}</p>
+                                <label class="case"><input type="checkbox" name="confirmer" value="1" required> {{ t('core.corbeille.confirmer', {code: e.code}) }}</label>
+                                <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('core.corbeille.actions.supprimer_definitivement') }}</button>
+                            </form>
+                        </details>
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% else %}
+    <p class="note">{{ t('core.corbeille.vide') }}</p>
+{% endfor %}
+{% endblock %}

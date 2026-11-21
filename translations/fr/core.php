@@ -168,6 +168,7 @@ return [
         'tiers' => 'Tiers',
         'listes' => 'Listes',
         'champs' => 'Champs',
+        'corbeille' => 'Corbeille',
         'mot_de_passe' => 'Mon mot de passe',
         'deconnexion' => 'Se déconnecter',
     ],
@@ -182,6 +183,8 @@ return [
         'utilisateur_gerer' => 'Gérer les comptes utilisateurs',
         'parametre_gerer' => 'Modifier les paramètres du portail',
         'champ_gerer' => 'Gérer les champs personnalisés des fiches',
+        'corbeille_gerer' => 'Restaurer ou supprimer définitivement les fiches de la corbeille',
+        'vue_partagee_gerer' => 'Retirer une vue de liste partagée par un autre utilisateur',
         'journal_consulter' => 'Consulter le journal des opérations',
         'liste_gerer' => 'Gérer les listes de valeurs (états, destinations, qualités…)',
         'tiers_consulter' => 'Consulter les tiers (personnes et organisations)',
@@ -300,6 +303,15 @@ return [
             'association' => 'Association',
             'sessions' => 'Connexion',
             'exports' => 'Exports',
+            'corbeille' => 'Corbeille',
+        ],
+        'retention_corbeille' => 'Durée de conservation dans la corbeille',
+        'retention_aide' => 'Passé ce délai, les fiches de la corbeille sont supprimées définitivement par la tâche planifiée (le journal garde leur trace).',
+        'retentions' => [
+            '7' => '7 jours',
+            '30' => '30 jours',
+            '90' => '90 jours',
+            '0' => 'Illimitée (suppression manuelle seulement)',
         ],
         'separateur_csv' => 'Séparateur des fichiers CSV',
         'separateur_aide' => 'Le point-virgule s\'ouvre directement dans LibreOffice et Excel en français.',
@@ -323,6 +335,7 @@ return [
         ],
         'enregistres' => 'Paramètres enregistrés.',
         'erreurs' => [
+            'retention' => 'Choisissez une durée proposée.',
             'association' => 'Indiquez le nom de l\'association (150 caractères au maximum).',
             'duree' => 'Durée inconnue.',
             'separateur' => 'Séparateur inconnu.',
@@ -343,6 +356,7 @@ return [
         'explication' => 'Le portail fait régulièrement un peu de ménage :',
         'noms' => [
             'purge_sessions' => 'Suppression des sessions fermées depuis plus de 30 jours',
+            'purge_corbeille' => 'Suppression des fiches restées dans la corbeille au-delà de la durée choisie',
             'purge_tentatives' => 'Suppression des tentatives de connexion de plus de 30 jours (adresses IP)',
         ],
         'cron' => [
@@ -414,6 +428,9 @@ return [
             'objet_ajoute' => 'Objet ajouté',
             'objet_retire' => 'Objet retiré',
             'reouverture' => 'Réouverture',
+            'corbeille' => 'Mise à la corbeille',
+            'restauration' => 'Restauration',
+            'suppression_definitive' => 'Suppression définitive',
             'regroupement_ajout' => 'Ajouté à un kit ou un lot',
             'regroupement_retrait' => 'Retiré d\'un kit ou d\'un lot',
             'deplacement' => 'Déplacement',
@@ -642,6 +659,54 @@ return [
     ],
     'photo' => [
         'prise' => 'Photo prise :',
+    ],
+    'corbeille' => [
+        'titre' => 'Corbeille',
+        'explication' => 'Les fiches mises à la corbeille n\'apparaissent plus nulle part. Restaurez-les si elles ont été supprimées par erreur ; sinon, elles sont supprimées définitivement à la fin de la durée de conservation. Le journal garde toujours leur trace.',
+        'retention' => 'Les fiches sont supprimées définitivement {jours} jours après leur mise à la corbeille (réglage dans les paramètres).',
+        'retention_illimitee' => 'Les fiches restent dans la corbeille sans limite de durée (réglage dans les paramètres).',
+        'vide' => 'La corbeille est vide.',
+        'supprimee_le' => 'à la corbeille depuis le {date}',
+        'purge_le' => 'supprimée définitivement le {date}',
+        'confirmer' => 'Je confirme la suppression définitive de {code}',
+        'aides' => [
+            'supprimer' => 'La fiche et tout ce qui en dépend (photos, prêts, interventions, mouvements) seront effacés. Seul le journal en gardera la trace. C\'est irréversible.',
+        ],
+        'actions' => [
+            'restaurer' => 'Restaurer',
+            'supprimer' => 'Supprimer…',
+            'supprimer_definitivement' => 'Supprimer définitivement',
+        ],
+        'messages' => [
+            'restauree' => 'Fiche restaurée.',
+            'supprimee' => 'Fiche supprimée définitivement.',
+        ],
+        'erreurs' => [
+            'introuvable' => 'Cette fiche n\'est plus dans la corbeille.',
+            'confirmation' => 'Cochez la case de confirmation pour supprimer définitivement.',
+        ],
+    ],
+    'vues' => [
+        'titre' => 'Vues enregistrées',
+        'enregistrer' => 'Enregistrer ces filtres comme vue',
+        'nom' => 'Nom de la vue',
+        'exemple' => 'VAE disponibles à la vente',
+        'partagee' => 'Partager avec toute l\'équipe',
+        'retirer' => 'Retirer la vue « {nom} »',
+        'actions' => [
+            'enregistrer' => 'Enregistrer la vue',
+        ],
+        'messages' => [
+            'enregistree' => 'Vue enregistrée.',
+            'supprimee' => 'Vue retirée.',
+        ],
+        'erreurs' => [
+            'cible' => 'Liste inconnue.',
+            'nom' => 'Indiquez un nom (80 caractères au plus).',
+            'nom_pris' => 'Vous avez déjà une vue de ce nom pour cette liste.',
+            'sans_filtre' => 'Choisissez d\'abord des filtres à enregistrer.',
+            'interdit' => 'Vous ne pouvez pas retirer cette vue.',
+        ],
     ],
     'champs' => [
         'titre' => 'Champs personnalisés',
