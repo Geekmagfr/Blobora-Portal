@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+## [0.3.0] — Jalon 3 : l'association s'organise
+
+Champs personnalisés, kits et lots avec QR codes, corbeille et vues enregistrées, inventaire des lieux et outils RGPD. Le portail passe en 0.3.0, le module Stock en 0.4.0.
+
+### Phase 17 — Inventaire et RGPD
+- **Inventaires** (menu) : ouvrir l'inventaire d'un lieu (bénévole) ; objets attendus figés (hors objets prêtés, sortis, à la corbeille ou rendus) ; **pointage** par la **caméra du téléphone** (lecture des QR codes, scan à la chaîne), une douchette, la saisie du code ou un bouton « Trouvé » ; objets d'un autre lieu signalés ; annulation d'un pointage ; **comptage des pièces** du lieu.
+- **Clôture** (gestionnaire) : pour chaque objet non trouvé, « Perdu ou volé » (sortie), « Il est ailleurs » (déplacement) ou « Laisser » ; pour chaque objet venu d'ailleurs, « Le ranger ici » ou « Laisser » ; ajustement des pièces comptées. Tout ou rien, journalisé. Un seul inventaire en cours par lieu ; annulation possible.
+- **Durées de conservation** des tiers par qualité dans les paramètres (1 à 10 ans, 3 par défaut).
+- **Tiers à anonymiser** : liste des tiers dont la durée est écoulée, anonymisation par lot avec confirmation ; les tiers encore engagés (prêt, objet confié, intervention, compte actif) sont mis à part ; rappel sur l'accueil des gestionnaires.
+- **Exporter ses données** (fiche d'un tiers, gestionnaire) : fichier JSON avec la fiche, les qualités, ce qui le concerne dans le stock et son historique (droit d'accès) ; export journalisé.
+- `PRIVACY.md` : ce que le portail conserve, droits des personnes, modèle de mention d'information et de fiche du registre des traitements.
+- Permissions `stock.inventaire.pointer` (bénévole) et `stock.inventaire.cloturer` (gestionnaire). Migration `stock/0012_inventaires`. Bibliothèque jsQR (Apache 2.0) livrée avec le portail.
+
 ### Phase 16 — Corbeille et vues enregistrées
 - **Mettre à la corbeille** un objet ou un article saisi par erreur (bénévole ; fiche archivée : gestionnaire), un kit ou un lot (gestionnaire). Refusé pour un objet prêté, réservé ou en intervention. La fiche disparaît des listes, des choix et du tableau de bord.
 - Page **Corbeille** (gestionnaire) : fiches de tous les modules, date de mise à la corbeille et de purge prévue ; **Restaurer** (photos, historique, kits et lots, quantités reviennent) ; **Supprimer définitivement** avec case de confirmation : la fiche et ce qui en dépend sont effacés (photos et fichiers compris), le journal garde la trace.
