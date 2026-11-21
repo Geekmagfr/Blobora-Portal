@@ -103,6 +103,9 @@ final class ChampsTest extends TestCase
         self::assertArrayHasKey('valeurs', $erreur(['type' => 'multi', 'valeurs' => "A\na"]));
         self::assertArrayHasKey('max', $erreur(['type' => 'nombre', 'min' => '5', 'max' => '1']));
         self::assertSame([], $erreur(['type' => 'nombre', 'min' => '-5,5', 'max' => '1', 'unite' => 'km']));
+        self::assertArrayHasKey('public', $erreur(['type' => 'tiers', 'public' => '1']), 'un tiers n\'est jamais public');
+        self::assertArrayHasKey('public', $erreur(['type' => 'lieu', 'public' => '1']), 'un lieu n\'est jamais public');
+        self::assertSame([], $erreur(['type' => 'tiers']));
         self::assertFalse(ReglesDefinition::valider(['libelle' => 'X', 'type' => 'texte', 'portee' => '', 'public' => '1'], $types, $portees, false, true)[0]['public'] ?? true, 'cible non publiable');
         self::assertSame(TypeChamp::Nombre, ReglesDefinition::valider(['libelle' => 'X', 'type' => 'texte', 'portee' => ''], $types, $portees, true, false, TypeChamp::Nombre)[0]['type'] ?? null, 'type imposé quand il est verrouillé');
     }
