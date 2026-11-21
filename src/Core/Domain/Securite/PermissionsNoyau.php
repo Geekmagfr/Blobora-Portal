@@ -48,6 +48,9 @@ final class PermissionsNoyau
     /** Applications connectées au fournisseur d'identité (administrateur, SPECIFICATION.md §17.1). */
     public const APPLICATIONS_GERER = 'core.application.gerer';
 
+    /** Groupes transmis aux applications connectées (administrateur, SPECIFICATION.md §17.2). */
+    public const GROUPES_GERER = 'core.groupe.gerer';
+
     /** @return array<string, string> code => clé de traduction du libellé */
     public static function toutes(): array
     {
@@ -68,6 +71,7 @@ final class PermissionsNoyau
             self::DEMO_GERER => 'core.permissions.demo_gerer',
             self::MAINTENANCE_GERER => 'core.permissions.maintenance_gerer',
             self::APPLICATIONS_GERER => 'core.permissions.application_gerer',
+            self::GROUPES_GERER => 'core.permissions.groupe_gerer',
         ];
     }
 
@@ -83,7 +87,7 @@ final class PermissionsNoyau
             Role::Lecteur->value => [self::COMPTE_PERSONNEL],
             Role::Benevole->value => [self::TIERS_CONSULTER, self::TIERS_CREER, self::TIERS_MODIFIER],
             Role::Gestionnaire->value => [self::LISTES_GERER, self::TIERS_ANONYMISER, self::TIERS_EXPORTER, self::CORBEILLE_GERER, self::VUES_PARTAGEES_GERER],
-            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER, self::CHAMPS_GERER, self::DEMO_GERER, self::MAINTENANCE_GERER, self::APPLICATIONS_GERER],
+            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER, self::CHAMPS_GERER, self::DEMO_GERER, self::MAINTENANCE_GERER, self::APPLICATIONS_GERER, self::GROUPES_GERER],
         ];
     }
 }

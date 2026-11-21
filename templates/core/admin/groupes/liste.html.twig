@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.groupes.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/parametres">← {{ t('core.groupes.retour_parametres') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ t('core.groupes.titre') }}</h1>
+    <a class="bouton" href="/admin/groupes/nouveau"><span aria-hidden="true">＋</span> {{ t('core.groupes.actions.nouveau') }}</a>
+</div>
+<p>{{ t('core.groupes.introduction') }}</p>
+
+<section class="carte" aria-labelledby="titre-prefixe">
+    <h2 id="titre-prefixe">{{ t('core.groupes.prefixe.titre') }}</h2>
+    <p>{{ t('core.groupes.prefixe.explication') }}</p>
+    <form method="post" action="/admin/groupes/prefixe">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'prefixe', libelle: 'core.groupes.prefixe.champ', aide: 'core.groupes.prefixe.aide', valeur: prefixe, attributs: {maxlength: 20}, erreur: erreurs.prefixe ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.groupes.actions.enregistrer_prefixe') }}</button>
+    </form>
+    <p class="note">{{ t('core.groupes.prefixe.renommage') }}</p>
+</section>
+
+<section class="carte" aria-labelledby="titre-transmis">
+    <h2 id="titre-transmis">{{ t('core.groupes.apercu.titre') }}</h2>
+    <h3>{{ t('core.groupes.apercu.roles') }}</h3>
+    <ul>
+        {% for role in roles %}
+            <li><strong>{{ prefixe_actuel }}{{ role.nom }}</strong> — {{ t('core.groupes.membres', {nombre: role.membres}) }}</li>
+        {% endfor %}
+    </ul>
+    <p class="note">{{ t('core.groupes.apercu.roles_aide') }}</p>
+    <h3>{{ t('core.groupes.apercu.libres') }}</h3>
+    {% if groupes is empty %}
+        <p class="note">{{ t('core.groupes.aucun') }}</p>
+    {% else %}
+        <ul class="liste-fiches">
+            {% for groupe in groupes %}
+                <li class="fiche-ligne{{ not groupe.actif ? ' fiche-ligne--inactive' : '' }}">
+                    <a href="/admin/groupes/{{ groupe.id }}">
+                        <span class="fiche-ligne__titre">{{ prefixe_actuel }}{{ groupe.nom }}</span>
+                        <span class="fiche-ligne__detail">{{ t('core.groupes.membres', {nombre: groupe.nombreMembres}) }}{% if groupe.description %} · {{ groupe.description }}{% endif %}</span>
+                        {% if not groupe.actif %}<span class="pastille pastille--alerte">{{ t('core.groupes.archive') }}</span>{% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+{% endblock %}
