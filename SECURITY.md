@@ -57,6 +57,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 
 - Les objets sont désignés par leur **code lisible** (`VELO-000123`) dans toutes les URL, internes et publiques : c'est un choix assumé (étiquettes, QR codes, communication avec les bénévoles). Les identifiants SQL internes (`id`) n'apparaissent jamais dans une URL publique.
 - Une URL publique ne révèle que les champs marqués publics d'un objet public ; si la consultation publique est désactivée, toute URL `/public/*` et `/api/v1/public/*` exige une authentification (redirection vers la connexion, ou 401 pour l'API).
+- Lecture publique par liste blanche de colonnes (`CataloguePublicDepot`), jamais par masquage des requêtes internes ; les photos publiques passent par `/public/objets/{code}/photos/{uuid}` (objet public et photo de cet objet vérifiés) ; `/media/{uuid}` reste réservé aux comptes. Réponses publiques mises en cache sans aucun cookie ; réponses aux comptes connectés `private, no-store`. CORS : origines exactes configurées seulement, jamais `*` (ADR 0020).
 - L'énumération des codes séquentiels permet de connaître le volume du stock : accepté ; aucune donnée de tiers n'est jamais publique.
 - Les jetons (réinitialisation, cron, API future) sont aléatoires (≥ 32 octets), transmis une fois, stockés hachés.
 

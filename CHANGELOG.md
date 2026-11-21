@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 18 — Consultation publique et API
+- **Paramètres → Consultation publique** (administrateur) : activer ou non (désactivée par défaut), choisir les **destinations publiées** (Prêt et Vente par défaut), texte de contact, autorisation d'indexation par les moteurs de recherche (non par défaut), sites autorisés à appeler l'API depuis le navigateur (CORS). Chaque réglage est journalisé.
+- **Pages publiques** `/public/objets` (filtres destination, catégorie, taille ; grille de cartes avec photo) et `/public/objets/VELO-000123` (photos, champs publics, prix, texte de contact). Seuls les objets de l'association, disponibles, à destination publiée. Lien « Voir le catalogue » sur la page de connexion ; pastille « Visible sur le catalogue public » sur la fiche interne d'un objet publié.
+- **API publique** en lecture seule : `GET /api/v1/public/objets`, `/objets/{code}`, `/categories`, `/sante` ; pagination, `X-Total-Count`, `Link` ; décrite dans le nouveau `API.md`.
+- Jamais publics : tiers, numéros de série et de marquage, lieux, commentaires, légendes des photos. Un champ personnalisé de type tiers ou lieu ne peut plus être marqué « Visible en public ».
+- Cache HTTP (`public, max-age=300`, `ETag`, réponse 304) sans aucun cookie pour les visiteurs ; aperçu non mis en cache pour les comptes connectés quand la consultation est désactivée.
+- Noyau : `ModuleInterface::publications()`, `ConsultationPubliqueMiddleware`, ADR 0020.
+
 ## [0.3.0] — Jalon 3 : l'association s'organise
 
 Champs personnalisés, kits et lots avec QR codes, corbeille et vues enregistrées, inventaire des lieux et outils RGPD. Le portail passe en 0.3.0, le module Stock en 0.4.0.

@@ -53,7 +53,7 @@ Objectif : prêter, réparer, consommer des pièces, accueillir les vélos des a
 | 14 ☑ | `phase-14-champs-personnalises` | `champs_definitions` (noyau), validation par type, rendu consultation/édition, rattachement famille/catégorie, verrouillage du type, index fonctionnels pour les champs filtrables, visibilité publique, champs système déclarés | Champ ajouté → visible, filtrable, exporté ; type verrouillé dès une valeur |
 | 15 ☑ | `phase-15-regroupements-qr` | Ensembles et lots, prêt d'un ensemble, QR codes (fiche, regroupement), page d'impression simple | Un ensemble se prête en une opération |
 | 16 ☑ | `phase-16-corbeille-vues` | Corbeille (noyau) avec rétention configurable et purge planifiée, restauration, suppression définitive protégée, gestion des références de fichiers, vues enregistrées | Fiche restaurée avec photos et historique |
-| 17 ◐ | `phase-17-inventaire-rgpd` | Inventaire par lieu avec pointage et scan QR, écarts → ajustements ; RGPD : durées par qualité, liste « à anonymiser », export des données d'un tiers, `PRIVACY.md` | Inventaire d'un lieu bouclé ; **version 0.3.0** |
+| 17 ☑ | `phase-17-inventaire-rgpd` | Inventaire par lieu avec pointage et scan QR, écarts → ajustements ; RGPD : durées par qualité, liste « à anonymiser », export des données d'un tiers, `PRIVACY.md` | Inventaire d'un lieu bouclé ; **version 0.3.0** |
 
 ---
 
@@ -61,7 +61,7 @@ Objectif : prêter, réparer, consommer des pièces, accueillir les vélos des a
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
-| 18 ☐ | `phase-18-public-api` | Paramètre consultation publique, pages `/public/*`, masquage par champ, API `/api/v1/public/*`, cache HTTP, CORS, `API.md` | Test : aucune donnée non publique dans les réponses |
+| 18 ◐ | `phase-18-public-api` | Paramètre consultation publique, pages `/public/*`, masquage par champ, API `/api/v1/public/*`, cache HTTP, CORS, `API.md` | Test : aucune donnée non publique dans les réponses |
 | 19 ☐ | `phase-19-plugin-wordpress` | `wp-plugin/portail-asso-wp` : réglages, shortcode `[pa_stock]`, bloc Gutenberg, cache, échappement | Vélos à vendre affichés sur le site WordPress de l'association |
 | 20 ☐ | `phase-20-demo` | Jeu de données Stock complet (`is_demo`), SVG, bannière, chargement à l'installation ou sur base vide, suppression sécurisée | Désactivation ne supprime que `is_demo = 1` (test avec données mêlées) |
 | 21 ☐ | `phase-21-maintenance` | Écran de maintenance : orphelins (rapport, délai de grâce), cohérence base ↔ fichiers, recalcul des disponibilités, exécutions des tâches, procédure de sauvegarde/restauration documentée | Rapport d'orphelins exact ; `INSTALLATION.md` complet |
