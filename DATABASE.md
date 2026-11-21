@@ -11,7 +11,7 @@ Les tables du **noyau** ne sont pas préfixées ; celles d'un **module** portent
 
 | Noyau (sans préfixe) | Module Stock (préfixe `stock_`) |
 |---|---|
-| `utilisateurs`, `jetons_reinitialisation`, `tentatives_connexion`, `jetons_api`, `vues_enregistrees` | `familles`, `categories`, `lieux` |
+| `utilisateurs`, `jetons_reinitialisation`, `tentatives_connexion`, `jetons_api`, `vues_enregistrees`, `applications_connectees`, `oidc_codes`, `oidc_jetons`, `oidc_cles` | `familles`, `categories`, `lieux` |
 | `tiers`, `tiers_qualites` | `objets`, `articles`, `articles_quantites` |
 | `listes`, `listes_valeurs`, `champs_definitions` | `prets`, `prets_lignes` |
 | `fichiers`, `photos`, `fichiers_orphelins` | `interventions`, `interventions_articles` |
@@ -410,6 +410,17 @@ id, utilisateur_id FK, libelle, jeton_hash CHAR(64), dernier_usage_le, expire_le
 
 ### `vues_enregistrees` (migration `core/0008`)
 id, utilisateur_id FK, cible VARCHAR(40) (liste qualifiée par son composant : `stock.objets`, `stock.articles`, `stock.prets`, `stock.atelier`, `core.tiers`), nom VARCHAR(80), filtres VARCHAR(2000) (chaîne de requête nettoyée : sans pagination ni paramètre vide), partagee TINYINT(1), cree_le. Une vue partagée est visible de tous ; son auteur ou un gestionnaire la retire.
+
+### Fournisseur d'identité (migration `core/0010`, phase 24, ADR 0023)
+
+#### `applications_connectees`
+id, nom VARCHAR(100), client_id CHAR(32) UNIQUE (aléatoire, public), secret_hash VARCHAR(255) (`password_hash` du secret, affiché une seule fois), adresses_retour TEXT (JSON, comparées à l'identique), role_minimal ENUM des rôles (défaut `benevole`), active, version, is_demo, cree_le, modifie_le. Jamais supprimée physiquement par l'interface (suspension).
+
+#### `oidc_codes` / `oidc_jetons`
+identifiant CHAR(80) PK (attribué par `league/oauth2-server`), application_id FK, utilisateur_id FK (`ON DELETE CASCADE` : un compte n'est jamais supprimé, seulement anonymisé), expire_le, revoque. `oidc_codes.nonce` VARCHAR(255) NULL est rendu dans le jeton d'identité. Code : 60 s, usage unique ; jeton d'accès : 10 min. Purgés par la tâche quotidienne une fois expirés.
+
+#### `oidc_cles`
+kid CHAR(16) PK, cle_publique TEXT (PEM, publiée dans le JWKS), cle_privee TEXT (PEM **chiffré** en AES-256-GCM avec une clé dérivée de `app.cle` : une sauvegarde de la base seule ne permet pas de signer), cree_le, retiree_le NULL. Une seule clé active (retiree_le NULL) ; une clé retirée reste publiée 24 h.
 
 ---
 
