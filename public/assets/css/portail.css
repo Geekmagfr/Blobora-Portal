@@ -107,8 +107,9 @@ fieldset.carte { min-width: 0; }
 .entete { flex-wrap: wrap; }
 .navigation ul { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; margin: 0; padding: 0; }
 .navigation a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--couleur-primaire-texte); text-decoration: none; border-radius: var(--rayon); }
-.navigation a:hover, .navigation a[aria-current="page"] { background: rgba(255, 255, 255, .18); }
-.navigation a[aria-current="page"] { font-weight: 700; }
+.navigation a:hover, .navigation a[aria-current="page"] { background: rgba(0, 0, 0, .25); }
+/* Page courante : fond plus sombre (contraste RGAA ≥ 4,5:1) et soulignement, pas seulement la couleur. */
+.navigation a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
 .compte { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--couleur-primaire-texte); font-size: .875rem; }
 .compte__role { opacity: .85; }
 .compte__lien { color: var(--couleur-primaire-texte); }
