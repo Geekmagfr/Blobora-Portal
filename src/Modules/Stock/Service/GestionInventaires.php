@@ -254,9 +254,8 @@ final class GestionInventaires
                 if ([] !== $erreurs) {
                     throw new OperationRefusee('stock.inventaires.erreurs.objet', ['code' => $objet->code]);
                 }
-                ++$bilan[match ($decision) {
-                    DecisionInventaire::Perdu => 'perdus', DecisionInventaire::Deplace => 'deplaces', default => 'ramenes'
-                }];
+                $cle = DecisionInventaire::Perdu === $decision ? 'perdus' : (DecisionInventaire::Deplace === $decision ? 'deplaces' : 'ramenes');
+                ++$bilan[$cle];
             }
             foreach ($this->inventaires->articles($inventaire->id, $inventaire->lieuId) as $a) {
                 if (null === $a['comptee'] || ReglesArticle::centiemes($a['comptee']) === ReglesArticle::centiemes($a['actuelle'])) {
