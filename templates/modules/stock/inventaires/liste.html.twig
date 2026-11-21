@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('stock.inventaires.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('stock.inventaires.titre') }}</h1>
+<p class="note">{{ t('stock.inventaires.explication') }}</p>
+
+<form method="post" action="/inventaires" class="carte formulaire" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <h2>{{ t('stock.inventaires.nouveau') }}</h2>
+    {% include 'composants/champ.html.twig' with {nom: 'lieu', libelle: 'stock.inventaires.champs.lieu', type: 'select', options: [{valeur: '', libelle: 'stock.objets.choisir'}]|merge(lieux|map(l => {valeur: l.id ~ '', libelle: l.nom})), valeur: '', erreur: erreurs.lieu ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'stock.inventaires.champs.commentaire', type: 'textarea', lignes: 2, requis: false, valeur: '', erreur: erreurs.commentaire ?? null} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">▶</span> {{ t('stock.inventaires.actions.ouvrir') }}</button>
+</form>
+
+{% if inventaires is empty %}
+    <p class="note">{{ t('stock.inventaires.aucun') }}</p>
+{% else %}
+    <ul class="liste-fiches">
+        {% for l in inventaires %}
+            {% set i = l.inventaire %}
+            <li class="fiche-ligne">
+                <a href="/inventaires/{{ i.id }}">
+                    <span class="fiche-ligne__titre"><span class="code-objet">{{ i.code }}</span> {{ l.lieu }}</span>
+                    <span class="pastille pastille--{{ i.estEnCours ? 'info' : 'neutre' }}">{{ t('stock.inventaires.statuts.' ~ i.statut.value) }}</span>
+                    <span class="fiche-ligne__detail">{{ t('stock.inventaires.ouvert_le', {date: i.ouvertLe|date('d/m/Y')}) }} · {{ t('stock.inventaires.progression', {trouves: l.trouves, attendus: l.attendus}) }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

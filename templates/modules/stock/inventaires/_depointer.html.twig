@@ -1,0 +1,4 @@
+<form method="post" action="/inventaires/{{ inventaire.id }}/objets/{{ o.objet_id }}/depointer">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <button type="submit" class="bouton-lien"><span aria-hidden="true">↶</span> {{ t('stock.inventaires.actions.depointer') }}<span class="visuellement-cache"> {{ o.code }}</span></button>
+</form>

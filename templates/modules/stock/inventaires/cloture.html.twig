@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+{% import '@stock/articles/_macros.html.twig' as m %}
+
+{% block titre %}{{ t('stock.inventaires.cloture_titre', {code: inventaire.code}) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/inventaires/{{ inventaire.id }}">← {{ inventaire.code }}</a></p>
+<h1>{{ t('stock.inventaires.cloture_titre', {code: inventaire.code}) }}</h1>
+<p class="note">{{ t('stock.inventaires.aides.cloture', {lieu: lieu.nom ?? ''}) }}</p>
+{% if erreurs.general is defined %}
+    <p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general, parametres) }}</p>
+{% elseif erreurs is not empty %}
+    <p class="alerte alerte--erreur" role="alert">{{ t('stock.inventaires.erreurs.decisions') }}</p>
+{% endif %}
+
+<form method="post" action="/inventaires/{{ inventaire.id }}/cloturer" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ inventaire.version }}">
+
+    <fieldset class="carte">
+        <legend>{{ t('stock.inventaires.manquants', {nombre: manquants|length}) }}</legend>
+        {% if manquants is empty %}<p class="note">{{ t('stock.inventaires.aucun_manquant') }}</p>{% endif %}
+        {% for o in manquants %}
+            {% set choix = saisie.decisions[o.objet_id] ?? 'laisse' %}
+            <fieldset class="decision{{ erreurs['decisions.' ~ o.objet_id] is defined or erreurs['destinations.' ~ o.objet_id] is defined ? ' champ--erreur' : '' }}">
+                <legend><span class="code-objet">{{ o.code }}</span> {{ o.designation }}{% if o.confie %} <span class="pastille pastille--alerte">{{ t('stock.inventaires.confie') }}</span>{% endif %}</legend>
+                <div class="decision__choix">
+                    {% for d in o.decisions %}
+                        <label class="case"><input type="radio" name="decisions[{{ o.objet_id }}]" value="{{ d }}"{% if d == choix %} checked{% endif %}> {{ t('stock.inventaires.decisions.' ~ d) }}</label>
+                    {% endfor %}
+                    <label class="visuellement-cache" for="destination-{{ o.objet_id }}">{{ t('stock.inventaires.champs.destination') }} — {{ o.code }}</label>
+                    <select id="destination-{{ o.objet_id }}" name="destinations[{{ o.objet_id }}]">
+                        <option value="">{{ t('stock.inventaires.champs.destination') }}</option>
+                        {% for l in lieux %}<option value="{{ l.id }}"{% if (saisie.destinations[o.objet_id] ?? '') == l.id ~ '' %} selected{% endif %}>{{ l.nom }}</option>{% endfor %}
+                    </select>
+                </div>
+                {% if erreurs['decisions.' ~ o.objet_id] is defined or erreurs['destinations.' ~ o.objet_id] is defined %}<p class="champ__erreur">{{ t(erreurs['destinations.' ~ o.objet_id] ?? erreurs['decisions.' ~ o.objet_id]) }}</p>{% endif %}
+            </fieldset>
+        {% endfor %}
+    </fieldset>
+
+    {% if ailleurs is not empty %}
+    <fieldset class="carte">
+        <legend>{{ t('stock.inventaires.ailleurs', {nombre: ailleurs|length}) }}</legend>
+        {% for o in ailleurs %}
+            {% set choix = saisie.decisions[o.objet_id] ?? 'ramene' %}
+            <fieldset class="decision">
+                <legend><span class="code-objet">{{ o.code }}</span> {{ o.designation }} <span class="note">{{ t('stock.inventaires.attendu_a', {lieu: o.lieu_actuel}) }}</span></legend>
+                <div class="decision__choix">
+                    {% for d in ['ramene', 'laisse'] %}
+                        <label class="case"><input type="radio" name="decisions[{{ o.objet_id }}]" value="{{ d }}"{% if d == choix %} checked{% endif %}> {{ t('stock.inventaires.decisions.' ~ d, {lieu: lieu.nom ?? ''}) }}</label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        {% endfor %}
+    </fieldset>
+    {% endif %}
+
+    <section class="carte">
+        <h2>{{ t('stock.inventaires.ajustements') }}</h2>
+        {% set ecarts = articles|filter(a => a.comptee != a.actuelle) %}
+        {% if ecarts is empty %}<p class="note">{{ t('stock.inventaires.aucun_ajustement') }}</p>{% else %}
+            <ul class="liste-mouvements">
+                {% for a in ecarts %}<li>{{ a.designation }} : {{ m.quantite(a.actuelle) }} → <strong>{{ m.quantite(a.comptee) }}</strong> {{ a.unite|lower }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+        {% if non_comptes > 0 %}<p class="note">{{ t('stock.inventaires.non_comptes', {nombre: non_comptes}) }}</p>{% endif %}
+    </section>
+
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('stock.inventaires.actions.confirmer_cloture') }}</button>
+        <a class="bouton bouton--secondaire" href="/inventaires/{{ inventaire.id }}">{{ t('stock.inventaires.actions.retour') }}</a>
+    </div>
+</form>
+{% endblock %}
