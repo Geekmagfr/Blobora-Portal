@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 23 — Spécification de la messagerie
+- Nouveau **module Messagerie** spécifié (`modules/messagerie/SPECIFICATION.md`) : connexion à **Nextcloud Talk** avec son compte du portail, conversations selon les rôles et les groupes, notification des objets confiés.
+- Noyau spécifié (SPECIFICATION.md §17.1–§17.3) : **fournisseur d'identité OpenID Connect** et applications connectées, **groupes** (par rôle et libres), **événements diffusés** par une boîte d'envoi.
+- ADR 0023 (profil OpenID Connect minimal écrit dans le noyau), 0024 (boîte d'envoi), 0025 (intégrer Talk par un adaptateur plutôt que développer une messagerie).
+- ROADMAP : jalon 5 (phases 23 à 26, version 1.1.0) ; critères d'acceptation du jalon 5.
+
 ## [1.0.0] — 2026-11-21 — Jalon 4 : le portail s'ouvre
 
 Consultation publique et API, plugin WordPress, mode démonstration, maintenance, statistiques, application installable. Première version stable : le portail et le module Stock passent en **1.0.0**.

@@ -65,7 +65,20 @@ Objectif : prêter, réparer, consommer des pièces, accueillir les vélos des a
 | 19 ☑ | `phase-19-plugin-wordpress` | `wp-plugin/portail-asso-wp` : réglages, shortcode `[pa_stock]`, bloc Gutenberg, cache, échappement | Vélos à vendre affichés sur le site WordPress de l'association |
 | 20 ☑ | `phase-20-demo` | Jeu de données Stock complet (`is_demo`), SVG, bannière, chargement à l'installation ou sur base vide, suppression sécurisée | Désactivation ne supprime que `is_demo = 1` (test avec données mêlées) |
 | 21 ☑ | `phase-21-maintenance` | Écran de maintenance : orphelins (rapport, délai de grâce), cohérence base ↔ fichiers, recalcul des disponibilités, exécutions des tâches, procédure de sauvegarde/restauration documentée | Rapport d'orphelins exact ; `INSTALLATION.md` complet |
-| 22 ◐ | `phase-22-finalisation` | PWA (manifest, service worker statique), accessibilité RGAA, performances (index, pagination, cache), statistiques simples, revue de sécurité complète, `ACCEPTANCE_TESTS.md` rejoué, documentation finale, archive de distribution par GitHub Actions | **Version 1.0.0** publiée (noyau + Stock) |
+| 22 ☑ | `phase-22-finalisation` | PWA (manifest, service worker statique), accessibilité RGAA, performances (index, pagination, cache), statistiques simples, revue de sécurité complète, `ACCEPTANCE_TESTS.md` rejoué, documentation finale, archive de distribution par GitHub Actions | **Version 1.0.0** publiée (noyau + Stock) |
+
+---
+
+## Jalon 5 — Le portail se connecte
+
+Authentification unique vers les applications de l'association et module **Messagerie** relié à Nextcloud Talk (`modules/messagerie/SPECIFICATION.md`, ADR 0023 à 0025). Version **1.1.0**.
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 23 ◐ | `phase-23-specification-messagerie` | Spécification : module Messagerie, fournisseur d'identité, groupes, événements diffusés ; ADR 0023–0025 ; critères du jalon 5 | Spécification validée par Eric |
+| 24 ☐ | `phase-24-fournisseur-identite` | Noyau : fournisseur OpenID Connect (découverte, JWKS, code + PKCE, jetons RS256, `userinfo`), clé de signature, Paramètres → Applications connectées, rôles autorisés ; recette automatisée contre un vrai Nextcloud avec `user_oidc` | Connexion à Nextcloud par le portail sur le VPS ; Lecteur refusé |
+| 25 ☐ | `phase-25-groupes` | Noyau : groupes par rôle et groupes libres, transmis préfixés ; fin d'accès et déconnexion back-channel ; `INSTALLATION.md` (configuration de Nextcloud) | Changement de groupe visible dans Nextcloud à la connexion suivante ; compte désactivé déconnecté de Nextcloud |
+| 26 ☐ | `phase-26-messagerie` | Noyau : événements diffusés (boîte d'envoi, réessais). Module Messagerie : réglages, robot Talk signé, diffusions, lien de menu ; événement Stock « objet confié » ; `PRIVACY.md` | Un objet confié enregistré publie un message dans la conversation choisie ; **version 1.1.0** |
 
 ---
 
