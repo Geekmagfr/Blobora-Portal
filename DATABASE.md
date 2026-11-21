@@ -383,7 +383,7 @@ id, uuid CHAR(36) UNIQUE, chemin VARCHAR(255) (relatif à `var/uploads`, `AAAA/M
 id, fichier_id FK fichiers, entite_type VARCHAR(40) (qualifié : `stock.objet`, `stock.article`, `stock.intervention`, `stock.regroupement`), entite_id BIGINT UNSIGNED, legende VARCHAR(255) NULL, ordre, principale TINYINT(1), is_demo, cree_le. Index (entite_type, entite_id).
 
 ### `fichiers_orphelins`
-chemin VARCHAR(255) PK, detecte_le DATETIME, supprime_le DATETIME NULL, taille_octets.
+chemin VARCHAR(255) PK (relatif à `var/uploads`), fichier_uuid CHAR(36) NULL (renseigné pour une ligne `fichiers` que plus rien ne référence ; NULL pour un fichier présent sur le disque sans ligne), taille_octets BIGINT, detecte_le DATETIME, supprime_le DATETIME NULL. Migration `core/0009`. Alimentée par la maintenance quotidienne (les entrées qui ne sont plus orphelines sont retirées) ; suppression par un administrateur après 7 jours, revérifiée au moment de supprimer.
 
 ---
 
