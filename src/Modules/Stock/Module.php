@@ -69,7 +69,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '0.4.0';
+        return '1.0.0';
     }
 
     public function permissions(): array

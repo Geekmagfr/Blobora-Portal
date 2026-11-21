@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+## [1.0.0] — 2026-11-21 — Jalon 4 : le portail s'ouvre
+
+Consultation publique et API, plugin WordPress, mode démonstration, maintenance, statistiques, application installable. Première version stable : le portail et le module Stock passent en **1.0.0**.
+
+### Phase 22 — Finalisation
+- **Application installable (PWA)** : manifeste au nom de l'association, icônes tirées du logo (vélo par défaut), service worker qui ne garde en cache que les styles, scripts et la page « Hors ligne » — jamais une page connectée ni une donnée personnelle.
+- **Statistiques** (gestionnaire et plus) : année choisie, mois par mois, entrées et sorties d'objets par type, montant des ventes, **taux de réemploi** (vendus + donnés / sortis), prêts, interventions, pièces consommées ; export CSV.
+- **Performances** : contrôle des disponibilités de la maintenance en trois requêtes (4,8 s → moins de 0,1 s sur 10 000 objets) ; toutes les pages mesurées sous 0,1 s sur ce volume.
+- **Accessibilité** : audit axe-core (WCAG 2.1 A et AA) des 28 pages principales, sans erreur ; page courante de la navigation plus contrastée et soulignée.
+- **Sécurité** : revue complète contre `SECURITY.md`, consignée dans `docs/revue-securite-1.0.0.md` ; `composer audit` propre ; dernière requête à identifiant concaténé passée en requête préparée.
+- Documentation finale (README, recette de la 1.0.0 dans `ACCEPTANCE_TESTS.md`).
+
 ### Phase 21 — Maintenance
 - **Paramètres → Maintenance** (administrateur) : informations (versions, fichiers, espace libre), contrôles de cohérence, fichiers orphelins, dernières tâches, rappel de la sauvegarde.
 - **Contrôles** : photos et fichiers introuvables sur le disque, compteurs d'utilisation des fichiers, disponibilité des objets, quantités de pièces, photos de fiches disparues ; écarts détaillés, bouton « Réparer » (journalisé).

@@ -259,6 +259,8 @@ Cache : `Cache-Control: public, max-age=300`, `ETag` ; CORS limité aux origines
 
 Cible : quelques milliers d'objets, dizaines de milliers d'événements de journal, quelques dizaines d'utilisateurs, hébergement mutualisé. Index sur toutes les clés étrangères, les codes, `disponibilite_cache`, `lieu_id`, dates ; FULLTEXT pour la recherche ; pagination partout (50 par défaut) ; miniatures pour les listes ; cache des pages publiques. Aucun traitement lourd dans une requête HTTP (redimensionnement d'une image : acceptable ; recalcul global : tâche planifiée).
 
+Mesuré en phase 22 sur 10 000 objets (démo + objets générés, serveur de développement) : toutes les pages de liste, fiche, journal, statistiques et maintenance répondent en moins de 0,1 s. Les contrôles de maintenance qui parcourent tous les objets le font **par lots** (`ObjetDepot::tous()`, 1 000 lignes) avec les faits de disponibilité préchargés en une requête chacun (`Disponibilites::calculerTout()`), jamais une requête par objet.
+
 ---
 
 ## 14. Internationalisation et paramètres

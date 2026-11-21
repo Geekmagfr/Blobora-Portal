@@ -455,6 +455,8 @@ Listes : dernières entrées, derniers prêts et retours, interventions urgentes
 
 Statistiques simples (jalon 4) : entrées/sorties par mois, ventes (nombre, montant), taux de réemploi, interventions réalisées, pièces consommées. Le reste des statistiques est une évolution (§24).
 
+Phase 22 (décisions du 21/11/2026) : la page **Statistiques** et son export CSV sont réservés aux **gestionnaires et administrateurs** (`stock.statistiques.consulter`). Le **taux de réemploi** vaut (objets vendus + donnés) / objets sortis de l'année, tous motifs confondus. L'application installable (PWA) porte le **nom et le logo de l'association** ; elle n'offre pas de mode hors ligne : sans réseau, une page l'indique, et aucune page connectée n'est gardée sur l'appareil.
+
 ---
 
 ## 21. Protection des données personnelles (RGPD)
