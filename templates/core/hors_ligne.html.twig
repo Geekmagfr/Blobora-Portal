@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.pwa.hors_ligne.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.pwa.hors_ligne.titre') }}</h1>
+<p>{{ t('core.pwa.hors_ligne.texte') }}</p>
+<p><a class="bouton" href="/"><span aria-hidden="true">↻</span> {{ t('core.pwa.hors_ligne.reessayer') }}</a></p>
+{% endblock %}
