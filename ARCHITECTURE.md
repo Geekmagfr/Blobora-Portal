@@ -31,6 +31,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 | 0018 | **Champs personnalisés : définitions au noyau, valeurs et index chez le module** | Une administration unique pour toutes les fiches ; chaque module déclare ses cibles, qui comptent les valeurs et entretiennent la colonne virtuelle indexée des champs filtrables (DDL hors transaction, noms issus d'un code contrôlé) ; pas de clé étrangère du noyau vers les familles du module | Le noyau lit et modifie les tables des modules ; une table de définitions par module |
 | 0019 | **Corbeille du noyau, fiches gérées par leur module** | Une seule page, une seule rétention et une seule tâche de purge pour tous les modules ; chaque module déclare ses corbeilles (`CorbeilleInterface`) et seul il sait restaurer ou supprimer ses fiches et leurs dépendances | Corbeille par module ; suppressions en cascade par clés étrangères |
 | 0020 | **Consultation publique : publications déclarées par les modules, liste blanche, cache sans cookie** | Le module seul sait ce qui est publiable ; une requête qui ne lit que des colonnes autorisées ne peut pas laisser fuir une colonne ajoutée plus tard ; les réponses anonymes sont mises en cache sans cookie | Masquer à l'affichage les colonnes sensibles des requêtes internes (liste noire) ; table de vitrine alimentée à chaque modification |
+| 0021 | **Démo chargée par les services des modules, supprimée par chaque composant** | Données de démo aussi cohérentes que le réel ; chaque module garde la maîtrise de ses tables ; « créé par un compte de démo » donne une règle simple pour ce que les visiteurs saisissent | Insertion SQL directe d'un jeu figé ; suppression générique par l'information_schema |
 | 0014 | **Routeur, conteneur et console écrits dans le noyau ; dépendances d'exécution limitées à Twig et psr/log** | Besoins simples et stables ; surface d'attaque et maintenance réduites ; archive de distribution légère. Une bibliothèque n'est ajoutée qu'au moment où une phase en a réellement besoin (images, QR codes, PDF) | Routeur et conteneur tiers, `symfony/console` dès le socle |
 
 ---
@@ -127,7 +128,7 @@ portail-asso/
 │           ├── Http/           # contrôleurs Objets, Articles, Prets, Interventions, Lieux, Regroupements, Public, Api/
 │           ├── Domain/         # Objet, Article, Pret, Intervention, Mouvement, Regroupement, DisponibiliteCalculator
 │           ├── Infrastructure/ # dépôts PDO du module
-│           └── Demo/           # jeu de données Stock + SVG
+│           └── Demo/           # jeu de données Stock (JeuDemoStock)
 ├── templates/
 │   ├── core/                   # Twig noyau (gabarit, connexion, admin, composants fiche/liste/action)
 │   └── modules/stock/
@@ -246,9 +247,9 @@ Cache : `Cache-Control: public, max-age=300`, `ETag` ; CORS limité aux origines
 ## 12. Mode démo
 
 - Toutes les tables métier ont une colonne `is_demo TINYINT(1) NOT NULL DEFAULT 0`.
-- `Demo/Chargeur` insère un jeu cohérent (objets, articles, tiers, prêts, interventions, regroupements, journal) et des fichiers SVG dans `var/uploads/demo/`.
-- `Demo/Suppresseur` supprime **uniquement** `WHERE is_demo = 1`, dans l'ordre inverse des dépendances, puis le dossier `demo/`, dans une transaction, et refuse de s'exécuter si un objet réel référence une ligne démo (cas théoriquement impossible, vérifié par test).
-- Un middleware `Demo` injecte la bannière et empêche d'activer la démo sur une base contenant des lignes `is_demo = 0` dans les tables métier.
+- `GestionDemo` (noyau) crée les comptes et tiers de démo puis appelle le `JeuDemoInterface` de chaque module (`Module::jeuxDemo()`), qui charge son jeu **par ses propres services** au nom des comptes de démo (règles, disponibilités, quantités et journal identiques au réel) ; illustrations PNG dessinées par `ImagesDemo`, circuit normal des photos.
+- Suppression : chaque composant marque (`marquer()` : créé par un compte de démo, ou dépendant d'une fiche de démo), vérifie les liens réel ↔ démo (`liens()`), puis supprime ses propres lignes `is_demo = 1` (`supprimer()`), dans une transaction ; fichiers effacés après validation ; comptes de démo anonymisés ; journal jamais modifié (ADR 0021).
+- Bannière : `association.demo` dans les gabarits (paramètre `demo.actif`) ; chargement refusé si des données réelles existent (`donneesReelles()`).
 
 ---
 
