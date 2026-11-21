@@ -36,6 +36,9 @@ use PortailAsso\Modules\Stock\Infrastructure\LiensTiersStock;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ReferencesListesStock;
 use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
+use PortailAsso\Modules\Stock\Maintenance\ControleDisponibilites;
+use PortailAsso\Modules\Stock\Maintenance\ControlePhotosSansFiche;
+use PortailAsso\Modules\Stock\Maintenance\ControleQuantites;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleArticles;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleObjets;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleRegroupements;
@@ -117,6 +120,15 @@ final class Module extends ModuleAbstrait
     public function corbeilles(Container $conteneur): array
     {
         return [$conteneur->get(CorbeilleObjets::class), $conteneur->get(CorbeilleArticles::class), $conteneur->get(CorbeilleRegroupements::class)];
+    }
+
+    public function controles(Container $conteneur): array
+    {
+        return [
+            $conteneur->get(ControleDisponibilites::class),
+            $conteneur->get(ControleQuantites::class),
+            $conteneur->get(ControlePhotosSansFiche::class),
+        ];
     }
 
     public function jeuxDemo(Container $conteneur): array
