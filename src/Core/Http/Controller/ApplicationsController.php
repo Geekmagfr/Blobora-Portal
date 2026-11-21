@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Core\Http\Controller;
+
+use PortailAsso\Core\Domain\Identite\Application;
+use PortailAsso\Core\Domain\Securite\Role;
+use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
+use PortailAsso\Core\Kernel\Http\HttpException;
+use PortailAsso\Core\Kernel\Http\Request;
+use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Vues;
+use PortailAsso\Core\Service\Identite\Emetteur;
+use PortailAsso\Core\Service\Identite\GestionApplications;
+
+/**
+ * Paramètres → Applications connectées (administrateur, SPECIFICATION.md §17.1).
+ * Le secret n'apparaît que dans la réponse qui le crée : jamais en session,
+ * jamais en message flash, jamais réaffiché.
+ */
+final class ApplicationsController extends ControleurAbstrait
+{
+    public function __construct(
+        private readonly Vues $vues,
+        private readonly ApplicationDepot $applications,
+        private readonly GestionApplications $gestion,
+        private readonly Emetteur $emetteur,
+    ) {
+    }
+
+    public function liste(Request $requete): Response
+    {
+        return $this->vues->reponse('admin/applications/liste.html.twig', [
+            'applications' => $this->applications->toutes(),
+            'decouverte' => $this->emetteur->adresse($requete).'/.well-known/openid-configuration',
+            'disponible' => $this->emetteur->disponible($requete),
+        ], $requete);
+    }
+
+    public function nouvelle(Request $requete): Response
+    {
+        return $this->formulaire($requete, null, ['nom' => '', 'adresses' => '', 'role' => Role::Benevole->value, 'active' => true], []);
+    }
+
+    public function creer(Request $requete): Response
+    {
+        $saisie = $this->saisie($requete);
+        [$application, $secret, $erreurs] = $this->gestion->creer($saisie, $this->utilisateur($requete));
+        if (null === $application || null === $secret) {
+            return $this->formulaire($requete, null, $saisie + ['active' => true], $erreurs, 422);
+        }
+
+        return $this->secret($requete, $application, $secret, 'core.applications.secret.cree');
+    }
+
+    public function fiche(Request $requete, string $id): Response
+    {
+        $application = $this->trouver($id);
+
+        return $this->formulaire($requete, $application, [
+            'nom' => $application->nom,
+            'adresses' => implode("\n", $application->adressesRetour),
+            'role' => $application->roleMinimal->value,
+            'active' => $application->active,
+            'version' => $application->version,
+        ], []);
+    }
+
+    public function modifier(Request $requete, string $id): Response
+    {
+        $application = $this->trouver($id);
+        $saisie = $this->saisie($requete) + ['active' => $requete->post('active'), 'version' => $requete->post('version')];
+        $erreurs = $this->gestion->modifier($application, $saisie, $this->utilisateur($requete));
+        if (isset($erreurs['version'])) {
+            return $this->formulaire($requete, $application, $saisie + ['active' => '1' === $saisie['active'], 'version' => $application->version], $erreurs, 409);
+        }
+        if ([] !== $erreurs) {
+            return $this->formulaire($requete, $application, $saisie + ['active' => '1' === $saisie['active']], $erreurs, 422);
+        }
+
+        return $this->rediriger($requete, '/admin/applications', 'core.applications.enregistree');
+    }
+
+    public function renouvelerSecret(Request $requete, string $id): Response
+    {
+        $application = $this->trouver($id);
+        if ('1' !== $requete->post('confirmer')) {
+            return $this->rediriger($requete, '/admin/applications/'.$application->id, 'core.applications.erreurs.confirmer', 'erreur');
+        }
+
+        return $this->secret($requete, $application, $this->gestion->renouvelerSecret($application, $this->utilisateur($requete)), 'core.applications.secret.renouvele');
+    }
+
+    private function secret(Request $requete, Application $application, string $secret, string $titre): Response
+    {
+        return $this->vues->reponse('admin/applications/secret.html.twig', [
+            'application' => $application,
+            'secret' => $secret,
+            'titre' => $titre,
+            'decouverte' => $this->emetteur->adresse($requete).'/.well-known/openid-configuration',
+        ], $requete)->avecEntete('Cache-Control', 'no-store');
+    }
+
+    /** @return array<string, mixed> */
+    private function saisie(Request $requete): array
+    {
+        return [
+            'nom' => \is_string($requete->post('nom')) ? $requete->post('nom') : '',
+            'adresses' => \is_string($requete->post('adresses')) ? $requete->post('adresses') : '',
+            'role' => \is_string($requete->post('role')) ? $requete->post('role') : '',
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $valeurs
+     * @param array<string, string> $erreurs
+     */
+    private function formulaire(Request $requete, ?Application $application, array $valeurs, array $erreurs, int $statut = 200): Response
+    {
+        return $this->vues->reponse('admin/applications/formulaire.html.twig', [
+            'application' => $application,
+            'valeurs' => $valeurs,
+            'erreurs' => $erreurs,
+            'roles' => array_map(static fn (Role $r): string => $r->value, Role::cases()),
+            'http_autorise' => $this->emetteur->httpAutorise(),
+        ], $requete, $statut);
+    }
+
+    private function trouver(string $id): Application
+    {
+        return $this->applications->parId((int) $id) ?? throw HttpException::introuvable();
+    }
+}

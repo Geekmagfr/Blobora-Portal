@@ -45,6 +45,9 @@ final class PermissionsNoyau
     /** Écran Maintenance : contrôles, réparations, fichiers orphelins (administrateur, SECURITY.md). */
     public const MAINTENANCE_GERER = 'core.entretien.gerer';
 
+    /** Applications connectées au fournisseur d'identité (administrateur, SPECIFICATION.md §17.1). */
+    public const APPLICATIONS_GERER = 'core.application.gerer';
+
     /** @return array<string, string> code => clé de traduction du libellé */
     public static function toutes(): array
     {
@@ -64,6 +67,7 @@ final class PermissionsNoyau
             self::TIERS_EXPORTER => 'core.permissions.tiers_exporter',
             self::DEMO_GERER => 'core.permissions.demo_gerer',
             self::MAINTENANCE_GERER => 'core.permissions.maintenance_gerer',
+            self::APPLICATIONS_GERER => 'core.permissions.application_gerer',
         ];
     }
 
@@ -79,7 +83,7 @@ final class PermissionsNoyau
             Role::Lecteur->value => [self::COMPTE_PERSONNEL],
             Role::Benevole->value => [self::TIERS_CONSULTER, self::TIERS_CREER, self::TIERS_MODIFIER],
             Role::Gestionnaire->value => [self::LISTES_GERER, self::TIERS_ANONYMISER, self::TIERS_EXPORTER, self::CORBEILLE_GERER, self::VUES_PARTAGEES_GERER],
-            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER, self::CHAMPS_GERER, self::DEMO_GERER, self::MAINTENANCE_GERER],
+            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER, self::CHAMPS_GERER, self::DEMO_GERER, self::MAINTENANCE_GERER, self::APPLICATIONS_GERER],
         ];
     }
 }

@@ -32,7 +32,12 @@ final class Route
         private readonly ?string $permission = null,
         private readonly string $composant = 'core',
         private readonly bool $public = false,
+        /** Route publique appelée de serveur à serveur, authentifiée autrement (secret, jeton) : pas de jeton anti-CSRF. */
+        private readonly bool $sansCsrf = false,
     ) {
+        if ($sansCsrf && !$public) {
+            throw new \LogicException('Seule une route publique, authentifiée par ailleurs, peut se passer du jeton anti-CSRF : '.$motif);
+        }
         [$this->regex, $this->nomsParametres] = self::compiler($motif);
     }
 
@@ -91,6 +96,11 @@ final class Route
     public function estPublique(): bool
     {
         return $this->public;
+    }
+
+    public function sansCsrf(): bool
+    {
+        return $this->sansCsrf;
     }
 
     public function composant(): string

@@ -75,8 +75,8 @@ Authentification unique vers les applications de l'association et module **Messa
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
-| 23 ◐ | `phase-23-specification-messagerie` | Spécification : module Messagerie, fournisseur d'identité, groupes, événements diffusés ; ADR 0023–0025 ; critères du jalon 5 | Spécification validée par Eric |
-| 24 ☐ | `phase-24-fournisseur-identite` | Noyau : fournisseur OpenID Connect sur `league/oauth2-server` (code + PKCE) et couche OpenID Connect du noyau (découverte, JWKS, jeton d'identité RS256, `userinfo`), clé de signature, Paramètres → Applications connectées, rôles autorisés ; recette automatisée contre un vrai Nextcloud avec `user_oidc` | Connexion à Nextcloud par le portail sur le VPS ; Lecteur refusé |
+| 23 ☑ | `phase-23-specification-messagerie` | Spécification : module Messagerie, fournisseur d'identité, groupes, événements diffusés ; ADR 0023–0025 ; critères du jalon 5 | Spécification validée par Eric |
+| 24 ◐ | `phase-24-fournisseur-identite` | Noyau : fournisseur OpenID Connect sur `league/oauth2-server` (code + PKCE) et couche OpenID Connect du noyau (découverte, JWKS, jeton d'identité RS256, `userinfo`), clé de signature, Paramètres → Applications connectées, rôles autorisés ; recette automatisée contre un vrai Nextcloud avec `user_oidc` | Connexion à Nextcloud par le portail sur le VPS ; Lecteur refusé |
 | 25 ☐ | `phase-25-groupes` | Noyau : groupes par rôle et groupes libres, transmis préfixés ; fin d'accès et déconnexion back-channel ; `INSTALLATION.md` (configuration de Nextcloud) | Changement de groupe visible dans Nextcloud à la connexion suivante ; compte désactivé déconnecté de Nextcloud |
 | 26 ☐ | `phase-26-messagerie` | Noyau : événements diffusés (boîte d'envoi, réessais). Module Messagerie : réglages, robot Talk signé, diffusions, lien de menu ; événement Stock « objet confié » ; `PRIVACY.md` | Un objet confié enregistré publie un message dans la conversation choisie ; **version 1.1.0** |
 

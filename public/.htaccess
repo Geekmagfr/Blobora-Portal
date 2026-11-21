@@ -4,6 +4,9 @@ DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Transmettre l'en-tête Authorization à PHP (CGI/FPM l'écartent) : fournisseur d'identité, /oidc/*.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
     # Fichiers statiques servis tels quels, tout le reste vers index.php
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule ^ - [L]
@@ -11,7 +14,8 @@ DirectoryIndex index.php
 </IfModule>
 
 # Jamais de fichier caché
-<FilesMatch "^\.">
+# (sauf /.well-known/, chemin normalisé : découverte OpenID Connect du fournisseur d'identité)
+<FilesMatch "^\.(?!well-known$)">
     Require all denied
 </FilesMatch>
 

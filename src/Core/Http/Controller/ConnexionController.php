@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Http\Controller;
 
+use PortailAsso\Core\Domain\Identite\ReglesApplication;
 use PortailAsso\Core\Domain\Securite\Role;
+use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
+use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\Authentification;
 use PortailAsso\Core\Service\ConsultationPublique;
@@ -25,7 +28,29 @@ final class ConnexionController extends ControleurAbstrait
         private readonly ConsultationPublique $consultation,
         private readonly Publications $publications,
         private readonly RouteCollection $routes,
+        private readonly ApplicationDepot $applications,
     ) {
+    }
+
+    /**
+     * Connexion demandée par une application connectée (retour vers /oidc/autoriser) :
+     * le navigateur suivra, après l'envoi du formulaire, la redirection vers
+     * l'application ; son origine doit donc figurer dans « form-action » (CSP).
+     */
+    private function avecOrigineApplication(Response $reponse, string $retour): Response
+    {
+        if (!str_starts_with($retour, '/oidc/autoriser?')) {
+            return $reponse;
+        }
+        parse_str((string) parse_url($retour, PHP_URL_QUERY), $parametres);
+        $application = \is_string($parametres['client_id'] ?? null) ? $this->applications->parClientId($parametres['client_id']) : null;
+        $adresse = $parametres['redirect_uri'] ?? null;
+        if (null === $application || !$application->active || !\is_string($adresse) || !\in_array($adresse, $application->adressesRetour, true)) {
+            return $reponse;
+        }
+        $origine = ReglesApplication::origineDe($adresse);
+
+        return null === $origine ? $reponse : $reponse->avecEntete(SecurityHeadersMiddleware::FORM_ACTION, $origine);
     }
 
     /**
@@ -54,13 +79,15 @@ final class ConnexionController extends ControleurAbstrait
             return Response::redirection('/', 303);
         }
 
-        return $this->vues->reponse('connexion/formulaire.html.twig', [
+        $retour = self::retourSur($requete->query('retour'));
+
+        return $this->avecOrigineApplication($this->vues->reponse('connexion/formulaire.html.twig', [
             'catalogues' => $this->catalogues(),
-            'retour' => self::retourSur($requete->query('retour')),
+            'retour' => $retour,
             'deconnecte' => '1' === $requete->query('deconnecte'),
             'identifiant' => '',
             'erreur' => null,
-        ], $requete);
+        ], $requete), $retour);
     }
 
     public function connecter(Request $requete): Response
@@ -73,13 +100,13 @@ final class ConnexionController extends ControleurAbstrait
 
         $resultat = $this->authentification->connecter($identifiant, $motDePasse, $ip, \is_string($requete->entete('user-agent')) ? $requete->entete('user-agent') : null);
         if (!$resultat->estReussie() || null === $resultat->utilisateur || null === $resultat->session || null === $resultat->jeton) {
-            return $this->vues->reponse('connexion/formulaire.html.twig', [
+            return $this->avecOrigineApplication($this->vues->reponse('connexion/formulaire.html.twig', [
                 'catalogues' => $this->catalogues(),
                 'retour' => $retour,
                 'deconnecte' => false,
                 'identifiant' => $identifiant,
                 'erreur' => $resultat->erreur,
-            ], $requete, 422);
+            ], $requete, 422), $retour);
         }
 
         $contexte = $this->contexte($requete);

@@ -17,6 +17,8 @@
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
         "bacon/bacon-qr-code": "^3.0",
+        "league/oauth2-server": "^9.2",
+        "nyholm/psr7": "^1.8",
         "psr/log": "^3.0",
         "twig/twig": "^3.14"
     },

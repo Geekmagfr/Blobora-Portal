@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Core\Service\Identite;
+
+use PortailAsso\Core\Domain\Identite\Application;
+use PortailAsso\Core\Domain\Identite\ReglesApplication;
+use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
+use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
+
+/**
+ * Paramètres → Applications connectées (SPECIFICATION.md §17.1).
+ *
+ * Le secret est tiré au hasard, montré **une seule fois** à l'administrateur
+ * et conservé haché ; le journal note les changements, jamais le secret.
+ */
+final class GestionApplications
+{
+    public const TYPE = 'core.application';
+
+    public function __construct(
+        private readonly ApplicationDepot $applications,
+        private readonly Connexion $connexion,
+        private readonly JournalWriter $journal,
+        private readonly Emetteur $emetteur,
+    ) {
+    }
+
+    /**
+     * @param array<string, mixed> $saisie nom, adresses, role
+     *
+     * @return array{0: ?Application, 1: ?string, 2: array<string, string>} application, secret en clair, erreurs
+     */
+    public function creer(array $saisie, Utilisateur $auteur): array
+    {
+        [$nom, $adresses, $role, $erreurs] = $this->valider($saisie);
+        if ([] !== $erreurs) {
+            return [null, null, $erreurs];
+        }
+        $secret = self::aleatoire(32);
+        $clientId = bin2hex(random_bytes(16));
+        $id = $this->connexion->transaction(function () use ($nom, $adresses, $role, $clientId, $secret, $auteur): int {
+            $id = $this->applications->creer($nom, $clientId, password_hash($secret, PASSWORD_DEFAULT), $adresses, $role);
+            $this->journal->ecrire($auteur, self::TYPE, 'creation', ['entite_id' => $id, 'entite_code' => $nom, 'contexte' => ['role_minimal' => $role->value, 'adresses' => $adresses]]);
+
+            return $id;
+        });
+
+        return [$this->applications->parId($id), $secret, []];
+    }
+
+    /**
+     * @param array<string, mixed> $saisie nom, adresses, role, active, version
+     *
+     * @return array<string, string> erreurs (vide si enregistré) ; clé « version » en cas de conflit
+     */
+    public function modifier(Application $application, array $saisie, Utilisateur $auteur): array
+    {
+        [$nom, $adresses, $role, $erreurs] = $this->valider($saisie);
+        if ([] !== $erreurs) {
+            return $erreurs;
+        }
+        $active = '1' === ($saisie['active'] ?? null);
+        $version = (int) ($saisie['version'] ?? 0);
+        $changements = array_filter([
+            'nom' => [$application->nom, $nom],
+            'adresses_retour' => [implode(' ', $application->adressesRetour), implode(' ', $adresses)],
+            'role_minimal' => [$application->roleMinimal->value, $role->value],
+            'active' => [$application->active, $active],
+        ], static fn (array $c): bool => $c[0] !== $c[1]);
+
+        $enregistre = $this->connexion->transaction(function () use ($application, $version, $nom, $adresses, $role, $active, $changements, $auteur): bool {
+            if (!$this->applications->modifier($application->id, $version, $nom, $adresses, $role, $active)) {
+                return false;
+            }
+            $this->journal->ecrireModifications($auteur, self::TYPE, $application->id, $nom, $changements);
+
+            return true;
+        });
+
+        return $enregistre ? [] : ['version' => 'core.applications.erreurs.conflit'];
+    }
+
+    /** Nouveau secret (l'ancien cesse aussitôt de fonctionner), montré une seule fois. */
+    public function renouvelerSecret(Application $application, Utilisateur $auteur): string
+    {
+        $secret = self::aleatoire(32);
+        $this->connexion->transaction(function () use ($application, $secret, $auteur): void {
+            $this->applications->remplacerSecret($application->id, password_hash($secret, PASSWORD_DEFAULT));
+            $this->journal->ecrire($auteur, self::TYPE, 'secret_renouvele', ['entite_id' => $application->id, 'entite_code' => $application->nom]);
+        });
+
+        return $secret;
+    }
+
+    /**
+     * @param array<string, mixed> $saisie
+     *
+     * @return array{0: string, 1: list<string>, 2: \PortailAsso\Core\Domain\Securite\Role, 3: array<string, string>}
+     */
+    private function valider(array $saisie): array
+    {
+        [$nom, $erreurNom] = ReglesApplication::nom(\is_string($saisie['nom'] ?? null) ? $saisie['nom'] : '');
+        [$adresses, $erreurAdresses] = ReglesApplication::adressesRetour(\is_string($saisie['adresses'] ?? null) ? $saisie['adresses'] : '', $this->emetteur->httpAutorise());
+
+        return [$nom, $adresses, ReglesApplication::role($saisie['role'] ?? null), array_filter(['nom' => $erreurNom, 'adresses' => $erreurAdresses])];
+    }
+
+    private static function aleatoire(int $octets): string
+    {
+        return rtrim(strtr(base64_encode(random_bytes($octets)), '+/', '-_'), '=');
+    }
+}

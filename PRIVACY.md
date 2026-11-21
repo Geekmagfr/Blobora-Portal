@@ -28,6 +28,10 @@ Les modèles sont à adapter : ils ne remplacent pas l'avis d'un conseil juridiq
 
 Identifiant, nom affiché, e-mail facultatif, mot de passe **haché** (jamais lisible), rôle, dates de connexion. Les adresses IP ne servent qu'à bloquer les essais de mot de passe répétés et sont effacées après 30 jours.
 
+### Applications connectées (Nextcloud…)
+
+Quand un membre se connecte à une application connectée avec son compte du portail, le portail transmet à cette application : un identifiant opaque propre à l'application, son nom affiché et son e-mail s'il en a un. Rien d'autre. Ce que l'application conserve ensuite (compte, messages) relève de son propre traitement et doit figurer au registre.
+
 ### Les photos
 
 Les photos d'objets sont réduites et débarrassées de **toutes leurs métadonnées** (dont la position GPS) dès leur envoi. Évitez de photographier des personnes.

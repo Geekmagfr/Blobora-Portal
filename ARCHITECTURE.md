@@ -227,6 +227,10 @@ Cache : `Cache-Control: public, max-age=300`, `ETag` ; CORS limité aux origines
 
 ---
 
+### 9.1. Fournisseur d'identité (phase 24)
+
+`IdentiteController` (`/.well-known/openid-configuration`, `/oidc/*`) s'appuie sur `ServeurIdentite`, qui assemble `league/oauth2-server` avec les dépôts du noyau (`Infrastructure/Identite/Oauth`) ; la couche OpenID Connect (`JetonIdentite`, `ClesSignature`, `SujetOpaque`, `ReponseJeton`) et la passerelle PSR-7 (`PasserellePsr7`) sont dans `Service/Identite`. Les secrets en base sont chiffrés par `Infrastructure/Securite/Chiffreur` (clé dérivée de `app.cle` par usage). Détails : `API.md` §2, ADR 0023.
+
 ## 10. Plugin WordPress `portail-asso-wp`
 
 - Dossier `wp-plugin/portail-asso-wp/` du dépôt (publiable séparément), licence GPLv2+, aucune dépendance au code du portail.

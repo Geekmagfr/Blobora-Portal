@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Core\Infrastructure\Identite;
+
+use PortailAsso\Core\Domain\Identite\Application;
+use PortailAsso\Core\Domain\Securite\Role;
+use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+
+/** Table `applications_connectees` (DATABASE.md, migration core/0010). */
+final class ApplicationDepot
+{
+    private const COLONNES = 'id, nom, client_id, adresses_retour, role_minimal, active, version, cree_le';
+
+    public function __construct(private readonly Connexion $connexion)
+    {
+    }
+
+    /** @return list<Application> */
+    public function toutes(): array
+    {
+        $lignes = $this->connexion->pdo()->query('SELECT '.self::COLONNES.' FROM applications_connectees ORDER BY active DESC, nom')->fetchAll();
+
+        return array_map(self::hydrater(...), array_values(array_filter($lignes, 'is_array')));
+    }
+
+    public function parId(int $id): ?Application
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT '.self::COLONNES.' FROM applications_connectees WHERE id = :id');
+        $requete->execute(['id' => $id]);
+        $ligne = $requete->fetch();
+
+        return \is_array($ligne) ? self::hydrater($ligne) : null;
+    }
+
+    public function parClientId(string $clientId): ?Application
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT '.self::COLONNES.' FROM applications_connectees WHERE client_id = :client');
+        $requete->execute(['client' => $clientId]);
+        $ligne = $requete->fetch();
+
+        return \is_array($ligne) ? self::hydrater($ligne) : null;
+    }
+
+    public function empreinteSecret(string $clientId): ?string
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT secret_hash FROM applications_connectees WHERE client_id = :client');
+        $requete->execute(['client' => $clientId]);
+        $valeur = $requete->fetchColumn();
+
+        return \is_string($valeur) ? $valeur : null;
+    }
+
+    /** @param list<string> $adresses */
+    public function creer(string $nom, string $clientId, string $empreinte, array $adresses, Role $role): int
+    {
+        $this->connexion->pdo()->prepare(
+            'INSERT INTO applications_connectees (nom, client_id, secret_hash, adresses_retour, role_minimal, active, version, cree_le, modifie_le) '
+            .'VALUES (:nom, :client, :secret, :adresses, :role, 1, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
+        )->execute([
+            'nom' => $nom,
+            'client' => $clientId,
+            'secret' => $empreinte,
+            'adresses' => json_encode($adresses, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'role' => $role->value,
+        ]);
+
+        return (int) $this->connexion->pdo()->lastInsertId();
+    }
+
+    /**
+     * @param list<string> $adresses
+     *
+     * @return bool false en cas de conflit de version (verrouillage optimiste)
+     */
+    public function modifier(int $id, int $version, string $nom, array $adresses, Role $role, bool $active): bool
+    {
+        $requete = $this->connexion->pdo()->prepare(
+            'UPDATE applications_connectees SET nom = :nom, adresses_retour = :adresses, role_minimal = :role, active = :active, '
+            .'version = version + 1, modifie_le = UTC_TIMESTAMP() WHERE id = :id AND version = :version',
+        );
+        $requete->execute([
+            'id' => $id,
+            'version' => $version,
+            'nom' => $nom,
+            'adresses' => json_encode($adresses, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'role' => $role->value,
+            'active' => $active ? 1 : 0,
+        ]);
+
+        return 1 === $requete->rowCount();
+    }
+
+    public function remplacerSecret(int $id, string $empreinte): void
+    {
+        $this->connexion->pdo()->prepare('UPDATE applications_connectees SET secret_hash = :secret, version = version + 1, modifie_le = UTC_TIMESTAMP() WHERE id = :id')
+            ->execute(['id' => $id, 'secret' => $empreinte]);
+    }
+
+    /** @param array<string, mixed> $ligne */
+    private static function hydrater(array $ligne): Application
+    {
+        $adresses = json_decode((string) $ligne['adresses_retour'], true);
+
+        return new Application(
+            id: (int) $ligne['id'],
+            nom: (string) $ligne['nom'],
+            clientId: (string) $ligne['client_id'],
+            adressesRetour: \is_array($adresses) ? array_values(array_map('strval', $adresses)) : [],
+            roleMinimal: Role::tryFrom((string) $ligne['role_minimal']) ?? Role::Admin,
+            active: 1 === (int) $ligne['active'],
+            version: (int) $ligne['version'],
+            creeLe: new \DateTimeImmutable((string) $ligne['cree_le'], new \DateTimeZone('UTC')),
+        );
+    }
+}
