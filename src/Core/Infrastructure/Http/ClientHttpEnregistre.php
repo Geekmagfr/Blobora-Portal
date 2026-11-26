@@ -20,4 +20,13 @@ final class ClientHttpEnregistre implements ClientHttpInterface
 
         return 200;
     }
+
+    /** Statut simulé : 201, ou le contenu du fichier « <fichier>.statut » pour essayer les échecs. */
+    public function posterJson(string $url, array $corps, array $entetes = [], int $delaiSecondes = 5): int
+    {
+        file_put_contents($this->fichier, json_encode(['url' => $url, 'json' => $corps, 'entetes' => $entetes], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);
+        $statut = is_file($this->fichier.'.statut') ? (int) file_get_contents($this->fichier.'.statut') : 201;
+
+        return $statut;
+    }
 }

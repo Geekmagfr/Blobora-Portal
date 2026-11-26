@@ -115,6 +115,22 @@ interface ModuleInterface
     public function publications(Container $conteneur): array;
 
     /**
+     * Événements que le module peut émettre (SPECIFICATION.md §17.3, ADR 0024) :
+     * code préfixé => clés de traduction du libellé et du message (paramètres
+     * {code}, {designation}, {lien}).
+     *
+     * @return array<string, array{libelle: string, message: string}>
+     */
+    public function evenements(): array;
+
+    /**
+     * Destinations qui diffusent les événements (au départ : Talk, module Messagerie).
+     *
+     * @return list<\PortailAsso\Core\Domain\Evenements\DestinationInterface>
+     */
+    public function destinations(Container $conteneur): array;
+
+    /**
      * Commandes `bin/console` du module (nom préfixé par l'identifiant du module).
      *
      * @return list<\PortailAsso\Core\Kernel\Console\CommandeInterface>

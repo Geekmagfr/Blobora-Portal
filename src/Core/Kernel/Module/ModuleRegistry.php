@@ -345,6 +345,28 @@ final class ModuleRegistry
         return $publications;
     }
 
+    /** @return array<string, array{libelle: string, message: string}> événements déclarés par les modules actifs */
+    public function evenements(): array
+    {
+        $evenements = [];
+        foreach ($this->actifs() as $module) {
+            $evenements += $module->evenements();
+        }
+
+        return $evenements;
+    }
+
+    /** @return list<\PortailAsso\Core\Domain\Evenements\DestinationInterface> */
+    public function destinations(Container $conteneur): array
+    {
+        $destinations = [];
+        foreach ($this->actifs() as $module) {
+            array_push($destinations, ...$module->destinations($conteneur));
+        }
+
+        return $destinations;
+    }
+
     /** @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface> */
     public function referencesListes(Container $conteneur): array
     {

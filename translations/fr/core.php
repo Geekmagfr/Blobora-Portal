@@ -370,6 +370,7 @@ return [
             'purge_corbeille' => 'Suppression des fiches restées dans la corbeille au-delà de la durée choisie',
             'maintenance' => 'Maintenance quotidienne (caches recalculés, recherche des fichiers orphelins)',
             'purge_tentatives' => 'Suppression des tentatives de connexion de plus de 30 jours (adresses IP)',
+            'evenements' => 'Envoi des notifications en attente (messagerie) et suppression des envois de plus de 30 jours',
         ],
         'cron' => [
             'titre' => 'Déclenchement par le serveur (recommandé)',
@@ -544,6 +545,7 @@ return [
         'version' => 'version {version}',
         'aide' => 'Activer un module peut demander une mise à jour de la base : le portail passe alors en maintenance jusqu\'à ce que vous l\'appliquiez. Désactiver un module masque ses menus et ses pages ; ses données restent conservées.',
         'enregistrer' => 'Enregistrer les modules',
+        'reglages' => 'Réglages du module {module}',
         'messages' => [
             'enregistres' => 'Modules enregistrés.',
             'mise_a_jour' => 'Module activé : appliquez la mise à jour de la base pour l\'utiliser.',
