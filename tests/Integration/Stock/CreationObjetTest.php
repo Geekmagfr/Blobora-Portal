@@ -60,7 +60,7 @@ final class CreationObjetTest extends StockInstalle
         $nav = $this->benevole();
         $formulaire = $nav->get('/objets/nouveau?famille=velo');
         self::assertStringNotContainsString('name="lieu"', $formulaire->corps(), 'aucun lieu : pas de liste vide');
-        self::assertStringContainsString('<details class="carte nouveau-lieu" id="nouveau-lieu" open>', $formulaire->corps());
+        self::assertStringContainsString('<details class="nouveau-lieu" id="nouveau-lieu" open>', $formulaire->corps());
         self::assertStringContainsString('name="nouveau_lieu"', $formulaire->corps());
 
         $vide = $nav->post('/objets', $this->saisie(), true, '/objets/nouveau?famille=velo');
@@ -86,7 +86,7 @@ final class CreationObjetTest extends StockInstalle
         // Le gestionnaire peut toujours en créer un depuis la fiche (case repliée par défaut).
         $gestionnaire = $this->gestionnaire('/objets/nouveau?famille=velo');
         $page = $gestionnaire->get('/objets/nouveau?famille=velo');
-        self::assertStringContainsString('<details class="carte nouveau-lieu" id="nouveau-lieu">', $page->corps());
+        self::assertStringContainsString('<details class="nouveau-lieu" id="nouveau-lieu">', $page->corps());
         self::assertSame(303, $gestionnaire->post('/objets', $this->saisie(['lieu' => (int) $lieu['id'], 'nouveau_lieu' => 'Cave', 'nouveau_lieu_type' => $this->valeurId('stock.type_lieu', 'local')]), true, '/objets/nouveau?famille=velo')->statut());
         self::assertSame('Cave', $this->ligne("SELECT l.nom FROM stock_objets o JOIN stock_lieux l ON l.id = o.lieu_id WHERE o.code = 'VELO-000002'")['nom'], 'le nouveau lieu remplace celui de la liste');
 
@@ -103,10 +103,9 @@ final class CreationObjetTest extends StockInstalle
         $nav = $this->benevole();
         $formulaire = $nav->get('/objets/nouveau?famille=velo')->corps();
         self::assertStringContainsString('enctype="multipart/form-data"', $formulaire);
-        self::assertStringContainsString('name="photo_camera" type="file" accept="image/*" capture="environment"', $formulaire, 'appareil photo');
-        self::assertMatchesRegularExpression('#<label class="bouton bouton--secondaire" for="champ-photo_camera"><span aria-hidden="true">📷</span> Prendre une photo</label>#', $formulaire, 'un seul bouton « Prendre une photo »');
-        self::assertMatchesRegularExpression('#<script src="/assets/js/photo\.js\?v=[0-9a-f]{10}" defer></script>#', $formulaire);
-        self::assertStringContainsString('name="photo_galerie" type="file" accept="image/*">', $formulaire, 'photo déjà enregistrée (galerie)');
+        // Phase 29 : un seul champ, plusieurs photos ; le téléphone propose appareil photo ou galerie.
+        self::assertStringContainsString('name="photos[]" type="file" accept="image/*" multiple', $formulaire, 'plusieurs photos à la fois');
+        self::assertMatchesRegularExpression('#<script src="/assets/js/ajout-rapide\.js\?v=[0-9a-f]{10}" defer></script>#', $formulaire);
 
         $reponse = $nav->televerser('/objets', $this->saisie(['lieu' => $lieu]), [
             'photo_camera' => Images::jpegAvecGps($this->sources, 2000, 1500),
@@ -124,7 +123,7 @@ final class CreationObjetTest extends StockInstalle
         self::assertStringContainsString('Objet VELO-000002 enregistré, mais la photo a été refusée : Format refusé', html_entity_decode($nav->get('/objets/VELO-000002')->corps()));
 
         // Fiche invalide : rien n'est écrit, et on prévient que la photo est à reprendre.
-        $invalide = $nav->televerser('/objets', $this->saisie(['lieu' => $lieu, 'designation' => '']), ['photo_camera' => Images::jpeg($this->sources, 100, 100)], '/objets/nouveau?famille=velo');
+        $invalide = $nav->televerser('/objets', $this->saisie(['lieu' => $lieu, 'prix_vente_envisage' => 'cher']), ['photo_camera' => Images::jpeg($this->sources, 100, 100)], '/objets/nouveau?famille=velo');
         self::assertSame(422, $invalide->statut());
         self::assertStringContainsString('la photo choisie doit être sélectionnée à nouveau', html_entity_decode($invalide->corps()));
         self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM stock_objets'));

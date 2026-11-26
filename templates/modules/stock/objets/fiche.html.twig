@@ -2,10 +2,13 @@
 
 {% block titre %}{{ objet.code }} — {{ objet.designation }} — {{ parent() }}{% endblock %}
 
-{% block scripts %}<script src="{{ ressource('/assets/js/photo.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ ressource('/assets/js/galerie.js') }}" defer></script><script src="{{ ressource('/assets/js/ajout-rapide.js') }}" defer></script>{% endblock %}
 
 {% block contenu %}
 {% include '@stock/objets/_entete.html.twig' %}
+{% if objet.aCompleter %}
+    <p class="alerte alerte--info">{{ t('stock.ajout_rapide.fiche_a_completer') }}{% if peut('stock.objet.modifier') %} <a href="/objets/{{ objet.code }}/modifier">{{ t('stock.ajout_rapide.completer') }}</a>{% endif %}</p>
+{% endif %}
 {% if erreurs_action.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs_action.general) }}</p>{% endif %}
 {% if sortie %}
     <section class="carte carte--archive" aria-labelledby="titre-sortie" id="sortie">
@@ -78,7 +81,51 @@
     {% if photos is empty %}
         <p class="note">{{ t('stock.photos.aucune') }}</p>
     {% else %}
-        <ul class="galerie">
+        {# Galerie (phase 29) : grande photo, flèches, compteur, vignettes ; « Agrandir » ouvre la visionneuse plein écran (galerie.js).
+           Sans script : la grande photo est la principale et chaque vignette ouvre la photo en taille réelle. #}
+        {% set principale = photos|filter(p => p.principale)|first ?: photos|first %}
+        <div class="diaporama" data-diaporama data-texte-compteur="{{ t('stock.photos.compteur') }}">
+            <div class="diaporama__scene">
+                <a class="diaporama__lien" href="/media/{{ principale.uuid }}" data-diaporama-agrandir>
+                    <img class="diaporama__image" src="/media/{{ principale.uuid }}" alt="{{ t('stock.photos.alt', {numero: 1, code: objet.code}) }}" data-diaporama-image>
+                </a>
+                {% if photos|length > 1 %}
+                    <button type="button" class="diaporama__fleche diaporama__fleche--avant" data-diaporama-pas="-1" hidden><span aria-hidden="true">‹</span><span class="visuellement-cache">{{ t('stock.photos.precedente') }}</span></button>
+                    <button type="button" class="diaporama__fleche diaporama__fleche--apres" data-diaporama-pas="1" hidden><span aria-hidden="true">›</span><span class="visuellement-cache">{{ t('stock.photos.suivante') }}</span></button>
+                {% endif %}
+                <span class="diaporama__compteur" data-diaporama-compteur aria-live="polite">{{ t('stock.photos.compteur', {numero: (photos|keys|filter(i => photos[i].id == principale.id)|first) + 1, total: photos|length}) }}</span>
+                <button type="button" class="diaporama__agrandir" data-diaporama-ouvrir hidden><span aria-hidden="true">⤢</span> {{ t('stock.photos.agrandir') }}</button>
+            </div>
+            {% if photos|length > 1 %}
+                <ul class="diaporama__vignettes">
+                    {% for photo in photos %}
+                        <li><a class="diaporama__vignette" href="/media/{{ photo.uuid }}" data-diaporama-vignette="{{ loop.index0 }}" data-grande="/media/{{ photo.uuid }}"{% if photo.id == principale.id %} aria-current="true"{% endif %}>
+                            <img src="/media/{{ photo.uuid }}/miniature" alt="{{ t('stock.photos.alt', {numero: loop.index, code: objet.code}) }}{{ photo.principale ? ' — ' ~ t('stock.photos.principale') : '' }}" loading="lazy" width="88" height="66">
+                            {% if photo.principale %}<span class="diaporama__etoile" aria-hidden="true">★</span>{% endif %}
+                        </a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <dialog class="visionneuse" data-diaporama-fenetre aria-label="{{ t('stock.photos.visionneuse', {code: objet.code}) }}">
+                <div class="visionneuse__haut">
+                    <span data-diaporama-compteur></span>
+                    <a class="visionneuse__action" href="/media/{{ principale.uuid }}" download data-diaporama-telecharger><span aria-hidden="true">⤓</span> {{ t('stock.photos.telecharger') }}</a>
+                    <form method="dialog"><button class="visionneuse__fermer" type="submit"><span aria-hidden="true">✕</span><span class="visuellement-cache">{{ t('stock.photos.fermer') }}</span></button></form>
+                </div>
+                <div class="visionneuse__scene" data-diaporama-glisser>
+                    <img class="visionneuse__image" src="" alt="" data-diaporama-image-grande>
+                    {% if photos|length > 1 %}
+                        <button type="button" class="diaporama__fleche diaporama__fleche--avant" data-diaporama-pas="-1"><span aria-hidden="true">‹</span><span class="visuellement-cache">{{ t('stock.photos.precedente') }}</span></button>
+                        <button type="button" class="diaporama__fleche diaporama__fleche--apres" data-diaporama-pas="1"><span aria-hidden="true">›</span><span class="visuellement-cache">{{ t('stock.photos.suivante') }}</span></button>
+                    {% endif %}
+                </div>
+                <p class="visionneuse__aide">{{ t('stock.photos.visionneuse_aide') }}</p>
+            </dialog>
+        </div>
+        {% if peut('stock.photo.gerer') and (not sortie or peut('stock.sortie.gerer')) %}
+            <details class="gerer-photos">
+                <summary>{{ t('stock.photos.gerer', {nombre: photos|length}) }}</summary>
+                <ul class="galerie">
             {% for photo in photos %}
                 <li class="galerie__photo{{ photo.principale ? ' galerie__photo--principale' : '' }}" id="photo-{{ photo.id }}">
                     <a href="/media/{{ photo.uuid }}"><img src="/media/{{ photo.uuid }}/miniature" alt="{{ t('stock.photos.alt', {numero: loop.index, code: objet.code}) }}" loading="lazy"></a>
@@ -116,23 +163,22 @@
                 </li>
             {% endfor %}
         </ul>
+            </details>
+        {% endif %}
     {% endif %}
     {% if peut('stock.photo.gerer') and (not sortie or peut('stock.sortie.gerer')) %}
         <div class="carte" id="ajouter-photo">
             <h2>{{ t('stock.photos.actions.ajouter') }}</h2>
-            <div class="photos-ajout">
-                <form method="post" action="/objets/{{ objet.code }}/photos" enctype="multipart/form-data">
-                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
-                    {% include 'composants/bouton_photo.html.twig' with {id: 'photo-camera', nom: 'photo', libelle: 'stock.photos.actions.prendre', envoi_auto: true, requis: true} only %}
-                    <button type="submit" class="bouton bouton--secondaire" data-sans-js><span aria-hidden="true">⤒</span> {{ t('stock.photos.actions.envoyer') }}</button>
-                </form>
-                <form method="post" action="/objets/{{ objet.code }}/photos" enctype="multipart/form-data">
-                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
-                    <label for="photo-fichier">{{ t('stock.photos.fichier') }}</label>
-                    <input id="photo-fichier" name="photo" type="file" accept="image/*" required>
-                    <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⤒</span> {{ t('stock.photos.actions.envoyer') }}</button>
-                </form>
-            </div>
+            <form method="post" action="/objets/{{ objet.code }}/photos" enctype="multipart/form-data" class="ajout-photos" data-envoi-auto>
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <label class="zone-photos__cible zone-photos__cible--compacte" for="photo-fichiers">
+                    <span class="zone-photos__icone" aria-hidden="true">📷</span>
+                    <strong>{{ t('stock.ajout_rapide.photos') }}</strong>
+                    <span class="note">{{ t('stock.photos.aide_multiple', {nombre: photos_max ?? 10}) }}</span>
+                </label>
+                <input id="photo-fichiers" class="zone-photos__champ" name="photos[]" type="file" accept="image/*" multiple required>
+                <button type="submit" class="bouton bouton--secondaire" data-sans-js><span aria-hidden="true">⤒</span> {{ t('stock.photos.actions.envoyer') }}</button>
+            </form>
             <p class="note">{{ t('stock.photos.aide') }}</p>
         </div>
     {% endif %}

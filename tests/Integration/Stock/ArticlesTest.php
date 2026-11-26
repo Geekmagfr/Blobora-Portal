@@ -84,9 +84,10 @@ final class ArticlesTest extends StockInstalle
     public function testCreationEtMouvements(): void
     {
         $nav = $this->benevole();
-        $this->creerArticle($nav, '', [], 422);
-        $this->creerArticle($nav, 'Chambre 26', ['quantite_initiale' => '5'], 422);
-        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM stock_articles'), 'quantité sans lieu : rien de créé');
+        // Ajout rapide (phase 29) : rien n'est obligatoire, mais une saisie invalide reste refusée.
+        $this->creerArticle($nav, '', ['quantite_initiale' => 'beaucoup'], 422);
+        $this->creerArticle($nav, 'Chambre 26', ['prix_unitaire' => 'cher'], 422);
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM stock_articles'), 'saisie invalide : rien de créé');
 
         $code = $this->creerArticle($nav, 'Chambre à air 26', ['quantite_initiale' => '5', 'lieu_initial' => (string) $this->atelier, 'seuil_alerte' => '4']);
         self::assertSame('ART-000001', $code);

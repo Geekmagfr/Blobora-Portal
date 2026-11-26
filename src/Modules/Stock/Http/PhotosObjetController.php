@@ -8,11 +8,13 @@ use PortailAsso\Core\Domain\Fichier\FichierRefuse;
 use PortailAsso\Core\Domain\Fichier\Photo;
 use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Http\Controller\ControleurAbstrait;
+use PortailAsso\Core\Http\Televersements;
 use PortailAsso\Core\Kernel\Environnement;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Traducteur;
 use PortailAsso\Core\Service\PhotoService;
 use PortailAsso\Modules\Stock\Domain\Objet;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
@@ -27,21 +29,32 @@ final class PhotosObjetController extends ControleurAbstrait
         private readonly PhotoService $photos,
         private readonly Kernel $kernel,
         private readonly Policy $policy,
+        private readonly Traducteur $traducteur,
     ) {
     }
 
     public function ajouter(Request $requete, string $code): Response
     {
         $objet = $this->trouver($code, $requete);
-        $fichier = $requete->fichiers()['photo'] ?? null;
+        // `photos[]` : plusieurs photos d'un coup (phase 29) ; `photo` : un seul fichier.
+        $fichiers = Televersements::choisis($requete->fichiers(), ['photos', 'photo'], ObjetsController::PHOTOS_MAX);
+        $ajoutees = 0;
         try {
-            // Origine (is_uploaded_file) toujours vérifiée, sauf en environnement de test.
-            $this->photos->ajouter(GestionObjets::TYPE, $objet->id, $objet->code, \is_array($fichier) ? $fichier : [], $this->utilisateur($requete), Environnement::Test !== $this->kernel->config()->environnement());
+            foreach ([] === $fichiers ? [[]] : $fichiers as $fichier) {
+                // Origine (is_uploaded_file) toujours vérifiée, sauf en environnement de test.
+                $this->photos->ajouter(GestionObjets::TYPE, $objet->id, $objet->code, $fichier, $this->utilisateur($requete), Environnement::Test !== $this->kernel->config()->environnement());
+                ++$ajoutees;
+            }
         } catch (FichierRefuse $e) {
+            if ($ajoutees > 0) {
+                return $this->rediriger($requete, '/objets/'.$objet->code.'#photos', 'stock.photos.messages.ajoutees_puis_refus', 'erreur',
+                    ['nombre' => $ajoutees, 'raison' => $this->traducteur->t($e->cleMessage, $e->parametres)]);
+            }
+
             return $this->rediriger($requete, '/objets/'.$objet->code.'#photos', $e->cleMessage, 'erreur', $e->parametres);
         }
 
-        return $this->rediriger($requete, '/objets/'.$objet->code.'#photos', 'stock.photos.messages.ajoutee');
+        return $this->rediriger($requete, '/objets/'.$objet->code.'#photos', $ajoutees > 1 ? 'stock.photos.messages.ajoutees' : 'stock.photos.messages.ajoutee', 'succes', ['nombre' => $ajoutees]);
     }
 
     public function principale(Request $requete, string $code, string $photo): Response

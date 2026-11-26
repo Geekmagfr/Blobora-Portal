@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace PortailAsso\Modules\Stock\Accueil;
 
+use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Kernel\Module\AFaireInterface;
 use PortailAsso\Core\Kernel\Module\ElementAFaire;
 use PortailAsso\Core\Kernel\Module\Urgence;
 use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
+use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Permissions;
 
@@ -29,6 +31,8 @@ final class AFaireStock implements AFaireInterface
 
     public const PIECES = 'stock.pieces_a_recommander';
 
+    public const A_COMPLETER = 'stock.a_completer';
+
     private const NOMBRE = 3;
 
     private function __construct(
@@ -36,13 +40,16 @@ final class AFaireStock implements AFaireInterface
         private readonly PretDepot $prets,
         private readonly InterventionDepot $interventions,
         private readonly ArticleDepot $articles,
+        private readonly ObjetDepot $objets,
+        private readonly Policy $policy,
     ) {
     }
 
     /** @return list<self> */
-    public static function toutes(PretDepot $prets, InterventionDepot $interventions, ArticleDepot $articles): array
+    public static function toutes(PretDepot $prets, InterventionDepot $interventions, ArticleDepot $articles, ObjetDepot $objets, Policy $policy): array
     {
-        return array_map(static fn (string $id): self => new self($id, $prets, $interventions, $articles), [self::RETARDS, self::REPARATIONS, self::A_REMETTRE, self::PIECES]);
+        return array_map(static fn (string $id): self => new self($id, $prets, $interventions, $articles, $objets, $policy),
+            [self::RETARDS, self::REPARATIONS, self::A_REMETTRE, self::PIECES, self::A_COMPLETER]);
     }
 
     public function id(): string
@@ -55,6 +62,8 @@ final class AFaireStock implements AFaireInterface
         return match ($this->id) {
             self::RETARDS, self::A_REMETTRE => Permissions::PRET_CONSULTER,
             self::REPARATIONS => Permissions::INTERVENTION_CONSULTER,
+            // Qui peut compléter : corriger un objet (les pièces sont vérifiées dans elements()).
+            self::A_COMPLETER => Permissions::OBJET_MODIFIER,
             default => Permissions::ARTICLE_CONSULTER,
         };
     }
@@ -67,6 +76,7 @@ final class AFaireStock implements AFaireInterface
             self::RETARDS => $this->prets('en_retard', $jour, Urgence::Urgent, 'stock.a_faire.etiquettes.en_retard', 'stock.a_faire.pret_en_retard', 'stock.a_faire.actions.voir'),
             self::A_REMETTRE => $this->prets('a_remettre', $jour, Urgence::Attention, 'stock.a_faire.etiquettes.a_remettre', 'stock.a_faire.pret_a_remettre', 'stock.a_faire.actions.remettre'),
             self::REPARATIONS => $this->reparations(),
+            self::A_COMPLETER => $this->aCompleter($utilisateur),
             default => $this->pieces(),
         };
     }
@@ -106,6 +116,24 @@ final class AFaireStock implements AFaireInterface
 
         // Urgentes et bloquantes d'abord, puis l'ordre des priorités de l'atelier.
         usort($elements, static fn (ElementAFaire $a, ElementAFaire $b): int => $a->urgence->rang() <=> $b->urgence->rang());
+
+        return $elements;
+    }
+
+    /** @return list<ElementAFaire> fiches ajoutées rapidement, à relire (ADR 0027) */
+    private function aCompleter(Utilisateur $utilisateur): array
+    {
+        $elements = [];
+        $objets = $this->objets->nombreACompleter();
+        if ($objets > 0) {
+            $elements[] = new ElementAFaire(Urgence::Information, 'stock.a_faire.etiquettes.a_completer', 'stock.a_faire.objets_a_completer', ['nombre' => $objets],
+                '/objets?a_completer=1', 'stock.a_faire.actions.completer');
+        }
+        $pieces = $this->policy->autorise($utilisateur, Permissions::ARTICLE_GERER) ? $this->articles->nombreACompleter() : 0;
+        if ($pieces > 0) {
+            $elements[] = new ElementAFaire(Urgence::Information, 'stock.a_faire.etiquettes.a_completer', 'stock.a_faire.pieces_a_completer', ['nombre' => $pieces],
+                '/articles?a_completer=1', 'stock.a_faire.actions.completer');
+        }
 
         return $elements;
     }

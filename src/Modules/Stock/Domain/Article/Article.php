@@ -23,6 +23,8 @@ final readonly class Article
         public bool $supprime,
         /** @var array<string, mixed> valeurs des champs personnalisés */
         public array $champsPerso = [],
+        /** Fiche ajoutée rapidement, complétée par des valeurs par défaut (ADR 0027) */
+        public bool $aCompleter = false,
     ) {
     }
 

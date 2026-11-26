@@ -4,6 +4,30 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 29 — Ajout rapide et galerie de photos (version 1.3.0)
+- **Ajouter un objet en quelques secondes** :
+  - plus aucun champ obligatoire : ce qui reste vide prend une valeur qui dit qu'on ne sait pas encore (état **« À vérifier »**, destination « Indéterminée », catégorie « Autre », don, date du jour, lieu de votre dernier objet) ;
+  - la désignation se construit toute seule (« Vélo VTT Rockrider noir », ou « Vélo à décrire ») ;
+  - seul un objet **confié** exige son propriétaire.
+- **Nouveau formulaire** :
+  - les photos d'abord, plusieurs à la fois ;
+  - type et catégorie en puces à toucher ;
+  - « Déjà rempli pour vous » ;
+  - « Plus de détails » replié ;
+  - **« Enregistrer + un autre »** ;
+  - le propriétaire n'apparaît que pour un objet confié.
+- **Pièces** : seule la désignation se saisit (même elle est facultative) ; quantité 1 au lieu habituel, boutons − / +, « Enregistrer + une autre pièce ».
+- **À compléter** :
+  - les fiches remplies par défaut sont signalées dans « À faire » sur l'accueil, avec un filtre dans les listes et un bandeau sur la fiche ;
+  - la première correction retire la marque.
+- **Galerie de photos** :
+  - grande photo avec flèches, compteur et vignettes ;
+  - **Agrandir** ouvre une visionneuse plein écran (glisser, flèches du clavier, zoom au doigt, télécharger) ;
+  - gestion des photos repliée ;
+  - ajout de plusieurs photos d'un coup.
+- Téléphone : barre d'enregistrement compacte (deux boutons côte à côte).
+- Migration `stock/0013_ajout_rapide` (valeur système `stock.etat/a_verifier`, colonnes `a_completer`). Noyau 1.3.0, Stock 1.3.0.
+
 ## [1.2.1] — 2026-11-26
 
 ### Corrigé

@@ -26,6 +26,7 @@ use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Service\ChampsStock;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleArticles;
 use PortailAsso\Modules\Stock\Service\GestionArticles;
+use PortailAsso\Modules\Stock\Service\SaisieRapide;
 
 /**
  * Articles (SPECIFICATION.md §5) : liste avec « à recommander », fiche avec
@@ -48,6 +49,7 @@ final class ArticlesController extends ControleurAbstrait
         private readonly JournalLecteur $journal,
         private readonly ChampsStock $champs,
         private readonly CorbeilleArticles $corbeille,
+        private readonly SaisieRapide $saisieRapide,
     ) {
     }
 
@@ -57,16 +59,17 @@ final class ArticlesController extends ControleurAbstrait
         $categorie = (int) (\is_string($requete->query('categorie')) ? $requete->query('categorie') : 0);
         $lieu = (int) (\is_string($requete->query('lieu')) ? $requete->query('lieu') : 0);
         $aRecommander = '1' === $requete->query('a_recommander');
+        $aCompleter = '1' === $requete->query('a_completer');
         $page = max(1, (int) (\is_string($requete->query('page')) ? $requete->query('page') : 1));
         $cp = $this->champs->filtres($this->champs->articles(), null, $requete->query('cp'), 'a');
-        [$lignes, $total] = $this->articles->rechercher(['q' => $q, 'categorie' => $categorie, 'lieu' => $lieu, 'a_recommander' => $aRecommander], $page, $cp['conditions']);
+        [$lignes, $total] = $this->articles->rechercher(['q' => $q, 'categorie' => $categorie, 'lieu' => $lieu, 'a_recommander' => $aRecommander, 'a_completer' => $aCompleter], $page, $cp['conditions']);
 
         return $this->vues->reponse('@stock/articles/liste.html.twig', [
             'lignes' => $lignes,
             'total' => $total,
             'page' => $page,
             'pages' => max(1, (int) ceil($total / ArticleDepot::PAR_PAGE)),
-            'filtres' => ['q' => $q, 'categorie' => $categorie, 'lieu' => $lieu, 'a_recommander' => $aRecommander],
+            'filtres' => ['q' => $q, 'categorie' => $categorie, 'lieu' => $lieu, 'a_recommander' => $aRecommander, 'a_completer' => $aCompleter],
             'categories' => $this->gestion->valeursProposees('stock.categorie_article'),
             'lieux' => $this->optionsLieux(false),
             'nombre_a_recommander' => $this->articles->nombreARecommander(),
@@ -78,10 +81,11 @@ final class ArticlesController extends ControleurAbstrait
 
     public function nouveau(Request $requete): Response
     {
-        return $this->formulaire($requete, null, [
-            'etat' => EtatArticle::Neuf->value,
-            'unite' => (string) $this->listes->valeurParCode('stock.unite', 'piece')?->id,
-        ], []);
+        // Ajout rapide (ADR 0027) : quantité 1, lieu habituel, unité « Pièce », état « Neuf » ; la catégorie reste à choisir (« Autre » sinon).
+        $valeurs = $this->saisieRapide->valeursArticle($this->utilisateur($requete));
+        unset($valeurs['categorie']);
+
+        return $this->formulaire($requete, null, $valeurs, []);
     }
 
     public function creer(Request $requete): Response
@@ -89,6 +93,10 @@ final class ArticlesController extends ControleurAbstrait
         [$id, $erreurs] = $this->gestion->creer($requete->toutPost(), $this->utilisateur($requete));
         if (null === $id) {
             return $this->formulaire($requete, null, $this->saisie($requete), $erreurs, 422);
+        }
+
+        if ('autre' === $requete->post('suite')) {
+            return $this->rediriger($requete, '/articles/nouveau', 'stock.ajout_rapide.cree_suivant', 'succes', ['code' => Article::codeDe($id)]);
         }
 
         return $this->rediriger($requete, '/articles/'.Article::codeDe($id), 'stock.articles.messages.cree');

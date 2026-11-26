@@ -81,7 +81,7 @@ Colonnes effectives : `listes` (id, code UNIQUE, libelle, aide NULL, composant, 
 
 Règles (`GestionListes`, ADR 0017) : une valeur `systeme` se renomme mais ne se désactive, ne se supprime ni ne se fusionne ; une valeur utilisée (compté par les modules via `ReferencesListesInterface`) ou cible d'une fusion ne se supprime pas ; la fusion remplace les références dans la même transaction, désactive la valeur et renseigne `fusionne_dans_id` ; une valeur fusionnée ne se réactive pas.
 
-Valeurs système livrées : `stock.etat/hors_service`, `stock.destination/indeterminee`, `stock.mode_entree/confie`, `stock.type_sortie/vendu`, `stock.type_sortie/rendu_proprietaire`, `stock.unite/piece` (utilisées par la logique des phases 6 à 12).
+Valeurs système livrées : `stock.etat/a_verifier` (état par défaut de l'ajout rapide, `stock/0013`), `stock.etat/hors_service`, `stock.destination/indeterminee`, `stock.mode_entree/confie`, `stock.type_sortie/vendu`, `stock.type_sortie/rendu_proprietaire`, `stock.unite/piece` (utilisées par la logique des phases 6 à 12).
 
 ### `lieux`
 | Colonne | Type | Notes |
@@ -151,6 +151,7 @@ tiers_id FK, qualite_id FK listes_valeurs (`qualite_tiers`), depuis_le DATE NULL
 | provenance_id | FK tiers NULL | |
 | prix_vente_envisage | DECIMAL(8,2) NULL | |
 | commentaire | MEDIUMTEXT NULL | |
+| a_completer | TINYINT(1) DEFAULT 0, index | fiche ajoutée rapidement avec des valeurs par défaut (état « À vérifier », catégorie « Autre », désignation « à décrire ») ; remis à 0 à la première correction si l'état n'est plus « À vérifier » (`stock/0013`, ADR 0027) |
 | champs_perso | JSON NULL | `{"code_champ": valeur}` |
 | recherche_texte | TEXT | concaténation (code, désignation, marque, modèle, couleur, n° de série et de marquage, taille, commentaire) recalculée à chaque enregistrement ; recherche par `LIKE` sur chaque mot (insensible à la casse et aux accents par la collation `utf8mb4_unicode_ci`, codes partiels compris) — un index FULLTEXT ne trouve pas les fragments de code |
 | disponibilite_cache | ENUM('disponible','reserve','prete','en_intervention','confie_depose','confie_en_cours','confie_a_recuperer','sorti','corbeille') | cache, voir §9 |
@@ -180,6 +181,7 @@ Champs *filtrables* : colonne virtuelle indexée `cp_<code>` (et index `ix_stock
 | seuil_alerte | DECIMAL(10,2) NULL | |
 | prix_unitaire | DECIMAL(8,2) NULL | indicatif |
 | commentaire | TEXT NULL | |
+| a_completer | TINYINT(1) DEFAULT 0, index | pièce ajoutée rapidement (catégorie « Autre » ou désignation « Pièce à décrire ») ; remis à 0 à la première correction (`stock/0013`, ADR 0027) |
 | champs_perso | JSON NULL | |
 | recherche_texte | TEXT | recherche par LIKE (comme les objets) |
 | version, is_demo, supprime_le, cree_le, modifie_le | | |

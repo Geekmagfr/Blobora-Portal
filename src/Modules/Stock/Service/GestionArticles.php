@@ -52,6 +52,7 @@ final class GestionArticles
         private readonly JournalWriter $journal,
         private readonly ChampsPersonnalises $champs,
         private readonly CiblesChampsStock $cibles,
+        private readonly SaisieRapide $saisieRapide,
     ) {
     }
 
@@ -64,6 +65,8 @@ final class GestionArticles
      */
     public function creer(array $saisie, Utilisateur $auteur): array
     {
+        // Ajout rapide (ADR 0027) : désignation, catégorie, unité et état ont une valeur par défaut.
+        [$saisie, $aCompleter] = $this->saisieRapide->completerArticle($saisie, $auteur);
         [$donnees, $erreurs] = $this->validerFiche($saisie);
         $initiale = null;
         $lieuId = null;
@@ -80,8 +83,11 @@ final class GestionArticles
         if (null === $donnees || [] !== $erreurs) {
             return [null, $erreurs];
         }
-        $id = $this->connexion->transaction(function () use ($donnees, $initiale, $lieuId, $auteur): int {
+        $id = $this->connexion->transaction(function () use ($donnees, $initiale, $lieuId, $auteur, $aCompleter): int {
             $id = $this->articles->creer($donnees, $auteur->id);
+            if ($aCompleter) {
+                $this->articles->definirACompleter($id, true);
+            }
             $this->journal->ecrire($auteur, self::TYPE, 'creation', ['entite_id' => $id, 'entite_code' => Article::codeDe($id), 'contexte' => ['designation' => $donnees->designation]]);
             if (null !== $initiale && null !== $lieuId) {
                 $this->appliquer($id, Article::codeDe($id), TypeMouvementArticle::Entree, $lieuId, $initiale, [], $auteur, null);
@@ -102,6 +108,7 @@ final class GestionArticles
      */
     public function modifier(Article $article, array $saisie, Utilisateur $auteur): array
     {
+        [$saisie] = $this->saisieRapide->completerArticle($saisie, $auteur);
         [$donnees, $erreurs] = $this->validerFiche($saisie, $article);
         if (null === $donnees || [] !== $erreurs) {
             return $erreurs;
@@ -111,6 +118,7 @@ final class GestionArticles
             if (!$this->articles->modifier($article, $version, $donnees)) {
                 throw new OperationRefusee('stock.articles.erreurs.conflit');
             }
+            $this->articles->definirACompleter($article->id, false);
             $this->journal->ecrireModifications($auteur, self::TYPE, $article->id, $article->code, [
                 'designation' => [$article->designation, $donnees->designation],
                 'categorie' => [$this->libelle($article->categorieId), $this->libelle($donnees->categorieId)],

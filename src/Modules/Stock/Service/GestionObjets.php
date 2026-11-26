@@ -68,6 +68,7 @@ final class GestionObjets
         private readonly ChampsPersonnalises $champs,
         private readonly CiblesChampsStock $cibles,
         private readonly EvenementsDiffuses $evenements,
+        private readonly SaisieRapide $saisieRapide,
     ) {
     }
 
@@ -105,6 +106,8 @@ final class GestionObjets
         }
         $nouveauLieu = trim(\is_string($saisie['nouveau_lieu'] ?? null) ? $saisie['nouveau_lieu'] : '');
         $creerLieu = '' !== $nouveauLieu;
+        // Ajout rapide (ADR 0027) : ce qui est laissé vide prend une valeur par défaut.
+        [$saisie, $aCompleter] = $this->saisieRapide->completerObjet($famille, $saisie, $auteur, $creerLieu);
         [$donnees, $erreurs] = ReglesObjet::valider($saisie, self::aujourdhui(), !$creerLieu);
         $erreurs += $this->verifierReferences($famille, $saisie, null, !$creerLieu);
         [$champs, $texteChamps, $erreursChamps] = $this->validerChamps($famille->id, $saisie, []);
@@ -121,7 +124,7 @@ final class GestionObjets
             return [null, $erreurs];
         }
         $donnees = $donnees->avecProprietaire($this->estModeConfie($donnees->modeEntreeId) ? $donnees->proprietaireId : null)->avecChamps($champs, $texteChamps);
-        $id = $this->connexion->transaction(function () use ($famille, $donnees, $auteur, $creerLieu, $lieu): int {
+        $id = $this->connexion->transaction(function () use ($famille, $donnees, $auteur, $creerLieu, $lieu, $aCompleter): int {
             if ($creerLieu) {
                 [$lieuId] = $this->referentiels->creerLieu($lieu, $auteur);
                 $donnees = $donnees->avecLieu((int) $lieuId);
@@ -130,6 +133,9 @@ final class GestionObjets
             $confie = null !== $donnees->proprietaireId;
             $faits = $confie ? new FaitsDisponibilite(confie: true, etapeConfie: EtapeConfie::Depose) : new FaitsDisponibilite();
             $id = $this->objets->creer($code, $famille->id, $donnees, $auteur->id, DisponibiliteCalculator::calculer($faits));
+            if ($aCompleter) {
+                $this->objets->definirACompleter($id, true);
+            }
             if (null !== $donnees->proprietaireId) {
                 $this->mouvements->depotConfie($id, null, $donnees->lieuId, $donnees->proprietaireId, null, $auteur->id);
                 $this->tiers->noterInteraction($donnees->proprietaireId);
@@ -169,8 +175,11 @@ final class GestionObjets
      */
     public function modifier(Objet $objet, array $saisie, Utilisateur $auteur): array
     {
-        [$donnees, $erreurs] = ReglesObjet::valider($saisie, self::aujourdhui());
         $famille = $this->familles->parId($objet->familleId);
+        if (null !== $famille && (!\is_string($saisie['designation'] ?? null) || '' === trim($saisie['designation']))) {
+            $saisie['designation'] = $this->saisieRapide->designation($famille, $saisie);
+        }
+        [$donnees, $erreurs] = ReglesObjet::valider($saisie, self::aujourdhui());
         if (null !== $famille) {
             $erreurs += $this->verifierReferences($famille, $saisie, $objet);
         }
@@ -188,6 +197,8 @@ final class GestionObjets
             if ($objet->lieuId !== $donnees->lieuId) {
                 $this->mouvements->changementLieu($objet->id, $objet->lieuId, $donnees->lieuId, null, $auteur->id);
             }
+            // Relue et corrigée : la fiche n'est plus « à compléter », sauf si l'état reste « À vérifier ».
+            $this->objets->definirACompleter($objet->id, $this->listes->valeurParCode('stock.etat', SaisieRapide::ETAT_A_VERIFIER)?->id === $donnees->etatId);
             $this->journal->ecrireModifications($auteur, self::TYPE, $objet->id, $objet->code, $this->changements($objet, $donnees));
             $this->champs->journaliser($auteur, self::TYPE, $objet->id, $objet->code, $this->cibles->objets(), $objet->champsPerso, $donnees->champsPerso);
         });
