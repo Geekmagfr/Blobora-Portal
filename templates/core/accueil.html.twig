@@ -15,6 +15,19 @@
     {% endif %}
 </section>
 
+{# Bandeau d'installation (phase 28) : caché par défaut ; pwa.js l'affiche sur téléphone si le portail n'est pas déjà installé ni écarté. Sans script, la page /app reste accessible depuis « Plus ». #}
+<section class="bandeau-installation" data-installation-bandeau hidden aria-labelledby="titre-bandeau-installation">
+    <img class="bandeau-installation__icone" src="/pwa/icone-192.png" alt="" width="44" height="44">
+    <p class="bandeau-installation__texte"><strong id="titre-bandeau-installation">{{ t('core.pwa.bandeau.titre') }}</strong><br><span class="note">{{ t('core.pwa.bandeau.texte') }}</span></p>
+    <a class="bouton" href="/app" data-installation-ouvrir><span aria-hidden="true">⬇</span> {{ t('core.pwa.bandeau.installer') }}</a>
+    <button type="button" class="bouton bouton--secondaire bandeau-installation__plus-tard" data-installation-plus-tard>{{ t('core.pwa.bandeau.plus_tard') }}</button>
+</section>
+<dialog class="fenetre-installation" data-installation-fenetre aria-labelledby="titre-fenetre-installation">
+    <h2 id="titre-fenetre-installation" class="fenetre-installation__titre">{{ t('core.pwa.installer.titre') }}</h2>
+    {% include 'pwa/_instructions.html.twig' with {avec_bouton: true, suffixe: '-fenetre'} %}
+    <form method="dialog" class="actions"><button class="bouton bouton--secondaire bouton--large" value="fermer">{{ t('core.pwa.installer.fermer') }}</button></form>
+</dialog>
+
 {% if aucun_module %}
     <p class="note">{{ t('core.accueil.aucun_module') }}</p>
 {% endif %}

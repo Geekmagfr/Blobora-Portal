@@ -12,6 +12,7 @@
     <p>{{ utilisateur.nomAffiche }} <span class="note">· {{ t('core.roles.' ~ utilisateur.role.value) }}</span></p>
     <div class="actions">
         <a class="bouton bouton--secondaire" href="/mot-de-passe"><span aria-hidden="true">🔑</span> {{ t('core.navigation.mot_de_passe') }}</a>
+        <a class="bouton bouton--secondaire" href="/app" data-installation-lien><span aria-hidden="true">⬇</span> {{ t('core.pwa.bandeau.titre') }}</a>
         <a class="bouton bouton--secondaire" href="/a-propos"><span aria-hidden="true">ℹ</span> {{ t('core.a_propos.titre') }}</a>
         <form method="post" action="/deconnexion">
             <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">

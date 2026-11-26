@@ -1394,5 +1394,32 @@ return [
             'texte' => 'Le portail a besoin d\'Internet pour afficher les fiches à jour. Vérifiez la connexion du téléphone puis réessayez.',
             'reessayer' => 'Réessayer',
         ],
+        'bandeau' => [
+            'titre' => 'L\'app de l\'asso sur votre smartphone',
+            'texte' => 'Ouverture en un geste, comme une appli',
+            'installer' => 'Installer',
+            'plus_tard' => 'Plus tard',
+        ],
+        'installer' => [
+            'titre' => 'Installer le portail',
+            'deja' => 'Le portail est déjà installé sur cet appareil.',
+            'fermer' => 'Fermer',
+            'apres' => 'Le portail s\'ouvrira en plein écran, sans barre d\'adresse. Vos droits et votre connexion restent les mêmes.',
+            'android' => [
+                'titre' => 'Android (Chrome, Edge, Samsung Internet)',
+                'direct' => 'Le téléphone propose l\'installation directement.',
+                'bouton' => 'Ajouter à l\'écran d\'accueil',
+                'etape_1' => 'Ouvrez le menu du navigateur (⋮ en haut à droite).',
+                'etape_2' => 'Choisissez « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».',
+                'etape_3' => 'Confirmez avec « Installer ».',
+            ],
+            'ios' => [
+                'titre' => 'iPhone et iPad (Safari)',
+                'intro' => 'Apple ne permet pas de bouton direct : trois gestes suffisent.',
+                'etape_1' => 'Touchez Partager en bas de Safari.',
+                'etape_2' => 'Choisissez « Sur l\'écran d\'accueil ».',
+                'etape_3' => 'Touchez « Ajouter » en haut à droite.',
+            ],
+        ],
     ],
 ];

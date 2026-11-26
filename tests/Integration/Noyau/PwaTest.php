@@ -61,4 +61,30 @@ final class PwaTest extends PortailInstalle
         self::assertNotSame($defaut->corps(), $logo, 'icône tirée du logo');
         self::assertSame([192, 192], \array_slice((array) getimagesizefromstring($logo), 0, 2));
     }
+
+    /** Phase 28 — proposer l'installation sur le téléphone : bandeau, fenêtre, page /app, lien dans « Plus ». */
+    public function testPropositionDInstallation(): void
+    {
+        $anonyme = $this->navigateur(ip: '192.0.2.225');
+        self::assertSame(302, $anonyme->get('/app')->statut(), 'connexion exigée');
+
+        $nav = $this->navigateur(ip: '192.0.2.226');
+        $nav->connecter(self::ADMIN, self::MOT_DE_PASSE);
+        $accueil = $nav->get('/')->corps();
+        // Bandeau caché tant que le script ne l'a pas jugé utile (téléphone, pas installé, pas écarté).
+        self::assertMatchesRegularExpression('#<section class="bandeau-installation" data-installation-bandeau hidden#', $accueil);
+        self::assertStringContainsString('L&#039;app de l&#039;asso sur votre smartphone', $accueil);
+        self::assertStringContainsString('<a class="bouton" href="/app" data-installation-ouvrir>', $accueil, 'sans script : la page /app');
+        self::assertStringContainsString('<dialog class="fenetre-installation" data-installation-fenetre', $accueil);
+        self::assertStringContainsString('<meta name="apple-mobile-web-app-capable" content="yes">', $accueil);
+        self::assertStringContainsString('<script src="/assets/js/pwa.js" defer></script>', $accueil, 'script externe : la CSP reste stricte');
+
+        $page = $nav->get('/app');
+        self::assertSame(200, $page->statut());
+        $texte = (string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($page->corps())));
+        self::assertStringContainsString('Android (Chrome, Edge, Samsung Internet)', $texte);
+        self::assertStringContainsString('iPhone et iPad (Safari) Apple ne permet pas de bouton direct', $texte);
+        self::assertStringContainsString('Touchez « Ajouter » en haut à droite.', $texte);
+        self::assertStringContainsString('href="/app"', $nav->get('/menu')->corps(), 'toujours accessible depuis « Plus »');
+    }
 }
