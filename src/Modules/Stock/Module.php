@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace PortailAsso\Modules\Stock;
 
+use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Http\Middleware\ConsultationPubliqueMiddleware;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
+use PortailAsso\Modules\Stock\Accueil\AFaireStock;
+use PortailAsso\Modules\Stock\Accueil\RechercheStock;
+use PortailAsso\Modules\Stock\Accueil\TuileStock;
 use PortailAsso\Modules\Stock\Console\FixturesObjets;
 use PortailAsso\Modules\Stock\Console\IndexerChamps;
 use PortailAsso\Modules\Stock\Console\RecalculerQuantites;
@@ -34,6 +38,7 @@ use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
 use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LiensTiersStock;
+use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ReferencesListesStock;
 use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
@@ -77,7 +82,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '1.1.0';
+        return '1.2.0';
     }
 
     public function permissions(): array
@@ -90,6 +95,11 @@ final class Module extends ModuleAbstrait
         return Permissions::matrice();
     }
 
+    public function espace(): array
+    {
+        return ['libelle' => 'stock.espace.libelle', 'libelle_court' => 'stock.espace.court', 'icone' => '🚲', 'ordre' => 20];
+    }
+
     public function menu(): array
     {
         return [
@@ -98,10 +108,34 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'stock.navigation.prets', 'route' => 'stock.prets', 'permission' => Permissions::PRET_CONSULTER, 'ordre' => 25],
             ['libelle' => 'stock.navigation.regroupements', 'route' => 'stock.regroupements', 'permission' => Permissions::REGROUPEMENT_CONSULTER, 'ordre' => 27],
             ['libelle' => 'stock.navigation.inventaires', 'route' => 'stock.inventaires', 'permission' => Permissions::INVENTAIRE_POINTER, 'ordre' => 35],
-            ['libelle' => 'stock.navigation.atelier', 'route' => 'stock.atelier', 'permission' => Permissions::INTERVENTION_CONSULTER, 'ordre' => 30],
+            ['libelle' => 'stock.navigation.atelier', 'route' => 'stock.atelier', 'permission' => Permissions::INTERVENTION_CONSULTER, 'ordre' => 26],
             ['libelle' => 'stock.navigation.statistiques', 'route' => 'stock.statistiques', 'permission' => Permissions::STATISTIQUES_CONSULTER, 'ordre' => 45],
-            ['libelle' => 'stock.navigation.referentiels', 'route' => 'stock.referentiels', 'permission' => Permissions::REFERENTIELS_GERER, 'ordre' => 50],
+            ['libelle' => 'stock.navigation.referentiels', 'route' => 'stock.referentiels', 'permission' => Permissions::REFERENTIELS_GERER, 'ordre' => 50,
+                'section' => 'administration', 'icone' => '🗂', 'resume' => 'stock.navigation.referentiels_resume', 'prefixe' => '/stock/'],
         ];
+    }
+
+    public function tuiles(Container $conteneur): array
+    {
+        return [new TuileStock($conteneur->get(TableauDeBordDepot::class), $conteneur->get(PretDepot::class), $conteneur->get(Policy::class))];
+    }
+
+    public function aFaire(Container $conteneur): array
+    {
+        return AFaireStock::toutes($conteneur->get(PretDepot::class), $conteneur->get(InterventionDepot::class), $conteneur->get(ArticleDepot::class));
+    }
+
+    public function actionsRapides(): array
+    {
+        return [
+            ['libelle' => 'stock.actions_rapides.objet', 'route' => 'stock.objets.nouveau', 'icone' => '➕', 'ordre' => 10],
+            ['libelle' => 'stock.actions_rapides.pret', 'route' => 'stock.prets.nouveau', 'icone' => '↗', 'ordre' => 20],
+        ];
+    }
+
+    public function recherches(Container $conteneur): array
+    {
+        return RechercheStock::toutes($conteneur->get(ObjetDepot::class), $conteneur->get(ArticleDepot::class));
     }
 
     public function widgets(Container $conteneur): array

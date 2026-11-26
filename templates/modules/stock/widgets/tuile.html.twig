@@ -1,0 +1,10 @@
+{% if donnees.vide %}
+    <p class="note">{{ t('stock.tuile.vide') }}</p>
+{% else %}
+    <ul class="chiffres">
+        {% for c in donnees.chiffres %}
+            <li><a href="{{ c.url }}"><strong class="chiffres__nombre">{{ c.nombre }}</strong> <span class="chiffres__libelle">{{ t(c.libelle, c.parametres) }}</span></a></li>
+        {% endfor %}
+    </ul>
+{% endif %}
+<p><a href="/espaces/stock">{{ t('stock.tuile.ouvrir') }}</a></p>

@@ -29,7 +29,7 @@ final class Vues
     /** @var array<string, mixed> */
     private array $globales = [];
 
-    /** @var ?\Closure(?Utilisateur): list<array{libelle: string, url: string}> */
+    /** @var ?\Closure(?Utilisateur, Request): array<string, mixed> navigation par espaces (ADR 0026) */
     private ?\Closure $navigation = null;
 
     /** @var (\Closure(Utilisateur, string): bool)|null */
@@ -109,6 +109,7 @@ final class Vues
         $this->autorisation = $autorisation;
     }
 
+    /** @param \Closure(?Utilisateur, Request): array<string, mixed> $navigation */
     public function definirNavigation(\Closure $navigation): void
     {
         $this->navigation = $navigation;
@@ -138,7 +139,7 @@ final class Vues
                     'utilisateur' => $session->utilisateur(),
                     'csrf' => ['champ' => CsrfMiddleware::CHAMP, 'jeton' => $session->jetonCsrf()],
                     'messages' => $session->messagesAAfficher(),
-                    'navigation' => null === $this->navigation ? [] : ($this->navigation)($session->utilisateur()),
+                    'navigation' => null === $this->navigation ? [] : ($this->navigation)($session->utilisateur(), $requete),
                 ];
             }
         }

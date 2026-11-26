@@ -7,7 +7,12 @@ namespace PortailAsso\Modules\Messagerie;
 use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
+use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use PortailAsso\Core\Service\EvenementsDiffuses;
+use PortailAsso\Modules\Messagerie\Accueil\AFaireMessagerie;
+use PortailAsso\Modules\Messagerie\Accueil\TuileMessagerie;
 use PortailAsso\Modules\Messagerie\Http\MessagerieController;
+use PortailAsso\Modules\Messagerie\Service\ReglagesMessagerie;
 use PortailAsso\Modules\Messagerie\Talk\DestinationTalk;
 
 /**
@@ -32,7 +37,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '1.0.0';
+        return '1.1.0';
     }
 
     public function permissions(): array
@@ -45,9 +50,34 @@ final class Module extends ModuleAbstrait
         return Permissions::matrice();
     }
 
+    public function espace(): array
+    {
+        // Espace « externe » : il ouvre Nextcloud Talk ; ses réglages vont en Administration.
+        return ['libelle' => 'messagerie.navigation.messagerie', 'icone' => '💬', 'ordre' => 60, 'route' => 'messagerie.ouvrir', 'externe' => true];
+    }
+
     public function menu(): array
     {
-        return [['libelle' => 'messagerie.navigation.messagerie', 'route' => 'messagerie.ouvrir', 'permission' => Permissions::ACCEDER, 'ordre' => 60]];
+        return [
+            ['libelle' => 'messagerie.navigation.messagerie', 'route' => 'messagerie.ouvrir', 'permission' => Permissions::ACCEDER, 'ordre' => 60],
+            ['libelle' => 'messagerie.navigation.reglages', 'route' => 'messagerie.reglages', 'permission' => Permissions::CONFIGURER, 'ordre' => 61,
+                'section' => 'administration', 'icone' => '💬', 'resume' => 'messagerie.navigation.reglages_resume', 'prefixe' => '/admin/messagerie'],
+        ];
+    }
+
+    public function tuiles(Container $conteneur): array
+    {
+        return [new TuileMessagerie($conteneur->get(ReglagesMessagerie::class), $conteneur->get(EvenementsDiffuses::class), $conteneur->get(ModuleRegistry::class))];
+    }
+
+    public function aFaire(Container $conteneur): array
+    {
+        return [new AFaireMessagerie($conteneur->get(EvenementsDiffuses::class))];
+    }
+
+    public function actionsRapides(): array
+    {
+        return [['libelle' => 'messagerie.actions_rapides.ouvrir', 'route' => 'messagerie.ouvrir', 'icone' => '💬', 'ordre' => 60]];
     }
 
     public function routes(RouteCollection $routes): void

@@ -134,12 +134,15 @@ final class EvenementsDiffuses
     /**
      * Derniers envois vers une destination (écran de réglages du module).
      *
-     * @return list<array{id: int, evenement: string, cible: string, code: string, statut: string, tentatives: int, derniere_erreur: ?string, cree_le: string, envoye_le: ?string}>
+     * Dates en UTC (DateTimeImmutable) : Twig les affiche dans le fuseau du portail.
+     *
+     * @return list<array{id: int, evenement: string, cible: string, code: string, statut: string, tentatives: int, derniere_erreur: ?string, cree_le: \DateTimeImmutable, envoye_le: ?\DateTimeImmutable}>
      */
     public function recents(string $destination, int $limite = 20): array
     {
         $requete = $this->connexion->pdo()->prepare('SELECT id, evenement, cible, donnees, statut, tentatives, derniere_erreur, cree_le, envoye_le FROM evenements_sortants WHERE destination = :destination ORDER BY id DESC LIMIT '.max(1, $limite));
         $requete->execute(['destination' => $destination]);
+        $utc = new \DateTimeZone('UTC');
         $lignes = [];
         foreach ($requete->fetchAll() as $l) {
             $donnees = json_decode((string) $l['donnees'], true);
@@ -151,8 +154,8 @@ final class EvenementsDiffuses
                 'statut' => (string) $l['statut'],
                 'tentatives' => (int) $l['tentatives'],
                 'derniere_erreur' => null !== $l['derniere_erreur'] ? (string) $l['derniere_erreur'] : null,
-                'cree_le' => (string) $l['cree_le'],
-                'envoye_le' => null !== $l['envoye_le'] ? (string) $l['envoye_le'] : null,
+                'cree_le' => new \DateTimeImmutable((string) $l['cree_le'], $utc),
+                'envoye_le' => null !== $l['envoye_le'] ? new \DateTimeImmutable((string) $l['envoye_le'], $utc) : null,
             ];
         }
 

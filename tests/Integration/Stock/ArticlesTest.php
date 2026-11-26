@@ -121,7 +121,8 @@ final class ArticlesTest extends StockInstalle
         self::assertStringContainsString('2,5 pièce en stock', $fiche);
         self::assertStringContainsString('À recommander', $fiche);
         self::assertStringContainsString('Chambre à air 26', self::texte($nav->get('/articles?a_recommander=1')->corps()));
-        self::assertStringContainsString('1 à recommander', self::texte($nav->get('/')->corps()));
+        self::assertStringContainsString('1 à recommander', self::texte($nav->get('/espaces/stock')->corps()));
+        self::assertStringContainsString('1 pièce(s) sous le seuil', self::texte($nav->get('/')->corps()), 'À faire de l\'accueil');
 
         // La base refuse elle-même une quantité négative.
         try {
@@ -231,6 +232,6 @@ final class ArticlesTest extends StockInstalle
         self::assertSame(403, $lecteur->get('/articles/nouveau')->statut());
         self::assertSame(403, $lecteur->post('/articles/'.$article['code'].'/mouvements/entree', ['lieu' => (string) $this->cave, 'quantite' => '1'], true, '/articles')->statut());
         self::assertSame(403, $lecteur->get('/objets/VELO-000001/pieces/recuperer')->statut());
-        self::assertStringContainsString('href="/articles"', $lecteur->get('/')->corps(), 'entrée de menu');
+        self::assertStringContainsString('href="/articles"', $lecteur->get('/espaces/stock')->corps(), 'entrée de menu de l\'espace');
     }
 }

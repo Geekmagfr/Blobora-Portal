@@ -177,7 +177,7 @@ final class InterventionsTest extends StockInstalle
         self::assertSame(['annulee', 'disponible'], [$this->colonne('SELECT statut FROM stock_interventions WHERE id = ?', $urgentTard), $this->dispo($b)]);
 
         // Tableau de bord.
-        self::assertStringContainsString('Faible : 1', self::texte($nav->get('/')->corps()));
+        self::assertStringContainsString('Faible : 1', self::texte($nav->get('/espaces/stock')->corps()));
 
         // Lecteur (tablette de l'atelier) : il consulte, sans aucune action.
         $this->creerCompte('lucie', Role::Lecteur);
@@ -192,7 +192,7 @@ final class InterventionsTest extends StockInstalle
         self::assertSame(403, $lecteur->get('/objets/'.$a.'/interventions/nouvelle')->statut());
         self::assertSame(403, $lecteur->post('/interventions/'.$faible.'/cloturer', ['version' => '1'], true, '/atelier')->statut());
         self::assertStringNotContainsString('/interventions/nouvelle', $lecteur->get('/objets/'.$a)->corps());
-        self::assertStringContainsString('href="/atelier"', $lecteur->get('/')->corps(), 'entrée de menu Atelier');
+        self::assertStringContainsString('href="/atelier"', $lecteur->get('/espaces/stock')->corps(), 'entrée de menu Atelier');
     }
 
     public function testObjetConfieAvanceAvecSesInterventions(): void

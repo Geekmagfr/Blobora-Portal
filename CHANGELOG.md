@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 27 — Espaces et accueil du portail (version 1.2.0)
+- **Nouvel accueil du portail** : bonjour et date, **actions rapides** (Enregistrer un objet, Nouveau prêt, Ouvrir la messagerie, Nouveau tiers), **À faire** qui réunit tous les espaces (prêts en retard, réservations à remettre, interventions ouvertes (urgentes ou bloquantes en premier), pièces à commander, tiers à anonymiser, notifications Talk non publiées), une **tuile** par espace (Stock : disponibles, prêts en cours, atelier ; Messagerie : dernières notifications) et l'**activité récente** du journal (administrateurs).
+- **Navigation par espaces** : Accueil, *Stock et atelier* (Tableau de bord, Objets, Pièces, Prêts, Atelier, Kits et lots, Inventaires, Statistiques), *Messagerie* (ouvre Talk), *Tiers*, puis **Administration**. Les entrées d'un espace ne se déplient que dans cet espace. **Fil d'Ariane** sur chaque page.
+- Le tableau de bord du Stock devient la page d'arrivée de son espace (`/espaces/stock`) ; l'accueil `/` est celui du portail.
+- **Page Administration** (gestionnaire et plus) : utilisateurs, groupes, applications connectées, tiers à anonymiser, réglages des espaces (référentiels du Stock, Messagerie), listes, champs, corbeille, journal, paramètres, consultation publique, maintenance, démonstration — chaque carte selon ses droits. Ces réglages quittent le menu de tous les jours.
+- **En-tête** : recherche globale (objets, pièces, tiers ; un code complet ouvre la fiche) et **menu du compte** (mot de passe, à propos, déconnexion).
+- **Téléphone** : barre en bas (Accueil, Stock, Messagerie, **Ajouter**, **Plus**) ; l'accueil s'affiche tout de suite, sans menu à faire défiler.
+- Pour les modules : `espace()`, `tuiles()`, `aFaire()`, `actionsRapides()`, `recherches()` et entrées de menu `section: administration` (ADR 0026) ; noyau 1.2.0, Stock 1.2.0, Messagerie 1.1.0. Nouvelle permission `core.administration.acceder` (gestionnaire). Aucune migration.
+- Corrigé au passage : heures des notifications Talk affichées en UTC dans les réglages de la Messagerie ; libellés manquants de quelques événements du journal (diffusion, démonstration, maintenance, groupes, secret renouvelé).
+
 ### Corrigé
 - Publication : une release créée depuis le site GitHub (tag créé en même temps) reçoit désormais l'archive au lieu d'échouer (« release already exists ») ; bouton « Run workflow » pour republier un tag existant.
 

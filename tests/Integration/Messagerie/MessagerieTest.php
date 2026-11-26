@@ -103,6 +103,33 @@ final class MessagerieTest extends StockInstalle
         null === $statut ? @unlink($fichier) : file_put_contents($fichier, (string) $statut);
     }
 
+    /** Phase 27 (ADR 0026) : espace externe, tuile de l'accueil, réglages en Administration, À faire des administrateurs. */
+    public function testEspaceTuileEtAdministration(): void
+    {
+        $admin = $this->admin();
+        $accueil = $admin->get('/')->corps();
+        self::assertStringContainsString('La messagerie n&#039;est pas encore reliée à Nextcloud Talk.', $accueil);
+        self::assertMatchesRegularExpression('#href="/messagerie"[^>]*>\s*<span class="navigation__icone" aria-hidden="true">💬</span> Messagerie <span class="navigation__externe">#u', $accueil);
+        self::assertStringContainsString('href="/admin/messagerie"', $admin->get('/admin')->corps(), 'réglages dans Administration');
+
+        $this->configurer($admin);
+        $code = $this->deposer($this->benevole());
+        $texte = self::texte($admin->get('/')->corps());
+        self::assertStringContainsString('Dernières notifications publiées Objet confié à l\'atelier · '.$code, $texte);
+        self::assertStringNotContainsString('non publiée', $texte);
+
+        $this->pdo->exec("UPDATE evenements_sortants SET statut = 'abandonne'");
+        self::assertStringContainsString('Messagerie 1 notification(s) non publiée(s) dans Talk Renvoyer', self::texte($admin->get('/')->corps()));
+        // Le bénévole voit la tuile, pas l'alerte d'administration.
+        $benevole = self::texte($this->benevole()->get('/')->corps());
+        self::assertStringContainsString('Ouvrir Talk', $benevole);
+        self::assertStringNotContainsString('non publiée', $benevole);
+        // Le lecteur n'a pas la messagerie.
+        $lecteur = $this->navigateur(ip: '192.0.2.130');
+        $lecteur->connecter('lea', self::MOT_DE_PASSE);
+        self::assertStringNotContainsString('href="/messagerie"', $lecteur->get('/')->corps());
+    }
+
     public function testObjetConfiePublieDansTalkSansDonneePersonnelle(): void
     {
         $secret = $this->configurer($this->admin());

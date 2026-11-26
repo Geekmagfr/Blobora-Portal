@@ -1,24 +1,60 @@
 {% extends 'base.html.twig' %}
 
 {% block contenu %}
-    <h1>{{ t('core.accueil.titre', {nom: utilisateur.nomAffiche}) }}</h1>
-    {% if a_anonymiser > 0 %}<p class="alerte alerte--alerte"><a href="/tiers/a-anonymiser">{{ t('core.rgpd.rappel', {nombre: a_anonymiser}) }}</a></p>{% endif %}
-    {% if aucun_module %}
-        <p class="note">{{ t('core.accueil.aucun_module') }}</p>
-    {% elseif widgets is empty %}
-        <p>{{ t('core.accueil.introduction') }}</p>
-    {% else %}
-        <div class="tableau-de-bord">
-            {% for widget in widgets %}
-                <section class="carte widget" id="widget-{{ widget.id|replace({'.': '-'}) }}" aria-labelledby="titre-widget-{{ loop.index }}">
-                    <h2 id="titre-widget-{{ loop.index }}">{{ t(widget.titre) }}</h2>
-                    {% if widget.erreur %}
-                        <p class="note">{{ t('core.accueil.widget_indisponible') }}</p>
-                    {% else %}
-                        {% include widget.gabarit with {donnees: widget.donnees} %}
-                    {% endif %}
-                </section>
+<section class="accueil-entete" aria-labelledby="titre-accueil">
+    <div>
+        <p class="note">{{ t('core.dates.jours.' ~ date|date('N')) }} {{ date|date('j') }} {{ t('core.dates.mois.' ~ date|date('n')) }} {{ date|date('Y') }}</p>
+        <h1 id="titre-accueil">{{ t('core.accueil.titre', {nom: utilisateur.nomAffiche}) }}</h1>
+    </div>
+    {% if actions is not empty %}
+        <div class="actions actions-rapides">
+            {% for action in actions %}
+                <a class="bouton{{ loop.first ? '' : ' bouton--secondaire' }}" href="{{ action.url }}"><span aria-hidden="true">{{ action.icone }}</span> {{ t(action.libelle) }}</a>
             {% endfor %}
         </div>
     {% endif %}
+</section>
+
+{% if aucun_module %}
+    <p class="note">{{ t('core.accueil.aucun_module') }}</p>
+{% endif %}
+
+<div class="accueil">
+    <section class="carte accueil__a-faire" aria-labelledby="titre-a-faire">
+        <h2 id="titre-a-faire">{{ t('core.a_faire.titre') }}{% if a_faire is not empty %} <span class="note">· {{ a_faire_total }}</span>{% endif %}</h2>
+        {% if a_faire_erreur %}<p class="note">{{ t('core.accueil.widget_indisponible') }}</p>{% endif %}
+        {% if a_faire is empty %}
+            <p class="note">{{ t('core.a_faire.rien') }}</p>
+        {% else %}
+            <ul class="a-faire">
+                {% for element in a_faire %}
+                    <li class="a-faire__ligne">
+                        <span class="pastille pastille--{{ element.urgence.value == 'urgent' ? 'erreur' : (element.urgence.value == 'attention' ? 'alerte' : 'info') }}">{{ t(element.etiquette) }}</span>
+                        <span class="a-faire__texte">{{ t(element.libelle, element.parametres) }}</span>
+                        <a class="a-faire__action" href="{{ element.url }}">{{ t(element.action) }}<span class="visuellement-cache"> : {{ t(element.libelle, element.parametres) }}</span></a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    {% for tuile in tuiles %}
+        <section class="carte tuile" id="tuile-{{ tuile.id|replace({'.': '-'}) }}" aria-labelledby="titre-tuile-{{ loop.index }}">
+            <h2 id="titre-tuile-{{ loop.index }}">{{ t(tuile.titre) }}</h2>
+            {% if tuile.erreur %}
+                <p class="note">{{ t('core.accueil.widget_indisponible') }}</p>
+            {% else %}
+                {% include tuile.gabarit with {donnees: tuile.donnees} %}
+            {% endif %}
+        </section>
+    {% endfor %}
+
+    {% if activite is not null %}
+        <section class="carte accueil__activite" aria-labelledby="titre-activite">
+            <h2 id="titre-activite">{{ t('core.accueil.activite') }}</h2>
+            {% include 'journal/_evenements.html.twig' with {evenements: activite, avec_entite: true} only %}
+            <p><a href="/admin/journal">{{ t('core.accueil.tout_le_journal') }}</a></p>
+        </section>
+    {% endif %}
+</div>
 {% endblock %}

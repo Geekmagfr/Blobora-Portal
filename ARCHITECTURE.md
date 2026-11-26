@@ -36,6 +36,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 | 0023 | **Le portail, fournisseur d'identité OpenID Connect : `league/oauth2-server` + couche OpenID Connect écrite dans le noyau** | Authentification unique vers Nextcloud et les futures applications, sans serveur de plus (mutualisé) ; le cœur OAuth 2 (code, PKCE, clients) repose sur une bibliothèque éprouvée, la couche OpenID Connect (jeton d'identité, découverte, JWKS, back-channel) reste courte et maîtrisée ; prépare l'API d'écriture authentifiée ; testé contre un vrai Nextcloud | Keycloak/Authentik ; bibliothèque + extension OpenID Connect ; profil entièrement écrit à la main |
 | 0024 | **Événements diffusés par une boîte d'envoi du noyau** | Les modules s'ignorent (Stock ne connaît pas Talk) ; écrit dans la transaction métier, envoyé après validation, réessayé par la tâche planifiée ; aucun échec réseau ne bloque une saisie | Appel direct du service distant ; interrogation des tables d'un autre module |
 | 0025 | **Messagerie : intégrer Nextcloud Talk par un adaptateur, ne pas la développer** | Talk est déjà installé ; un mutualisé ne permet ni temps réel ni notifications mobiles ; l'adaptateur garde Zulip et Matrix possibles | Messagerie maison ; Zulip ; Matrix ; Mattermost et Rocket.Chat (licences) |
+| 0026 | **Navigation par espaces et accueil du portail déclarés par les modules** | Le portail n'est plus l'outil d'un seul module : chaque module déclare son espace, ses réglages (rangés en Administration), ses tuiles, ses « À faire », ses actions rapides et ses sources de recherche ; le noyau assemble selon les droits sans nommer aucun module | Menu à plat groupé ; accueil configurable par l'utilisateur |
 | 0014 | **Routeur, conteneur et console écrits dans le noyau ; dépendances d'exécution limitées à Twig et psr/log** | Besoins simples et stables ; surface d'attaque et maintenance réduites ; archive de distribution légère. Une bibliothèque n'est ajoutée qu'au moment où une phase en a réellement besoin (images, QR codes, PDF) | Routeur et conteneur tiers, `symfony/console` dès le socle |
 
 ---
@@ -50,7 +51,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
  │  authentification unique · utilisateurs & rôles · tiers · journal · fichiers  │
  │  champs personnalisés (mécanisme) · listes de valeurs · paramètres · corbeille│
  │  installation / mise à jour / migrations · tâches planifiées · démo · API base│
- │  tableau de bord (cadre) · menu · thème · PWA                                 │
+ │  accueil · espaces · administration · recherche · thème · PWA               │
  ├────────────────────┬─────────────────────┬────────────────────────────────────┤
  │  Module Stock      │  Module Adhérents   │  Module Dons            (futurs)   │
  │  objets, articles, │  adhésions,         │  dons, reçus fiscaux               │
@@ -59,7 +60,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
  └────────────────────┴─────────────────────┴────────────────────────────────────┘
 ```
 
-Un module est un dossier `src/Modules/<Nom>/` qui expose une classe `Module` déclarant : identifiant, version, dépendances (noyau ≥ x.y, autres modules), routes, permissions et matrice rôle → permissions, entrées de menu, widgets de tableau de bord, migrations (`migrations/<module>/`), jeu de démo, tâches planifiées, hooks (par ex. « un tiers va être anonymisé »), **événements** qu'il peut émettre et **destinations** qui les diffusent (ADR 0024 : Stock émet « objet confié », Messagerie le publie dans Talk, sans que l'un connaisse l'autre). Le noyau découvre les modules, les active ou désactive (`parametres.modules_actifs`), et refuse d'activer un module dont les dépendances manquent. Un module **ne lit jamais les tables d'un autre module** : il passe par les services exposés (`TiersService`, `JournalWriter`, `FichierService`…).
+Un module est un dossier `src/Modules/<Nom>/` qui expose une classe `Module` déclarant : identifiant, version, dépendances (noyau ≥ x.y, autres modules), routes, permissions et matrice rôle → permissions, **espace** et entrées de menu (dans l'espace ou en Administration), widgets du tableau de bord de l'espace, **tuiles, « À faire », actions rapides et sources de recherche de l'accueil** (ADR 0026), migrations (`migrations/<module>/`), jeu de démo, tâches planifiées, hooks (par ex. « un tiers va être anonymisé »), **événements** qu'il peut émettre et **destinations** qui les diffusent (ADR 0024 : Stock émet « objet confié », Messagerie le publie dans Talk, sans que l'un connaisse l'autre). Le noyau découvre les modules, les active ou désactive (`parametres.modules_actifs`), et refuse d'activer un module dont les dépendances manquent. Un module **ne lit jamais les tables d'un autre module** : il passe par les services exposés (`TiersService`, `JournalWriter`, `FichierService`…).
 
 ### 2.2. Flux HTTP
 

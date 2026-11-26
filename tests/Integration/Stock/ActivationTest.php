@@ -32,14 +32,15 @@ final class ActivationTest extends PortailInstalle
         $kernel->demarrer();
         $kernel->conteneur()->get(Migrateur::class)->appliquer();
         self::assertSame(200, $admin->get('/stock/referentiels')->statut());
-        self::assertStringContainsString('href="/stock/referentiels"', $admin->get('/')->corps());
+        self::assertStringContainsString('href="/stock/referentiels"', $admin->get('/admin')->corps());
         self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE entite_type = 'parametre' AND champ = 'modules.actifs'")->fetchColumn());
 
         $admin->get('/admin/parametres');
         self::assertSame(303, $admin->post('/admin/parametres/modules', [], true, '/admin/parametres')->statut());
         $accueil = $admin->get('/');
         self::assertSame(200, $accueil->statut());
-        self::assertStringNotContainsString('/stock/referentiels', $accueil->corps());
+        self::assertStringNotContainsString('/stock/referentiels', $admin->get('/admin')->corps());
+        self::assertSame(404, $admin->get('/espaces/stock')->statut(), 'plus d\'espace Stock');
         self::assertSame(404, $admin->get('/stock/referentiels')->statut());
         self::assertSame(404, $admin->get('/admin/listes/stock.etat')->statut(), 'listes d\'un module inactif masquées');
         self::assertStringNotContainsString('États physiques', $admin->get('/admin/listes')->corps());
