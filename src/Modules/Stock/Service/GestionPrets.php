@@ -361,6 +361,9 @@ final class GestionPrets
                 $erreurs['objets.'.$code] = 'stock.prets.erreurs.objet_inconnu';
             } elseif (true !== $this->familles->parId($objet->familleId)?->pretable) {
                 $erreurs['objets.'.$code] = 'stock.prets.erreurs.famille_non_pretable';
+            } elseif ($objet->aCompleter) {
+                // Décision du 26/11/2026 : une fiche ajoutée rapidement se complète avant d'être prêtée.
+                $erreurs['objets.'.$code] = 'stock.prets.erreurs.a_completer';
             } elseif (Disponibilite::Disponible !== ($disponibilite = $this->disponibilites->calculer($objet))) {
                 $erreurs['objets.'.$code] = 'stock.prets.erreurs.indisponible.'.$disponibilite->value;
             } else {

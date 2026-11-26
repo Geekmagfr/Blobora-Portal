@@ -65,7 +65,7 @@ final class ObjetDepot
     public function pretables(int $limite = 500): array
     {
         $requete = $this->connexion->pdo()->query('SELECT o.code, o.designation FROM stock_objets o JOIN stock_familles f ON f.id = o.famille_id '
-            ."WHERE f.pretable = 1 AND o.disponibilite_cache = 'disponible' AND o.supprime_le IS NULL ORDER BY o.code LIMIT ".$limite);
+            ."WHERE f.pretable = 1 AND o.disponibilite_cache = 'disponible' AND o.a_completer = 0 AND o.supprime_le IS NULL ORDER BY o.code LIMIT ".$limite);
 
         return array_map(static fn (array $l): array => ['code' => (string) $l['code'], 'designation' => (string) $l['designation']], $requete ? $requete->fetchAll(\PDO::FETCH_ASSOC) : []);
     }

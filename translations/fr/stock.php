@@ -66,6 +66,7 @@ return [
         'filtre' => 'À compléter seulement',
         'badge' => 'À compléter',
         'fiche_a_completer' => 'Fiche ajoutée rapidement : certaines valeurs sont celles proposées par défaut.',
+        'pret_bloque' => 'Elle pourra être prêtée une fois complétée.',
         'completer' => 'Compléter la fiche',
     ],
     'actions_rapides' => [
@@ -691,6 +692,7 @@ return [
             'aucun_objet' => 'Indiquez au moins un objet à prêter.',
             'objet_inconnu' => 'aucun objet ne porte ce code.',
             'famille_non_pretable' => 'cette famille d\'objets ne se prête pas.',
+            'a_completer' => 'fiche ajoutée rapidement, à compléter avant de la prêter.',
             'indisponible' => [
                 'reserve' => 'déjà réservé.',
                 'prete' => 'déjà prêté.',

@@ -249,6 +249,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - désignation construite à partir de la catégorie, de la marque et de la couleur ; le lieu suivant est celui du dernier objet ; « Enregistrer + un autre » revient au formulaire (AUTO) ;
   - « À compléter » visible sur l'accueil, dans le filtre et sur la fiche ; une correction le retire sauf si l'état reste « À vérifier » (AUTO) ;
   - objet confié sans propriétaire refusé (AUTO) ;
+  - fiche « à compléter » : ni bouton « Prêter », ni proposition au prêt, prêt refusé avec le motif ; une fois complétée, le prêt passe (AUTO) ;
   - pièce enregistrée avec sa seule désignation : quantité 1 au lieu habituel ; sans rien : « Pièce à décrire » (AUTO) ;
   - plusieurs photos envoyées d'un coup à la création et depuis la fiche ; galerie (compteur, vignettes, visionneuse) (AUTO) ;
   - au téléphone : barre d'enregistrement compacte, puces, aperçu de la désignation, visionneuse (glisser, flèches, Échap) ; axe-core sans violation (manuel) ; sur le VPS : photos prises avec l'appareil du téléphone (VPS).

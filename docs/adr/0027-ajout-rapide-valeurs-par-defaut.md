@@ -66,4 +66,4 @@ Sans script, tout fonctionne. Avec script : aperçu de la désignation, champ «
 - Saisir un vélo prend quelques secondes ; la qualité des données est rattrapée ensuite, de façon visible et comptée.
 - Les valeurs « Autre », « Don », « Indéterminée » peuvent être désactivées ou renommées par un gestionnaire ; à défaut, la première valeur active de la liste est prise.
 - `stock/0013` ajoute la valeur système `stock.etat/a_verifier` et les colonnes `a_completer` (objets, pièces).
-- Un objet « À vérifier » peut encore être prêté (l'état n'est pas une règle de disponibilité aujourd'hui) ; à revoir si l'association le souhaite.
+- Décision d'Eric du 26/11/2026 : **une fiche « à compléter » ne se prête pas**. Elle n'est pas proposée au prêt et un code saisi est refusé. La disponibilité calculée ne change pas : la fiche reste « disponible » dans les listes, mais le prêt attend qu'elle soit complétée.

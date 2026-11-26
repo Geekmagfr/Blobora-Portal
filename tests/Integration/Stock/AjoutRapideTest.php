@@ -95,6 +95,35 @@ final class AjoutRapideTest extends StockInstalle
         self::assertStringNotContainsString('ajouté(s) rapidement', self::texte($nav->get('/')->corps()));
     }
 
+    /** Décision du 26/11/2026 : pas de prêt tant que la fiche n'est pas complétée. */
+    public function testUneFicheACompleterNeSePretePas(): void
+    {
+        $nav = $this->benevole();
+        $this->pdo->exec("INSERT INTO tiers (type, nom, prenom, consentement_le) VALUES ('personne', 'Lemoine', 'Marc', UTC_TIMESTAMP())");
+        $marc = (string) $this->pdo->lastInsertId();
+        $nav->get('/objets/nouveau?famille=velo');
+        self::assertSame(303, $nav->post('/objets', ['famille' => 'velo'], true, '/objets/nouveau?famille=velo')->statut());
+
+        $fiche = $nav->get('/objets/VELO-000001')->corps();
+        self::assertStringNotContainsString('href="/prets/nouveau?objet=VELO-000001"', $fiche, 'pas de bouton « Prêter »');
+        self::assertStringContainsString('Elle pourra être prêtée une fois complétée.', html_entity_decode($fiche));
+        $formulaire = $nav->get('/prets/nouveau')->corps();
+        self::assertStringNotContainsString('VELO-000001', $formulaire, 'absent des objets proposés au prêt');
+
+        $jour = new \DateTimeImmutable('today');
+        $pret = ['objets' => ['VELO-000001'], 'emprunteur' => $marc, 'date_debut' => $jour->format('Y-m-d'), 'date_retour_prevue' => $jour->modify('+7 days')->format('Y-m-d')];
+        $refus = $nav->post('/prets', $pret, true, '/prets/nouveau');
+        self::assertSame(422, $refus->statut());
+        self::assertStringContainsString('VELO-000001 : fiche ajoutée rapidement, à compléter avant de la prêter.', self::texte($refus->corps()));
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM stock_prets'));
+
+        // Complétée (état vérifié) : le prêt passe.
+        $this->pdo->exec("UPDATE stock_objets SET a_completer = 0 WHERE code = 'VELO-000001'");
+        self::assertStringContainsString('href="/prets/nouveau?objet=VELO-000001"', $nav->get('/objets/VELO-000001')->corps());
+        $nav->get('/prets/nouveau');
+        self::assertSame(303, $nav->post('/prets', $pret, true, '/prets/nouveau')->statut());
+    }
+
     public function testUnObjetConfieExigeToujoursSonProprietaire(): void
     {
         $nav = $this->benevole();
