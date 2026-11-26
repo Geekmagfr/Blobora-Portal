@@ -36,5 +36,19 @@
             <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🔑</span> {{ t('core.applications.actions.renouveler') }}</button>
         </form>
     </section>
+    <section class="carte" aria-labelledby="titre-suppression">
+        <h2 id="titre-suppression">{{ t('core.applications.suppression.titre') }}</h2>
+        {% if application.active %}
+            <p>{{ t('core.applications.suppression.suspendre_d_abord') }}</p>
+        {% else %}
+            <p>{{ t('core.applications.suppression.contenu') }}</p>
+            <p class="note">{{ t('core.applications.suppression.nextcloud') }}</p>
+            <form method="post" action="/admin/applications/{{ application.id }}/supprimer">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <label class="case"><input type="checkbox" name="confirmer" value="1" required> {{ t('core.applications.suppression.confirmer', {application: application.nom}) }}</label>
+                <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('core.applications.actions.supprimer') }}</button>
+            </form>
+        {% endif %}
+    </section>
 {% endif %}
 {% endblock %}

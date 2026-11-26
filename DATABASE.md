@@ -414,7 +414,7 @@ id, utilisateur_id FK, cible VARCHAR(40) (liste qualifiée par son composant : `
 ### Fournisseur d'identité (migration `core/0010`, phase 24, ADR 0023)
 
 #### `applications_connectees`
-id, nom VARCHAR(100), client_id CHAR(32) UNIQUE (aléatoire, public), secret_hash VARCHAR(255) (`password_hash` du secret, affiché une seule fois), adresses_retour TEXT (JSON, comparées à l'identique), adresse_deconnexion VARCHAR(500) NULL (déconnexion back-channel, `core/0011`), role_minimal ENUM des rôles (défaut `benevole`), active, version, is_demo, cree_le, modifie_le. Jamais supprimée physiquement par l'interface (suspension).
+id, nom VARCHAR(100), client_id CHAR(32) UNIQUE (aléatoire, public), secret_hash VARCHAR(255) (`password_hash` du secret, affiché une seule fois), adresses_retour TEXT (JSON, comparées à l'identique), adresse_deconnexion VARCHAR(500) NULL (déconnexion back-channel, `core/0011`), role_minimal ENUM des rôles (défaut `benevole`), active, version, is_demo, cree_le, modifie_le. Suspendue d'abord ; une application **suspendue** peut ensuite être supprimée définitivement (confirmation, journal `suppression` avec nom, `client_id` et nombre de comptes connectés ; codes, jetons et `applications_comptes` supprimés en cascade).
 
 #### `oidc_codes` / `oidc_jetons`
 identifiant CHAR(80) PK (attribué par `league/oauth2-server`), application_id FK, utilisateur_id FK (`ON DELETE CASCADE` : un compte n'est jamais supprimé, seulement anonymisé), expire_le, revoque. `oidc_codes.nonce` VARCHAR(255) NULL est rendu dans le jeton d'identité. Code : 60 s, usage unique ; jeton d'accès : 10 min. Purgés par la tâche quotidienne une fois expirés.

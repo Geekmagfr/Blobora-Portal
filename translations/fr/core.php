@@ -1046,6 +1046,15 @@ return [
             'enregistrer' => 'Enregistrer',
             'renouveler' => 'Renouveler le secret',
             'termine' => 'J\'ai recopié le secret',
+            'supprimer' => 'Supprimer définitivement',
+        ],
+        'supprimee' => 'Application supprimée définitivement.',
+        'suppression' => [
+            'titre' => 'Supprimer l\'application',
+            'suspendre_d_abord' => 'Pour supprimer cette application, suspendez-la d\'abord : décochez « Application active » puis enregistrez.',
+            'contenu' => 'La suppression est définitive : l\'application disparaît de la liste, avec ses codes, ses jetons et la liste des comptes qui s\'y sont connectés. Le journal garde la trace de la suppression.',
+            'nextcloud' => 'Pensez à retirer aussi le fournisseur côté Nextcloud : Paramètres d\'administration → OpenID Connect, ou occ user_oidc:provider:delete "<identifiant>".',
+            'confirmer' => 'Je confirme la suppression définitive de « {application} »',
         ],
         'secret' => [
             'cree' => 'Application créée',
@@ -1067,6 +1076,8 @@ return [
             'adresse_deconnexion' => 'L\'adresse de déconnexion doit être complète, en https, sans fragment (#) ni identifiants.',
             'conflit' => 'Quelqu\'un a modifié cette application entre-temps : rechargez la page et recommencez.',
             'confirmer' => 'Cochez la case de confirmation pour renouveler le secret.',
+            'confirmer_suppression' => 'Cochez la case de confirmation pour supprimer l\'application.',
+            'supprimer_active' => 'Suspendez l\'application avant de la supprimer.',
         ],
     ],
     'groupes' => [

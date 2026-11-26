@@ -94,6 +94,26 @@ final class ApplicationDepot
         return 1 === $requete->rowCount();
     }
 
+    /**
+     * Suppression définitive, seulement d'une application suspendue ; ses codes,
+     * jetons et comptes connectés partent avec elle (ON DELETE CASCADE).
+     */
+    public function supprimer(int $id): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('DELETE FROM applications_connectees WHERE id = :id AND active = 0');
+        $requete->execute(['id' => $id]);
+
+        return 1 === $requete->rowCount();
+    }
+
+    public function nombreComptes(int $id): int
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT COUNT(*) FROM applications_comptes WHERE application_id = :id');
+        $requete->execute(['id' => $id]);
+
+        return (int) $requete->fetchColumn();
+    }
+
     public function remplacerSecret(int $id, string $empreinte): void
     {
         $this->connexion->pdo()->prepare('UPDATE applications_connectees SET secret_hash = :secret, version = version + 1, modifie_le = UTC_TIMESTAMP() WHERE id = :id')
