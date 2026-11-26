@@ -242,6 +242,8 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - audit axe-core (WCAG 2.1 AA) sans violation sur l'accueil, l'espace Stock, Prêts, Administration, Plus, Ajouter, la recherche, en largeur ordinateur et téléphone (manuel, script de la phase 22) ;
   - sur le VPS : parcours au téléphone (barre du bas, Ajouter, Plus, menu du compte) et au clavier seul (VPS).
 
+- **Phase 28 — Installer l'app** (`PwaTest::testPropositionDInstallation`) : bandeau caché par défaut, page `/app` réservée aux comptes connectés avec les marches à suivre Android et iPhone, lien depuis « Plus », script externe (CSP inchangée) (AUTO) ; au téléphone émulé : bandeau visible, fenêtre avec la marche iPhone sur Safari iOS et Android ailleurs, « Plus tard » mémorisé, rien sur ordinateur ; axe-core sans violation (manuel) ; sur le VPS en HTTPS : installation directe depuis Chrome Android et en trois gestes sur iPhone, bandeau absent dans l'app installée (VPS).
+
 ### Recette de la 1.0.0 sur le VPS (à cocher par Eric)
 
 Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.sh` puis `bin/console demo:charger --admin <id>` :
