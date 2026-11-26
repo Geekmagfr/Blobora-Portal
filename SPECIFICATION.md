@@ -15,7 +15,7 @@ portail-asso est un **monolithe modulaire** : une seule application, une seule b
 
 | Appartient au **noyau** (sections de ce document) | Appartient au **module Stock** |
 |---|---|
-| Principes généraux (§3), Tiers (§8), Champs personnalisés et listes (§7, mécanisme), Journal (§15), Photos et fichiers (§16), Utilisateurs et rôles (§17), fournisseur d'identité, groupes et événements diffusés (§17.1–§17.3), Consultation publique – cadre (§18), Corbeille – mécanisme (§19), Tableau de bord – cadre (§20), RGPD (§21), Installation / mise à jour / maintenance (§22), Sécurité (§23), Licence (§28) | Objets (§4), Articles (§5), États et disponibilité (§6), Prêts (§9), Interventions (§10), Entrées / sorties / ventes (§11), Lieux et mouvements (§12), Regroupements (§13), Recherche et export (§14), listes publiques d'objets et plugin WordPress (§18), indicateurs du tableau de bord (§20) |
+| Principes généraux (§3), Tiers (§8), Champs personnalisés et listes (§7, mécanisme), Journal (§15), Photos et fichiers (§16), Utilisateurs et rôles (§17), fournisseur d'identité, groupes et événements diffusés (§17.1–§17.3), Consultation publique – cadre (§18), Corbeille – mécanisme (§19), Accueil du portail, espaces, administration et recherche globale – cadre (§20), RGPD (§21), Installation / mise à jour / maintenance (§22), Sécurité (§23), Licence (§28) | Objets (§4), Articles (§5), États et disponibilité (§6), Prêts (§9), Interventions (§10), Entrées / sorties / ventes (§11), Lieux et mouvements (§12), Regroupements (§13), Recherche et export (§14), listes publiques d'objets et plugin WordPress (§18), indicateurs, tuile et « À faire » du Stock (§20) |
 
 Modules prévus ensuite : **Messagerie** (connexion à Nextcloud Talk, notifications ; `modules/messagerie/SPECIFICATION.md`), **Adhérents** (adhésions, cotisations) et **Dons** (dons, reçus fiscaux), chacun avec sa propre spécification (`modules/<nom>/SPECIFICATION.md`). Tant qu'un seul module existe, noyau et Stock sont décrits dans ce fichier ; la partie Stock sera déplacée dans `modules/stock/SPECIFICATION.md` à l'arrivée du deuxième module.
 
@@ -472,7 +472,30 @@ Décisions du 20/11/2026 (phase 16) :
 
 ---
 
-## 20. Tableau de bord
+## 20. Accueil du portail, espaces et tableau de bord
+
+### 20.1. Le portail (noyau) — phase 27, ADR 0026
+
+Le portail est organisé en **espaces** : un par module actif qui en déclare un (Stock et atelier, Messagerie…), plus l'espace **Tiers** du noyau. La navigation montre, selon les droits de chacun : **Accueil**, les **Espaces**, puis **Administration**. Les entrées d'un espace (Objets, Pièces, Prêts…) ne se déplient que dans cet espace ; un espace « externe » (Messagerie) ouvre une autre application et le signale.
+
+**Accueil du portail** (`/`), pour tout compte connecté :
+- la date et un bonjour ;
+- des **actions rapides** déclarées par les modules (Enregistrer un objet, Nouveau prêt, Ouvrir la messagerie) et le noyau (Nouveau tiers), selon les permissions ;
+- **À faire** : ce qui attend une action, tous espaces confondus, le plus urgent d'abord (au plus 3 éléments par source, 8 au total), chaque ligne avec une étiquette, un texte et un lien pour agir ; le rappel RGPD des tiers à anonymiser (§21) y figure pour les gestionnaires ;
+- une **tuile** par espace qui en déclare une (chiffres clés, dernières notifications) ;
+- l'**activité récente** (6 dernières actions du journal, sans les connexions ni le détail champ par champ), réservée à qui peut consulter le journal (administrateurs).
+
+**Tableau de bord d'un espace** (`/espaces/<module>`) : les widgets détaillés du module (§20.2 pour le Stock), page d'arrivée de l'espace.
+
+**Administration** (`/admin`), à partir de **Gestionnaire** (`core.administration.acceder`) : tous les réglages regroupés en cartes — *Personnes et accès* (utilisateurs, groupes, applications connectées, tiers à anonymiser), *Réglages des espaces* (déclarés par les modules : référentiels du Stock, Messagerie), *Données* (listes, champs, corbeille, journal), *Portail* (paramètres, consultation publique, maintenance, démonstration). Chaque carte garde sa propre permission.
+
+**Recherche globale** (en-tête) : objets, pièces et tiers, selon les droits (un lecteur ne cherche pas dans les tiers) ; au moins deux caractères ; un code complet (`VELO-000015`, majuscules ou non) qui désigne une seule fiche l'ouvre directement.
+
+**En-tête** : nom et logo de l'association, recherche, menu du compte (mot de passe, à propos, déconnexion). **Fil d'Ariane** sur toute page d'un espace ou de l'administration (Accueil › Espace › Page).
+
+**Téléphone** (moins de 48rem de large) : la colonne de navigation laisse place à une **barre en bas** — Accueil, les deux premiers espaces, **Ajouter** (actions rapides en grand, `/ajouter`) et **Plus** (`/menu` : toute la navigation dépliée et le compte). L'accueil s'affiche dès l'ouverture, sans menu à faire défiler. Aucun script n'est nécessaire.
+
+### 20.2. Tableau de bord du Stock
 
 Indicateurs : vélos en stock (par disponibilité), accessoires, objets confiés en attente / à récupérer, prêts en cours et **en retard**, interventions ouvertes par priorité, articles **sous le seuil**, objets à vendre, éléments dans la corbeille.
 
@@ -481,6 +504,8 @@ Listes : dernières entrées, derniers prêts et retours, interventions urgentes
 Statistiques simples (jalon 4) : entrées/sorties par mois, ventes (nombre, montant), taux de réemploi, interventions réalisées, pièces consommées. Le reste des statistiques est une évolution (§24).
 
 Phase 22 (décisions du 21/11/2026) : la page **Statistiques** et son export CSV sont réservés aux **gestionnaires et administrateurs** (`stock.statistiques.consulter`). Le **taux de réemploi** vaut (objets vendus + donnés) / objets sortis de l'année, tous motifs confondus. L'application installable (PWA) porte le **nom et le logo de l'association** ; elle n'offre pas de mode hors ligne : sans réseau, une page l'indique, et aucune page connectée n'est gardée sur l'appareil.
+
+Phase 27 : ces widgets forment le **tableau de bord de l'espace Stock** (`/espaces/stock`). Sur l'accueil du portail, le Stock apporte une **tuile** (disponibles par famille, prêts en cours pour qui peut voir les prêts, objets à l'atelier), ses **« À faire »** (prêts en retard, réservations à remettre, réparations urgentes ou bloquantes, pièces sous le seuil — chacun réservé à qui peut voir la liste correspondante) et ses **actions rapides** (Enregistrer un objet, Nouveau prêt). Ses référentiels sont rangés en Administration.
 
 ---
 

@@ -51,6 +51,13 @@ Toutes les options de la messagerie sont réunies sur cette page (décision du 2
 - Les dernières notifications envoyées, en échec ou en attente, avec « Renvoyer ».
 - Aide pas à pas pour l'administrateur Nextcloud (commandes `occ` ci-dessous), affichée avec les valeurs à copier.
 
+### 3.1 bis. Dans le portail réorganisé (phase 27, ADR 0026)
+
+- **Espace « Messagerie »** dans la navigation, marqué « s'ouvre dans Nextcloud » : il mène directement à Talk (Bénévole et plus).
+- **Tuile de l'accueil** : bouton « Ouvrir Talk » et les trois dernières notifications publiées (ou « pas encore reliée à Nextcloud Talk »).
+- **À faire** des administrateurs de la messagerie : notifications abandonnées après 24 h, avec un lien « Renvoyer » vers les réglages.
+- Action rapide « Ouvrir la messagerie » ; les réglages (§3.1) sont une carte de la page **Administration**.
+
 ### 3.2. Côté Nextcloud (fait une fois par l'administrateur, documenté dans `INSTALLATION.md`)
 1. Installer l'application **OpenID Connect user backend** (`user_oidc`), déclarer le portail (adresse de découverte, identifiant et secret affichés par le portail), activer la création des comptes et des groupes. **Pas de liste blanche de groupes** : avec les identifiants uniques de `user_oidc`, elle empêcherait de retirer un membre d'un groupe (constaté en phase 25) ; seuls les comptes créés par le portail reçoivent ses groupes.
 2. Laisser la connexion locale active (instance partagée).
