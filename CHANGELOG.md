@@ -4,11 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### Phase 29 — Ajout rapide et galerie de photos (version 1.3.0)
+## [1.3.0] — 2026-11-27 — Ajout rapide et galerie de photos
+
+Ajouter un objet ou une pièce en quelques secondes, fiches « à compléter », galerie et visionneuse de photos. Noyau 1.3.0, Stock 1.3.0. Migration `stock/0013`.
+
+### Phase 29 — Ajout rapide et galerie de photos
 - **Ajouter un objet en quelques secondes** :
   - plus aucun champ obligatoire : ce qui reste vide prend une valeur qui dit qu'on ne sait pas encore (état **« À vérifier »**, destination « Indéterminée », catégorie « Autre », don, date du jour, lieu de votre dernier objet) ;
   - la désignation se construit toute seule (« Vélo VTT Rockrider noir », ou « Vélo à décrire ») ;
-  - seul un objet **confié** exige son propriétaire.
+  - seul un objet **confié** exige son propriétaire ;
+  - une fiche « à compléter » **ne se prête pas** avant d'être complétée.
 - **Nouveau formulaire** :
   - les photos d'abord, plusieurs à la fois ;
   - type et catégorie en puces à toucher ;
