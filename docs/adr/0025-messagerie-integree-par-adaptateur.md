@@ -1,6 +1,6 @@
 # ADR 0025 — Messagerie : intégrer un outil libre par adaptateur, ne pas la développer
 
-- **Statut :** proposé (phase 23), à valider avec la PR `phase-23-specification-messagerie`
+- **Statut :** accepté (PR #25, 21/11/2026), mis en œuvre en phases 24 à 26
 - **Date :** 21 novembre 2026
 
 ## Contexte

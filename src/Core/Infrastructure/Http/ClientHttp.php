@@ -13,7 +13,21 @@ final class ClientHttp implements ClientHttpInterface
 {
     public function posterFormulaire(string $url, array $champs, int $delaiSecondes = 5): int
     {
-        $corps = http_build_query($champs);
+        return $this->poster($url, http_build_query($champs), ['Content-Type' => 'application/x-www-form-urlencoded'], $delaiSecondes);
+    }
+
+    public function posterJson(string $url, array $corps, array $entetes = [], int $delaiSecondes = 5): int
+    {
+        return $this->poster($url, json_encode($corps, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), ['Content-Type' => 'application/json'] + $entetes, $delaiSecondes);
+    }
+
+    /** @param array<string, string> $entetes */
+    private function poster(string $url, string $corps, array $entetes, int $delaiSecondes): int
+    {
+        $lignes = [];
+        foreach ($entetes + ['Accept' => 'application/json', 'User-Agent' => 'portail-asso'] as $nom => $valeur) {
+            $lignes[] = $nom.': '.str_replace(["\r", "\n"], '', $valeur);
+        }
         if (\function_exists('curl_init')) {
             $curl = curl_init($url);
             if (false === $curl) {
@@ -22,13 +36,12 @@ final class ClientHttp implements ClientHttpInterface
             curl_setopt_array($curl, [
                 CURLOPT_POST => true,
                 CURLOPT_POSTFIELDS => $corps,
-                CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded', 'Accept: application/json'],
+                CURLOPT_HTTPHEADER => $lignes,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_FOLLOWLOCATION => false,
                 CURLOPT_CONNECTTIMEOUT => $delaiSecondes,
                 CURLOPT_TIMEOUT => $delaiSecondes,
                 CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-                CURLOPT_USERAGENT => 'portail-asso',
             ]);
             curl_exec($curl);
             $statut = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
@@ -40,7 +53,7 @@ final class ClientHttp implements ClientHttpInterface
         }
         $contexte = stream_context_create(['http' => [
             'method' => 'POST',
-            'header' => "Content-Type: application/x-www-form-urlencoded\r\nAccept: application/json\r\nUser-Agent: portail-asso\r\n",
+            'header' => implode("\r\n", $lignes)."\r\n",
             'content' => $corps,
             'timeout' => $delaiSecondes,
             'follow_location' => 0,

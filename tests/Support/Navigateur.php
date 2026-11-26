@@ -112,7 +112,9 @@ final class Navigateur
     private function envoyer(string $methode, string $uri, array $donnees, array $entetes = [], array $fichiers = []): Response
     {
         $requete = Request::creer($methode, $uri, $donnees, $entetes + ['Host' => 'portail.test'], $this->cookies, ['REMOTE_ADDR' => $this->ip], $fichiers);
-        $reponse = $this->kernel()->handle($requete);
+        $kernel = $this->kernel();
+        $reponse = $kernel->handle($requete);
+        $kernel->terminer();
         foreach ($reponse->cookies() as $cookie) {
             [$paire] = explode(';', $cookie, 2);
             [$nom, $valeur] = explode('=', $paire, 2);

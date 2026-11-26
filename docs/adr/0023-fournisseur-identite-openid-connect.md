@@ -1,6 +1,6 @@
 # ADR 0023 — Le portail, fournisseur d'identité OpenID Connect : `league/oauth2-server` et une couche OpenID Connect écrite dans le noyau
 
-- **Statut :** proposé (phase 23), à valider avec la PR `phase-23-specification-messagerie` — option choisie par Eric le 21/11/2026
+- **Statut :** accepté (PR #25, 21/11/2026), mis en œuvre en phases 24 à 26 — option choisie par Eric le 21/11/2026
 - **Date :** 21 novembre 2026
 
 ## Contexte

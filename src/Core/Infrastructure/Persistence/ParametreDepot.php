@@ -48,7 +48,8 @@ final class ParametreDepot
                 'valeur' => json_encode($valeur, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 'par' => $auteur?->id,
             ]);
-            $masquee = \in_array($cle, self::MASQUEES, true);
+            // Secrets (même chiffrés) jamais recopiés dans le journal : clés listées ou finissant par « _secret ».
+            $masquee = \in_array($cle, self::MASQUEES, true) || str_ends_with($cle, '_secret');
             $this->journal->ecrire($auteur, 'parametre', 'modification', [
                 'entite_code' => $cle,
                 'champ' => $cle,

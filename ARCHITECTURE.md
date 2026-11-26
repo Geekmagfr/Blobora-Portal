@@ -59,7 +59,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
  └────────────────────┴─────────────────────┴────────────────────────────────────┘
 ```
 
-Un module est un dossier `src/Modules/<Nom>/` qui expose une classe `Module` déclarant : identifiant, version, dépendances (noyau ≥ x.y, autres modules), routes, permissions et matrice rôle → permissions, entrées de menu, widgets de tableau de bord, migrations (`migrations/<module>/`), jeu de démo, tâches planifiées, hooks (par ex. « un tiers va être anonymisé »). Le noyau découvre les modules, les active ou désactive (`parametres.modules_actifs`), et refuse d'activer un module dont les dépendances manquent. Un module **ne lit jamais les tables d'un autre module** : il passe par les services exposés (`TiersService`, `JournalWriter`, `FichierService`…).
+Un module est un dossier `src/Modules/<Nom>/` qui expose une classe `Module` déclarant : identifiant, version, dépendances (noyau ≥ x.y, autres modules), routes, permissions et matrice rôle → permissions, entrées de menu, widgets de tableau de bord, migrations (`migrations/<module>/`), jeu de démo, tâches planifiées, hooks (par ex. « un tiers va être anonymisé »), **événements** qu'il peut émettre et **destinations** qui les diffusent (ADR 0024 : Stock émet « objet confié », Messagerie le publie dans Talk, sans que l'un connaisse l'autre). Le noyau découvre les modules, les active ou désactive (`parametres.modules_actifs`), et refuse d'activer un module dont les dépendances manquent. Un module **ne lit jamais les tables d'un autre module** : il passe par les services exposés (`TiersService`, `JournalWriter`, `FichierService`…).
 
 ### 2.2. Flux HTTP
 

@@ -81,6 +81,9 @@
             <p class="note">{{ t('core.modules.aide') }}</p>
             <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.modules.enregistrer') }}</button>
         </form>
+        {% for module in modules|filter(m => m.reglages) %}
+            <p><a href="{{ module.reglages }}"><span aria-hidden="true">⚙️</span> {{ t('core.modules.reglages', {module: t(module.libelle)}) }}</a></p>
+        {% endfor %}
     {% endif %}
 </section>
 

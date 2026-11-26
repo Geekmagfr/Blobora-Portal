@@ -1,6 +1,6 @@
 # Module Messagerie — Spécification
 
-**Projet :** portail-asso · **Statut :** proposé (phase 23), à valider par Eric · **Date :** 21 novembre 2026
+**Projet :** portail-asso · **Statut :** validé (phase 23), livré en phases 24 à 26 · **Date :** 21 novembre 2026
 
 Le module Messagerie **ne fait pas de messagerie lui-même**. Il relie le portail à une messagerie libre existante (au départ **Nextcloud Talk**) : les membres s'y connectent avec leur compte du portail, retrouvent leurs conversations selon leurs rôles et leurs groupes, et le portail y publie des notifications. Il s'appuie sur trois briques du **noyau** décrites dans `SPECIFICATION.md` §17.1 à §17.3 : fournisseur d'identité, groupes, événements diffusés.
 
@@ -52,12 +52,12 @@ Toutes les options de la messagerie sont réunies sur cette page (décision du 2
 - Aide pas à pas pour l'administrateur Nextcloud (commandes `occ` ci-dessous), affichée avec les valeurs à copier.
 
 ### 3.2. Côté Nextcloud (fait une fois par l'administrateur, documenté dans `INSTALLATION.md`)
-1. Installer l'application **OpenID Connect user backend** (`user_oidc`), déclarer le portail (adresse de découverte, identifiant et secret affichés par le portail), activer la création des comptes et des groupes, **n'accepter que les groupes portant le préfixe** de l'association.
+1. Installer l'application **OpenID Connect user backend** (`user_oidc`), déclarer le portail (adresse de découverte, identifiant et secret affichés par le portail), activer la création des comptes et des groupes. **Pas de liste blanche de groupes** : avec les identifiants uniques de `user_oidc`, elle empêcherait de retirer un membre d'un groupe (constaté en phase 25) ; seuls les comptes créés par le portail reçoivent ses groupes.
 2. Laisser la connexion locale active (instance partagée).
 3. Régler le partage : autocomplétion et partage limités aux membres des mêmes groupes (après accord des autres communautés).
-4. Installer le robot : `occ talk:bot:install "<nom>" "<secret>" "<url>" --feature response`, puis l'activer dans la conversation destinataire.
+4. Installer le robot avec la commande affichée par le portail (`occ talk:bot:install "<nom>" "<secret>" "<url>" --feature=response`), puis l'activer dans chaque conversation destinataire (`occ talk:bot:setup <numéro> <jeton>`).
 
-Les options exactes de `user_oidc` (attribut des groupes, filtre par préfixe, déconnexion back-channel) sont vérifiées pendant les phases 25 et 26 contre la version installée, par une recette sur un Nextcloud réel.
+Le tout est rejoué automatiquement contre Nextcloud 35, `user_oidc` 8.13 et Talk 25 (`tests/e2e/nextcloud.sh`).
 
 ## 4. Comportement
 
@@ -78,7 +78,7 @@ L'accès à Nextcloud lui-même est décidé par le noyau (rôles autorisés de 
 
 ## 6. Données
 
-Tables du module (préfixe `messagerie_`) : `messagerie_reglages` (adresse, nom du robot, `version`), `messagerie_diffusions` (événement, conversation, actif, `version`). Le secret du robot est **chiffré** avec la clé de l'application (`var/config.php`) et n'est jamais réaffiché. Détail du schéma dans `DATABASE.md` avec la migration, en phase 26.
+Table du module : `messagerie_diffusions` (événement, conversation, actif, `version` ; migration `messagerie/0001`). L'adresse de Nextcloud, le nom du robot et son secret sont des paramètres (`messagerie.adresse`, `messagerie.robot_nom`, `messagerie.robot_secret`) : le secret y est **chiffré** avec la clé de l'application (`var/config.php`), n'est jamais réaffiché ni recopié dans le journal. La boîte d'envoi est la table du noyau `evenements_sortants` (`core/0012`). Détail dans `DATABASE.md`.
 
 ## 7. Vie privée
 

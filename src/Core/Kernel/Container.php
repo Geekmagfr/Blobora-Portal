@@ -43,6 +43,12 @@ final class Container
         $this->instances[$id] = $objet;
     }
 
+    /** Le service a-t-il déjà été construit pendant cette requête ? */
+    public function estConstruit(string $id): bool
+    {
+        return isset($this->instances[$id]);
+    }
+
     public function a(string $id): bool
     {
         return isset($this->instances[$id]) || isset($this->fabriques[$id]) || (class_exists($id) && $this->estAutowirable($id));

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('messagerie.module.nom') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('messagerie.module.nom') }}</h1>
+<p>{{ t('messagerie.non_configuree') }}</p>
+{% if peut('messagerie.configurer') %}
+    <p><a class="bouton" href="/admin/messagerie"><span aria-hidden="true">⚙️</span> {{ t('messagerie.titre') }}</a></p>
+{% endif %}
+{% endblock %}

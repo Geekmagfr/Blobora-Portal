@@ -15,4 +15,14 @@ interface ClientHttpInterface
      * @return int statut HTTP (0 si le serveur est injoignable)
      */
     public function posterFormulaire(string $url, array $champs, int $delaiSecondes = 5): int;
+
+    /**
+     * Envoie un corps JSON en POST, avec des en-têtes supplémentaires.
+     *
+     * @param array<string, mixed> $corps
+     * @param array<string, string> $entetes
+     *
+     * @return int statut HTTP (0 si le serveur est injoignable)
+     */
+    public function posterJson(string $url, array $corps, array $entetes = [], int $delaiSecondes = 5): int;
 }

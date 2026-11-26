@@ -232,7 +232,9 @@ final class ParametresController extends ControleurAbstrait
             'jeton_cron' => $jetonCron,
             'jeton_cron_existe' => \is_string($this->parametres->lire('cron.jeton_hash')),
             'url_cron' => null === $jetonCron ? null : rtrim($requete->origine(), '/').'/cron/'.$jetonCron,
-            'modules' => array_map(fn ($m): array => ['id' => $m->id(), 'libelle' => $m->libelle(), 'version' => $m->version(), 'actif' => $this->kernel->modules()->estActif($m->id())], array_values($this->kernel->modules()->disponibles())),
+            // Réglages propres à un module actif : route « <module>.reglages » s'il en déclare une.
+            'modules' => array_map(fn ($m): array => ['id' => $m->id(), 'libelle' => $m->libelle(), 'version' => $m->version(), 'actif' => $this->kernel->modules()->estActif($m->id()),
+                'reglages' => $this->kernel->modules()->estActif($m->id()) && $this->kernel->routes()->aNom($m->id().'.reglages') ? $this->kernel->routes()->url($m->id().'.reglages') : null], array_values($this->kernel->modules()->disponibles())),
             'commande_cron' => null === $jetonCron ? null : '0 * * * * curl -fsS '.rtrim($requete->origine(), '/').'/cron/'.$jetonCron.' >/dev/null',
         ], $requete, $statut);
     }

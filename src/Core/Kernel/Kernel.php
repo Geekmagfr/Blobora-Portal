@@ -59,6 +59,7 @@ use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Service\ConservationDonnees;
+use PortailAsso\Core\Service\EvenementsDiffuses;
 use PortailAsso\Core\Service\FichierService;
 use PortailAsso\Core\Service\GestionChamps;
 use PortailAsso\Core\Service\GestionCorbeille;
@@ -73,6 +74,7 @@ use PortailAsso\Core\Service\Maintenance\GestionMaintenance;
 use PortailAsso\Core\Service\Maintenance\GestionOrphelins;
 use PortailAsso\Core\Service\PhotoService;
 use PortailAsso\Core\Service\Publications;
+use PortailAsso\Core\Taches\EnvoiEvenements;
 use PortailAsso\Core\Taches\Maintenance;
 use PortailAsso\Core\Taches\Planificateur;
 use PortailAsso\Core\Taches\PurgeCorbeille;
@@ -86,7 +88,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.1.0';
 
     private readonly Container $conteneur;
 
@@ -170,6 +172,7 @@ final class Kernel
         date_default_timezone_set($config->chaine('app.fuseau', 'Europe/Paris'));
 
         $c->instance(self::class, $this);
+        $c->instance(Container::class, $c);
         $c->instance(Config::class, $config);
         $c->instance(Environnement::class, $env);
 
@@ -276,7 +279,7 @@ final class Kernel
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
             [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
-                new Maintenance($c->get(GestionMaintenance::class)), ...$registre->taches($c)],
+                new Maintenance($c->get(GestionMaintenance::class)), new EnvoiEvenements($c->get(EvenementsDiffuses::class)), ...$registre->taches($c)],
             $c->get(LoggerInterface::class),
         ));
         $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);
@@ -480,6 +483,22 @@ final class Kernel
 
             $r->get('/cron/{jeton:[a-f0-9]{64}}', [CronController::class, 'executer'], ['nom' => 'core.cron', 'public' => true]);
         }, [], 'core');
+    }
+
+    /**
+     * Après l'envoi de la réponse (public/index.php) : diffuse les événements
+     * émis pendant la requête, sans faire attendre la personne (ADR 0024).
+     * Un échec est réessayé par la tâche planifiée.
+     */
+    public function terminer(): void
+    {
+        try {
+            if ($this->conteneur->estConstruit(EvenementsDiffuses::class) && $this->conteneur->get(EvenementsDiffuses::class)->aEnvoyer()) {
+                $this->conteneur->get(EvenementsDiffuses::class)->envoyerEnAttente();
+            }
+        } catch (\Throwable $e) {
+            $this->conteneur->get(LoggerInterface::class)->error('Envoi des événements après la réponse : {message}', ['message' => $e->getMessage()]);
+        }
     }
 
     public function handle(Request $requete): Response
