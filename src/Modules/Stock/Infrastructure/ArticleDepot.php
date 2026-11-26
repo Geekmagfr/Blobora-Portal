@@ -20,13 +20,24 @@ final class ArticleDepot
 {
     public const PAR_PAGE = 50;
 
-    private const COLONNES = 'a.id, a.code, a.designation, a.categorie_id, a.marque, a.reference, a.unite_id, a.etat, a.seuil_alerte, a.prix_unitaire, a.commentaire, a.version, a.supprime_le, a.champs_perso';
+    private const COLONNES = 'a.id, a.code, a.designation, a.categorie_id, a.marque, a.reference, a.unite_id, a.etat, a.seuil_alerte, a.prix_unitaire, a.commentaire, a.version, a.supprime_le, a.champs_perso, a.a_completer';
 
     /** Total d'un article, tous lieux confondus. */
     private const TOTAL = '(SELECT COALESCE(SUM(q.quantite), 0) FROM stock_articles_quantites q WHERE q.article_id = a.id)';
 
     public function __construct(private readonly Connexion $connexion)
     {
+    }
+
+    /** Marque ou démarque une pièce « à compléter » (ADR 0027). */
+    public function definirACompleter(int $id, bool $aCompleter): void
+    {
+        $this->connexion->pdo()->prepare('UPDATE stock_articles SET a_completer = :valeur WHERE id = :id')->execute(['id' => $id, 'valeur' => $aCompleter ? 1 : 0]);
+    }
+
+    public function nombreACompleter(): int
+    {
+        return (int) $this->connexion->pdo()->query('SELECT COUNT(*) FROM stock_articles WHERE a_completer = 1 AND supprime_le IS NULL')->fetchColumn();
     }
 
     public function parId(int $id): ?Article
@@ -152,7 +163,7 @@ final class ArticleDepot
     /**
      * Liste filtrée : total par article et unité.
      *
-     * @param array{q?: string, categorie?: int, a_recommander?: bool, lieu?: int} $filtres
+     * @param array{q?: string, categorie?: int, a_recommander?: bool, a_completer?: bool, lieu?: int} $filtres
      * @param array{0: list<string>, 1: array<string, int|string|float>} $champs conditions sur les champs personnalisés (FiltresChamps)
      *
      * @return array{0: list<array{article: Article, total: string, unite: string, categorie: string}>, 1: int}
@@ -173,6 +184,9 @@ final class ArticleDepot
         if (($filtres['lieu'] ?? 0) > 0) {
             $where[] = 'EXISTS (SELECT 1 FROM stock_articles_quantites ql WHERE ql.article_id = a.id AND ql.lieu_id = :lieu AND ql.quantite > 0)';
             $parametres['lieu'] = $filtres['lieu'];
+        }
+        if ($filtres['a_completer'] ?? false) {
+            $where[] = 'a.a_completer = 1';
         }
         if ($filtres['a_recommander'] ?? false) {
             $where[] = 'a.seuil_alerte IS NOT NULL AND '.self::TOTAL.' < a.seuil_alerte';
@@ -366,6 +380,7 @@ final class ArticleDepot
             (int) $l['version'],
             null !== $l['supprime_le'],
             ChampsPersonnalises::decoder($l['champs_perso'] ?? null),
+            1 === (int) ($l['a_completer'] ?? 0),
         );
     }
 }

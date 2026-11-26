@@ -82,7 +82,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '1.2.0';
+        return '1.3.0';
     }
 
     public function permissions(): array
@@ -122,7 +122,8 @@ final class Module extends ModuleAbstrait
 
     public function aFaire(Container $conteneur): array
     {
-        return AFaireStock::toutes($conteneur->get(PretDepot::class), $conteneur->get(InterventionDepot::class), $conteneur->get(ArticleDepot::class));
+        return AFaireStock::toutes($conteneur->get(PretDepot::class), $conteneur->get(InterventionDepot::class), $conteneur->get(ArticleDepot::class),
+            $conteneur->get(ObjetDepot::class), $conteneur->get(Policy::class));
     }
 
     public function actionsRapides(): array

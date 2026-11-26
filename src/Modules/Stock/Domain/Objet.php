@@ -38,6 +38,8 @@ final readonly class Objet
         public ?int $sortieId = null,
         /** @var array<string, mixed> valeurs des champs personnalisés (SPECIFICATION.md §7.1) */
         public array $champsPerso = [],
+        /** Fiche ajoutée rapidement, complétée par des valeurs par défaut (ADR 0027) */
+        public bool $aCompleter = false,
     ) {
     }
 

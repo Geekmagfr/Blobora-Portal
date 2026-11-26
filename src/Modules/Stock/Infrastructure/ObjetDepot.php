@@ -18,10 +18,10 @@ final class ObjetDepot
 
     /** Filtres reconnus par rechercher(), tous facultatifs. */
     /** `vue` : vide = en stock (sortis masqués), « archives » = sortis seulement, « tous ». `type_sortie` : archives. */
-    public const FILTRES = ['q', 'famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au', 'vue', 'type_sortie'];
+    public const FILTRES = ['q', 'famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au', 'vue', 'type_sortie', 'a_completer'];
 
     private const COLONNES = 'id, code, famille_id, categorie_id, designation, marque, modele, couleur, numero_serie, numero_marquage, taille, '
-        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le, provenance_id, proprietaire_id, confie_etape, don_propose_le, don_propose_par, sortie_id, champs_perso';
+        .'etat_id, destination_id, detention, lieu_id, date_entree, mode_entree_id, prix_vente_envisage, commentaire, disponibilite_cache, version, supprime_le, provenance_id, proprietaire_id, confie_etape, don_propose_le, don_propose_par, sortie_id, champs_perso, a_completer';
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -88,6 +88,28 @@ final class ObjetDepot
                 yield $objet->id => $objet;
             }
         } while (\count($lignes) === $lot);
+    }
+
+    /** Lieu du dernier objet enregistré par ce compte (lieu proposé à l'ajout rapide), ou null. */
+    public function dernierLieuDe(int $utilisateurId): ?int
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT lieu_id FROM stock_objets WHERE cree_par = :auteur AND supprime_le IS NULL ORDER BY id DESC LIMIT 1');
+        $requete->execute(['auteur' => $utilisateurId]);
+        $lieu = $requete->fetchColumn();
+
+        return false === $lieu ? null : (int) $lieu;
+    }
+
+    /** Marque ou démarque une fiche « à compléter » (ADR 0027). */
+    public function definirACompleter(int $id, bool $aCompleter): void
+    {
+        $this->connexion->pdo()->prepare('UPDATE stock_objets SET a_completer = :valeur WHERE id = :id')->execute(['id' => $id, 'valeur' => $aCompleter ? 1 : 0]);
+    }
+
+    /** Objets en stock (ni sortis ni à la corbeille) encore « à compléter ». */
+    public function nombreACompleter(): int
+    {
+        return (int) $this->connexion->pdo()->query("SELECT COUNT(*) FROM stock_objets WHERE a_completer = 1 AND supprime_le IS NULL AND disponibilite_cache <> 'sorti'")->fetchColumn();
     }
 
     public function parId(int $id): ?Objet
@@ -225,7 +247,7 @@ final class ObjetDepot
         $total = (int) $compte->fetchColumn();
 
         $ordre = 'archives' === ($filtres['vue'] ?? '') ? 'COALESCE(ms.date_effet, o.modifie_le) DESC, o.id DESC' : 'o.date_entree DESC, o.id DESC';
-        $requete = $this->connexion->pdo()->prepare('SELECT o.id, o.code, o.designation, o.marque, o.modele, o.date_entree, o.disponibilite_cache, '
+        $requete = $this->connexion->pdo()->prepare('SELECT o.id, o.code, o.designation, o.marque, o.modele, o.date_entree, o.disponibilite_cache, o.a_completer, '
             .'f.libelle AS famille, c.libelle AS categorie, l.nom AS lieu, e.libelle AS etat, e.couleur AS etat_couleur, d.libelle AS destination, '
             .'ms.date_effet AS date_sortie, ms.prix AS prix_sortie, ts.libelle AS type_sortie'
             .$depuis.' ORDER BY '.$ordre.' LIMIT '.self::PAR_PAGE.' OFFSET '.(max(1, $page) - 1) * self::PAR_PAGE);
@@ -297,6 +319,9 @@ final class ObjetDepot
                 $conditions[] = "{$colonne} = :{$filtre}";
                 $parametres[$filtre] = (int) $filtres[$filtre];
             }
+        }
+        if ('1' === ($filtres['a_completer'] ?? '')) {
+            $conditions[] = 'o.a_completer = 1';
         }
         if ('' !== ($filtres['famille'] ?? '')) {
             $conditions[] = 'f.code = :famille';
@@ -390,6 +415,7 @@ final class ObjetDepot
             null === $l['don_propose_par'] ? null : (int) $l['don_propose_par'],
             null === $l['sortie_id'] ? null : (int) $l['sortie_id'],
             ChampsPersonnalises::decoder($l['champs_perso'] ?? null),
+            1 === (int) ($l['a_completer'] ?? 0),
         );
     }
 }

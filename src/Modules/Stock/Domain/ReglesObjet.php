@@ -100,6 +100,32 @@ final class ReglesObjet
         ), []];
     }
 
+    /**
+     * Désignation construite quand le bénévole n'en saisit pas (phase 29, ADR 0027) :
+     * famille, catégorie (sauf « Autre » ou si elle répète la famille), marque,
+     * modèle, couleur — « Vélo ville Peugeot bleu », « Accessoire casque Abus ».
+     * Sans aucun de ces éléments : « Vélo à décrire ». Jamais le code, déjà
+     * affiché à côté de la désignation partout.
+     */
+    public static function designationAuto(string $famille, ?string $categorie, ?string $marque, ?string $modele, ?string $couleur, string $aDecrire): string
+    {
+        $morceaux = [];
+        $categorie = null === $categorie ? '' : self::ligne($categorie);
+        if ('' !== $categorie && !str_contains(mb_strtolower($categorie), mb_strtolower($famille))) {
+            // « Ville » → « ville », mais « VTT » et « VAE » restent en capitales.
+            $morceaux[] = mb_strtoupper($categorie) === $categorie ? $categorie : mb_strtolower(mb_substr($categorie, 0, 1)).mb_substr($categorie, 1);
+        }
+        foreach ([$marque, $modele, $couleur] as $morceau) {
+            $morceau = self::ligne($morceau);
+            if ('' !== $morceau) {
+                $morceaux[] = $morceau;
+            }
+        }
+        $designation = [] === $morceaux ? $aDecrire : $famille.' '.implode(' ', $morceaux);
+
+        return mb_substr($designation, 0, self::LONGUEURS['designation']);
+    }
+
     /** « 120 », « 120,5 », « 1 200,50 € » → « 120.00 », « 120.50 », « 1200.50 » ; null si invalide. */
     public static function prix(string $saisie): ?string
     {

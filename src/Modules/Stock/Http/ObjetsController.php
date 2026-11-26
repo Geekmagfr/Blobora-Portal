@@ -7,6 +7,7 @@ namespace PortailAsso\Modules\Stock\Http;
 use PortailAsso\Core\Domain\Fichier\FichierRefuse;
 use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Http\Controller\ControleurAbstrait;
+use PortailAsso\Core\Http\Televersements;
 use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
@@ -41,6 +42,7 @@ use PortailAsso\Modules\Stock\Service\ChampsStock;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleObjets;
 use PortailAsso\Modules\Stock\Service\GestionObjets;
 use PortailAsso\Modules\Stock\Service\GestionReferentiels;
+use PortailAsso\Modules\Stock\Service\SaisieRapide;
 
 /**
  * Objets : liste filtrée, création, fiche en consultation, édition explicite,
@@ -75,11 +77,15 @@ final class ObjetsController extends ControleurAbstrait
         private readonly RegroupementDepot $regroupements,
         private readonly CorbeilleObjets $corbeille,
         private readonly CataloguePublic $catalogue,
+        private readonly SaisieRapide $saisieRapide,
     ) {
     }
 
-    /** Champs de fichier du formulaire de création : appareil photo et photo déjà enregistrée. */
-    private const CHAMPS_PHOTO = ['photo_camera', 'photo_galerie'];
+    /** Champs de fichier du formulaire de création : `photos[]` (plusieurs à la fois), et les deux champs d'avant la phase 29. */
+    private const CHAMPS_PHOTO = ['photos', 'photo_camera', 'photo_galerie'];
+
+    /** Photos jointes au plus en une fois (ajout rapide, ADR 0027). */
+    public const PHOTOS_MAX = 10;
 
     public function liste(Request $requete): Response
     {
@@ -130,13 +136,16 @@ final class ObjetsController extends ControleurAbstrait
     {
         $code = $requete->query('famille');
         $famille = \is_string($code) ? $this->familles->parCode($code) : null;
+        $actives = array_values(array_filter($this->familles->toutes(), static fn (Famille $f): bool => $f->actif));
+        // Ajout rapide (ADR 0027) : sans famille demandée, la première (Vélo) ; on en change d'une touche.
         if (null === $famille || !$famille->actif) {
-            return $this->vues->reponse('@stock/objets/choix_famille.html.twig', [
-                'familles' => array_values(array_filter($this->familles->toutes(), static fn (Famille $f): bool => $f->actif)),
-            ], $requete);
+            $famille = $actives[0] ?? null;
+        }
+        if (null === $famille) {
+            return $this->vues->reponse('@stock/objets/choix_famille.html.twig', ['familles' => []], $requete);
         }
 
-        return $this->formulaire($requete, $famille, null, ['date_entree' => (new \DateTimeImmutable('today'))->format('Y-m-d')], []);
+        return $this->formulaire($requete, $famille, null, $this->saisieRapide->valeursObjet($this->utilisateur($requete)), []);
     }
 
     public function creer(Request $requete): Response
@@ -166,21 +175,17 @@ final class ObjetsController extends ControleurAbstrait
             }
         }
 
+        if ('autre' === $requete->post('suite')) {
+            return $this->rediriger($requete, '/objets/nouveau?famille='.rawurlencode($famille->code), 'stock.ajout_rapide.cree_suivant', 'succes', ['code' => $objet->code]);
+        }
+
         return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.objets.messages.cree', 'succes', ['code' => $objet->code]);
     }
 
     /** @return list<array<string, mixed>> fichiers réellement choisis dans le formulaire */
     private function photosEnvoyees(Request $requete): array
     {
-        $photos = [];
-        foreach (self::CHAMPS_PHOTO as $champ) {
-            $fichier = $requete->fichiers()[$champ] ?? null;
-            if (\is_array($fichier) && UPLOAD_ERR_NO_FILE !== (int) ($fichier['error'] ?? UPLOAD_ERR_NO_FILE)) {
-                $photos[] = $fichier;
-            }
-        }
-
-        return $photos;
+        return Televersements::choisis($requete->fichiers(), self::CHAMPS_PHOTO, self::PHOTOS_MAX);
     }
 
     /** Créer un lieu depuis la fiche : gestionnaire, ou n'importe quel créateur tant qu'aucun lieu actif n'existe. */
@@ -218,6 +223,7 @@ final class ObjetsController extends ControleurAbstrait
     {
         return $this->vues->reponse('@stock/objets/fiche.html.twig', $this->contexteFiche($objet) + [
             'photos' => $this->photos->photos(GestionObjets::TYPE, $objet->id),
+            'photos_max' => self::PHOTOS_MAX,
             'onglet' => 'fiche',
             'erreurs_action' => $erreurs,
             'regroupements_actifs' => $this->regroupements->actifs(),
@@ -447,6 +453,11 @@ final class ObjetsController extends ControleurAbstrait
             'avec_proprietaire' => null === $objet || $objet->estConfie(),
             'taille_max_mo' => $this->photos->tailleMaximumMo(),
             'champs_perso' => $this->champs->saisie($this->champs->objets(), $this->champs->definitionsFamille($famille->id), $objet->champsPerso ?? [], $requete->estEcriture() ? $requete->post('cp', []) : null),
+            // Ajout rapide (ADR 0027)
+            'familles_actives' => array_values(array_filter($this->familles->toutes(), static fn (Famille $f): bool => $f->actif)),
+            'designation_exemple' => $this->traducteur->t('stock.ajout_rapide.designation_exemple', ['famille' => $famille->libelle]),
+            'valeur_confie' => (string) $this->listes->valeurParCode('stock.mode_entree', 'confie')?->id,
+            'photos_max' => self::PHOTOS_MAX,
         ], $requete, $statut);
     }
 
