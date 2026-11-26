@@ -143,7 +143,7 @@ final class ExportTableauDeBordTest extends StockInstalle
         foreach (['portail-asso '.Kernel::VERSION, 'Stock 1.3.0', 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/portail-asso', 'Association'] as $attendu) {
             self::assertStringContainsString($attendu, $texte);
         }
-        self::assertSame('1.3.0', Kernel::VERSION);
+        self::assertSame('1.4.0', Kernel::VERSION);
         $journal = $nav->get('/a-propos/changelog');
         self::assertSame(200, $journal->statut());
         self::assertStringContainsString('Phase 7', $journal->corps());
