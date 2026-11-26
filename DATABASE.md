@@ -11,7 +11,7 @@ Les tables du **noyau** ne sont pas préfixées ; celles d'un **module** portent
 
 | Noyau (sans préfixe) | Module Stock (préfixe `stock_`) |
 |---|---|
-| `utilisateurs`, `jetons_reinitialisation`, `tentatives_connexion`, `jetons_api`, `vues_enregistrees`, `applications_connectees`, `applications_comptes`, `oidc_codes`, `oidc_jetons`, `oidc_cles`, `groupes`, `groupes_membres` | `familles`, `categories`, `lieux` |
+| `utilisateurs`, `jetons_reinitialisation`, `tentatives_connexion`, `jetons_api`, `vues_enregistrees`, `applications_connectees`, `applications_comptes`, `oidc_codes`, `oidc_jetons`, `oidc_cles`, `groupes`, `groupes_membres`, `evenements_sortants` | `familles`, `categories`, `lieux` |
 | `tiers`, `tiers_qualites` | `objets`, `articles`, `articles_quantites` |
 | `listes`, `listes_valeurs`, `champs_definitions` | `prets`, `prets_lignes` |
 | `fichiers`, `photos`, `fichiers_orphelins` | `interventions`, `interventions_articles` |
@@ -425,6 +425,9 @@ application_id FK, utilisateur_id FK (PK commune), premiere_connexion, derniere_
 #### `groupes` / `groupes_membres` (`core/0011`, SPECIFICATION.md §17.2)
 `groupes` : id, nom VARCHAR(80) UNIQUE, description VARCHAR(255) NULL, actif (archivé = 0 : plus transmis, membres conservés), version, is_demo, cree_le, modifie_le. `groupes_membres` : groupe_id FK, utilisateur_id FK (PK commune), ajoute_le. Les groupes par rôle ne sont pas stockés : ils se déduisent du rôle. Le préfixe transmis est le paramètre `identite.prefixe_groupes`.
 
+#### `evenements_sortants` (`core/0012`, SPECIFICATION.md §17.3, ADR 0024)
+Boîte d'envoi des événements diffusés : id, evenement VARCHAR(100) (code déclaré par un module, `stock.objet.confie`), destination VARCHAR(100) (`messagerie.talk`), cible VARCHAR(255) (conversation), donnees TEXT (JSON : code, désignation, lien — **jamais de donnée personnelle**), statut ENUM(`attente`, `envoye`, `abandonne`), tentatives, prochain_essai, derniere_erreur VARCHAR(255) NULL (sans secret), cree_le, envoye_le NULL. Écrite dans la transaction de l'écriture métier, une ligne par cible ; réessais à intervalle croissant pendant 24 h ; purge des lignes envoyées ou abandonnées après 30 jours. Rien pour une donnée de démonstration.
+
 #### `oidc_cles`
 kid CHAR(16) PK, cle_publique TEXT (PEM, publiée dans le JWKS), cle_privee TEXT (PEM **chiffré** en AES-256-GCM avec une clé dérivée de `app.cle` : une sauvegarde de la base seule ne permet pas de signer), cree_le, retiree_le NULL. Une seule clé active (retiree_le NULL) ; une clé retirée reste publiée 24 h.
 
@@ -502,3 +505,10 @@ sinon                                                      → disponible
 ## 16. Tables des modules futurs (réservées, non créées au MVP)
 
 Module Adhérents : `adherents_adhesions` (tiers_id, periode, tarif, montant, mode de paiement, payé le), `adherents_tarifs`. Module Dons : `dons_dons` (tiers_id, date, montant, mode, affectation), `dons_recus` (don_id, numero séquentiel par année, émis le, PDF, **immuable**). Détail dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`.
+
+---
+
+## 17. Module Messagerie (préfixe `messagerie_`)
+
+#### `messagerie_diffusions` (`messagerie/0001`, phase 26)
+id, evenement VARCHAR(100) UNIQUE (code déclaré par un module), conversation VARCHAR(30) (jeton Talk, `[a-z0-9]{4,30}`), actif, version, modifie_le. Les autres réglages sont des paramètres : `messagerie.adresse`, `messagerie.robot_nom`, `messagerie.robot_secret` (chiffré AES-256-GCM, clé dérivée de `app.cle` ; masqué dans le journal comme toute clé finissant par `_secret`).

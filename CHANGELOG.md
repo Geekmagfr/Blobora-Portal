@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+## [1.1.0] — 2026-11-26 — Jalon 5 : le portail se connecte
+
+Connexion à Nextcloud avec le compte du portail, groupes et déconnexion à distance, module **Messagerie** relié à Nextcloud Talk. Le noyau passe en **1.1.0**, le module Stock en 1.1.0, le module Messagerie en 1.0.0.
+
+### Phase 26 — Module Messagerie
+- Nouveau **module Messagerie** (à activer dans Paramètres → Modules) : lien **« Messagerie »** dans le menu (Bénévole et plus), qui ouvre Talk dans Nextcloud.
+- **Paramètres → Messagerie** réunit toutes les options : adresse de Nextcloud, connexion par le compte du portail (application connectée), **préfixe des groupes**, **robot Talk** (secret généré, chiffré, montré une seule fois avec les commandes `occ` à copier), **notifications** par événement et conversation, **message d'essai**, dernières notifications avec leur état et « Renvoyer ».
+- **Notification des objets confiés** : à l'enregistrement d'un objet confié, un message signé est publié dans la conversation choisie — code, désignation et lien vers la fiche, **sans nom ni coordonnées du déposant**.
+- Noyau : **événements diffusés** par une boîte d'envoi (ADR 0024) — écrits dans la transaction, envoyés après la réponse, réessayés pendant 24 h par la nouvelle tâche « Envoi des notifications » (toutes les 5 min), puis abandonnés et signalés ; purge après 30 jours ; rien pour la démonstration. Les modules déclarent leurs événements et leurs destinations.
+- Paramètres → Modules : lien vers les réglages d'un module actif qui en a.
+- Recette contre un vrai Nextcloud étendue à **Talk 25** : robot installé avec le secret du portail, message d'essai accepté (signature vérifiée par Talk) et lu dans la conversation.
+- Migrations `core/0012_evenements_sortants`, `messagerie/0001_diffusions` ; permissions `messagerie.acceder`, `messagerie.configurer`.
+
 ### Phase 25 — Groupes et déconnexion à distance
 - **Paramètres → Groupes** (administrateur) : **préfixe** des groupes (par défaut les initiales de l'association, « LET — »), aperçu des groupes transmis, **groupes libres** (Bureau, Atelier…) avec leurs membres, archivage.
 - Les applications connectées reçoivent les **groupes** de chaque membre (portée `groups`) : un par rôle (un gestionnaire est aussi « Bénévoles » et « Lecteurs ») et ses groupes libres, avec un identifiant stable — renommer un groupe ou changer le préfixe ne casse pas les conversations Talk.

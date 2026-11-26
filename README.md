@@ -12,7 +12,7 @@ Première association utilisatrice : Léognan en transition. Créé par Eric Fou
 
 ## État
 
-**Version 1.0.0** (novembre 2026) : noyau et module Stock complets — prêts, atelier, interventions, pièces, ventes, kits et QR codes, inventaire, RGPD, consultation publique et plugin WordPress, mode démonstration, maintenance, statistiques, installable sur téléphone (PWA). Prochains modules : Adhérents, Dons — voir `ROADMAP.md`.
+**Version 1.1.0** (novembre 2026) : noyau et module Stock complets — prêts, atelier, interventions, pièces, ventes, kits et QR codes, inventaire, RGPD, consultation publique et plugin WordPress, mode démonstration, maintenance, statistiques, installable sur téléphone (PWA) — ; connexion à Nextcloud avec le compte du portail (OpenID Connect), groupes, et module **Messagerie** relié à Nextcloud Talk. Prochains modules : Adhérents, Dons — voir `ROADMAP.md`.
 
 ## Documentation
 

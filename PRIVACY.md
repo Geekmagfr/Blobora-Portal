@@ -32,6 +32,10 @@ Identifiant, nom affiché, e-mail facultatif, mot de passe **haché** (jamais li
 
 Quand un membre se connecte à une application connectée avec son compte du portail, le portail transmet à cette application : un identifiant opaque propre à l'application, son nom affiché, son e-mail s'il en a un, et ses groupes (rôle et groupes libres, phase 25). Rien d'autre. À la désactivation ou l'anonymisation du compte, le portail demande à l'application de fermer ses sessions ; la suppression du compte côté application reste à faire par son administrateur. Ce que l'application conserve ensuite (compte, messages) relève de son propre traitement et doit figurer au registre.
 
+### Messagerie (Nextcloud Talk)
+
+Les notifications publiées dans Talk (objets confiés) ne contiennent ni nom ni coordonnées : le code de l'objet, sa désignation et le lien vers sa fiche, consultable seulement avec un compte du portail. Évitez donc de mettre un nom de personne dans la désignation d'un objet. La boîte d'envoi du portail est purgée après 30 jours ; les messages publiés vivent ensuite dans Nextcloud, sous sa propre politique de conservation.
+
 ### Les photos
 
 Les photos d'objets sont réduites et débarrassées de **toutes leurs métadonnées** (dont la position GPS) dès leur envoi. Évitez de photographier des personnes.

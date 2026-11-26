@@ -258,6 +258,16 @@ sudo -u www-data php occ user_oidc:provider portail \
 Le bouton « Se connecter avec portail » apparaît sur la page de connexion de Nextcloud ; la connexion locale et les autres comptes restent inchangés (instance partagée : ne pas imposer la redirection automatique). 
 Si Nextcloud et le portail sont sur le **même serveur** et que Nextcloud refuse d'appeler le portail (adresse locale), ajouter `'allow_local_remote_servers' => true` dans `config/config.php` de Nextcloud. La recette automatisée (`tests/e2e/nextcloud.sh`) rejoue tout ce parcours contre un vrai Nextcloud.
 
+## 8 quater. Messagerie (Nextcloud Talk)
+
+1. **Paramètres → Modules** : activer **Messagerie**, appliquer la mise à jour de la base si le portail la demande.
+2. **Paramètres → Messagerie** (lien sous la liste des modules) :
+   - adresse de Nextcloud (`https://cloud.exemple.fr`, sans `/index.php`) et nom du robot ;
+   - **Générer le secret du robot** : recopier aussitôt les trois commandes affichées (le secret n'est plus jamais montré) et les lancer sur le serveur Nextcloud — `talk:bot:install`, `talk:bot:list` pour le numéro du robot, `talk:bot:setup <numéro> <jeton>` pour chaque conversation destinataire (le jeton est la fin de l'adresse de la conversation, après `/call/`) ;
+   - **Notifications** : cocher « Objet confié à l'atelier » et coller l'adresse de la conversation ;
+   - **Message d'essai** pour vérifier.
+3. Les notifications partent juste après chaque enregistrement ; en cas d'échec (Nextcloud injoignable, robot non activé), la tâche « Envoi des notifications » réessaie toutes les 5 minutes pendant 24 h. Sur un mutualisé, le déclenchement par le serveur (cron) est conseillé, sinon les réessais n'ont lieu qu'aux passages d'un administrateur.
+
 ## 9. Sauvegarde et restauration
 
 ### 9.1. Que sauvegarder

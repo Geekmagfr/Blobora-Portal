@@ -1,6 +1,6 @@
 # ADR 0024 — Événements diffusés par une boîte d'envoi du noyau
 
-- **Statut :** proposé (phase 23), à valider avec la PR `phase-23-specification-messagerie`
+- **Statut :** accepté (PR #25, 21/11/2026), mis en œuvre en phases 24 à 26
 - **Date :** 21 novembre 2026
 
 ## Contexte
@@ -19,7 +19,7 @@ Option 3.
 
 - `ModuleInterface::evenements()` déclare les types (code préfixé, libellé) ; `EvenementsDiffuses::emettre(code, données sans donnée personnelle)` écrit une ligne par destination active dans `evenements_sortants`, dans la transaction appelante.
 - `ModuleInterface::destinations()` déclare les destinations (`DestinationInterface::envoyer()`).
-- Après la validation de la transaction, le noyau tente l'envoi (délai réseau court) ; la tâche planifiée réessaie avec un intervalle croissant pendant 24 h, puis marque l'envoi abandonné, visible dans Paramètres → Messagerie et Maintenance.
+- Après l'envoi de la réponse (`Kernel::terminer()`, après `fastcgi_finish_request()` sous PHP-FPM ; sous mod_php la personne attend au plus le délai réseau), le noyau tente l'envoi (délai réseau court) ; la tâche planifiée réessaie avec un intervalle croissant pendant 24 h, puis marque l'envoi abandonné, visible dans Paramètres → Messagerie et Maintenance.
 - Rien n'est émis pour une ligne `is_demo = 1`. Purge après 30 jours.
 
 ## Conséquences
