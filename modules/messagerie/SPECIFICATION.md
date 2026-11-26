@@ -58,6 +58,16 @@ Toutes les options de la messagerie sont réunies sur cette page (décision du 2
 - **À faire** des administrateurs de la messagerie : notifications abandonnées après 24 h, avec un lien « Renvoyer » vers les réglages.
 - Action rapide « Ouvrir la messagerie » ; les réglages (§3.1) sont une carte de la page **Administration**.
 
+### 3.1 ter. Talk dans le portail (phase 30, ADR 0028)
+
+- **« Messagerie » affiche Talk dans le portail**, dans un cadre qui occupe la page ; l'en-tête, la colonne et la barre du bas du portail restent. Un lien « Ouvrir Talk dans un nouvel onglet » reste visible en secours.
+- **Réglages** (Administration → Messagerie → *Affichage dans le portail*) :
+  - le choix entre « dans le portail » (par défaut) et « Nextcloud à la place de la page » ;
+  - le numéro du fournisseur `user_oidc`, facultatif, pour une connexion sans la page de Nextcloud ;
+  - les lignes Apache à ajouter côté Nextcloud, déjà remplies avec l'adresse du portail ;
+  - le bouton **Vérifier l'affichage dans le portail**.
+- **Prérequis :** Nextcloud et le portail dans le même domaine (`fichiers.lestransitionneurs.fr`, `leognanentransition.lestransitionneurs.fr`).
+
 ### 3.2. Côté Nextcloud (fait une fois par l'administrateur, documenté dans `INSTALLATION.md`)
 1. Installer l'application **OpenID Connect user backend** (`user_oidc`), déclarer le portail (adresse de découverte, identifiant et secret affichés par le portail), activer la création des comptes et des groupes. **Pas de liste blanche de groupes** : avec les identifiants uniques de `user_oidc`, elle empêcherait de retirer un membre d'un groupe (constaté en phase 25) ; seuls les comptes créés par le portail reçoivent ses groupes.
 2. Laisser la connexion locale active (instance partagée).

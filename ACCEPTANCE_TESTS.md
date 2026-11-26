@@ -254,6 +254,14 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - plusieurs photos envoyées d'un coup à la création et depuis la fiche ; galerie (compteur, vignettes, visionneuse) (AUTO) ;
   - au téléphone : barre d'enregistrement compacte, puces, aperçu de la désignation, visionneuse (glisser, flèches, Échap) ; axe-core sans violation (manuel) ; sur le VPS : photos prises avec l'appareil du téléphone (VPS).
 
+- **Phase 30 — Talk dans le portail** (`MessagerieTest`, `CadreNextcloudTest`) :
+  - `/messagerie` affiche Nextcloud dans un cadre, avec la barre du bas et un lien de secours (AUTO) ;
+  - seule l'origine de Nextcloud est dans `frame-src`, et seulement sur cette page ; micro et caméra lui sont délégués ; le portail reste non encadrable (AUTO) ;
+  - le numéro du fournisseur donne la connexion directe ; le réglage « onglet » redirige comme avant ; une saisie invalide est refusée (AUTO) ;
+  - la vérification lit les en-têtes de Nextcloud : refus, accord, injoignable (AUTO) ;
+  - contre un vrai Nextcloud 35 + `user_oidc`, en-tête modifié comme par Apache : cadre accepté et connexion automatique par le portail, en ordinateur et en téléphone (manuel) ;
+  - sur le VPS après les lignes Apache : Talk utilisable dans le portail, dans Edge, Chrome, Safari, sur iPhone et sur Android, appel audio compris (VPS).
+
 ### Recette de la 1.0.0 sur le VPS (à cocher par Eric)
 
 Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.sh` puis `bin/console demo:charger --admin <id>` :

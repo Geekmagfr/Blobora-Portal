@@ -38,7 +38,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 - Twig avec auto-échappement activé ; `|raw` interdit sauf sur du HTML généré par l'application et revu.
 - Tous les contenus saisis (désignations, commentaires, noms de tiers, valeurs de champs personnalisés) sont du texte, jamais du HTML.
 - En-tête `Content-Security-Policy` stricte : scripts et styles propres uniquement, `nonce` pour l'inline nécessaire à htmx, pas de `unsafe-eval`.
-- En-têtes `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (caméra autorisée pour la prise de photo), `X-Frame-Options: DENY` sauf pages publiques embarquables.
+- En-têtes `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (caméra autorisée pour la prise de photo), `X-Frame-Options: DENY` sauf pages publiques embarquables. **Page Messagerie** (phase 30, ADR 0028) : elle seule ajoute l'origine de Nextcloud à `frame-src` et lui délègue caméra, micro, partage d'écran et plein écran (`Permissions-Policy`), par un en-tête interne jamais envoyé (`X-Portail-Cadre`, origine validée) ; partout ailleurs `frame-src 'self'` ; le portail reste **non encadrable** (`frame-ancestors 'none'`).
 
 ## 5. CSRF
 
