@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('messagerie.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/parametres">← {{ t('messagerie.retour_parametres') }}</a></p>
+<h1>{{ t('messagerie.titre') }}</h1>
+<p>{{ t('messagerie.introduction') }}</p>
+
+<section class="carte" id="nextcloud" aria-labelledby="titre-nextcloud">
+    <h2 id="titre-nextcloud">1. {{ t('messagerie.nextcloud.titre') }}</h2>
+    <form method="post" action="/admin/messagerie/nextcloud">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'adresse', libelle: 'messagerie.nextcloud.adresse', aide: 'messagerie.nextcloud.adresse_aide', valeur: adresse, requis: false, attributs: {maxlength: 500, inputmode: 'url'}, erreur: erreurs.adresse ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'robot_nom', libelle: 'messagerie.nextcloud.robot_nom', aide: 'messagerie.nextcloud.robot_nom_aide', valeur: robot_nom, attributs: {maxlength: 64}, erreur: erreurs.robot_nom ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('messagerie.actions.enregistrer') }}</button>
+    </form>
+</section>
+
+<section class="carte" id="connexion" aria-labelledby="titre-connexion">
+    <h2 id="titre-connexion">2. {{ t('messagerie.connexion.titre') }}</h2>
+    {% if application %}
+        <p>{{ t('messagerie.connexion.ok', {application: application.nom, role: t('core.roles.' ~ application.roleMinimal.value)}) }}</p>
+        <p><a href="/admin/applications/{{ application.id }}"><span aria-hidden="true">🔗</span> {{ t('messagerie.connexion.modifier') }}</a></p>
+    {% else %}
+        <p>{{ t('messagerie.connexion.absente') }}</p>
+        <p><a href="/admin/applications/nouvelle"><span aria-hidden="true">🔗</span> {{ t('messagerie.connexion.creer') }}</a></p>
+    {% endif %}
+</section>
+
+<section class="carte" id="groupes" aria-labelledby="titre-groupes">
+    <h2 id="titre-groupes">3. {{ t('messagerie.groupes.titre') }}</h2>
+    <p>{{ t('messagerie.groupes.explication', {exemple: groupe_exemple}) }}</p>
+    <form method="post" action="/admin/messagerie/prefixe">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'prefixe', libelle: 'core.groupes.prefixe.champ', aide: 'core.groupes.prefixe.aide', valeur: prefixe, attributs: {maxlength: 20}, erreur: erreurs.prefixe ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.groupes.actions.enregistrer_prefixe') }}</button>
+    </form>
+    <p class="note">{{ t('core.groupes.prefixe.renommage') }}</p>
+    <p><a href="/admin/groupes"><span aria-hidden="true">👥</span> {{ t('messagerie.groupes.gerer') }}</a></p>
+</section>
+
+<section class="carte" id="robot" aria-labelledby="titre-robot">
+    <h2 id="titre-robot">4. {{ t('messagerie.robot.titre') }}</h2>
+    <p>{{ t('messagerie.robot.explication') }}</p>
+    {% if secret %}
+        <div class="alerte alerte--alerte" role="status">{{ t('messagerie.robot.une_fois') }}</div>
+        <p>{{ t('messagerie.robot.commande_installer') }}</p>
+        <p><code class="code-copiable">{{ t('messagerie.robot.occ_installer', {nom: robot_nom, secret: secret, url: portail ~ '/messagerie'}) }}</code></p>
+        <p>{{ t('messagerie.robot.commande_lister') }}</p>
+        <p><code class="code-copiable">{{ t('messagerie.robot.occ_lister') }}</code></p>
+        <p>{{ t('messagerie.robot.commande_activer') }}</p>
+        <p><code class="code-copiable">{{ t('messagerie.robot.occ_activer') }}</code></p>
+    {% else %}
+        <p>{{ t(secret_defini ? 'messagerie.robot.defini' : 'messagerie.robot.absent') }}</p>
+    {% endif %}
+    <form method="post" action="/admin/messagerie/secret">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% if secret_defini %}
+            <label class="case"><input type="checkbox" name="confirmer" value="1" required> {{ t('messagerie.robot.confirmer') }}</label>
+        {% else %}
+            <input type="hidden" name="confirmer" value="1">
+        {% endif %}
+        <button type="submit" class="bouton{{ secret_defini ? ' bouton--danger' : '' }}"><span aria-hidden="true">🔑</span> {{ t(secret_defini ? 'messagerie.actions.regenerer' : 'messagerie.actions.generer') }}</button>
+    </form>
+</section>
+
+<section class="carte" id="diffusions" aria-labelledby="titre-diffusions">
+    <h2 id="titre-diffusions">5. {{ t('messagerie.diffusions.titre') }}</h2>
+    <p>{{ t('messagerie.diffusions.explication') }}</p>
+    {% if evenements is empty %}
+        <p class="note">{{ t('messagerie.diffusions.aucun') }}</p>
+    {% else %}
+        <form method="post" action="/admin/messagerie/diffusions">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% for evenement in evenements %}
+                <fieldset class="champ">
+                    <legend>{{ t(evenement.libelle) }}</legend>
+                    <label class="case"><input type="checkbox" name="diffusions[{{ evenement.code }}][actif]" value="1"{% if evenement.actif %} checked{% endif %}> {{ t('messagerie.diffusions.actif') }}</label>
+                    {% set id_champ = 'conversation-' ~ loop.index %}
+                    <label for="{{ id_champ }}">{{ t('messagerie.diffusions.conversation') }}</label>
+                    <input type="text" id="{{ id_champ }}" name="diffusions[{{ evenement.code }}][conversation]" value="{{ evenement.conversation }}" maxlength="500"{% if erreurs.diffusions[evenement.code] is defined %} aria-invalid="true" aria-describedby="{{ id_champ }}-erreur"{% endif %}>
+                    {% if erreurs.diffusions[evenement.code] is defined %}<p class="champ__erreur" id="{{ id_champ }}-erreur">{{ t(erreurs.diffusions[evenement.code]) }}</p>{% endif %}
+                    <p class="note">{{ t('messagerie.diffusions.conversation_aide') }}</p>
+                </fieldset>
+            {% endfor %}
+            <p class="note">{{ t('messagerie.diffusions.vie_privee') }}</p>
+            <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('messagerie.actions.enregistrer') }}</button>
+        </form>
+    {% endif %}
+</section>
+
+<section class="carte" id="essai" aria-labelledby="titre-essai">
+    <h2 id="titre-essai">6. {{ t('messagerie.essai.titre') }}</h2>
+    <form method="post" action="/admin/messagerie/essai">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'conversation', libelle: 'messagerie.diffusions.conversation', aide: 'messagerie.diffusions.conversation_aide', valeur: '', attributs: {maxlength: 500}} only %}
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✉️</span> {{ t('messagerie.actions.tester') }}</button>
+    </form>
+</section>
+
+<section class="carte" id="envois" aria-labelledby="titre-envois">
+    <h2 id="titre-envois">7. {{ t('messagerie.envois.titre') }}</h2>
+    {% if envois is empty %}
+        <p class="note">{{ t('messagerie.envois.aucun') }}</p>
+    {% else %}
+        <div class="tableau-defilant">
+            <table class="tableau">
+                <caption class="visuellement-cache">{{ t('messagerie.envois.titre') }}</caption>
+                <thead><tr><th scope="col">{{ t('messagerie.envois.date') }}</th><th scope="col">{{ t('messagerie.envois.objet') }}</th><th scope="col">{{ t('messagerie.envois.etat') }}</th><th scope="col"><span class="visuellement-cache">{{ t('messagerie.envois.actions') }}</span></th></tr></thead>
+                <tbody>
+                    {% for envoi in envois %}
+                        <tr>
+                            <td>{{ envoi.cree_le|date('d/m/Y H:i') }}</td>
+                            <td>{{ envoi.code }}</td>
+                            <td>{{ t('messagerie.envois.etats.' ~ envoi.statut, {tentatives: envoi.tentatives}) }}{% if envoi.derniere_erreur and envoi.statut != 'envoye' %}<br><span class="note">{{ envoi.derniere_erreur }}</span>{% endif %}</td>
+                            <td>
+                                {% if envoi.statut != 'envoye' %}
+                                    <form method="post" action="/admin/messagerie/envois/{{ envoi.id }}/renvoyer">
+                                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">↻</span> {{ t('messagerie.actions.renvoyer') }}</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
