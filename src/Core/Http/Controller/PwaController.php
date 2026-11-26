@@ -50,6 +50,12 @@ final class PwaController
         ])->avecEntete('Content-Type', 'application/manifest+json; charset=utf-8')->avecEntete('Cache-Control', 'no-cache');
     }
 
+    /** Page « Installer l'app » (phase 28) : la marche à suivre par système ; pwa.js y ajoute le bouton direct quand le navigateur l'offre. */
+    public function installer(Request $requete): Response
+    {
+        return $this->vues->reponse('pwa/installer.html.twig', [], $requete);
+    }
+
     public function icone(Request $requete, string $taille): Response
     {
         $taille = (int) $taille;

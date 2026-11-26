@@ -460,3 +460,22 @@ body:has(.barre-basse) .pied { padding-bottom: 5.5rem; }
 @media print {
     .navigation, .barre-basse, .recherche-globale, .compte, .fil-ariane { display: none !important; }
 }
+
+/* Installer le portail sur le téléphone (phase 28) */
+.bandeau-installation { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0 0 1rem; padding: .75rem 1rem;
+    background: var(--couleur-succes-fond); border: 1px solid #b9d5c4; border-radius: 8px; }
+.bandeau-installation[hidden] { display: none; }
+.bandeau-installation__icone { flex: none; width: 44px; height: 44px; border-radius: 10px; }
+.bandeau-installation__texte { flex: 1 1 10rem; margin: 0; line-height: 1.3; }
+.bandeau-installation__plus-tard { min-height: 44px; }
+.fenetre-installation { width: min(100% - 1rem, 30rem); max-height: 90vh; margin: auto auto 0; padding: 1.25rem; border: 0; border-radius: 16px 16px 0 0; }
+.fenetre-installation::backdrop { background: rgba(29, 42, 36, .45); }
+.fenetre-installation__titre { margin-top: 0; }
+.installation__systeme { margin: 0 0 1rem; padding: .75rem 1rem; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); background: var(--couleur-fond); }
+.installation__systeme[hidden] { display: none; }
+.installation__systeme h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.installation__etapes { margin: .5rem 0 0; padding-left: 1.25rem; }
+.installation__etapes li { margin: .35rem 0; }
+@media (min-width: 48rem) {
+    .fenetre-installation { margin: auto; border-radius: 12px; }
+}

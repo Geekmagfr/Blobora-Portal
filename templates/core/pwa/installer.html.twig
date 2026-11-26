@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.pwa.installer.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit installation" data-installation-page>
+    <h1>{{ t('core.pwa.installer.titre') }}</h1>
+    <p data-installation-deja hidden class="alerte alerte--succes">{{ t('core.pwa.installer.deja') }}</p>
+    {% include 'pwa/_instructions.html.twig' with {avec_bouton: true, suffixe: '-page'} %}
+</div>
+{% endblock %}

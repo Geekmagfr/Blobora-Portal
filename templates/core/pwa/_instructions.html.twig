@@ -1,0 +1,23 @@
+{# Marche à suivre pour installer le portail (phase 28). Paramètre : avec_bouton (bool) — bouton d'installation directe, activé par pwa.js. #}
+<section class="installation__systeme" data-systeme="android" aria-labelledby="titre-installation-android{{ suffixe ?? '' }}">
+    <h2 id="titre-installation-android{{ suffixe ?? '' }}">{{ t('core.pwa.installer.android.titre') }}</h2>
+    {% if avec_bouton ?? false %}
+        <p class="note" data-installation-directe hidden>{{ t('core.pwa.installer.android.direct') }}</p>
+        <button type="button" class="bouton bouton--large" data-installation-bouton hidden><span aria-hidden="true">⬇</span> {{ t('core.pwa.installer.android.bouton') }}</button>
+    {% endif %}
+    <ol class="installation__etapes" data-installation-etapes>
+        <li>{{ t('core.pwa.installer.android.etape_1') }}</li>
+        <li>{{ t('core.pwa.installer.android.etape_2') }}</li>
+        <li>{{ t('core.pwa.installer.android.etape_3') }}</li>
+    </ol>
+</section>
+<section class="installation__systeme" data-systeme="ios" aria-labelledby="titre-installation-ios{{ suffixe ?? '' }}">
+    <h2 id="titre-installation-ios{{ suffixe ?? '' }}">{{ t('core.pwa.installer.ios.titre') }}</h2>
+    <p class="note">{{ t('core.pwa.installer.ios.intro') }}</p>
+    <ol class="installation__etapes">
+        <li>{{ t('core.pwa.installer.ios.etape_1') }} <span aria-hidden="true">⬆</span></li>
+        <li>{{ t('core.pwa.installer.ios.etape_2') }}</li>
+        <li>{{ t('core.pwa.installer.ios.etape_3') }}</li>
+    </ol>
+</section>
+<p class="note">{{ t('core.pwa.installer.apres') }}</p>

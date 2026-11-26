@@ -375,6 +375,8 @@ final class Kernel
             $r->get('/pwa/icone-{taille:192|512}.png', [PwaController::class, 'icone'], ['nom' => 'core.pwa.icone', 'public' => true]);
             $r->get('/sw.js', [PwaController::class, 'serviceWorker'], ['nom' => 'core.pwa.service_worker', 'public' => true]);
             $r->get('/hors-ligne', [PwaController::class, 'horsLigne'], ['nom' => 'core.pwa.hors_ligne', 'public' => true]);
+            // Installer le portail sur le téléphone (phase 28) : marche à suivre, sans script.
+            $r->get('/app', [PwaController::class, 'installer'], ['nom' => 'core.pwa.app']);
 
             $r->get('/connexion', [ConnexionController::class, 'formulaire'], ['nom' => 'core.connexion', 'public' => true]);
             $r->post('/connexion', [ConnexionController::class, 'connecter'], ['nom' => 'core.connexion.envoyer', 'public' => true]);
