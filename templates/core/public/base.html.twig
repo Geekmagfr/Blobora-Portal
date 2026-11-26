@@ -8,7 +8,7 @@
     {% if not public.indexation or public.apercu %}<meta name="robots" content="noindex, nofollow">{% endif %}
     <title>{% block titre %}{{ association.nom ?? t('core.portail.nom') }}{% endblock %}</title>
     <link rel="icon" href="/pwa/icone-192.png" type="image/png">
-    <link rel="stylesheet" href="/assets/css/portail.css">
+    <link rel="stylesheet" href="{{ ressource('/assets/css/portail.css') }}">
 </head>
 <body class="public">
     <a class="lien-evitement" href="#contenu">{{ t('core.portail.aller_au_contenu') }}</a>

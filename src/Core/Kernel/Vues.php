@@ -54,6 +54,16 @@ final class Vues
         ]);
 
         $this->twig->addFunction(new TwigFunction('t', $this->traducteur->t(...)));
+        // ressource('/assets/css/portail.css') → « …portail.css?v=1a2b3c4d » : l'adresse change dès que le
+        // fichier change, et le navigateur ne garde plus une ancienne feuille de style après une mise à jour
+        // (1.2.1 : menu blanc sur blanc dans Edge, qui gardait la feuille de la 1.1).
+        $public = \dirname($dossierTemplates).'/public';
+        $this->twig->addFunction(new TwigFunction('ressource', static function (string $chemin) use ($public, $version): string {
+            $fichier = $public.$chemin;
+            $empreinte = is_file($fichier) ? (string) filemtime($fichier).'-'.(string) filesize($fichier) : '';
+
+            return $chemin.'?v='.substr(hash('sha256', $version.'|'.$empreinte), 0, 10);
+        }));
         $this->twig->addFunction(new TwigFunction('url', $this->routes->url(...)));
         $this->twig->addFunction(new TwigFunction('route_existe', $this->routes->aNom(...)));
         // peut('stock.objet.modifier') : pour afficher ou masquer un bouton. Jamais une protection :

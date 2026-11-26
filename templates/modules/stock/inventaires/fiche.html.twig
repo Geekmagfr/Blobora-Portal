@@ -3,7 +3,7 @@
 
 {% block titre %}{{ inventaire.code }} — {{ lieu.nom ?? '' }} — {{ parent() }}{% endblock %}
 
-{% block scripts %}<script src="/assets/vendor/jsqr/jsQR.min.js" defer></script><script src="/assets/js/scan.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ ressource('/assets/vendor/jsqr/jsQR.min.js') }}" defer></script><script src="{{ ressource('/assets/js/scan.js') }}" defer></script>{% endblock %}
 
 {% block contenu %}
 {% set en_cours = inventaire.estEnCours %}

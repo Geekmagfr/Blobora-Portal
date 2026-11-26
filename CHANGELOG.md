@@ -8,6 +8,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ### Corrigé
 - Téléphone : le bouton **Enregistrer** des formulaires d'objet (création et modification) était caché sous la nouvelle barre du bas ; la barre d'enregistrement se place désormais au-dessus.
+- Edge (et tout navigateur qui gardait l'ancienne feuille de style) : menu **blanc sur blanc** après la mise à jour 1.2. Les adresses des feuilles de style et des scripts portent maintenant une empreinte (`portail.css?v=…`) qui change avec le fichier : le navigateur recharge toujours la bonne version.
 
 ## [1.2.0] — 2026-11-26 — Jalon 6 : le portail s'organise
 

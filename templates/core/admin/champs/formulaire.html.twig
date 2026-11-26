@@ -3,7 +3,7 @@
 {% set titre = champ ? champ.libelle : t('core.champs.nouveau', {cible: t(cible.libelle)}) %}
 {% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
 
-{% block scripts %}<script src="/assets/js/champs.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ ressource('/assets/js/champs.js') }}" defer></script>{% endblock %}
 
 {% block contenu %}
 <p><a href="/admin/champs{{ champ ? '#champ-' ~ champ.id : '' }}">← {{ t('core.champs.retour') }}</a></p>

@@ -2,7 +2,7 @@
 
 {% block titre %}{{ objet.code }} — {{ objet.designation }} — {{ parent() }}{% endblock %}
 
-{% block scripts %}<script src="/assets/js/photo.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ ressource('/assets/js/photo.js') }}" defer></script>{% endblock %}
 
 {% block contenu %}
 {% include '@stock/objets/_entete.html.twig' %}
