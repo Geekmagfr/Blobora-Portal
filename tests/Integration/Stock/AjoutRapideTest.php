@@ -121,7 +121,7 @@ final class AjoutRapideTest extends StockInstalle
         self::assertSame(3, substr_count($fiche, 'data-diaporama-vignette='));
         self::assertStringContainsString('<dialog class="visionneuse"', $fiche);
         self::assertStringContainsString('<summary>Gérer les photos (3) : principale, ordre, retrait</summary>', $fiche);
-        self::assertStringContainsString('<script src="/assets/js/galerie.js" defer></script>', $fiche);
+        self::assertMatchesRegularExpression('#<script src="/assets/js/galerie\.js\?v=[0-9a-f]{10}" defer></script>#', $fiche);
 
         // Depuis la fiche aussi, plusieurs à la fois.
         $ajout = $nav->televerserPlusieurs('/objets/VELO-000001/photos', [], 'photos', [Images::jpeg($this->sources, 300, 300), Images::png($this->sources, 200, 200)], '/objets/VELO-000001');

@@ -105,7 +105,7 @@ final class CreationObjetTest extends StockInstalle
         self::assertStringContainsString('enctype="multipart/form-data"', $formulaire);
         // Phase 29 : un seul champ, plusieurs photos ; le téléphone propose appareil photo ou galerie.
         self::assertStringContainsString('name="photos[]" type="file" accept="image/*" multiple', $formulaire, 'plusieurs photos à la fois');
-        self::assertStringContainsString('<script src="/assets/js/ajout-rapide.js" defer></script>', $formulaire);
+        self::assertMatchesRegularExpression('#<script src="/assets/js/ajout-rapide\.js\?v=[0-9a-f]{10}" defer></script>#', $formulaire);
 
         $reponse = $nav->televerser('/objets', $this->saisie(['lieu' => $lieu]), [
             'photo_camera' => Images::jpegAvecGps($this->sources, 2000, 1500),

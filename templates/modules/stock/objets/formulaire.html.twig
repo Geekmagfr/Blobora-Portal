@@ -2,7 +2,7 @@
 
 {% block titre %}{{ objet ? t('stock.objets.modifier', {code: objet.code}) : t('stock.objets.nouveau_dans', {famille: famille.libelle}) }} — {{ parent() }}{% endblock %}
 
-{% block scripts %}<script src="/assets/js/champs.js" defer></script><script src="/assets/js/ajout-rapide.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ ressource('/assets/js/champs.js') }}" defer></script><script src="{{ ressource('/assets/js/ajout-rapide.js') }}" defer></script>{% endblock %}
 
 {% block contenu %}
 {% if objet %}<p><a href="/objets/{{ objet.code }}">← {{ objet.code }}</a></p>{% endif %}

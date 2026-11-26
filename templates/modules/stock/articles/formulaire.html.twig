@@ -3,7 +3,7 @@
 {% set titre_page = article ? t('stock.articles.modifier_titre', {code: article.code}) : t('stock.articles.nouveau') %}
 {% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
 
-{% block scripts %}<script src="/assets/js/ajout-rapide.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ ressource('/assets/js/ajout-rapide.js') }}" defer></script>{% endblock %}
 
 {% block contenu %}
 <p><a href="{{ article ? '/articles/' ~ article.code : '/articles' }}">← {{ article ? article.code : t('stock.articles.titre') }}</a></p>
