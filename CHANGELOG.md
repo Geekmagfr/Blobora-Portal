@@ -16,6 +16,7 @@ Connexion à Nextcloud avec le compte du portail, groupes et déconnexion à dis
 - Paramètres → Modules : lien vers les réglages d'un module actif qui en a.
 - Recette contre un vrai Nextcloud étendue à **Talk 25** : robot installé avec le secret du portail, message d'essai accepté (signature vérifiée par Talk) et lu dans la conversation.
 - Migrations `core/0012_evenements_sortants`, `messagerie/0001_diffusions` ; permissions `messagerie.acceder`, `messagerie.configurer`.
+- Sécurité : `twig/twig` 3.31.1 (correctifs du bac à sable publiés le 24/11/2026 ; le portail n'utilise pas le bac à sable de Twig, mise à jour par précaution et pour garder `composer audit` propre).
 
 ### Phase 25 — Groupes et déconnexion à distance
 - **Paramètres → Groupes** (administrateur) : **préfixe** des groupes (par défaut les initiales de l'association, « LET — »), aperçu des groupes transmis, **groupes libres** (Bureau, Atelier…) avec leurs membres, archivage.
