@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+## [1.2.1] — 2026-11-26
+
+### Corrigé
+- Téléphone : le bouton **Enregistrer** des formulaires d'objet (création et modification) était caché sous la nouvelle barre du bas ; la barre d'enregistrement se place désormais au-dessus.
+- Edge (et tout navigateur qui gardait l'ancienne feuille de style) : menu **blanc sur blanc** après la mise à jour 1.2. Les adresses des feuilles de style et des scripts portent maintenant une empreinte (`portail.css?v=…`) qui change avec le fichier : le navigateur recharge toujours la bonne version.
+
 ## [1.2.0] — 2026-11-26 — Jalon 6 : le portail s'organise
 
 Nouvel accueil du portail, navigation par espaces, page Administration, recherche globale, barre du bas sur téléphone et installation de l'app sur le téléphone. Le noyau passe en **1.2.0**, le module Stock en 1.2.0, le module Messagerie en 1.1.0. Aucune migration.

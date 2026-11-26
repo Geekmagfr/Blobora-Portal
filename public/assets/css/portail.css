@@ -416,6 +416,11 @@ form.en-ligne { display: inline-block; margin-left: .5rem; }
 .barre-basse a[aria-current] { color: var(--couleur-primaire); font-weight: 700; background: var(--couleur-succes-fond); }
 .barre-basse__ajouter span { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--couleur-primaire); color: #fff; }
 body:has(.barre-basse) .pied { padding-bottom: 5.5rem; }
+/* 1.2.1 : sur téléphone, la barre d'enregistrement collée en bas d'un formulaire se place
+   au-dessus de la barre du bas au lieu d'être recouverte par elle. */
+:root { --barre-basse-hauteur: calc(4.5rem + env(safe-area-inset-bottom)); }
+.barre-basse { min-height: var(--barre-basse-hauteur); box-sizing: border-box; align-items: center; }
+body:has(.barre-basse) .actions--collantes { bottom: var(--barre-basse-hauteur); z-index: 14; }
 
 .accueil-entete { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between; margin-bottom: 1.5rem; }
 .accueil-entete h1 { margin: 0; }
@@ -456,6 +461,7 @@ body:has(.barre-basse) .pied { padding-bottom: 5.5rem; }
     .cadre--navigation .contenu { max-width: 68rem; margin: 0; padding: 1.5rem 2rem 2.5rem; }
     .barre-basse { display: none; }
     body:has(.barre-basse) .pied { padding-bottom: .75rem; }
+    body:has(.barre-basse) .actions--collantes { bottom: 0; }
 }
 @media print {
     .navigation, .barre-basse, .recherche-globale, .compte, .fil-ariane { display: none !important; }

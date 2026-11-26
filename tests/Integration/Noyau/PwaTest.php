@@ -45,7 +45,7 @@ final class PwaTest extends PortailInstalle
         self::assertStringContainsString('Pas de connexion', $horsLigne->corps());
         $connexion = $visiteur->get('/connexion')->corps();
         self::assertStringContainsString('<link rel="manifest" href="/manifest.webmanifest">', $connexion);
-        self::assertStringContainsString('<script src="/assets/js/pwa.js" defer></script>', $connexion);
+        self::assertMatchesRegularExpression('#<script src="/assets/js/pwa\.js\?v=[0-9a-f]{10}" defer></script>#', $connexion, 'adresse versionnée : jamais une ancienne copie après une mise à jour');
         self::assertFileExists(\dirname(__DIR__, 3).'/public/assets/js/pwa.js');
 
         // Nom et logo de l'association (décision du 21/11/2026).
@@ -77,7 +77,7 @@ final class PwaTest extends PortailInstalle
         self::assertStringContainsString('<a class="bouton" href="/app" data-installation-ouvrir>', $accueil, 'sans script : la page /app');
         self::assertStringContainsString('<dialog class="fenetre-installation" data-installation-fenetre', $accueil);
         self::assertStringContainsString('<meta name="apple-mobile-web-app-capable" content="yes">', $accueil);
-        self::assertStringContainsString('<script src="/assets/js/pwa.js" defer></script>', $accueil, 'script externe : la CSP reste stricte');
+        self::assertMatchesRegularExpression('#<script src="/assets/js/pwa\.js\?v=[0-9a-f]{10}" defer></script>#', $accueil, 'script externe : la CSP reste stricte');
 
         $page = $nav->get('/app');
         self::assertSame(200, $page->statut());

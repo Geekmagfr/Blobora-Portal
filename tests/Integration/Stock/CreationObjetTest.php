@@ -105,7 +105,7 @@ final class CreationObjetTest extends StockInstalle
         self::assertStringContainsString('enctype="multipart/form-data"', $formulaire);
         self::assertStringContainsString('name="photo_camera" type="file" accept="image/*" capture="environment"', $formulaire, 'appareil photo');
         self::assertMatchesRegularExpression('#<label class="bouton bouton--secondaire" for="champ-photo_camera"><span aria-hidden="true">📷</span> Prendre une photo</label>#', $formulaire, 'un seul bouton « Prendre une photo »');
-        self::assertStringContainsString('<script src="/assets/js/photo.js" defer></script>', $formulaire);
+        self::assertMatchesRegularExpression('#<script src="/assets/js/photo\.js\?v=[0-9a-f]{10}" defer></script>#', $formulaire);
         self::assertStringContainsString('name="photo_galerie" type="file" accept="image/*">', $formulaire, 'photo déjà enregistrée (galerie)');
 
         $reponse = $nav->televerser('/objets', $this->saisie(['lieu' => $lieu]), [
