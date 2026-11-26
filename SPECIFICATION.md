@@ -170,6 +170,45 @@ Accessoire : référence fabricant, compatibilité, dimensions.
 
 Les champs personnalisés peuvent être rattachés à une **famille** ou à une **catégorie** précise (les champs « batterie » n'apparaissent que pour les VAE).
 
+### 4.6. Ajout rapide (phase 29, ADR 0027)
+
+**Aucun champ n'est obligatoire** pour ajouter un objet ou une pièce. Ce qui reste vide prend une valeur qui dit qu'on ne sait pas encore :
+
+| Champ laissé vide | Objet | Pièce |
+|---|---|---|
+| Catégorie | « Autre » | « Autre » |
+| État | **« À vérifier »** (valeur système) | « Neuf » |
+| Destination | « Indéterminée » (hors catalogue public) | — |
+| Mode d'entrée | « Don » | — |
+| Date d'entrée | Aujourd'hui | — |
+| Unité | — | « Pièce » |
+| Lieu | Celui du dernier objet enregistré par ce bénévole, sinon le premier atelier | Idem, avec une quantité de 1 proposée |
+| Désignation | Famille, catégorie, marque, modèle et couleur (« Vélo VTT Rockrider noir »), sinon « Vélo à décrire » | Catégorie, marque et référence, sinon « Pièce à décrire » |
+
+**Seule exception :** un objet **confié** exige son propriétaire.
+
+**Fiche « à compléter » :** une fiche qui reçoit une valeur « je ne sais pas » (état « À vérifier », catégorie « Autre » non choisie, désignation « à décrire ») est marquée « à compléter ». Elle apparaît :
+- dans « À faire » sur l'accueil, pour qui peut corriger les objets ; pour les pièces, pour qui peut les gérer ;
+- dans le filtre « À compléter seulement » des listes ;
+- dans un bandeau sur sa fiche.
+
+La première correction retire la marque, sauf si l'état reste « À vérifier ».
+
+**Formulaire :**
+- les photos d'abord (plusieurs à la fois, 10 au plus) ;
+- le type et la catégorie en puces ;
+- un bloc « Déjà rempli pour vous » (lieu, mode et date d'entrée, état, destination), modifiable ;
+- « Plus de détails » replié : modèle, taille, numéros, caractéristiques, provenance, prix, commentaire ;
+- « Enregistrer + un autre » pour enchaîner les arrivées.
+
+Le champ « Propriétaire » n'apparaît qu'en mode « Confié » (avec script ; sans script, il reste affiché avec son aide).
+
+**Photos de la fiche :**
+- une grande photo avec flèches, compteur « 2 / 5 » et vignettes ;
+- **Agrandir** ouvre une visionneuse plein écran : glisser ou flèches du clavier, pincer pour zoomer, télécharger ;
+- la gestion (principale, ordre, retrait) est repliée sous « Gérer les photos » ;
+- on ajoute plusieurs photos à la fois.
+
 ---
 
 ## 5. Articles (suivi en quantité)
