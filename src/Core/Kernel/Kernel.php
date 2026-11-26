@@ -9,6 +9,7 @@ use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Http\ContexteSession;
 use PortailAsso\Core\Http\Controller\AccueilController;
+use PortailAsso\Core\Http\Controller\AdministrationController;
 use PortailAsso\Core\Http\Controller\ApplicationsController;
 use PortailAsso\Core\Http\Controller\AProposController;
 use PortailAsso\Core\Http\Controller\ChampsController;
@@ -28,6 +29,7 @@ use PortailAsso\Core\Http\Controller\MiseAJourController;
 use PortailAsso\Core\Http\Controller\MotDePasseController;
 use PortailAsso\Core\Http\Controller\ParametresController;
 use PortailAsso\Core\Http\Controller\PwaController;
+use PortailAsso\Core\Http\Controller\RechercheController;
 use PortailAsso\Core\Http\Controller\SanteController;
 use PortailAsso\Core\Http\Controller\TiersController;
 use PortailAsso\Core\Http\Controller\UtilisateursController;
@@ -55,6 +57,7 @@ use PortailAsso\Core\Kernel\Http\MaintenanceMiddleware;
 use PortailAsso\Core\Kernel\Http\Pipeline;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Http\Route;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
@@ -72,6 +75,7 @@ use PortailAsso\Core\Service\Maintenance\ControleFichiersAbsents;
 use PortailAsso\Core\Service\Maintenance\ControleReferencesFichiers;
 use PortailAsso\Core\Service\Maintenance\GestionMaintenance;
 use PortailAsso\Core\Service\Maintenance\GestionOrphelins;
+use PortailAsso\Core\Service\Navigation;
 use PortailAsso\Core\Service\PhotoService;
 use PortailAsso\Core\Service\Publications;
 use PortailAsso\Core\Taches\EnvoiEvenements;
@@ -88,7 +92,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
 
     private readonly Container $conteneur;
 
@@ -198,7 +202,8 @@ final class Kernel
             }
 
             $vues = new Vues($racine.'/templates', Environnement::Test === $env ? null : $cache, $env, $c->get(Traducteur::class), $c->get(RouteCollection::class), self::VERSION);
-            $vues->definirNavigation(static fn (?Utilisateur $u): array => $kernel->navigation($u));
+            $vues->definirNavigation(static fn (?Utilisateur $u, Request $r): array => $c->get(Navigation::class)->construire($u, $r->chemin(),
+                ($route = $r->attribut('_route')) instanceof Route ? $route->composant() : null));
             $vues->definirVuesEnregistrees(static fn (Utilisateur $u, string $cible): array => $c->get(GestionVues::class)->visibles($cible, $u));
             $vues->definirAutorisation(static fn (Utilisateur $u, string $permission): bool => $c->get(Policy::class)->autorise($u, $permission));
             $vues->definirAssociation(static fn (): array => $kernel->association());
@@ -356,6 +361,12 @@ final class Kernel
     {
         $routes->groupe('', static function (RouteCollection $r): void {
             $r->get('/', [AccueilController::class, 'index'], ['nom' => 'core.accueil']);
+            // Navigation par espaces (ADR 0026) : tableau de bord d'un espace, Ajouter et Plus du téléphone, recherche, Administration.
+            $r->get('/espaces/{id:[a-z][a-z0-9_]{1,29}}', [AccueilController::class, 'espace'], ['nom' => 'core.espace']);
+            $r->get('/ajouter', [AccueilController::class, 'ajouter'], ['nom' => 'core.ajouter']);
+            $r->get('/menu', [AccueilController::class, 'menu'], ['nom' => 'core.menu']);
+            $r->get('/recherche', [RechercheController::class, 'index'], ['nom' => 'core.recherche']);
+            $r->get('/admin', [AdministrationController::class, 'index'], ['nom' => 'core.administration', 'permission' => PermissionsNoyau::ADMINISTRATION_ACCEDER]);
             $r->get('/a-propos', [AProposController::class, 'index'], ['nom' => 'core.a_propos']);
             $r->get('/a-propos/changelog', [AProposController::class, 'changelog'], ['nom' => 'core.a_propos.changelog']);
             $r->get('/sante', [SanteController::class, 'index'], ['nom' => 'core.sante', 'public' => true]);
@@ -591,7 +602,7 @@ final class Kernel
      * connexion exigée sauf route publique, changement de mot de passe imposé,
      * puis permission de la route vérifiée par la Policy.
      */
-    private function controlerAcces(Request $requete, Http\Route $route): ?Response
+    private function controlerAcces(Request $requete, Route $route): ?Response
     {
         if ($route->estPublique()) {
             return null;
@@ -616,53 +627,6 @@ final class Kernel
         }
 
         return null;
-    }
-
-    /**
-     * Entrées de navigation visibles par l'utilisateur (modules actifs puis administration).
-     *
-     * @return list<array{libelle: string, url: string}>
-     */
-    public function navigation(?Utilisateur $utilisateur): array
-    {
-        if (null === $utilisateur || $utilisateur->doitChangerMotDePasse) {
-            return [];
-        }
-        $policy = $this->conteneur->get(Policy::class);
-        $routes = $this->routes();
-        $entrees = [['libelle' => 'core.navigation.accueil', 'url' => '/']];
-        foreach ($this->modules()->menu() as $entree) {
-            if ((!isset($entree['permission']) || $policy->autorise($utilisateur, $entree['permission'])) && $routes->aNom($entree['route'])) {
-                try {
-                    $entrees[] = ['libelle' => $entree['libelle'], 'url' => $routes->url($entree['route'])];
-                } catch (\InvalidArgumentException) {
-                    // Route à paramètres : pas d'entrée de menu directe.
-                }
-            }
-        }
-        if ($policy->autorise($utilisateur, PermissionsNoyau::UTILISATEURS_GERER)) {
-            $entrees[] = ['libelle' => 'core.navigation.utilisateurs', 'url' => '/admin/utilisateurs'];
-        }
-        if ($policy->autorise($utilisateur, PermissionsNoyau::TIERS_CONSULTER)) {
-            $entrees[] = ['libelle' => 'core.navigation.tiers', 'url' => '/tiers'];
-        }
-        if ($policy->autorise($utilisateur, PermissionsNoyau::LISTES_GERER)) {
-            $entrees[] = ['libelle' => 'core.navigation.listes', 'url' => '/admin/listes'];
-        }
-        if ($policy->autorise($utilisateur, PermissionsNoyau::CORBEILLE_GERER)) {
-            $entrees[] = ['libelle' => 'core.navigation.corbeille', 'url' => '/corbeille'];
-        }
-        if ($policy->autorise($utilisateur, PermissionsNoyau::CHAMPS_GERER)) {
-            $entrees[] = ['libelle' => 'core.navigation.champs', 'url' => '/admin/champs'];
-        }
-        if ($policy->autorise($utilisateur, PermissionsNoyau::JOURNAL_CONSULTER)) {
-            $entrees[] = ['libelle' => 'core.navigation.journal', 'url' => '/admin/journal'];
-        }
-        if ($policy->autorise($utilisateur, PermissionsNoyau::PARAMETRES_GERER)) {
-            $entrees[] = ['libelle' => 'core.navigation.parametres', 'url' => '/admin/parametres'];
-        }
-
-        return $entrees;
     }
 
     /**

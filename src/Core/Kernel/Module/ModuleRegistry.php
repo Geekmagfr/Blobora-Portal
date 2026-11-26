@@ -224,7 +224,7 @@ final class ModuleRegistry
         return $matrice;
     }
 
-    /** @return list<array{libelle: string, route: string, icone?: string, permission?: string, ordre?: int, module: string}> */
+    /** @return list<array{libelle: string, route: string, icone?: string, permission?: string, ordre: int, section?: string, resume?: string, prefixe?: string, module: string}> */
     public function menu(): array
     {
         $entrees = [];
@@ -239,21 +239,121 @@ final class ModuleRegistry
     }
 
     /**
-     * Widgets des modules actifs, triés par ordre ; l'identifiant doit porter le préfixe du module.
+     * Widgets du tableau de bord de l'espace d'un module actif, triés par ordre ;
+     * l'identifiant doit porter le préfixe du module.
      *
      * @return list<WidgetInterface>
      */
-    public function widgets(Container $conteneur): array
+    public function widgetsDe(string $id, Container $conteneur): array
     {
-        $widgets = [];
+        if (!$this->estActif($id)) {
+            return [];
+        }
+        $module = $this->module($id);
+
+        return self::trierWidgets(self::prefixes($module, $module->widgets($conteneur), 'widget'));
+    }
+
+    /** @return list<WidgetInterface> tuiles de l'accueil, tous modules actifs, par ordre d'espace puis de tuile */
+    public function tuiles(Container $conteneur): array
+    {
+        $tuiles = [];
+        foreach ($this->espacesTries() as $module) {
+            array_push($tuiles, ...self::trierWidgets(self::prefixes($module, $module->tuiles($conteneur), 'tuile')));
+        }
+
+        return $tuiles;
+    }
+
+    /** @return list<AFaireInterface> */
+    public function aFaire(Container $conteneur): array
+    {
+        $sources = [];
+        foreach ($this->espacesTries() as $module) {
+            array_push($sources, ...self::prefixes($module, $module->aFaire($conteneur), 'source « À faire »'));
+        }
+
+        return $sources;
+    }
+
+    /** @return list<RechercheInterface> */
+    public function recherches(Container $conteneur): array
+    {
+        $sources = [];
+        foreach ($this->espacesTries() as $module) {
+            array_push($sources, ...self::prefixes($module, $module->recherches($conteneur), 'source de recherche'));
+        }
+
+        return $sources;
+    }
+
+    /** @return list<array{libelle: string, route: string, icone?: string, permission?: string, ordre: int, module: string}> */
+    public function actionsRapides(): array
+    {
+        $actions = [];
         foreach ($this->actifs() as $module) {
-            foreach ($module->widgets($conteneur) as $widget) {
-                if (!str_starts_with($widget->id(), $module->id().'.')) {
-                    throw new \LogicException(sprintf('Le widget "%s" du module %s doit être préfixé "%s.".', $widget->id(), $module->id(), $module->id()));
-                }
-                $widgets[] = $widget;
+            foreach ($module->actionsRapides() as $action) {
+                $actions[] = $action + ['module' => $module->id(), 'ordre' => 100];
             }
         }
+        usort($actions, static fn (array $a, array $b): int => $a['ordre'] <=> $b['ordre']);
+
+        return $actions;
+    }
+
+    /**
+     * Espaces déclarés par les modules actifs, par ordre.
+     *
+     * @return list<array{id: string, libelle: string, libelle_court: string, icone: string, ordre: int, route: ?string, externe: bool}>
+     */
+    public function espaces(): array
+    {
+        $espaces = [];
+        foreach ($this->espacesTries() as $module) {
+            $espace = $module->espace();
+            if (null !== $espace) {
+                $espaces[] = ['id' => $module->id(), 'libelle' => $espace['libelle'], 'libelle_court' => $espace['libelle_court'] ?? $espace['libelle'], 'icone' => $espace['icone'] ?? '', 'ordre' => $espace['ordre'] ?? 100,
+                    'route' => $espace['route'] ?? null, 'externe' => $espace['externe'] ?? false];
+            }
+        }
+
+        return $espaces;
+    }
+
+    /** @return list<ModuleInterface> modules actifs, ceux qui ont un espace d'abord, par ordre d'espace */
+    private function espacesTries(): array
+    {
+        $modules = $this->actifs();
+        usort($modules, static fn (ModuleInterface $a, ModuleInterface $b): int => ($a->espace()['ordre'] ?? 1000) <=> ($b->espace()['ordre'] ?? 1000));
+
+        return $modules;
+    }
+
+    /**
+     * @template T of WidgetInterface|AFaireInterface|RechercheInterface
+     *
+     * @param list<T> $elements
+     *
+     * @return list<T>
+     */
+    private static function prefixes(ModuleInterface $module, array $elements, string $nature): array
+    {
+        foreach ($elements as $element) {
+            if (!str_starts_with($element->id(), $module->id().'.')) {
+                throw new \LogicException(sprintf('L\'identifiant de %s "%s" du module %s doit être préfixé "%s.".', $nature, $element->id(), $module->id(), $module->id()));
+            }
+        }
+
+        return $elements;
+    }
+
+    /**
+     * @param list<WidgetInterface> $widgets
+     *
+     * @return list<WidgetInterface>
+     */
+    private static function trierWidgets(array $widgets): array
+    {
         usort($widgets, static fn (WidgetInterface $a, WidgetInterface $b): int => $a->ordre() <=> $b->ordre());
 
         return $widgets;

@@ -44,18 +44,60 @@ interface ModuleInterface
     public function matrice(): array;
 
     /**
-     * Entrées de menu principal.
+     * Espace du module dans la navigation (ADR 0026) : libellé (et libellé court
+     * pour la barre du téléphone), icône, ordre.
+     * `route` désigne la page d'arrivée ; sans elle, c'est le tableau de bord de
+     * l'espace s'il a des widgets, sinon la première entrée de menu visible.
+     * `externe` signale un espace qui ouvre une autre application (Talk).
+     * Null : le module n'a pas d'espace (ses entrées vont alors en administration).
      *
-     * @return list<array{libelle: string, route: string, icone?: string, permission?: string, ordre?: int}>
+     * @return array{libelle: string, libelle_court?: string, icone?: string, ordre?: int, route?: string, externe?: bool}|null
+     */
+    public function espace(): ?array;
+
+    /**
+     * Entrées de menu : par défaut dans l'espace du module ; `section` =
+     * 'administration' les range dans la page Administration (réglages du
+     * module) ; `prefixe` y rattache toutes les pages dont le chemin commence ainsi.
+     *
+     * @return list<array{libelle: string, route: string, icone?: string, permission?: string, ordre?: int, section?: string, resume?: string, prefixe?: string}>
      */
     public function menu(): array;
 
     /**
-     * Widgets du tableau de bord.
+     * Widgets du tableau de bord de l'espace du module (« Stock › Tableau de bord »).
      *
      * @return list<WidgetInterface>
      */
     public function widgets(Container $conteneur): array;
+
+    /**
+     * Tuiles de l'accueil du portail : un résumé court de l'espace (chiffres clés).
+     *
+     * @return list<WidgetInterface>
+     */
+    public function tuiles(Container $conteneur): array;
+
+    /**
+     * Sources « À faire » de l'accueil du portail.
+     *
+     * @return list<AFaireInterface>
+     */
+    public function aFaire(Container $conteneur): array;
+
+    /**
+     * Actions rapides de l'accueil et du bouton « Ajouter » sur téléphone.
+     *
+     * @return list<array{libelle: string, route: string, icone?: string, permission?: string, ordre?: int}>
+     */
+    public function actionsRapides(): array;
+
+    /**
+     * Sources de la recherche globale.
+     *
+     * @return list<RechercheInterface>
+     */
+    public function recherches(Container $conteneur): array;
 
     /**
      * Tâches planifiées du module (purges, rappels…), exécutées par le planificateur du noyau.

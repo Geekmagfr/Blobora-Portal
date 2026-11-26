@@ -66,6 +66,20 @@ final class JournalLecteur
         return [array_map(self::hydrater(...), array_filter($requete->fetchAll(), 'is_array')), (int) $total->fetchColumn()];
     }
 
+    /**
+     * Derniers événements de l'accueil (ADR 0026) : une ligne par action, sans
+     * le détail champ par champ d'une modification ni les connexions.
+     *
+     * @return list<Evenement>
+     */
+    public function recents(int $limite): array
+    {
+        $requete = $this->connexion->pdo()->prepare(self::SELECT." WHERE j.champ IS NULL AND j.type_evenement NOT IN ('connexion', 'deconnexion') ORDER BY j.le DESC, j.id DESC LIMIT ".max(1, min(50, $limite)));
+        $requete->execute();
+
+        return array_map(self::hydrater(...), array_filter($requete->fetchAll(), 'is_array'));
+    }
+
     /** Les dates saisies sont dans le fuseau du portail ; le journal est en UTC. */
     private static function versUtc(string $local): string
     {

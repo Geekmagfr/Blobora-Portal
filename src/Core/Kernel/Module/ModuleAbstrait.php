@@ -36,7 +36,32 @@ abstract class ModuleAbstrait implements ModuleInterface
         return [];
     }
 
+    public function espace(): ?array
+    {
+        return null;
+    }
+
     public function menu(): array
+    {
+        return [];
+    }
+
+    public function tuiles(Container $conteneur): array
+    {
+        return [];
+    }
+
+    public function aFaire(Container $conteneur): array
+    {
+        return [];
+    }
+
+    public function actionsRapides(): array
+    {
+        return [];
+    }
+
+    public function recherches(Container $conteneur): array
     {
         return [];
     }
