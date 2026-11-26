@@ -244,6 +244,15 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 
 - **Phase 28 — Installer l'app** (`PwaTest::testPropositionDInstallation`) : bandeau caché par défaut, page `/app` réservée aux comptes connectés avec les marches à suivre Android et iPhone, lien depuis « Plus », script externe (CSP inchangée) (AUTO) ; au téléphone émulé : bandeau visible, fenêtre avec la marche iPhone sur Safari iOS et Android ailleurs, « Plus tard » mémorisé, rien sur ordinateur ; axe-core sans violation (manuel) ; sur le VPS en HTTPS : installation directe depuis Chrome Android et en trois gestes sur iPhone, bandeau absent dans l'app installée (VPS).
 
+- **Phase 29 — Ajout rapide et galerie** (`AjoutRapideTest`, `DesignationAutoTest`) :
+  - un objet enregistré sans rien saisir reçoit « Vélo à décrire », « Autre », « À vérifier », « Indéterminée », « Don », la date du jour et le premier atelier ; il est marqué « à compléter » (AUTO) ;
+  - désignation construite à partir de la catégorie, de la marque et de la couleur ; le lieu suivant est celui du dernier objet ; « Enregistrer + un autre » revient au formulaire (AUTO) ;
+  - « À compléter » visible sur l'accueil, dans le filtre et sur la fiche ; une correction le retire sauf si l'état reste « À vérifier » (AUTO) ;
+  - objet confié sans propriétaire refusé (AUTO) ;
+  - pièce enregistrée avec sa seule désignation : quantité 1 au lieu habituel ; sans rien : « Pièce à décrire » (AUTO) ;
+  - plusieurs photos envoyées d'un coup à la création et depuis la fiche ; galerie (compteur, vignettes, visionneuse) (AUTO) ;
+  - au téléphone : barre d'enregistrement compacte, puces, aperçu de la désignation, visionneuse (glisser, flèches, Échap) ; axe-core sans violation (manuel) ; sur le VPS : photos prises avec l'appareil du téléphone (VPS).
+
 ### Recette de la 1.0.0 sur le VPS (à cocher par Eric)
 
 Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.sh` puis `bin/console demo:charger --admin <id>` :

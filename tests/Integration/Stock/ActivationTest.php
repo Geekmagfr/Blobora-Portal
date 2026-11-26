@@ -71,6 +71,6 @@ final class ActivationTest extends PortailInstalle
         $texte = (string) stream_get_contents($sortie);
         self::assertStringContainsString('Module stock activé.', $texte);
         self::assertStringContainsString('bin/console migrate', $texte);
-        self::assertSame(['0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008', '0009', '0010', '0011', '0012'], $this->pdo->query("SELECT version FROM migrations WHERE composant = 'stock' ORDER BY version")->fetchAll(\PDO::FETCH_COLUMN));
+        self::assertSame(['0001', '0002', '0003', '0004', '0005', '0006', '0007', '0008', '0009', '0010', '0011', '0012', '0013'], $this->pdo->query("SELECT version FROM migrations WHERE composant = 'stock' ORDER BY version")->fetchAll(\PDO::FETCH_COLUMN));
     }
 }

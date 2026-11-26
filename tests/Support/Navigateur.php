@@ -86,6 +86,30 @@ final class Navigateur
         return $this->envoyer('POST', $uri, $donnees, [], $entrees);
     }
 
+    /**
+     * Champ de fichier multiple (`photos[]`) : $_FILES « par attribut », comme PHP le construit.
+     *
+     * @param array<string, mixed> $donnees
+     * @param list<string> $chemins
+     */
+    public function televerserPlusieurs(string $uri, array $donnees, string $champ, array $chemins, string $pageDuFormulaire): Response
+    {
+        if ('' === $this->jeton) {
+            $this->get($pageDuFormulaire);
+        }
+        $donnees += ['_csrf' => $this->jeton];
+        $entree = ['name' => [], 'type' => [], 'tmp_name' => [], 'error' => [], 'size' => []];
+        foreach ($chemins as $chemin) {
+            $entree['name'][] = basename($chemin);
+            $entree['type'][] = 'application/octet-stream';
+            $entree['tmp_name'][] = $chemin;
+            $entree['error'][] = UPLOAD_ERR_OK;
+            $entree['size'][] = (int) filesize($chemin);
+        }
+
+        return $this->envoyer('POST', $uri, $donnees, [], [$champ => $entree]);
+    }
+
     public function connecter(string $identifiant, string $motDePasse): Response
     {
         $this->jeton = '';

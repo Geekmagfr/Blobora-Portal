@@ -140,10 +140,10 @@ final class ExportTableauDeBordTest extends StockInstalle
         $nav = $this->connecter('lucie', Role::Lecteur, '192.0.2.131');
         self::assertStringContainsString('href="/a-propos"', $nav->get('/')->corps(), 'lien en pied de page');
         $texte = self::texte($nav->get('/a-propos')->corps());
-        foreach (['portail-asso '.Kernel::VERSION, 'Stock 1.2.0', 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/portail-asso', 'Association'] as $attendu) {
+        foreach (['portail-asso '.Kernel::VERSION, 'Stock 1.3.0', 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/portail-asso', 'Association'] as $attendu) {
             self::assertStringContainsString($attendu, $texte);
         }
-        self::assertSame('1.2.1', Kernel::VERSION);
+        self::assertSame('1.3.0', Kernel::VERSION);
         $journal = $nav->get('/a-propos/changelog');
         self::assertSame(200, $journal->statut());
         self::assertStringContainsString('Phase 7', $journal->corps());

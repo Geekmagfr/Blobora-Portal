@@ -59,7 +59,7 @@ final class PhotosObjetTest extends StockInstalle
     public function testAjouterOrdonnerChoisirLaPrincipaleEtRetirer(): void
     {
         $fiche = $this->nav->get('/objets/'.$this->code);
-        self::assertStringContainsString('capture="environment"', $fiche->corps(), 'appareil photo sur mobile');
+        self::assertStringContainsString('name="photos[]" type="file" accept="image/*" multiple required', $fiche->corps(), 'plusieurs photos ; appareil ou galerie au téléphone');
         self::assertStringContainsString('enctype="multipart/form-data"', $fiche->corps());
 
         self::assertSame(303, $this->envoyer(Images::jpegAvecGps($this->sources, 2400, 1200)));
