@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Corrigé
+- Publication : une release créée depuis le site GitHub (tag créé en même temps) reçoit désormais l'archive au lieu d'échouer (« release already exists ») ; bouton « Run workflow » pour republier un tag existant.
+
 ### Ajouté
 - **Supprimer définitivement une application connectée** (Paramètres → Applications connectées → fiche) : seulement une fois suspendue, avec une case de confirmation ; codes, jetons et liste des comptes connectés supprimés avec elle ; trace dans le journal.
 
