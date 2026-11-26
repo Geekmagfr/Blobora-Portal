@@ -10,6 +10,7 @@ racine="$(cd "$(dirname "$0")/../.." && pwd)"
 travail="$(mkdir -p "$1" && cd "$1" && pwd)"
 version_nextcloud="${NEXTCLOUD_VERSION:-v35.0.3}"
 version_user_oidc="${USER_OIDC_VERSION:-v8.13.0}"
+version_talk="${TALK_VERSION:-v25.0.8}"
 port_portail="${PORT_PORTAIL:-8097}"
 port_nextcloud="${PORT_NEXTCLOUD:-8120}"
 mot_de_passe='une phrase de passe solide'
@@ -30,11 +31,19 @@ if [[ ! -d "$oidc/lib/Vendor" ]]; then
         && php scripts/fix-vendor-namespaces.php && composer dump-autoload --quiet)
 fi
 
-echo "— Nextcloud $version_nextcloud (SQLite), user_oidc $version_user_oidc"
+talk="$nc/apps/spreed"
+if [[ ! -d "$talk/vendor" ]]; then
+    rm -rf "$talk"
+    git clone --quiet --depth 1 --branch "$version_talk" https://github.com/nextcloud/spreed.git "$talk"
+    (cd "$talk" && composer install --quiet --no-dev --no-scripts --prefer-dist)
+fi
+
+echo "— Nextcloud $version_nextcloud (SQLite), user_oidc $version_user_oidc, Talk $version_talk"
 rm -rf "$travail/nextcloud-data" "$nc/config/config.php"
 occ() { php "$nc/occ" "$@"; }
 occ maintenance:install --database sqlite --admin-user admin --admin-pass 'admin-nextcloud-essai' --data-dir "$travail/nextcloud-data" >/dev/null
 occ app:enable user_oidc >/dev/null
+occ app:enable spreed >/dev/null
 occ config:system:set trusted_domains 1 --value=127.0.0.1 >/dev/null
 occ config:system:set allow_local_remote_servers --value=true --type=boolean >/dev/null
 # Essai local en HTTP (jamais en production : le portail exige HTTPS hors environnement dev).
@@ -50,7 +59,7 @@ php -r '
     $pdo->exec("SET FOREIGN_KEY_CHECKS = 0");
     foreach ($pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN) as $t) { $pdo->exec("DROP TABLE `$t`"); }
 '
-PORTAIL_ADMIN_MOT_DE_PASSE="$mot_de_passe" php "$portail/bin/console" install --admin eric --association 'Essai OIDC' >/dev/null
+PORTAIL_ADMIN_MOT_DE_PASSE="$mot_de_passe" php "$portail/bin/console" install --admin eric --association 'Essai OIDC' --modules stock,messagerie >/dev/null
 php -r '
     $pdo = new PDO(getenv("PORTAIL_DB_DSN"), getenv("PORTAIL_DB_UTILISATEUR"), getenv("PORTAIL_DB_MOT_DE_PASSE"));
     $h = password_hash($argv[1], PASSWORD_DEFAULT);

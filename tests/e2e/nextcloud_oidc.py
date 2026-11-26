@@ -12,9 +12,12 @@ Usage : nextcloud_oidc.py <url-portail> <url-nextcloud> <identifiant-admin> <mot
    et qu'une lectrice est refusée par le portail ;
 5. groupes (phase 25) : groupes par rôle et groupe libre créés dans Nextcloud
    avec le préfixe, à la connexion suivante ;
-6. compte désactivé dans le portail : sa session Nextcloud est fermée
+6. messagerie (phase 26) : robot Talk installé avec le secret généré par le
+   portail, message d'essai publié et signé, lu dans la conversation ;
+7. compte désactivé dans le portail : sa session Nextcloud est fermée
    (déconnexion back-channel).
 """
+import base64
 import html
 import json
 import re
@@ -127,7 +130,30 @@ admin.suivre(url, {'_csrf': jeton_csrf(page), 'nom': 'Atelier', 'description': '
 membre, (statut, url, page) = connexion_par_le_portail('benevole-oidc')
 verifier(uid in groupes_nextcloud().get('EO — Atelier', []), 'groupe libre « Atelier » transmis à la connexion suivante')
 
-# 6. Compte désactivé dans le portail : session Nextcloud fermée aussitôt.
+# 6. Messagerie : robot Talk et message d'essai signé, lu dans la conversation.
+def ocs(chemin):
+    jeton = base64.b64encode(b'admin:admin-nextcloud-essai').decode()
+    requete = urllib.request.Request(NEXTCLOUD + chemin, headers={'OCS-APIRequest': 'true', 'Accept': 'application/json', 'Authorization': 'Basic ' + jeton})
+    return json.loads(urllib.request.urlopen(requete, timeout=60).read())['ocs']['data']
+
+occ('talk:room:create', 'Atelier', '--owner=admin', '--user=admin')
+conversation = next(r['token'] for r in ocs('/ocs/v2.php/apps/spreed/api/v4/room') if r['name'] == 'Atelier')
+_, _, page = admin.suivre(PORTAIL + '/admin/messagerie')
+admin.suivre(PORTAIL + '/admin/messagerie/nextcloud', {'_csrf': jeton_csrf(page), 'adresse': NEXTCLOUD, 'robot_nom': 'Portail'})
+_, _, page = admin.suivre(PORTAIL + '/admin/messagerie')
+statut, _, page = admin.suivre(PORTAIL + '/admin/messagerie/secret', {'_csrf': jeton_csrf(page), 'confirmer': '1'})
+commande = html.unescape(re.search(r'(talk:bot:install [^<]+)</code>', page).group(1))
+verifier(statut == 200 and '--feature=response' in commande, 'secret du robot généré, commande d\'installation affichée')
+occ(*shlex.split(commande)[:4], '--feature=response')
+robot = next(b for b in json.loads(occ('talk:bot:list', '--output=json')) if b['name'] == 'Portail')
+occ('talk:bot:setup', str(robot['id']), conversation)
+_, _, page = admin.suivre(PORTAIL + '/admin/messagerie')
+_, _, page = admin.suivre(PORTAIL + '/admin/messagerie/essai', {'_csrf': jeton_csrf(page), 'conversation': NEXTCLOUD + '/call/' + conversation})
+verifier('Message d&#039;essai publié' in page or "Message d'essai publié" in page, 'message d\'essai accepté par Talk (signature vérifiée)')
+messages = [m['message'] for m in ocs('/ocs/v2.php/apps/spreed/api/v1/chat/' + conversation + '?lookIntoFuture=0&limit=20')]
+verifier(any('Message d\'essai du portail' in m for m in messages), 'message lu dans la conversation « Atelier »')
+
+# 7. Compte désactivé dans le portail : session Nextcloud fermée aussitôt.
 statut, _, _ = membre.suivre(NEXTCLOUD + '/ocs/v2.php/cloud/user?format=json')
 verifier(statut == 200, 'session Nextcloud ouverte avant la désactivation')
 _, _, fiche = admin.suivre(PORTAIL + '/admin/utilisateurs/' + membre_id)
@@ -135,7 +161,7 @@ admin.suivre(PORTAIL + '/admin/utilisateurs/' + membre_id + '/desactiver', {'_cs
 statut, _, _ = membre.suivre(NEXTCLOUD + '/ocs/v2.php/cloud/user?format=json')
 verifier(statut == 401, 'session Nextcloud fermée par la déconnexion back-channel (HTTP %d)' % statut)
 
-# 7. Lectrice : refusée par le portail, aucun compte créé dans Nextcloud.
+# 8. Lectrice : refusée par le portail, aucun compte créé dans Nextcloud.
 _, (statut, url, page) = connexion_par_le_portail('lectrice-oidc')
 verifier(statut == 403 and url.startswith(PORTAIL + '/oidc/autoriser'), 'lectrice refusée par le portail, sans retour vers Nextcloud')
 print('Recette Nextcloud réussie.')
