@@ -8,6 +8,28 @@ return [
     ],
     'navigation' => [
         'messagerie' => 'Messagerie',
+        'reglages' => 'Messagerie',
+        'reglages_resume' => 'Nextcloud Talk, préfixe des groupes, notifications diffusées.',
+    ],
+    'journal' => [
+        'entites' => [
+            'reglages' => 'Réglages de la messagerie',
+        ],
+    ],
+    'tuile' => [
+        'non_configuree' => 'La messagerie n\'est pas encore reliée à Nextcloud Talk.',
+        'ouvrir' => 'Ouvrir Talk',
+        'aucune' => 'Aucune notification publiée pour l\'instant.',
+        'dernieres' => 'Dernières notifications publiées',
+        'notification' => 'Notification',
+    ],
+    'a_faire' => [
+        'etiquette' => 'Messagerie',
+        'abandonnes' => '{nombre} notification(s) non publiée(s) dans Talk',
+        'action' => 'Renvoyer',
+    ],
+    'actions_rapides' => [
+        'ouvrir' => 'Ouvrir la messagerie',
     ],
     'permissions' => [
         'acceder' => 'Ouvrir la messagerie (Nextcloud Talk) depuis le menu',

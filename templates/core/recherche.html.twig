@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.recherche.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.recherche.titre') }}</h1>
+<form method="get" action="/recherche" role="search" class="carte recherche-page">
+    <div class="champ">
+        <label for="recherche-page">{{ t('core.recherche.libelle') }}</label>
+        <input id="recherche-page" type="search" name="q" value="{{ texte }}" maxlength="100" placeholder="{{ t('core.recherche.indication') }}">
+    </div>
+    <button type="submit" class="bouton"><span aria-hidden="true">🔍</span> {{ t('core.recherche.bouton') }}</button>
+</form>
+{% if erreur %}<p class="alerte alerte--alerte">{{ t('core.recherche.erreur') }}</p>{% endif %}
+{% if trop_court %}
+    <p class="note">{{ t('core.recherche.trop_court') }}</p>
+{% elseif texte != '' %}
+    {% if groupes is empty %}
+        <p role="status">{{ t('core.recherche.aucun', {texte: texte}) }}</p>
+    {% else %}
+        {% for groupe in groupes %}
+            <section aria-labelledby="titre-resultats-{{ loop.index }}">
+                <h2 id="titre-resultats-{{ loop.index }}">{{ t(groupe.titre) }}</h2>
+                <ul class="liste-fiches">
+                    {% for r in groupe.resultats %}
+                        <li class="fiche-ligne"><a href="{{ r.url }}"><span class="fiche-ligne__titre">{{ r.libelle }}</span> <span class="fiche-ligne__detail">{{ r.detail }}</span></a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endfor %}
+    {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% if not donnees.configuree %}
+    <p class="note">{{ t('messagerie.tuile.non_configuree') }}</p>
+{% else %}
+    <p><a class="bouton bouton--secondaire" href="/messagerie"><span aria-hidden="true">💬</span> {{ t('messagerie.tuile.ouvrir') }}</a></p>
+    {% if donnees.envois is empty %}
+        <p class="note">{{ t('messagerie.tuile.aucune') }}</p>
+    {% else %}
+        <h3 class="widget-sous-titre">{{ t('messagerie.tuile.dernieres') }}</h3>
+        <ul class="widget-liste">
+            {% for envoi in donnees.envois|slice(0, donnees.nombre) %}
+                <li>{{ t(donnees.libelles[envoi.evenement] ?? 'messagerie.tuile.notification') }} · <span class="code-objet">{{ envoi.code }}</span> <span class="note">{{ (envoi.envoye_le ?? envoi.cree_le)|date('d/m/Y H:i') }}</span></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endif %}

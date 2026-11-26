@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.navigation.plus') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.navigation.plus') }}</h1>
+<nav class="navigation navigation--page" aria-label="{{ t('core.navigation.titre') }}">
+    {% include 'navigation/_liste.html.twig' with {navigation: navigation, chemin: requete.chemin, tout_deplier: true} only %}
+</nav>
+<section class="carte" aria-labelledby="titre-compte-menu">
+    <h2 id="titre-compte-menu">{{ t('core.compte.titre') }}</h2>
+    <p>{{ utilisateur.nomAffiche }} <span class="note">· {{ t('core.roles.' ~ utilisateur.role.value) }}</span></p>
+    <div class="actions">
+        <a class="bouton bouton--secondaire" href="/mot-de-passe"><span aria-hidden="true">🔑</span> {{ t('core.navigation.mot_de_passe') }}</a>
+        <a class="bouton bouton--secondaire" href="/a-propos"><span aria-hidden="true">ℹ</span> {{ t('core.a_propos.titre') }}</a>
+        <form method="post" action="/deconnexion">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⎋</span> {{ t('core.navigation.deconnexion') }}</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

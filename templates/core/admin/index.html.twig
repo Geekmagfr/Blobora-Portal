@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.navigation.administration') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.navigation.administration') }}</h1>
+<p class="note">{{ t('core.administration.introduction') }}</p>
+{% for section in sections %}
+    <section class="administration" aria-labelledby="titre-section-{{ loop.index }}">
+        <h2 id="titre-section-{{ loop.index }}">{{ t(section.titre) }}</h2>
+        <ul class="cartes-liens">
+            {% for carte in section.cartes %}
+                <li><a class="carte carte-lien" href="{{ carte.url }}">
+                    <span class="carte-lien__titre"><span aria-hidden="true">{{ carte.icone }}</span> {{ t(carte.libelle) }}</span>
+                    {% if carte.resume %}<span class="carte-lien__resume">{{ t(carte.resume) }}</span>{% endif %}
+                </a></li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endfor %}
+{% endblock %}

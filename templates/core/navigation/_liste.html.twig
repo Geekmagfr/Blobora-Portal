@@ -1,0 +1,32 @@
+{# Navigation par espaces (ADR 0026). Paramètres : navigation, chemin, tout_deplier (bool : page « Plus » du téléphone). #}
+{% set tout_deplier = tout_deplier ?? false %}
+<ul class="navigation__liste">
+    <li><a class="navigation__lien" href="/"{% if chemin == '/' %} aria-current="page"{% endif %}><span class="navigation__icone" aria-hidden="true">🏠</span> {{ t('core.navigation.accueil') }}</a></li>
+</ul>
+{% if navigation.espaces is not empty %}
+    <p class="navigation__titre" id="titre-espaces{{ tout_deplier ? '-menu' : '' }}">{{ t('core.navigation.espaces') }}</p>
+    <ul class="navigation__liste" aria-labelledby="titre-espaces{{ tout_deplier ? '-menu' : '' }}">
+        {% for espace in navigation.espaces %}
+            <li>
+                <a class="navigation__lien{{ espace.actif ? ' navigation__lien--actif' : '' }}" href="{{ espace.url }}"
+                    {%- if chemin == espace.url %} aria-current="page"{% elseif espace.actif %} aria-current="true"{% endif %}>
+                    <span class="navigation__icone" aria-hidden="true">{{ espace.icone }}</span> {{ t(espace.libelle) }}
+                    {%- if espace.externe %} <span class="navigation__externe">{{ t('core.navigation.externe') }}</span>{% endif %}
+                </a>
+                {% if espace.entrees is not empty and (espace.actif or tout_deplier) %}
+                    <ul class="navigation__sous">
+                        {% for entree in espace.entrees %}
+                            <li><a href="{{ entree.url }}"{% if entree.actif %} aria-current="page"{% endif %}>{{ t(entree.libelle) }}</a></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% if navigation.administration %}
+    <ul class="navigation__liste navigation__liste--pied">
+        <li><a class="navigation__lien{{ navigation.administration.actif ? ' navigation__lien--actif' : '' }}" href="{{ navigation.administration.url }}"
+            {%- if chemin == navigation.administration.url %} aria-current="page"{% elseif navigation.administration.actif %} aria-current="true"{% endif %}><span class="navigation__icone" aria-hidden="true">⚙</span> {{ t('core.navigation.administration') }}</a></li>
+    </ul>
+{% endif %}

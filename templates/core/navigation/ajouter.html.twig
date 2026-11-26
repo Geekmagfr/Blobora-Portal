@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.navigation.ajouter') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.navigation.ajouter') }}</h1>
+{% if actions is empty %}
+    <p class="note">{{ t('core.ajouter.rien') }}</p>
+{% else %}
+    <ul class="cartes-liens cartes-liens--une-colonne">
+        {% for action in actions %}
+            <li><a class="carte carte-lien" href="{{ action.url }}"><span class="carte-lien__titre"><span aria-hidden="true">{{ action.icone }}</span> {{ t(action.libelle) }}</span></a></li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

@@ -7,8 +7,45 @@ return [
     'module' => [
         'nom' => 'Stock',
     ],
+    'espace' => [
+        'libelle' => 'Stock et atelier',
+        'court' => 'Stock',
+    ],
+    'tuile' => [
+        'disponibles' => '{famille} disponible(s)',
+        'prets' => 'prêt(s) en cours',
+        'atelier' => 'à l\'atelier',
+        'vide' => 'Aucun objet enregistré pour l\'instant.',
+        'ouvrir' => 'Ouvrir le tableau de bord du stock →',
+    ],
+    'a_faire' => [
+        'etiquettes' => [
+            'en_retard' => 'En retard',
+            'a_remettre' => 'À remettre',
+            'urgent' => 'Urgent',
+            'bloquante' => 'Bloquante',
+            'a_commander' => 'À commander',
+        ],
+        'pret_en_retard' => 'Prêt {code} · {emprunteur} — retour prévu le {date} ({objets})',
+        'pret_a_remettre' => 'Réservation {code} · {emprunteur} — à remettre depuis le {date} ({objets})',
+        'reparation' => 'Atelier · {code} {designation} — {description}',
+        'pieces' => '{nombre} pièce(s) sous le seuil — {pieces}',
+        'actions' => [
+            'voir' => 'Voir',
+            'remettre' => 'Remettre',
+        ],
+    ],
+    'actions_rapides' => [
+        'objet' => 'Enregistrer un objet',
+        'pret' => 'Nouveau prêt',
+    ],
+    'recherche' => [
+        'objets' => 'Objets',
+        'articles' => 'Pièces',
+    ],
     'navigation' => [
-        'objets' => 'Stock',
+        'objets' => 'Objets',
+        'referentiels_resume' => 'Familles, catégories, lieux, états et destinations du stock.',
         'articles' => 'Pièces',
         'prets' => 'Prêts',
         'atelier' => 'Atelier',

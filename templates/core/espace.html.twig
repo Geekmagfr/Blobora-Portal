@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t(espace.libelle ?? 'core.navigation.tableau_de_bord') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t(espace.libelle ?? 'core.navigation.tableau_de_bord') }}</h1>
+<div class="tableau-de-bord">
+    {% for widget in widgets %}
+        <section class="carte widget" id="widget-{{ widget.id|replace({'.': '-'}) }}" aria-labelledby="titre-widget-{{ loop.index }}">
+            <h2 id="titre-widget-{{ loop.index }}">{{ t(widget.titre) }}</h2>
+            {% if widget.erreur %}
+                <p class="note">{{ t('core.accueil.widget_indisponible') }}</p>
+            {% else %}
+                {% include widget.gabarit with {donnees: widget.donnees} %}
+            {% endif %}
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

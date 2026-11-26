@@ -13,45 +13,82 @@
 </head>
 <body>
     <a class="lien-evitement" href="#contenu">{{ t('core.portail.aller_au_contenu') }}</a>
+    {% set chemin = requete.chemin ?? '' %}
+    {% set avec_navigation = navigation.espaces is defined and (navigation.espaces is not empty or navigation.administration) %}
     <header class="entete">
         <a class="entete__marque" href="/">
             {%- if association.logo %}<img class="entete__logo" src="/media/{{ association.logo }}/miniature" alt="" width="40" height="40">{% endif -%}
             <span>{{ association.nom ?? t('core.portail.nom') }}</span>
         </a>
-        {% if navigation is not empty %}
-            <nav class="navigation" aria-label="{{ t('core.navigation.titre') }}">
-                <ul>
-                    {% for entree in navigation %}
-                        <li><a href="{{ entree.url }}"{% if requete.chemin == entree.url or (entree.url != '/' and requete.chemin starts with entree.url) %} aria-current="page"{% endif %}>{{ t(entree.libelle) }}</a></li>
-                    {% endfor %}
-                </ul>
-            </nav>
+        {% if navigation.recherche ?? false %}
+            <form class="recherche-globale" method="get" action="/recherche" role="search">
+                <label class="visuellement-cache" for="recherche-globale">{{ t('core.recherche.libelle') }}</label>
+                <input id="recherche-globale" type="search" name="q" value="{{ chemin == '/recherche' ? (texte ?? '') : '' }}" placeholder="{{ t('core.recherche.indication') }}" maxlength="100" autocomplete="off">
+                <button type="submit" class="bouton bouton--clair"><span aria-hidden="true">🔍</span> {{ t('core.recherche.bouton') }}</button>
+            </form>
+            <a class="entete__recherche-mobile" href="/recherche"><span aria-hidden="true">🔍</span><span class="visuellement-cache">{{ t('core.recherche.libelle') }}</span></a>
         {% endif %}
         {% if utilisateur %}
-            <div class="compte">
-                <span class="compte__nom">{{ utilisateur.nomAffiche }} <span class="compte__role">{{ t('core.roles.' ~ utilisateur.role.value) }}</span></span>
-                {% if not utilisateur.doitChangerMotDePasse %}<a class="compte__lien" href="/mot-de-passe">{{ t('core.navigation.mot_de_passe') }}</a>{% endif %}
-                <form method="post" action="/deconnexion" class="compte__deconnexion">
-                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
-                    <button type="submit" class="bouton bouton--clair"><span aria-hidden="true">⎋</span> {{ t('core.navigation.deconnexion') }}</button>
-                </form>
-            </div>
+            <details class="compte">
+                <summary class="compte__resume">
+                    <span class="compte__initiale" aria-hidden="true">{{ utilisateur.nomAffiche|first|upper }}</span>
+                    <span class="compte__nom">{{ utilisateur.nomAffiche }} <span class="compte__role">· {{ t('core.roles.' ~ utilisateur.role.value) }}</span></span>
+                    <span class="visuellement-cache">{{ t('core.compte.menu') }}</span>
+                </summary>
+                <div class="compte__menu">
+                    {% if not utilisateur.doitChangerMotDePasse %}
+                        <a class="compte__lien" href="/mot-de-passe"><span aria-hidden="true">🔑</span> {{ t('core.navigation.mot_de_passe') }}</a>
+                        <a class="compte__lien" href="/a-propos"><span aria-hidden="true">ℹ</span> {{ t('core.a_propos.titre') }}</a>
+                    {% endif %}
+                    <form method="post" action="/deconnexion" class="compte__deconnexion">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⎋</span> {{ t('core.navigation.deconnexion') }}</button>
+                    </form>
+                </div>
+            </details>
         {% endif %}
     </header>
     {% if association.demo ?? false %}
         <p class="bandeau-demo" role="note"><span aria-hidden="true">🧪</span> {{ t('core.demo.bandeau') }}
             {%- if utilisateur and peut('core.demo.gerer') %} <a href="/admin/demo">{{ t('core.demo.gerer') }}</a>{% endif %}</p>
     {% endif %}
-    <main id="contenu" class="contenu">
-        {% for message in messages %}
-            <div class="alerte alerte--{{ message.type }}" role="{{ message.type == 'erreur' ? 'alert' : 'status' }}">{{ t(message.cle, message.parametres) }}</div>
-        {% endfor %}
-        {% block contenu %}{% endblock %}
-    </main>
+    <div class="cadre{{ avec_navigation ? ' cadre--navigation' : '' }}">
+        {% if avec_navigation %}
+            <nav class="navigation" aria-label="{{ t('core.navigation.titre') }}">
+                {% include 'navigation/_liste.html.twig' with {navigation: navigation, chemin: chemin} only %}
+            </nav>
+        {% endif %}
+        <main id="contenu" class="contenu">
+            {% if navigation.fil ?? [] is not empty %}
+                <nav class="fil-ariane" aria-label="{{ t('core.navigation.fil') }}">
+                    <ol>
+                        {% for etape in navigation.fil %}
+                            <li>{% if etape.url %}<a href="{{ etape.url }}">{{ t(etape.libelle) }}</a>{% else %}<span aria-current="page">{{ t(etape.libelle) }}</span>{% endif %}</li>
+                        {% endfor %}
+                    </ol>
+                </nav>
+            {% endif %}
+            {% for message in messages %}
+                <div class="alerte alerte--{{ message.type }}" role="{{ message.type == 'erreur' ? 'alert' : 'status' }}">{{ t(message.cle, message.parametres) }}</div>
+            {% endfor %}
+            {% block contenu %}{% endblock %}
+        </main>
+    </div>
     <footer class="pied">
         <span>{{ t('core.portail.nom') }} {{ app.version }}</span>
         <span>{{ t('core.portail.licence') }}{% if utilisateur %} · <a href="/a-propos">{{ t('core.a_propos.titre') }}</a>{% endif %}</span>
     </footer>
+    {% if avec_navigation %}
+        {# Barre du bas, téléphone seulement (ADR 0026) : Accueil, deux espaces, Ajouter, Plus. #}
+        <nav class="barre-basse" aria-label="{{ t('core.navigation.barre') }}">
+            <a href="/"{% if chemin == '/' %} aria-current="page"{% endif %}><span aria-hidden="true">🏠</span> {{ t('core.navigation.accueil') }}</a>
+            {% for espace in navigation.espaces|slice(0, 2) %}
+                <a href="{{ espace.url }}"{% if chemin == espace.url %} aria-current="page"{% elseif espace.actif %} aria-current="true"{% endif %}><span aria-hidden="true">{{ espace.icone }}</span> {{ t(espace.libelle_court) }}</a>
+            {% endfor %}
+            {% if navigation.ajouter %}<a class="barre-basse__ajouter" href="/ajouter"{% if chemin == '/ajouter' %} aria-current="page"{% endif %}><span aria-hidden="true">➕</span> {{ t('core.navigation.ajouter') }}</a>{% endif %}
+            <a href="/menu"{% if chemin == '/menu' %} aria-current="page"{% endif %}><span aria-hidden="true">☰</span> {{ t('core.navigation.plus') }}</a>
+        </nav>
+    {% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>
