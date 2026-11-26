@@ -61,7 +61,7 @@ final class StatistiquesTest extends StockInstalle
         $benevole->connecter('bernard', self::MOT_DE_PASSE);
         self::assertSame(403, $benevole->get('/statistiques')->statut());
         self::assertSame(403, $benevole->get('/statistiques.csv')->statut());
-        self::assertStringNotContainsString('href="/statistiques"', $benevole->get('/')->corps());
-        self::assertStringContainsString('href="/statistiques"', $gestion->get('/')->corps());
+        self::assertStringNotContainsString('href="/statistiques"', $benevole->get('/menu')->corps());
+        self::assertStringContainsString('href="/statistiques"', $gestion->get('/menu')->corps());
     }
 }

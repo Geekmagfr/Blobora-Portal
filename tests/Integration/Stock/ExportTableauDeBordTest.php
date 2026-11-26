@@ -99,19 +99,22 @@ final class ExportTableauDeBordTest extends StockInstalle
         $nav->get('/objets/VELO-000001/deplacer');
         $nav->post('/objets/VELO-000001/deplacer', ['lieu' => (string) $this->nombre("SELECT id FROM stock_lieux WHERE nom = 'Garage'"), 'version' => '1'], true, '/objets/VELO-000001/deplacer');
 
-        $texte = self::texte($nav->get('/')->corps());
+        $texte = self::texte($nav->get('/espaces/stock')->corps());
         self::assertStringContainsString('Le stock 2 Vélo Disponible : 2 1 Accessoire Disponible : 1', $texte);
         self::assertStringContainsString('Dernières entrées ACC-000001 Casque', $texte);
         self::assertStringContainsString('Derniers déplacements VELO-000001 Vélo de ville', $texte);
         self::assertStringContainsString('Atelier → Garage', $texte);
+        self::assertStringContainsString('Stock et atelier 2 Vélo disponible(s) 1 Accessoire disponible(s) 0 prêt(s) en cours 0 à l\'atelier', self::texte($nav->get('/')->corps()), 'tuile de l\'accueil');
 
         // Lecteur : il consulte le stock, il voit donc les widgets ; module désactivé : plus rien.
         $lecteur = $this->connecter('lucie', Role::Lecteur, '192.0.2.121');
-        self::assertStringContainsString('Le stock', $lecteur->get('/')->corps());
+        self::assertStringContainsString('Le stock', $lecteur->get('/espaces/stock')->corps());
+        self::assertStringNotContainsString('prêt(s) en cours', self::texte($lecteur->get('/')->corps()), 'pas de compte des prêts sans droit sur les prêts');
         $this->pdo->exec("UPDATE parametres SET valeur = '[]' WHERE cle = 'modules.actifs'");
         $accueil = $lecteur->get('/');
         self::assertSame(200, $accueil->statut());
-        self::assertStringNotContainsString('Le stock', $accueil->corps());
+        self::assertStringNotContainsString('Stock et atelier', $accueil->corps());
+        self::assertSame(404, $lecteur->get('/espaces/stock')->statut());
         self::assertStringContainsString('Aucun module n', html_entity_decode($accueil->corps()));
     }
 
@@ -120,10 +123,11 @@ final class ExportTableauDeBordTest extends StockInstalle
         $nav = $this->connecter('bernard', Role::Benevole, '192.0.2.125');
         $this->pdo->exec('RENAME TABLE stock_mouvements_objets TO stock_mouvements_objets_cache');
         try {
-            $accueil = $nav->get('/');
+            $accueil = $nav->get('/espaces/stock');
             self::assertSame(200, $accueil->statut());
             self::assertStringContainsString('Ces informations sont momentanément indisponibles.', $accueil->corps());
             self::assertStringContainsString('Le stock', $accueil->corps(), 'les autres widgets restent');
+            self::assertSame(200, $nav->get('/')->statut(), 'l\'accueil du portail reste disponible');
         } finally {
             $this->pdo->exec('RENAME TABLE stock_mouvements_objets_cache TO stock_mouvements_objets');
         }
@@ -136,10 +140,10 @@ final class ExportTableauDeBordTest extends StockInstalle
         $nav = $this->connecter('lucie', Role::Lecteur, '192.0.2.131');
         self::assertStringContainsString('href="/a-propos"', $nav->get('/')->corps(), 'lien en pied de page');
         $texte = self::texte($nav->get('/a-propos')->corps());
-        foreach (['portail-asso '.Kernel::VERSION, 'Stock 1.1.0', 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/portail-asso', 'Association'] as $attendu) {
+        foreach (['portail-asso '.Kernel::VERSION, 'Stock 1.2.0', 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/portail-asso', 'Association'] as $attendu) {
             self::assertStringContainsString($attendu, $texte);
         }
-        self::assertSame('1.1.0', Kernel::VERSION);
+        self::assertSame('1.2.0', Kernel::VERSION);
         $journal = $nav->get('/a-propos/changelog');
         self::assertSame(200, $journal->statut());
         self::assertStringContainsString('Phase 7', $journal->corps());

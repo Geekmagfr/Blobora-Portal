@@ -286,11 +286,12 @@ final class PretsTest extends StockInstalle
 
         self::assertStringContainsString('P-'.$pret, self::texte($nav->get('/prets?filtre=en_retard')->corps()));
         self::assertStringContainsString('ce prêt est en retard', self::texte($nav->get('/prets/'.$pret)->corps()));
-        $accueil = self::texte($nav->get('/')->corps());
-        self::assertStringContainsString('1 en retard', $accueil);
-        self::assertStringContainsString('P-'.$pret.' Marc Lemoine', $accueil);
+        $tableau = self::texte($nav->get('/espaces/stock')->corps());
+        self::assertStringContainsString('1 en retard', $tableau);
+        self::assertStringContainsString('P-'.$pret.' Marc Lemoine', $tableau);
+        self::assertStringContainsString('En retard Prêt P-'.$pret.' · Marc Lemoine', self::texte($nav->get('/')->corps()), 'À faire de l\'accueil');
         self::assertStringContainsString('En retard', self::texte($nav->get('/objets/'.$velo)->corps()));
-        self::assertStringContainsString('href="/prets"', $nav->get('/')->corps(), 'entrée de menu');
+        self::assertStringContainsString('href="/prets"', $nav->get('/espaces/stock')->corps(), 'entrée de menu');
 
         // Lecteur : ni prêts, ni emprunteur, ni widget ; il voit seulement que l'objet est prêté.
         $this->creerCompte('lucie', Role::Lecteur);
@@ -304,8 +305,10 @@ final class PretsTest extends StockInstalle
         self::assertStringContainsString('Prêté', self::texte($fiche));
         self::assertStringNotContainsString('Lemoine', $fiche);
         self::assertStringNotContainsString('href="/prets/', $fiche);
-        $accueil = $lecteur->get('/')->corps();
-        self::assertStringNotContainsString('Lemoine', $accueil);
-        self::assertStringNotContainsString('href="/prets"', $accueil);
+        foreach (['/', '/espaces/stock', '/menu'] as $page) {
+            $accueil = $lecteur->get($page)->corps();
+            self::assertStringNotContainsString('Lemoine', $accueil, $page);
+            self::assertStringNotContainsString('href="/prets"', $accueil, $page);
+        }
     }
 }

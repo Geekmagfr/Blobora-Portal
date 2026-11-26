@@ -193,12 +193,16 @@ final class ComptesTest extends PortailInstalle
         $benevole = $this->navigateur(ip: '192.0.2.40');
         $benevole->connecter('benevole', self::MOT_DE_PASSE);
         $page = $benevole->get('/')->corps();
-        self::assertStringNotContainsString('href="/admin/utilisateurs"', $page);
+        self::assertStringNotContainsString('href="/admin"', $page, 'pas d\'Administration pour un bénévole');
         self::assertStringContainsString('Bénévole', $page);
+        self::assertSame(403, $benevole->get('/admin')->statut());
 
-        $admin = $this->admin()->get('/')->corps();
-        self::assertStringContainsString('href="/admin/utilisateurs"', $admin);
-        self::assertStringContainsString('href="/admin/parametres"', $admin);
+        // Administration regroupée (ADR 0026) : un lien dans la navigation, les réglages sur la page.
+        $admin = $this->admin();
+        self::assertStringContainsString('href="/admin"', $admin->get('/')->corps());
+        $administration = $admin->get('/admin')->corps();
+        self::assertStringContainsString('href="/admin/utilisateurs"', $administration);
+        self::assertStringContainsString('href="/admin/parametres"', $administration);
     }
 
     public function testParametresDeSession(): void

@@ -33,8 +33,9 @@ final class ReferentielsTest extends StockInstalle
         $texte = self::texte($page->corps());
         self::assertStringContainsString('Vélo préfixe VELO · 11 catégorie(s)', $texte);
         self::assertStringContainsString('États physiques', $texte);
-        self::assertStringContainsString('href="/stock/referentiels"', $page->corps(), 'entrée de menu');
-        self::assertStringContainsString('href="/admin/listes"', $page->corps());
+        self::assertStringContainsString('href="/stock/referentiels"', $nav->get('/admin')->corps(), 'carte de la page Administration');
+        self::assertStringContainsString('<span aria-current="page">Référentiels</span>', $page->corps(), 'fil d\'Ariane : Accueil › Administration › Référentiels');
+        self::assertStringContainsString('href="/admin/listes"', $nav->get('/admin')->corps());
 
         $this->creerCompte('bernard', \PortailAsso\Core\Domain\Securite\Role::Benevole);
         $benevole = $this->navigateur(ip: '192.0.2.71');

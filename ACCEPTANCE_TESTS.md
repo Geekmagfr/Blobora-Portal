@@ -231,6 +231,17 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 - **Phase 25 — Groupes** : groupes par rôle (avec les rôles inférieurs) et groupes libres transmis avec le préfixe ; compte désactivé ou anonymisé → sorti des groupes, déconnexion back-channel envoyée et signée, nouvelle connexion refusée (AUTO) ; autre communauté non visible dans l'autocomplétion après réglage de Nextcloud (VPS).
 - **Phase 26 — Messagerie** : objet confié → une ligne dans la boîte d'envoi dans la même transaction, aucune si la transaction est annulée ni pour une ligne de démo ; message signé envoyé, sans donnée personnelle du déposant ; Nextcloud injoignable → l'enregistrement réussit et l'envoi est réessayé puis abandonné après 24 h ; secret du robot chiffré, jamais réaffiché ; matrice d'accès verte (AUTO) ; message reçu dans la conversation de l'atelier (VPS) ; tag `v1.1.0`.
 
+## Jalon 6 — Le portail s'organise
+
+- **Phase 27 — Espaces et accueil** (`tests/Integration/Stock/EspacesAccueilTest.php`, `MessagerieTest::testEspaceTuileEtAdministration`) :
+  - accueil du portail : actions rapides, « À faire » réunis et triés par urgence, tuile du Stock, pas de widget détaillé ; activité récente pour l'administrateur seulement ; un lecteur ne voit ni prêt, ni emprunteur, ni compte des prêts, ni action (AUTO) ;
+  - navigation : espace replié sur l'accueil, déplié dans l'espace avec la page courante (`aria-current`), espace actif sur une fiche sans entrée propre, fil d'Ariane Accueil › Stock et atelier › Prêts ; tableau de bord `/espaces/stock` (404 pour un espace inconnu ou un module désactivé) (AUTO) ;
+  - Administration : 403 pour un bénévole ; cartes selon les droits (gestionnaire : listes, corbeille, référentiels, RGPD ; administrateur : toutes) ; une page de réglage se situe dans Administration (AUTO) ;
+  - recherche globale : code complet → fiche (303), texte → objets et tiers, un lecteur ne trouve aucun tiers, saisie trop courte ou mal formée sans erreur (AUTO) ;
+  - Messagerie : espace « externe », tuile (non configurée, puis dernières notifications), notifications abandonnées dans « À faire » des seuls administrateurs (AUTO) ;
+  - audit axe-core (WCAG 2.1 AA) sans violation sur l'accueil, l'espace Stock, Prêts, Administration, Plus, Ajouter, la recherche, en largeur ordinateur et téléphone (manuel, script de la phase 22) ;
+  - sur le VPS : parcours au téléphone (barre du bas, Ajouter, Plus, menu du compte) et au clavier seul (VPS).
+
 ### Recette de la 1.0.0 sur le VPS (à cocher par Eric)
 
 Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.sh` puis `bin/console demo:charger --admin <id>` :
