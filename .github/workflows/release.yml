@@ -2,9 +2,18 @@ name: Publication
 
 # Un tag vX.Y.Z construit l'archive de distribution (avec vendor/, sans tests/,
 # .git ni données de var/) et la joint à une release GitHub.
+#
+# Le tag peut être poussé en ligne de commande, ou créé depuis le site GitHub en
+# publiant une release : dans ce cas la release existe déjà et l'archive y est
+# ajoutée. « Run workflow » (onglet Actions) reconstruit l'archive d'un tag existant.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag à (re)publier, par exemple v1.1.0'
+        required: true
 
 permissions:
   contents: write
@@ -13,8 +22,17 @@ jobs:
   archive:
     name: Archive portail-asso
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Vérifier le nom du tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag invalide : $TAG (attendu vX.Y.Z)"; exit 1; }
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -23,10 +41,10 @@ jobs:
           tools: composer:v2
 
       - name: Construire l'archive
-        run: bin/construire-archive "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP"
+        run: bin/construire-archive "$VERSION" "$RUNNER_TEMP"
 
       - name: Vérifier son contenu
-        run: bin/verifier-archive "$RUNNER_TEMP/portail-asso-${GITHUB_REF_NAME#v}.zip"
+        run: bin/verifier-archive "$RUNNER_TEMP/portail-asso-$VERSION.zip"
 
       - name: Archive du plugin WordPress
         run: |
@@ -36,10 +54,18 @@ jobs:
 
       - name: Notes de version (section du CHANGELOG)
         run: |
-          awk -v v="## [${GITHUB_REF_NAME#v}]" 'index($0, v) == 1 {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          awk -v v="## [$VERSION]" 'index($0, v) == 1 {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           [ -s "$RUNNER_TEMP/notes.md" ] || echo "Voir CHANGELOG.md." > "$RUNNER_TEMP/notes.md"
 
       - name: Publier la release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/portail-asso-${GITHUB_REF_NAME#v}.zip" "$PLUGIN_ZIP" --title "portail-asso ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
+        run: |
+          archives=("$RUNNER_TEMP/portail-asso-$VERSION.zip" "$PLUGIN_ZIP")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Release déjà créée (depuis le site GitHub) : on y joint les archives et les notes.
+            gh release upload "$TAG" "${archives[@]}" --clobber
+            gh release edit "$TAG" --title "portail-asso $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" "${archives[@]}" --title "portail-asso $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
