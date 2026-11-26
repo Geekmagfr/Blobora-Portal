@@ -3,26 +3,55 @@
 {% set titre_page = article ? t('stock.articles.modifier_titre', {code: article.code}) : t('stock.articles.nouveau') %}
 {% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
 
+{% block scripts %}<script src="/assets/js/ajout-rapide.js" defer></script>{% endblock %}
+
 {% block contenu %}
 <p><a href="{{ article ? '/articles/' ~ article.code : '/articles' }}">← {{ article ? article.code : t('stock.articles.titre') }}</a></p>
 <h1>{{ titre_page }}</h1>
 {% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('stock.articles.erreurs.formulaire') }}</p>{% endif %}
 
-<form method="post" action="{{ article ? '/articles/' ~ article.code : '/articles' }}" class="formulaire" novalidate>
+{% if article and article.aCompleter %}<p class="alerte alerte--info">{{ t('stock.ajout_rapide.fiche_a_completer') }}</p>{% endif %}
+<form method="post" action="{{ article ? '/articles/' ~ article.code : '/articles' }}" class="formulaire{{ article ? '' : ' formulaire-rapide' }}" novalidate>
     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
-    {% if article %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
-    <div class="carte">{% include '@stock/articles/_champs_fiche.html.twig' %}</div>
-    {% include 'composants/champs_perso_saisie.html.twig' with {champs: champs_perso, erreurs: erreurs} only %}
-    {% if not article %}
-        <fieldset class="carte">
-            <legend>{{ t('stock.articles.stock_initial') }}</legend>
-            <p class="note">{{ t('stock.articles.aides.stock_initial') }}</p>
-            {% include 'composants/champ.html.twig' with {nom: 'quantite_initiale', libelle: 'stock.articles.champs.quantite', type: 'text', requis: false, valeur: valeurs.quantite_initiale, erreur: erreurs.quantite_initiale ?? null, attributs: {inputmode: 'decimal'}} only %}
-            {% include 'composants/champ.html.twig' with {nom: 'lieu_initial', libelle: 'stock.objets.champs.lieu', type: 'select', requis: false, options: [{valeur: '', libelle: 'stock.articles.choisir'}]|merge(lieux), valeur: valeurs.lieu_initial, erreur: erreurs.lieu_initial ?? null} only %}
-        </fieldset>
+    {% if article %}
+        <input type="hidden" name="version" value="{{ valeurs.version }}">
+        <div class="carte">{% include '@stock/articles/_champs_fiche.html.twig' %}</div>
+        {% include 'composants/champs_perso_saisie.html.twig' with {champs: champs_perso, erreurs: erreurs} only %}
+    {% else %}
+        {# Ajout rapide (phase 29, ADR 0027) : seule la désignation se saisit ; tout le reste est prérempli ou facultatif. #}
+        <div class="carte">
+            {% include 'composants/champ.html.twig' with {nom: 'designation', libelle: 'stock.articles.champs.designation', requis: false, aide: 'stock.ajout_rapide.designation_piece_aide', valeur: valeurs.designation, erreur: erreurs.designation ?? null, attributs: {maxlength: 200}} only %}
+            {% include 'composants/puces.html.twig' with {nom: 'categorie', libelle: 'stock.articles.champs.categorie', options: options_categories, valeur: valeurs.categorie, erreur: erreurs.categorie ?? null, aide: 'stock.ajout_rapide.categorie_aide'} only %}
+            <div class="champ{{ erreurs.quantite_initiale is defined ? ' champ--erreur' : '' }}">
+                <label for="champ-quantite_initiale">{{ t('stock.ajout_rapide.quantite') }}</label>
+                <div class="quantite" data-quantite>
+                    <button type="button" class="bouton bouton--secondaire quantite__pas" data-pas="-1" hidden aria-label="{{ t('stock.ajout_rapide.moins') }}">−</button>
+                    <input id="champ-quantite_initiale" name="quantite_initiale" type="text" inputmode="decimal" value="{{ valeurs.quantite_initiale }}" aria-describedby="champ-quantite_initiale-aide{{ erreurs.quantite_initiale is defined ? ' champ-quantite_initiale-erreur' : '' }}"{% if erreurs.quantite_initiale is defined %} aria-invalid="true"{% endif %}>
+                    <button type="button" class="bouton bouton--secondaire quantite__pas" data-pas="1" hidden aria-label="{{ t('stock.ajout_rapide.plus') }}">+</button>
+                </div>
+                <p class="champ__aide" id="champ-quantite_initiale-aide">{{ t('stock.ajout_rapide.quantite_aide') }}</p>
+                {% if erreurs.quantite_initiale is defined %}<p class="champ__erreur" id="champ-quantite_initiale-erreur">{{ t(erreurs.quantite_initiale) }}</p>{% endif %}
+            </div>
+            {% include 'composants/champ.html.twig' with {nom: 'lieu_initial', libelle: 'stock.ajout_rapide.range_a', type: 'select', requis: false, options: lieux, valeur: valeurs.lieu_initial, erreur: erreurs.lieu_initial ?? null} only %}
+        </div>
+        {% set erreurs_details = erreurs|filter((v, k) => k in ['unite', 'etat', 'marque', 'reference', 'seuil_alerte', 'prix_unitaire', 'commentaire'] or k starts with 'cp') %}
+        <details class="carte plus-de-details"{% if erreurs_details is not empty %} open{% endif %}>
+            <summary><strong>{{ t('stock.ajout_rapide.plus_de_details') }}</strong> <span class="note">{{ t('stock.ajout_rapide.plus_de_details_piece') }}</span></summary>
+            <div class="champs-groupe">
+                {% include 'composants/champ.html.twig' with {nom: 'unite', libelle: 'stock.articles.champs.unite', type: 'select', requis: false, options: options_unites, valeur: valeurs.unite, erreur: erreurs.unite ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'etat', libelle: 'stock.articles.champs.etat', type: 'select', requis: false, options: options_etats, valeur: valeurs.etat, erreur: erreurs.etat ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'marque', libelle: 'stock.articles.champs.marque', requis: false, valeur: valeurs.marque, erreur: erreurs.marque ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'reference', libelle: 'stock.articles.champs.reference', aide: 'stock.articles.aides.reference', requis: false, valeur: valeurs.reference, erreur: erreurs.reference ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'seuil_alerte', libelle: 'stock.articles.champs.seuil_alerte', aide: 'stock.articles.aides.seuil_alerte', requis: false, valeur: valeurs.seuil_alerte, erreur: erreurs.seuil_alerte ?? null, attributs: {inputmode: 'decimal'}} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'prix_unitaire', libelle: 'stock.articles.champs.prix_unitaire', requis: false, valeur: valeurs.prix_unitaire, erreur: erreurs.prix_unitaire ?? null, attributs: {inputmode: 'decimal'}} only %}
+            </div>
+            {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'stock.articles.champs.commentaire', type: 'textarea', requis: false, valeur: valeurs.commentaire, erreur: erreurs.commentaire ?? null} only %}
+            {% include 'composants/champs_perso_saisie.html.twig' with {champs: champs_perso, erreurs: erreurs} only %}
+        </details>
     {% endif %}
-    <div class="actions">
+    <div class="actions actions--collantes">
         <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('stock.articles.enregistrer') }}</button>
+        {% if not article %}<button type="submit" class="bouton bouton--secondaire" name="suite" value="autre"><span aria-hidden="true">➕</span> {{ t('stock.ajout_rapide.et_une_autre_piece') }}</button>{% endif %}
         <a class="bouton bouton--secondaire" href="{{ article ? '/articles/' ~ article.code : '/articles' }}">{{ t('stock.articles.annuler_saisie') }}</a>
     </div>
 </form>

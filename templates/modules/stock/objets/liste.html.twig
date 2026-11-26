@@ -18,7 +18,7 @@
 <form method="get" action="/objets" class="recherche" role="search">
     <label for="recherche-q" class="visuellement-cache">{{ t('stock.objets.recherche.libelle') }}</label>
     <input id="recherche-q" name="q" type="search" value="{{ filtres.q }}" placeholder="{{ t('stock.objets.recherche.exemple') }}" autocomplete="off">
-    {% for nom in ['famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au', 'vue', 'type_sortie'] %}{% if filtres[nom] %}<input type="hidden" name="{{ nom }}" value="{{ filtres[nom] }}">{% endif %}{% endfor %}
+    {% for nom in ['famille', 'categorie', 'etat', 'destination', 'lieu', 'du', 'au', 'vue', 'type_sortie', 'a_completer'] %}{% if filtres[nom] %}<input type="hidden" name="{{ nom }}" value="{{ filtres[nom] }}">{% endif %}{% endfor %}
     {% for code, v in cp %}{% if v is iterable %}{% for borne, b in v %}{% if b %}<input type="hidden" name="cp[{{ code }}][{{ borne }}]" value="{{ b }}">{% endif %}{% endfor %}{% else %}<input type="hidden" name="cp[{{ code }}]" value="{{ v }}">{% endif %}{% endfor %}
     <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('stock.objets.recherche.chercher') }}</button>
 </form>
@@ -53,6 +53,7 @@
             <select id="filtre-lieu" name="lieu"><option value="">{{ t('stock.objets.filtres.tous') }}</option>{% for l in lieux %}<option value="{{ l.id }}"{% if filtres.lieu == l.id ~ '' %} selected{% endif %}>{{ l.nom }}</option>{% endfor %}</select>
         </div>
         {% include 'composants/champs_perso_filtres.html.twig' with {definitions: champs_filtres, cp: cp} only %}
+        <label class="case"><input type="checkbox" name="a_completer" value="1"{% if filtres.a_completer %} checked{% endif %}> {{ t('stock.ajout_rapide.filtre') }}</label>
         <div class="champ">
             <label for="filtre-du">{{ t(filtres.vue == 'archives' ? 'stock.sorties.filtres.sorti_du' : 'stock.objets.filtres.entre_du') }}</label>
             <input id="filtre-du" name="du" type="date" value="{{ filtres.du }}">
@@ -84,6 +85,7 @@
                         <span class="objet-ligne__titre"><span class="code-objet">{{ o.code }}</span> {{ o.designation }}</span>
                         <span class="objet-ligne__detail">
                             {% include '@stock/objets/_etat.html.twig' with {libelle: o.etat, couleur: o.etat_couleur} only %}
+                            {% if o.a_completer %}<span class="pastille pastille--info">{{ t('stock.ajout_rapide.badge') }}</span>{% endif %}
                             <span>{{ o.lieu }}</span>
                             <span class="note">{{ o.categorie }}{% if o.type_sortie %} · {{ o.type_sortie }} {{ t('stock.sorties.le', {date: o.date_sortie|date('d/m/Y')}) }}{% if o.prix_sortie is not null %} · {{ o.prix_sortie|number_format(2, ',', ' ') }} €{% endif %}{% elseif o.disponibilite_cache != 'disponible' %} · {{ t('stock.disponibilites.' ~ o.disponibilite_cache) }}{% endif %}</span>
                         </span>

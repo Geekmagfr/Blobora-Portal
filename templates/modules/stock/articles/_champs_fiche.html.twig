@@ -1,5 +1,5 @@
 {# Champs de la fiche article (création, correction, création sur place lors d'une récupération). #}
-{% include 'composants/champ.html.twig' with {nom: 'designation', libelle: 'stock.articles.champs.designation', aide: 'stock.articles.aides.designation', type: 'text', valeur: valeurs.designation, erreur: erreurs.designation ?? null} only %}
+{% include 'composants/champ.html.twig' with {nom: 'designation', libelle: 'stock.articles.champs.designation', aide: 'stock.articles.aides.designation', type: 'text', requis: false, valeur: valeurs.designation, erreur: erreurs.designation ?? null} only %}
 {% include 'composants/champ.html.twig' with {nom: 'categorie', libelle: 'stock.articles.champs.categorie', type: 'select', options: [{valeur: '', libelle: 'stock.articles.choisir'}]|merge(options_categories), valeur: valeurs.categorie, erreur: erreurs.categorie ?? null} only %}
 {% include 'composants/champ.html.twig' with {nom: 'unite', libelle: 'stock.articles.champs.unite', type: 'select', options: options_unites, valeur: valeurs.unite, erreur: erreurs.unite ?? null} only %}
 {% if avec_etat ?? true %}{% include 'composants/champ.html.twig' with {nom: 'etat', libelle: 'stock.articles.champs.etat', type: 'select', options: options_etats, valeur: valeurs.etat, erreur: erreurs.etat ?? null} only %}{% endif %}

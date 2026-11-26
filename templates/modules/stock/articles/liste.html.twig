@@ -35,6 +35,7 @@
     {% include 'composants/champs_perso_filtres.html.twig' with {definitions: champs_filtres, cp: cp} only %}
     <div class="champ">
         <label class="case"><input type="checkbox" name="a_recommander" value="1"{% if filtres.a_recommander %} checked{% endif %}> {{ t('stock.articles.a_recommander') }}</label>
+        <label class="case"><input type="checkbox" name="a_completer" value="1"{% if filtres.a_completer %} checked{% endif %}> {{ t('stock.ajout_rapide.filtre') }}</label>
     </div>
     <div class="actions">
         <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('stock.articles.chercher') }}</button>
@@ -51,6 +52,7 @@
             <li class="fiche-ligne">
                 <a href="/articles/{{ l.article.code }}">
                     <span class="fiche-ligne__titre"><span class="code-objet">{{ l.article.code }}</span> {{ l.article.designation }}</span>
+                    {% if l.article.aCompleter %}<span class="pastille pastille--neutre">{{ t('stock.ajout_rapide.badge') }}</span>{% endif %}
                     <span class="pastille {{ l.article.aRecommander(l.total) ? 'pastille--alerte' : 'pastille--info' }}">{{ m.quantite(l.total) }} {{ l.unite|lower }}{% if l.article.aRecommander(l.total) %} · {{ t('stock.articles.a_recommander') }}{% endif %}</span>
                     <span class="fiche-ligne__detail">{{ l.categorie }}{% if l.article.etat.value == 'recuperation' %} · {{ t('stock.articles.etats.recuperation') }}{% endif %}{% if l.article.marque %} · {{ l.article.marque }}{% endif %}{% if l.article.reference %} {{ l.article.reference }}{% endif %}</span>
                 </a>
@@ -58,7 +60,7 @@
         {% endfor %}
     </ul>
     {% if pages > 1 %}
-        {% set base = '/articles?q=' ~ filtres.q|url_encode ~ '&categorie=' ~ filtres.categorie ~ '&lieu=' ~ filtres.lieu ~ (filtres.a_recommander ? '&a_recommander=1' : '') ~ (requete_cp ? '&' ~ requete_cp : '') %}
+        {% set base = '/articles?q=' ~ filtres.q|url_encode ~ '&categorie=' ~ filtres.categorie ~ '&lieu=' ~ filtres.lieu ~ (filtres.a_recommander ? '&a_recommander=1' : '') ~ (filtres.a_completer ? '&a_completer=1' : '') ~ (requete_cp ? '&' ~ requete_cp : '') %}
         <nav class="pagination" aria-label="{{ t('core.journal.pagination') }}">
             {% if page > 1 %}<a class="bouton bouton--secondaire" href="{{ base }}&amp;page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
             <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
