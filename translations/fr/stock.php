@@ -1225,4 +1225,10 @@ return [
             '7' => 'Juillet', '8' => 'Août', '9' => 'Septembre', '10' => 'Octobre', '11' => 'Novembre', '12' => 'Décembre',
         ],
     ],
+    'evenements' => [
+        'objet_confie' => [
+            'libelle' => 'Objet confié à l\'atelier',
+            'message' => '🚲 Nouvel objet confié à l\'atelier : {code} — {designation}. Fiche : {lien}',
+        ],
+    ],
 ];

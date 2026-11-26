@@ -55,6 +55,14 @@ use PortailAsso\Modules\Stock\Widget\WidgetStock;
  */
 final class Module extends ModuleAbstrait
 {
+    /** Événement diffusé à l'enregistrement d'un objet confié (SPECIFICATION.md §17.3). */
+    public const EVENEMENT_OBJET_CONFIE = 'stock.objet.confie';
+
+    public function evenements(): array
+    {
+        return [self::EVENEMENT_OBJET_CONFIE => ['libelle' => 'stock.evenements.objet_confie.libelle', 'message' => 'stock.evenements.objet_confie.message']];
+    }
+
     public const ID = 'stock';
 
     public function id(): string
@@ -69,7 +77,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '1.0.0';
+        return '1.1.0';
     }
 
     public function permissions(): array

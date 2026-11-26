@@ -11,6 +11,7 @@ use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
 use PortailAsso\Core\Service\ChampsPersonnalises;
+use PortailAsso\Core\Service\EvenementsDiffuses;
 use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Modules\Stock\Domain\DisponibiliteCalculator;
@@ -26,6 +27,7 @@ use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
 use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
 use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
 use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+use PortailAsso\Modules\Stock\Module;
 
 /**
  * Création, correction et déplacement des objets (SPECIFICATION.md §3, §4, §11 ;
@@ -65,6 +67,7 @@ final class GestionObjets
         private readonly TiersDepot $tiers,
         private readonly ChampsPersonnalises $champs,
         private readonly CiblesChampsStock $cibles,
+        private readonly EvenementsDiffuses $evenements,
     ) {
     }
 
@@ -143,6 +146,10 @@ final class GestionObjets
                 'contexte' => ['lieu' => $this->lieux->parId($donnees->lieuId)?->nom, 'mode_entree' => $this->libelle($donnees->modeEntreeId)]
                     + ($confie ? ['proprietaire' => GestionTiers::code((int) $donnees->proprietaireId)] : []),
             ]);
+            if ($confie) {
+                // Diffusé (Talk…) sans donnée personnelle : ni le déposant, ni ses coordonnées.
+                $this->evenements->emettre(Module::EVENEMENT_OBJET_CONFIE, ['code' => $code, 'designation' => $donnees->designation, 'lien' => '/objets/'.rawurlencode($code)], $auteur->estDemo);
+            }
 
             return $id;
         });
