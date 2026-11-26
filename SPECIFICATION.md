@@ -194,6 +194,13 @@ Les champs personnalisés peuvent être rattachés à une **famille** ou à une 
 
 La première correction retire la marque, sauf si l'état reste « À vérifier ».
 
+**Une fiche « à compléter » ne se prête pas** (décision du 26/11/2026) :
+- pas de bouton « Prêter » sur sa fiche, qui l'explique ;
+- elle n'est pas proposée dans le formulaire de prêt ;
+- un code saisi est refusé avec le motif.
+
+Elle redevient prêtable dès qu'elle est complétée.
+
 **Formulaire :**
 - les photos d'abord (plusieurs à la fois, 10 au plus) ;
 - le type et la catégorie en puces ;

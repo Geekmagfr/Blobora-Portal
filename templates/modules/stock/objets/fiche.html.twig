@@ -7,7 +7,7 @@
 {% block contenu %}
 {% include '@stock/objets/_entete.html.twig' %}
 {% if objet.aCompleter %}
-    <p class="alerte alerte--info">{{ t('stock.ajout_rapide.fiche_a_completer') }}{% if peut('stock.objet.modifier') %} <a href="/objets/{{ objet.code }}/modifier">{{ t('stock.ajout_rapide.completer') }}</a>{% endif %}</p>
+    <p class="alerte alerte--info">{{ t('stock.ajout_rapide.fiche_a_completer') }}{% if pret_bloque_a_completer %} {{ t('stock.ajout_rapide.pret_bloque') }}{% endif %}{% if peut('stock.objet.modifier') %} <a href="/objets/{{ objet.code }}/modifier">{{ t('stock.ajout_rapide.completer') }}</a>{% endif %}</p>
 {% endif %}
 {% if erreurs_action.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs_action.general) }}</p>{% endif %}
 {% if sortie %}

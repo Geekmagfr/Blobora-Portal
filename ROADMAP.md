@@ -84,12 +84,12 @@ Authentification unique vers les applications de l'association et module **Messa
 
 ## Jalon 6 — Le portail s'organise
 
-Interface et ergonomie (maquettes validées par Eric le 26/11/2026, ADR 0026). Version **1.2.0**.
+Interface et ergonomie (maquettes validées par Eric le 26/11/2026, ADR 0026 et 0027). Versions **1.2.0** (phases 27–28), **1.2.1** (correctifs) et **1.3.0** (phase 29).
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
 | 27 ☑ | `phase-27-espaces-accueil` | Navigation par **espaces** déclarés par les modules ; **accueil du portail** (À faire réunis, actions rapides, tuiles, activité récente) ; tableau de bord du Stock déplacé dans son espace ; page **Administration** regroupée ; en-tête avec **recherche globale** et menu du compte ; fil d'Ariane ; **barre du bas** et pages Ajouter / Plus sur téléphone | Un bénévole trouve sur l'accueil ce qui l'attend, sans réglage dans son menu ; un nouveau module s'ajoute comme un espace sans toucher au noyau ; **version 1.2.0** |
-| 29 ◐ | `phase-29-ajout-rapide` | **Ajout rapide** d'un objet ou d'une pièce (aucun champ obligatoire, valeurs par défaut honnêtes, fiches « à compléter », photos multiples, « Enregistrer + un autre ») ; **galerie** et visionneuse plein écran (ADR 0027) | Un vélo enregistré au téléphone en quelques secondes ; les fiches à compléter visibles sur l'accueil ; **version 1.3.0** |
+| 29 ☑ | `phase-29-ajout-rapide` | **Ajout rapide** d'un objet ou d'une pièce (aucun champ obligatoire, valeurs par défaut honnêtes, fiches « à compléter », photos multiples, « Enregistrer + un autre ») ; **galerie** et visionneuse plein écran (ADR 0027) | Un vélo enregistré au téléphone en quelques secondes ; les fiches à compléter visibles sur l'accueil ; **version 1.3.0** |
 | 28 ☑ | `phase-28-installation-telephone` | Bandeau « L'app de l'asso sur votre smartphone » sur l'accueil (téléphone) : installation directe sur Android, marche à suivre sur iPhone ; masqué une fois installé ou après « Plus tard » | Portail installé sur un Android et un iPhone depuis le bandeau |
 
 ---
