@@ -98,6 +98,32 @@ final class GestionApplications
     }
 
     /**
+     * Suppression définitive d'une application **suspendue** (confirmée par
+     * l'administrateur). Le journal garde son nom, son identifiant et le nombre
+     * de comptes qui s'y étaient connectés ; jamais son secret.
+     */
+    public function supprimer(Application $application, Utilisateur $auteur): bool
+    {
+        if ($application->active) {
+            return false;
+        }
+
+        return $this->connexion->transaction(function () use ($application, $auteur): bool {
+            $comptes = $this->applications->nombreComptes($application->id);
+            if (!$this->applications->supprimer($application->id)) {
+                return false;
+            }
+            $this->journal->ecrire($auteur, self::TYPE, 'suppression', [
+                'entite_id' => $application->id,
+                'entite_code' => $application->nom,
+                'contexte' => ['client_id' => $application->clientId, 'comptes_connectes' => $comptes],
+            ]);
+
+            return true;
+        });
+    }
+
+    /**
      * @param array<string, mixed> $saisie
      *
      * @return array{0: string, 1: list<string>, 2: \PortailAsso\Core\Domain\Securite\Role, 3: array<string, string>, 4: ?string}

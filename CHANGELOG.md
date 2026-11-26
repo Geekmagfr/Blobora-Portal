@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Ajouté
+- **Supprimer définitivement une application connectée** (Paramètres → Applications connectées → fiche) : seulement une fois suspendue, avec une case de confirmation ; codes, jetons et liste des comptes connectés supprimés avec elle ; trace dans le journal.
+
 ## [1.1.0] — 2026-11-26 — Jalon 5 : le portail se connecte
 
 Connexion à Nextcloud avec le compte du portail, groupes et déconnexion à distance, module **Messagerie** relié à Nextcloud Talk. Le noyau passe en **1.1.0**, le module Stock en 1.1.0, le module Messagerie en 1.0.0.

@@ -421,6 +421,7 @@ final class Kernel
             $r->get($application, [ApplicationsController::class, 'fiche'], ['nom' => 'core.applications.fiche'] + $applications);
             $r->post($application, [ApplicationsController::class, 'modifier'], ['nom' => 'core.applications.modifier'] + $applications);
             $r->post($application.'/secret', [ApplicationsController::class, 'renouvelerSecret'], ['nom' => 'core.applications.secret'] + $applications);
+            $r->post($application.'/supprimer', [ApplicationsController::class, 'supprimer'], ['nom' => 'core.applications.supprimer'] + $applications);
             $groupes = ['permission' => PermissionsNoyau::GROUPES_GERER];
             $groupe = '/admin/groupes/{id:\\d+}';
             $r->get('/admin/groupes', [GroupesController::class, 'liste'], ['nom' => 'core.groupes'] + $groupes);

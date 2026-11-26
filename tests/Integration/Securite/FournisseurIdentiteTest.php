@@ -329,6 +329,40 @@ final class FournisseurIdentiteTest extends PortailInstalle
         self::assertNotSame($subs[0], $subs[1]);
     }
 
+    public function testSuppressionDefinitiveSeulementApresSuspension(): void
+    {
+        $admin = $this->admin();
+        $app = $this->creerApplication($admin);
+        $this->creerCompte('sophie', Role::Benevole);
+        $this->pdo->exec("UPDATE utilisateurs SET doit_changer_mdp = 0 WHERE identifiant = 'sophie'");
+        $membre = $this->navigateur(ip: '198.51.100.6');
+        $membre->connecter('sophie', self::MOT_DE_PASSE);
+        self::assertSame(200, $this->echanger($app, self::code($membre, self::demande($app['client_id'])))[0]);
+        $id = (int) $this->pdo->query('SELECT id FROM applications_connectees')->fetchColumn();
+
+        // Active : refus, le bouton n'est pas proposé.
+        $fiche = $admin->get('/admin/applications/'.$id)->corps();
+        self::assertStringNotContainsString('/supprimer"', $fiche);
+        $admin->post('/admin/applications/'.$id.'/supprimer', ['confirmer' => '1']);
+        self::assertSame(1, (int) $this->pdo->query('SELECT COUNT(*) FROM applications_connectees')->fetchColumn());
+
+        // Suspendue, sans confirmation : refus ; avec : supprimée, et tout ce qui la concerne avec elle.
+        preg_match('/name="version" value="(\d+)"/', $fiche, $v);
+        $admin->post('/admin/applications/'.$id, ['nom' => 'Nextcloud', 'adresses' => self::RETOUR, 'role' => 'benevole', 'version' => $v[1]]);
+        self::assertStringContainsString('action="/admin/applications/'.$id.'/supprimer"', $admin->get('/admin/applications/'.$id)->corps());
+        $admin->post('/admin/applications/'.$id.'/supprimer', []);
+        self::assertSame(1, (int) $this->pdo->query('SELECT COUNT(*) FROM applications_connectees')->fetchColumn());
+        self::assertSame(303, $admin->post('/admin/applications/'.$id.'/supprimer', ['confirmer' => '1'])->statut());
+        foreach (['applications_connectees', 'oidc_codes', 'oidc_jetons', 'applications_comptes'] as $table) {
+            self::assertSame(0, (int) $this->pdo->query('SELECT COUNT(*) FROM '.$table)->fetchColumn(), $table);
+        }
+        self::assertSame(404, $admin->get('/admin/applications/'.$id)->statut());
+        $trace = $this->pdo->query("SELECT entite_code, contexte FROM journal WHERE entite_type = 'core.application' AND type_evenement = 'suppression'")->fetch();
+        self::assertSame('Nextcloud', $trace['entite_code']);
+        self::assertSame(['client_id' => $app['client_id'], 'comptes_connectes' => 1], json_decode((string) $trace['contexte'], true));
+        self::assertSame('invalid_client', $this->echanger($app, 'peu-importe')[1]['error']);
+    }
+
     public function testCleDeSignatureChiffreeEnBase(): void
     {
         $this->navigateur(ip: '198.51.100.5')->get('/oidc/cles');

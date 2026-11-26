@@ -93,6 +93,20 @@ final class ApplicationsController extends ControleurAbstrait
         return $this->secret($requete, $application, $this->gestion->renouvelerSecret($application, $this->utilisateur($requete)), 'core.applications.secret.renouvele');
     }
 
+    public function supprimer(Request $requete, string $id): Response
+    {
+        $application = $this->trouver($id);
+        if ($application->active) {
+            return $this->rediriger($requete, '/admin/applications/'.$application->id, 'core.applications.erreurs.supprimer_active', 'erreur');
+        }
+        if ('1' !== $requete->post('confirmer')) {
+            return $this->rediriger($requete, '/admin/applications/'.$application->id, 'core.applications.erreurs.confirmer_suppression', 'erreur');
+        }
+        $this->gestion->supprimer($application, $this->utilisateur($requete));
+
+        return $this->rediriger($requete, '/admin/applications', 'core.applications.supprimee');
+    }
+
     private function secret(Request $requete, Application $application, string $secret, string $titre): Response
     {
         return $this->vues->reponse('admin/applications/secret.html.twig', [
