@@ -505,7 +505,7 @@ Statistiques simples (jalon 4) : entrées/sorties par mois, ventes (nombre, mont
 
 Phase 22 (décisions du 21/11/2026) : la page **Statistiques** et son export CSV sont réservés aux **gestionnaires et administrateurs** (`stock.statistiques.consulter`). Le **taux de réemploi** vaut (objets vendus + donnés) / objets sortis de l'année, tous motifs confondus. L'application installable (PWA) porte le **nom et le logo de l'association** ; elle n'offre pas de mode hors ligne : sans réseau, une page l'indique, et aucune page connectée n'est gardée sur l'appareil.
 
-Phase 27 : ces widgets forment le **tableau de bord de l'espace Stock** (`/espaces/stock`). Sur l'accueil du portail, le Stock apporte une **tuile** (disponibles par famille, prêts en cours pour qui peut voir les prêts, objets à l'atelier), ses **« À faire »** (prêts en retard, réservations à remettre, réparations urgentes ou bloquantes, pièces sous le seuil — chacun réservé à qui peut voir la liste correspondante) et ses **actions rapides** (Enregistrer un objet, Nouveau prêt). Ses référentiels sont rangés en Administration.
+Phase 27 : ces widgets forment le **tableau de bord de l'espace Stock** (`/espaces/stock`). Sur l'accueil du portail, le Stock apporte une **tuile** (disponibles par famille, prêts en cours pour qui peut voir les prêts, objets à l'atelier), ses **« À faire »** (prêts en retard, réservations à remettre, toutes les interventions ouvertes — urgentes ou bloquantes en premier —, pièces sous le seuil — chacun réservé à qui peut voir la liste correspondante) et ses **actions rapides** (Enregistrer un objet, Nouveau prêt). Ses référentiels sont rangés en Administration.
 
 ---
 

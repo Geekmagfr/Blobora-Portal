@@ -56,6 +56,9 @@ final class EspacesAccueilTest extends StockInstalle
         self::assertStringContainsString('Urgent Atelier · VELO-000015 Vélo de route Lapierre', $texte);
         self::assertStringContainsString('À commander', $texte);
         self::assertLessThan(strpos($texte, 'À commander'), strpos($texte, 'En retard'), 'urgent avant attention');
+        // Toutes les interventions ouvertes (décision du 26/11/2026) : une intervention ni urgente ni bloquante y figure aussi.
+        $this->pdo->exec('UPDATE stock_interventions SET bloquante = 0');
+        self::assertMatchesRegularExpression('/Atelier Atelier · VELO-0000\d\d Randonneuse Motobécane/u', self::texte($benevole->get('/')->corps()));
         // Tuile du Stock ; le tableau de bord détaillé n'est plus sur l'accueil.
         self::assertStringContainsString('id="tuile-stock-resume"', $accueil->corps());
         self::assertStringNotContainsString('Derniers déplacements', $texte);

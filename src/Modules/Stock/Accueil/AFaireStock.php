@@ -15,7 +15,7 @@ use PortailAsso\Modules\Stock\Permissions;
 
 /**
  * Ce que le Stock met dans « À faire » de l'accueil (ADR 0026) : prêts en
- * retard, réservations à remettre, réparations urgentes ou bloquantes, pièces
+ * retard, réservations à remettre, interventions ouvertes, pièces
  * à recommander. Chaque source a la permission de la liste qu'elle résume : les
  * noms des emprunteurs ne sont montrés qu'à qui peut voir les prêts.
  */
@@ -84,23 +84,28 @@ final class AFaireStock implements AFaireInterface
         ], '/prets/'.$l['pret']->id, $action), \array_slice($lignes, 0, self::NOMBRE));
     }
 
-    /** @return list<ElementAFaire> réparations ouvertes urgentes ou bloquantes, par priorité */
+    /**
+     * Toutes les interventions ouvertes (décision du 26/11/2026), par priorité :
+     * urgentes ou bloquantes en « Urgent », les autres en « Atelier ».
+     *
+     * @return list<ElementAFaire>
+     */
     private function reparations(): array
     {
         $elements = [];
         foreach ($this->interventions->atelier(['statut' => 'ouvertes'], 50) as $l) {
-            if ('urgent' !== $l['priorite_code'] && !$l['intervention']->bloquante) {
-                continue;
-            }
+            $urgente = 'urgent' === $l['priorite_code'];
+            $bloquante = $l['intervention']->bloquante;
             $description = $l['intervention']->description;
-            $elements[] = new ElementAFaire(Urgence::Urgent, 'urgent' === $l['priorite_code'] ? 'stock.a_faire.etiquettes.urgent' : 'stock.a_faire.etiquettes.bloquante',
+            $elements[] = new ElementAFaire($urgente || $bloquante ? Urgence::Urgent : Urgence::Attention,
+                $urgente ? 'stock.a_faire.etiquettes.urgent' : ($bloquante ? 'stock.a_faire.etiquettes.bloquante' : 'stock.a_faire.etiquettes.atelier'),
                 'stock.a_faire.reparation', ['code' => $l['code'], 'designation' => $l['designation'],
                     'description' => mb_strlen($description) > 60 ? mb_substr($description, 0, 57).'…' : $description],
                 '/interventions/'.$l['intervention']->id, 'stock.a_faire.actions.voir');
-            if (self::NOMBRE === \count($elements)) {
-                break;
-            }
         }
+
+        // Urgentes et bloquantes d'abord, puis l'ordre des priorités de l'atelier.
+        usort($elements, static fn (ElementAFaire $a, ElementAFaire $b): int => $a->urgence->rang() <=> $b->urgence->rang());
 
         return $elements;
     }

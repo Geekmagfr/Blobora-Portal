@@ -24,6 +24,7 @@ return [
             'a_remettre' => 'À remettre',
             'urgent' => 'Urgent',
             'bloquante' => 'Bloquante',
+            'atelier' => 'Atelier',
             'a_commander' => 'À commander',
         ],
         'pret_en_retard' => 'Prêt {code} · {emprunteur} — retour prévu le {date} ({objets})',
