@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+## [1.2.0] — 2026-11-26 — Jalon 6 : le portail s'organise
+
+Nouvel accueil du portail, navigation par espaces, page Administration, recherche globale et barre du bas sur téléphone. Le noyau passe en **1.2.0**, le module Stock en 1.2.0, le module Messagerie en 1.1.0. Aucune migration.
+
 ### Phase 27 — Espaces et accueil du portail (version 1.2.0)
 - **Nouvel accueil du portail** : bonjour et date, **actions rapides** (Enregistrer un objet, Nouveau prêt, Ouvrir la messagerie, Nouveau tiers), **À faire** qui réunit tous les espaces (prêts en retard, réservations à remettre, interventions ouvertes (urgentes ou bloquantes en premier), pièces à commander, tiers à anonymiser, notifications Talk non publiées), une **tuile** par espace (Stock : disponibles, prêts en cours, atelier ; Messagerie : dernières notifications) et l'**activité récente** du journal (administrateurs).
 - **Navigation par espaces** : Accueil, *Stock et atelier* (Tableau de bord, Objets, Pièces, Prêts, Atelier, Kits et lots, Inventaires, Statistiques), *Messagerie* (ouvre Talk), *Tiers*, puis **Administration**. Les entrées d'un espace ne se déplient que dans cet espace. **Fil d'Ariane** sur chaque page.
