@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 28 — Installer l'app sur le téléphone
+- Sur l'accueil, au téléphone : bandeau **« L'app de l'asso sur votre smartphone »** avec **Installer** et **Plus tard**.
+- **Installer** ouvre directement l'installation sur Android (Chrome, Edge, Samsung Internet) ; sur iPhone et iPad, une fenêtre montre les trois gestes dans Safari.
+- Le bandeau disparaît une fois le portail installé ou après « Plus tard » ; la page **Installer le portail** reste accessible depuis **Plus**.
+- Sur iPhone, le portail installé s'ouvre en plein écran et porte le nom de l'association.
+
 ## [1.2.0] — 2026-11-26 — Jalon 6 : le portail s'organise
 
 Nouvel accueil du portail, navigation par espaces, page Administration, recherche globale et barre du bas sur téléphone. Le noyau passe en **1.2.0**, le module Stock en 1.2.0, le module Messagerie en 1.1.0. Aucune migration.

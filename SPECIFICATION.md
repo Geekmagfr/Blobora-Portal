@@ -493,6 +493,8 @@ Le portail est organisé en **espaces** : un par module actif qui en déclare un
 
 **En-tête** : nom et logo de l'association, recherche, menu du compte (mot de passe, à propos, déconnexion). **Fil d'Ariane** sur toute page d'un espace ou de l'administration (Accueil › Espace › Page).
 
+**Installer l'app** (phase 28) : sur l'accueil, au téléphone, un bandeau « L'app de l'asso sur votre smartphone » propose d'installer le portail (application installable, §20.2 phase 22). **Installer** ouvre la fenêtre d'installation du téléphone quand le navigateur l'offre (Android : Chrome, Edge, Samsung Internet), sinon la marche à suivre — sur iPhone et iPad, Safari ne permet pas de bouton direct : Partager → Sur l'écran d'accueil → Ajouter. Le bandeau disparaît une fois le portail installé ou après **Plus tard** (choix gardé dans ce navigateur). La page **Installer le portail** (`/app`) reste accessible depuis **Plus**, et fonctionne sans script.
+
 **Téléphone** (moins de 48rem de large) : la colonne de navigation laisse place à une **barre en bas** — Accueil, les deux premiers espaces, **Ajouter** (actions rapides en grand, `/ajouter`) et **Plus** (`/menu` : toute la navigation dépliée et le compte). L'accueil s'affiche dès l'ouverture, sans menu à faire défiler. Aucun script n'est nécessaire.
 
 ### 20.2. Tableau de bord du Stock
