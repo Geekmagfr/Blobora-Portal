@@ -199,6 +199,15 @@ Exemple : le module **Stock**, arrivé avec la phase 5, sur un portail installé
 
 Désactiver un module masque ses menus et ses pages ; ses tables et ses données restent en place.
 
+### Caisse (phase 32)
+
+Le module **Caisse** s'active comme les autres : *Paramètres → Modules*, ou `php bin/console modules:activer caisse` puis `php bin/console migrate`. Ensuite, dans **Administration → Caisse** :
+- vérifier avec la personne qui tient les comptes les **comptes** proposés : caisse 530, chèques à encaisser 5112, banque 512, et pour les natures don 754, participation 706, vente 707, cotisation 756 ;
+- ajouter une caisse par endroit où l'argent attend (atelier, fête…) ;
+- régler le seuil de remise en banque (300 € par défaut).
+
+La comptabilité elle-même se tiendra dans Paheko. En attendant la passerelle (phase 35), **Caisse → Export comptable (CSV)** donne les écritures de la période.
+
 ## 8. Tâches planifiées
 
 Le portail fait régulièrement du ménage (sessions fermées et tentatives de connexion de plus de 30 jours ; plus tard : corbeille, fichiers orphelins, retards de prêt…). Trois façons de les déclencher, dans l'ordre de préférence :

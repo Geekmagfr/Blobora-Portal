@@ -39,6 +39,12 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 - Tous les contenus saisis (désignations, commentaires, noms de tiers, valeurs de champs personnalisés) sont du texte, jamais du HTML.
 - En-tête `Content-Security-Policy` stricte : scripts et styles propres uniquement, `nonce` pour l'inline nécessaire à htmx, pas de `unsafe-eval`.
 - En-têtes `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (caméra autorisée pour la prise de photo), `X-Frame-Options: DENY` sauf pages publiques embarquables.
+- **Caisse** (phase 32, ADR 0030) :
+  - encaissements et remises en **ajout seul** : aucune route ne modifie ni ne supprime un montant, une date ou un payeur ; l'annulation exige un motif et elle est journalisée ;
+  - un bénévole ne voit que ses encaissements : le contrôle est fait côté serveur, et la fiche d'un autre répond 403 ;
+  - numéros de pièce sans trou, garantis dans la transaction ;
+  - une fiche liée (vente) ne s'encaisse qu'une fois, garanti par un index unique ;
+  - exports réservés à `caisse.voir_tout`.
 
 ## 5. CSRF
 

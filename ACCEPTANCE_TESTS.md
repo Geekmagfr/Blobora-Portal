@@ -257,7 +257,18 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 ## Jalon 7 — L'association tient ses comptes
 
 - **Phase 31 — Spécification** : `modules/adherents/SPECIFICATION.md` et ADR 0029–0030 relus et validés (DOC).
-- **Phases 32 à 35** : critères de `modules/adherents/SPECIFICATION.md` §13, à détailler ici au début de chaque phase. En résumé :
+- **Phase 32 — Caisse** (`CaisseTest`, `DomaineCaisseTest`, `MatriceAccesTest`) :
+  - un bénévole encaisse au téléphone (montant, nature en puces, moyen, caisse), avec un numéro `ENC-AAAA-NNNN` sans trou, même après des saisies refusées (AUTO) ;
+  - refus : montant nul, date future ou de plus de 30 jours, chèque sans caisse, vente sans payeur, cotisation hors parcours (AUTO) ;
+  - nouvelle personne créée en même temps (AUTO) ;
+  - un bénévole ne voit que les siens, et la fiche d'un autre répond 403 ; un Lecteur reçoit 403 partout (AUTO) ;
+  - annulation : motif obligatoire ; l'auteur annule le sien pendant 15 minutes, puis seul le gestionnaire ; la ligne reste ; la caisse est recalculée (AUTO) ;
+  - remise : solde exact ; « Remise en banque à faire » au-delà du seuil ; un encaissement remis ne s'annule pas ; remettre deux fois est refusé sans consommer de numéro ; l'annulation d'une remise remet les encaissements en caisse (AUTO) ;
+  - vente du Stock encaissée dans la même transaction ; une vente ne s'encaisse qu'une fois ; l'annulation de la vente rappelle l'encaissement ; « Encaisser » prérempli depuis la fiche d'une vente non encaissée (AUTO) ;
+  - export comptable : écritures, contre-écritures, comptes réglés (AUTO) ;
+  - réglages : comptes, caisses, caisse par défaut, natures, verrouillage optimiste, droits (AUTO) ;
+  - au téléphone sur le VPS : encaisser 5 € en espèces en moins de 20 secondes (VPS).
+- **Phases 33 à 35** : critères de `modules/adherents/SPECIFICATION.md` §13, à détailler ici au début de chaque phase. En résumé :
   - encaissement en ajout seul, sans trou de numérotation, même en concurrence ;
   - solde de caisse exact ;
   - dates d'adhésion exactes (12 mois glissants, renouvellement anticipé) ;

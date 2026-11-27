@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 32 — Caisse (version 1.5.0)
+- **Nouveau module Caisse** (espace 💶, action rapide « Encaisser ») :
+  - **encaisser au téléphone** : montant, pour quoi (don, participation à l'atelier, vente, autre), moyen (espèces, chèque, virement, HelloAsso / carte), caisse, qui paie (facultatif pour un don), avec un numéro de pièce `ENC-2026-0042` sans trou ;
+  - **jamais modifié** : une erreur s'**annule** avec un motif, et la ligne reste visible. Le bénévole annule le sien pendant 15 minutes ; ensuite, c'est le gestionnaire ;
+  - **remises en banque** : on coche les espèces et les chèques déposés ; le **solde des caisses** est calculé. L'accueil des gestionnaires signale « Remise en banque à faire » au-delà de 300 € (réglable) ;
+  - un bénévole voit **ses** encaissements ; le gestionnaire voit tout, filtre et **exporte** (liste, et **écritures comptables** prêtes pour Paheko ou un tableur) ;
+  - **Administration → Caisse** : caisses, natures et leurs comptes du plan comptable associatif, comptes des moyens de paiement, seuil ;
+  - fiche d'un tiers : ses encaissements.
+- **Stock** : une **vente** peut être **encaissée en même temps** (« Encaisser maintenant », moyen, caisse). Sinon, la fiche archivée propose d'encaisser plus tard, avec le formulaire prérempli. L'annulation d'une vente encaissée rappelle d'annuler l'encaissement.
+- Noyau 1.5.0 (contrat `EncaissementsInterface`, ADR 0031), Stock 1.4.0, Caisse 1.0.0. Migrations `caisse/0001` et `caisse/0002`.
+
 ### Phase 31 — Spécification Caisse, Adhérents et passerelle Paheko
 - **Spécification** `modules/adherents/SPECIFICATION.md` :
   - **caisse** : encaissements sur le terrain, remises en banque, lien avec les ventes du Stock ;
