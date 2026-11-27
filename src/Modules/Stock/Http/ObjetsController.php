@@ -42,6 +42,7 @@ use PortailAsso\Modules\Stock\Service\ChampsStock;
 use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleObjets;
 use PortailAsso\Modules\Stock\Service\GestionObjets;
 use PortailAsso\Modules\Stock\Service\GestionReferentiels;
+use PortailAsso\Modules\Stock\Service\GestionSorties;
 use PortailAsso\Modules\Stock\Service\SaisieRapide;
 
 /**
@@ -78,6 +79,7 @@ final class ObjetsController extends ControleurAbstrait
         private readonly CorbeilleObjets $corbeille,
         private readonly CataloguePublic $catalogue,
         private readonly SaisieRapide $saisieRapide,
+        private readonly GestionSorties $sorties,
     ) {
     }
 
@@ -350,7 +352,7 @@ final class ObjetsController extends ControleurAbstrait
             'proprietaire' => null === $objet->proprietaireId ? null : ['id' => $objet->proprietaireId, 'nom' => $this->tiers->nomDe($objet->proprietaireId)],
             'confie' => $this->contexteConfie($objet),
             'pret_actif' => $this->pretActif($objet),
-            'sortie' => null === $objet->sortieId ? null : $this->sortieDe($objet->sortieId),
+            'sortie' => null === $objet->sortieId ? null : $this->sortieDe($objet->sortieId, $objet),
             'sortable' => !$objet->estConfie() && !$objet->estArchive() && !$objet->supprime,
             'pretable' => $famille->pretable && Disponibilite::Disponible === $objet->disponibilite && !$objet->aCompleter,
             'pret_bloque_a_completer' => $famille->pretable && Disponibilite::Disponible === $objet->disponibilite && $objet->aCompleter,
@@ -364,14 +366,20 @@ final class ObjetsController extends ControleurAbstrait
     }
 
     /** @return array<string, mixed>|null type, date, prix, destinataire (nom si permis), auteur */
-    private function sortieDe(int $mouvementId): ?array
+    private function sortieDe(int $mouvementId, ?Objet $objet = null): ?array
     {
         $sortie = $this->mouvements->detailSortie($mouvementId);
         if (null === $sortie) {
             return null;
         }
 
-        return $sortie + ['tiers_nom' => null === $sortie['tiers_id'] ? null : $this->tiers->nomDe($sortie['tiers_id'])];
+        $encaissement = $this->sorties->encaissementDe($sortie['id']);
+
+        return $sortie + [
+            'tiers_nom' => null === $sortie['tiers_id'] ? null : $this->tiers->nomDe($sortie['tiers_id']),
+            'encaissement' => $encaissement,
+            'adresse_encaisser' => null === $encaissement && null !== $objet ? $this->sorties->adresseEncaisser($objet, $sortie) : null,
+        ];
     }
 
     /** @return array{id: int, code: string, reserve: bool, retour_prevu: \DateTimeImmutable, en_retard: bool}|null */

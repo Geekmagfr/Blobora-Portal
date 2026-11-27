@@ -21,7 +21,7 @@ use PortailAsso\Modules\Stock\Service\GestionSorties;
  */
 final class SortiesController extends ControleurAbstrait
 {
-    private const CHAMPS = ['type_sortie', 'date', 'tiers', 'prix', 'commentaire', 'version'];
+    private const CHAMPS = ['type_sortie', 'date', 'tiers', 'prix', 'commentaire', 'version', 'encaisser', 'encaissement_moyen', 'encaissement_caisse', 'encaissement_cheque_numero', 'encaissement_cheque_banque'];
 
     public function __construct(
         private readonly Vues $vues,
@@ -41,7 +41,12 @@ final class SortiesController extends ControleurAbstrait
             return $this->objets->afficherFiche($requete, $objet, ['general' => $e->cleMessage], 409);
         }
 
+        $options = $this->gestion->optionsEncaissement();
+
         return $this->afficher($requete, $objet, [
+            'encaisser' => '1',
+            'encaissement_moyen' => $options['moyen_defaut'] ?? '',
+            'encaissement_caisse' => $options['caisse_defaut'] ?? '',
             'date' => (new \DateTimeImmutable('today'))->format('Y-m-d'),
             'prix' => null === $objet->prixVenteEnvisage ? '' : str_replace('.', ',', $objet->prixVenteEnvisage),
             'version' => (string) $objet->version,
@@ -60,16 +65,28 @@ final class SortiesController extends ControleurAbstrait
             return $this->afficher($requete, $objet, $this->saisie($requete), $erreurs, 422);
         }
 
+        $sortie = $this->objets->trouver($code)->sortieId;
+        $encaissement = null === $sortie ? null : $this->gestion->encaissementDe($sortie);
+        if (null !== $encaissement) {
+            return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.sorties.messages.sorti_encaisse', 'succes', ['numero' => $encaissement['numero']]);
+        }
+
         return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.sorties.messages.sorti');
     }
 
     public function annuler(Request $requete, string $code): Response
     {
         $objet = $this->objets->trouver($code);
+        $encaissement = null === $objet->sortieId ? null : $this->gestion->encaissementDe($objet->sortieId);
         try {
             $this->gestion->annuler($objet, $requete->toutPost(), $this->utilisateur($requete));
         } catch (OperationRefusee $e) {
             return $this->objets->afficherFiche($requete, $this->objets->trouver($code), ['general' => $e->cleMessage], 409);
+        }
+
+        if (null !== $encaissement) {
+            // L'encaissement de la vente reste : on rappelle de l'annuler ou de rembourser (§3.5).
+            return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.sorties.messages.annulee_encaissee', 'alerte', ['numero' => $encaissement['numero']]);
         }
 
         return $this->rediriger($requete, '/objets/'.$objet->code, 'stock.sorties.messages.annulee');
@@ -92,6 +109,8 @@ final class SortiesController extends ControleurAbstrait
             'options_tiers' => $this->tiers->choix(null),
             'aujourdhui' => (new \DateTimeImmutable('today'))->format('Y-m-d'),
             'interventions_ouvertes' => $this->interventions->nombreOuvertes($objet->id),
+            'encaissement' => $this->gestion->optionsEncaissement(),
+            'type_vente' => (string) (array_values(array_filter($types, static fn ($v): bool => GestionSorties::TYPE_VENTE === $v->code))[0]->id ?? ''),
         ], $requete, $statut);
     }
 

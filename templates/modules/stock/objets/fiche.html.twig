@@ -16,6 +16,8 @@
         <dl class="consultation">
             {% if sortie.tiers_id %}<dt>{{ t('stock.sorties.champs.tiers') }}</dt><dd>{% if peut('core.tiers.consulter') %}<a href="/tiers/{{ sortie.tiers_id }}">{{ sortie.tiers_nom }}</a>{% else %}{{ t('stock.sorties.tiers_masque') }}{% endif %}</dd>{% endif %}
             {% if sortie.prix is not null %}<dt>{{ t('stock.sorties.champs.prix') }}</dt><dd>{{ sortie.prix|number_format(2, ',', ' ') }} €{% if objet.prixVenteEnvisage is not null %} <span class="note">({{ t('stock.sorties.prix_envisage', {prix: objet.prixVenteEnvisage|number_format(2, ',', ' ')}) }})</span>{% endif %}</dd>{% endif %}
+            {% if sortie.encaissement %}<dt>{{ t('stock.sorties.encaisser.encaissement') }}</dt><dd><a href="{{ sortie.encaissement.url }}">{{ sortie.encaissement.numero }}</a></dd>
+            {% elseif sortie.adresse_encaisser %}<dt>{{ t('stock.sorties.encaisser.encaissement') }}</dt><dd>{{ t('stock.sorties.encaisser.pas_encore') }}{% if peut('stock.sortie.gerer') %} <a class="bouton bouton--secondaire" href="{{ sortie.adresse_encaisser }}"><span aria-hidden="true">💶</span> {{ t('stock.sorties.encaisser.maintenant') }}</a>{% endif %}</dd>{% endif %}
             {% if sortie.commentaire %}<dt>{{ t('stock.sorties.champs.commentaire') }}</dt><dd>{{ sortie.commentaire|nl2br }}</dd>{% endif %}
             <dt>{{ t('stock.sorties.enregistree_par') }}</dt><dd>{{ sortie.auteur }}</dd>
         </dl>
