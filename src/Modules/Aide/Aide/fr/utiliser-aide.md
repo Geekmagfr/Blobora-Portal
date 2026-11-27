@@ -11,7 +11,7 @@ En haut de chaque écran, **❓ Aide** ouvre un panneau avec l'article qui expli
 
 ## Le centre d'aide
 
-**Ouvrir en pleine page**, depuis le panneau, mène au centre d'aide : un sujet par espace du portail, chacun avec ses articles. Le fil d'Ariane et les liens « Article suivant » permettent de lire dans l'ordre.
+Le **centre d'aide** réunit tout : un sujet par espace du portail, chacun avec ses articles. Pour l'ouvrir, touchez **❓ Centre d'aide** en bas du menu, à gauche sur ordinateur et dans **Plus** sur téléphone, ou **Tout le centre d'aide** au bas du panneau. Le fil d'Ariane et les liens « Article suivant » permettent de lire dans l'ordre.
 
 ## Ce que vous voyez
 

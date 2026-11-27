@@ -94,6 +94,12 @@ final class Vues
 
             return ($this->aide)()->contexte($utilisateur, \is_string($requete['route'] ?? null) ? $requete['route'] : null, \is_string($requete['composant'] ?? null) ? $requete['composant'] : null);
         }, ['needs_context' => true]));
+        // aide_centre() → adresse du centre d'aide pour le menu, ou null.
+        $this->twig->addFunction(new TwigFunction('aide_centre', function (array $contexte): ?string {
+            $utilisateur = $contexte['utilisateur'] ?? null;
+
+            return null !== $this->aide && $utilisateur instanceof Utilisateur ? ($this->aide)()->centre($utilisateur) : null;
+        }, ['needs_context' => true]));
         // aide_url('stock.prets.preter') → adresse de l'article, ou null s'il n'est pas visible.
         $this->twig->addFunction(new TwigFunction('aide_url', function (array $contexte, string $cle): ?string {
             $utilisateur = $contexte['utilisateur'] ?? null;

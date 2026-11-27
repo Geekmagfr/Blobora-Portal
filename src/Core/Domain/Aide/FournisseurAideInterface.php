@@ -21,6 +21,9 @@ interface FournisseurAideInterface
      */
     public function contexte(?Utilisateur $utilisateur, ?string $route, ?string $composant): ?array;
 
+    /** Adresse du centre d'aide pour le menu, ou null si cet utilisateur n'y a pas accès. */
+    public function centre(?Utilisateur $utilisateur): ?string;
+
     /** Adresse de l'article de clé donnée, ou null s'il n'est pas visible pour cet utilisateur. */
     public function url(?Utilisateur $utilisateur, string $cle): ?string;
 }

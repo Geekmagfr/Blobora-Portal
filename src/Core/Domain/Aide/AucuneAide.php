@@ -14,6 +14,11 @@ final class AucuneAide implements FournisseurAideInterface
         return null;
     }
 
+    public function centre(?Utilisateur $utilisateur): ?string
+    {
+        return null;
+    }
+
     public function url(?Utilisateur $utilisateur, string $cle): ?string
     {
         return null;

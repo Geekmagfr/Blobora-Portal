@@ -638,3 +638,4 @@ body:has(.barre-basse) .actions--collantes { bottom: var(--barre-basse-hauteur);
     .aide-arbre, .aide-suite, .entete__aide, .aide-panneau { display: none !important; }
     .aide-article { display: block; }
 }
+.navigation__liste--aide { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--couleur-bordure); }

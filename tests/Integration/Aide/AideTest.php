@@ -50,6 +50,9 @@ final class AideTest extends PortailInstalle
         self::assertSame(200, $liste->statut());
         self::assertStringContainsString('href="/aide/stock/prets/preter" data-aide-panneau="/aide/panneau?route=stock.prets.nouveau&amp;composant=stock"', $liste->corps());
         self::assertStringContainsString('<dialog class="aide-panneau"', $liste->corps());
+        self::assertStringContainsString('<a class="navigation__lien" href="/aide">', $liste->corps(), 'centre d\'aide dans le menu latéral');
+        self::assertStringContainsString('<a class="navigation__lien" href="/aide">', $bernard->get('/menu')->corps(), 'et dans « Plus » sur téléphone');
+        self::assertStringContainsString('href="/aide" aria-current="page"', $bernard->get('/aide')->corps());
 
         $panneau = $bernard->get('/aide/panneau?route=stock.prets.nouveau&composant=stock');
         self::assertSame(200, $panneau->statut());
@@ -122,6 +125,8 @@ final class AideTest extends PortailInstalle
         self::assertSame(200, $page->statut());
         self::assertStringNotContainsString('data-aide-panneau', $page->corps());
         self::assertStringNotContainsString('aide-panneau', $page->corps());
+        self::assertStringNotContainsString('href="/aide"', $page->corps(), 'pas d\'entrée de menu');
+        self::assertStringNotContainsString('href="/aide"', $bernard->get('/menu')->corps());
         self::assertSame(404, $bernard->get('/aide')->statut());
     }
 

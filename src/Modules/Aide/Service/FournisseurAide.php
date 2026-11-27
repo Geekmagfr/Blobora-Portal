@@ -59,6 +59,11 @@ final class FournisseurAide implements FournisseurAideInterface
         return ['url' => '/aide', 'panneau' => $panneau, 'titre' => null];
     }
 
+    public function centre(?Utilisateur $utilisateur): ?string
+    {
+        return null !== $utilisateur && $this->peutConsulter($utilisateur) ? '/aide' : null;
+    }
+
     public function url(?Utilisateur $utilisateur, string $cle): ?string
     {
         $article = null === $utilisateur ? null : $this->article($utilisateur, $cle);

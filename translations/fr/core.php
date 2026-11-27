@@ -219,6 +219,7 @@ return [
         'lien' => 'Écran de mise à jour (administrateur)',
     ],
     'navigation' => [
+        'aide' => 'Centre d\'aide',
         'titre' => 'Navigation principale',
         'accueil' => 'Accueil',
         'utilisateurs' => 'Utilisateurs',

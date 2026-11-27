@@ -124,7 +124,7 @@ Un module sans déclaration fonctionne normalement ; il n'apparaît simplement p
 
 ### 4.2. Point d'accroche dans le noyau
 
-Le noyau expose le contrat `Core\Domain\Aide\FournisseurAideInterface` et deux fonctions Twig, `aide_contexte()` (aide de l'écran courant) et `aide_url(cle)`, dont l'implémentation par défaut (`AucuneAide`) **ne rend rien**. Le module Aide, quand il est actif, enregistre la vraie implémentation. Les gabarits des modules appellent donc l'aide sans savoir si le module Aide est installé.
+Le noyau expose le contrat `Core\Domain\Aide\FournisseurAideInterface` et trois fonctions Twig, `aide_contexte()` (aide de l'écran courant), `aide_centre()` (entrée du menu) et `aide_url(cle)`, dont l'implémentation par défaut (`AucuneAide`) **ne rend rien**. Le module Aide, quand il est actif, enregistre la vraie implémentation. Les gabarits des modules appellent donc l'aide sans savoir si le module Aide est installé.
 
 ### 4.3. Registre et règles de filtrage
 

@@ -62,7 +62,7 @@
     <div class="cadre{{ avec_navigation ? ' cadre--navigation' : '' }}">
         {% if avec_navigation %}
             <nav class="navigation" aria-label="{{ t('core.navigation.titre') }}">
-                {% include 'navigation/_liste.html.twig' with {navigation: navigation, chemin: chemin} only %}
+                {% include 'navigation/_liste.html.twig' with {navigation: navigation, chemin: chemin, centre_aide: aide_centre()} only %}
             </nav>
         {% endif %}
         <main id="contenu" class="contenu">
