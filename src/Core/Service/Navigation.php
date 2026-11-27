@@ -22,6 +22,9 @@ final class Navigation
 {
     public const URL_ADMINISTRATION = '/admin';
 
+    /** Espaces montrés dans la barre du bas du téléphone, entre Accueil et Ajouter. */
+    public const ESPACES_BARRE = 2;
+
     public function __construct(
         private readonly ModuleRegistry $modules,
         private readonly RouteCollection $routes,
@@ -33,6 +36,7 @@ final class Navigation
     /**
      * @return array{
      *     espaces: list<array{id: string, libelle: string, libelle_court: string, icone: string, url: string, externe: bool, actif: bool, entrees: list<array{libelle: string, url: string, actif: bool}>}>,
+     *     barre: list<array{id: string, libelle: string, libelle_court: string, icone: string, url: string, externe: bool, actif: bool, entrees: list<array{libelle: string, url: string, actif: bool}>}>,
      *     administration: ?array{url: string, actif: bool},
      *     fil: list<array{libelle: string, url: ?string}>,
      *     recherche: bool,
@@ -41,7 +45,7 @@ final class Navigation
      */
     public function construire(?Utilisateur $utilisateur, string $chemin = '/', ?string $composant = null): array
     {
-        $vide = ['espaces' => [], 'administration' => null, 'fil' => [], 'recherche' => false, 'ajouter' => false];
+        $vide = ['espaces' => [], 'barre' => [], 'administration' => null, 'fil' => [], 'recherche' => false, 'ajouter' => false];
         if (null === $utilisateur || $utilisateur->doitChangerMotDePasse) {
             return $vide;
         }
@@ -50,7 +54,9 @@ final class Navigation
         $surAdministration = self::estAdministration($chemin) || [] !== array_filter($this->modules->menu(),
             static fn (array $e): bool => 'administration' === ($e['section'] ?? '') && isset($e['prefixe']) && str_starts_with($chemin, $e['prefixe']));
         $espaces = [];
+        $priorites = [];
         foreach ($this->espacesVisibles($utilisateur) as $espace) {
+            $priorites[$espace['id']] = $espace['barre'];
             $actif = !$surAdministration && ($chemin === $espace['url'] || ($espace['module'] && $composant === $espace['id'] && '/' !== $chemin)
                 || self::correspond($chemin, $espace['url']) || [] !== array_filter($espace['entrees'], static fn (array $e): bool => self::correspond($chemin, $e['url'])));
             $entrees = self::marquerActive($espace['entrees'], $actif ? $chemin : null);
@@ -60,8 +66,13 @@ final class Navigation
 
         $administration = [] === $sections ? null : ['url' => self::URL_ADMINISTRATION, 'actif' => $surAdministration];
 
+        // Barre du bas du téléphone : les deux espaces les plus prioritaires ; les autres sont dans « Plus ».
+        $barre = $espaces;
+        usort($barre, static fn (array $a, array $b): int => $priorites[$a['id']] <=> $priorites[$b['id']]);
+
         return [
             'espaces' => $espaces,
+            'barre' => \array_slice($barre, 0, self::ESPACES_BARRE),
             'administration' => $administration,
             'fil' => $this->fil($chemin, $espaces, $surAdministration ? $sections : []),
             'recherche' => [] !== $this->sourcesRecherche($utilisateur),
@@ -154,7 +165,7 @@ final class Navigation
     }
 
     /**
-     * @return list<array{id: string, libelle: string, libelle_court: string, icone: string, url: string, externe: bool, module: bool, ordre: int, entrees: list<array{libelle: string, url: string}>}>
+     * @return list<array{id: string, libelle: string, libelle_court: string, icone: string, url: string, externe: bool, module: bool, ordre: int, barre: int, entrees: list<array{libelle: string, url: string}>}>
      */
     private function espacesVisibles(Utilisateur $utilisateur): array
     {
@@ -165,7 +176,7 @@ final class Navigation
         $espaces = [];
         foreach ($this->modules->actifs() as $module) {
             $id = $module->id();
-            $declare = $declares[$id] ?? ['libelle' => $module->libelle(), 'libelle_court' => $module->libelle(), 'icone' => '', 'ordre' => 100, 'route' => null, 'externe' => false];
+            $declare = $declares[$id] ?? ['libelle' => $module->libelle(), 'libelle_court' => $module->libelle(), 'icone' => '', 'ordre' => 100, 'route' => null, 'externe' => false, 'barre' => 100];
             $entrees = [];
             foreach ($this->modules->menu() as $entree) {
                 if ($entree['module'] !== $id || 'administration' === ($entree['section'] ?? 'espace')) {
@@ -190,10 +201,10 @@ final class Navigation
                 $entrees = [];
             }
             $espaces[] = ['id' => $id, 'libelle' => $declare['libelle'], 'libelle_court' => $declare['libelle_court'], 'icone' => $declare['icone'], 'url' => $url, 'externe' => $declare['externe'],
-                'module' => true, 'ordre' => $declare['ordre'], 'entrees' => $entrees];
+                'module' => true, 'ordre' => $declare['ordre'], 'barre' => $declare['barre'], 'entrees' => $entrees];
         }
         if ($this->policy->autorise($utilisateur, PermissionsNoyau::TIERS_CONSULTER)) {
-            $espaces[] = ['id' => 'tiers', 'libelle' => 'core.navigation.tiers', 'libelle_court' => 'core.navigation.tiers', 'icone' => '👥', 'url' => '/tiers', 'externe' => false, 'module' => false, 'ordre' => 80, 'entrees' => []];
+            $espaces[] = ['id' => 'tiers', 'libelle' => 'core.navigation.tiers', 'libelle_court' => 'core.navigation.tiers', 'icone' => '👥', 'url' => '/tiers', 'externe' => false, 'module' => false, 'ordre' => 80, 'barre' => 80, 'entrees' => []];
         }
         usort($espaces, static fn (array $a, array $b): int => $a['ordre'] <=> $b['ordre']);
 

@@ -313,7 +313,7 @@ final class ModuleRegistry
             $espace = $module->espace();
             if (null !== $espace) {
                 $espaces[] = ['id' => $module->id(), 'libelle' => $espace['libelle'], 'libelle_court' => $espace['libelle_court'] ?? $espace['libelle'], 'icone' => $espace['icone'] ?? '', 'ordre' => $espace['ordre'] ?? 100,
-                    'route' => $espace['route'] ?? null, 'externe' => $espace['externe'] ?? false];
+                    'route' => $espace['route'] ?? null, 'externe' => $espace['externe'] ?? false, 'barre' => $espace['barre'] ?? $espace['ordre'] ?? 100];
             }
         }
 

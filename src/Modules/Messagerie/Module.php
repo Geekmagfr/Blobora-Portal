@@ -53,7 +53,7 @@ final class Module extends ModuleAbstrait
     public function espace(): array
     {
         // Espace « externe » : il ouvre Nextcloud Talk ; ses réglages vont en Administration.
-        return ['libelle' => 'messagerie.navigation.messagerie', 'icone' => '💬', 'ordre' => 60, 'route' => 'messagerie.ouvrir', 'externe' => true];
+        return ['libelle' => 'messagerie.navigation.messagerie', 'icone' => '💬', 'ordre' => 60, 'barre' => 30, 'route' => 'messagerie.ouvrir', 'externe' => true];
     }
 
     public function menu(): array
