@@ -94,12 +94,24 @@ Interface et ergonomie (maquettes validées par Eric le 26/11/2026, ADR 0026 et 
 
 ---
 
+## Jalon 7 — L'association tient ses comptes
+
+Encaissements sur le terrain, adhérents, annuaire, comptabilité dans **Paheko** auto-hébergé (`modules/adherents/SPECIFICATION.md`, ADR 0029 et 0030).
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 31 ◐ | `phase-31-specification-adherents` | Spécification : modules Caisse et Adhérents, annuaire, passerelle Paheko ; ADR 0029–0030 ; critères du jalon 7 | Spécification validée par Eric |
+| 32 ☐ | `phase-32-caisse` | Encaissements (ajout seul, pièces numérotées), caisses, annulation, remises en banque, soldes, lien vente Stock, export comptable CSV, tuiles et À faire | Un bénévole encaisse au téléphone ; le solde de caisse est exact ; **version 1.5.0** |
+| 33 ☐ | `phase-33-adherents` | Tarifs, adhésion et renouvellement (12 mois glissants), statut, listes, « à renouveler », alerte dans le prêt | Adhérer, renouveler, annuler avec des dates exactes ; **version 1.6.0** |
+| 34 ☐ | `phase-34-annuaire` | Annuaire des membres consenti (photo, texte, contacts choisis), retrait ; avatar Nextcloud si possible | Aucune fiche sans accord ; Lecteur refusé ; **version 1.7.0** |
+| 35 ☐ | `phase-35-passerelle-paheko` | Installation de Paheko documentée, réglages, correspondance des comptes, envois sans doublon, contre-écritures, état des envois ; recette contre un vrai Paheko | Un encaissement donne une seule écriture dans Paheko, même après une panne ; **version 1.8.0** |
+
+---
+
 ## Jalons suivants — Nouveaux modules
 
 | Étape | Contenu |
 |---|---|
-| Spécification Adhérents | `modules/adherents/SPECIFICATION.md` : adhésions, périodes, tarifs, cotisations, relances ; comparaison préalable avec Paheko (passerelle ou module natif) |
-| Module Adhérents | `src/Modules/Adherents/`, tables `adherents_*`, widgets, lien avec les prêts (emprunteur adhérent à jour) |
 | Spécification Dons | `modules/dons/SPECIFICATION.md` : dons, reçus fiscaux numérotés et immuables (Cerfa), exports comptables |
 | Module Dons | `src/Modules/Dons/`, tables `dons_*`, génération PDF des reçus |
 | Transverses | Rappels e-mail (retours, cotisations), PDF (contrat de prêt, fiche d'intervention, étiquettes QR), import CSV, rôle par module, API d'écriture authentifiée, statistiques environnementales, multi-associations |

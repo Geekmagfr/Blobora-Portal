@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 31 — Spécification Caisse, Adhérents et passerelle Paheko
+- **Spécification** `modules/adherents/SPECIFICATION.md` :
+  - **caisse** : encaissements sur le terrain, remises en banque, lien avec les ventes du Stock ;
+  - **adhérents** : 12 mois glissants, alerte dans le prêt ;
+  - **annuaire** des membres avec accord ;
+  - **comptabilité dans Paheko** auto-hébergé, alimentée par l'API, dans un seul sens.
+- ADR 0029 (Paheko pour les comptes) et 0030 (encaissements en ajout seul) ; jalon 7 dans la feuille de route (phases 32 à 35). Aucun code.
+
 ## [1.3.0] — 2026-11-27 — Ajout rapide et galerie de photos
 
 Ajouter un objet ou une pièce en quelques secondes, fiches « à compléter », galerie et visionneuse de photos. Noyau 1.3.0, Stock 1.3.0. Migration `stock/0013`.

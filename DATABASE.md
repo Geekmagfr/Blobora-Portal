@@ -506,7 +506,15 @@ sinon                                                      → disponible
 
 ## 16. Tables des modules futurs (réservées, non créées au MVP)
 
-Module Adhérents : `adherents_adhesions` (tiers_id, periode, tarif, montant, mode de paiement, payé le), `adherents_tarifs`. Module Dons : `dons_dons` (tiers_id, date, montant, mode, affectation), `dons_recus` (don_id, numero séquentiel par année, émis le, PDF, **immuable**). Détail dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`.
+Modules **Caisse** et **Adhérents** (spécifiés en phase 31, `modules/adherents/SPECIFICATION.md` §9, ADR 0029 et 0030) :
+- `caisse_caisses`, `caisse_natures` : listes réglables, avec leur compte Paheko et un projet facultatif ;
+- `caisse_encaissements` : pièce `ENC-AAAA-NNNN`, date, `montant_centimes`, nature, moyen, chèque, caisse, tiers, encaissé par, lien polymorphe (`entite_type = 'stock.sortie'`…), remise, annulation, état d'envoi. **Ajout seul** : ni `version` ni `supprime_le` ;
+- `caisse_remises` : pièce `REM-AAAA-NNNN`, avec les mêmes règles ;
+- `caisse_sequences` : compteur par année et par type, sous verrou ;
+- `adherents_tarifs`, `adherents_adhesions` (tiers, tarif, encaissement, début, fin, annulée le) ;
+- `adherents_annuaire` : accord, photo, texte, choix d'affichage, `version`.
+
+Module Dons : `dons_dons` (tiers_id, date, montant, mode, affectation), `dons_recus` (don_id, numero séquentiel par année, émis le, PDF, **immuable**). Détail dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`.
 
 ---
 

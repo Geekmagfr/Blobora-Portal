@@ -254,6 +254,18 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - plusieurs photos envoyées d'un coup à la création et depuis la fiche ; galerie (compteur, vignettes, visionneuse) (AUTO) ;
   - au téléphone : barre d'enregistrement compacte, puces, aperçu de la désignation, visionneuse (glisser, flèches, Échap) ; axe-core sans violation (manuel) ; sur le VPS : photos prises avec l'appareil du téléphone (VPS).
 
+## Jalon 7 — L'association tient ses comptes
+
+- **Phase 31 — Spécification** : `modules/adherents/SPECIFICATION.md` et ADR 0029–0030 relus et validés (DOC).
+- **Phases 32 à 35** : critères de `modules/adherents/SPECIFICATION.md` §13, à détailler ici au début de chaque phase. En résumé :
+  - encaissement en ajout seul, sans trou de numérotation, même en concurrence ;
+  - solde de caisse exact ;
+  - dates d'adhésion exactes (12 mois glissants, renouvellement anticipé) ;
+  - alerte de prêt ;
+  - annuaire seulement avec accord ;
+  - une seule écriture Paheko par pièce, même après panne et réessai ;
+  - recette contre un vrai Paheko (AUTO et VPS).
+
 ### Recette de la 1.0.0 sur le VPS (à cocher par Eric)
 
 Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.sh` puis `bin/console demo:charger --admin <id>` :
