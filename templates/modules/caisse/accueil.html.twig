@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('caisse.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t(tout_voir ? 'caisse.accueil.titre' : 'caisse.accueil.titre_mes') }}</h1>
+    <a class="bouton" href="/caisse/encaisser"><span aria-hidden="true">💶</span> {{ t('caisse.navigation.encaisser') }}</a>
+</div>
+
+{% if tout_voir and caisses is not empty %}
+<h2>{{ t('caisse.accueil.soldes') }}</h2>
+<ul class="liste-fiches soldes-caisses">
+    {% for c in caisses %}
+        <li class="fiche-ligne">
+            <span class="fiche-ligne__titre">{{ c.libelle }}</span>
+            <span class="fiche-ligne__detail">{{ t('caisse.accueil.solde', {especes: c.especes, cheques: c.cheques, nombre: c.nombre_cheques}) }}</span>
+            {% if not c.vide and peut('caisse.remettre') %}<a class="bouton bouton--secondaire" href="/caisse/remises/nouvelle?caisse={{ c.id }}"><span aria-hidden="true">🏦</span> {{ t('caisse.accueil.remettre') }}</a>{% endif %}
+        </li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% set filtres_actifs = [filtres.du, filtres.au, filtres.nature, filtres.moyen, filtres.caisse, filtres.remise, filtres.etat in ['actifs', 'annules'] ? filtres.etat : null]|filter(v => v)|length %}
+<details class="carte filtres-objets"{% if filtres_actifs > 0 %} open{% endif %}>
+<summary>{{ t('caisse.filtres.titre') }}{% if filtres_actifs > 0 %} ({{ filtres_actifs }}){% endif %}</summary>
+<form method="get" action="/caisse" class="filtres" role="search">
+    <div class="champ"><label for="filtre-du">{{ t('caisse.filtres.du') }}</label><input id="filtre-du" name="du" type="date" value="{{ filtres.du }}"></div>
+    <div class="champ"><label for="filtre-au">{{ t('caisse.filtres.au') }}</label><input id="filtre-au" name="au" type="date" value="{{ filtres.au }}"></div>
+    <div class="champ">
+        <label for="filtre-nature">{{ t('caisse.champs.nature') }}</label>
+        <select id="filtre-nature" name="nature"><option value="">{{ t('caisse.filtres.toutes') }}</option>{% for o in options_natures %}<option value="{{ o.valeur }}"{% if filtres.nature == o.valeur %} selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select>
+    </div>
+    <div class="champ">
+        <label for="filtre-moyen">{{ t('caisse.champs.moyen') }}</label>
+        <select id="filtre-moyen" name="moyen"><option value="">{{ t('caisse.filtres.tous') }}</option>{% for o in options_moyens %}<option value="{{ o.valeur }}"{% if filtres.moyen == o.valeur %} selected{% endif %}>{{ t(o.libelle) }}</option>{% endfor %}</select>
+    </div>
+    {% if tout_voir %}
+    <div class="champ">
+        <label for="filtre-caisse">{{ t('caisse.champs.caisse') }}</label>
+        <select id="filtre-caisse" name="caisse"><option value="">{{ t('caisse.filtres.toutes') }}</option>{% for o in options_caisses %}<option value="{{ o.valeur }}"{% if filtres.caisse == o.valeur %} selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select>
+    </div>
+    <div class="champ">
+        <label for="filtre-remise">{{ t('caisse.filtres.remise') }}</label>
+        <select id="filtre-remise" name="remise">{% for v in ['', 'non_remis', 'remis'] %}<option value="{{ v }}"{% if filtres.remise == v %} selected{% endif %}>{{ t('caisse.filtres.remises.' ~ (v ?: 'tous')) }}</option>{% endfor %}</select>
+    </div>
+    {% endif %}
+    <div class="champ">
+        <label for="filtre-etat">{{ t('caisse.filtres.etat') }}</label>
+        <select id="filtre-etat" name="etat">{% for v in ['tous', 'actifs', 'annules'] %}<option value="{{ v }}"{% if (filtres.etat ?: 'tous') == v %} selected{% endif %}>{{ t('caisse.filtres.etats.' ~ v) }}</option>{% endfor %}</select>
+    </div>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('caisse.filtres.chercher') }}</button>
+        <a class="bouton bouton--secondaire" href="/caisse">{{ t('caisse.filtres.effacer') }}</a>
+        {% if tout_voir %}
+            <a class="bouton bouton--secondaire" href="/caisse/export?{{ requete_filtres }}"><span aria-hidden="true">⬇</span> {{ t('caisse.accueil.exporter') }}</a>
+            <a class="bouton bouton--secondaire" href="/caisse/export/comptable?{{ requete_filtres }}"><span aria-hidden="true">📒</span> {{ t('caisse.accueil.exporter_comptable') }}</a>
+        {% endif %}
+    </div>
+</form>
+</details>
+
+<p class="note" role="status">{{ t('caisse.accueil.total', {nombre: total, somme: somme}) }}</p>
+{% if lignes is empty %}
+    <p class="note">{{ t('caisse.accueil.aucun') }}</p>
+{% else %}
+    <ul class="liste-fiches liste-caisse">
+        {% for e in lignes %}
+            <li class="fiche-ligne{{ e.estAnnule() ? ' fiche-ligne--inactive' : '' }}">
+                <a href="/caisse/encaissements/{{ e.numero }}">
+                    <span class="fiche-ligne__titre"><span class="code-objet">{{ e.numero }}</span> {{ montants[e.id] }} · {{ e.natureLibelle }}</span>
+                    {% if e.estAnnule() %}<span class="pastille pastille--neutre">{{ t('caisse.accueil.annule') }}</span>{% elseif e.estRemis() %}<span class="pastille pastille--info">{{ t('caisse.accueil.remis') }}</span>{% endif %}
+                    <span class="fiche-ligne__detail">{{ e.date|date('d/m/Y') }} · {{ t(e.moyen.libelle()) }}{% if e.caisseLibelle %} · {{ e.caisseLibelle }}{% endif %} · {{ e.tiersNom ?? t('caisse.encaisser.anonyme') }}{% if tout_voir %} · {{ e.encaisseParNom }}{% endif %}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if pages > 1 %}
+        <nav class="pagination" aria-label="{{ t('core.journal.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="/caisse?{{ requete_filtres }}&amp;page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="/caisse?{{ requete_filtres }}&amp;page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

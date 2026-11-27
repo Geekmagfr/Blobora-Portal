@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('caisse.remises.nouvelle') }} — {{ caisse.libelle }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/caisse/remises">← {{ t('caisse.remises.titre') }}</a></p>
+<h1>{{ t('caisse.remises.nouvelle_de', {caisse: caisse.libelle}) }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('caisse.erreurs.formulaire') }}</p>{% endif %}
+
+{% if attente is empty %}
+    <p class="note">{{ t('caisse.remises.rien_a_remettre') }}</p>
+{% else %}
+<p class="note">{{ t('caisse.remises.en_attente', {especes: total_especes, cheques: total_cheques}) }}</p>
+<form method="post" action="/caisse/remises" class="formulaire carte" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="caisse" value="{{ caisse.id }}">
+    <fieldset class="champ{{ erreurs.encaissements is defined ? ' champ--erreur' : '' }}">
+        <legend>{{ t('caisse.remises.deposes') }}</legend>
+        {% for l in attente %}
+            <label class="case"><input type="checkbox" name="encaissements[]" value="{{ l.e.id }}"{% if l.coche %} checked{% endif %}>
+                <span class="code-objet">{{ l.e.numero }}</span> {{ l.montant }} · {{ t(l.e.moyen.libelle()) }}{% if l.e.chequeNumero %} · {{ t('caisse.fiche.cheque', {numero: l.e.chequeNumero}) }}{% endif %}{% if l.e.chequeBanque %} · {{ l.e.chequeBanque }}{% endif %} · {{ l.e.date|date('d/m/Y') }} · {{ l.e.tiersNom ?? t('caisse.encaisser.anonyme') }}</label>
+        {% endfor %}
+        {% if erreurs.encaissements is defined %}<p class="champ__erreur">{{ t(erreurs.encaissements) }}</p>{% endif %}
+    </fieldset>
+    {% include 'composants/champ.html.twig' with {nom: 'date', libelle: 'caisse.remises.champs.date', type: 'date', valeur: valeurs.date, erreur: erreurs.date ?? null, attributs: {max: aujourdhui}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'reference', libelle: 'caisse.remises.champs.reference', aide: 'caisse.remises.aides.reference', type: 'text', requis: false, valeur: valeurs.reference, erreur: erreurs.reference ?? null} only %}
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🏦</span> {{ t('caisse.remises.enregistrer') }}</button>
+        <a class="bouton bouton--secondaire" href="/caisse/remises">{{ t('caisse.encaisser.annuler_saisie') }}</a>
+    </div>
+</form>
+{% endif %}
+{% endblock %}

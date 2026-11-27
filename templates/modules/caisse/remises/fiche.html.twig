@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ r.numero }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/caisse/remises">← {{ t('caisse.remises.titre') }}</a></p>
+<h1><span class="code-objet">{{ r.numero }}</span> {{ total }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+{% if r.estAnnulee() %}<p class="alerte alerte--alerte">{{ t('caisse.remises.annulee', {date: r.annuleLe|date('d/m/Y H:i'), motif: r.motifAnnulation}) }}</p>{% endif %}
+<div class="carte">
+    <dl class="consultation">
+        <dt>{{ t('caisse.remises.champs.date') }}</dt><dd>{{ r.date|date('d/m/Y') }}</dd>
+        <dt>{{ t('caisse.champs.caisse') }}</dt><dd>{{ r.caisseLibelle }}</dd>
+        <dt>{{ t('caisse.moyens.especes') }}</dt><dd>{{ especes }}</dd>
+        <dt>{{ t('caisse.moyens.cheque') }}</dt><dd>{{ cheques }}</dd>
+        {% if r.reference %}<dt>{{ t('caisse.remises.champs.reference') }}</dt><dd>{{ r.reference }}</dd>{% endif %}
+        <dt>{{ t('caisse.fiche.encaisse_par') }}</dt><dd>{{ r.creeParNom }} · {{ r.creeLe|date('d/m/Y H:i') }}</dd>
+    </dl>
+</div>
+{% if encaissements is not empty %}
+<h2>{{ t('caisse.remises.deposes') }}</h2>
+<ul class="liste-fiches">
+    {% for l in encaissements %}<li class="fiche-ligne"><a href="/caisse/encaissements/{{ l.e.numero }}"><span class="fiche-ligne__titre"><span class="code-objet">{{ l.e.numero }}</span> {{ l.montant }}</span>
+        <span class="fiche-ligne__detail">{{ t(l.e.moyen.libelle()) }}{% if l.e.chequeNumero %} · {{ t('caisse.fiche.cheque', {numero: l.e.chequeNumero}) }}{% endif %}{% if l.e.chequeBanque %} · {{ l.e.chequeBanque }}{% endif %} · {{ l.e.tiersNom ?? t('caisse.encaisser.anonyme') }}</span></a></li>{% endfor %}
+</ul>
+{% endif %}
+{% if not r.estAnnulee() %}
+<details class="sous-section carte">
+    <summary>{{ t('caisse.remises.annuler') }}</summary>
+    <p class="note">{{ t('caisse.remises.annuler_aide') }}</p>
+    <form method="post" action="/caisse/remises/{{ r.numero }}/annuler" class="formulaire">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'motif', libelle: 'caisse.fiche.motif', type: 'textarea', attributs: {maxlength: 500}} only %}
+        <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">✖</span> {{ t('caisse.remises.confirmer_annulation') }}</button>
+    </form>
+</details>
+{% endif %}
+{% endblock %}

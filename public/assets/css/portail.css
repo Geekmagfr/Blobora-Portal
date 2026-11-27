@@ -551,3 +551,8 @@ body:has(.barre-basse) .actions--collantes { bottom: var(--barre-basse-hauteur);
     .actions--collantes > .bouton { justify-content: center; text-align: center; padding: .35rem .5rem; line-height: 1.2; }
     .actions--collantes:has(> :nth-child(3)) > a.bouton { display: none; }
 }
+
+/* Caisse (phase 32) */
+.liste-caisse .fiche-ligne__detail, .soldes-caisses .fiche-ligne__detail { flex-basis: 100%; }
+.soldes-caisses .fiche-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .75rem var(--espace); }
+.soldes-caisses .bouton { margin-top: .25rem; }

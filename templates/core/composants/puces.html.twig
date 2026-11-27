@@ -1,7 +1,8 @@
 {#
   Choix unique présenté en « puces » à toucher (phase 29) : de vrais boutons radio
   dans un fieldset, accessibles au clavier et aux lecteurs d'écran, sans script.
-  Paramètres : nom, libelle (clé), options ({valeur, libelle}), valeur, aide (clé), erreur (clé), aucun (clé : puce « valeur vide »).
+  Paramètres : nom, libelle (clé), options ({valeur, libelle}), valeur, aide (clé), erreur (clé), aucun (clé : puce « valeur vide »),
+  marqueur (attribut data-… posé sur chaque bouton, pour un script : data-moyen).
 #}
 {% set id = 'champ-' ~ nom %}
 {% set en_erreur = erreur is defined and erreur %}
@@ -9,7 +10,7 @@
     <legend>{{ t(libelle) }}</legend>
     <div class="puces__liste">
         {% for option in options %}
-            <label class="puce"><input type="radio" name="{{ nom }}" value="{{ option.valeur }}"{% if option.valeur == (valeur ?? '') and option.valeur != '' %} checked{% endif %}><span>{{ t(option.libelle) }}</span></label>
+            <label class="puce"><input type="radio" name="{{ nom }}" value="{{ option.valeur }}"{% if marqueur is defined %} {{ marqueur }}{% endif %}{% if option.valeur == (valeur ?? '') and option.valeur != '' %} checked{% endif %}><span>{{ t(option.libelle) }}</span></label>
         {% endfor %}
     </div>
     {% if aide is defined %}<p class="champ__aide" id="{{ id }}-aide">{{ t(aide) }}</p>{% endif %}
