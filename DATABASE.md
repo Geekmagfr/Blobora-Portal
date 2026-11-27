@@ -506,9 +506,6 @@ sinon                                                      → disponible
 
 ## 16. Tables des modules futurs (réservées, non créées au MVP)
 
-Module **Adhérents**, annuaire (phase 34, `modules/adherents/SPECIFICATION.md` §9) :
-- `adherents_annuaire` : accord, photo, texte, choix d'affichage, `version`.
-
 Module Dons : `dons_dons` (tiers_id, date, montant, mode, affectation), `dons_recus` (don_id, numero séquentiel par année, émis le, PDF, **immuable**). Détail dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`.
 
 ---
@@ -550,6 +547,17 @@ id, tiers_id FK, tarif_id FK, montant_centimes, paye_le (date de l'encaissement)
 - **Annulation** : seulement par l'annulation de l'encaissement, en caisse. Les adhésions suivantes du tiers sont redatées (journal `redatee`).
 - L'encaissement porte `entite_type = 'adherents.adhesion'`, `entite_id = id`.
 - **Paramètre** : `adherents.seuil_jours`.
+
+#### `adherents_annuaire` (`adherents/0002`, phase 34)
+- **Colonnes** :
+  - tiers_id PK FK ;
+  - accord_le, accord_par ENUM(soi, gestionnaire), accord_moyen (obligatoire quand c'est un gestionnaire qui a recueilli l'accord), saisi_par ;
+  - texte VARCHAR(140), nom_abrege, montrer_groupes, montrer_email, montrer_telephone ;
+  - version, modifie_le.
+- **Photo** : dans la table `photos` du noyau (`entite_type = 'adherents.annuaire'`, `entite_id = tiers_id`), une seule, servie par `/annuaire/{id}/photo` avec les droits de l'annuaire. Le contrôle des références de fichiers compte donc ces photos.
+- **Fiche visible** : ligne présente, tiers non anonymisé, et adhésion non annulée en cours (`fin ≥ aujourd'hui`) ou compte actif lié (`tiers.utilisateur_id`).
+- **Retrait** : supprime la ligne, la photo et le fichier.
+- **Anonymisation** : la fiche est aussitôt exclue, puis la tâche `adherents.nettoyage_annuaire` l'efface (toutes les heures).
 
 ---
 
