@@ -6,6 +6,9 @@ namespace PortailAsso\Core\Kernel;
 
 use PortailAsso\Core\Domain\Adhesion\AdhesionsInterface;
 use PortailAsso\Core\Domain\Adhesion\AucuneAdhesion;
+use PortailAsso\Core\Domain\Aide\AucuneAide;
+use PortailAsso\Core\Domain\Aide\FournisseurAideInterface;
+use PortailAsso\Core\Domain\Aide\SourcesAide;
 use PortailAsso\Core\Domain\Paiement\AucunEncaissement;
 use PortailAsso\Core\Domain\Paiement\EncaissementsInterface;
 use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
@@ -96,7 +99,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.8.0';
+    public const VERSION = '1.9.0';
 
     private readonly Container $conteneur;
 
@@ -200,6 +203,8 @@ final class Kernel
         $c->definir(EncaissementsInterface::class, static fn (): EncaissementsInterface => new AucunEncaissement());
         // Statut d'adhésion pour un autre module (alerte du prêt) : sans module d'adhésions, rien.
         $c->definir(AdhesionsInterface::class, static fn (): AdhesionsInterface => new AucuneAdhesion());
+        // Aide en ligne (ADR 0035) : sans module Aide, aucun bouton ni lien d'aide.
+        $c->definir(FournisseurAideInterface::class, static fn (): FournisseurAideInterface => new AucuneAide());
         // Requêtes sortantes : jamais de réseau pendant les tests (fichier var/http-sortant.jsonl).
         $c->definir(ClientHttpInterface::class, static fn (): ClientHttpInterface => Environnement::Test === $env ? new ClientHttpEnregistre($racine.'/var/http-sortant.jsonl') : new ClientHttp());
         $kernel = $this;
@@ -215,6 +220,7 @@ final class Kernel
             $vues->definirVuesEnregistrees(static fn (Utilisateur $u, string $cible): array => $c->get(GestionVues::class)->visibles($cible, $u));
             $vues->definirAutorisation(static fn (Utilisateur $u, string $permission): bool => $c->get(Policy::class)->autorise($u, $permission));
             $vues->definirAssociation(static fn (): array => $kernel->association());
+            $vues->definirAide(static fn (): FournisseurAideInterface => $c->get(FournisseurAideInterface::class));
             foreach ($c->get(ModuleRegistry::class)->dossiersTemplates() as $id => $dossier) {
                 $vues->ajouterEspaceDeNoms($id, $dossier);
             }
@@ -229,6 +235,11 @@ final class Kernel
             $logger->warning('Module "{module}" non activé : {raison}', ['module' => $id, 'raison' => $raison]);
         }
         $c->instance(ModuleRegistry::class, $registre);
+        $aideNoyau = \dirname(__DIR__).'/Aide'; // src/Core/Aide, à côté du code du noyau
+        $c->instance(SourcesAide::class, new SourcesAide(
+            ['core' => $aideNoyau] + $registre->dossiersAide(),
+            ['core' => $aideNoyau] + $registre->dossiersAide(true),
+        ));
         $c->definir(Migrateur::class, static fn (Container $c): Migrateur => new Migrateur(
             $c->get(Connexion::class),
             ['core' => $racine.'/migrations/core'] + $registre->dossiersMigrations(),

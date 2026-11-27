@@ -502,6 +502,24 @@ final class ModuleRegistry
         return $dossiers;
     }
 
+    /**
+     * Dossiers d'aide en ligne des modules.
+     *
+     * @return array<string, string> module => dossier ; modules actifs seulement, sauf $tous
+     */
+    public function dossiersAide(bool $tous = false): array
+    {
+        $dossiers = [];
+        foreach ($tous ? array_values($this->disponibles) : $this->actifs() as $module) {
+            $dossier = $module->dossierAide();
+            if (null !== $dossier) {
+                $dossiers[$module->id()] = $dossier;
+            }
+        }
+
+        return $dossiers;
+    }
+
     /** @return array<string, string> composant => dossier de migrations, modules actifs seulement */
     public function dossiersMigrations(): array
     {

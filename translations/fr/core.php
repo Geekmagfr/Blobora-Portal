@@ -740,6 +740,14 @@ return [
             'confirmation' => 'Écrivez ANONYMISER pour confirmer.',
         ],
     ],
+    'aide' => [
+        'bouton' => 'Aide',
+        'titre' => 'Aide',
+        'fermer' => 'Fermer',
+        'chargement' => 'Chargement de l\'aide…',
+        'indisponible' => 'L\'aide n\'a pas pu être chargée.',
+        'ouvrir_page' => 'Ouvrir la page d\'aide',
+    ],
     'a_propos' => [
         'titre' => 'À propos',
         'presentation' => 'portail-asso est un portail web libre pour les associations loi 1901 : une connexion unique et des modules activables (stock, adhérents, dons…).',

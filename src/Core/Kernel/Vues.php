@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Kernel;
 
+use PortailAsso\Core\Domain\Aide\FournisseurAideInterface;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Http\ContexteSession;
 use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
 use PortailAsso\Core\Infrastructure\Qr\CodeQr;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Http\Route;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Service\GestionVues;
 use Twig\Environment;
@@ -81,6 +83,23 @@ final class Vues
 
             return null !== $this->vuesEnregistrees && $utilisateur instanceof Utilisateur ? ($this->vuesEnregistrees)($utilisateur, $cible) : [];
         }, ['needs_context' => true]));
+        // Aide en ligne (ADR 0035) : rien si le module Aide est décoché.
+        // aide_contexte() → {url, panneau, titre} de l'aide de l'écran courant, ou null.
+        $this->twig->addFunction(new TwigFunction('aide_contexte', function (array $contexte): ?array {
+            $utilisateur = $contexte['utilisateur'] ?? null;
+            $requete = \is_array($contexte['requete'] ?? null) ? $contexte['requete'] : [];
+            if (null === $this->aide || !$utilisateur instanceof Utilisateur) {
+                return null;
+            }
+
+            return ($this->aide)()->contexte($utilisateur, \is_string($requete['route'] ?? null) ? $requete['route'] : null, \is_string($requete['composant'] ?? null) ? $requete['composant'] : null);
+        }, ['needs_context' => true]));
+        // aide_url('stock.prets.preter') → adresse de l'article, ou null s'il n'est pas visible.
+        $this->twig->addFunction(new TwigFunction('aide_url', function (array $contexte, string $cle): ?string {
+            $utilisateur = $contexte['utilisateur'] ?? null;
+
+            return null !== $this->aide && $utilisateur instanceof Utilisateur ? ($this->aide)()->url($utilisateur, $cle) : null;
+        }, ['needs_context' => true]));
         $this->twig->addGlobal('app', [
             'version' => $this->version,
             'env' => $this->environnement->value,
@@ -113,6 +132,15 @@ final class Vues
         $this->vuesEnregistrees = $vues;
     }
 
+    /** @var ?\Closure(): FournisseurAideInterface */
+    private ?\Closure $aide = null;
+
+    /** @param \Closure(): FournisseurAideInterface $aide */
+    public function definirAide(\Closure $aide): void
+    {
+        $this->aide = $aide;
+    }
+
     /** @param \Closure(Utilisateur, string): bool $autorisation */
     public function definirAutorisation(\Closure $autorisation): void
     {
@@ -140,6 +168,8 @@ final class Vues
                     'chemin' => $requete->chemin(),
                     'filtres' => GestionVues::filtres(http_build_query($requete->toutQuery())),
                     'htmx' => $requete->estHtmx(),
+                    'route' => ($route = $requete->attribut('_route')) instanceof Route ? $route->nom() : null,
+                    'composant' => $route instanceof Route ? $route->composant() : null,
                 ],
                 'csp_nonce' => (string) $requete->attribut('csp_nonce', ''),
             ];

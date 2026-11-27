@@ -145,6 +145,13 @@ abstract class ModuleAbstrait implements ModuleInterface
         return null;
     }
 
+    public function dossierAide(): ?string
+    {
+        $dossier = \dirname((string) (new \ReflectionClass($this))->getFileName()).'/Aide';
+
+        return is_dir($dossier) ? $dossier : null;
+    }
+
     protected function racineProjet(): string
     {
         // src/Modules/<Nom>/Module.php → racine du projet trois niveaux au-dessus de src/

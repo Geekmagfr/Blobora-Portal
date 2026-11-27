@@ -192,4 +192,11 @@ interface ModuleInterface
 
     /** Dossier des traductions (translations/<langue>/<id>.php est lu par le noyau), ou null. */
     public function dossierTraductions(): ?string;
+
+    /**
+     * Dossier de l'aide en ligne du module (src/Modules/<Nom>/Aide, un sous-dossier
+     * par langue), ou null. Affiché par le module Aide quand les deux sont actifs
+     * (modules/aide/SPECIFICATION.md §4.1, ADR 0035).
+     */
+    public function dossierAide(): ?string;
 }
