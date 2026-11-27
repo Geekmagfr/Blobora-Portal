@@ -163,7 +163,10 @@ interface ModuleInterface
      * code préfixé => clés de traduction du libellé et du message (paramètres
      * {code}, {designation}, {lien}).
      *
-     * @return array<string, array{libelle: string, message: string}>
+     * `interne` : diffusé seulement vers la destination du module (écriture comptable),
+     * jamais proposé aux autres destinations (conversations Talk).
+     *
+     * @return array<string, array{libelle: string, message: string, interne?: bool}>
      */
     public function evenements(): array;
 

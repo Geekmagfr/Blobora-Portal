@@ -108,7 +108,7 @@ final class ReglagesMessagerie
     {
         $erreurs = [];
         $retenues = [];
-        foreach (array_keys($this->modules->evenements()) as $evenement) {
+        foreach (array_keys($this->modules->evenementsDiffusables()) as $evenement) {
             $ligne = \is_array($saisie[$evenement] ?? null) ? $saisie[$evenement] : [];
             $actif = '1' === ($ligne['actif'] ?? null);
             $texte = \is_string($ligne['conversation'] ?? null) ? trim($ligne['conversation']) : '';

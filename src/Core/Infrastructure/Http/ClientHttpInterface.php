@@ -25,4 +25,14 @@ interface ClientHttpInterface
      * @return int statut HTTP (0 si le serveur est injoignable)
      */
     public function posterJson(string $url, array $corps, array $entetes = [], int $delaiSecondes = 5): int;
+
+    /**
+     * Requête GET ou POST (formulaire) dont on lit la réponse ; jamais de redirection suivie.
+     *
+     * @param array<string, string> $champs corps du formulaire (POST), ou paramètres d'URL (GET)
+     * @param array<string, string> $entetes
+     *
+     * @return array{statut: int, corps: string} statut 0 si le serveur est injoignable
+     */
+    public function requete(string $methode, string $url, array $champs = [], array $entetes = [], int $delaiSecondes = 10): array;
 }
