@@ -17,6 +17,7 @@ use PortailAsso\Modules\Caisse\Domain\TypePiece;
 use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
 use PortailAsso\Modules\Caisse\Infrastructure\RemiseDepot;
 use PortailAsso\Modules\Caisse\Infrastructure\SequenceDepot;
+use PortailAsso\Modules\Caisse\Paheko\PasserellePaheko;
 
 /** Remises en banque (modules/adherents/SPECIFICATION.md §3.4), réservées au gestionnaire. */
 final class GestionRemises
@@ -29,6 +30,7 @@ final class GestionRemises
         private readonly SequenceDepot $sequences,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly PasserellePaheko $passerelle,
     ) {
     }
 
@@ -94,6 +96,8 @@ final class GestionRemises
                 ], static fn ($v): bool => null !== $v),
             ]);
 
+            $this->passerelle->planifier('remise', $remiseId);
+
             return $numero;
         });
 
@@ -120,6 +124,7 @@ final class GestionRemises
                 throw new OperationRefusee('caisse.erreurs.conflit');
             }
             $this->encaissements->detacherDeRemise($remise->id);
+            $this->passerelle->planifier('remise', $remise->id);
             $this->journal->ecrire($auteur, self::TYPE, 'annulation', [
                 'entite_id' => $remise->id,
                 'entite_code' => $remise->numero,

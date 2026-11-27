@@ -19,6 +19,7 @@ use PortailAsso\Modules\Caisse\Domain\Encaissement;
 use PortailAsso\Modules\Caisse\Domain\Montant;
 use PortailAsso\Modules\Caisse\Domain\Moyen;
 use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
+use PortailAsso\Modules\Caisse\Infrastructure\EnvoiDepot;
 use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
 use PortailAsso\Modules\Caisse\Permissions;
 use PortailAsso\Modules\Caisse\Service\ExportComptable;
@@ -45,6 +46,7 @@ final class CaisseController extends ControleurAbstrait
         private readonly ExportComptable $exportComptable,
         private readonly ParametreDepot $parametres,
         private readonly Traducteur $traducteur,
+        private readonly EnvoiDepot $envois,
     ) {
     }
 
@@ -211,6 +213,7 @@ final class CaisseController extends ControleurAbstrait
             'erreurs' => $erreurs,
             'peut_annuler' => $peutAnnuler,
             'annulation_auteur' => $peutAnnuler && !$this->policy->autorise($utilisateur, Permissions::ANNULER),
+            'envois' => $this->policy->autorise($utilisateur, Permissions::VOIR_TOUT) ? $this->envois->deSource('encaissement', $encaissement->id) : [],
         ], $requete, $statut);
     }
 

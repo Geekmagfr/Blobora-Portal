@@ -32,6 +32,15 @@ final class RemiseDepot
             ->execute(['especes' => $especes, 'cheques' => $cheques, 'id' => $id]);
     }
 
+    public function parId(int $id): ?Remise
+    {
+        $requete = $this->connexion->pdo()->prepare(self::SELECT.' WHERE r.id = :id');
+        $requete->execute(['id' => $id]);
+        $l = $requete->fetch(\PDO::FETCH_ASSOC);
+
+        return \is_array($l) ? self::hydrater($l) : null;
+    }
+
     public function parNumero(string $numero): ?Remise
     {
         $requete = $this->connexion->pdo()->prepare(self::SELECT.' WHERE r.numero = :numero');

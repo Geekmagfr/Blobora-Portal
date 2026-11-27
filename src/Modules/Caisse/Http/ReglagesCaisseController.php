@@ -12,7 +12,9 @@ use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Modules\Caisse\Domain\Caisse;
 use PortailAsso\Modules\Caisse\Domain\Montant;
+use PortailAsso\Modules\Caisse\Infrastructure\EnvoiDepot;
 use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use PortailAsso\Modules\Caisse\Paheko\PasserellePaheko;
 use PortailAsso\Modules\Caisse\Service\ReglagesCaisse;
 
 /** Administration → Caisse : caisses, natures et comptes, seuil de remise (§3, §7.3). */
@@ -22,7 +24,39 @@ final class ReglagesCaisseController extends ControleurAbstrait
         private readonly Vues $vues,
         private readonly ReglagesCaisse $reglages,
         private readonly ReferentielsCaisseDepot $referentiels,
+        private readonly PasserellePaheko $passerelle,
+        private readonly EnvoiDepot $envois,
     ) {
+    }
+
+    public function paheko(Request $requete): Response
+    {
+        $erreurs = $this->passerelle->enregistrer($requete->toutPost(), $this->utilisateur($requete));
+        if ([] !== $erreurs) {
+            return $this->afficher($requete, ['paheko' => $erreurs], ['paheko' => $requete->toutPost()], null, 422);
+        }
+
+        return $this->rediriger($requete, '/admin/caisse#paheko', 'caisse.paheko.messages.enregistre');
+    }
+
+    public function verifierPaheko(Request $requete): Response
+    {
+        return $this->afficher($requete, [], [], null, 200, $this->passerelle->verifier());
+    }
+
+    public function validerComptes(Request $requete): Response
+    {
+        $valides = '1' === $requete->post('valides');
+        $this->passerelle->validerComptes($valides, $this->utilisateur($requete));
+
+        return $this->rediriger($requete, '/admin/caisse#paheko', $valides ? 'caisse.paheko.messages.comptes_valides' : 'caisse.paheko.messages.comptes_invalides');
+    }
+
+    public function renvoyer(Request $requete, string $ecriture): Response
+    {
+        $ok = $this->passerelle->renvoyer($ecriture, $this->utilisateur($requete));
+
+        return $this->rediriger($requete, '/admin/caisse#envois', $ok ? 'caisse.paheko.messages.renvoye' : 'caisse.paheko.messages.renvoi_impossible', $ok ? 'succes' : 'erreur');
     }
 
     public function page(Request $requete): Response
@@ -97,8 +131,9 @@ final class ReglagesCaisseController extends ControleurAbstrait
     /**
      * @param array<string, array<string, string>> $erreurs par formulaire
      * @param array<string, array<string, mixed>> $saisies par formulaire
+     * @param array{ok: bool, messages: list<array{cle: string, parametres: array<string, string>}>}|null $verification
      */
-    private function afficher(Request $requete, array $erreurs, array $saisies, ?string $general, int $statut = 200): Response
+    private function afficher(Request $requete, array $erreurs, array $saisies, ?string $general, int $statut = 200, ?array $verification = null): Response
     {
         $comptes = $this->reglages->comptes();
 
@@ -110,6 +145,11 @@ final class ReglagesCaisseController extends ControleurAbstrait
             'erreurs' => $erreurs,
             'saisies' => $saisies,
             'general' => $general,
+            'paheko' => $this->passerelle->reglagesActuels(),
+            'paheko_active' => $this->passerelle->active(),
+            'verification' => $verification,
+            'envois' => $this->envois->recents(),
+            'compteurs_envois' => $this->envois->compteurs(),
         ], $requete, $statut);
     }
 

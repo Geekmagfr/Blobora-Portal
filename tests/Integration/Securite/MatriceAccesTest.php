@@ -48,6 +48,7 @@ final class MatriceAccesTest extends PortailInstalle
         'objet' => ['VELO-000001', '1'],
         'piece' => ['1'],
         'numero' => ['ENC-2026-0001', 'REM-2026-0001'],
+        'ecriture' => ['ENC-2026-0001'],
         'famille' => ['velo'],
         'action' => ['commencer'],
         'type' => ['utilisateur', 'entree', 'stock.objet'],

@@ -52,6 +52,15 @@ final class EncaissementDepot
         return (int) $requete->fetchColumn() > 0;
     }
 
+    public function parId(int $id): ?Encaissement
+    {
+        $requete = $this->connexion->pdo()->prepare(self::SELECT.' WHERE e.id = :id');
+        $requete->execute(['id' => $id]);
+        $l = $requete->fetch(\PDO::FETCH_ASSOC);
+
+        return \is_array($l) ? self::hydrater($l) : null;
+    }
+
     public function parNumero(string $numero): ?Encaissement
     {
         $requete = $this->connexion->pdo()->prepare(self::SELECT.' WHERE e.numero = :numero');

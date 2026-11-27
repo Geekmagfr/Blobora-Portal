@@ -7,6 +7,63 @@
 {% if general %}<p class="alerte alerte--erreur" role="alert">{{ t(general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('caisse.erreurs.formulaire') }}</p>{% endif %}
 <p class="alerte alerte--info">{{ t('caisse.reglages.introduction') }}</p>
 
+<section id="paheko" class="carte">
+    <h2>{{ t('caisse.paheko.titre') }}</h2>
+    <p class="note">{{ t('caisse.paheko.aide') }}</p>
+    {% if paheko_active %}<p class="alerte alerte--succes">{{ t('caisse.paheko.etat.active') }}</p>
+    {% elseif paheko.adresse and paheko.identifiant and paheko.secret_defini and paheko.depuis %}<p class="alerte alerte--alerte">{{ t('caisse.paheko.etat.comptes') }}</p>
+    {% else %}<p class="alerte alerte--info">{{ t('caisse.paheko.etat.inactive') }}</p>{% endif %}
+    {% if verification %}
+        <div class="alerte {{ verification.ok ? 'alerte--succes' : 'alerte--erreur' }}" role="status">
+            <ul>{% for m in verification.messages %}<li>{{ t(m.cle, m.parametres) }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+    {% set saisie = saisies.paheko ?? {} %}
+    <form method="post" action="/admin/caisse/paheko" class="formulaire" novalidate autocomplete="off">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'adresse', libelle: 'caisse.paheko.adresse', aide: 'caisse.paheko.adresse_aide', type: 'url', requis: false, valeur: saisie.adresse ?? paheko.adresse, erreur: erreurs.paheko.adresse ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'identifiant', libelle: 'caisse.paheko.identifiant', aide: 'caisse.paheko.identifiant_aide', type: 'text', requis: false, valeur: saisie.identifiant ?? paheko.identifiant, erreur: erreurs.paheko.identifiant ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'secret', libelle: 'caisse.paheko.secret', aide: paheko.secret_defini ? 'caisse.paheko.secret_defini' : 'caisse.paheko.secret_aide', type: 'password', requis: false, erreur: erreurs.paheko.secret ?? null, autocomplete: 'new-password'} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'depuis', libelle: 'caisse.paheko.depuis', aide: 'caisse.paheko.depuis_aide', type: 'date', requis: false, valeur: saisie.depuis ?? paheko.depuis, erreur: erreurs.paheko.depuis ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('caisse.reglages.enregistrer') }}</button>
+    </form>
+    <form method="post" action="/admin/caisse/paheko/verifier">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔌</span> {{ t('caisse.paheko.verifier') }}</button>
+    </form>
+    <form method="post" action="/admin/caisse/paheko/comptes" class="formulaire">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% if paheko.comptes_valides %}
+            <p class="note">{{ t('caisse.paheko.comptes_valides_par', {par: paheko.comptes_valides.par, le: paheko.comptes_valides.le|date('d/m/Y')}) }}</p>
+            <input type="hidden" name="valides" value="0">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⏸</span> {{ t('caisse.paheko.suspendre') }}</button>
+        {% else %}
+            <label class="case"><input type="checkbox" name="valides" value="1"> {{ t('caisse.paheko.valider_case') }}</label>
+            <button type="submit" class="bouton"><span aria-hidden="true">✔</span> {{ t('caisse.paheko.valider') }}</button>
+        {% endif %}
+    </form>
+    <h3 id="envois">{{ t('caisse.paheko.envois.titre', {attente: compteurs_envois.attente, envoye: compteurs_envois.envoye, erreur: compteurs_envois.erreur}) }}</h3>
+    {% if envois is empty %}
+        <p class="note">{{ t('caisse.paheko.envois.aucun') }}</p>
+    {% else %}
+        <ul class="liste-fiches liste-caisse">
+            {% for e in envois %}
+                <li class="fiche-ligne">
+                    <span class="fiche-ligne__titre"><span class="code-objet">{{ e.piece }}</span></span>
+                    <span class="pastille {{ e.statut == 'envoye' ? 'pastille--succes' : (e.statut == 'erreur' ? 'pastille--alerte' : 'pastille--neutre') }}">{{ t('caisse.paheko.envois.statuts.' ~ e.statut) }}</span>
+                    <span class="fiche-ligne__detail">{{ e.date|date('d/m/Y') }}{% if e.externe_id %} · {{ t('caisse.paheko.envois.ecriture', {id: e.externe_id}) }}{% endif %}{% if e.erreur %} · {{ e.erreur }}{% endif %}</span>
+                    {% if e.statut != 'envoye' %}
+                        <form method="post" action="/admin/caisse/paheko/envois/{{ e.piece }}/renvoyer">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">↻</span> {{ t('caisse.paheko.envois.renvoyer') }}</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
 <section id="comptes" class="carte">
     <h2>{{ t('caisse.reglages.comptes.titre') }}</h2>
     <p class="note">{{ t('caisse.reglages.comptes.aide') }}</p>

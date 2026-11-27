@@ -19,6 +19,7 @@ use PortailAsso\Modules\Caisse\Domain\TypePiece;
 use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
 use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
 use PortailAsso\Modules\Caisse\Infrastructure\SequenceDepot;
+use PortailAsso\Modules\Caisse\Paheko\PasserellePaheko;
 
 /**
  * Encaisser et annuler (modules/adherents/SPECIFICATION.md §3.1, §3.2, ADR 0030).
@@ -40,6 +41,7 @@ final class GestionEncaissements
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
         private readonly LiaisonsCaisse $liaisons,
+        private readonly PasserellePaheko $passerelle,
     ) {
     }
 
@@ -158,6 +160,7 @@ final class GestionEncaissements
             if (null !== $tiersId) {
                 $this->tiers->noterInteraction($tiersId);
             }
+            $this->passerelle->planifier('encaissement', $id);
 
             return $numero;
         });
@@ -238,6 +241,7 @@ final class GestionEncaissements
                 'commentaire' => $texte,
                 'contexte' => ['montant' => Montant::decimal($encaissement->montantCentimes), 'nature' => $encaissement->natureLibelle],
             ]);
+            $this->passerelle->planifier('encaissement', $encaissement->id);
             // Une adhésion payée par cet encaissement est annulée avec lui (§4.3).
             if (null !== $encaissement->entiteType && null !== $encaissement->entiteId) {
                 $this->liaisons->pour($encaissement->entiteType)?->encaissementAnnule($encaissement->entiteId, $texte, $auteur);

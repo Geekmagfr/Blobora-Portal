@@ -22,6 +22,7 @@
         <dt>{{ t('caisse.champs.tiers') }}</dt><dd>{% if e.tiersId %}{% if peut('core.tiers.consulter') %}<a href="/tiers/{{ e.tiersId }}">{{ e.tiersNom }}</a>{% else %}{{ e.tiersNom }}{% endif %}{% else %}{{ t('caisse.encaisser.anonyme') }}{% endif %}</dd>
         <dt>{{ t('caisse.fiche.encaisse_par') }}</dt><dd>{{ e.encaisseParNom }} · {{ e.creeLe|date('d/m/Y H:i') }}</dd>
         {% if e.entiteType == 'stock.sortie' %}<dt>{{ t('caisse.fiche.lien') }}</dt><dd>{{ t('caisse.fiche.lien_vente') }}</dd>{% endif %}
+        {% for envoi in envois %}<dt>{{ t('caisse.paheko.envois.comptabilite', {piece: envoi.piece}) }}</dt><dd>{{ t('caisse.paheko.envois.statuts.' ~ envoi.statut) }}{% if envoi.erreur %} · {{ envoi.erreur }}{% endif %}</dd>{% endfor %}
         {% if e.commentaire %}<dt>{{ t('caisse.champs.commentaire') }}</dt><dd>{{ e.commentaire|nl2br }}</dd>{% endif %}
     </dl>
 </div>

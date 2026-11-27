@@ -9,12 +9,15 @@ use PortailAsso\Core\Kernel\Container;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
 use PortailAsso\Modules\Caisse\Accueil\AFaireCaisse;
+use PortailAsso\Modules\Caisse\Accueil\AFaireEnvois;
 use PortailAsso\Modules\Caisse\Accueil\TuileCaisse;
 use PortailAsso\Modules\Caisse\Http\CaisseController;
 use PortailAsso\Modules\Caisse\Http\ReglagesCaisseController;
 use PortailAsso\Modules\Caisse\Http\RemisesController;
 use PortailAsso\Modules\Caisse\Infrastructure\LiensTiersCaisse;
+use PortailAsso\Modules\Caisse\Paheko\DestinationPaheko;
 use PortailAsso\Modules\Caisse\Service\EncaissementsCaisse;
+use PortailAsso\Modules\Caisse\Taches\RattrapageEnvois;
 
 /**
  * Module Caisse (modules/adherents/SPECIFICATION.md §3, ADR 0029 et 0030) :
@@ -24,6 +27,9 @@ use PortailAsso\Modules\Caisse\Service\EncaissementsCaisse;
 final class Module extends ModuleAbstrait
 {
     public const ID = 'caisse';
+
+    /** Écriture à transmettre à la comptabilité (boîte d'envoi, destination Paheko seulement). */
+    public const EVENEMENT_ECRITURE = 'caisse.ecriture';
 
     public function id(): string
     {
@@ -37,7 +43,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '1.1.0';
+        return '1.2.0';
     }
 
     public function permissions(): array
@@ -79,12 +85,27 @@ final class Module extends ModuleAbstrait
 
     public function aFaire(Container $conteneur): array
     {
-        return [$conteneur->get(AFaireCaisse::class)];
+        return [$conteneur->get(AFaireCaisse::class), $conteneur->get(AFaireEnvois::class)];
     }
 
     public function actionsRapides(): array
     {
         return [['libelle' => 'caisse.actions_rapides.encaisser', 'route' => 'caisse.encaisser', 'icone' => '💶', 'permission' => Permissions::ENCAISSER, 'ordre' => 40]];
+    }
+
+    public function evenements(): array
+    {
+        return [self::EVENEMENT_ECRITURE => ['libelle' => 'caisse.evenements.ecriture.libelle', 'message' => 'caisse.evenements.ecriture.message', 'interne' => true]];
+    }
+
+    public function destinations(Container $conteneur): array
+    {
+        return [$conteneur->get(DestinationPaheko::class)];
+    }
+
+    public function taches(Container $conteneur): array
+    {
+        return [$conteneur->get(RattrapageEnvois::class)];
     }
 
     public function liensTiers(Container $conteneur): array
@@ -117,6 +138,11 @@ final class Module extends ModuleAbstrait
         $routes->post('/admin/caisse/caisses', [ReglagesCaisseController::class, 'ajouterCaisse'], ['nom' => 'caisse.reglages.caisses.ajouter'] + $configurer);
         $routes->post('/admin/caisse/caisses/{id:\d+}', [ReglagesCaisseController::class, 'modifierCaisse'], ['nom' => 'caisse.reglages.caisses.modifier'] + $configurer);
         $routes->post('/admin/caisse/caisses/{id:\d+}/defaut', [ReglagesCaisseController::class, 'parDefaut'], ['nom' => 'caisse.reglages.caisses.defaut'] + $configurer);
+        $routes->post('/admin/caisse/paheko', [ReglagesCaisseController::class, 'paheko'], ['nom' => 'caisse.reglages.paheko'] + $configurer);
+        $routes->post('/admin/caisse/paheko/verifier', [ReglagesCaisseController::class, 'verifierPaheko'], ['nom' => 'caisse.reglages.paheko.verifier'] + $configurer);
+        $routes->post('/admin/caisse/paheko/comptes', [ReglagesCaisseController::class, 'validerComptes'], ['nom' => 'caisse.reglages.paheko.comptes'] + $configurer);
+        $routes->post('/admin/caisse/paheko/envois/{ecriture:(?:ENC|REM)-\d{4}-\d{4,9}(?:-ESP|-CHQ)?(?:-ANNUL)?}/renvoyer', [ReglagesCaisseController::class, 'renvoyer'],
+            ['nom' => 'caisse.reglages.paheko.renvoyer'] + $configurer);
         $routes->post('/admin/caisse/natures/{id:\d+}', [ReglagesCaisseController::class, 'modifierNature'], ['nom' => 'caisse.reglages.natures.modifier'] + $configurer);
     }
 }
