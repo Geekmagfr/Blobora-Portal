@@ -1,0 +1,6 @@
+<p>{{ t('adherents.tuile.a_jour', {nombre: donnees.a_jour}) }}</p>
+<ul class="widget-liste">
+    <li>{{ t('adherents.tuile.nouveaux', {nombre: donnees.nouveaux}) }}</li>
+    {% if donnees.a_renouveler > 0 %}<li><a href="/adherents?statut=a_renouveler">{{ t('adherents.tuile.a_renouveler', {nombre: donnees.a_renouveler}) }}</a></li>{% endif %}
+</ul>
+{% if peut('adherents.adherer') %}<p><a class="bouton bouton--secondaire" href="/adherents/adherer"><span aria-hidden="true">🪪</span> {{ t('adherents.navigation.adherer') }}</a></p>{% endif %}

@@ -1,0 +1,2 @@
+{% set classes = {a_jour: 'pastille--succes', expire_bientot: 'pastille--alerte', expiree: 'pastille--neutre', jamais: 'pastille--neutre'} %}
+<span class="pastille {{ classes[statut] ?? 'pastille--neutre' }}">{{ t('adherents.statuts.' ~ statut) }}</span>

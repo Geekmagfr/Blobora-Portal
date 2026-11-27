@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('adherents.reglages.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('adherents.reglages.titre') }}</h1>
+{% if general %}<p class="alerte alerte--erreur" role="alert">{{ t(general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('caisse.erreurs.formulaire') }}</p>{% endif %}
+
+<section id="tarifs" class="carte">
+    <h2>{{ t('adherents.reglages.tarifs.titre') }}</h2>
+    <p class="note">{{ t('adherents.reglages.tarifs.aide') }}</p>
+    {% for l in tarifs %}
+        {% set cle = 'tarif_' ~ l.t.id %}
+        {% set saisie = saisies[cle] ?? {} %}
+        <details class="sous-section"{% if erreurs[cle] is defined or l.t.montantCentimes == 0 %} open{% endif %}>
+            <summary>{{ l.t.libelle }} · {{ l.t.montantCentimes > 0 ? l.montant ~ ' €' : t('adherents.reglages.tarifs.a_saisir') }}{% if not l.t.actif %} · {{ t('caisse.reglages.inactive') }}{% endif %}</summary>
+            <form method="post" action="/admin/adherents/tarifs/{{ l.t.id }}" class="formulaire" novalidate>
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <input type="hidden" name="version" value="{{ l.t.version }}">
+                {% include 'composants/champ.html.twig' with {nom: 'libelle', identifiant: cle ~ '-libelle', libelle: 'caisse.reglages.libelle', type: 'text', valeur: saisie.libelle ?? l.t.libelle, erreur: erreurs[cle].libelle ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'montant', identifiant: cle ~ '-montant', libelle: 'caisse.champs.montant', type: 'text', valeur: saisie.montant ?? (l.t.montantCentimes > 0 ? l.montant : ''), erreur: erreurs[cle].montant ?? null, attributs: {inputmode: 'decimal'}} only %}
+                <label class="case"><input type="checkbox" name="actif" value="1"{% if l.t.actif %} checked{% endif %}> {{ t('caisse.reglages.active') }}</label>
+                <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">💾</span> {{ t('caisse.reglages.enregistrer') }}</button>
+            </form>
+        </details>
+    {% endfor %}
+    <form method="post" action="/admin/adherents/tarifs" class="formulaire" novalidate>
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <h3>{{ t('adherents.reglages.tarifs.ajouter') }}</h3>
+        {% include 'composants/champ.html.twig' with {nom: 'libelle', identifiant: 'nouveau-libelle', libelle: 'caisse.reglages.libelle', type: 'text', valeur: saisies.nouveau.libelle ?? '', erreur: erreurs.nouveau.libelle ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'montant', identifiant: 'nouveau-montant', libelle: 'caisse.champs.montant', type: 'text', valeur: saisies.nouveau.montant ?? '', erreur: erreurs.nouveau.montant ?? null, attributs: {inputmode: 'decimal'}} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('adherents.reglages.tarifs.ajouter') }}</button>
+    </form>
+</section>
+
+<section id="seuil" class="carte">
+    <h2>{{ t('adherents.reglages.seuil.titre') }}</h2>
+    <form method="post" action="/admin/adherents/seuil" class="formulaire" novalidate>
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'seuil', libelle: 'adherents.reglages.seuil.libelle', aide: 'adherents.reglages.seuil.aide', type: 'text', valeur: seuil, erreur: erreurs.seuil.seuil ?? null, attributs: {inputmode: 'numeric'}} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('caisse.reglages.enregistrer') }}</button>
+    </form>
+</section>
+{% endblock %}
