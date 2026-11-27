@@ -108,6 +108,18 @@ Encaissements sur le terrain, adhérents, annuaire, comptabilité dans **Paheko*
 
 ---
 
+## Jalon 8 — Le portail s'explique
+
+Aide en ligne : un module **Aide** qui affiche l'aide déclarée par le noyau et par chaque module (`modules/aide/SPECIFICATION.md`, ADR 0034 et 0035).
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 36 ◐ | `phase-36-aide` | Lot 1 : contrat `dossierAide()` et `FournisseurAideInterface`, module Aide (compilation Markdown en mode sûr, filtrage par module et par rôle), centre d'aide `/aide`, bouton Aide et panneau de chaque écran, `bin/console aide:compiler` et `aide:verifier` ; articles du noyau, du Stock, de la Caisse, des Adhérents et de la Messagerie, au vouvoiement | Décocher un module retire son aide sans lien mort ; décocher l'Aide ne laisse aucun bouton ; chaque écran a son article ; **version 1.9.0** |
+| — ☐ | à placer | Lot 2 : recherche, FAQ (et FAQ publique : page, API, shortcode WordPress), glossaire, « Quoi de neuf », aide d'état vide, aide de champ | voir `modules/aide/SPECIFICATION.md` §9 |
+| — ☐ | à placer | Lot 3 : contenus locaux de l'association, vote d'utilité, recherches sans résultat, mise en cache hors ligne | voir `modules/aide/SPECIFICATION.md` §9 |
+
+---
+
 ## Jalons suivants — Nouveaux modules
 
 | Étape | Contenu |
@@ -120,4 +132,4 @@ Encaissements sur le terrain, adhérents, annuaire, comptabilité dans **Paheko*
 
 ## Hors feuille de route tant que non spécifié
 
-PWA hors ligne avec file d'actions ; synchronisation avec d'autres outils associatifs ; caisse / facturation.
+PWA hors ligne avec file d'actions ; synchronisation avec d'autres outils associatifs ; caisse / facturation ; visites guidées de l'aide.
