@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 33 — Adhérents (version 1.6.0)
+- **Nouveau module Adhérents** (🪪, il demande le module Caisse) :
+  - **adhérer ou renouveler** en un formulaire : la personne (ou une nouvelle), le tarif, le montant (modifiable), le moyen de paiement. La cotisation est encaissée dans la caisse en même temps ;
+  - **12 mois glissants** : un renouvellement fait en avance commence le lendemain de la fin. Le formulaire annonce la date de fin ;
+  - **statut** : à jour, expire bientôt (30 jours, réglable), expirée, pas encore adhérent. Il s'affiche sur la liste, la fiche, la fiche du tiers et le prêt ;
+  - **annuler la cotisation** dans la caisse annule l'adhésion et recalcule les suivantes ;
+  - **listes** : filtres par statut et par nom, « À renouveler », export CSV (gestionnaire). L'accueil a une tuile, et les gestionnaires voient « À renouveler » dans leur À faire ;
+  - **Administration → Adhérents** : tarifs et alerte avant expiration.
+- **Prêt** : si l'emprunteur n'est pas à jour, une alerte s'affiche avec « Adhérer maintenant », qui revient au prêt. Le prêt reste possible, et le journal en garde la trace.
+- **Barre du bas sur téléphone** : Accueil, Stock, **Messagerie**, Ajouter, Plus. **Caisse** et **Adhérents** sont dans « Plus ». Chaque module déclare sa priorité dans la barre (`barre`).
+- Noyau 1.6.0 (contrat `AdhesionsInterface`, qualité ajoutée par un module, priorité de la barre du bas), Caisse 1.1.0, Stock 1.5.0, Adhérents 1.0.0. Migration `adherents/0001`. ADR 0032.
+
 ### Phase 32 — Caisse (version 1.5.0)
 - **Nouveau module Caisse** (espace 💶, action rapide « Encaisser ») :
   - **encaisser au téléphone** : montant, pour quoi (don, participation à l'atelier, vente, autre), moyen (espèces, chèque, virement, HelloAsso / carte), caisse, qui paie (facultatif pour un don), avec un numéro de pièce `ENC-2026-0042` sans trou ;

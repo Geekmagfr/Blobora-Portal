@@ -208,6 +208,10 @@ Le module **Caisse** s'active comme les autres : *Paramètres → Modules*, ou `
 
 La comptabilité elle-même se tiendra dans Paheko. En attendant la passerelle (phase 35), **Caisse → Export comptable (CSV)** donne les écritures de la période.
 
+### Adhérents (phase 33)
+
+Le module **Adhérents** demande le module **Caisse** : activez la Caisse d'abord, puis `php bin/console modules:activer adherents` et `php bin/console migrate`, ou passez par *Paramètres → Modules*. Dans **Administration → Adhérents**, saisissez ensuite le **montant** du tarif « Adhésion individuelle ». Il est créé sans montant.
+
 ## 8. Tâches planifiées
 
 Le portail fait régulièrement du ménage (sessions fermées et tentatives de connexion de plus de 30 jours ; plus tard : corbeille, fichiers orphelins, retards de prêt…). Trois façons de les déclencher, dans l'ordre de préférence :

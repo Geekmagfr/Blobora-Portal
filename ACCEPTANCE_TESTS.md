@@ -268,7 +268,16 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - export comptable : écritures, contre-écritures, comptes réglés (AUTO) ;
   - réglages : comptes, caisses, caisse par défaut, natures, verrouillage optimiste, droits (AUTO) ;
   - au téléphone sur le VPS : encaisser 5 € en espèces en moins de 20 secondes (VPS).
-- **Phases 33 à 35** : critères de `modules/adherents/SPECIFICATION.md` §13, à détailler ici au début de chaque phase. En résumé :
+- **Phase 33 — Adhérents** (`AdherentsTest`, `PeriodeAdhesionTest`, `MatriceAccesTest`) :
+  - adhérer le jour J donne une adhésion valable jusqu'à J + 1 an − 1 jour ; un 29 février finit le 28 février (AUTO) ;
+  - renouveler avant la fin : la nouvelle adhésion commence le lendemain (AUTO) ;
+  - la cotisation est encaissée par la caisse (nature cotisation, lien vers l'adhésion), et la personne reçoit la qualité « adhérent » (AUTO) ;
+  - annuler la cotisation dans la caisse annule l'adhésion et redate la suivante ; le formulaire libre de la caisse ne peut pas viser une adhésion (AUTO) ;
+  - listes : à jour, expire bientôt, expirée, à renouveler (expire bientôt ou depuis moins de 3 mois) ; « À renouveler » sur l'accueil des gestionnaires ; export réservé au gestionnaire ; Lecteur refusé (AUTO) ;
+  - prêt : alerte « Pas encore adhérent » ou « Cotisation expirée », avec le bouton « Adhérer maintenant » qui revient au prêt ; le prêt reste possible ; le journal note `non_a_jour` ; le retour vers un autre site est refusé (AUTO) ;
+  - réglages : montant du tarif, nouveau tarif, dernier tarif actif gardé, seuil (AUTO) ;
+  - barre du bas : Stock et Messagerie ; Caisse et Adhérents dans « Plus » (AUTO).
+- **Phases 34 et 35** : critères de `modules/adherents/SPECIFICATION.md` §13, à détailler ici au début de chaque phase. En résumé :
   - encaissement en ajout seul, sans trou de numérotation, même en concurrence ;
   - solde de caisse exact ;
   - dates d'adhésion exactes (12 mois glissants, renouvellement anticipé) ;

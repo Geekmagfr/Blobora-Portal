@@ -24,6 +24,7 @@ Le portail n'est **pas** un logiciel de comptabilité : pas de plan comptable, d
 | Adhésion et prêts | **Alerte seulement** : un prêt reste possible, mais le portail signale « cotisation expirée » et propose d'encaisser. |
 | Trombinoscope | Visible par les comptes **Bénévole et plus**, jamais en public. Chacun **choisit d'y figurer** (§5). |
 | Paheko | **À installer** sur le VPS. La procédure va dans `INSTALLATION.md` (§8). |
+| Barre du bas (27/11/2026) | Sur téléphone : Accueil, Stock, **Messagerie**, Ajouter, Plus ; **Caisse** et **Adhérents** dans « Plus » (priorité `barre` déclarée par chaque module). |
 | Choix complémentaires (validés le 27/11/2026) | Renouvellement anticipé au **lendemain de la fin** ; annulation par le bénévole lui-même pendant **15 minutes**, puis par un gestionnaire ; remise en banque demandée au-delà de **300 €** ; « expire bientôt » à **30 jours** (seuils réglables) ; ordre des phases **32 → 33 → 34 → 35**. |
 
 ## 2. Vocabulaire

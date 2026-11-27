@@ -45,6 +45,12 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
   - numéros de pièce sans trou, garantis dans la transaction ;
   - une fiche liée (vente) ne s'encaisse qu'une fois, garanti par un index unique ;
   - exports réservés à `caisse.voir_tout`.
+- **Adhérents** (phase 33, ADR 0032) :
+  - la cotisation et l'adhésion sont créées dans la même transaction ;
+  - une adhésion ne s'annule que par l'annulation de son encaissement ;
+  - le formulaire libre de la caisse ne peut pas rattacher un encaissement à une adhésion ;
+  - l'adresse de retour après « Adhérer » est interne uniquement (`retourSur`) ;
+  - export réservé à `adherents.exporter`.
 
 ## 5. CSRF
 

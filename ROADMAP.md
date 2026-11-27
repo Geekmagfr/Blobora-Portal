@@ -102,7 +102,7 @@ Encaissements sur le terrain, adhérents, annuaire, comptabilité dans **Paheko*
 |---|---|---|---|
 | 31 ☑ | `phase-31-specification-adherents` | Spécification : modules Caisse et Adhérents, annuaire, passerelle Paheko ; ADR 0029–0030 ; critères du jalon 7 | Spécification validée par Eric |
 | 32 ◐ | `phase-32-caisse` | Encaissements (ajout seul, pièces numérotées), caisses, annulation, remises en banque, soldes, lien vente Stock, export comptable CSV, tuiles et À faire | Un bénévole encaisse au téléphone ; le solde de caisse est exact ; **version 1.5.0** |
-| 33 ☐ | `phase-33-adherents` | Tarifs, adhésion et renouvellement (12 mois glissants), statut, listes, « à renouveler », alerte dans le prêt | Adhérer, renouveler, annuler avec des dates exactes ; **version 1.6.0** |
+| 33 ◐ | `phase-33-adherents` | Tarifs, adhésion et renouvellement (12 mois glissants), statut, listes, « à renouveler », alerte dans le prêt | Adhérer, renouveler, annuler avec des dates exactes ; **version 1.6.0** |
 | 34 ☐ | `phase-34-annuaire` | Annuaire des membres consenti (photo, texte, contacts choisis), retrait ; avatar Nextcloud si possible | Aucune fiche sans accord ; Lecteur refusé ; **version 1.7.0** |
 | 35 ☐ | `phase-35-passerelle-paheko` | Installation de Paheko documentée, réglages, correspondance des comptes, envois sans doublon, contre-écritures, état des envois ; recette contre un vrai Paheko | Un encaissement donne une seule écriture dans Paheko, même après une panne ; **version 1.8.0** |
 
