@@ -506,8 +506,7 @@ sinon                                                      → disponible
 
 ## 16. Tables des modules futurs (réservées, non créées au MVP)
 
-Module **Adhérents** (spécifié en phase 31, `modules/adherents/SPECIFICATION.md` §9) :
-- `adherents_tarifs`, `adherents_adhesions` (tiers, tarif, encaissement, début, fin, annulée le) ;
+Module **Adhérents**, annuaire (phase 34, `modules/adherents/SPECIFICATION.md` §9) :
 - `adherents_annuaire` : accord, photo, texte, choix d'affichage, `version`.
 
 Module Dons : `dons_dons` (tiers_id, date, montant, mode, affectation), `dons_recus` (don_id, numero séquentiel par année, émis le, PDF, **immuable**). Détail dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`.
@@ -535,6 +534,22 @@ id, numero UNIQUE (`REM-AAAA-NNNN`), date, caisse_id FK, reference (bordereau), 
 
 **Solde d'une caisse** = somme des encaissements de la caisse non annulés et non remis (calculé, jamais stocké).
 **Paramètres** : `caisse.comptes` (`{banque, cheque, virement, helloasso}`, défaut 512 / 5112 / 512 / vide), `caisse.seuil_remise_centimes` (défaut 30000).
+
+---
+
+## 19. Module Adhérents (préfixe `adherents_`, phase 33, ADR 0032)
+
+#### `adherents_tarifs` (`adherents/0001`)
+id, libelle UNIQUE, montant_centimes (0 : à saisir ; « Adhésion individuelle » créé ainsi, à régler à l'activation), actif, ordre, version, modifie_le. Un tarif utilisé se désactive, il ne se supprime pas ; le dernier tarif actif le reste.
+
+#### `adherents_adhesions` (`adherents/0001`)
+id, tiers_id FK, tarif_id FK, montant_centimes, paye_le (date de l'encaissement), debut, fin (CHECK debut ≥ paye_le, fin > debut), encaissement_numero (pièce de la caisse, sans clé étrangère vers une autre table de module), cree_par, cree_le, annule_le, motif_annulation.
+- **12 mois glissants** : `fin = debut + 1 an − 1 jour` ; un 29 février finit le 28 février.
+- **Renouvellement anticipé** : `debut = lendemain de MAX(fin)` si elle est ≥ paye_le, sinon paye_le.
+- **Statut**, calculé et jamais stocké, à partir de `MAX(fin)` des adhésions non annulées : à jour, expire bientôt (moins de `adherents.seuil_jours` jours, 30 par défaut), expirée, jamais.
+- **Annulation** : seulement par l'annulation de l'encaissement, en caisse. Les adhésions suivantes du tiers sont redatées (journal `redatee`).
+- L'encaissement porte `entite_type = 'adherents.adhesion'`, `entite_id = id`.
+- **Paramètre** : `adherents.seuil_jours`.
 
 ---
 
