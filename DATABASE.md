@@ -506,15 +506,35 @@ sinon                                                      → disponible
 
 ## 16. Tables des modules futurs (réservées, non créées au MVP)
 
-Modules **Caisse** et **Adhérents** (spécifiés en phase 31, `modules/adherents/SPECIFICATION.md` §9, ADR 0029 et 0030) :
-- `caisse_caisses`, `caisse_natures` : listes réglables, avec leur compte Paheko et un projet facultatif ;
-- `caisse_encaissements` : pièce `ENC-AAAA-NNNN`, date, `montant_centimes`, nature, moyen, chèque, caisse, tiers, encaissé par, lien polymorphe (`entite_type = 'stock.sortie'`…), remise, annulation, état d'envoi. **Ajout seul** : ni `version` ni `supprime_le` ;
-- `caisse_remises` : pièce `REM-AAAA-NNNN`, avec les mêmes règles ;
-- `caisse_sequences` : compteur par année et par type, sous verrou ;
+Module **Adhérents** (spécifié en phase 31, `modules/adherents/SPECIFICATION.md` §9) :
 - `adherents_tarifs`, `adherents_adhesions` (tiers, tarif, encaissement, début, fin, annulée le) ;
 - `adherents_annuaire` : accord, photo, texte, choix d'affichage, `version`.
 
 Module Dons : `dons_dons` (tiers_id, date, montant, mode, affectation), `dons_recus` (don_id, numero séquentiel par année, émis le, PDF, **immuable**). Détail dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`.
+
+---
+
+## 18. Module Caisse (préfixe `caisse_`, phase 32, ADR 0029 et 0030)
+
+Encaissements et remises sont en **ajout seul** : ni `version` ni `supprime_le`. Seules les colonnes d'annulation et de remise (et, en phase 35, d'envoi à Paheko) changent. Les montants sont en **centimes entiers**.
+
+#### `caisse_caisses` (`caisse/0001`)
+id, libelle UNIQUE, compte VARCHAR(20) NULL (espèces : 530…), par_defaut, actif, version, modifie_le. `caisse/0002` crée « Caisse atelier » (530, par défaut). La caisse par défaut reste active.
+
+#### `caisse_natures` (`caisse/0001`)
+id, code UNIQUE, libelle, compte NULL (produit), libre (proposée dans le formulaire « Encaisser » ; 0 pour la cotisation, réservée au parcours « Adhérer »), nom_obligatoire, systeme (toujours active), actif, ordre, version. `caisse/0002` : don 754, participation 706, vente 707 (nom obligatoire), cotisation 756 (non libre, nom obligatoire), autre.
+
+#### `caisse_sequences` (`caisse/0001`)
+(annee, type `ENC`|`REM`) PK, dernier. Incrémenté par `INSERT … ON DUPLICATE KEY UPDATE dernier = LAST_INSERT_ID(dernier + 1)` **dans la transaction** de la pièce : la ligne reste verrouillée jusqu'à la validation, une transaction annulée rend son numéro, donc **aucun trou**.
+
+#### `caisse_encaissements` (`caisse/0001`)
+id, numero UNIQUE (`ENC-AAAA-NNNN`, année de la date de l'encaissement), date, montant_centimes (CHECK > 0), nature_id FK, moyen ENUM(especes, cheque, virement, helloasso), cheque_numero, cheque_banque, caisse_id FK NULL (CHECK : renseignée **si et seulement si** espèces ou chèque), tiers_id FK NULL (don anonyme), commentaire, entite_type + entite_id (lien polymorphe qualifié, ex. `stock.sortie`), **lien_actif** VARCHAR UNIQUE (`entite_type:entite_id` tant que non annulé : une seule vente encaissée une fois, même en concurrence ; CHECK de cohérence), encaisse_par FK utilisateurs, cree_le, remise_id FK NULL (espèces et chèques seulement), annule_le, annule_par, motif_annulation (CHECK : motif présent si et seulement si annulé).
+
+#### `caisse_remises` (`caisse/0001`)
+id, numero UNIQUE (`REM-AAAA-NNNN`), date, caisse_id FK, reference (bordereau), especes_centimes, cheques_centimes (**gardés après annulation**, pour la contre-écriture), cree_par, cree_le, annule_le, annule_par, motif_annulation. Annuler une remise remet `remise_id` à NULL sur ses encaissements.
+
+**Solde d'une caisse** = somme des encaissements de la caisse non annulés et non remis (calculé, jamais stocké).
+**Paramètres** : `caisse.comptes` (`{banque, cheque, virement, helloasso}`, défaut 512 / 5112 / 512 / vide), `caisse.seuil_remise_centimes` (défaut 30000).
 
 ---
 
