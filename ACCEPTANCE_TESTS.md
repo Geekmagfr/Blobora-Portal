@@ -288,7 +288,19 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - fiche remplie par un gestionnaire : moyen de l'accord obligatoire ; elle reste invisible sans adhésion ni compte, puis devient visible avec une adhésion ; un bénévole ne gère pas la fiche d'un autre (AUTO) ;
   - anonymisation : la fiche disparaît aussitôt, puis la tâche l'efface (AUTO) ;
   - groupes montrés ou non selon le choix (AUTO).
-- **Phase 35** : critères de `modules/adherents/SPECIFICATION.md` §13, à détailler ici au début de chaque phase. En résumé :
+- **Phase 35 — Passerelle Paheko** (`PahekoTest` contre un Paheko simulé, recette manuelle contre un vrai Paheko 1.3.19) :
+  - réglages : HTTPS exigé en production ; secret jamais affiché, journalisé ni tracé (AUTO) ;
+  - vérification : connexion, exercice ouvert, comptes manquants signalés, mauvais identifiant signalé (AUTO) ;
+  - rien n'est envoyé avant la validation des comptes, ni avant la date de début (AUTO) ;
+  - un encaissement donne une écriture `REVENUE` (530 au débit, 754 au crédit, référence de la pièce) (AUTO et manuel) ;
+  - Paheko arrêté : l'encaissement est enregistré, l'écriture passe en erreur, apparaît dans « À faire », puis part avec « Renvoyer » (AUTO et manuel) ;
+  - renvoi d'une écriture déjà dans Paheko : retrouvée par sa référence, pas recréée (AUTO et manuel) ;
+  - annulation : contre-écriture `-ANNUL` (AUTO et manuel) ;
+  - remise : un virement interne par moyen, 512 / 530 et 512 / 5112 (AUTO) ;
+  - exercice absent : erreur claire (AUTO) ;
+  - suspension des envois (AUTO) ;
+  - tâche de rattrapage après plus d'une heure (AUTO) ;
+  - sur le VPS : Paheko installé, vérification OK, encaissement visible dans Paheko (VPS)., à détailler ici au début de chaque phase. En résumé :
   - encaissement en ajout seul, sans trou de numérotation, même en concurrence ;
   - solde de caisse exact ;
   - dates d'adhésion exactes (12 mois glissants, renouvellement anticipé) ;

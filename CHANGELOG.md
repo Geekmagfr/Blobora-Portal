@@ -4,6 +4,23 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 35 — Comptabilité dans Paheko (version 1.8.0)
+- **Administration → Caisse → Comptabilité (Paheko)** :
+  - adresse, identifiant et mot de passe d'API (conservé chiffré), date de début ;
+  - **Vérifier la connexion** : exercice ouvert, comptes présents dans le plan comptable ;
+  - **Valider et commencer les envois**, après vérification des comptes par la personne qui tient les comptes.
+- **Chaque encaissement, remise en banque ou annulation devient une écriture dans Paheko** :
+  - la pièce du portail sert de référence ;
+  - recette : trésorerie au débit, produit au crédit ;
+  - remise : virement interne vers la banque ;
+  - annulation : contre-écriture.
+- **Rien ne se perd, rien ne se double** :
+  - si Paheko est arrêté, l'écriture attend et la boîte d'envoi réessaie ; une tâche réémet après 24 h ;
+  - « Renvoyer » est disponible dans la liste des envois, et l'accueil signale les écritures en erreur ;
+  - une écriture déjà présente dans Paheko est retrouvée par sa référence.
+- Recette contre un vrai Paheko 1.3.19 (plan comptable associatif 2025) : écriture, coupure, renvoi sans doublon, contre-écriture.
+- Noyau 1.8.0 (requête HTTP avec réponse ; événements internes non proposés à Talk), Caisse 1.2.0, Messagerie (filtre des événements internes). Migration `caisse/0003`. ADR 0033.
+
 ### Phase 34 — Annuaire des membres (version 1.7.0)
 - **Annuaire des membres** (Adhérents → Annuaire) :
   - une grille de photos (ou d'initiales) avec le nom et ce que fait chacun, une recherche, un filtre par groupe, et une fiche agrandie au toucher ;

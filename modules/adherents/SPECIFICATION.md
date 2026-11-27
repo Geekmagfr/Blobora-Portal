@@ -229,7 +229,7 @@ Chacun gère toujours sa **propre** fiche d'annuaire, quel que soit son rôle s'
   - le portail fait référence pour les tiers, les adhésions, les encaissements, les remises et l'annuaire ;
   - Paheko fait référence pour la comptabilité : écritures, rapprochements, exercices, budgets, comptes rendus de subvention, bilan. Une écriture corrigée dans Paheko par le trésorier **n'est pas** répercutée dans le portail.
 - **Envois fiables** : chaque envoi passe par la **boîte d'envoi** du noyau (`evenements_sortants`, ADR 0024), avec ses réessais. Si Paheko est en panne ou en mise à jour, l'encaissement est quand même enregistré, et l'envoi part plus tard.
-- **Jamais de doublon** : chaque écriture porte la référence unique de la pièce du portail (`reference = ENC-2026-0042`, `REM-2026-0007`). Avant de créer une écriture, le portail vérifie qu'aucune écriture de l'exercice ne porte déjà cette référence. S'il en trouve une, il l'enregistre comme envoyée. Comment vérifier l'existence d'une référence par l'API (route `sql` en lecture, ou journal d'un compte) est à confirmer en phase 35.
+- **Jamais de doublon** : chaque écriture porte la référence unique de la pièce du portail (`reference = ENC-2026-0042`, `REM-2026-0007`). Avant de créer une écriture, le portail vérifie qu'aucune écriture de l'exercice ne porte déjà cette référence. S'il en trouve une, il l'enregistre comme envoyée. La vérification passe par la route `sql` de l'API (confirmé en phase 35).
 - **Adaptateur** : la passerelle passe par une interface `ComptabiliteExterne`. Paheko est la première implémentation. Un export CSV (§7.6) en est une seconde, sans connexion. Le reste du module n'en dépend pas, comme pour Talk (ADR 0025).
 
 ### 7.2. Réglages (Administration → Caisse → Comptabilité)
@@ -275,7 +275,10 @@ Pour chaque écriture :
 - **`payment_reference`** : le numéro du chèque, s'il y en a un.
 - **Notes** : « Saisi dans le portail par Prénom N. ».
 
-Le **sens exact** du débit et du crédit pour une écriture simplifiée de type `REVENUE` est à **vérifier contre un vrai Paheko** en phase 35, par un test de recette automatisé comme pour Nextcloud. La documentation de l'API ne le précise pas.
+**Vérifié en phase 35** contre un vrai Paheko 1.3.19, avec le plan comptable associatif révision 2025 :
+- pour une écriture simplifiée `REVENUE`, le champ `debit` reçoit le compte de trésorerie (530, 5112, 512) et `credit` le compte de produit ;
+- une contre-écriture inverse les deux ;
+- la référence se retrouve par la route `sql` (droit « lire et modifier » suffisant) : une pièce renvoyée n'est jamais recréée.
 
 ### 7.5. Ce que voit le trésorier
 

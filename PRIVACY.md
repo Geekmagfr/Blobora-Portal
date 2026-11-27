@@ -40,6 +40,10 @@ Les notifications publiées dans Talk (objets confiés) ne contiennent ni nom ni
 
 Un encaissement garde le nom de la personne qui paie, sauf pour un don anonyme. C'est une **pièce comptable** : elle ne se supprime pas, et elle se conserve 10 ans. L'**anonymisation** d'un tiers garde le montant et la date, mais remplace le nom. Seuls la personne qui a saisi l'encaissement et les gestionnaires voient les encaissements. Les exports CSV sont réservés aux gestionnaires.
 
+### Comptabilité (Paheko)
+
+Quand la passerelle est activée, chaque encaissement devient une écriture dans **Paheko**, hébergé par l'association. Le libellé de l'écriture contient la nature et le nom de la personne qui paie (« Cotisation — Marc Lemoine »), sauf pour un don anonyme. Ces écritures relèvent de la comptabilité et de ses durées de conservation. L'anonymisation d'une personne dans le portail ne modifie pas Paheko : il faut l'y faire à part. Le mot de passe d'API est conservé chiffré.
+
 ### Adhésions (module Adhérents)
 
 Pour chaque adhérent, le portail garde ses adhésions : dates, tarif, montant et pièce de caisse. Les bénévoles voient la liste des adhérents et leur statut. L'export est réservé aux gestionnaires. Ce sont des données comptables : elles se conservent comme les encaissements. L'anonymisation remplace le nom et garde les dates et les montants.

@@ -51,6 +51,13 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
   - le formulaire libre de la caisse ne peut pas rattacher un encaissement à une adhésion ;
   - l'adresse de retour après « Adhérer » est interne uniquement (`retourSur`) ;
   - export réservé à `adherents.exporter`.
+- **Passerelle Paheko** (phase 35) :
+  - HTTPS obligatoire en production, sauf 127.0.0.1 ;
+  - mot de passe d'API chiffré, jamais réaffiché ni journalisé, et masqué dans les traces de test ;
+  - les références et les comptes sont validés par expression régulière avant d'entrer dans une requête SQL de l'API Paheko ;
+  - réglages réservés à `caisse.configurer` ;
+  - aucun envoi sans validation de la correspondance des comptes ;
+  - pas de doublon : référence unique côté portail, et recherche dans Paheko avant chaque création.
 - **Annuaire** (phase 34) :
   - accord obligatoire, journalisé ;
   - visible par `adherents.annuaire.voir` (Bénévole et plus), jamais par un Lecteur ni en public ;
