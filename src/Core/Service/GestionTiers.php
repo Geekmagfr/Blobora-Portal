@@ -146,6 +146,19 @@ final class GestionTiers
     }
 
     /**
+     * Ajoute une qualité à un tiers depuis un module (« adhérent » à la première
+     * adhésion) ; journalisé seulement si elle est nouvelle.
+     */
+    public function ajouterQualite(int $tiersId, string $code, Utilisateur $auteur): void
+    {
+        $this->connexion->transaction(function () use ($tiersId, $code, $auteur): void {
+            if ($this->tiers->ajouterQualite($tiersId, $code)) {
+                $this->journal->ecrire($auteur, self::TYPE, 'qualite_ajoutee', ['entite_id' => $tiersId, 'entite_code' => self::code($tiersId), 'contexte' => ['qualite' => $code]]);
+            }
+        });
+    }
+
+    /**
      * Qualités proposées : actives, plus celles que le tiers a déjà.
      *
      * @return list<ValeurListe>

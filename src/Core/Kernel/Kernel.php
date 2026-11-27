@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PortailAsso\Core\Kernel;
 
+use PortailAsso\Core\Domain\Adhesion\AdhesionsInterface;
+use PortailAsso\Core\Domain\Adhesion\AucuneAdhesion;
 use PortailAsso\Core\Domain\Paiement\AucunEncaissement;
 use PortailAsso\Core\Domain\Paiement\EncaissementsInterface;
 use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
@@ -94,7 +96,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.5.0';
+    public const VERSION = '1.6.0';
 
     private readonly Container $conteneur;
 
@@ -196,6 +198,8 @@ final class Kernel
         $c->definir(Connexion::class, static fn (): Connexion => Connexion::depuisConfig($config));
         // Encaisser depuis un module (vente…) : sans module de caisse, rien n'est proposé.
         $c->definir(EncaissementsInterface::class, static fn (): EncaissementsInterface => new AucunEncaissement());
+        // Statut d'adhésion pour un autre module (alerte du prêt) : sans module d'adhésions, rien.
+        $c->definir(AdhesionsInterface::class, static fn (): AdhesionsInterface => new AucuneAdhesion());
         // Requêtes sortantes : jamais de réseau pendant les tests (fichier var/http-sortant.jsonl).
         $c->definir(ClientHttpInterface::class, static fn (): ClientHttpInterface => Environnement::Test === $env ? new ClientHttpEnregistre($racine.'/var/http-sortant.jsonl') : new ClientHttp());
         $kernel = $this;
