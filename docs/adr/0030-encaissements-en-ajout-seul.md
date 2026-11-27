@@ -1,6 +1,6 @@
 # ADR 0030 — Encaissements en ajout seul, pièces numérotées, envois sans doublon
 
-- **Statut :** proposé (phase 31), à valider par Eric
+- **Statut :** accepté (validé par Eric le 27/11/2026)
 - **Date :** 27 novembre 2026
 
 ## Contexte

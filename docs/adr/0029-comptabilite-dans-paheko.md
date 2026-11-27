@@ -1,6 +1,6 @@
 # ADR 0029 — Comptabilité dans Paheko, adhérents et caisse dans le portail
 
-- **Statut :** proposé (phase 31), à valider par Eric
+- **Statut :** accepté (validé par Eric le 27/11/2026)
 - **Date :** 27 novembre 2026
 
 ## Contexte
