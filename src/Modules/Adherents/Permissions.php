@@ -17,6 +17,12 @@ final class Permissions
 
     public const EXPORTER = 'adherents.exporter';
 
+    /** Voir l'annuaire des membres et gérer sa propre fiche (jamais le Lecteur). */
+    public const ANNUAIRE_VOIR = 'adherents.annuaire.voir';
+
+    /** Accord recueilli pour une personne sans compte, fiche d'un autre, retrait. */
+    public const ANNUAIRE_GERER = 'adherents.annuaire.gerer';
+
     /** Tarifs et seuil « expire bientôt ». */
     public const CONFIGURER = 'adherents.configurer';
 
@@ -27,6 +33,8 @@ final class Permissions
             self::VOIR => 'adherents.permissions.voir',
             self::ADHERER => 'adherents.permissions.adherer',
             self::EXPORTER => 'adherents.permissions.exporter',
+            self::ANNUAIRE_VOIR => 'adherents.permissions.annuaire_voir',
+            self::ANNUAIRE_GERER => 'adherents.permissions.annuaire_gerer',
             self::CONFIGURER => 'adherents.permissions.configurer',
         ];
     }
@@ -35,8 +43,8 @@ final class Permissions
     public static function matrice(): array
     {
         return [
-            Role::Benevole->value => [self::VOIR, self::ADHERER],
-            Role::Gestionnaire->value => [self::EXPORTER],
+            Role::Benevole->value => [self::VOIR, self::ADHERER, self::ANNUAIRE_VOIR],
+            Role::Gestionnaire->value => [self::EXPORTER, self::ANNUAIRE_GERER],
         ];
     }
 }

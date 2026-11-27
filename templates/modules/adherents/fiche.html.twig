@@ -10,7 +10,8 @@
 </div>
 <p>{% include '@adherents/_statut.html.twig' with {statut: statut} only %}
     {% if fin %} {{ t(statut == 'expiree' ? 'adherents.liste.expiree_le' : 'adherents.liste.jusqu_au', {date: fin|date('d/m/Y')}) }}{% endif %}
-    {% if peut('core.tiers.consulter') %} · <a href="/tiers/{{ tiers.id }}">{{ t('adherents.fiche.voir_tiers') }}</a>{% endif %}</p>
+    {% if peut('core.tiers.consulter') %} · <a href="/tiers/{{ tiers.id }}">{{ t('adherents.fiche.voir_tiers') }}</a>{% endif %}
+    {% if peut('adherents.annuaire.gerer') and not tiers.estAnonymise() %} · <a href="/annuaire/personnes/{{ tiers.id }}">{{ t('adherents.annuaire.gerer_fiche_lien') }}</a>{% endif %}</p>
 
 <h2>{{ t('adherents.fiche.adhesions') }}</h2>
 {% if adhesions is empty %}

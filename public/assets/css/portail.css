@@ -556,3 +556,16 @@ body:has(.barre-basse) .actions--collantes { bottom: var(--barre-basse-hauteur);
 .liste-caisse .fiche-ligne__detail, .soldes-caisses .fiche-ligne__detail { flex-basis: 100%; }
 .soldes-caisses .fiche-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .75rem var(--espace); }
 .soldes-caisses .bouton { margin-top: .25rem; }
+
+/* Annuaire des membres (phase 34) */
+.annuaire { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
+@media (max-width: 480px) { .annuaire { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } }
+.annuaire__membre a { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .75rem; border: 1px solid var(--couleur-bordure); border-radius: 10px;
+    background: var(--couleur-fond); color: inherit; text-decoration: none; text-align: center; height: 100%; }
+.annuaire__membre a:hover, .annuaire__membre a:focus-visible { background: var(--couleur-surface); }
+.annuaire__photo { width: 100%; max-width: 160px; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.annuaire__photo--initiales { display: flex; align-items: center; justify-content: center; background: var(--couleur-succes-fond); color: #164d32; font-weight: 700; font-size: 2rem; }
+.annuaire__nom { font-weight: 600; }
+.annuaire__texte { color: var(--couleur-attenue); font-size: .875rem; }
+.annuaire-fiche { text-align: center; }
+.annuaire-fiche__photo { width: 100%; max-width: 280px; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin: 0 auto 1rem; display: flex; }
