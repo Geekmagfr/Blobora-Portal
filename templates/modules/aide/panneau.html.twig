@@ -1,0 +1,33 @@
+{# Fragment du panneau d'aide (sans gabarit de page) : chargé par aide.js dans le <dialog> du gabarit de base. #}
+<div class="aide-fragment">
+    {% if article %}
+        <h2 class="aide-fragment__titre">{{ article.titre }}</h2>
+        <p class="aide-chapo">{{ article.resume }}</p>
+        {% include '@aide/_corps.html.twig' with {article: article} only %}
+        {% if article.voir_aussi is not empty %}
+            <h3>{{ t('aide.article.voir_aussi') }}</h3>
+            <ul class="aide-liste">
+                {% for a in article.voir_aussi %}<li><a href="{{ a.url }}">{{ a.titre }}</a></li>{% endfor %}
+            </ul>
+        {% endif %}
+        <p><a class="bouton bouton--secondaire" href="{{ article.url }}"><span aria-hidden="true">↗</span> {{ t('aide.panneau.ouvrir') }}</a></p>
+        {% if articles is not empty %}
+            <h3>{{ t('aide.panneau.autres', {composant: composant.titre}) }}</h3>
+            <ul class="aide-liste">
+                {% for a in articles %}<li><a href="{{ a.url }}">{{ a.titre }}</a></li>{% endfor %}
+            </ul>
+        {% endif %}
+    {% elseif composant %}
+        <h2 class="aide-fragment__titre">{% if composant.icone %}<span aria-hidden="true">{{ composant.icone }}</span> {% endif %}{{ composant.titre }}</h2>
+        {% if composant.resume %}<p class="aide-chapo">{{ composant.resume }}</p>{% endif %}
+        <ul class="aide-liste">
+            {% for a in articles %}<li><a href="{{ a.url }}">{{ a.titre }}</a> <span class="note">— {{ a.resume }}</span></li>{% endfor %}
+        </ul>
+    {% else %}
+        <h2 class="aide-fragment__titre">{{ t('aide.centre.titre') }}</h2>
+        <ul class="aide-liste">
+            {% for c in composants %}<li><a href="{{ c.url }}">{% if c.icone %}<span aria-hidden="true">{{ c.icone }}</span> {% endif %}{{ c.titre }}</a></li>{% endfor %}
+        </ul>
+    {% endif %}
+    <p class="aide-fragment__pied"><a href="/aide">{{ t('aide.panneau.centre') }}</a></p>
+</div>

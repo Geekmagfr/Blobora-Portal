@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('aide.centre.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="aide">
+    <h1>{{ t('aide.centre.titre') }}</h1>
+    <p class="aide-chapo">{{ t('aide.centre.introduction') }}</p>
+    {% if composants is empty %}
+        <p class="note">{{ t('aide.centre.vide') }}</p>
+    {% endif %}
+    <div class="aide-composants">
+        {% for c in composants %}
+            <section class="carte aide-composant" aria-labelledby="aide-composant-{{ c.id }}">
+                <h2 id="aide-composant-{{ c.id }}"><a href="{{ c.url }}">{% if c.icone %}<span aria-hidden="true">{{ c.icone }}</span> {% endif %}{{ c.titre }}</a></h2>
+                {% if c.resume %}<p class="note">{{ c.resume }}</p>{% endif %}
+                <ul class="aide-liste">
+                    {% for a in c.articles %}
+                        <li><a href="{{ a.url }}">{{ a.titre }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% if c.nombre > c.articles|length %}
+                    <p class="aide-composant__tous"><a href="{{ c.url }}">{{ t('aide.centre.tous_les_articles', {nombre: c.nombre}) }}</a></p>
+                {% endif %}
+            </section>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

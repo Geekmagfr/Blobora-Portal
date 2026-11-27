@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ composant.titre }} — {{ t('aide.centre.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="aide">
+    {% include '@aide/_fil.html.twig' with {etapes: [{libelle: t('aide.centre.titre'), url: '/aide'}, {libelle: composant.titre, url: null}]} only %}
+    <h1>{% if composant.icone %}<span aria-hidden="true">{{ composant.icone }}</span> {% endif %}{{ composant.titre }}</h1>
+    {% if composant.resume %}<p class="aide-chapo">{{ composant.resume }}</p>{% endif %}
+    {% for rubrique in rubriques %}
+        <section class="aide-rubrique"{% if rubrique.code %} aria-labelledby="aide-rubrique-{{ rubrique.code }}"{% endif %}>
+            {% if rubrique.titre %}
+                <h2 id="aide-rubrique-{{ rubrique.code }}">{{ rubrique.titre }}</h2>
+                {% if rubrique.resume %}<p class="note">{{ rubrique.resume }}</p>{% endif %}
+            {% endif %}
+            <ul class="liste-fiches aide-articles">
+                {% for a in rubrique.articles %}
+                    <li class="fiche-ligne"><a href="{{ a.url }}"><strong>{{ a.titre }}</strong><span class="note">{{ a.resume }}</span></a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endfor %}
+    {% if composants|length > 1 %}
+        <nav class="aide-autres" aria-labelledby="aide-autres-titre">
+            <h2 id="aide-autres-titre">{{ t('aide.centre.autres_composants') }}</h2>
+            <ul class="aide-puces">
+                {% for c in composants %}
+                    {% if c.id != composant.id %}<li><a href="{{ c.url }}">{% if c.icone %}<span aria-hidden="true">{{ c.icone }}</span> {% endif %}{{ c.titre }}</a></li>{% endif %}
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}
