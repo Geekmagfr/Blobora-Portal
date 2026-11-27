@@ -574,6 +574,11 @@ return [
         'tout_le_stock' => 'Voir tout le stock',
     ],
     'prets' => [
+        'adhesion' => [
+            'jamais' => 'Pas encore adhérent : le prêt reste possible.',
+            'expiree' => 'Cotisation expirée le {date} : le prêt reste possible.',
+            'adherer' => 'Adhérer maintenant',
+        ],
         'ensemble' => 'Prêt de l\'ensemble {code} — {nom} : ses objets disponibles sont déjà choisis.',
         'ensemble_incomplet' => 'Ces objets du kit ne partent pas (ils ne sont pas disponibles) :',
         'pour_ensemble' => 'prêt de l\'ensemble',

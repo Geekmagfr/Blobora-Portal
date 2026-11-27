@@ -2,6 +2,8 @@
 
 {% block titre %}{{ t('stock.prets.nouveau') }} — {{ parent() }}{% endblock %}
 
+{% block scripts %}{% if adhesions is not empty %}<script src="{{ ressource('/assets/js/adhesion.js') }}" defer></script>{% endif %}{% endblock %}
+
 {% block contenu %}
 <p><a href="/prets">← {{ t('stock.prets.titre') }}</a></p>
 <h1>{{ t('stock.prets.nouveau') }}</h1>
@@ -52,6 +54,12 @@
         <legend>{{ t('stock.prets.champs.emprunteur') }}</legend>
         {% include 'composants/champ.html.twig' with {nom: 'emprunteur', libelle: 'stock.prets.champs.emprunteur', aide: 'stock.prets.aides.emprunteur', type: 'select',
             options: [{valeur: '', libelle: 'stock.prets.choisir_emprunteur'}, {valeur: 'nouveau', libelle: 'stock.prets.nouvel_emprunteur'}]|merge(options_emprunteurs), valeur: valeurs.emprunteur, erreur: erreurs.emprunteur ?? null} only %}
+        {% if adhesions is not empty %}
+            {# Alerte d'adhésion (§4.6) : montrée par adhesion.js pour l'emprunteur choisi ; sans script, celle de l'emprunteur déjà choisi. #}
+            {% for id, a in adhesions %}
+                <p class="alerte alerte--alerte" data-alerte-adhesion="{{ id }}"{% if valeurs.emprunteur != id ~ '' %} hidden{% endif %}>{{ a.texte }}{% if a.url and peut('adherents.adherer') %} <a class="bouton bouton--secondaire" href="{{ a.url }}"><span aria-hidden="true">🪪</span> {{ t('stock.prets.adhesion.adherer') }}</a>{% endif %}</p>
+            {% endfor %}
+        {% endif %}
         <details class="sous-section"{% if valeurs.emprunteur == 'nouveau' %} open{% endif %}>
             <summary>{{ t('stock.prets.nouvel_emprunteur_titre') }}</summary>
             <p class="note">{{ t('stock.prets.aides.nouvel_emprunteur') }}</p>

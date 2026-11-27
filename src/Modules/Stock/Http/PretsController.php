@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PortailAsso\Modules\Stock\Http;
 
+use PortailAsso\Core\Domain\Adhesion\AdhesionsInterface;
 use PortailAsso\Core\Http\Controller\ControleurAbstrait;
 use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
 use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
@@ -12,6 +13,7 @@ use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Traducteur;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\OperationRefusee;
 use PortailAsso\Modules\Stock\Domain\Disponibilite;
@@ -46,6 +48,8 @@ final class PretsController extends ControleurAbstrait
         private readonly UtilisateurDepot $utilisateurs,
         private readonly JournalLecteur $journal,
         private readonly RegroupementDepot $regroupements,
+        private readonly AdhesionsInterface $adhesions,
+        private readonly Traducteur $traducteur,
     ) {
     }
 
@@ -73,15 +77,18 @@ final class PretsController extends ControleurAbstrait
     public function nouveau(Request $requete): Response
     {
         $jour = $this->gestion->aujourdhui();
-        $code = \is_string($requete->query('objet')) ? $requete->query('objet') : '';
-        $codes = ReglesPret::codes($code);
+        $code = $requete->query('objet');
+        $codes = ReglesPret::codes(\is_string($code) || \is_array($code) ? $code : '');
         // « Prêter l'ensemble » : objets disponibles du kit ; les autres sont signalés (décision du 20/11/2026).
         $ensemble = $this->ensemble($requete->query('ensemble'));
         if (null !== $ensemble) {
             $codes = array_column(array_filter($this->regroupements->objets($ensemble->id), static fn (array $o): bool => Disponibilite::Disponible->value === $o['disponibilite']), 'code');
         }
 
+        $emprunteur = $requete->query('emprunteur');
+
         return $this->formulaire($requete, [
+            'emprunteur' => \is_string($emprunteur) && 1 === preg_match('/^[1-9]\d{0,18}$/', $emprunteur) ? $emprunteur : '',
             'ensemble' => $ensemble->code ?? '',
             'objets' => $codes,
             'date_debut' => $jour->format('Y-m-d'),
@@ -186,6 +193,7 @@ final class PretsController extends ControleurAbstrait
         $auteur = $this->utilisateurs->parId($pret->creePar);
 
         return $this->vues->reponse('@stock/prets/fiche.html.twig', [
+            'adhesion' => $this->alertesAdhesion([$pret->tiersId], [], '/prets/'.$pret->id)[$pret->tiersId] ?? null,
             'pret' => $pret,
             'emprunteur' => ['id' => $pret->tiersId, 'nom' => $this->tiers->nomDe($pret->tiersId)],
             'lignes' => $this->prets->lignes($pret->id),
@@ -222,6 +230,8 @@ final class PretsController extends ControleurAbstrait
             $designations[$code] = $objet?->designation;
         }
 
+        $emprunteurs = $this->tiers->choix(null);
+
         return $this->vues->reponse('@stock/prets/formulaire.html.twig', [
             'valeurs' => $valeurs + array_fill_keys(self::CHAMPS, ''),
             'objets_choisis' => $objetsChoisis,
@@ -229,7 +239,8 @@ final class PretsController extends ControleurAbstrait
             'lignes_libres' => self::LIGNES_LIBRES,
             'objets_refuses' => $refuses,
             'pretables' => $this->objets->pretables(),
-            'options_emprunteurs' => $this->tiers->choix(null),
+            'options_emprunteurs' => $emprunteurs,
+            'adhesions' => $this->alertesAdhesion(array_map(static fn (array $o): int => (int) $o['valeur'], $emprunteurs), $objetsChoisis),
             'modes_caution' => array_map(static fn ($v): array => ['valeur' => (string) $v->id, 'libelle' => $v->libelle], $this->listes->valeursActives('stock.mode_caution')),
             'erreurs' => $erreurs,
             'doublons' => $doublons,
@@ -266,5 +277,33 @@ final class PretsController extends ControleurAbstrait
     private function trouver(string $id): Pret
     {
         return $this->prets->parId((int) $id) ?? throw HttpException::introuvable();
+    }
+
+    /**
+     * Emprunteurs qui ne sont pas à jour de cotisation (module Adhérents actif) :
+     * texte de l'alerte et adresse « Adhérer maintenant », qui revient au prêt
+     * (modules/adherents/SPECIFICATION.md §4.6). Le prêt reste possible.
+     *
+     * @param list<int> $tiersIds
+     * @param list<string> $objets objets déjà choisis, retrouvés au retour
+     *
+     * @return array<int, array{texte: string, url: ?string}>
+     */
+    private function alertesAdhesion(array $tiersIds, array $objets, ?string $retour = null): array
+    {
+        if (!$this->adhesions->disponible() || [] === $tiersIds) {
+            return [];
+        }
+        $alertes = [];
+        foreach ($this->adhesions->statuts($tiersIds) as $id => $statut) {
+            if ($statut['a_jour']) {
+                continue;
+            }
+            $texte = null === $statut['fin'] ? $this->traducteur->t('stock.prets.adhesion.jamais')
+                : $this->traducteur->t('stock.prets.adhesion.expiree', ['date' => (new \DateTimeImmutable($statut['fin']))->format('d/m/Y')]);
+            $alertes[$id] = ['texte' => $texte, 'url' => $this->adhesions->adresseAdherer($id, $retour ?? '/prets/nouveau?'.http_build_query(['emprunteur' => $id, 'objet' => $objets]))];
+        }
+
+        return $alertes;
     }
 }
