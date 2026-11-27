@@ -529,6 +529,20 @@ id, numero UNIQUE (`ENC-AAAA-NNNN`, année de la date de l'encaissement), date, 
 #### `caisse_remises` (`caisse/0001`)
 id, numero UNIQUE (`REM-AAAA-NNNN`), date, caisse_id FK, reference (bordereau), especes_centimes, cheques_centimes (**gardés après annulation**, pour la contre-écriture), cree_par, cree_le, annule_le, annule_par, motif_annulation. Annuler une remise remet `remise_id` à NULL sur ses encaissements.
 
+#### `caisse_envois` (`caisse/0003`, phase 35)
+- **Colonnes** :
+  - id, piece UNIQUE : référence de l'écriture, `ENC-…`, `REM-…-ESP|-CHQ`, suffixe `-ANNUL` ;
+  - source_type ENUM(encaissement, remise), source_id, date_ecriture ;
+  - statut ENUM(attente, envoye, erreur), tentatives, derniere_erreur (message de Paheko, sans secret) ;
+  - externe_id (numéro de l'écriture dans Paheko), emis_le, envoye_le.
+- **Planification** : une ligne par écriture, créée dans la transaction de l'opération, avec un événement `caisse.ecriture` (interne, destination `caisse.paheko`) dans `evenements_sortants`. L'événement ne porte que la pièce : l'écriture est **recalculée** depuis la caisse au moment de l'envoi.
+- **Pas de doublon** : la référence est unique ici, et Paheko est interrogé avant toute création.
+- **Paramètres** :
+  - `caisse.paheko.adresse`, `caisse.paheko.identifiant` ;
+  - `caisse.paheko.secret`, **chiffré** et jamais journalisé ;
+  - `caisse.paheko.depuis` ;
+  - `caisse.paheko.comptes_valides` (`{par, le}`) : rien n'est planifié sans cette validation.
+
 **Solde d'une caisse** = somme des encaissements de la caisse non annulés et non remis (calculé, jamais stocké).
 **Paramètres** : `caisse.comptes` (`{banque, cheque, virement, helloasso}`, défaut 512 / 5112 / 512 / vide), `caisse.seuil_remise_centimes` (défaut 30000).
 
