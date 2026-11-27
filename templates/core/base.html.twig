@@ -54,14 +54,14 @@
         <p class="bandeau-demo" role="note"><span aria-hidden="true">🧪</span> {{ t('core.demo.bandeau') }}
             {%- if utilisateur and peut('core.demo.gerer') %} <a href="/admin/demo">{{ t('core.demo.gerer') }}</a>{% endif %}</p>
     {% endif %}
-    <div class="cadre{{ avec_navigation ? ' cadre--navigation' : '' }}">
+    <div class="cadre{{ avec_navigation ? ' cadre--navigation' : '' }}{{ pleine_page ?? false ? ' cadre--plein' : '' }}">
         {% if avec_navigation %}
             <nav class="navigation" aria-label="{{ t('core.navigation.titre') }}">
                 {% include 'navigation/_liste.html.twig' with {navigation: navigation, chemin: chemin} only %}
             </nav>
         {% endif %}
         <main id="contenu" class="contenu">
-            {% if navigation.fil ?? [] is not empty %}
+            {% if navigation.fil ?? [] is not empty and not (pleine_page ?? false) %}
                 <nav class="fil-ariane" aria-label="{{ t('core.navigation.fil') }}">
                     <ol>
                         {% for etape in navigation.fil %}

@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 30 — Talk dans le portail (version 1.4.0)
+- **« Messagerie » ouvre Talk dans le portail** : l'en-tête et la barre du bas (Accueil, Stock, Ajouter…) restent visibles, sur ordinateur comme au téléphone et dans l'application installée. Un lien « Ouvrir Talk dans un nouvel onglet » reste disponible en secours.
+- **Connexion automatique** : avec le numéro du fournisseur `user_oidc` (Administration → Messagerie), Talk s'ouvre directement, connecté avec le compte du portail.
+- **Administration → Messagerie → Affichage dans le portail** :
+  - le choix « dans le portail » ou « Nextcloud à la place de la page » ;
+  - les **lignes Apache à ajouter côté Nextcloud**, déjà remplies ;
+  - le bouton **Vérifier l'affichage dans le portail**, qui lit les en-têtes de Nextcloud.
+- Sécurité : l'origine de Nextcloud n'est admise dans un cadre que sur la page Messagerie, avec caméra, micro et partage d'écran pour les appels. Le portail reste non encadrable.
+- Noyau 1.4.0 (lecture d'en-têtes par le client HTTP, cadre autorisé par page), Messagerie 1.2.0. Aucune migration.
+
 ## [1.3.0] — 2026-11-27 — Ajout rapide et galerie de photos
 
 Ajouter un objet ou une pièce en quelques secondes, fiches « à compléter », galerie et visionneuse de photos. Noyau 1.3.0, Stock 1.3.0. Migration `stock/0013`.

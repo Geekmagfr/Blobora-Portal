@@ -21,6 +21,55 @@ final class ClientHttp implements ClientHttpInterface
         return $this->poster($url, json_encode($corps, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), ['Content-Type' => 'application/json'] + $entetes, $delaiSecondes);
     }
 
+    public function lireEntetes(string $url, int $delaiSecondes = 5): array
+    {
+        if (!\in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)) {
+            return ['statut' => 0, 'entetes' => []];
+        }
+        $lignes = [];
+        if (\function_exists('curl_init')) {
+            $curl = curl_init($url);
+            if (false === $curl) {
+                return ['statut' => 0, 'entetes' => []];
+            }
+            curl_setopt_array($curl, [
+                CURLOPT_HTTPGET => true,
+                CURLOPT_HTTPHEADER => ['User-Agent: portail-asso', 'Accept: text/html'],
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_CONNECTTIMEOUT => $delaiSecondes,
+                CURLOPT_TIMEOUT => $delaiSecondes,
+                CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+                CURLOPT_HEADERFUNCTION => static function ($c, string $ligne) use (&$lignes): int {
+                    $lignes[] = $ligne;
+
+                    return \strlen($ligne);
+                },
+            ]);
+            curl_exec($curl);
+            $statut = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+        } else {
+            $contexte = stream_context_create(['http' => ['method' => 'GET', 'header' => "User-Agent: portail-asso\r\n", 'timeout' => $delaiSecondes, 'follow_location' => 0, 'ignore_errors' => true]]);
+            $reponse = @file_get_contents($url, false, $contexte);
+            if (false === $reponse) {
+                return ['statut' => 0, 'entetes' => []];
+            }
+            $lignes = \function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?? []) : $http_response_header;
+            $statut = 1 === preg_match('#^HTTP/\S+\s+(\d{3})#', (string) ($lignes[0] ?? ''), $m) ? (int) $m[1] : 0;
+        }
+        $entetes = [];
+        foreach ($lignes as $ligne) {
+            if (str_contains($ligne, ':') && !str_starts_with($ligne, 'HTTP/')) {
+                [$nom, $valeur] = explode(':', $ligne, 2);
+                $nom = strtolower(trim($nom));
+                // Un en-tête répété (deux CSP) : les valeurs sont gardées ensemble, séparées par une virgule.
+                $entetes[$nom] = isset($entetes[$nom]) ? $entetes[$nom].', '.trim($valeur) : trim($valeur);
+            }
+        }
+
+        return ['statut' => $statut, 'entetes' => $entetes];
+    }
+
     /** @param array<string, string> $entetes */
     private function poster(string $url, string $corps, array $entetes, int $delaiSecondes): int
     {

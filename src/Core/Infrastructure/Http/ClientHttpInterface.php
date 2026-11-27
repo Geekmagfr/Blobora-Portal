@@ -25,4 +25,11 @@ interface ClientHttpInterface
      * @return int statut HTTP (0 si le serveur est injoignable)
      */
     public function posterJson(string $url, array $corps, array $entetes = [], int $delaiSecondes = 5): int;
+
+    /**
+     * Lit les en-têtes d'une page en GET ; jamais de redirection suivie.
+     *
+     * @return array{statut: int, entetes: array<string, string>} noms d'en-têtes en minuscules ; statut 0 si injoignable
+     */
+    public function lireEntetes(string $url, int $delaiSecondes = 5): array;
 }

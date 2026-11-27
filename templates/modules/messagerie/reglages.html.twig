@@ -28,6 +28,41 @@
     {% endif %}
 </section>
 
+<section class="carte" id="affichage" aria-labelledby="titre-affichage">
+    <h2 id="titre-affichage">{{ t('messagerie.affichage.titre') }}</h2>
+    <form method="post" action="/admin/messagerie/affichage">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <fieldset class="champ{{ erreurs.affichage is defined ? ' champ--erreur' : '' }}">
+            <legend>{{ t('messagerie.affichage.choix') }}</legend>
+            <label class="case"><input type="radio" name="affichage" value="integre"{% if affichage == 'integre' %} checked{% endif %}> {{ t('messagerie.affichage.integre') }}</label>
+            <label class="case"><input type="radio" name="affichage" value="onglet"{% if affichage == 'onglet' %} checked{% endif %}> {{ t('messagerie.affichage.onglet') }}</label>
+            {% if erreurs.affichage is defined %}<p class="champ__erreur">{{ t(erreurs.affichage) }}</p>{% endif %}
+        </fieldset>
+        {% include 'composants/champ.html.twig' with {nom: 'fournisseur', libelle: 'messagerie.affichage.fournisseur', aide: 'messagerie.affichage.fournisseur_aide', valeur: fournisseur, requis: false, attributs: {inputmode: 'numeric', maxlength: 9}, erreur: erreurs.fournisseur ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('messagerie.actions.enregistrer') }}</button>
+    </form>
+    <h3>{{ t('messagerie.affichage.nextcloud_titre') }}</h3>
+    <p>{{ t('messagerie.affichage.nextcloud_explication') }}</p>
+    <pre class="code-copiable">{{ lignes_apache }}</pre>
+    <p class="note">{{ t('messagerie.affichage.nextcloud_ou') }}</p>
+    <form method="post" action="/admin/messagerie/affichage/verifier">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔎</span> {{ t('messagerie.affichage.verifier') }}</button>
+    </form>
+    {% if verification %}
+        {% if not verification.joignable %}
+            <p class="alerte alerte--erreur" role="alert">{{ t('messagerie.affichage.injoignable', {nextcloud: verification.nextcloud}) }}</p>
+        {% elseif verification.autorise %}
+            <p class="alerte alerte--succes" role="status">{{ t('messagerie.affichage.ok', {nextcloud: verification.nextcloud, portail: verification.portail}) }}</p>
+        {% else %}
+            <div class="alerte alerte--erreur" role="alert">
+                <p>{{ t('messagerie.affichage.ko', {nextcloud: verification.nextcloud, portail: verification.portail}) }}</p>
+                <p class="note">{{ t('messagerie.affichage.lu', {frame_ancestors: verification.frame_ancestors ?? '—', xfo: verification.x_frame_options ?? '—'}) }}</p>
+            </div>
+        {% endif %}
+    {% endif %}
+</section>
+
 <section class="carte" id="groupes" aria-labelledby="titre-groupes">
     <h2 id="titre-groupes">3. {{ t('messagerie.groupes.titre') }}</h2>
     <p>{{ t('messagerie.groupes.explication', {exemple: groupe_exemple}) }}</p>
