@@ -277,7 +277,18 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - prêt : alerte « Pas encore adhérent » ou « Cotisation expirée », avec le bouton « Adhérer maintenant » qui revient au prêt ; le prêt reste possible ; le journal note `non_a_jour` ; le retour vers un autre site est refusé (AUTO) ;
   - réglages : montant du tarif, nouveau tarif, dernier tarif actif gardé, seuil (AUTO) ;
   - barre du bas : Stock et Messagerie ; Caisse et Adhérents dans « Plus » (AUTO).
-- **Phases 34 et 35** : critères de `modules/adherents/SPECIFICATION.md` §13, à détailler ici au début de chaque phase. En résumé :
+- **Phase 34 — Annuaire** (`AnnuaireTest`, `MatriceAccesTest`) :
+  - « Ma fiche » : refusée sans accord ; avec accord, photo et texte, la fiche est visible (compte actif) ;
+  - téléphone montré seulement s'il est choisi, e-mail caché par défaut ;
+  - nom abrégé (« Bernard M. ») ;
+  - une nouvelle photo remplace l'ancienne et le fichier ancien est effacé ;
+  - une ancienne version donne 409 (AUTO) ;
+  - photo sans EXIF ni GPS, servie avec les droits ; Lecteur refusé partout (AUTO) ;
+  - retrait : fiche, photo et fichier effacés, journal écrit (AUTO) ;
+  - fiche remplie par un gestionnaire : moyen de l'accord obligatoire ; elle reste invisible sans adhésion ni compte, puis devient visible avec une adhésion ; un bénévole ne gère pas la fiche d'un autre (AUTO) ;
+  - anonymisation : la fiche disparaît aussitôt, puis la tâche l'efface (AUTO) ;
+  - groupes montrés ou non selon le choix (AUTO).
+- **Phase 35** : critères de `modules/adherents/SPECIFICATION.md` §13, à détailler ici au début de chaque phase. En résumé :
   - encaissement en ajout seul, sans trou de numérotation, même en concurrence ;
   - solde de caisse exact ;
   - dates d'adhésion exactes (12 mois glissants, renouvellement anticipé) ;

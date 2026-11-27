@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 34 — Annuaire des membres (version 1.7.0)
+- **Annuaire des membres** (Adhérents → Annuaire) :
+  - une grille de photos (ou d'initiales) avec le nom et ce que fait chacun, une recherche, un filtre par groupe, et une fiche agrandie au toucher ;
+  - visible par les comptes Bénévole et plus, jamais en public.
+- **Uniquement avec l'accord de la personne** :
+  - « Ma fiche dans l'annuaire » depuis son compte ;
+  - ou un gestionnaire qui a recueilli l'accord, avec la date et la manière (fiche adhérent → « Fiche d'annuaire ») ;
+  - y figurent les adhérents à jour et les membres qui ont un compte actif.
+- **Chacun choisit ce qu'il montre** : photo, texte de 140 caractères, nom réduit à l'initiale, groupes, e-mail et téléphone (rien par défaut).
+- **Retirer sa fiche** l'efface aussitôt, photo comprise. Une personne anonymisée disparaît de l'annuaire, et sa fiche est effacée par une tâche planifiée.
+- La photo est ré-encodée, sans EXIF ni GPS, et servie seulement aux membres qui voient l'annuaire.
+- Adhérents 1.1.0. Migration `adherents/0002`. Non fait : la photo comme avatar dans Nextcloud (il faudrait une adresse d'image publique, ce qui va contre le « jamais public »).
+
 ### Phase 33 — Adhérents (version 1.6.0)
 - **Nouveau module Adhérents** (🪪, il demande le module Caisse) :
   - **adhérer ou renouveler** en un formulaire : la personne (ou une nouvelle), le tarif, le montant (modifiable), le moyen de paiement. La cotisation est encaissée dans la caisse en même temps ;

@@ -44,6 +44,10 @@ Un encaissement garde le nom de la personne qui paie, sauf pour un don anonyme. 
 
 Pour chaque adhérent, le portail garde ses adhésions : dates, tarif, montant et pièce de caisse. Les bénévoles voient la liste des adhérents et leur statut. L'export est réservé aux gestionnaires. Ce sont des données comptables : elles se conservent comme les encaissements. L'anonymisation remplace le nom et garde les dates et les montants.
 
+### Annuaire des membres
+
+Une personne n'y figure qu'avec **son accord**. Elle le donne elle-même depuis son compte, ou un gestionnaire le recueille, en notant la date et la manière (formulaire papier…). Cet accord couvre aussi sa photo. La personne choisit ce qu'elle montre : nom réduit à l'initiale, groupes, e-mail et téléphone, rien par défaut pour ces deux derniers. L'annuaire n'est visible que des comptes Bénévole et plus, **jamais en public**. **Retirer son accord** efface aussitôt la fiche et la photo. Une personne anonymisée disparaît de l'annuaire, et sa fiche est effacée dans l'heure. La photo d'annuaire est ré-encodée, sans EXIF ni GPS.
+
 ### Les photos
 
 Les photos d'objets sont réduites et débarrassées de **toutes leurs métadonnées** (dont la position GPS) dès leur envoi. Évitez de photographier des personnes.

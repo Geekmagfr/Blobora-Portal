@@ -194,7 +194,11 @@ L'accord se retire à tout moment, par la personne ou par un gestionnaire. La fi
 - On y accède par Adhérents → Annuaire.
 - Visible par les comptes **Bénévole et plus**, jamais par les Lecteurs, jamais en public, ni par l'API publique.
 
-### 5.4. Avatar dans Nextcloud (à vérifier)
+### 5.4. Avatar dans Nextcloud (écarté en phase 34)
+
+Pas réalisé : la donnée `picture` d'OpenID Connect est une adresse d'image que Nextcloud irait chercher sans la session du portail. Il faudrait donc publier la photo à une adresse publique, même difficile à deviner, ce qui contredit « jamais public ». La personne peut mettre elle-même sa photo dans Nextcloud.
+
+_Texte initial :_
 
 Si `user_oidc` le permet, la photo d'annuaire pourrait être transmise comme avatar Nextcloud à la connexion, par la donnée `picture` d'OpenID Connect. Ce point est à vérifier en phase 34. Sans accord de la personne pour l'annuaire, rien n'est transmis.
 

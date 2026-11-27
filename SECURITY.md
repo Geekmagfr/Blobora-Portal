@@ -51,6 +51,12 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
   - le formulaire libre de la caisse ne peut pas rattacher un encaissement à une adhésion ;
   - l'adresse de retour après « Adhérer » est interne uniquement (`retourSur`) ;
   - export réservé à `adherents.exporter`.
+- **Annuaire** (phase 34) :
+  - accord obligatoire, journalisé ;
+  - visible par `adherents.annuaire.voir` (Bénévole et plus), jamais par un Lecteur ni en public ;
+  - photo servie par un contrôleur qui applique ces droits (`Cache-Control: private, no-store`), ré-encodée par le service du noyau ;
+  - une personne ne gère que sa propre fiche, celle d'un autre demande `adherents.annuaire.gerer` ;
+  - verrouillage optimiste.
 
 ## 5. CSRF
 
