@@ -39,6 +39,7 @@ final class GestionEncaissements
         private readonly GestionTiers $gestionTiers,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly LiaisonsCaisse $liaisons,
     ) {
     }
 
@@ -86,6 +87,10 @@ final class GestionEncaissements
             $erreurs['tiers'] = 'caisse.erreurs.tiers_obligatoire';
         }
         [$entiteType, $entiteId] = self::lien($saisie);
+        // Une fiche gérée par un autre module (adhésion…) ne se rattache pas depuis le formulaire libre.
+        if (null !== $entiteType && null !== $this->liaisons->pour($entiteType)) {
+            [$entiteType, $entiteId] = [null, null];
+        }
         if (null !== $entiteType && null !== $entiteId && $this->encaissements->lienActifExiste($entiteType, $entiteId)) {
             throw new OperationRefusee('caisse.erreurs.deja_encaisse');
         }
@@ -233,6 +238,10 @@ final class GestionEncaissements
                 'commentaire' => $texte,
                 'contexte' => ['montant' => Montant::decimal($encaissement->montantCentimes), 'nature' => $encaissement->natureLibelle],
             ]);
+            // Une adhésion payée par cet encaissement est annulée avec lui (§4.3).
+            if (null !== $encaissement->entiteType && null !== $encaissement->entiteId) {
+                $this->liaisons->pour($encaissement->entiteType)?->encaissementAnnule($encaissement->entiteId, $texte, $auteur);
+            }
         });
     }
 

@@ -37,7 +37,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '1.0.0';
+        return '1.1.0';
     }
 
     public function permissions(): array
@@ -58,7 +58,7 @@ final class Module extends ModuleAbstrait
 
     public function espace(): array
     {
-        return ['libelle' => 'caisse.espace.libelle', 'libelle_court' => 'caisse.espace.court', 'icone' => '💶', 'ordre' => 40, 'route' => 'caisse.accueil'];
+        return ['libelle' => 'caisse.espace.libelle', 'libelle_court' => 'caisse.espace.court', 'icone' => '💶', 'ordre' => 40, 'barre' => 90, 'route' => 'caisse.accueil'];
     }
 
     public function menu(): array
