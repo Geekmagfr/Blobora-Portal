@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PortailAsso\Modules\Aide\Http;
 
 use PortailAsso\Core\Domain\Aide\SourcesAide;
+use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
 use PortailAsso\Core\Domain\Securite\Policy;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Http\Controller\ControleurAbstrait;
@@ -42,6 +43,9 @@ final class AideController extends ControleurAbstrait
     public function composant(Request $requete, string $composant): Response
     {
         $utilisateur = $this->utilisateur($requete);
+        if ('modules' === $requete->query('depuis') && 'core' !== $composant && !\in_array($composant, $this->aide->actifs(), true)) {
+            return $this->presentation($requete, $composant, $utilisateur);
+        }
         $rubriques = $this->aide->catalogue()->parRubrique($composant, $this->aide->actifs(), $utilisateur->role);
         if ([] === $rubriques) {
             throw HttpException::introuvable();
@@ -113,6 +117,40 @@ final class AideController extends ControleurAbstrait
             ->avecEntete('Content-Type', $type)
             ->avecEntete('Cache-Control', 'private, max-age=86400')
             ->avecEntete('X-Content-Type-Options', 'nosniff');
+    }
+
+    /**
+     * Présentation d'un module **inactif**, pour décider de l'activer (docs/specifications/modules.md §5.6) :
+     * réservée à qui gère les modules, ouverte depuis la page Modules. Seuls `_composant.md`, l'article
+     * `presentation` et les titres des articles sont montrés ; le centre d'aide, la recherche et la FAQ
+     * continuent d'ignorer le module.
+     */
+    private function presentation(Request $requete, string $composant, Utilisateur $utilisateur): Response
+    {
+        $catalogue = $this->aide->catalogue();
+        if (!$this->policy->autorise($utilisateur, PermissionsNoyau::MODULES_GERER) || !isset($catalogue->composants[$composant])) {
+            throw HttpException::introuvable();
+        }
+        $article = $catalogue->article($composant.'.presentation');
+        $segments = [];
+        foreach ($article->segments ?? [] as $segment) {
+            if ([] === array_diff($segment['modules'], ['core', $composant, ...$this->aide->actifs()])) {
+                // Liens internes : ceux vers des articles visibles restent des liens, les autres deviennent du texte.
+                $segments[] = ['encadre' => $segment['encadre'], 'html' => $this->aide->resoudreLiens($segment['html'], $utilisateur)];
+            }
+        }
+        $titres = [];
+        foreach ($catalogue->articles as $a) {
+            if ($a->composant === $composant && !$a->brouillon && $a->cle !== $composant.'.presentation' && $utilisateur->role->inclut($a->roleMin)) {
+                $titres[] = $a->titre;
+            }
+        }
+
+        return $this->vues->reponse('@aide/presentation.html.twig', [
+            'composant' => $this->descriptif($composant),
+            'article' => ['segments' => $segments],
+            'titres' => $titres,
+        ], $requete);
     }
 
     private function page(Request $requete, string $cle): Response
