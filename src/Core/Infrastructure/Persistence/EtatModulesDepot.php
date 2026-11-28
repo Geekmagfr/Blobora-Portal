@@ -54,6 +54,21 @@ final class EtatModulesDepot
     }
 
     /**
+     * Acceptation d'un module tiers par un administrateur réauthentifié (ADR 0037) : sa version
+     * est notée, une autre version devra être acceptée à nouveau.
+     */
+    public function accepterTiers(string $id, string $version, Utilisateur $auteur): void
+    {
+        $this->connexion->transaction(function () use ($id, $version, $auteur): void {
+            $this->connexion->pdo()->prepare(
+                "INSERT INTO modules (id, origine, tiers_accepte_le, tiers_accepte_par, tiers_accepte_version) VALUES (:id, 'tiers', NOW(), :par, :v) "
+                ."ON DUPLICATE KEY UPDATE origine = 'tiers', tiers_accepte_le = NOW(), tiers_accepte_par = VALUES(tiers_accepte_par), tiers_accepte_version = VALUES(tiers_accepte_version), version = version + 1",
+            )->execute(['id' => $id, 'par' => $auteur->id, 'v' => $version]);
+            $this->journal->ecrire($auteur, self::TYPE, 'module_tiers_accepte', ['entite_code' => $id, 'champ' => 'version', 'nouvelle' => $version]);
+        });
+    }
+
+    /**
      * Après les migrations (installation, écran Mettre à jour, `bin/console migrate`) :
      * note la version de chaque module actif, et journalise un changement de version.
      *
