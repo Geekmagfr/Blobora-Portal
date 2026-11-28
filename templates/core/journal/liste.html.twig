@@ -16,7 +16,7 @@
         <label for="filtre-type">{{ t('core.journal.filtres.type') }}</label>
         <select id="filtre-type" name="type">
             <option value="">{{ t('core.journal.filtres.tous') }}</option>
-            {% for type in types %}<option value="{{ type }}"{% if filtres.type == type %} selected{% endif %}>{{ t('core.journal.types.' ~ type) }}</option>{% endfor %}
+            {% for type in types %}<option value="{{ type }}"{% if filtres.type == type %} selected{% endif %}>{{ operation_journal(type) }}</option>{% endfor %}
         </select>
     </div>
     <div class="champ">

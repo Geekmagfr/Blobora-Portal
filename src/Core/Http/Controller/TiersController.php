@@ -17,6 +17,7 @@ use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
 use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
 use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
 use PortailAsso\Core\Kernel\Container;
+use PortailAsso\Core\Kernel\LibellesJournal;
 use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
@@ -51,6 +52,7 @@ final class TiersController extends ControleurAbstrait
         private readonly Container $conteneur,
         private readonly Policy $policy,
         private readonly Traducteur $traducteur,
+        private readonly LibellesJournal $libellesJournal,
         private readonly ConservationDonnees $conservation,
     ) {
     }
@@ -201,7 +203,7 @@ final class TiersController extends ControleurAbstrait
         }
         $historique = array_map(fn ($e): array => array_filter([
             'date' => $e->le->format('Y-m-d\TH:i:s\Z'),
-            'evenement' => $this->traducteur->t('core.journal.types.'.$e->type),
+            'evenement' => $this->libellesJournal->operation($e->type, $e->entiteType),
             'champ' => $e->champ,
             'ancienne_valeur' => $e->ancienneValeur,
             'nouvelle_valeur' => $e->nouvelleValeur,
