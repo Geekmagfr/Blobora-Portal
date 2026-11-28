@@ -97,8 +97,8 @@ final class MaintenanceTest extends StockInstalle
         self::assertStringContainsString('stock.objet n° 999999', $texte);
 
         // Maintenance quotidienne : caches corrigés, orphelins détectés (rien n'est supprimé).
-        $admin->get('/admin/parametres');
-        self::assertSame(303, $admin->post('/admin/parametres/taches', [], true, '/admin/parametres')->statut());
+        $admin->get('/admin/maintenance');
+        self::assertSame(303, $admin->post('/admin/maintenance/taches', [], true, '/admin/maintenance')->statut());
         self::assertSame('disponible', $this->ligne('SELECT disponibilite_cache FROM stock_objets WHERE code = ?', [$intact])['disponibilite_cache']);
         self::assertSame(4, $this->nombre('SELECT q.quantite FROM stock_articles_quantites q JOIN stock_articles a ON a.id = q.article_id WHERE a.code = ?', [$article]));
         self::assertSame(1, $this->nombre('SELECT nb_references FROM fichiers WHERE id = ?', [$intactF['id']]));

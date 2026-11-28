@@ -185,9 +185,9 @@ final class CorbeilleVuesTest extends StockInstalle
         // Purge : rétention réglée à 7 jours ; seules les fiches plus anciennes partent.
         $admin = $this->navigateur(ip: '192.0.2.173');
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        $admin->get('/admin/parametres');
-        self::assertStringContainsString('name="retention_corbeille"', $admin->get('/admin/parametres')->corps());
-        $admin->post('/admin/parametres', ['association' => 'Léognan en transition', 'session_duree' => 'illimitee', 'separateur_csv' => 'point_virgule', 'retention_corbeille' => '7'], true, '/admin/parametres');
+        $admin->get('/admin/parametres/donnees');
+        self::assertStringContainsString('name="retention_corbeille"', $admin->get('/admin/parametres/donnees')->corps());
+        $admin->post('/admin/parametres/donnees', ['retention_corbeille' => '7'], true, '/admin/parametres/donnees');
         self::assertSame('7', (string) json_decode((string) $this->ligne("SELECT valeur FROM parametres WHERE cle = 'corbeille.retention_jours'")['valeur']));
         $this->pdo->exec("UPDATE stock_articles SET supprime_le = UTC_TIMESTAMP() - INTERVAL 8 DAY WHERE code = '{$article}'");
         $corbeille = $this->navigateur()->kernel()->conteneur()->get(GestionCorbeille::class);
@@ -198,7 +198,7 @@ final class CorbeilleVuesTest extends StockInstalle
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE type_evenement = 'suppression_definitive' AND entite_code = ? AND contexte LIKE ?", [$article, '%purge_automatique%']));
         self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM stock_regroupements WHERE id = ?', [$kitId]));
 
-        $admin->post('/admin/parametres', ['association' => 'Léognan en transition', 'session_duree' => 'illimitee', 'separateur_csv' => 'point_virgule', 'retention_corbeille' => '0'], true, '/admin/parametres');
+        $admin->post('/admin/parametres/donnees', ['retention_corbeille' => '0'], true, '/admin/parametres/donnees');
         $this->pdo->exec("UPDATE stock_regroupements SET supprime_le = UTC_TIMESTAMP() - INTERVAL 400 DAY WHERE id = {$kitId}");
         self::assertSame(0, $this->navigateur()->kernel()->conteneur()->get(GestionCorbeille::class)->purger(new \DateTimeImmutable('now', new \DateTimeZone('UTC'))), 'rétention illimitée');
 

@@ -177,8 +177,8 @@ final class MessagerieTest extends StockInstalle
         // Nextcloud répond de nouveau : la tâche planifiée publie.
         $this->statutSimule(null);
         $this->pdo->exec('UPDATE evenements_sortants SET prochain_essai = UTC_TIMESTAMP() - INTERVAL 1 SECOND');
-        $admin->get('/admin/parametres');
-        $admin->post('/admin/parametres/taches', [], true, '/admin/parametres');
+        $admin->get('/admin/maintenance');
+        $admin->post('/admin/maintenance/taches', [], true, '/admin/maintenance');
         self::assertSame('envoye', $this->ligne('SELECT statut FROM evenements_sortants')['statut']);
 
         // Au-delà de 24 h d'essais : abandon, visible, puis « Renvoyer ».
@@ -186,8 +186,8 @@ final class MessagerieTest extends StockInstalle
         $this->deposer($this->benevole(), 'Remorque');
         $id = (int) $this->pdo->query("SELECT id FROM evenements_sortants WHERE statut = 'attente'")->fetchColumn();
         $this->pdo->exec('UPDATE evenements_sortants SET cree_le = UTC_TIMESTAMP() - INTERVAL 25 HOUR, prochain_essai = UTC_TIMESTAMP() - INTERVAL 1 SECOND WHERE id = '.$id);
-        $admin->get('/admin/parametres');
-        $admin->post('/admin/parametres/taches', [], true, '/admin/parametres');
+        $admin->get('/admin/maintenance');
+        $admin->post('/admin/maintenance/taches', [], true, '/admin/maintenance');
         self::assertSame(['abandonne', 'Nextcloud injoignable'], array_values($this->ligne('SELECT statut, derniere_erreur FROM evenements_sortants WHERE id = ?', [$id])));
         self::assertStringContainsString('Abandonnée après 2 essai(s)', self::texte($admin->get('/admin/messagerie')->corps()));
 
@@ -323,6 +323,6 @@ final class MessagerieTest extends StockInstalle
         $lectrice->connecter('lea', self::MOT_DE_PASSE);
         self::assertStringNotContainsString('href="/messagerie"', $lectrice->get('/')->corps());
         self::assertSame(403, $lectrice->get('/messagerie')->statut());
-        self::assertStringContainsString('href="/admin/messagerie"', $this->admin()->get('/admin/parametres')->corps(), 'lien depuis Paramètres');
+        self::assertStringContainsString('href="/admin/messagerie"', $this->admin()->get('/admin/parametres/modules')->corps(), 'lien depuis Paramètres › Modules');
     }
 }
