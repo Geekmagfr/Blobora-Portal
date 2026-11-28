@@ -19,6 +19,9 @@ final class ModuleRegistry
     /** @var list<string> */
     private array $actifs = [];
 
+    /** @var array<string, list<string>> dossier en minuscules => erreurs : modules écartés à la découverte (manifeste invalide) */
+    private array $indisponibles = [];
+
     /** @param iterable<ModuleInterface> $modules */
     public function __construct(iterable $modules = [])
     {
@@ -48,7 +51,12 @@ final class ModuleRegistry
             if (!class_exists($classe) || !is_subclass_of($classe, ModuleInterface::class)) {
                 throw new \RuntimeException(sprintf('Le fichier "%s" doit définir la classe %s implémentant ModuleInterface.', $fichier, $classe));
             }
-            $registre->enregistrer(new $classe());
+            try {
+                $registre->enregistrer(new $classe());
+            } catch (ManifesteInvalide $e) {
+                // Un manifeste invalide rend le module indisponible, jamais le portail (spécification §3.2).
+                $registre->indisponibles[strtolower($nom)] = $e->erreurs;
+            }
         }
 
         return $registre;
@@ -164,6 +172,12 @@ final class ModuleRegistry
 
         // « 2 » et « 2.0.0 » sont la même version : on complète à trois nombres.
         return implode('.', array_pad(\array_slice($parties, 0, 3), 3, '0'));
+    }
+
+    /** @return array<string, list<string>> modules écartés à la découverte : id présumé => erreurs du manifeste */
+    public function indisponibles(): array
+    {
+        return $this->indisponibles;
     }
 
     /** @return array<string, ModuleInterface> */

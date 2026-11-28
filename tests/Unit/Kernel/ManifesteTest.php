@@ -123,4 +123,18 @@ final class ManifesteTest extends TestCase
             self::assertStringContainsString($attendu, $erreurs);
         }
     }
+
+    /** Un manifeste invalide rend le module indisponible, jamais le portail (spécification §3.2). */
+    public function testUnManifesteInvalideNEmpechePasLaDecouverte(): void
+    {
+        $dossier = sys_get_temp_dir().'/portail-modules-'.bin2hex(random_bytes(4));
+        mkdir($dossier.'/Casse', 0o777, true);
+        file_put_contents($dossier.'/Casse/Module.php', "<?php\nnamespace PortailAsso\\Modules\\Casse;\nfinal class Module extends \\PortailAsso\\Core\\Kernel\\Module\\ModuleAbstrait {}\n");
+        file_put_contents($dossier.'/Casse/module.json', '{"id": "casse", "version": "un"}');
+
+        $registre = ModuleRegistry::decouvrir($dossier);
+        self::assertSame([], $registre->disponibles());
+        self::assertArrayHasKey('casse', $registre->indisponibles());
+        self::assertContains('version : numéro SemVer attendu (ex. 1.4.0)', $registre->indisponibles()['casse']);
+    }
 }
