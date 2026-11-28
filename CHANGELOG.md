@@ -4,6 +4,24 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 42 — Page Modules en cartes (version 1.12.0)
+- **Paramètres généraux → Modules** devient une page à la manière des Extensions de Paheko. Elle présente une **carte par module** :
+  - grande icône, nom et description ;
+  - auteur avec lien et version installée ;
+  - pastilles Actif / Inactif / Officiel / Indisponible ;
+  - **accès calculé** à partir des droits (« Lecteurs et plus », « Administration seulement »…, Public) ;
+  - modules nécessaires et modules qui en dépendent.
+
+  En tête, la carte du noyau donne la version du portail et mène aux nouveautés. Des onglets **Tous / Actifs / Inactifs** filtrent la liste.
+- **Boutons** : **Ouvrir** (espace du module), **Configurer** (réglages du module ; pour le Stock, ses référentiels), **Documentation** (aide du module), **Activer / Désactiver**.
+- **Activer** passe par une confirmation. Elle nomme les modules activés en même temps (Adhérents active la Caisse) et annonce la mise à jour de la base.
+- **Désactiver** montre d'abord ce qui disparaît : modules dépendants désactivés en cascade, espaces, tuiles et « À faire », actions rapides, tâches, contenus publics, messages automatiques, aide. Elle rappelle que les données sont conservées. Chaque changement est journalisé.
+- **Présentation d'un module inactif** : depuis sa carte, l'administrateur lit la présentation du module (`presentation.md`) et les titres de son aide, pour décider de l'activer. Le centre d'aide continue de l'ignorer. Un article `presentation.md` est ajouté à chaque module.
+- Un manifeste invalide rend le module **indisponible**, affiché avec sa raison, au lieu d'arrêter le portail.
+- Nouvelle permission **`core.module.gerer`** (administrateur).
+- Aide : article « Activer et désactiver les modules ».
+- Noyau 1.12.0 ; Stock 1.7.0, Caisse 1.4.0, Adhérents 1.3.0, Messagerie 1.4.0, Aide 1.2.0.
+
 ### Phase 41 — Manifestes et icônes des modules (version 1.11.0)
 - **Manifeste `module.json`** pour chaque module, et **`src/Core/noyau.json`** pour le noyau : identifiant, version, nom, description, icône, auteur (Eric Fourchon, geekmag.fr), licence, noyau compatible (`>=1.11 <2`), contrat, dépendances, liens, services externes, adresses du catalogue des versions (ADR 0036). `ModuleAbstrait` y lit `id()`, `libelle()`, `version()` et `dependances()` : les modules ne les écrivent plus. Contraintes à plusieurs bornes (`>=1.11 <2`) comprises par `ModuleRegistry`.
 - **Icône unique par module**, dessinée pour le projet, en couleurs (dessins des maquettes validées), assainie avant affichage (`AssainisseurSvg` : ni script, ni gestionnaire, ni style, ni lien externe). La fonction de gabarit `icone_module()` remplace les émojis dans le menu, la barre du bas, l'accueil, l'administration, les actions rapides et le centre d'aide.
