@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace PortailAsso\Core\Service;
 
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use PortailAsso\Core\Infrastructure\Persistence\EtatModulesDepot;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 
 /**
- * Activation des modules (paramètre `modules.actifs`, journalisé par ParametreDepot).
+ * Activation des modules (paramètre `modules.actifs`, journalisé par ParametreDepot),
+ * et état de chaque module dans la table `modules` (dates, auteur ; une ligne de journal
+ * « module activé » ou « module désactivé » par module), dans une seule transaction.
  * Activer un module qui a des migrations met le portail en maintenance jusqu'à la
  * mise à jour (écran /mise-a-jour ou bin/console migrate). Désactiver un module
  * retire son menu et ses routes ; ses tables et ses données restent en place.
@@ -19,6 +23,8 @@ final class GestionModules
     public function __construct(
         private readonly ModuleRegistry $modules,
         private readonly ParametreDepot $parametres,
+        private readonly EtatModulesDepot $etats,
+        private readonly Connexion $connexion,
     ) {
     }
 
@@ -45,7 +51,11 @@ final class GestionModules
         }
         sort($ids);
         $nouveaux = array_values(array_diff($ids, $this->modules->idsActifs()));
-        $this->parametres->ecrire('modules.actifs', $ids, $auteur);
+        $retires = array_values(array_diff($this->modules->idsActifs(), $ids));
+        $this->connexion->transaction(function () use ($ids, $nouveaux, $retires, $auteur): void {
+            $this->parametres->ecrire('modules.actifs', $ids, $auteur);
+            $this->etats->enregistrerChangements($nouveaux, $retires, $auteur);
+        });
 
         return $nouveaux;
     }

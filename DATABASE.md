@@ -15,7 +15,7 @@ Les tables du **noyau** ne sont pas préfixées ; celles d'un **module** portent
 | `tiers`, `tiers_qualites` | `objets`, `articles`, `articles_quantites` |
 | `listes`, `listes_valeurs`, `champs_definitions` | `prets`, `prets_lignes` |
 | `fichiers`, `photos`, `fichiers_orphelins` | `interventions`, `interventions_articles` |
-| `journal`, `parametres`, `migrations`, `taches_executions` | `mouvements_objets`, `mouvements_articles` |
+| `journal`, `parametres`, `migrations`, `taches_executions`, `modules` | `mouvements_objets`, `mouvements_articles` |
 | | `regroupements`, `regroupements_objets` |
 
 Règles : une table de module peut référencer une table du noyau par clé étrangère (`stock_objets.proprietaire_id → tiers.id`) ; une table du noyau **ne référence jamais** une table de module : les liens inverses sont polymorphes (`photos.entite_type = 'stock.objet'`, `journal.entite_type = 'stock.objet'`, `champs_definitions.cible = 'stock.objet'`). Les listes de valeurs d'un module ont un code préfixé (`stock.etat`, `stock.type_intervention`). Un module désactivé laisse ses tables en place ; la désinstallation d'un module (explicite, administrateur, sauvegarde recommandée) est la seule opération qui les supprime.
@@ -465,6 +465,15 @@ Index : (entite_type, entite_id, le), (utilisateur_id, le), (type_evenement, le)
 *Créée par `core/0001_parametres` (phase 1). La clé étrangère `modifie_par → utilisateurs(id)` est ajoutée par `core/0002_utilisateurs` (phase 2).*
 
 cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `association.nom`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors` (liste d'origines exactes), `public.publications` (`{"stock.objets": ["pret", "vente"]}` : choix de chaque publication, phase 18), `public.texte_contact`, `public.indexation` (false), `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree` (`"illimitee"` | `"12h"` | `"7j"` | `"30j"`, défaut `"illimitee"`), `association.logo` (UUID d'un fichier public, ou absent), `fichiers.taille_max_mo` (10), `images.largeur_max` (1600), `cron.jeton_hash` (SHA-256 du jeton : le jeton lui-même n'est jamais conservé), `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
+
+### `modules`
+*Créée par `core/0014_modules` (phase 41, `docs/specifications/modules.md` §10, ADR 0036).*
+
+id VARCHAR(30) PK (identifiant du module), origine ENUM('officiel','tiers'), version_installee VARCHAR(20) NULL (version du module lors de la dernière mise à jour appliquée : installation, écran Mettre à jour, `bin/console migrate`), installe_le, active_le, desactive_le DATETIME NULL, modifie_par FK NULL → `utilisateurs(id)` (dernier changement), tiers_accepte_le / tiers_accepte_par FK NULL (phase 43 : acceptation d'un module tiers), version_disponible VARCHAR(20) NULL et verifie_le (phase 44 : catalogue des versions), version (verrouillage optimiste).
+
+- **La liste des modules actifs reste `parametres.modules.actifs`** : une seule source de vérité, et un retour à la 1.10 ne perd aucun changement. La table garde ce que la liste ne dit pas. Écart assumé avec la spécification §10.1, qui prévoyait une colonne `actif`.
+- La migration reprend une ligne par module de `modules.actifs` (`JSON_TABLE`) ; sa version est notée à la fin de la mise à jour.
+- Chaque activation, désactivation et changement de version produit une ligne de journal (entité `module` : `module_active`, `module_desactive`, `module_mis_a_jour` avec ancienne et nouvelle version), dans la même transaction.
 
 ### `migrations`
 composant VARCHAR(30) (`core`, `stock`…), version VARCHAR(20), description, appliquee_le, duree_ms — PK (composant, version).

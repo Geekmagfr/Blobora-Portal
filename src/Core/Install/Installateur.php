@@ -283,6 +283,14 @@ final class Installateur
         foreach ($valeurs as $cle => $valeur) {
             $requete->execute(['cle' => $cle, 'valeur' => json_encode($valeur, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
         }
+        // État des modules installés (table `modules`, docs/specifications/modules.md §10).
+        $etat = $connexion->pdo()->prepare(
+            'INSERT INTO modules (id, version_installee, installe_le, active_le) VALUES (:id, :v, NOW(), NOW()) '
+            .'ON DUPLICATE KEY UPDATE version_installee = VALUES(version_installee)',
+        );
+        foreach ($d->modules as $id) {
+            $etat->execute(['id' => $id, 'v' => $this->modules->module($id)->version()]);
+        }
 
         return new ResultatEtape(Etape::Parametres, StatutEtape::Faite);
     }
