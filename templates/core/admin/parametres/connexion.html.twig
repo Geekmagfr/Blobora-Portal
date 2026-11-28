@@ -1,0 +1,11 @@
+{% extends 'admin/parametres/_page.html.twig' %}
+
+{% block page %}
+{% set options_durees = [] %}
+{% for duree in durees %}{% set options_durees = options_durees|merge([{valeur: duree.value, libelle: 'core.parametres.durees.' ~ duree.value}]) %}{% endfor %}
+<form method="post" action="/admin/parametres/connexion" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% include 'composants/champ.html.twig' with {nom: 'session_duree', libelle: 'core.parametres.session_duree', aide: 'core.parametres.session_aide', type: 'select', options: options_durees, valeur: valeurs.session_duree, erreur: erreurs.session_duree ?? null} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'admin/parametres/_page.html.twig' %}
+
+{# Formulaire repris tel quel ; sa refonte (page « Extensions » façon Paheko) est le jalon 10. #}
+{% block page %}
+<section class="carte" id="modules" aria-labelledby="titre-modules">
+    <h2 id="titre-modules" class="visuellement-cache">{{ t('core.modules.titre') }}</h2>
+    {% if modules is empty %}
+        <p class="note">{{ t('core.modules.aucun') }}</p>
+    {% else %}
+        <form method="post" action="/admin/parametres/modules">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <fieldset class="champ">
+                <legend>{{ t('core.modules.actifs') }}</legend>
+                {% for module in modules %}
+                    <label class="case"><input type="checkbox" name="modules[]" value="{{ module.id }}"{% if module.actif %} checked{% endif %}> {{ t(module.libelle) }} <span class="note">{{ t('core.modules.version', {version: module.version}) }}</span></label>
+                {% endfor %}
+            </fieldset>
+            <p class="note">{{ t('core.modules.aide') }}</p>
+            <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.modules.enregistrer') }}</button>
+        </form>
+        {% for module in modules|filter(m => m.reglages) %}
+            <p><a href="{{ module.reglages }}"><span aria-hidden="true">⚙️</span> {{ t('core.modules.reglages', {module: t(module.libelle)}) }}</a></p>
+        {% endfor %}
+    {% endif %}
+</section>
+{% endblock %}

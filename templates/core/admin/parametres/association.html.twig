@@ -1,0 +1,27 @@
+{% extends 'admin/parametres/_page.html.twig' %}
+
+{% block scripts %}<script src="{{ ressource('/assets/js/fichier.js') }}" defer></script>{% endblock %}
+
+{% block page %}
+<form method="post" action="/admin/parametres/association" enctype="multipart/form-data" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% include 'composants/champ.html.twig' with {nom: 'association', libelle: 'core.parametres.association', valeur: valeurs.association, erreur: erreurs.association ?? null, attributs: {maxlength: 150}} only %}
+
+    <div class="champ{{ erreurs.logo is defined ? ' champ--erreur' : '' }}">
+        <span class="champ__libelle" id="libelle-logo">{{ t('core.parametres.logo') }}</span>
+        <div class="logo-actuel" role="group" aria-labelledby="libelle-logo" aria-describedby="champ-logo-aide">
+            {% if logo %}<img src="/media/{{ logo }}/miniature" alt="{{ t('core.parametres.logo_actuel') }}">{% endif %}
+            {# Bouton en français : le champ fichier natif (« Choose File ») reste accessible mais caché derrière l'étiquette. #}
+            <label class="bouton bouton--secondaire bouton-fichier" for="champ-logo"><span aria-hidden="true">🖼</span> {{ t(logo ? 'core.parametres.remplacer_logo' : 'core.parametres.ajouter_logo') }}</label>
+            <input class="bouton-fichier__champ" id="champ-logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" data-fichier-choisi="{{ t('core.parametres.fichier_choisi', {nom: '%nom%'}) }}">
+            <span class="note bouton-fichier__nom" aria-live="polite"></span>
+        </div>
+        <p class="champ__aide" id="champ-logo-aide">{{ t('core.parametres.logo_aide', {maximum: taille_max_mo}) }}</p>
+        {% if erreurs.logo is defined %}<p class="champ__erreur" role="alert">{{ t(erreurs.logo, parametres_erreur) }}</p>{% endif %}
+        {% if logo %}
+            <label class="case"><input type="checkbox" name="supprimer_logo" value="1"> {{ t('core.parametres.supprimer_logo') }}</label>
+        {% endif %}
+    </div>
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

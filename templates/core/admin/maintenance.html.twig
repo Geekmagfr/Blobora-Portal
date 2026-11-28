@@ -2,8 +2,6 @@
 
 {% block titre %}{{ t('core.entretien.titre') }} — {{ parent() }}{% endblock %}
 
-{% set libelles_taches = {} %}
-{% for tache in taches %}{% set libelles_taches = libelles_taches|merge({(tache.nom): tache.libelle}) %}{% endfor %}
 
 {% block contenu %}
 <h1>{{ t('core.entretien.titre') }}</h1>
@@ -89,27 +87,54 @@
     {% endif %}
 </section>
 
+{% if jeton_cron %}
+    <section class="carte carte--alerte" aria-labelledby="titre-jeton" role="alert">
+        <h2 id="titre-jeton">{{ t('core.taches.jeton.titre') }}</h2>
+        <p>{{ t('core.taches.jeton.une_fois') }}</p>
+        <p><code class="code-copiable">{{ url_cron }}</code></p>
+        <p class="note">{{ t('core.taches.jeton.exemple') }}</p>
+        <p><code class="code-copiable">{{ commande_cron }}</code></p>
+    </section>
+{% endif %}
+
 <section class="carte" id="taches" aria-labelledby="titre-taches">
     <h2 id="titre-taches">{{ t('core.taches.titre') }}</h2>
-    {% if executions is empty %}
-        <p class="note">{{ t('core.taches.aucune') }}</p>
-    {% else %}
-        <div class="tableau-defilant">
-            <table class="tableau">
-                <thead><tr><th scope="col">{{ t('core.taches.colonnes.date') }}</th><th scope="col">{{ t('core.taches.colonnes.tache') }}</th><th scope="col">{{ t('core.taches.colonnes.resultat') }}</th></tr></thead>
-                <tbody>
-                    {% for e in executions %}
-                        <tr>
-                            <td>{{ (e.debut_le ~ ' UTC')|date('d/m/Y H:i') }}</td>
-                            <td>{{ libelles_taches[e.nom] is defined ? t(libelles_taches[e.nom]) : e.nom }}</td>
-                            <td>{% if e.resultat == 'ok' %}<span class="pastille pastille--succes">{{ t('core.taches.resultats.ok') }}</span>{% elseif e.resultat == 'erreur' %}<span class="pastille pastille--erreur">{{ t('core.taches.resultats.erreur') }}</span>{% else %}<span class="pastille pastille--neutre">{{ t('core.taches.resultats.en_cours') }}</span>{% endif %} <span class="note">{{ e.rapport }}</span></td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% endif %}
-    <p><a href="/admin/parametres#taches">{{ t('core.entretien.taches_reglages') }}</a></p>
+    <p>{{ t('core.taches.explication') }}</p>
+    <ul class="taches-liste">
+        {% for tache in taches %}
+            {% set resultat = tache.resultat ?? 'aucun' %}
+            <li class="tache{% if resultat == 'attention' %} tache--attention{% elseif resultat == 'erreur' %} tache--erreur{% endif %}">
+                <h3 class="tache__titre"><span aria-hidden="true">{{ tache.icone }}</span> {{ t(tache.libelle) }}</h3>
+                {% if tache.passage %}
+                    <p class="tache__ligne">
+                        {% if resultat == 'ok' %}<span class="pastille pastille--succes">{{ t('core.taches.resultats.ok') }}</span>
+                        {% elseif resultat == 'attention' %}<span class="pastille pastille--alerte">{{ t('core.taches.resultats.attention') }}</span>
+                        {% elseif resultat == 'erreur' %}<span class="pastille pastille--erreur">{{ t('core.taches.resultats.erreur') }}</span>
+                        {% else %}<span class="pastille pastille--neutre">{{ t('core.taches.resultats.en_cours') }}</span>{% endif %}
+                        {{ tache.rapport }}
+                    </p>
+                    <p class="tache__ligne note">{{ tache.passage }}</p>
+                {% else %}
+                    <p class="tache__ligne note">{{ t('core.taches.jamais') }}</p>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    <form method="post" action="/admin/maintenance/taches" class="actions">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">▶</span> {{ t('core.taches.executer') }}</button>
+    </form>
+    <details class="technique"{% if jeton_cron %} open{% endif %}>
+        <summary>{{ t('core.taches.hebergeur.titre') }}</summary>
+        <h3>{{ t('core.taches.cron.titre') }}</h3>
+        <p class="note">{{ t('core.taches.cron.aide') }}</p>
+        <p><code class="code-copiable">{{ ligne_crontab }}</code></p>
+        <p class="note">{{ t('core.taches.jeton.aide') }}</p>
+        <form method="post" action="/admin/maintenance/jeton-cron">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔑</span> {{ jeton_cron_existe ? t('core.taches.jeton.regenerer') : t('core.taches.jeton.generer') }}</button>
+        </form>
+    </details>
 </section>
 
 <section class="carte" aria-labelledby="titre-sauvegarde">

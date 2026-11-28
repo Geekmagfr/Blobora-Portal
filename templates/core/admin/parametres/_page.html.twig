@@ -1,0 +1,11 @@
+{# Gabarit commun des sous-pages des Paramètres généraux : titre, fil d'Ariane, formulaire, retour. #}
+{% extends 'base.html.twig' %}
+{% set fil_suite = ['core.parametres.pages.' ~ page ~ '.titre'] %}
+
+{% block titre %}{{ t('core.parametres.pages.' ~ page ~ '.titre') }} — {{ t('core.parametres.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.parametres.pages.' ~ page ~ '.titre') }}</h1>
+{% block page %}{% endblock %}
+<p><a class="lien-retour" href="/admin/parametres"><span aria-hidden="true">←</span> {{ t('core.parametres.retour') }}</a></p>
+{% endblock %}

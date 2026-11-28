@@ -72,6 +72,10 @@
                         {% for etape in navigation.fil %}
                             <li>{% if etape.url %}<a href="{{ etape.url }}">{{ t(etape.libelle) }}</a>{% else %}<span aria-current="page">{{ t(etape.libelle) }}</span>{% endif %}</li>
                         {% endfor %}
+                        {# Sous-page sans carte d'administration propre (Paramètres généraux › Association) : la page l'ajoute. #}
+                        {% for etape in fil_suite ?? [] %}
+                            <li><span aria-current="page">{{ t(etape) }}</span></li>
+                        {% endfor %}
                     </ol>
                 </nav>
             {% endif %}

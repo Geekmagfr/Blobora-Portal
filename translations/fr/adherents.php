@@ -143,7 +143,7 @@ return [
         ],
     ],
     'taches' => [
-        'nettoyage_annuaire' => 'Annuaire : effacer les fiches des personnes anonymisées',
+        'nettoyage_annuaire' => 'Annuaire : retrait des personnes anonymisées',
     ],
     'annuaire' => [
         'titre' => 'Annuaire des membres',
