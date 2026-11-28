@@ -35,9 +35,13 @@ final class LecteurManifeste
         if (!is_file($chemin)) {
             return null;
         }
-        $cle = $chemin.'|'.(string) filemtime($chemin).'|'.(string) filesize($chemin);
+        // Clé = contenu : un fichier modifié dans la même seconde, à taille égale, est relu.
+        $contenu = @file_get_contents($chemin);
+        if (false === $contenu) {
+            throw new ManifesteInvalide($chemin, ['fichier illisible']);
+        }
 
-        return self::$cache[$cle] ??= self::lireFichier($chemin);
+        return self::$cache[$chemin.'|'.md5($contenu)] ??= self::lire($contenu, $chemin, \dirname($chemin));
     }
 
     /** @throws ManifesteInvalide */
@@ -202,6 +206,7 @@ final class LecteurManifeste
             espaceDeNoms: $espace,
             clePublique: $cle,
             dossier: $dossier,
+            descriptionLongue: isset($donnees['description_longue']) && \is_string($donnees['description_longue']) ? trim($donnees['description_longue']) : null,
         );
     }
 

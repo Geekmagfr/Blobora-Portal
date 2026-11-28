@@ -66,7 +66,10 @@ final class IconesModules
         }
         $modules = $this->modules->disponibles();
         if (!isset($modules[$id])) {
-            return null;
+            // Module tiers non accepté : l'icône vient de son manifeste (fichier SVG assaini, aucun code exécuté).
+            $tiers = $this->modules->tiersNonCharges()[$id] ?? null;
+
+            return null === $tiers ? null : $tiers['manifeste']->cheminIcone();
         }
         try {
             return $modules[$id]->manifeste()?->cheminIcone();
