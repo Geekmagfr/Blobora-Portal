@@ -8,6 +8,7 @@ use PortailAsso\Core\Kernel\Http\HttpException;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Traducteur;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\FichierService;
 
@@ -27,6 +28,7 @@ final class PwaController
         private readonly Vues $vues,
         private readonly Kernel $kernel,
         private readonly FichierService $fichiers,
+        private readonly Traducteur $traducteur,
     ) {
     }
 
@@ -39,7 +41,7 @@ final class PwaController
         return Response::json([
             'name' => $nom,
             'short_name' => $court,
-            'description' => 'Portail de l\'association : stock, prêts, atelier.',
+            'description' => $this->traducteur->t('core.pwa.description'),
             'lang' => 'fr',
             'start_url' => '/',
             'scope' => '/',

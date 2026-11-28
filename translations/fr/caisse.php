@@ -28,10 +28,21 @@ return [
         'configurer' => 'Régler la caisse : caisses, natures, comptes, seuil',
     ],
     'journal' => [
+        'types' => [
+            'ajout_caisse' => 'Caisse ajoutée',
+            'modification_caisse' => 'Caisse modifiée',
+            'caisse_par_defaut' => 'Caisse par défaut changée',
+            'modification_nature' => 'Nature modifiée',
+            'reglages' => 'Réglages de Paheko modifiés',
+            'comptes_valides' => 'Correspondance des comptes validée',
+            'comptes_invalides' => 'Envois vers Paheko suspendus',
+            'renvoi' => 'Écriture renvoyée vers Paheko',
+        ],
         'entites' => [
             'encaissement' => 'Encaissement',
             'remise' => 'Remise en banque',
             'reglages' => 'Réglages de la caisse',
+            'paheko' => 'Comptabilité (Paheko)',
         ],
     ],
     'moyens' => [

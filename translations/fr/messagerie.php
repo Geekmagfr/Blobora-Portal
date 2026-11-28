@@ -12,6 +12,10 @@ return [
         'reglages_resume' => 'Nextcloud Talk, préfixe des groupes, notifications diffusées.',
     ],
     'journal' => [
+        'types' => [
+            'diffusion' => 'Diffusion configurée',
+            'diffusion_supprimee' => 'Diffusion retirée',
+        ],
         'entites' => [
             'reglages' => 'Réglages de la messagerie',
         ],

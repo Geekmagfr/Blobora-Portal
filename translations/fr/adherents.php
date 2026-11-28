@@ -29,6 +29,14 @@ return [
         'configurer' => 'Régler les tarifs et l\'alerte avant expiration',
     ],
     'journal' => [
+        'types' => [
+            'ajout_tarif' => 'Tarif ajouté',
+            'modification_tarif' => 'Tarif modifié',
+            'redatee' => 'Adhésion redatée',
+            'accord' => 'Accord pour l\'annuaire',
+            'retrait' => 'Fiche retirée de l\'annuaire',
+            'retrait_anonymisation' => 'Fiche retirée de l\'annuaire (personne anonymisée)',
+        ],
         'entites' => [
             'adhesion' => 'Adhésion',
             'annuaire' => 'Annuaire des membres',
