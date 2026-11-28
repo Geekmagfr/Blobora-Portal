@@ -7,6 +7,6 @@
             {{ segment.html|raw }}
         </aside>
     {% else %}
-        <div class="aide-texte">{{ segment.html|raw }}</div>
+        <div class="aide-texte" data-copier="{{ t('aide.code.copier') }}" data-copie="{{ t('aide.code.copie') }}" data-copie-echec="{{ t('aide.code.copie_echec') }}">{{ segment.html|raw }}</div>
     {% endif %}
 {% endfor %}

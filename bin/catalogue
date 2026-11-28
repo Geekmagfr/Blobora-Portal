@@ -1,0 +1,209 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Clés et signature du catalogue des versions (ADR 0037).
+ * À lancer sur le POSTE DU MAINTENEUR, jamais sur le serveur : la clé privée ne le quitte pas.
+ * Aide en ligne : Administration › Catalogue des versions : hébergement et signature.
+ *
+ *   php bin/catalogue cles [--fichier CHEMIN] [--remplacer]
+ *   php bin/catalogue signer catalogue.json [--fichier CHEMIN]
+ *   php bin/catalogue verifier catalogue.json [--cle-publique BASE64]
+ *   php bin/catalogue empreinte [--cle-publique BASE64]
+ *
+ * Phrase secrète : demandée au clavier (sans écho), ou variable PORTAIL_CATALOGUE_PHRASE.
+ */
+
+use PortailAsso\Core\Infrastructure\Catalogue\SignatureCatalogue;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+$racine = dirname(__DIR__);
+if (is_file($racine.'/vendor/autoload.php')) {
+    require $racine.'/vendor/autoload.php';
+} else {
+    // Utilisable depuis un simple clone du dépôt, sans « composer install ».
+    require $racine.'/src/Core/Infrastructure/Catalogue/SignatureCatalogue.php';
+}
+
+/** @return array{0: list<string>, 1: array<string, string|true>} */
+function catalogue_arguments(array $argv): array
+{
+    $positionnels = [];
+    $options = [];
+    for ($i = 0, $n = count($argv); $i < $n; ++$i) {
+        if (str_starts_with($argv[$i], '--')) {
+            $nom = substr($argv[$i], 2);
+            if (str_contains($nom, '=')) {
+                [$nom, $valeur] = explode('=', $nom, 2);
+                $options[$nom] = $valeur;
+            } elseif (isset($argv[$i + 1]) && !str_starts_with($argv[$i + 1], '--') && in_array($nom, ['fichier', 'cle-publique'], true)) {
+                $options[$nom] = $argv[++$i];
+            } else {
+                $options[$nom] = true;
+            }
+        } else {
+            $positionnels[] = $argv[$i];
+        }
+    }
+
+    return [$positionnels, $options];
+}
+
+function catalogue_dire(string $ligne): void
+{
+    fwrite(STDOUT, $ligne."\n");
+}
+
+function catalogue_echec(string $ligne): never
+{
+    fwrite(STDERR, '✗ '.$ligne."\n");
+    exit(1);
+}
+
+function catalogue_fichier_cle(array $options): string
+{
+    if (is_string($options['fichier'] ?? null)) {
+        return $options['fichier'];
+    }
+    $maison = getenv('HOME') ?: (getenv('USERPROFILE') ?: '.');
+
+    return rtrim($maison, '/\\').DIRECTORY_SEPARATOR.'.portail-asso'.DIRECTORY_SEPARATOR.'catalogue-cle-privee.json';
+}
+
+function catalogue_phrase(string $invite): string
+{
+    $phrase = getenv('PORTAIL_CATALOGUE_PHRASE');
+    if (is_string($phrase) && '' !== $phrase) {
+        return $phrase;
+    }
+    fwrite(STDOUT, $invite);
+    $sansEcho = DIRECTORY_SEPARATOR === '/' && stream_isatty(STDIN);
+    if ($sansEcho) {
+        shell_exec('stty -echo');
+    }
+    $ligne = fgets(STDIN);
+    if ($sansEcho) {
+        shell_exec('stty echo');
+        fwrite(STDOUT, "\n");
+    }
+
+    return rtrim((string) $ligne, "\r\n");
+}
+
+function catalogue_cle_publique_du_noyau(string $racine): ?string
+{
+    $noyau = json_decode((string) @file_get_contents($racine.'/src/Core/noyau.json'), true);
+
+    return is_array($noyau) && is_string($noyau['cle_publique'] ?? null) ? $noyau['cle_publique'] : null;
+}
+
+[$arguments, $options] = catalogue_arguments(array_slice($argv, 1));
+$commande = $arguments[0] ?? 'aide';
+
+try {
+    switch ($commande) {
+        case 'cles':
+            $fichier = catalogue_fichier_cle($options);
+            if (is_file($fichier) && true !== ($options['remplacer'] ?? null)) {
+                catalogue_echec(sprintf('%s existe déjà. Une nouvelle paire rendrait l\'ancienne clé publique inutile : ajoutez --remplacer si c\'est voulu (voir l\'aide « clé perdue ou volée »).', $fichier));
+            }
+            $phrase = catalogue_phrase('Phrase secrète (12 caractères minimum) : ');
+            if ($phrase !== catalogue_phrase('Répétez la phrase secrète : ')) {
+                catalogue_echec('Les deux phrases ne sont pas identiques.');
+            }
+            $resultat = SignatureCatalogue::generer($phrase);
+            $dossier = dirname($fichier);
+            if (!is_dir($dossier) && !mkdir($dossier, 0o700, true) && !is_dir($dossier)) {
+                catalogue_echec('Impossible de créer '.$dossier);
+            }
+            $ancien = umask(0o077);
+            $ecrit = file_put_contents($fichier, $resultat['fichier']);
+            umask($ancien);
+            if (false === $ecrit) {
+                catalogue_echec('Impossible d\'écrire '.$fichier);
+            }
+            @chmod($fichier, 0o600);
+            catalogue_dire('✓ Clé privée chiffrée enregistrée : '.$fichier);
+            catalogue_dire('  Sauvegardez ce fichier hors ligne (clé USB chiffrée, gestionnaire de mots de passe) avec sa phrase secrète, séparément.');
+            catalogue_dire('');
+            catalogue_dire('Clé publique, à placer dans src/Core/noyau.json (champ "cle_publique") :');
+            catalogue_dire('  '.$resultat['cle_publique']);
+            catalogue_dire('Empreinte : '.SignatureCatalogue::empreinte($resultat['cle_publique']));
+            exit(0);
+
+        case 'signer':
+            $cible = $arguments[1] ?? catalogue_echec('Indiquez le fichier à signer : php bin/catalogue signer catalogue.json');
+            $contenu = @file_get_contents($cible);
+            if (false === $contenu) {
+                catalogue_echec('Fichier illisible : '.$cible);
+            }
+            if (str_ends_with($cible, '.json')) {
+                try {
+                    json_decode($contenu, true, 64, JSON_THROW_ON_ERROR);
+                } catch (JsonException $e) {
+                    catalogue_echec('Le catalogue n\'est pas un JSON valide : '.$e->getMessage());
+                }
+            }
+            $fichierCle = @file_get_contents(catalogue_fichier_cle($options));
+            if (false === $fichierCle) {
+                catalogue_echec('Clé privée introuvable : '.catalogue_fichier_cle($options).' (php bin/catalogue cles pour la créer)');
+            }
+            $signature = SignatureCatalogue::signer($contenu, $fichierCle, catalogue_phrase('Phrase secrète : '));
+            file_put_contents($cible.'.sig', $signature."\n");
+            catalogue_dire('✓ Signature écrite : '.$cible.'.sig');
+            catalogue_dire('  Publiez les deux fichiers ensemble, sans plus les modifier : un octet changé invalide la signature.');
+            exit(0);
+
+        case 'verifier':
+            $cible = $arguments[1] ?? catalogue_echec('Indiquez le fichier à vérifier : php bin/catalogue verifier catalogue.json');
+            $contenu = @file_get_contents($cible);
+            $signature = @file_get_contents($cible.'.sig');
+            if (false === $contenu || false === $signature) {
+                catalogue_echec(sprintf('Il faut %s et %s.sig.', $cible, $cible));
+            }
+            $cle = is_string($options['cle-publique'] ?? null) ? $options['cle-publique'] : catalogue_cle_publique_du_noyau($racine);
+            if (null === $cle) {
+                catalogue_echec('Aucune clé publique : src/Core/noyau.json n\'a pas de "cle_publique" ; passez --cle-publique BASE64.');
+            }
+            if (!SignatureCatalogue::verifier($contenu, $signature, $cle)) {
+                catalogue_echec('Signature INVALIDE pour '.$cible.' (clé '.SignatureCatalogue::empreinte($cle).').');
+            }
+            catalogue_dire('✓ Signature valide (clé '.SignatureCatalogue::empreinte($cle).').');
+            exit(0);
+
+        case 'empreinte':
+            $cle = is_string($options['cle-publique'] ?? null) ? $options['cle-publique'] : catalogue_cle_publique_du_noyau($racine);
+            if (null === $cle && is_file(catalogue_fichier_cle($options))) {
+                $cle = SignatureCatalogue::clePubliqueDuFichier((string) file_get_contents(catalogue_fichier_cle($options)));
+            }
+            if (null === $cle) {
+                catalogue_echec('Aucune clé publique trouvée.');
+            }
+            catalogue_dire($cle);
+            catalogue_dire('Empreinte : '.SignatureCatalogue::empreinte($cle));
+            exit(0);
+
+        default:
+            catalogue_dire(<<<'TXT'
+                Clés et signature du catalogue des versions — à lancer sur le poste du mainteneur.
+
+                  php bin/catalogue cles [--fichier CHEMIN] [--remplacer]
+                                Crée la paire de clés ; la clé privée est chiffrée par une phrase secrète
+                                (par défaut ~/.portail-asso/catalogue-cle-privee.json)
+                  php bin/catalogue signer catalogue.json [--fichier CHEMIN]
+                                Écrit catalogue.json.sig
+                  php bin/catalogue verifier catalogue.json [--cle-publique BASE64]
+                                Vérifie avec la clé publique de src/Core/noyau.json (ou celle indiquée)
+                  php bin/catalogue empreinte [--cle-publique BASE64]
+                                Affiche la clé publique et son empreinte
+                TXT);
+            exit('aide' === $commande ? 0 : 1);
+    }
+} catch (Throwable $e) {
+    catalogue_echec($e->getMessage());
+}

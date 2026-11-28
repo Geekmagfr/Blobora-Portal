@@ -12,3 +12,5 @@
 /CLAUDE.md export-ignore
 # Plugin WordPress : archive séparée (portail-asso-wp-X.Y.Z.zip), installée sur WordPress, pas sur le portail.
 /wp-plugin export-ignore
+# Outil du mainteneur (clés et signature du catalogue), lancé sur son poste, jamais sur un portail.
+/bin/catalogue export-ignore
