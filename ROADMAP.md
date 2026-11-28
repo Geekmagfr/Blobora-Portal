@@ -118,6 +118,7 @@ Aide en ligne : un module **Aide** qui affiche l'aide déclarée par le noyau et
 | 36 ☑ | `phase-36-aide` | Lot 1 : contrat `dossierAide()` et `FournisseurAideInterface`, module Aide (compilation Markdown en mode sûr, filtrage par module et par rôle), centre d'aide `/aide`, bouton Aide et panneau de chaque écran, `bin/console aide:compiler` et `aide:verifier` ; articles du noyau, du Stock, de la Caisse, des Adhérents et de la Messagerie, au vouvoiement | Décocher un module retire son aide sans lien mort ; décocher l'Aide ne laisse aucun bouton ; chaque écran a son article ; **version 1.9.0** |
 | 37 ☑ | `phase-37-nettoyage-noyau` | Chaque module nomme ses opérations du journal (`<module>.journal.types.*`, `LibellesJournal`) ; libellés manquants de la Caisse, des Adhérents et du noyau ajoutés ; textes du noyau qui citaient le Stock rendus neutres (application installée, installation, consultation publique) | Aucune opération du journal en clé brute (`LibellesJournalTest`) ; le noyau ne nomme que ses opérations ; **version 1.9.1** |
 | — ☐ | à placer | **Correctif : bouton « Ajouter » de la barre du bas (mobile)**, signalé le 28/11 : le signe ➕ est un émoji gris posé sur le disque vert foncé, illisible. Le remplacer par une icône dessinée (SVG) blanche et contrastée, vérifier le contraste (RGAA, 3:1 minimum pour un composant) en thème clair et sombre | Icône lisible sur téléphone ; contraste mesuré ≥ 3:1 ; capture avant / après |
+| — ☐ | à placer | **Refonte de Administration → Paramètres généraux** (`docs/specifications/parametres-generaux.md`, maquettes `docs/maquettes/parametres-generaux/`) : sommaire en tuiles avec valeur actuelle, sous-pages avec leur propre bouton Enregistrer (Association, Données et confidentialité, Connexion, Exports, Modules), tâches automatiques déplacées dans Maintenance en cartes avec résultats rédigés, durées de conservation en tableau, logo avec aperçu, titre cohérent | Maquettes validées par Eric avant tout code ; page de sommaire sans défilement sur ordinateur ; aucune perte de réglage ; **version 1.10.0** |
 | — ☐ | à placer | Lot 2 : recherche, FAQ (et FAQ publique : page, API, shortcode WordPress), glossaire, « Quoi de neuf », aide d'état vide, aide de champ | voir `modules/aide/SPECIFICATION.md` §9 |
 | — ☐ | à placer | Lot 3 : contenus locaux de l'association, vote d'utilité, recherches sans résultat, mise en cache hors ligne | voir `modules/aide/SPECIFICATION.md` §9 |
 
@@ -134,6 +135,14 @@ Idées retenues le 28/11 après comparaison avec les extensions de Paheko (modul
 | — ☐ | à placer | **Mises à jour des modules** une par une : version propre à chaque module, publication séparée, installation d'un module officiel depuis l'interface (jamais de module non signé) | Un module mis à jour seul, sans toucher au noyau ni aux autres |
 | — ☐ | à placer | **Spécification des personnalisations sans code, à la manière de Brindille** : gabarits modifiables par l'association dans un langage sûr (sans PHP, sans réseau, sans écriture de fichier, sans accès aux secrets) : reçus, étiquettes, textes des courriels et des pages publiques, snippets à des endroits prévus des fiches ; modifications conservées lors des mises à jour, avec « remettre à l'état d'origine », export et import | Spécification et ADR validées : langage choisi (Twig en bac à sable ou autre), périmètre, droits |
 | — ☐ | à placer | **Éditeur de gabarits** dans l'interface, selon la spécification | Un trésorier modifie un reçu sans développeur ; la mise à jour du module conserve sa modification |
+
+---
+
+## Jalon 10 — Page Modules façon « Extensions » de Paheko (à spécifier)
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| — ☐ | à placer | **Refonte profonde de la gestion des modules**, sur le modèle de la page Extensions de Paheko : liste des modules en cartes (icône, nom, description, auteur, version, documentation), onglets Actifs / Inactifs, fiche détaillée par module (description, droits demandés, dépendances, réglages, désactivation), lien avec les mises à jour par module du jalon 9 | Spécification et maquettes validées avant tout code |
 
 ---
 
