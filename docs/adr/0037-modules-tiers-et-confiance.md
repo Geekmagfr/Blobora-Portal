@@ -22,6 +22,14 @@ Eric a décidé le 28/11 d'ouvrir le portail aux modules d'autres auteurs. Un mo
 - Catalogue sur GitHub seul : dépendance à un seul fournisseur et envoi de l'adresse IP de chaque portail hors UE. Catalogue sur le domaine seul : plus de mises à jour visibles si le domaine tombe.
 - Faire confiance au transport HTTPS sans signature : ne protège ni d'un compte compromis ni d'un rejeu.
 
+## Réalisation (phase 43)
+
+- **Rien n'est exécuté avant l'acceptation** : seuls `module.json` et `icone.svg` (assaini) sont lus ; le chargeur PSR-4 n'est enregistré, et `src/Module.php` inclus, qu'après acceptation.
+- **Acceptation par version** (`modules.tiers_accepte_version`) : une nouvelle version déposée n'est pas chargée avant une nouvelle acceptation.
+- **Signature d'un module** : `signature.json` (empreintes SHA-256 de tous les fichiers + signature Ed25519), écrit par `bin/catalogue signer-module`. « Vérifié » = signature valide par une clé de `modules_auteurs_confiance` non retirée.
+- Configuration : `'modules' => ['tiers' => false]` dans `var/config.php`.
+- Reporté au jalon 9 : copie des ressources `public/` d'un module tiers vers `public/assets/modules/<id>/` (avec l'installation d'archives).
+
 ## Conséquences
 
 - Phases 43 (modules tiers) et 44 (catalogue). L'installation d'une archive signée reste au jalon 9.

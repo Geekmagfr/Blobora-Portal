@@ -133,6 +133,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 ## 12. Dépendances et chaîne de construction
 
 - Dépendances Composer minimales et justifiées ; `composer audit` dans la CI ; `league/oauth2-server` et ses dépendances (`lcobucci/jwt`, `defuse/php-encryption`, `league/uri`, `league/event`, interfaces PSR-7) ajoutées en phase 24 avec `nyholm/psr7` (ADR 0023) ; `vendor/` non commité, construit par GitHub Actions pour l'archive de distribution.
+- **Modules d'autres auteurs** (phase 43, ADR 0037) : aucun fichier PHP d'un module de `extensions/` n'est lu avant son acceptation par un administrateur réauthentifié (mot de passe, limitation des tentatives) ; acceptation par version ; chargeur PSR-4 confiné à l'espace de noms et au dossier `src/` du module (`realpath`) ; identifiants officiels réservés ; `extensions/` hors racine web ; option `'modules' => ['tiers' => false]`. Un module accepté a tous les droits du portail : l'écran d'acceptation le dit.
 - **Catalogue des versions** (ADR 0037) : signature Ed25519 (`sodium`, natif) ; clé privée sur le poste du mainteneur uniquement, chiffrée par phrase secrète (Argon2id + secretbox) par `bin/catalogue`, jamais sur un serveur ni dans GitHub (ni dépôt, ni secrets d'Actions) ; `bin/catalogue` est exclu de l'archive de distribution.
 - Versions de PHP supportées : ≥ 8.2, cible 8.4 ; les versions en fin de vie sont retirées du support à la version majeure suivante.
 

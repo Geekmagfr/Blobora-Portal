@@ -373,6 +373,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - un manifeste invalide rend le module indisponible, jamais le portail (AUTO) ;
   - sur le VPS : parcourir la page sur téléphone et ordinateur, désactiver puis réactiver la Caisse (Adhérents suit), ouvrir la présentation d'un module inactif (VPS).
 
+- **Phase 43** — Détails, lots, modules tiers, version 1.13.0 (`ModulesTiersTest`, `SignatureModuleTest`) :
+  - un module déposé dans `extensions/` apparaît « Non vérifié », inactif, **sans qu'aucun de ses fichiers PHP ne soit lu** ; ses routes n'existent pas ; il est écarté d'un lot (AUTO) ;
+  - acceptation : case à cocher et mot de passe obligatoires (422 sinon), journalisée ; puis activation habituelle, migrations lues dans son dossier, traductions et routes du module chargées (AUTO) ;
+  - une nouvelle version déposée n'est pas chargée avant une nouvelle acceptation (AUTO) ;
+  - `signature.json` (`bin/catalogue signer-module`) + auteur approuvé = « Vérifié » ; fichier modifié ou auteur retiré = « Non vérifié » ; approbation et retrait journalisés (AUTO) ;
+  - identifiant réservé, espace de noms absent, `'modules' => ['tiers' => false]` : module écarté ou jamais chargé (AUTO) ;
+  - panneau Détails : présentation, version, dépendances, ce que le module ajoute, droits par rôle, données, confidentialité ; page sans JavaScript et fragment pour la boîte de dialogue (AUTO) ;
+  - actions par lot Activer / Désactiver : une confirmation qui réunit les conséquences (AUTO) ;
+  - sur le VPS : déposer le module d'exemple, l'accepter, le signer, approuver l'auteur ; ouvrir Détails sur téléphone (VPS).
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

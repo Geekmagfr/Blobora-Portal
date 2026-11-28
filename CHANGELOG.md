@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 43 — Détails, actions par lot, modules d'autres auteurs (version 1.13.0)
+- **Modules d'autres auteurs** dans `extensions/<id>/` (ADR 0037) :
+  - un module déposé apparaît **inactif**, sans qu'**aucun de ses fichiers PHP ne soit lu** : seuls `module.json` et l'icône le sont ;
+  - **Accepter…** : rappel du risque, case à cocher et **mot de passe** redemandé, acceptation journalisée. Le module est ensuite chargé (chargeur PSR-4 limité à son espace de noms et à son dossier) avec ses migrations, gabarits, traductions et aide ;
+  - l'acceptation vaut pour **une version** : une nouvelle version demande une nouvelle acceptation ;
+  - identifiants des modules officiels réservés ; un `'modules' => ['tiers' => false]` dans la configuration interdit ces modules.
+- **Confiance** : pastilles **Officiel / Vérifié / Non vérifié**. « Vérifié » = tous les fichiers signés (`signature.json`, nouvelle commande `bin/catalogue signer-module`) par un **auteur de confiance** approuvé. Nouvel onglet **Auteurs de confiance** (approuver une clé publique, comparer son empreinte, retirer), journalisé. Table `modules_auteurs_confiance` (migration `core/0015`).
+- **Panneau Détails** : présentation, version et dates, dépendances, ce que le module ajoute (dont la dernière exécution de ses tâches), droits par rôle, données, confidentialité. Il s'ouvre dans une boîte de dialogue, ou comme une page sans JavaScript.
+- **Actions par lot** : cases à cocher, « Tout sélectionner », Activer ou Désactiver avec une seule confirmation qui réunit les conséquences.
+- Dossier `extensions/` protégé (inaccessible au web, ignoré par Git), avec son mode d'emploi. Guide `docs/DEVELOPPER_UN_MODULE.md` §7 et module d'exemple `tests/Fixtures/extensions/parrainage`.
+- Aide : article « Modules d'autres auteurs » ; l'article « Activer et désactiver les modules » couvre maintenant Détails et lots.
+- Noyau 1.13.0 (modules inchangés).
+
 ### Phase 42 — Page Modules en cartes (version 1.12.0)
 - **Paramètres généraux → Modules** devient une page à la manière des Extensions de Paheko. Elle présente une **carte par module** :
   - grande icône, nom et description ;

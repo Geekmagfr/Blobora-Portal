@@ -15,7 +15,7 @@ Les tables du **noyau** ne sont pas préfixées ; celles d'un **module** portent
 | `tiers`, `tiers_qualites` | `objets`, `articles`, `articles_quantites` |
 | `listes`, `listes_valeurs`, `champs_definitions` | `prets`, `prets_lignes` |
 | `fichiers`, `photos`, `fichiers_orphelins` | `interventions`, `interventions_articles` |
-| `journal`, `parametres`, `migrations`, `taches_executions`, `modules` | `mouvements_objets`, `mouvements_articles` |
+| `journal`, `parametres`, `migrations`, `taches_executions`, `modules`, `modules_auteurs_confiance` | `mouvements_objets`, `mouvements_articles` |
 | | `regroupements`, `regroupements_objets` |
 
 Règles : une table de module peut référencer une table du noyau par clé étrangère (`stock_objets.proprietaire_id → tiers.id`) ; une table du noyau **ne référence jamais** une table de module : les liens inverses sont polymorphes (`photos.entite_type = 'stock.objet'`, `journal.entite_type = 'stock.objet'`, `champs_definitions.cible = 'stock.objet'`). Les listes de valeurs d'un module ont un code préfixé (`stock.etat`, `stock.type_intervention`). Un module désactivé laisse ses tables en place ; la désinstallation d'un module (explicite, administrateur, sauvegarde recommandée) est la seule opération qui les supprime.
@@ -474,6 +474,13 @@ id VARCHAR(30) PK (identifiant du module), origine ENUM('officiel','tiers'), ver
 - **La liste des modules actifs reste `parametres.modules.actifs`** : une seule source de vérité, et un retour à la 1.10 ne perd aucun changement. La table garde ce que la liste ne dit pas. Écart assumé avec la spécification §10.1, qui prévoyait une colonne `actif`.
 - La migration reprend une ligne par module de `modules.actifs` (`JSON_TABLE`) ; sa version est notée à la fin de la mise à jour.
 - Chaque activation, désactivation et changement de version produit une ligne de journal (entité `module` : `module_active`, `module_desactive`, `module_mis_a_jour` avec ancienne et nouvelle version), dans la même transaction.
+
+### `modules_auteurs_confiance`
+*Créée par `core/0015_modules_auteurs_confiance` (phase 43, ADR 0037).*
+
+id PK, nom VARCHAR(120), cle_publique VARCHAR(64) UNIQUE (Ed25519, base64), empreinte VARCHAR(40), approuve_le, approuve_par FK NULL → `utilisateurs(id)`, retire_le NULL, retire_par FK NULL. Une clé n'est jamais supprimée : on la retire. Une clé retirée puis approuvée de nouveau reprend sa ligne. Journal : `auteur_approuve`, `auteur_retire` (entité `module`).
+
+La même migration ajoute **`modules.tiers_accepte_version`** VARCHAR(20) NULL : version acceptée d'un module tiers. Une autre version n'est pas chargée avant une nouvelle acceptation (journal `module_tiers_accepte`).
 
 ### `migrations`
 composant VARCHAR(30) (`core`, `stock`…), version VARCHAR(20), description, appliquee_le, duree_ms — PK (composant, version).

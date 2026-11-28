@@ -226,6 +226,17 @@ La comptabilité elle-même se tiendra dans Paheko. En attendant la passerelle (
 
 Le module **Adhérents** demande le module **Caisse** : activez la Caisse d'abord, puis `php bin/console modules:activer adherents` et `php bin/console migrate`, ou passez par *Paramètres → Modules*. Dans **Administration → Adhérents**, saisissez ensuite le **montant** du tarif « Adhésion individuelle ». Il est créé sans montant.
 
+## 7 bis. Modules d'autres auteurs (`extensions/`)
+
+Depuis la 1.13, un module qui n'est pas livré avec le portail se dépose dans **`extensions/<id>/`**, à la racine du portail, par FTP ou avec Git. Ce dossier est hors de la racine web, n'est jamais remplacé par une mise à jour et n'est pas suivi par Git.
+
+1. Déposez le dossier du module, par exemple `extensions/parrainage/`.
+2. Dans **Administration → Paramètres généraux → Modules**, le module apparaît inactif. **Aucun de ses fichiers PHP n'est lu** tant qu'il n'est pas **accepté**.
+3. **Accepter…** demande votre mot de passe, puis l'activation suit comme pour tout module.
+4. **Sauvegarde** : copiez `extensions/` avec `var/` (§9).
+
+Pour interdire ces modules sur un hébergement, ajoutez `'tiers' => false` dans le tableau `'modules'` de `var/config.php` : ils sont alors affichés, jamais chargés. Détails dans l'aide en ligne : *Modules d'autres auteurs*.
+
 ## 8. Tâches planifiées
 
 Le portail fait régulièrement du ménage (sessions fermées et tentatives de connexion de plus de 30 jours ; plus tard : corbeille, fichiers orphelins, retards de prêt…). Trois façons de les déclencher, dans l'ordre de préférence :
@@ -320,6 +331,7 @@ Si Nextcloud et le portail sont sur le **même serveur** et que Nextcloud refuse
 | Base de données | serveur SQL | fiches, prêts, journal, comptes, paramètres |
 | Données et photos | `var/uploads/` | photos ré-encodées et miniatures, logo |
 | Configuration | `var/config.php` | accès à la base, clé de l'application : **secrets, à protéger** |
+| Modules d'autres auteurs | `extensions/` | modules installés à la main (§7 bis), s'il y en a |
 
 `var/installed.lock`, `var/cache/` et `var/logs/` ne sont pas nécessaires : le verrou se recrée à la main (`touch var/installed.lock`), le cache se reconstruit seul.
 
