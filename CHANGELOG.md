@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 40 — Spécification de la gestion des modules (documentation)
+- Spécification `docs/specifications/modules.md` : page Modules façon « Extensions » de Paheko (cartes, accès calculé, Ouvrir / Configurer / Documentation / Personnaliser, Détails, désactivation en cascade avec ses conséquences, actions par lot), manifeste `module.json`, modules tiers et niveaux de confiance, détection des versions par catalogue signé.
+- ADR 0036 (manifeste), 0037 (modules tiers, catalogue `portail-asso.geekmag.fr` puis GitHub Releases), 0038 (Personnaliser), acceptés le 28/11 ; maquettes `docs/maquettes/modules/` ; jalon 10 réécrit dans `ROADMAP.md`. Aucun code modifié.
+
 ### Phase 39 — Refonte des Paramètres généraux (version 1.10.0)
 - **Sommaire en tuiles** (`/admin/parametres`) : Association, Données et confidentialité, Connexion, Exports, Modules. Chaque tuile affiche la **valeur actuelle** (« Corbeille : 30 jours · personnes : 3 ans »). Les liens qui doublaient la page Administration disparaissent, et le titre devient « Paramètres généraux », comme dans le fil d'Ariane.
 - **Une sous-page par sujet**, avec son propre bouton Enregistrer et un lien de retour. Elle n'écrit que ses réglages : une page ne réécrit plus ceux des autres.

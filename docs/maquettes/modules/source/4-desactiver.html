@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette — Modules — Désactiver</title>
+<link rel="stylesheet" href="../../../../public/assets/css/portail.css"><style>
+.maquette-badge{position:fixed;top:0;right:1rem;z-index:50;background:#6a1b9a;color:#fff;font:700 .75rem system-ui;letter-spacing:.06em;padding:.2rem .6rem;border-radius:0 0 4px 4px}
+.entete__marque{margin-right:auto}
+@media (min-width:64rem){.navigation{display:flex;flex-direction:column;width:15.5rem;flex:0 0 15.5rem;padding:1rem .75rem;border-right:1px solid var(--couleur-bordure);background:var(--couleur-fond)}.recherche-globale{display:flex}.compte__nom{display:inline}}
+.recherche-globale input{flex:1;min-height:44px;padding:.5rem .75rem;border:0;border-radius:var(--rayon);font:inherit}
+.intro{color:var(--couleur-attenue);margin:.25rem 0 1rem}
+.onglets{display:flex;gap:.25rem;flex-wrap:wrap;border-bottom:2px solid var(--couleur-bordure);margin:0 0 1rem}
+.onglets a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .9rem;color:var(--couleur-texte);text-decoration:none;border-radius:var(--rayon) var(--rayon) 0 0;margin-bottom:-2px}
+.onglets a[aria-current]{font-weight:700;color:#164d32;border-bottom:3px solid var(--couleur-primaire);background:var(--couleur-succes-fond)}
+.compteur{font-size:.75rem;font-weight:700;background:var(--couleur-surface);border:1px solid var(--couleur-bordure);border-radius:999px;padding:0 .45rem}
+.compteur--alerte{background:var(--couleur-alerte-fond);color:var(--couleur-alerte);border-color:#e3c37a}
+.noyau{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.75rem 1rem;border:1px solid var(--couleur-bordure);border-radius:var(--rayon);background:var(--couleur-fond);margin-bottom:1rem}
+.noyau .pastille-icone{width:48px;height:48px}.noyau .pastille-icone svg{width:34px;height:34px}
+.noyau__texte{flex:1;min-width:14rem}.noyau__titre{font-weight:700;margin:0}.noyau__detail{margin:0;color:var(--couleur-attenue);font-size:.9375rem}
+.lot{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.5rem .75rem;margin-bottom:.75rem;border-radius:var(--rayon);background:var(--couleur-fond);border:1px solid var(--couleur-bordure)}
+.lot--actif{background:#eaf2fb;border-color:#1d5a96}
+.lot select{min-height:44px;font:inherit;padding:0 .5rem;border:1px solid #8a9993;border-radius:var(--rayon);background:#fff}
+.cartes-modules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.75rem}
+.module{display:grid;grid-template-columns:auto auto 1fr auto;gap:.25rem 1rem;align-items:start;padding:1rem;border:1px solid var(--couleur-bordure);border-radius:var(--rayon);background:var(--couleur-fond)}
+.module--inactif{background:#fafbfa}.module--inactif .module__nom{color:var(--couleur-attenue)}
+.module--inactif .pastille-icone{filter:saturate(.35)}
+.module--selection{outline:2px solid #1d5a96;outline-offset:-1px}
+.module__case{padding-top:1.5rem}.module__case input{width:1.25rem;height:1.25rem}
+.pastille-icone{display:flex;align-items:center;justify-content:center;width:80px;height:80px;border-radius:14px;background:var(--couleur-surface);border:1px solid var(--couleur-bordure)}
+.pastille-icone svg{width:56px;height:56px}
+.module__corps{min-width:0}
+.module__nom{margin:0;font-size:1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.module__description{margin:.25rem 0}
+.module__meta{margin:0;font-size:.875rem;color:var(--couleur-attenue);display:flex;flex-wrap:wrap;gap:.25rem .9rem}
+.module__boutons{grid-column:3/4;display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.module__cote{grid-row:1/3;grid-column:4/5;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
+.bouton--petit{min-height:40px;padding:.25rem .75rem;font-size:.9375rem}
+.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.05rem .5rem;border-radius:999px;font-size:.75rem;font-weight:700;border:1px solid transparent}
+.badge--actif{background:var(--couleur-succes-fond);color:var(--couleur-succes);border-color:#a9d4ba}
+.badge--inactif{background:var(--couleur-surface);color:var(--couleur-attenue);border-color:var(--couleur-bordure)}
+.badge--officiel{background:#eaf2fb;color:#163f69;border-color:#a9c4e2}
+.badge--nonverifie{background:var(--couleur-erreur-fond);color:var(--couleur-erreur);border-color:#e6a5a7}
+.badge--maj{background:var(--couleur-alerte-fond);color:var(--couleur-alerte);border-color:#e3c37a}
+.acces{display:inline-flex;align-items:center;gap:.3rem}
+.acces svg{width:16px;height:16px}
+.alerte-tiers{grid-column:3/4;margin:.5rem 0 0;font-size:.875rem}
+/* dialogue */
+.voile{position:fixed;inset:0;background:rgb(16 30 23 / .45);z-index:30}
+.dialogue{position:fixed;z-index:40;background:var(--couleur-fond);border-radius:10px;box-shadow:0 10px 40px rgb(0 0 0 / .3);display:flex;flex-direction:column}
+.dialogue--detail{top:2rem;bottom:2rem;right:2rem;width:min(40rem,calc(100vw - 4rem))}
+.dialogue--centre{top:50%;left:50%;transform:translate(-50%,-50%);width:min(34rem,calc(100vw - 2rem))}
+.dialogue__tete{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;border-bottom:1px solid var(--couleur-bordure)}
+.dialogue__tete h2{margin:0;flex:1;font-size:1.25rem}
+.dialogue__corps{padding:1rem 1.25rem;overflow:auto;flex:1}
+.dialogue__pied{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:flex-end;padding:1rem 1.25rem;border-top:1px solid var(--couleur-bordure)}
+.dialogue details{border-bottom:1px solid var(--couleur-surface);padding:.25rem 0}
+.dialogue summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.tableau{border-collapse:collapse;width:100%;font-size:.875rem}.tableau th,.tableau td{border:1px solid var(--couleur-bordure);padding:.3rem .5rem;text-align:left}.tableau th{background:var(--couleur-surface)}
+.ok{color:var(--couleur-succes);font-weight:700}
+.consequences{margin:.5rem 0;padding-left:1.25rem}.consequences li{margin:.25rem 0}
+@media (max-width:47.99rem){
+ .module{grid-template-columns:auto 1fr;gap:.5rem .75rem;padding:.75rem}
+ .module__case{grid-row:1;grid-column:1;padding-top:.6rem}
+ .module .pastille-icone{grid-row:1;grid-column:2;width:56px;height:56px;border-radius:10px}
+ .module .pastille-icone svg{width:40px;height:40px}
+ .module__entete-mobile{display:flex;align-items:center;gap:.75rem}
+ .module__corps{grid-column:1/3}
+ .module__boutons{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr}
+ .module__boutons .bouton{justify-content:center}
+ .module__cote{grid-row:auto;grid-column:1/3;flex-direction:row;justify-content:space-between;align-items:center}
+ .module__cote .bouton{flex:1;justify-content:center}
+ .alerte-tiers{grid-column:1/3}
+ .onglets{flex-wrap:nowrap;overflow-x:auto}
+ .dialogue--detail,.dialogue--centre{inset:0;transform:none;width:auto;border-radius:0}
+ .dialogue__pied{flex-direction:column-reverse}.dialogue__pied .bouton{justify-content:center}
+ .contenu{padding-bottom:6rem}
+}
+</style></head><body>
+<div class="maquette-badge">MAQUETTE</div>
+<header class="entete"><a class="entete__marque" href="#">Léognan en transition</a>
+<form class="recherche-globale"><input placeholder="Objet, pièce, tiers, code (VELO-000015)…"><button class="bouton bouton--clair" type="button">🔍 Rechercher</button></form>
+<div class="compte"><div class="compte__resume"><span class="compte__initiale">E</span><span class="compte__nom">eric · </span><span class="compte__role">Administrateur</span></div></div></header>
+<div class="cadre cadre--navigation"><nav class="navigation" aria-label="Navigation principale">
+<ul class="navigation__liste"><li><a class="navigation__lien" href="#"><span class="navigation__icone">⌂</span>Accueil</a></li></ul>
+<p class="navigation__titre">Espaces</p>
+<ul class="navigation__liste"><li><a class="navigation__lien" href="#"><span class="navigation__icone" style="width:22px;height:22px;display:inline-block"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><circle cx="13" cy="31" r="8" fill="none" stroke="#1d2a24" stroke-width="3"/><circle cx="35" cy="31" r="8" fill="none" stroke="#1d2a24" stroke-width="3"/><path d="M13 31 20 18h13l2 13M20 18l6 13h9M17 13h7M33 18l-2-5h5" fill="none" stroke="#e0701c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="31" r="2" fill="#1f6b45"/></svg></span>Stock et atelier</a></li><li><a class="navigation__lien" href="#"><span class="navigation__icone" style="width:22px;height:22px;display:inline-block"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="4" fill="#1d5a96"/><circle cx="17" cy="21" r="5" fill="#cfe2f6"/><path d="M9 33c1-5 4-7 8-7s7 2 8 7Z" fill="#cfe2f6"/><path d="M29 19h9M29 25h9M29 31h6" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/></svg></span>Adhérents</a></li><li><a class="navigation__lien" href="#"><span class="navigation__icone" style="width:22px;height:22px;display:inline-block"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="34" height="20" rx="3" fill="#2f8f5f"/><rect x="9" y="17" width="26" height="12" rx="2" fill="none" stroke="#d6f0de" stroke-width="2"/><circle cx="22" cy="23" r="4" fill="#d6f0de"/><circle cx="36" cy="33" r="8" fill="#f2b600"/><circle cx="36" cy="33" r="5" fill="none" stroke="#a67c00" stroke-width="2"/></svg></span>Caisse</a></li><li><a class="navigation__lien" href="#"><span class="navigation__icone" style="width:22px;height:22px;display:inline-block"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H15l-7 6v-6H6a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3Z" fill="#0f7c8c"/><path d="M36 18h6a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-1v5l-6-5H22a3 3 0 0 1-3-3v-1h11a6 6 0 0 0 6-6Z" fill="#7fd0da"/><circle cx="12" cy="19" r="2" fill="#fff"/><circle cx="18" cy="19" r="2" fill="#fff"/><circle cx="24" cy="19" r="2" fill="#fff"/></svg></span>Messagerie</a></li></ul>
+<ul class="navigation__liste navigation__liste--pied"><li><a class="navigation__lien" aria-current="page" href="#"><span class="navigation__icone">⚙</span>Administration</a></li></ul></nav><main class="contenu">
+<nav class="fil-ariane" aria-label="Fil d'Ariane"><ol><li><a href="#">Accueil</a></li><li><a href="#">Administration</a></li><li><a href="#">Paramètres généraux</a></li><li><span aria-current="page">Modules</span></li></ol></nav>
+<h1>Modules</h1>
+<p class="intro">Chaque module ajoute un espace au portail. Désactiver un module masque ses écrans ; ses données sont conservées.</p>
+<section class="noyau" aria-label="Portail"><span class="pastille-icone"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 7 19v22h12V29h10v12h12V19Z" fill="#1f6b45"/><path d="M24 6 7 19h34Z" fill="#2f8f5f"/><path d="M24 33c6-2 9-7 8-14-7 0-11 4-11 10 0 2 1 3 3 4Z" fill="#9fd8b0"/></svg></span>
+<div class="noyau__texte"><p class="noyau__titre">Portail (noyau) — version 1.12.0 <span class="badge badge--actif">✓ À jour</span></p>
+<p class="noyau__detail">Par <a href="#">Eric Fourchon</a> · Dernière vérification des versions : aujourd'hui à 4 h 12</p></div>
+<a class="bouton bouton--secondaire bouton--petit" href="#">Nouveautés</a></section><nav class="onglets" aria-label="Filtrer les modules"><a href="#" aria-current="page">Tous <span class="compteur">6</span></a><a href="#">Actifs <span class="compteur">5</span></a><a href="#">Inactifs <span class="compteur">1</span></a><a href="#">Mises à jour <span class="compteur compteur--alerte">1</span></a><a href="#">Auteurs de confiance</a></nav><div class="lot"><label class="case" style="min-height:auto"><input type="checkbox"> Tout sélectionner</label><select disabled><option>Actions groupées</option></select><button class="bouton bouton--secondaire bouton--petit" type="button" disabled>Appliquer</button></div><ul class="cartes-modules"><li class="module">
+  <label class="module__case"><input type="checkbox" ><span class="visuellement-cache">Sélectionner Stock et atelier</span></label>
+  <span class="pastille-icone"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="13" cy="31" r="8" fill="none" stroke="#1d2a24" stroke-width="3"/><circle cx="35" cy="31" r="8" fill="none" stroke="#1d2a24" stroke-width="3"/><path d="M13 31 20 18h13l2 13M20 18l6 13h9M17 13h7M33 18l-2-5h5" fill="none" stroke="#e0701c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="31" r="2" fill="#1f6b45"/></svg></span>
+  <div class="module__corps">
+    <h2 class="module__nom">Stock et atelier <span class="badge badge--actif">● Actif</span><span class="badge badge--officiel">✔ Officiel</span><span class="badge badge--maj">↑ 1.6.0 disponible</span></h2>
+    <p class="module__description">Vélos, accessoires et pièces : enregistrer, prêter, réparer, inventorier, vendre.</p>
+    <p class="module__meta"><span>Par <a href="#">Eric Fourchon</a> ↗</span><span>Version 1.5.0</span><span class="acces"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.5" fill="currentColor"/><path d="M1.5 14c.5-3 2.2-4.5 4.5-4.5S10 11 10.5 14Z" fill="currentColor"/><circle cx="11.5" cy="6" r="2" fill="currentColor" opacity=".6"/></svg> Bénévoles et plus</span><span class="acces"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 8h13M8 1.5c2 2 2.8 4 2.8 6.5S10 12.5 8 14.5M8 1.5C6 3.5 5.2 5.5 5.2 8S6 12.5 8 14.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg> Public</span></p>
+  </div>
+  <div class="module__cote"><a class="bouton bouton--secondaire bouton--petit" href="#">≡ Détails</a><a class="bouton bouton--secondaire bouton--petit" href="#">⊘ Désactiver</a></div>
+  <div class="module__boutons"><a class="bouton bouton--petit" href="#">› Ouvrir</a><a class="bouton bouton--secondaire bouton--petit" href="#">⚙ Configurer</a><a class="bouton bouton--secondaire bouton--petit" href="#">? Documentation</a></div>
+  
+</li><li class="module">
+  <label class="module__case"><input type="checkbox" ><span class="visuellement-cache">Sélectionner Caisse</span></label>
+  <span class="pastille-icone"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="34" height="20" rx="3" fill="#2f8f5f"/><rect x="9" y="17" width="26" height="12" rx="2" fill="none" stroke="#d6f0de" stroke-width="2"/><circle cx="22" cy="23" r="4" fill="#d6f0de"/><circle cx="36" cy="33" r="8" fill="#f2b600"/><circle cx="36" cy="33" r="5" fill="none" stroke="#a67c00" stroke-width="2"/></svg></span>
+  <div class="module__corps">
+    <h2 class="module__nom">Caisse <span class="badge badge--actif">● Actif</span><span class="badge badge--officiel">✔ Officiel</span></h2>
+    <p class="module__description">Encaissements sur le terrain, caisses, remises en banque et envoi des écritures à Paheko.</p>
+    <p class="module__meta"><span>Par <a href="#">Eric Fourchon</a> ↗</span><span>Version 1.2.0</span><span class="acces"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.5" fill="currentColor"/><path d="M1.5 14c.5-3 2.2-4.5 4.5-4.5S10 11 10.5 14Z" fill="currentColor"/><circle cx="11.5" cy="6" r="2" fill="currentColor" opacity=".6"/></svg> Bénévoles et plus</span></p>
+  </div>
+  <div class="module__cote"><a class="bouton bouton--secondaire bouton--petit" href="#">≡ Détails</a><a class="bouton bouton--secondaire bouton--petit" href="#">⊘ Désactiver</a></div>
+  <div class="module__boutons"><a class="bouton bouton--petit" href="#">› Ouvrir</a><a class="bouton bouton--secondaire bouton--petit" href="#">⚙ Configurer</a><a class="bouton bouton--secondaire bouton--petit" href="#">? Documentation</a></div>
+  
+</li><li class="module">
+  <label class="module__case"><input type="checkbox" ><span class="visuellement-cache">Sélectionner Adhérents</span></label>
+  <span class="pastille-icone"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="4" fill="#1d5a96"/><circle cx="17" cy="21" r="5" fill="#cfe2f6"/><path d="M9 33c1-5 4-7 8-7s7 2 8 7Z" fill="#cfe2f6"/><path d="M29 19h9M29 25h9M29 31h6" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+  <div class="module__corps">
+    <h2 class="module__nom">Adhérents <span class="badge badge--actif">● Actif</span><span class="badge badge--officiel">✔ Officiel</span></h2>
+    <p class="module__description">Adhésions et renouvellements, membres à relancer, annuaire consenti. Nécessite la Caisse.</p>
+    <p class="module__meta"><span>Par <a href="#">Eric Fourchon</a> ↗</span><span>Version 1.1.0</span><span class="acces"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.5" fill="currentColor"/><path d="M1.5 14c.5-3 2.2-4.5 4.5-4.5S10 11 10.5 14Z" fill="currentColor"/><circle cx="11.5" cy="6" r="2" fill="currentColor" opacity=".6"/></svg> Bénévoles et plus</span></p>
+  </div>
+  <div class="module__cote"><a class="bouton bouton--secondaire bouton--petit" href="#">≡ Détails</a><a class="bouton bouton--secondaire bouton--petit" href="#">⊘ Désactiver</a></div>
+  <div class="module__boutons"><a class="bouton bouton--petit" href="#">› Ouvrir</a><a class="bouton bouton--secondaire bouton--petit" href="#">⚙ Configurer</a><a class="bouton bouton--secondaire bouton--petit" href="#">? Documentation</a></div>
+  
+</li><li class="module">
+  <label class="module__case"><input type="checkbox" ><span class="visuellement-cache">Sélectionner Messagerie</span></label>
+  <span class="pastille-icone"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H15l-7 6v-6H6a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3Z" fill="#0f7c8c"/><path d="M36 18h6a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-1v5l-6-5H22a3 3 0 0 1-3-3v-1h11a6 6 0 0 0 6-6Z" fill="#7fd0da"/><circle cx="12" cy="19" r="2" fill="#fff"/><circle cx="18" cy="19" r="2" fill="#fff"/><circle cx="24" cy="19" r="2" fill="#fff"/></svg></span>
+  <div class="module__corps">
+    <h2 class="module__nom">Messagerie <span class="badge badge--actif">● Actif</span><span class="badge badge--officiel">✔ Officiel</span></h2>
+    <p class="module__description">Conversations Nextcloud Talk dans le portail et diffusion des événements de l'atelier.</p>
+    <p class="module__meta"><span>Par <a href="#">Eric Fourchon</a> ↗</span><span>Version 1.2.0</span><span class="acces"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.5" fill="currentColor"/><path d="M1.5 14c.5-3 2.2-4.5 4.5-4.5S10 11 10.5 14Z" fill="currentColor"/><circle cx="11.5" cy="6" r="2" fill="currentColor" opacity=".6"/></svg> Bénévoles et plus</span><span class="acces"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5M14 2 7 9M12 9.5V14H2V4h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Application externe</span></p>
+  </div>
+  <div class="module__cote"><a class="bouton bouton--secondaire bouton--petit" href="#">≡ Détails</a><a class="bouton bouton--secondaire bouton--petit" href="#">⊘ Désactiver</a></div>
+  <div class="module__boutons"><a class="bouton bouton--petit" href="#">› Ouvrir</a><a class="bouton bouton--secondaire bouton--petit" href="#">⚙ Configurer</a><a class="bouton bouton--secondaire bouton--petit" href="#">? Documentation</a></div>
+  
+</li><li class="module">
+  <label class="module__case"><input type="checkbox" ><span class="visuellement-cache">Sélectionner Aide en ligne</span></label>
+  <span class="pastille-icone"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#6a3fa0"/><path d="M18 19a6 6 0 1 1 9 5c-2 1-3 2-3 4v2" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="36" r="2.4" fill="#fff"/></svg></span>
+  <div class="module__corps">
+    <h2 class="module__nom">Aide en ligne <span class="badge badge--actif">● Actif</span><span class="badge badge--officiel">✔ Officiel</span></h2>
+    <p class="module__description">Centre d'aide et aide de chaque écran, limités aux modules actifs et à votre rôle.</p>
+    <p class="module__meta"><span>Par <a href="#">Eric Fourchon</a> ↗</span><span>Version 1.0.0</span><span class="acces"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.5" fill="currentColor"/><path d="M1.5 14c.5-3 2.2-4.5 4.5-4.5S10 11 10.5 14Z" fill="currentColor"/><circle cx="11.5" cy="6" r="2" fill="currentColor" opacity=".6"/></svg> Lecteurs et plus</span></p>
+  </div>
+  <div class="module__cote"><a class="bouton bouton--secondaire bouton--petit" href="#">≡ Détails</a><a class="bouton bouton--secondaire bouton--petit" href="#">⊘ Désactiver</a></div>
+  <div class="module__boutons"><a class="bouton bouton--petit" href="#">› Ouvrir</a><a class="bouton bouton--secondaire bouton--petit" href="#">? Documentation</a></div>
+  
+</li><li class="module module--inactif">
+  <label class="module__case"><input type="checkbox" ><span class="visuellement-cache">Sélectionner Parrainage</span></label>
+  <span class="pastille-icone"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="15" r="6" fill="#8a5a2b"/><circle cx="33" cy="17" r="5" fill="#c9965f"/><path d="M5 39c1-9 5-13 11-13s10 4 11 13Z" fill="#8a5a2b"/><path d="M24 39c1-7 4-11 9-11s8 4 9 11Z" fill="#c9965f"/></svg></span>
+  <div class="module__corps">
+    <h2 class="module__nom">Parrainage <span class="badge badge--inactif">○ Inactif</span><span class="badge badge--nonverifie">⚠ Non vérifié</span></h2>
+    <p class="module__description">Associer un nouvel adhérent à un parrain et suivre les premières séances d'atelier.</p>
+    <p class="module__meta"><span>Par <a href="#">La Rustine</a> ↗</span><span>Version 0.3.0</span><span class="acces"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.5" fill="currentColor"/><path d="M1.5 14c.5-3 2.2-4.5 4.5-4.5S10 11 10.5 14Z" fill="currentColor"/><circle cx="11.5" cy="6" r="2" fill="currentColor" opacity=".6"/></svg> Gestionnaires</span></p>
+  </div>
+  <div class="module__cote"><a class="bouton bouton--secondaire bouton--petit" href="#">≡ Détails</a><a class="bouton bouton--petit" href="#">✓ Activer</a></div>
+  <div class="module__boutons"><a class="bouton bouton--secondaire bouton--petit" href="#">? Documentation</a></div>
+  <p class="alerte alerte--alerte alerte-tiers">Module d'un autre auteur, non signé par une clé de confiance. Une fois activé, il aura accès à toutes les données du portail.</p>
+</li></ul>
+</main></div>
+<footer class="pied"><span>portail-asso 1.12.0</span><span>Logiciel libre sous licence AGPLv3 · <a href="#">À propos</a></span></footer>
+<div class="voile"></div><div class="dialogue dialogue--centre" role="alertdialog" aria-modal="true" aria-labelledby="c">
+<div class="dialogue__tete"><h2 id="c">Désactiver la Caisse ?</h2></div>
+<div class="dialogue__corps">
+<div class="alerte alerte--alerte"><p><strong>Adhérents dépend de la Caisse : il sera désactivé aussi.</strong></p></div>
+<p>Ce qui va disparaître :</p>
+<ul class="consequences"><li>les espaces <strong>Caisse</strong> et <strong>Adhérents</strong>, leurs tuiles et leurs « À faire » sur l'accueil ;</li>
+<li>les actions rapides Encaisser, Remettre en banque et Adhérer ;</li>
+<li>la tâche automatique d'envoi des écritures à Paheko ;</li>
+<li>l'alerte « adhésion à renouveler » dans les prêts du Stock.</li></ul>
+<div class="alerte alerte--succes"><p>Vos données sont conservées. Réactiver les modules les retrouve telles quelles.</p></div>
+</div>
+<div class="dialogue__pied"><a class="bouton bouton--secondaire" href="#">Annuler</a><a class="bouton bouton--danger" href="#">⊘ Désactiver la Caisse et Adhérents</a></div></div>
+</body></html>
