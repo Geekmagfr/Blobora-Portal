@@ -6,6 +6,7 @@ namespace PortailAsso\Modules\Messagerie\Service;
 
 use PortailAsso\Core\Domain\Identite\ReglesApplication;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Http\ClientHttpInterface;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
@@ -13,6 +14,7 @@ use PortailAsso\Core\Infrastructure\Securite\Chiffreur;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Service\Identite\Emetteur;
 use PortailAsso\Modules\Messagerie\Infrastructure\DiffusionDepot;
+use PortailAsso\Modules\Messagerie\Talk\CadreNextcloud;
 use PortailAsso\Modules\Messagerie\Talk\ConversationTalk;
 
 /**
@@ -28,6 +30,12 @@ final class ReglagesMessagerie
 
     public const ROBOT_SECRET = 'messagerie.robot_secret';
 
+    /** Talk affiché dans le portail (« integre », par défaut) ou dans l'onglet de Nextcloud (« onglet »), ADR 0028. */
+    public const AFFICHAGE = 'messagerie.affichage';
+
+    /** Numéro du fournisseur `user_oidc` dans Nextcloud : connexion par le portail sans passer par la page de Nextcloud. */
+    public const FOURNISSEUR = 'messagerie.fournisseur_oidc';
+
     public const USAGE_SECRET = 'messagerie.robot';
 
     public const TYPE = 'messagerie.reglages';
@@ -40,7 +48,62 @@ final class ReglagesMessagerie
         private readonly ModuleRegistry $modules,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly ClientHttpInterface $http,
     ) {
+    }
+
+    public function affichage(): string
+    {
+        return CadreNextcloud::AFFICHAGE_ONGLET === $this->parametres->lire(self::AFFICHAGE) ? CadreNextcloud::AFFICHAGE_ONGLET : CadreNextcloud::AFFICHAGE_INTEGRE;
+    }
+
+    public function fournisseur(): ?int
+    {
+        $numero = $this->parametres->lire(self::FOURNISSEUR);
+
+        return \is_int($numero) && $numero > 0 ? $numero : null;
+    }
+
+    /**
+     * @param array<string, mixed> $saisie affichage, fournisseur
+     *
+     * @return array<string, string> erreurs
+     */
+    public function enregistrerAffichage(array $saisie, Utilisateur $auteur): array
+    {
+        $affichage = \is_string($saisie['affichage'] ?? null) ? $saisie['affichage'] : '';
+        $fournisseur = \is_string($saisie['fournisseur'] ?? null) ? trim($saisie['fournisseur']) : '';
+        $erreurs = [];
+        if (!\in_array($affichage, [CadreNextcloud::AFFICHAGE_INTEGRE, CadreNextcloud::AFFICHAGE_ONGLET], true)) {
+            $erreurs['affichage'] = 'messagerie.erreurs.affichage';
+        }
+        if ('' !== $fournisseur && 1 !== preg_match('/^[1-9]\d{0,8}$/', $fournisseur)) {
+            $erreurs['fournisseur'] = 'messagerie.erreurs.fournisseur';
+        }
+        if ([] !== $erreurs) {
+            return $erreurs;
+        }
+        $this->parametres->ecrire(self::AFFICHAGE, $affichage, $auteur);
+        $this->parametres->ecrire(self::FOURNISSEUR, '' === $fournisseur ? null : (int) $fournisseur, $auteur);
+
+        return [];
+    }
+
+    /**
+     * Nextcloud accepte-t-il d'être affiché dans le portail ? Lit les en-têtes
+     * de sa page de connexion (aucune session nécessaire).
+     *
+     * @return array{joignable: bool, autorise: bool, frame_ancestors: ?string, x_frame_options: ?string, portail: string, nextcloud: string}
+     */
+    public function verifierAffichage(string $portail): array
+    {
+        $nextcloud = (string) CadreNextcloud::origine($this->adresse());
+        $portail = (string) CadreNextcloud::origine($portail);
+        $reponse = $this->http->lireEntetes(rtrim($this->adresse(), '/').'/index.php/login');
+        $lecture = CadreNextcloud::encadrable($reponse['entetes'], $portail);
+
+        return ['joignable' => $reponse['statut'] > 0, 'autorise' => $reponse['statut'] > 0 && $lecture['autorise'],
+            'frame_ancestors' => $lecture['frame_ancestors'], 'x_frame_options' => $lecture['x_frame_options'], 'portail' => $portail, 'nextcloud' => $nextcloud];
     }
 
     public function adresse(): string

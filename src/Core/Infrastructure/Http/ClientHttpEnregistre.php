@@ -43,6 +43,22 @@ final class ClientHttpEnregistre implements ClientHttpInterface
         return 200;
     }
 
+    /** En-têtes simulés : contenu JSON du fichier « <fichier>.entetes » ({"statut": 200, "entetes": {…}}), sinon injoignable. */
+    public function lireEntetes(string $url, int $delaiSecondes = 5): array
+    {
+        file_put_contents($this->fichier, json_encode(['url' => $url, 'methode' => 'GET'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);
+        $simule = is_file($this->fichier.'.entetes') ? json_decode((string) file_get_contents($this->fichier.'.entetes'), true) : null;
+        if (!\is_array($simule)) {
+            return ['statut' => 0, 'entetes' => []];
+        }
+        $entetes = [];
+        foreach (\is_array($simule['entetes'] ?? null) ? $simule['entetes'] : [] as $nom => $valeur) {
+            $entetes[strtolower((string) $nom)] = (string) $valeur;
+        }
+
+        return ['statut' => (int) ($simule['statut'] ?? 200), 'entetes' => $entetes];
+    }
+
     /** Statut simulé : 201, ou le contenu du fichier « <fichier>.statut » pour essayer les échecs. */
     public function posterJson(string $url, array $corps, array $entetes = [], int $delaiSecondes = 5): int
     {

@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('messagerie.module.nom') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{# Talk dans le portail (phase 30, ADR 0028) : la page ne fait qu'encadrer Nextcloud ; l'en-tête et la barre du portail restent. #}
+<div class="messagerie-integree">
+    <h1 class="visuellement-cache">{{ t('messagerie.module.nom') }}</h1>
+    <iframe class="messagerie-integree__cadre" src="{{ talk }}" title="{{ t('messagerie.integree.titre_cadre') }}"
+        allow="camera; microphone; display-capture; fullscreen; autoplay; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <p class="messagerie-integree__secours">
+        <a href="{{ talk_direct }}" target="_blank" rel="noopener">{{ t('messagerie.integree.nouvel_onglet') }}<span aria-hidden="true"> ↗</span></a>
+        <span class="note">{{ t('messagerie.integree.aide') }}</span>
+    </p>
+</div>
+{% endblock %}

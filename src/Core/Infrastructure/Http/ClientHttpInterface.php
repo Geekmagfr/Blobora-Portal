@@ -35,4 +35,11 @@ interface ClientHttpInterface
      * @return array{statut: int, corps: string} statut 0 si le serveur est injoignable
      */
     public function requete(string $methode, string $url, array $champs = [], array $entetes = [], int $delaiSecondes = 10): array;
+
+    /**
+     * Lit les en-têtes d'une page en GET ; jamais de redirection suivie.
+     *
+     * @return array{statut: int, entetes: array<string, string>} noms d'en-têtes en minuscules ; statut 0 si injoignable
+     */
+    public function lireEntetes(string $url, int $delaiSecondes = 5): array;
 }

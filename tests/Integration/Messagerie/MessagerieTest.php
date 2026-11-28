@@ -109,7 +109,7 @@ final class MessagerieTest extends StockInstalle
         $admin = $this->admin();
         $accueil = $admin->get('/')->corps();
         self::assertStringContainsString('La messagerie n&#039;est pas encore reliée à Nextcloud Talk.', $accueil);
-        self::assertMatchesRegularExpression('#href="/messagerie"[^>]*>\s*<span class="navigation__icone" aria-hidden="true">💬</span> Messagerie <span class="navigation__externe">#u', $accueil);
+        self::assertMatchesRegularExpression('#href="/messagerie"[^>]*>\s*<span class="navigation__icone" aria-hidden="true">💬</span> Messagerie\s*</a>#u', $accueil, 'Talk s\'ouvre dans le portail (phase 30) : plus de mention « externe »');
         self::assertStringContainsString('href="/admin/messagerie"', $admin->get('/admin')->corps(), 'réglages dans Administration');
 
         $this->configurer($admin);
@@ -253,6 +253,33 @@ final class MessagerieTest extends StockInstalle
         self::assertSame(422, $admin->post('/admin/messagerie/prefixe', ['prefixe' => ''])->statut());
     }
 
+    /** Phase 30 : le portail lit les en-têtes de Nextcloud et dit s'il accepte d'être affiché. */
+    public function testVerifierLAffichageDansLePortail(): void
+    {
+        $admin = $this->admin();
+        $this->configurer($admin);
+        $page = self::texte($admin->get('/admin/messagerie')->corps());
+        self::assertStringContainsString("Header edit Content-Security-Policy \"frame-ancestors 'self'\" \"frame-ancestors 'self' http://portail.test\"", html_entity_decode($page), 'lignes Apache avec l\'origine du portail');
+
+        $fichier = $this->racine->chemin.'/var/http-sortant.jsonl.entetes';
+        // Nextcloud tel qu'installé : frame-ancestors 'self' → refusé.
+        file_put_contents($fichier, json_encode(['statut' => 200, 'entetes' => ['Content-Security-Policy' => "default-src 'self'; frame-ancestors 'self'; form-action 'self'", 'X-Frame-Options' => 'SAMEORIGIN']]));
+        $ko = self::texte($admin->post('/admin/messagerie/affichage/verifier', [])->corps());
+        self::assertStringContainsString('refuse encore d\'être affiché dans le portail (http://portail.test)', $ko);
+        self::assertStringContainsString("frame-ancestors : 'self' ; X-Frame-Options : SAMEORIGIN", $ko);
+        self::assertSame(self::NEXTCLOUD.'/index.php/login', array_values(array_filter($this->envois(), static fn (array $e): bool => 'GET' === ($e['methode'] ?? '')))[0]['url']);
+
+        // Après les lignes Apache : le portail est cité → accepté (X-Frame-Options ignoré).
+        file_put_contents($fichier, json_encode(['statut' => 200, 'entetes' => ['Content-Security-Policy' => "default-src 'self'; frame-ancestors 'self' http://portail.test; form-action 'self'", 'X-Frame-Options' => 'SAMEORIGIN']]));
+        $admin->get('/admin/messagerie');
+        self::assertStringContainsString('accepte d\'être affiché dans le portail', self::texte($admin->post('/admin/messagerie/affichage/verifier', [])->corps()));
+
+        unlink($fichier);
+        $admin->get('/admin/messagerie');
+        self::assertStringContainsString('n\'a pas répondu', self::texte($admin->post('/admin/messagerie/affichage/verifier', [])->corps()));
+        self::assertSame(403, $this->benevole()->post('/admin/messagerie/affichage/verifier', [], true, '/')->statut());
+    }
+
     public function testMenuEtDroits(): void
     {
         $benevole = $this->benevole();
@@ -262,10 +289,35 @@ final class MessagerieTest extends StockInstalle
         self::assertStringContainsString('pas encore réglée', self::texte($avant->corps()));
         self::assertSame(403, $benevole->get('/admin/messagerie')->statut());
 
-        $this->configurer($this->admin());
+        $admin = $this->admin();
+        $this->configurer($admin);
+        // Phase 30 (ADR 0028) : Talk s'affiche dans le portail, barre du bas comprise.
         $apres = $benevole->get('/messagerie');
-        self::assertSame(302, $apres->statut());
-        self::assertSame(self::NEXTCLOUD.'/apps/spreed', $apres->entete('Location'));
+        self::assertSame(200, $apres->statut());
+        $page = $apres->corps();
+        self::assertStringContainsString('<iframe class="messagerie-integree__cadre" src="'.self::NEXTCLOUD.'/index.php/apps/spreed"', $page);
+        self::assertStringContainsString('allow="camera; microphone; display-capture; fullscreen; autoplay; clipboard-write"', $page);
+        self::assertStringContainsString('class="barre-basse"', $page);
+        self::assertStringContainsString('class="cadre cadre--navigation cadre--plein"', $page);
+        self::assertStringContainsString('href="'.self::NEXTCLOUD.'/index.php/apps/spreed" target="_blank" rel="noopener"', $page, 'secours : nouvel onglet');
+        $csp = (string) $apres->entete('Content-Security-Policy');
+        self::assertStringContainsString("frame-src 'self' ".self::NEXTCLOUD, $csp, 'seule l\'origine de Nextcloud est admise dans le cadre');
+        self::assertStringContainsString("frame-ancestors 'none'", $csp, 'le portail reste non encadrable');
+        self::assertSame('DENY', $apres->entete('X-Frame-Options'));
+        self::assertStringContainsString('microphone=("'.self::NEXTCLOUD.'")', (string) $apres->entete('Permissions-Policy'), 'appels Talk : micro délégué au seul Nextcloud');
+        self::assertNull($apres->entete(\PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware::CADRE), 'en-tête interne jamais envoyé');
+        self::assertStringContainsString("frame-src 'self';", (string) $benevole->get('/')->entete('Content-Security-Policy'), 'ailleurs, aucun cadre extérieur');
+
+        // Connexion directe par le portail avec le numéro du fournisseur ; ou ouverture de Nextcloud à la place de la page.
+        $admin->get('/admin/messagerie');
+        self::assertSame(422, $admin->post('/admin/messagerie/affichage', ['affichage' => 'integre', 'fournisseur' => 'abc'])->statut());
+        self::assertSame(303, $admin->post('/admin/messagerie/affichage', ['affichage' => 'integre', 'fournisseur' => '3'])->statut());
+        self::assertStringContainsString('src="'.self::NEXTCLOUD.'/index.php/apps/user_oidc/login/3?redirectUrl=%2Findex.php%2Fapps%2Fspreed"', $benevole->get('/messagerie')->corps());
+        $admin->get('/admin/messagerie');
+        self::assertSame(303, $admin->post('/admin/messagerie/affichage', ['affichage' => 'onglet', 'fournisseur' => ''])->statut());
+        $onglet = $benevole->get('/messagerie');
+        self::assertSame(302, $onglet->statut());
+        self::assertSame(self::NEXTCLOUD.'/index.php/apps/spreed', $onglet->entete('Location'));
 
         $lectrice = $this->navigateur(ip: '192.0.2.111');
         $lectrice->connecter('lea', self::MOT_DE_PASSE);

@@ -37,7 +37,7 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '1.1.0';
+        return '1.2.0';
     }
 
     public function permissions(): array
@@ -52,8 +52,8 @@ final class Module extends ModuleAbstrait
 
     public function espace(): array
     {
-        // Espace « externe » : il ouvre Nextcloud Talk ; ses réglages vont en Administration.
-        return ['libelle' => 'messagerie.navigation.messagerie', 'icone' => '💬', 'ordre' => 60, 'barre' => 30, 'route' => 'messagerie.ouvrir', 'externe' => true];
+        // Talk s'affiche dans le portail (ADR 0028) ; ses réglages vont en Administration.
+        return ['libelle' => 'messagerie.navigation.messagerie', 'icone' => '💬', 'ordre' => 60, 'barre' => 30, 'route' => 'messagerie.ouvrir'];
     }
 
     public function menu(): array
@@ -85,6 +85,8 @@ final class Module extends ModuleAbstrait
         $configurer = ['permission' => Permissions::CONFIGURER];
         $routes->get('/messagerie', [MessagerieController::class, 'ouvrir'], ['nom' => 'messagerie.ouvrir', 'permission' => Permissions::ACCEDER]);
         $routes->get('/admin/messagerie', [MessagerieController::class, 'reglages'], ['nom' => 'messagerie.reglages'] + $configurer);
+        $routes->post('/admin/messagerie/affichage', [MessagerieController::class, 'affichage'], ['nom' => 'messagerie.reglages.affichage'] + $configurer);
+        $routes->post('/admin/messagerie/affichage/verifier', [MessagerieController::class, 'verifierAffichage'], ['nom' => 'messagerie.reglages.affichage_verifier'] + $configurer);
         $routes->post('/admin/messagerie/nextcloud', [MessagerieController::class, 'nextcloud'], ['nom' => 'messagerie.reglages.nextcloud'] + $configurer);
         $routes->post('/admin/messagerie/prefixe', [MessagerieController::class, 'prefixe'], ['nom' => 'messagerie.reglages.prefixe'] + $configurer);
         $routes->post('/admin/messagerie/secret', [MessagerieController::class, 'secret'], ['nom' => 'messagerie.reglages.secret'] + $configurer);

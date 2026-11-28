@@ -9,6 +9,7 @@ use PortailAsso\Core\Http\Controller\ControleurAbstrait;
 use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
+use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Kernel\Traducteur;
 use PortailAsso\Core\Kernel\Vues;
@@ -18,6 +19,7 @@ use PortailAsso\Core\Service\Identite\GestionGroupes;
 use PortailAsso\Core\Service\Identite\GroupesTransmis;
 use PortailAsso\Modules\Messagerie\Infrastructure\DiffusionDepot;
 use PortailAsso\Modules\Messagerie\Service\ReglagesMessagerie;
+use PortailAsso\Modules\Messagerie\Talk\CadreNextcloud;
 use PortailAsso\Modules\Messagerie\Talk\ClientTalk;
 use PortailAsso\Modules\Messagerie\Talk\ConversationTalk;
 use PortailAsso\Modules\Messagerie\Talk\DestinationTalk;
@@ -47,16 +49,41 @@ final class MessagerieController extends ControleurAbstrait
     public function ouvrir(Request $requete): Response
     {
         $adresse = $this->reglages->adresse();
-        if ('' !== $adresse) {
-            return Response::redirection($adresse.'/apps/spreed');
+        if ('' === $adresse) {
+            return $this->vues->reponse('@messagerie/non_configuree.html.twig', [], $requete);
+        }
+        $talk = CadreNextcloud::adresse($adresse, $this->reglages->fournisseur());
+        $origine = CadreNextcloud::origine($adresse);
+        if (CadreNextcloud::AFFICHAGE_ONGLET === $this->reglages->affichage() || null === $origine) {
+            return Response::redirection($talk);
         }
 
-        return $this->vues->reponse('@messagerie/non_configuree.html.twig', [], $requete);
+        // Talk dans le portail (ADR 0028) : la barre du portail reste visible ; seule l'origine de Nextcloud est admise dans le cadre.
+        return $this->vues->reponse('@messagerie/integree.html.twig', ['talk' => $talk, 'talk_direct' => CadreNextcloud::adresse($adresse, null), 'pleine_page' => true], $requete)
+            ->avecEntete(SecurityHeadersMiddleware::CADRE, $origine);
     }
 
     public function reglages(Request $requete): Response
     {
         return $this->page($requete, [], 200);
+    }
+
+    public function affichage(Request $requete): Response
+    {
+        $saisie = ['affichage' => self::texte($requete, 'affichage'), 'fournisseur' => self::texte($requete, 'fournisseur')];
+        $erreurs = $this->reglages->enregistrerAffichage($saisie, $this->utilisateur($requete));
+
+        return [] === $erreurs ? $this->rediriger($requete, '/admin/messagerie#affichage', 'messagerie.messages.enregistre') : $this->page($requete, $erreurs, 422, $saisie);
+    }
+
+    /** Lit les en-têtes de Nextcloud et dit si le portail peut l'afficher, avec les lignes à ajouter sinon. */
+    public function verifierAffichage(Request $requete): Response
+    {
+        if ('' === $this->reglages->adresse()) {
+            return $this->rediriger($requete, '/admin/messagerie#affichage', 'messagerie.erreurs.non_configuree', 'erreur');
+        }
+
+        return $this->page($requete, [], 200, [], null, $this->reglages->verifierAffichage($this->emetteur->adresse($requete)));
     }
 
     public function nextcloud(Request $requete): Response
@@ -120,8 +147,9 @@ final class MessagerieController extends ControleurAbstrait
     /**
      * @param array<string, mixed> $erreurs
      * @param array<string, string> $saisie
+     * @param ?array<string, mixed> $verification résultat de verifierAffichage()
      */
-    private function page(Request $requete, array $erreurs, int $statut, array $saisie = [], ?string $secret = null): Response
+    private function page(Request $requete, array $erreurs, int $statut, array $saisie = [], ?string $secret = null, ?array $verification = null): Response
     {
         $adresse = $this->reglages->adresse();
         $origine = '' !== $adresse ? ReglesApplication::origineDe($adresse) : null;
@@ -151,6 +179,10 @@ final class MessagerieController extends ControleurAbstrait
             'evenements' => $evenements,
             'envois' => $this->evenements->recents(DestinationTalk::ID),
             'erreurs' => $erreurs,
+            'affichage' => $saisie['affichage'] ?? $this->reglages->affichage(),
+            'fournisseur' => $saisie['fournisseur'] ?? (string) $this->reglages->fournisseur(),
+            'verification' => $verification,
+            'lignes_apache' => CadreNextcloud::lignesApache((string) CadreNextcloud::origine($this->emetteur->adresse($requete))),
         ], $requete, $statut);
     }
 
