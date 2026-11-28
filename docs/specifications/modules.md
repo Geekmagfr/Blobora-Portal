@@ -186,7 +186,7 @@ Plusieurs mentions se cumulent. Une icône rappelle chaque mention et son libell
 | Bouton | Visible si | Mène à |
 |---|---|---|
 | **Ouvrir** | module actif, avec un espace, et l'administrateur a accès à sa page d'arrivée | la page d'arrivée de l'espace (déjà calculée par `ModuleRegistry::espaces()`) ; pour un espace externe, l'application externe |
-| **Configurer** | module actif et route `<id>.reglages` déclarée | la page de réglages du module. Le **Stock** reçoit une page « Réglages du Stock » qui regroupe ses listes, champs personnalisés, lieux et familles (phase 42) |
+| **Configurer** | module actif, et route `<id>.reglages` déclarée ou entrée de menu en administration | la page de réglages du module ; à défaut de `<id>.reglages`, sa première page déclarée en administration. **Réalisé en phase 42** : pour le Stock, c'est la page **Référentiels du stock**, qui regroupe déjà familles, catégories, lieux et listes ; aucune page nouvelle n'a été nécessaire |
 | **Documentation** | le module a une aide embarquée (`dossierAide()`) **et** le module Aide est actif ; sinon `liens.documentation` s'il existe ; sinon masqué | la page d'accueil de l'aide du module (`aide_url(<aide>)`). **Module inactif** : seule la page de présentation (`_composant.md` + l'article `presentation.md` s'il existe) reste lisible par un administrateur (exception au registre d'aide, §5.6) |
 | *Version* | toujours | texte « Version 1.5.0 » à côté de Documentation ; en cas de mise à jour, la version disponible s'affiche en badge |
 | **Personnaliser** | module actif, au moins un gabarit personnalisable déclaré, **et** éditeur de gabarits livré (jalon 9) | la liste des gabarits du module (état d'origine ou modifié, Remettre à l'origine). Réservé : non affiché dans ce jalon |
@@ -243,7 +243,7 @@ Chaque activation, désactivation, approbation de clé d'auteur et acceptation d
 
 ### 7.4. Actions par lot
 
-- Une case de sélection par carte et une case « Tout sélectionner ». La barre propose **Activer** et **Désactiver** (puis **Mettre à jour** au jalon 9).
+- *(Phase 43.)* Une case de sélection par carte et une case « Tout sélectionner ». La barre propose **Activer** et **Désactiver** (puis **Mettre à jour** au jalon 9).
 - Le lot est validé d'un bloc : l'ordre suit les dépendances (`ModuleRegistry::activer()`), et une seule confirmation réunit les conséquences de tous les modules. Pour un lot qui contient un module tiers, la réauthentification est demandée une seule fois.
 - Le résultat est affiché module par module (activé, refusé avec sa raison).
 - Le tout est un simple formulaire `POST` avec jeton CSRF et fonctionne sans JavaScript.

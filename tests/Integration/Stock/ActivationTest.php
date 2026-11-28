@@ -20,10 +20,12 @@ final class ActivationTest extends PortailInstalle
         $admin = $this->navigateur([new ModuleStock()]);
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
         $parametres = $admin->get('/admin/parametres/modules');
-        self::assertStringContainsString('name="modules[]" value="stock"', $parametres->corps());
+        self::assertStringContainsString('href="/admin/parametres/modules/stock/activer"', $parametres->corps(), 'carte du module inactif (phase 42)');
         self::assertSame(404, $admin->get('/stock/referentiels')->statut(), 'inactif : routes absentes');
 
-        $activation = $admin->post('/admin/parametres/modules', ['modules' => ['stock']], true, '/admin/parametres/modules');
+        $confirmation = $admin->get('/admin/parametres/modules/stock/activer');
+        self::assertStringContainsString('ajoute des tables à la base', $confirmation->corps(), 'la mise à jour est annoncée');
+        $activation = $admin->post('/admin/parametres/modules/stock/activer', [], true, '/admin/parametres/modules/stock/activer');
         self::assertSame(303, $activation->statut());
         self::assertSame('/mise-a-jour', $activation->entete('Location'));
         self::assertSame(503, $admin->get('/')->statut(), 'maintenance tant que les migrations du module attendent');
@@ -35,8 +37,8 @@ final class ActivationTest extends PortailInstalle
         self::assertStringContainsString('href="/stock/referentiels"', $admin->get('/admin')->corps());
         self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE entite_type = 'parametre' AND champ = 'modules.actifs'")->fetchColumn());
 
-        $admin->get('/admin/parametres/modules');
-        self::assertSame(303, $admin->post('/admin/parametres/modules', [], true, '/admin/parametres/modules')->statut());
+        self::assertStringContainsString('Vos données sont conservées', $admin->get('/admin/parametres/modules/stock/desactiver')->corps());
+        self::assertSame(303, $admin->post('/admin/parametres/modules/stock/desactiver', [], true, '/admin/parametres/modules/stock/desactiver')->statut());
         $accueil = $admin->get('/');
         self::assertSame(200, $accueil->statut());
         self::assertStringNotContainsString('/stock/referentiels', $admin->get('/admin')->corps());

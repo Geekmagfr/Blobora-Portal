@@ -365,6 +365,14 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - article d'aide administrateur « Catalogue des versions : hébergement et signature », avec bouton Copier sur chaque bloc ; l'hôte virtuel fourni passe `apache2ctl configtest` avant et après l'obtention du certificat (AUTO pour l'article ; hôte virtuel testé sur Apache 2.4.58 pendant la phase) ;
   - sur le VPS : icônes lisibles sur téléphone et ordinateur (menu, barre du bas, accueil, centre d'aide) ; bouton Copier de l'article (VPS).
 
+- **Phase 42** — page Modules en cartes, version 1.12.0 (`PageModulesTest`, `ActivationTest`) :
+  - une carte par module : icône, nom, description, auteur avec lien, version, pastilles Actif / Inactif / Officiel / Indisponible, accès calculé (rôle minimal de la matrice, Public, Administration seulement), dépendances et modules qui en dépendent ; onglets Tous / Actifs / Inactifs ; carte du noyau avec sa version (AUTO) ;
+  - boutons : Ouvrir (espace du module), Configurer (`<id>.reglages` ou première page d'administration du module), Documentation (aide du module ; présentation seule pour un module inactif) (AUTO) ;
+  - activer passe par une confirmation qui nomme les dépendances activées en même temps et annonce la mise à jour de la base ; désactiver liste ce qui disparaît et désactive en cascade les modules dépendants ; données conservées ; tout est journalisé (AUTO) ;
+  - présentation d'un module inactif (`/aide/<id>?depuis=modules`) réservée à `core.module.gerer` ; le centre d'aide l'ignore toujours (AUTO) ;
+  - un manifeste invalide rend le module indisponible, jamais le portail (AUTO) ;
+  - sur le VPS : parcourir la page sur téléphone et ordinateur, désactiver puis réactiver la Caisse (Adhérents suit), ouvrir la présentation d'un module inactif (VPS).
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{# Présentation d'un module inactif, ouverte depuis Paramètres → Modules (docs/specifications/modules.md §5.6). #}
+{% block titre %}{{ composant.titre }} — {{ t('aide.presentation.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="aide">
+    <h1><span aria-hidden="true">{{ icone_module(composant.id, 24, '', composant.icone ?? '') }}</span> {{ composant.titre }}</h1>
+    <div class="alerte alerte--info"><p>{{ t('aide.presentation.inactif') }}</p></div>
+    {% if composant.resume %}<p class="aide-chapo">{{ composant.resume }}</p>{% endif %}
+    <div class="aide-article__corps">
+        {% include '@aide/_corps.html.twig' %}
+    </div>
+    {% if titres is not empty %}
+        <section class="aide-rubrique" aria-labelledby="aide-presentation-sommaire">
+            <h2 id="aide-presentation-sommaire">{{ t('aide.presentation.articles', {nombre: titres|length}) }}</h2>
+            <ul class="aide-liste">
+                {% for titre in titres %}<li>{{ titre }}</li>{% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    <p class="actions">
+        <a class="bouton" href="/admin/parametres/modules/{{ composant.id }}/activer"><span aria-hidden="true">✓</span> {{ t('aide.presentation.activer', {module: composant.titre}) }}</a>
+        <a class="bouton bouton--secondaire" href="/admin/parametres/modules#module-{{ composant.id }}"><span aria-hidden="true">←</span> {{ t('aide.presentation.retour') }}</a>
+    </p>
+</div>
+{% endblock %}

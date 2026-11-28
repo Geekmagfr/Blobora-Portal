@@ -697,3 +697,50 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 @media print { .aide-code__copier { display: none; } .aide-texte pre { background: none; color: inherit; border: 1px solid var(--couleur-bordure); white-space: pre-wrap; } }
 /* Sur un bouton plein (fond vert), l'icône en couleurs est posée sur une pastille claire : contraste garanti (§3.3). */
 .bouton:not(.bouton--secondaire):not(.bouton--clair) .icone-module { padding: 2px; background: #fff; border-radius: 4px; box-sizing: content-box; }
+
+/* Phase 42 : page Modules en cartes, façon « Extensions » de Paheko (docs/specifications/modules.md §5, maquettes docs/maquettes/modules/). */
+.pastille-icone { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 80px; height: 80px; border-radius: 14px; background: var(--couleur-surface); border: 1px solid var(--couleur-bordure); }
+.pastille-icone--petite { width: 48px; height: 48px; border-radius: 10px; vertical-align: middle; }
+.modules-noyau { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 1rem 0; padding: .75rem var(--espace); border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); background: var(--couleur-fond); }
+.modules-noyau__texte { flex: 1 1 14rem; min-width: 0; }
+.modules-noyau__titre { margin: 0; font-size: 1rem; }
+.modules-noyau__detail { margin: 0; color: var(--couleur-attenue); font-size: .9375rem; }
+.onglets { flex-wrap: nowrap; overflow-x: auto; }
+.onglets a { gap: .4rem; white-space: nowrap; }
+.compteur { font-size: .75rem; font-weight: 700; padding: 0 .45rem; border-radius: 999px; background: var(--couleur-surface); border: 1px solid var(--couleur-bordure); }
+.cartes-modules { list-style: none; margin: 0 0 1.5rem; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
+.module { display: grid; grid-template-columns: auto 1fr auto; gap: .25rem 1rem; align-items: start; padding: var(--espace); border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); background: var(--couleur-fond); scroll-margin-top: 1rem; }
+.module > .pastille-icone { grid-row: 1 / 3; }
+.module__corps { min-width: 0; }
+.module__nom { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; font-size: 1.25rem; }
+.module__description { margin: .25rem 0; }
+.module__meta { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: .15rem 0; font-size: .875rem; color: var(--couleur-attenue); }
+.module__boutons { grid-column: 2 / 3; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.module__cote { grid-column: 3 / 4; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.module__raison { margin: .5rem 0 0; font-size: .875rem; }
+.module--inactif { background: #fafbfa; }
+.module--inactif .module__nom > span:first-child { color: var(--couleur-attenue); }
+.module--inactif .pastille-icone .icone-module { filter: saturate(.35); }
+.module .bouton--petit { min-height: 40px; padding: .25rem .75rem; }
+.badge { display: inline-flex; align-items: center; gap: .25rem; padding: .05rem .5rem; border-radius: 999px; border: 1px solid transparent; font-size: .75rem; font-weight: 700; }
+.badge--actif { background: var(--couleur-succes-fond); color: var(--couleur-succes); border-color: #a9d4ba; }
+.badge--inactif { background: var(--couleur-surface); color: var(--couleur-attenue); border-color: var(--couleur-bordure); }
+.badge--officiel { background: #eaf2fb; color: #163f69; border-color: #a9c4e2; }
+.badge--erreur { background: var(--couleur-erreur-fond); color: var(--couleur-erreur); border-color: #e6a5a7; }
+.badge--maj { background: var(--couleur-alerte-fond); color: var(--couleur-alerte); border-color: #e3c37a; }
+.confirmation-module { max-width: 40rem; }
+.confirmation-module h1 { display: flex; align-items: center; gap: .75rem; }
+.consequences { padding-left: 1.25rem; }
+.consequences li { margin: .3rem 0; }
+@media (max-width: 47.99rem) {
+    .module { grid-template-columns: auto 1fr; gap: .5rem .75rem; padding: .75rem; }
+    .module > .pastille-icone { grid-row: 1; width: 56px; height: 56px; border-radius: 10px; }
+    .module > .pastille-icone .icone-module { width: 40px; height: 40px; }
+    .module__corps { grid-column: 1 / 3; }
+    .module__nom { font-size: 1.125rem; }
+    .module__boutons { grid-column: 1 / 3; display: grid; grid-template-columns: 1fr 1fr; }
+    .module__boutons .bouton { justify-content: center; }
+    .module__cote { grid-column: 2 / 3; grid-row: 1; flex-direction: row; justify-content: flex-end; align-items: center; }
+    .confirmation-module .actions { flex-direction: column-reverse; }
+    .confirmation-module .actions .bouton { justify-content: center; }
+}

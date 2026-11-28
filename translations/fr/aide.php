@@ -31,6 +31,13 @@ return [
         'reserve_gestionnaire' => 'Réservé aux gestionnaires et aux administrateurs',
         'reserve_admin' => 'Réservé aux administrateurs',
     ],
+    'presentation' => [
+        'titre' => 'Présentation',
+        'inactif' => 'Ce module n\'est pas activé sur votre portail. Voici sa présentation, pour décider de l\'activer ; son aide complète apparaîtra une fois le module activé.',
+        'articles' => 'Son aide en ligne ({nombre} articles)',
+        'activer' => 'Activer {module}…',
+        'retour' => 'Retour aux modules',
+    ],
     'code' => [
         'copier' => 'Copier',
         'copie' => 'Copié ✓',

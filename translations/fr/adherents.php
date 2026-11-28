@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'module' => [
         'nom' => 'Adhérents',
-        'description' => 'Adhésions et renouvellements, membres à relancer, annuaire consenti. Nécessite la Caisse.',
+        'description' => 'Adhésions et renouvellements, membres à relancer, annuaire consenti.',
     ],
     'espace' => [
         'libelle' => 'Adhérents',

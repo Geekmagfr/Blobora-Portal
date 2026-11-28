@@ -7,8 +7,10 @@ namespace PortailAsso\Core\Service;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\EtatModulesDepot;
+use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use Psr\Log\NullLogger;
 
 /**
  * Activation des modules (paramètre `modules.actifs`, journalisé par ParametreDepot),
@@ -60,15 +62,22 @@ final class GestionModules
         return $nouveaux;
     }
 
-    /** @param list<string> $ids */
+    /**
+     * Vrai si l'un de ces modules a des migrations **pas encore appliquées** : un module
+     * réactivé dont les tables existent déjà ne repasse pas par l'écran Mettre à jour.
+     *
+     * @param list<string> $ids
+     */
     public function ontDesMigrations(array $ids): bool
     {
+        $dossiers = [];
         foreach ($ids as $id) {
-            if (null !== $this->modules->module($id)->dossierMigrations()) {
-                return true;
+            $dossier = $this->modules->module($id)->dossierMigrations();
+            if (null !== $dossier) {
+                $dossiers[$id] = $dossier;
             }
         }
 
-        return false;
+        return [] !== $dossiers && [] !== (new Migrateur($this->connexion, $dossiers, new NullLogger()))->enAttente();
     }
 }

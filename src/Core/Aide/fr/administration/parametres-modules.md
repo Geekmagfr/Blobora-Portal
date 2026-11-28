@@ -3,9 +3,9 @@ titre: Paramètres généraux et modules
 resume: Nom et logo de l'association, données et confidentialité, connexion, exports, et activation des modules.
 ordre: 30
 role_min: admin
-routes: [core.parametres, core.parametres.association, core.parametres.donnees, core.parametres.connexion, core.parametres.exports, core.parametres.modules]
+routes: [core.parametres, core.parametres.association, core.parametres.donnees, core.parametres.connexion, core.parametres.exports]
 mots_cles: [modules, activer, logo, session, déconnexion, conservation, corbeille, csv]
-voir_aussi: [core.administration.catalogue-versions]
+voir_aussi: [core.administration.modules, core.administration.catalogue-versions]
 ---
 ## Le sommaire
 
@@ -27,10 +27,6 @@ Le nom de l'association, et son logo, affiché dans l'en-tête et sur la page de
 - **Connexion** : déconnexion automatique après inactivité. Une durée courte est utile sur les appareils partagés de l'atelier.
 - **Exports** : séparateur des fichiers CSV. Le point-virgule s'ouvre directement dans LibreOffice et Excel en français.
 
-## Activer ou désactiver un module
+## Modules
 
-Dans **Modules**, cochez les modules à utiliser : Stock, Caisse, Adhérents (qui demande la Caisse), Messagerie, Aide… Après l'activation, le portail applique la mise à jour de la base si besoin. Les liens **Réglages du module** mènent aux réglages propres à chacun.
-
-Désactiver un module masque ses écrans, ses menus **et son aide**, sans toucher aux données : en le réactivant, tout revient. Chaque activation, désactivation et changement de version d'un module est noté dans le **journal**.
-
-Chaque module a sa propre **icône**, la même dans le menu, la barre du bas, l'accueil et l'aide. Une prochaine version présentera les modules en cartes, avec leur auteur, leur version et l'annonce des mises à jour (voir l'article sur le catalogue des versions).
+La tuile **Modules** ouvre la page des modules : une carte par module, avec son auteur, sa version, son accès, et les boutons **Ouvrir**, **Configurer**, **Documentation**, **Activer** ou **Désactiver**. Voir l'article dédié.
