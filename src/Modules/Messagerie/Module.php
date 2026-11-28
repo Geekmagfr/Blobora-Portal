@@ -25,21 +25,6 @@ final class Module extends ModuleAbstrait
 {
     public const ID = 'messagerie';
 
-    public function id(): string
-    {
-        return self::ID;
-    }
-
-    public function libelle(): string
-    {
-        return 'messagerie.module.nom';
-    }
-
-    public function version(): string
-    {
-        return '1.2.0';
-    }
-
     public function permissions(): array
     {
         return Permissions::toutes();
@@ -53,7 +38,7 @@ final class Module extends ModuleAbstrait
     public function espace(): array
     {
         // Talk s'affiche dans le portail (ADR 0028) ; ses réglages vont en Administration.
-        return ['libelle' => 'messagerie.navigation.messagerie', 'icone' => '💬', 'ordre' => 60, 'barre' => 30, 'route' => 'messagerie.ouvrir'];
+        return ['libelle' => 'messagerie.navigation.messagerie', 'ordre' => 60, 'barre' => 30, 'route' => 'messagerie.ouvrir'];
     }
 
     public function menu(): array
@@ -61,7 +46,7 @@ final class Module extends ModuleAbstrait
         return [
             ['libelle' => 'messagerie.navigation.messagerie', 'route' => 'messagerie.ouvrir', 'permission' => Permissions::ACCEDER, 'ordre' => 60],
             ['libelle' => 'messagerie.navigation.reglages', 'route' => 'messagerie.reglages', 'permission' => Permissions::CONFIGURER, 'ordre' => 61,
-                'section' => 'administration', 'icone' => '💬', 'resume' => 'messagerie.navigation.reglages_resume', 'prefixe' => '/admin/messagerie'],
+                'section' => 'administration', 'resume' => 'messagerie.navigation.reglages_resume', 'prefixe' => '/admin/messagerie'],
         ];
     }
 
@@ -77,7 +62,7 @@ final class Module extends ModuleAbstrait
 
     public function actionsRapides(): array
     {
-        return [['libelle' => 'messagerie.actions_rapides.ouvrir', 'route' => 'messagerie.ouvrir', 'icone' => '💬', 'ordre' => 60]];
+        return [['libelle' => 'messagerie.actions_rapides.ouvrir', 'route' => 'messagerie.ouvrir', 'ordre' => 60]];
     }
 
     public function routes(RouteCollection $routes): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'module' => [
         'nom' => 'Caisse',
+        'description' => 'Encaissements sur le terrain, caisses, remises en banque et envoi des écritures à Paheko.',
     ],
     'espace' => [
         'libelle' => 'Caisse',

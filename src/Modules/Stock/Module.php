@@ -70,21 +70,6 @@ final class Module extends ModuleAbstrait
 
     public const ID = 'stock';
 
-    public function id(): string
-    {
-        return self::ID;
-    }
-
-    public function libelle(): string
-    {
-        return 'stock.module.nom';
-    }
-
-    public function version(): string
-    {
-        return '1.5.0';
-    }
-
     public function permissions(): array
     {
         return Permissions::toutes();
@@ -97,7 +82,7 @@ final class Module extends ModuleAbstrait
 
     public function espace(): array
     {
-        return ['libelle' => 'stock.espace.libelle', 'libelle_court' => 'stock.espace.court', 'icone' => '🚲', 'ordre' => 20];
+        return ['libelle' => 'stock.espace.libelle', 'libelle_court' => 'stock.espace.court', 'ordre' => 20];
     }
 
     public function menu(): array
@@ -111,7 +96,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'stock.navigation.atelier', 'route' => 'stock.atelier', 'permission' => Permissions::INTERVENTION_CONSULTER, 'ordre' => 26],
             ['libelle' => 'stock.navigation.statistiques', 'route' => 'stock.statistiques', 'permission' => Permissions::STATISTIQUES_CONSULTER, 'ordre' => 45],
             ['libelle' => 'stock.navigation.referentiels', 'route' => 'stock.referentiels', 'permission' => Permissions::REFERENTIELS_GERER, 'ordre' => 50,
-                'section' => 'administration', 'icone' => '🗂', 'resume' => 'stock.navigation.referentiels_resume', 'prefixe' => '/stock/'],
+                'section' => 'administration', 'resume' => 'stock.navigation.referentiels_resume', 'prefixe' => '/stock/'],
         ];
     }
 
@@ -129,8 +114,8 @@ final class Module extends ModuleAbstrait
     public function actionsRapides(): array
     {
         return [
-            ['libelle' => 'stock.actions_rapides.objet', 'route' => 'stock.objets.nouveau', 'icone' => '➕', 'ordre' => 10],
-            ['libelle' => 'stock.actions_rapides.pret', 'route' => 'stock.prets.nouveau', 'icone' => '↗', 'ordre' => 20],
+            ['libelle' => 'stock.actions_rapides.objet', 'route' => 'stock.objets.nouveau', 'ordre' => 10],
+            ['libelle' => 'stock.actions_rapides.pret', 'route' => 'stock.prets.nouveau', 'ordre' => 20],
         ];
     }
 

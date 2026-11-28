@@ -23,6 +23,12 @@ interface ModuleInterface
     /** @return array<string, string> contraintes : ['core' => '>=0.1', 'stock' => '>=0.2'] */
     public function dependances(): array;
 
+    /**
+     * Manifeste déclaratif `module.json` (nom, description, icône, auteur, licence,
+     * liens… ; ADR 0036), ou null pour un module sans manifeste (modules de test).
+     */
+    public function manifeste(): ?Manifeste;
+
     /** Enregistre les routes du module ; le noyau a déjà ouvert un groupe portant le composant. */
     public function routes(RouteCollection $routes): void;
 
