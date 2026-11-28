@@ -1,0 +1,21 @@
+{
+    "id": "caisse",
+    "version": "1.3.0",
+    "nom": "caisse.module.nom",
+    "description": "caisse.module.description",
+    "icone": "icone.svg",
+    "auteur": {
+        "nom": "Eric Fourchon",
+        "url": "https://geekmag.fr"
+    },
+    "licence": "AGPL-3.0-or-later",
+    "noyau": ">=1.11 <2",
+    "contrat": 1,
+    "liens": {
+        "depot": "https://github.com/Geekmagfr/portail-asso",
+        "signaler": "https://github.com/Geekmagfr/portail-asso/issues"
+    },
+    "services_externes": [
+        "Paheko"
+    ]
+}

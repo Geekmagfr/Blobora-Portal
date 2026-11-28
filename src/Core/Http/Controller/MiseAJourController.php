@@ -6,6 +6,7 @@ namespace PortailAsso\Core\Http\Controller;
 
 use PortailAsso\Core\Domain\Securite\Role;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Persistence\EtatModulesDepot;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\MigrationException;
 use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
@@ -14,6 +15,7 @@ use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
 use PortailAsso\Core\Kernel\Http\Request;
 use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Kernel\Vues;
 use PortailAsso\Core\Service\Authentification;
 use Psr\Log\LoggerInterface;
@@ -36,6 +38,8 @@ final class MiseAJourController extends ControleurAbstrait
         private readonly TentativeDepot $tentatives,
         private readonly ParametreDepot $parametres,
         private readonly LoggerInterface $logger,
+        private readonly EtatModulesDepot $etats,
+        private readonly ModuleRegistry $modules,
     ) {
     }
 
@@ -72,6 +76,7 @@ final class MiseAJourController extends ControleurAbstrait
         try {
             $appliquees = $this->migrateur->appliquer();
             $this->parametres->ecrire('app.version_schema', Kernel::VERSION, $administrateur);
+            $this->etats->synchroniserVersions($this->modules, $administrateur);
         } catch (MigrationException $e) {
             $erreur = $e->conseilReprise();
             $this->logger->error('Mise à jour web interrompue : {message}', ['message' => $e->getMessage(), 'exception' => $e]);

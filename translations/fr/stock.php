@@ -6,6 +6,7 @@ declare(strict_types=1);
 return [
     'module' => [
         'nom' => 'Stock',
+        'description' => 'Vélos, accessoires et pièces : enregistrer, prêter, réparer, inventorier, vendre.',
     ],
     'espace' => [
         'libelle' => 'Stock et atelier',

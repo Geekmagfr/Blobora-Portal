@@ -47,7 +47,7 @@
         </article>
 
         <details class="aide-arbre" open>
-            <summary>{% if composant.icone %}<span aria-hidden="true">{{ composant.icone }}</span> {% endif %}{{ t('aide.article.dans_composant', {composant: composant.titre}) }}</summary>
+            <summary><span aria-hidden="true">{{ icone_module(composant.id, 24, '', composant.icone ?? '') }}</span> {{ t('aide.article.dans_composant', {composant: composant.titre}) }}</summary>
             {% for rubrique in rubriques %}
                 {% if rubrique.titre %}<p class="aide-arbre__rubrique">{{ rubrique.titre }}</p>{% endif %}
                 <ul>

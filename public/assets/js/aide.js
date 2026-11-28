@@ -90,3 +90,68 @@
         ouvrir();
     });
 })();
+
+/*
+ * Bouton « Copier » sur les blocs de code des articles d'aide (commandes, fichiers de
+ * configuration). Sans script, le texte reste sélectionnable à la main. Les libellés
+ * viennent des attributs data-* posés par le gabarit (chaînes dans translations/).
+ * Les articles chargés plus tard dans le panneau sont équipés aussi (MutationObserver).
+ */
+(() => {
+    const equiper = (racine) => {
+        racine.querySelectorAll('.aide-texte[data-copier] pre').forEach((bloc) => {
+            if (bloc.parentElement && bloc.parentElement.classList.contains('aide-code')) {
+                return;
+            }
+            const texte = bloc.closest('.aide-texte');
+            const enveloppe = document.createElement('div');
+            enveloppe.className = 'aide-code';
+            bloc.replaceWith(enveloppe);
+            enveloppe.append(bloc);
+
+            const bouton = document.createElement('button');
+            bouton.type = 'button';
+            bouton.className = 'bouton bouton--secondaire aide-code__copier';
+            const libelle = texte.dataset.copier || 'Copier';
+            bouton.textContent = libelle;
+            const annonce = document.createElement('span');
+            annonce.className = 'visuellement-cache';
+            annonce.setAttribute('aria-live', 'polite');
+            enveloppe.append(bouton, annonce);
+
+            const signaler = (message) => {
+                bouton.textContent = message;
+                annonce.textContent = message;
+                window.setTimeout(() => {
+                    bouton.textContent = libelle;
+                    annonce.textContent = '';
+                }, 2500);
+            };
+
+            bouton.addEventListener('click', async () => {
+                const contenu = (bloc.querySelector('code') || bloc).textContent.replace(/\n$/, '');
+                try {
+                    await navigator.clipboard.writeText(contenu);
+                    signaler(texte.dataset.copie || '✓');
+                } catch (e) {
+                    // Presse-papiers refusé (page non sécurisée, navigateur ancien) : on sélectionne le texte.
+                    const selection = window.getSelection();
+                    const plage = document.createRange();
+                    plage.selectNodeContents(bloc);
+                    selection.removeAllRanges();
+                    selection.addRange(plage);
+                    signaler(texte.dataset.copieEchec || '');
+                }
+            });
+        });
+    };
+
+    equiper(document);
+    new MutationObserver((changements) => {
+        changements.forEach((changement) => changement.addedNodes.forEach((noeud) => {
+            if (noeud instanceof Element) {
+                equiper(noeud);
+            }
+        }));
+    }).observe(document.body, { childList: true, subtree: true });
+})();

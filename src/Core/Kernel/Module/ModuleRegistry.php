@@ -133,24 +133,37 @@ final class ModuleRegistry
         return null;
     }
 
-    /** Contrainte minimale ">=x.y[.z]" ou "*". */
+    /**
+     * Contrainte de version : "*", ">=1.2", ou plusieurs bornes séparées par des
+     * espaces, toutes requises (">=1.11 <2"). Opérateurs : >=, >, <=, <, =.
+     */
     public static function satisfait(string $version, string $contrainte): bool
     {
         $contrainte = trim($contrainte);
         if ('' === $contrainte || '*' === $contrainte) {
             return true;
         }
-        if (1 === preg_match('/^>=\s*(\d+(?:\.\d+){0,2})$/', $contrainte, $m)) {
-            return version_compare(self::normaliser($version), self::normaliser($m[1]), '>=');
+        $bornes = preg_split('/\s+(?=[<>=])/', $contrainte) ?: [];
+        foreach ($bornes as $borne) {
+            if (1 !== preg_match('/^(>=|<=|>|<|=)\s*(\d+(?:\.\d+){0,2})$/', trim($borne), $m)) {
+                throw new \InvalidArgumentException(sprintf('Contrainte de version non prise en charge : "%s".', $contrainte));
+            }
+            $operateur = '=' === $m[1] ? '==' : $m[1];
+            if (!version_compare(self::normaliser($version), self::normaliser($m[2]), $operateur)) {
+                return false;
+            }
         }
-        throw new \InvalidArgumentException(sprintf('Contrainte de version non prise en charge : "%s".', $contrainte));
+
+        return true;
     }
 
     private static function normaliser(string $version): string
     {
-        $version = (string) preg_replace('/[^0-9.].*$/', '', $version);
+        $version = rtrim((string) preg_replace('/[^0-9.].*$/', '', $version), '.');
+        $parties = '' === $version ? [] : explode('.', $version);
 
-        return '' === $version ? '0' : $version;
+        // « 2 » et « 2.0.0 » sont la même version : on complète à trois nombres.
+        return implode('.', array_pad(\array_slice($parties, 0, 3), 3, '0'));
     }
 
     /** @return array<string, ModuleInterface> */

@@ -77,6 +77,7 @@ use PortailAsso\Core\Service\GestionDemo;
 use PortailAsso\Core\Service\GestionListes;
 use PortailAsso\Core\Service\GestionTiers;
 use PortailAsso\Core\Service\GestionVues;
+use PortailAsso\Core\Service\IconesModules;
 use PortailAsso\Core\Service\Identite\Emetteur;
 use PortailAsso\Core\Service\Maintenance\ControleFichiersAbsents;
 use PortailAsso\Core\Service\Maintenance\ControleReferencesFichiers;
@@ -99,7 +100,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.10.0';
+    public const VERSION = '1.11.0';
 
     private readonly Container $conteneur;
 
@@ -210,6 +211,7 @@ final class Kernel
         $kernel = $this;
         // Libellés des opérations du journal : chaque composant nomme les siennes.
         $c->definir(LibellesJournal::class, static fn (Container $c): LibellesJournal => new LibellesJournal($c->get(Traducteur::class), static fn (): array => $c->get(ModuleRegistry::class)->idsActifs()));
+        $c->definir(IconesModules::class, static fn (Container $c): IconesModules => new IconesModules($c->get(ModuleRegistry::class), $racine));
         $c->definir(Vues::class, static function (Container $c) use ($racine, $env, $kernel): Vues {
             $cache = $racine.'/var/cache/twig';
             if (!is_dir($cache) && !@mkdir($cache, 0o750, true)) {
@@ -224,6 +226,7 @@ final class Kernel
             $vues->definirAssociation(static fn (): array => $kernel->association());
             $vues->definirAide(static fn (): FournisseurAideInterface => $c->get(FournisseurAideInterface::class));
             $vues->definirLibellesJournal(static fn (): LibellesJournal => $c->get(LibellesJournal::class));
+            $vues->definirIcones(static fn (): IconesModules => $c->get(IconesModules::class));
             foreach ($c->get(ModuleRegistry::class)->dossiersTemplates() as $id => $dossier) {
                 $vues->ajouterEspaceDeNoms($id, $dossier);
             }

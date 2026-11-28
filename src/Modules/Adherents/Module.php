@@ -28,26 +28,6 @@ final class Module extends ModuleAbstrait implements ContributeurCaisseInterface
 {
     public const ID = 'adherents';
 
-    public function id(): string
-    {
-        return self::ID;
-    }
-
-    public function libelle(): string
-    {
-        return 'adherents.module.nom';
-    }
-
-    public function version(): string
-    {
-        return '1.1.1';
-    }
-
-    public function dependances(): array
-    {
-        return ['core' => '>=1.10', 'caisse' => '>=1.2.1'];
-    }
-
     public function permissions(): array
     {
         return Permissions::toutes();
@@ -70,7 +50,7 @@ final class Module extends ModuleAbstrait implements ContributeurCaisseInterface
 
     public function espace(): array
     {
-        return ['libelle' => 'adherents.espace.libelle', 'libelle_court' => 'adherents.espace.court', 'icone' => '🪪', 'ordre' => 30, 'barre' => 90, 'route' => 'adherents.liste'];
+        return ['libelle' => 'adherents.espace.libelle', 'libelle_court' => 'adherents.espace.court', 'ordre' => 30, 'barre' => 90, 'route' => 'adherents.liste'];
     }
 
     public function menu(): array
@@ -80,7 +60,7 @@ final class Module extends ModuleAbstrait implements ContributeurCaisseInterface
             ['libelle' => 'adherents.navigation.adherer', 'route' => 'adherents.adherer', 'permission' => Permissions::ADHERER, 'ordre' => 31],
             ['libelle' => 'adherents.navigation.annuaire', 'route' => 'adherents.annuaire', 'permission' => Permissions::ANNUAIRE_VOIR, 'ordre' => 32],
             ['libelle' => 'adherents.navigation.reglages', 'route' => 'adherents.reglages', 'permission' => Permissions::CONFIGURER, 'ordre' => 30,
-                'section' => 'administration', 'icone' => '🪪', 'resume' => 'adherents.navigation.reglages_resume', 'prefixe' => '/admin/adherents'],
+                'section' => 'administration', 'resume' => 'adherents.navigation.reglages_resume', 'prefixe' => '/admin/adherents'],
         ];
     }
 
@@ -96,7 +76,7 @@ final class Module extends ModuleAbstrait implements ContributeurCaisseInterface
 
     public function actionsRapides(): array
     {
-        return [['libelle' => 'adherents.actions_rapides.adherer', 'route' => 'adherents.adherer', 'icone' => '🪪', 'permission' => Permissions::ADHERER, 'ordre' => 30]];
+        return [['libelle' => 'adherents.actions_rapides.adherer', 'route' => 'adherents.adherer', 'permission' => Permissions::ADHERER, 'ordre' => 30]];
     }
 
     public function taches(Container $conteneur): array

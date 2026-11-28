@@ -1,0 +1,119 @@
+# Développer un module pour portail-asso
+
+**Version du document :** 1.0 — 28 novembre 2026 (contrat de module 1, noyau ≥ 1.11)
+
+Ce guide s'adresse à toute personne qui écrit un module : l'équipe du projet comme un auteur extérieur. Il complète `src/Modules/README.md`, `ARCHITECTURE.md §2.1` et la spécification `docs/specifications/modules.md`.
+
+> **Modules d'autres auteurs.** Leur emplacement (`extensions/<id>/`), leur chargement et leurs niveaux de confiance arrivent en phase 43 (ADR 0037). La structure décrite ici est la même ; seuls le dossier et l'espace de noms PHP changeront.
+
+---
+
+## 1. Structure d'un module
+
+```
+src/Modules/<Nom>/
+├── module.json         # identité du module (obligatoire)
+├── icone.svg           # icône unique (obligatoire)
+├── Module.php          # classe Module : ce que le module apporte au portail
+├── Aide/fr/            # aide en ligne (modules/aide/SPECIFICATION.md)
+├── Http/  Domain/  Infrastructure/  Demo/  Service/
+migrations/<id>/NNNN_description.sql
+templates/modules/<id>/          # gabarits, espace de noms Twig "@<id>"
+translations/fr/<id>.php         # chaînes, dont <id>.module.nom et <id>.module.description
+```
+
+## 2. Le manifeste `module.json`
+
+Le manifeste se lit **sans exécuter le code** du module. La page Modules, le catalogue des versions et la vérification des archives s'en servent (ADR 0036).
+
+```json
+{
+    "id": "parrainage",
+    "version": "0.3.0",
+    "nom": "parrainage.module.nom",
+    "description": "parrainage.module.description",
+    "icone": "icone.svg",
+    "auteur": { "nom": "La Rustine", "url": "https://larustine.example" },
+    "licence": "AGPL-3.0-or-later",
+    "noyau": ">=1.11 <2",
+    "contrat": 1,
+    "dependances": { "adherents": ">=1.2" },
+    "liens": {
+        "depot": "https://example.org/parrainage",
+        "signaler": "https://example.org/parrainage/issues",
+        "documentation": "https://example.org/parrainage/doc"
+    },
+    "services_externes": []
+}
+```
+
+| Champ | Obligatoire | Règle |
+|---|---|---|
+| `id` | oui | minuscules, chiffres, `_`, 2 à 30 caractères ; c'est aussi le préfixe des tables (`<id>_`), des permissions (`<id>.`), des routes et des traductions. Doit correspondre au nom du dossier en minuscules |
+| `version` | oui | SemVer (`1.4.0`). **Seule source de la version** : ne pas redéfinir `version()` |
+| `nom`, `description` | oui | clé de traduction (`<id>.module.nom`) ou texte. La description tient en une phrase : le rôle du module, montré sur sa carte |
+| `icone` | oui | fichier SVG du dossier (§3) |
+| `auteur` | oui | `{ "nom": …, "url": "https://…" }` |
+| `licence` | oui | identifiant SPDX. Le portail est sous AGPL-3.0-or-later |
+| `noyau` | oui | versions du noyau acceptées : bornes séparées par une espace, toutes requises (`>=1.11 <2`). Opérateurs `>=`, `>`, `<=`, `<`, `=` ; `*` pour tout accepter |
+| `contrat` | oui | version de `ModuleInterface` visée. Aujourd'hui : `1` |
+| `dependances` | non | autres modules requis : `{ "caisse": ">=1.3" }`. Le noyau se déclare dans `noyau`, pas ici |
+| `desactivable` | non | `true` par défaut |
+| `aide` | non | composant d'aide (par défaut : `id`) |
+| `liens` | non | `site`, `depot`, `signaler`, `documentation` ; adresses `https://` |
+| `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 44) |
+| `services_externes` | non | services contactés (`"Paheko"`, `"Nextcloud Talk"`), pour la transparence et `PRIVACY.md` |
+| `espace_de_noms`, `cle_publique` | modules tiers | racine PSR-4 et clé de signature de l'auteur (phase 43) |
+
+Un champ inconnu est une erreur : cela protège des fautes de frappe.
+
+## 3. L'icône `icone.svg`
+
+- **Un seul fichier**, utilisé partout : espace, barre du bas, menu d'administration, actions rapides, aide, page Modules. Ne déclarez plus d'émoji dans `espace()`, `menu()` ou `actionsRapides()`.
+- **Couleurs** permises. Le dessin doit rester lisible à 20 px comme à 80 px : traits d'au moins 1,5 px à 24 px, peu de détails. Le portail pose l'icône sur une pastille de fond qui garantit le contraste (RGAA, 3:1).
+- `viewBox` carré (`0 0 48 48` recommandé), sans `width` ni `height` utiles (la page fixe la taille).
+- **Balises autorisées** : `svg`, `g`, `path`, `circle`, `rect`, `ellipse`, `line`, `polyline`, `polygon`, `defs`, `linearGradient`, `radialGradient`, `stop`, `title`. Couleurs par `fill`, `stroke`, `stop-color`. **Interdits** : scripts, `style`, gestionnaires `on…`, liens externes, images, textes. Tout le reste est retiré à l'affichage, et `modules:verifier` le signale comme une erreur.
+- Dans un gabarit : `{{ icone_module('<id>', 24) }}`. Un quatrième argument donne un texte de repli si l'icône manque.
+
+## 4. La classe `Module`
+
+```php
+namespace PortailAsso\Modules\Parrainage;
+
+use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
+
+final class Module extends ModuleAbstrait
+{
+    public function permissions(): array { … }
+    public function matrice(): array { … }
+    public function espace(): ?array { return ['libelle' => 'parrainage.espace.libelle', 'ordre' => 70]; }
+    // routes(), menu(), widgets(), tuiles(), aFaire(), taches()… : seulement ce que le module utilise.
+}
+```
+
+- **Étendez toujours `ModuleAbstrait`.** Il lit le manifeste (`id()`, `libelle()`, `version()`, `dependances()` : ne les redéfinissez pas). Il fournit aussi une valeur neutre pour chaque méthode du contrat : si le noyau ajoute une méthode à `ModuleInterface`, votre module reste compatible sans changement.
+- Le contrat ne passe à `2` qu'en cas de rupture réelle. Le noyau annonce les contrats qu'il accepte (`Manifeste::CONTRATS_ACCEPTES`).
+- Règles d'architecture (`CLAUDE.md §3`) : vos tables uniquement (préfixe `<id>_`), jamais celles d'un autre composant. Passez par les services du noyau (`TiersService`, `JournalWriter`, `FichierService`…). Vérifiez chaque permission côté serveur. Toute écriture produit sa ligne de journal dans la même transaction.
+
+## 5. Vérifier son module
+
+```bash
+php bin/console modules:verifier
+```
+
+La commande contrôle, sans base de données :
+
+- le manifeste et sa cohérence avec le dossier et la classe ;
+- l'héritage de `ModuleAbstrait` ;
+- la compatibilité du contrat et du noyau ;
+- l'icône (aucun élément retiré par l'assainissement) ;
+- les traductions du nom et de la description ;
+- les dépendances (présentes et dans la bonne version).
+
+La CI du projet la lance à chaque pull request. Lancez aussi `composer test`, `composer analyse` et `bin/console aide:verifier`.
+
+## 6. Publier une version
+
+1. Augmentez `version` dans `module.json` : correctif → dernier chiffre, évolution → chiffre du milieu. Ne passez jamais à la version majeure suivante sans décision explicite.
+2. Ajoutez la note des bénévoles dans `Aide/fr/nouveautes.md` et la ligne technique dans `CHANGELOG.md`.
+3. Le catalogue des versions (phase 44) annonce la nouvelle version aux portails installés. Pour le projet, sa publication et sa signature sont décrites dans l'article d'aide « Catalogue des versions : hébergement et signature » (Administration, rubrique Maintenance).

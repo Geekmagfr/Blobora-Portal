@@ -13,9 +13,44 @@ use PortailAsso\Core\Kernel\Http\RouteCollection;
  */
 abstract class ModuleAbstrait implements ModuleInterface
 {
+    private ?Manifeste $manifeste = null;
+    private bool $manifesteLu = false;
+
+    /**
+     * Manifeste `module.json` posé à côté de Module.php (ADR 0036), ou null.
+     *
+     * @throws ManifesteInvalide
+     */
+    public function manifeste(): ?Manifeste
+    {
+        if (!$this->manifesteLu) {
+            $this->manifeste = LecteurManifeste::dansDossier($this->dossierModule());
+            $this->manifesteLu = true;
+        }
+
+        return $this->manifeste;
+    }
+
+    public function id(): string
+    {
+        return $this->manifesteObligatoire()->id;
+    }
+
+    public function libelle(): string
+    {
+        return $this->manifesteObligatoire()->nom;
+    }
+
+    public function version(): string
+    {
+        return $this->manifesteObligatoire()->version;
+    }
+
     public function dependances(): array
     {
-        return ['core' => '>=0.1'];
+        $manifeste = $this->manifeste();
+
+        return null === $manifeste ? ['core' => '>=0.1'] : $manifeste->contraintes();
     }
 
     public function routes(RouteCollection $routes): void
@@ -150,6 +185,17 @@ abstract class ModuleAbstrait implements ModuleInterface
         $dossier = \dirname((string) (new \ReflectionClass($this))->getFileName()).'/Aide';
 
         return is_dir($dossier) ? $dossier : null;
+    }
+
+    /** Dossier du module : celui de sa classe Module.php. */
+    protected function dossierModule(): string
+    {
+        return \dirname((string) (new \ReflectionClass($this))->getFileName());
+    }
+
+    private function manifesteObligatoire(): Manifeste
+    {
+        return $this->manifeste() ?? throw new ManifesteInvalide($this->dossierModule().'/module.json', ['fichier absent : un module déclare son identité dans module.json']);
     }
 
     protected function racineProjet(): string

@@ -31,27 +31,6 @@ final class Module extends ModuleAbstrait
     /** Écriture à transmettre à la comptabilité (boîte d'envoi, destination Paheko seulement). */
     public const EVENEMENT_ECRITURE = 'caisse.ecriture';
 
-    public function id(): string
-    {
-        return self::ID;
-    }
-
-    public function libelle(): string
-    {
-        return 'caisse.module.nom';
-    }
-
-    public function version(): string
-    {
-        return '1.2.1';
-    }
-
-    /** Tâches au format de la 1.10 du noyau (icône, compte rendu rédigé). */
-    public function dependances(): array
-    {
-        return ['core' => '>=1.10'];
-    }
-
     public function permissions(): array
     {
         return Permissions::toutes();
@@ -70,7 +49,7 @@ final class Module extends ModuleAbstrait
 
     public function espace(): array
     {
-        return ['libelle' => 'caisse.espace.libelle', 'libelle_court' => 'caisse.espace.court', 'icone' => '💶', 'ordre' => 40, 'barre' => 90, 'route' => 'caisse.accueil'];
+        return ['libelle' => 'caisse.espace.libelle', 'libelle_court' => 'caisse.espace.court', 'ordre' => 40, 'barre' => 90, 'route' => 'caisse.accueil'];
     }
 
     public function menu(): array
@@ -80,7 +59,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'caisse.navigation.encaisser', 'route' => 'caisse.encaisser', 'permission' => Permissions::ENCAISSER, 'ordre' => 41],
             ['libelle' => 'caisse.navigation.remises', 'route' => 'caisse.remises', 'permission' => Permissions::REMETTRE, 'ordre' => 42],
             ['libelle' => 'caisse.navigation.reglages', 'route' => 'caisse.reglages', 'permission' => Permissions::CONFIGURER, 'ordre' => 40,
-                'section' => 'administration', 'icone' => '💶', 'resume' => 'caisse.navigation.reglages_resume', 'prefixe' => '/admin/caisse'],
+                'section' => 'administration', 'resume' => 'caisse.navigation.reglages_resume', 'prefixe' => '/admin/caisse'],
         ];
     }
 
@@ -96,7 +75,7 @@ final class Module extends ModuleAbstrait
 
     public function actionsRapides(): array
     {
-        return [['libelle' => 'caisse.actions_rapides.encaisser', 'route' => 'caisse.encaisser', 'icone' => '💶', 'permission' => Permissions::ENCAISSER, 'ordre' => 40]];
+        return [['libelle' => 'caisse.actions_rapides.encaisser', 'route' => 'caisse.encaisser', 'permission' => Permissions::ENCAISSER, 'ordre' => 40]];
     }
 
     public function evenements(): array

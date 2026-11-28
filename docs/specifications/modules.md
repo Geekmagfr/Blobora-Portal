@@ -277,6 +277,8 @@ Chaque activation, désactivation, approbation de clé d'auteur et acceptation d
 
 ### 10.1. Table `modules` (noyau)
 
+> **Réalisé en phase 41 avec un écart** : la liste des modules actifs **reste** `parametres.modules.actifs` (source unique, retour arrière vers 1.10 sans perte). La colonne `actif` n'existe donc pas, et `active_par` s'appelle `modifie_par`. Voir `DATABASE.md` §14.
+
 | Colonne | Type | Rôle |
 |---|---|---|
 | `id` | VARCHAR(30) PK | identifiant du module |

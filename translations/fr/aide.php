@@ -9,6 +9,7 @@ declare(strict_types=1);
 return [
     'module' => [
         'nom' => 'Aide en ligne',
+        'description' => 'Centre d\'aide et aide de chaque écran, limités aux modules actifs et à votre rôle.',
     ],
     'permissions' => [
         'consulter' => 'Consulter le centre d\'aide et l\'aide de chaque écran',
@@ -29,6 +30,11 @@ return [
         'dans_composant' => 'Aide : {composant}',
         'reserve_gestionnaire' => 'Réservé aux gestionnaires et aux administrateurs',
         'reserve_admin' => 'Réservé aux administrateurs',
+    ],
+    'code' => [
+        'copier' => 'Copier',
+        'copie' => 'Copié ✓',
+        'copie_echec' => 'Texte sélectionné : copiez-le avec Ctrl+C (ou ⌘+C)',
     ],
     'encadres' => [
         'astuce' => 'Astuce',

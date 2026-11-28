@@ -29,21 +29,6 @@ final class Module extends ModuleAbstrait
 {
     public const ID = 'aide';
 
-    public function id(): string
-    {
-        return self::ID;
-    }
-
-    public function libelle(): string
-    {
-        return 'aide.module.nom';
-    }
-
-    public function version(): string
-    {
-        return '1.0.0';
-    }
-
     public function permissions(): array
     {
         return Permissions::toutes();

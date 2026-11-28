@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 41 — Manifestes et icônes des modules (version 1.11.0)
+- **Manifeste `module.json`** pour chaque module, et **`src/Core/noyau.json`** pour le noyau : identifiant, version, nom, description, icône, auteur (Eric Fourchon, geekmag.fr), licence, noyau compatible (`>=1.11 <2`), contrat, dépendances, liens, services externes, adresses du catalogue des versions (ADR 0036). `ModuleAbstrait` y lit `id()`, `libelle()`, `version()` et `dependances()` : les modules ne les écrivent plus. Contraintes à plusieurs bornes (`>=1.11 <2`) comprises par `ModuleRegistry`.
+- **Icône unique par module**, dessinée pour le projet, en couleurs (dessins des maquettes validées), assainie avant affichage (`AssainisseurSvg` : ni script, ni gestionnaire, ni style, ni lien externe). La fonction de gabarit `icone_module()` remplace les émojis dans le menu, la barre du bas, l'accueil, l'administration, les actions rapides et le centre d'aide.
+- **Table `modules`** (migration `core/0014_modules`) : version installée, dates d'activation et de désactivation, auteur du dernier changement. Les modules actifs sont repris à la mise à jour. La liste des modules actifs reste dans les paramètres, pour un retour arrière sans perte. Journal : « Module activé », « Module désactivé », « Module mis à jour » (ancienne et nouvelle version).
+- **`bin/console modules:verifier`** (lancé par la CI) : manifestes, cohérence avec le code, contrat et noyau compatibles, icônes, traductions, dépendances. Guide `docs/DEVELOPPER_UN_MODULE.md`.
+- **Catalogue des versions** (préparation de la phase 44) : outil du mainteneur `bin/catalogue` (paire de clés Ed25519, clé privée chiffrée par phrase secrète, signature et vérification, avec l'extension native `sodium`), exclu de l'archive de distribution. Nouvel article d'aide administrateur « Catalogue des versions : hébergement et signature » : double hébergement (serveur du projet, GitHub en secours), sous-domaine `portail-asso.geekmag.fr`, hôte virtuel Apache complet HTTP et HTTPS testé avant et après le certificat, commandes Apache et certbot, rôle et placement des clés.
+- Aide : **bouton « Copier »** sur chaque bloc de code des articles, et blocs de code mis en forme.
+- `bin/verifier-archive` contrôle la présence des manifestes et des icônes.
+- Style : ordre des `use` corrigé dans `TiersController` (`composer cs`).
+- Noyau 1.11.0 ; Stock 1.6.0, Caisse 1.3.0, Adhérents 1.2.0, Messagerie 1.3.0, Aide 1.1.0.
+
 ### Phase 40 — Spécification de la gestion des modules (documentation)
 - Spécification `docs/specifications/modules.md` : page Modules façon « Extensions » de Paheko (cartes, accès calculé, Ouvrir / Configurer / Documentation / Personnaliser, Détails, désactivation en cascade avec ses conséquences, actions par lot), manifeste `module.json`, modules tiers et niveaux de confiance, détection des versions par catalogue signé.
 - ADR 0036 (manifeste), 0037 (modules tiers, catalogue `portail-asso.geekmag.fr` puis GitHub Releases), 0038 (Personnaliser), acceptés le 28/11 ; maquettes `docs/maquettes/modules/` ; jalon 10 réécrit dans `ROADMAP.md`. Aucun code modifié.

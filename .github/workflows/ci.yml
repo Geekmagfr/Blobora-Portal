@@ -64,6 +64,8 @@ jobs:
         run: composer cs
       - name: Analyse statique (PHPStan niveau 6)
         run: composer analyse
+      - name: Manifestes des modules
+        run: php bin/console modules:verifier
       - name: WordPress pour le test du plugin (PluginWordpressTest)
         run: git clone --quiet --depth 1 --branch 6.8.3 https://github.com/WordPress/WordPress.git "$RUNNER_TEMP/wordpress"
       - name: Tests (PHPUnit, base MariaDB obligatoire)

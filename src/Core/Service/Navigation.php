@@ -141,11 +141,11 @@ final class Navigation
         foreach ($this->modules->actionsRapides() as $action) {
             $url = $this->url($utilisateur, $action);
             if (null !== $url) {
-                $actions[] = ['libelle' => $action['libelle'], 'url' => $url, 'icone' => $action['icone'] ?? ''];
+                $actions[] = ['libelle' => $action['libelle'], 'url' => $url, 'icone' => $action['icone'] ?? '', 'module' => $action['module']];
             }
         }
         if ($this->policy->autorise($utilisateur, PermissionsNoyau::TIERS_CREER)) {
-            $actions[] = ['libelle' => 'core.accueil.actions.nouveau_tiers', 'url' => '/tiers/nouveau', 'icone' => '👥'];
+            $actions[] = ['libelle' => 'core.accueil.actions.nouveau_tiers', 'url' => '/tiers/nouveau', 'icone' => '👥', 'module' => null];
         }
 
         return $actions;
@@ -221,7 +221,7 @@ final class Navigation
             }
             $url = $this->url($utilisateur, $entree);
             if (null !== $url) {
-                $cartes[] = ['libelle' => $entree['libelle'], 'resume' => $entree['resume'] ?? null, 'url' => $url, 'icone' => $entree['icone'] ?? '⚙', 'prefixe' => $entree['prefixe'] ?? null];
+                $cartes[] = ['libelle' => $entree['libelle'], 'resume' => $entree['resume'] ?? null, 'url' => $url, 'icone' => $entree['icone'] ?? '⚙', 'prefixe' => $entree['prefixe'] ?? null, 'module' => $entree['module']];
             }
         }
 

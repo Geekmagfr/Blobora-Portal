@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Tests\Unit\Kernel;
+
+use PHPUnit\Framework\TestCase;
+use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Module\LecteurManifeste;
+use PortailAsso\Core\Kernel\Module\ManifesteInvalide;
+use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use PortailAsso\Core\Kernel\Module\VerificateurModules;
+use PortailAsso\Core\Kernel\Traducteur;
+use PortailAsso\Modules\Adherents\Module as ModuleAdherents;
+use PortailAsso\Modules\Stock\Module as ModuleStock;
+
+/** Phase 41 — manifeste `module.json` (docs/specifications/modules.md §3, ADR 0036). */
+final class ManifesteTest extends TestCase
+{
+    private const VALIDE = [
+        'id' => 'parrainage',
+        'version' => '0.3.0',
+        'nom' => 'Parrainage',
+        'description' => 'Associer un nouvel adhérent à un parrain.',
+        'icone' => 'icone.svg',
+        'auteur' => ['nom' => 'La Rustine', 'url' => 'https://larustine.example'],
+        'licence' => 'AGPL-3.0-or-later',
+        'noyau' => '>=1.11 <2',
+        'contrat' => 1,
+        'dependances' => ['adherents' => '>=1.2'],
+        'liens' => ['depot' => 'https://example.org/depot'],
+        'services_externes' => [],
+    ];
+
+    public function testManifesteValide(): void
+    {
+        $m = LecteurManifeste::lire((string) json_encode(self::VALIDE), 'essai', '/tmp/parrainage');
+        self::assertSame('parrainage', $m->id);
+        self::assertSame(['core' => '>=1.11 <2', 'adherents' => '>=1.2'], $m->contraintes());
+        self::assertSame('/tmp/parrainage/icone.svg', $m->cheminIcone());
+        self::assertSame('parrainage', $m->composantAide());
+        self::assertSame(['nom' => 'La Rustine', 'url' => 'https://larustine.example'], $m->auteur);
+    }
+
+    public function testToutesLesErreursSontReunies(): void
+    {
+        $donnees = self::VALIDE;
+        $donnees['version'] = 'v1';
+        $donnees['dependances'] = ['core' => '>=1.0'];
+        $donnees['liens'] = ['depot' => 'http://non-securise.example'];
+        $donnees['champ_imprevu'] = true;
+        unset($donnees['licence']);
+        try {
+            LecteurManifeste::lire((string) json_encode($donnees), 'essai');
+            self::fail('manifeste invalide accepté');
+        } catch (ManifesteInvalide $e) {
+            $texte = implode("\n", $e->erreurs);
+            foreach (['champ inconnu « champ_imprevu »', 'version : numéro SemVer', 'le noyau se déclare dans « noyau »', 'liens.depot : adresse https://', 'licence : texte obligatoire'] as $attendu) {
+                self::assertStringContainsString($attendu, $texte);
+            }
+        }
+    }
+
+    public function testJsonIllisible(): void
+    {
+        $this->expectException(ManifesteInvalide::class);
+        LecteurManifeste::lire('{"id": ', 'essai');
+    }
+
+    public function testContraintesABornesMultiples(): void
+    {
+        self::assertTrue(ModuleRegistry::satisfait('1.11.0', '>=1.11 <2'));
+        self::assertTrue(ModuleRegistry::satisfait('1.99.3', '>=1.11 <2'));
+        self::assertFalse(ModuleRegistry::satisfait('2.0.0', '>=1.11 <2'));
+        self::assertFalse(ModuleRegistry::satisfait('1.10.4', '>=1.11 <2'));
+        self::assertTrue(ModuleRegistry::satisfait('1.2.0', '=1.2'), '« 1.2 » et « 1.2.0 » sont la même version');
+        self::assertTrue(ModuleRegistry::satisfait('2', '<=2.0.0'));
+        $this->expectException(\InvalidArgumentException::class);
+        ModuleRegistry::satisfait('1.0', '>=1.0 ^2');
+    }
+
+    public function testLesModulesLisentLeurIdentiteDansLeManifeste(): void
+    {
+        $stock = new ModuleStock();
+        self::assertSame('stock', $stock->id());
+        self::assertSame('stock.module.nom', $stock->libelle());
+        self::assertSame($stock->manifeste()?->version, $stock->version());
+        self::assertSame('>=1.11 <2', $stock->dependances()['core']);
+        self::assertArrayHasKey('caisse', (new ModuleAdherents())->dependances(), 'la dépendance à la Caisse vient du manifeste');
+    }
+
+    public function testNoyauEtModulesDuDepotSontConformes(): void
+    {
+        $racine = \dirname(__DIR__, 3);
+        $noyau = LecteurManifeste::lireFichier($racine.'/src/Core/noyau.json');
+        self::assertSame(Kernel::VERSION, $noyau->version, 'noyau.json suit Kernel::VERSION');
+        self::assertSame('https://portail-asso.geekmag.fr/catalogue.json', $noyau->catalogue[0], 'catalogue : serveur du projet d\'abord (décision du 28/11)');
+        self::assertStringStartsWith('https://github.com/Geekmagfr/portail-asso/releases/latest/download/', $noyau->catalogue[1], 'GitHub en secours, jamais l\'API');
+
+        $resultat = (new VerificateurModules($racine, new Traducteur($racine.'/translations')))->verifier();
+        self::assertSame([], $resultat['erreurs']);
+        self::assertSame(6, $resultat['controles'], 'noyau + 5 modules');
+    }
+
+    public function testLeVerificateurSignaleLesErreurs(): void
+    {
+        $racine = sys_get_temp_dir().'/portail-verif-'.bin2hex(random_bytes(4));
+        mkdir($racine.'/src/Core', 0o777, true);
+        mkdir($racine.'/src/Modules/Piege', 0o777, true);
+        mkdir($racine.'/src/Modules/Sansmanifeste', 0o777, true);
+        mkdir($racine.'/translations/fr', 0o777, true);
+        file_put_contents($racine.'/src/Core/noyau.json', (string) json_encode(['id' => 'core', 'version' => '0.0.1', 'nom' => 'Portail', 'description' => 'x', 'icone' => 'icone.svg',
+            'auteur' => ['nom' => 'X'], 'licence' => 'MIT', 'noyau' => '*', 'contrat' => 1]));
+        file_put_contents($racine.'/src/Core/icone.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#1f6b45"/></svg>');
+        file_put_contents($racine.'/src/Modules/Piege/Module.php', '<?php');
+        file_put_contents($racine.'/src/Modules/Piege/module.json', (string) json_encode(['contrat' => 9, 'noyau' => '>=99'] + self::VALIDE));
+        file_put_contents($racine.'/src/Modules/Piege/icone.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" onload="alert(1)"><script>alert(1)</script><rect width="4" height="4"/></svg>');
+        file_put_contents($racine.'/src/Modules/Sansmanifeste/Module.php', '<?php');
+
+        $erreurs = implode("\n", (new VerificateurModules($racine, new Traducteur($racine.'/translations')))->verifier()['erreurs']);
+        foreach (['Kernel::VERSION', 'doit correspondre au dossier', 'contrat 9 non pris en charge', 'demande le noyau >=99', 'classe PortailAsso\\Modules\\Piege\\Module introuvable',
+            'attribut onload', 'balise <script>', 'dépendance « adherents » inconnue', 'Sansmanifeste : module.json absent'] as $attendu) {
+            self::assertStringContainsString($attendu, $erreurs);
+        }
+    }
+}

@@ -549,6 +549,9 @@ return [
             'effacer' => 'Effacer les filtres',
         ],
         'types' => [
+            'module_active' => 'Module activé',
+            'module_desactive' => 'Module désactivé',
+            'module_mis_a_jour' => 'Module mis à jour',
             'creation' => 'Création',
             'modification' => 'Modification',
             'desactivation' => 'Désactivation',
@@ -589,6 +592,7 @@ return [
             'demo' => 'Démonstration',
             'application' => 'Application connectée',
             'groupe' => 'Groupe',
+            'module' => 'Module',
         ],
         'champs' => [
             'nom_affiche' => 'nom affiché',
@@ -628,6 +632,7 @@ return [
     ],
     'module' => [
         'nom' => 'Portail',
+        'description' => 'Le socle commun : comptes et rôles, tiers, journal, fichiers, paramètres, mises à jour.',
     ],
     'modules' => [
         'titre' => 'Modules',

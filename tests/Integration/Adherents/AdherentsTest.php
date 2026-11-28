@@ -200,7 +200,8 @@ final class AdherentsTest extends StockInstalle
         // Barre du bas (décision du 27/11/2026) : Stock et Messagerie ; Caisse et Adhérents dans « Plus ».
         $accueil = $admin->get('/')->corps();
         self::assertSame(1, preg_match('#<nav class="barre-basse".*?</nav>#s', $accueil, $m));
-        self::assertStringContainsString('🚲', $m[0]);
+        self::assertStringContainsString('href="/espaces/stock"', $m[0]);
+        self::assertStringContainsString('class="icone-module"', $m[0], 'icône dessinée du module (phase 41), plus d\'émoji');
         self::assertStringContainsString('href="/messagerie"', $m[0]);
         self::assertStringNotContainsString('href="/caisse"', $m[0]);
         self::assertStringNotContainsString('href="/adherents"', $m[0]);

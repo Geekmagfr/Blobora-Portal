@@ -1,0 +1,255 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortailAsso\Core\Kernel\Module;
+
+/**
+ * Lit et valide un `module.json` ou un `noyau.json` (docs/specifications/modules.md §3).
+ * Lecture JSON stricte, sans dépendance (ADR 0014). Toutes les erreurs sont réunies
+ * dans une seule ManifesteInvalide, pour qu'un auteur les corrige d'un coup.
+ */
+final class LecteurManifeste
+{
+    private const ID = '/^[a-z][a-z0-9_]{1,29}$/';
+    private const SEMVER = '/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/';
+    private const CONTRAINTE = '/^(?:\*|(?:(?:>=|<=|>|<|=)\s*\d+(?:\.\d+){0,2})(?:\s+(?:>=|<=|>|<|=)\s*\d+(?:\.\d+){0,2})*)$/';
+    private const LICENCE = '/^[A-Za-z0-9.+-]+(?:\s+(?:OR|AND|WITH)\s+[A-Za-z0-9.+-]+)*$/';
+    private const ICONE = '/^[a-z0-9_-]+\.svg$/';
+    private const ESPACE_NOMS = '/^[A-Z][A-Za-z0-9]*(?:\\\\[A-Z][A-Za-z0-9]*)*\\\\$/';
+    private const LIENS = ['site', 'depot', 'signaler', 'documentation'];
+    private const CHAMPS = ['id', 'version', 'nom', 'description', 'description_longue', 'icone', 'auteur', 'licence', 'noyau', 'contrat',
+        'dependances', 'desactivable', 'aide', 'liens', 'catalogue', 'services_externes', 'espace_de_noms', 'cle_publique'];
+
+    /** @var array<string, Manifeste> */
+    private static array $cache = [];
+
+    /**
+     * Lit le manifeste d'un dossier de module (`module.json`), ou null s'il n'y en a pas.
+     *
+     * @throws ManifesteInvalide
+     */
+    public static function dansDossier(string $dossier, string $fichier = 'module.json'): ?Manifeste
+    {
+        $chemin = rtrim($dossier, '/').'/'.$fichier;
+        if (!is_file($chemin)) {
+            return null;
+        }
+        $cle = $chemin.'|'.(string) filemtime($chemin).'|'.(string) filesize($chemin);
+
+        return self::$cache[$cle] ??= self::lireFichier($chemin);
+    }
+
+    /** @throws ManifesteInvalide */
+    public static function lireFichier(string $chemin): Manifeste
+    {
+        $contenu = @file_get_contents($chemin);
+        if (false === $contenu) {
+            throw new ManifesteInvalide($chemin, ['fichier illisible']);
+        }
+
+        return self::lire($contenu, $chemin, \dirname($chemin));
+    }
+
+    /** @throws ManifesteInvalide */
+    public static function lire(string $json, string $source, ?string $dossier = null): Manifeste
+    {
+        try {
+            $donnees = json_decode($json, true, 16, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            throw new ManifesteInvalide($source, ['JSON invalide : '.$e->getMessage()]);
+        }
+        if (!\is_array($donnees) || array_is_list($donnees)) {
+            throw new ManifesteInvalide($source, ['un objet JSON est attendu']);
+        }
+
+        $erreurs = [];
+        foreach (array_keys($donnees) as $champ) {
+            if (!\in_array($champ, self::CHAMPS, true)) {
+                $erreurs[] = sprintf('champ inconnu « %s »', $champ);
+            }
+        }
+
+        $id = self::chaine($donnees, 'id', $erreurs);
+        if (null !== $id && 1 !== preg_match(self::ID, $id)) {
+            $erreurs[] = 'id : minuscules, chiffres et _, 2 à 30 caractères, commençant par une lettre';
+        }
+        $version = self::chaine($donnees, 'version', $erreurs);
+        if (null !== $version && 1 !== preg_match(self::SEMVER, $version)) {
+            $erreurs[] = 'version : numéro SemVer attendu (ex. 1.4.0)';
+        }
+        $nom = self::chaine($donnees, 'nom', $erreurs);
+        $description = self::chaine($donnees, 'description', $erreurs);
+        $licence = self::chaine($donnees, 'licence', $erreurs);
+        if (null !== $licence && 1 !== preg_match(self::LICENCE, $licence)) {
+            $erreurs[] = 'licence : identifiant SPDX attendu (ex. AGPL-3.0-or-later)';
+        }
+        $noyau = self::chaine($donnees, 'noyau', $erreurs);
+        if (null !== $noyau && 1 !== preg_match(self::CONTRAINTE, $noyau)) {
+            $erreurs[] = 'noyau : contrainte de version attendue (ex. ">=1.11 <2")';
+        }
+
+        $contrat = $donnees['contrat'] ?? null;
+        if (!\is_int($contrat)) {
+            $erreurs[] = 'contrat : entier obligatoire (version de ModuleInterface, ex. 1)';
+            $contrat = 0;
+        }
+
+        $icone = $donnees['icone'] ?? null;
+        if (!\is_string($icone) || 1 !== preg_match(self::ICONE, $icone)) {
+            $erreurs[] = 'icone : nom de fichier SVG du dossier attendu (ex. icone.svg)';
+            $icone = null;
+        }
+
+        $auteur = $donnees['auteur'] ?? null;
+        $auteurNom = \is_array($auteur) ? ($auteur['nom'] ?? null) : null;
+        $auteurUrl = \is_array($auteur) ? ($auteur['url'] ?? null) : null;
+        if (!\is_string($auteurNom) || '' === trim($auteurNom)) {
+            $erreurs[] = 'auteur : objet { "nom": …, "url": … } avec un nom';
+            $auteurNom = '';
+        }
+        if (null !== $auteurUrl && (!\is_string($auteurUrl) || !self::urlHttps($auteurUrl))) {
+            $erreurs[] = 'auteur.url : adresse https:// attendue';
+            $auteurUrl = null;
+        }
+
+        $dependances = [];
+        $brut = $donnees['dependances'] ?? [];
+        if (!\is_array($brut) || ([] !== $brut && array_is_list($brut))) {
+            $erreurs[] = 'dependances : objet { "module": "contrainte" } attendu';
+        } else {
+            foreach ($brut as $module => $contrainte) {
+                $module = (string) $module;
+                if ('core' === $module) {
+                    $erreurs[] = 'dependances : le noyau se déclare dans « noyau », pas ici';
+                } elseif (1 !== preg_match(self::ID, $module) || !\is_string($contrainte) || 1 !== preg_match(self::CONTRAINTE, $contrainte)) {
+                    $erreurs[] = sprintf('dependances.%s : contrainte de version attendue (ex. ">=1.2")', $module);
+                } else {
+                    $dependances[$module] = $contrainte;
+                }
+            }
+        }
+
+        $desactivable = $donnees['desactivable'] ?? true;
+        if (!\is_bool($desactivable)) {
+            $erreurs[] = 'desactivable : true ou false';
+            $desactivable = true;
+        }
+        $aide = $donnees['aide'] ?? null;
+        if (null !== $aide && (!\is_string($aide) || 1 !== preg_match(self::ID, $aide))) {
+            $erreurs[] = 'aide : identifiant de composant d\'aide attendu';
+            $aide = null;
+        }
+
+        $liens = [];
+        $brut = $donnees['liens'] ?? [];
+        if (!\is_array($brut) || ([] !== $brut && array_is_list($brut))) {
+            $erreurs[] = 'liens : objet attendu';
+        } else {
+            foreach ($brut as $nature => $url) {
+                if (!\in_array($nature, self::LIENS, true)) {
+                    $erreurs[] = sprintf('liens.%s : nature inconnue (site, depot, signaler, documentation)', (string) $nature);
+                } elseif (!\is_string($url) || !self::urlHttps($url)) {
+                    $erreurs[] = sprintf('liens.%s : adresse https:// attendue', (string) $nature);
+                } else {
+                    $liens[(string) $nature] = $url;
+                }
+            }
+        }
+
+        $catalogue = self::listeChaines($donnees, 'catalogue', $erreurs);
+        foreach ($catalogue as $url) {
+            if (!self::urlHttps($url)) {
+                $erreurs[] = 'catalogue : chaque adresse doit commencer par https://';
+            }
+        }
+        $services = self::listeChaines($donnees, 'services_externes', $erreurs);
+
+        $espace = $donnees['espace_de_noms'] ?? null;
+        if (null !== $espace && (!\is_string($espace) || 1 !== preg_match(self::ESPACE_NOMS, $espace) || str_starts_with($espace, 'PortailAsso\\'))) {
+            $erreurs[] = 'espace_de_noms : racine PSR-4 propre à l\'auteur, terminée par \\ (ex. "Rustine\\\\Parrainage\\\\")';
+            $espace = null;
+        }
+        $cle = $donnees['cle_publique'] ?? null;
+        if (null !== $cle && (!\is_string($cle) || 32 !== \strlen((string) base64_decode($cle, true)))) {
+            $erreurs[] = 'cle_publique : clé publique Ed25519 en base64 (32 octets) attendue';
+            $cle = null;
+        }
+        if (isset($donnees['description_longue']) && !\is_string($donnees['description_longue'])) {
+            $erreurs[] = 'description_longue : texte attendu';
+        }
+
+        if ([] !== $erreurs) {
+            throw new ManifesteInvalide($source, $erreurs);
+        }
+
+        return new Manifeste(
+            id: (string) $id,
+            version: (string) $version,
+            nom: (string) $nom,
+            description: (string) $description,
+            icone: $icone,
+            auteur: ['nom' => trim((string) $auteurNom), 'url' => $auteurUrl],
+            licence: (string) $licence,
+            noyau: (string) $noyau,
+            contrat: $contrat,
+            dependances: $dependances,
+            desactivable: $desactivable,
+            aide: $aide,
+            liens: $liens,
+            catalogue: $catalogue,
+            servicesExternes: $services,
+            espaceDeNoms: $espace,
+            clePublique: $cle,
+            dossier: $dossier,
+        );
+    }
+
+    /**
+     * @param array<mixed> $donnees
+     * @param list<string> $erreurs
+     */
+    private static function chaine(array $donnees, string $champ, array &$erreurs): ?string
+    {
+        $valeur = $donnees[$champ] ?? null;
+        if (!\is_string($valeur) || '' === trim($valeur)) {
+            $erreurs[] = sprintf('%s : texte obligatoire', $champ);
+
+            return null;
+        }
+
+        return trim($valeur);
+    }
+
+    /**
+     * @param array<mixed> $donnees
+     * @param list<string> $erreurs
+     *
+     * @return list<string>
+     */
+    private static function listeChaines(array $donnees, string $champ, array &$erreurs): array
+    {
+        $valeur = $donnees[$champ] ?? [];
+        if (!\is_array($valeur) || !array_is_list($valeur)) {
+            $erreurs[] = sprintf('%s : liste attendue', $champ);
+
+            return [];
+        }
+        $liste = [];
+        foreach ($valeur as $element) {
+            if (!\is_string($element) || '' === trim($element)) {
+                $erreurs[] = sprintf('%s : chaque élément doit être un texte', $champ);
+
+                return [];
+            }
+            $liste[] = trim($element);
+        }
+
+        return $liste;
+    }
+
+    private static function urlHttps(string $url): bool
+    {
+        return str_starts_with($url, 'https://') && false !== filter_var($url, FILTER_VALIDATE_URL);
+    }
+}

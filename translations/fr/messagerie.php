@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'module' => [
         'nom' => 'Messagerie',
+        'description' => 'Conversations Nextcloud Talk dans le portail et diffusion des événements de l\'atelier.',
     ],
     'navigation' => [
         'messagerie' => 'Messagerie',

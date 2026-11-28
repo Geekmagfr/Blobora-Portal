@@ -9,7 +9,7 @@
 {% else %}
     <ul class="cartes-liens cartes-liens--une-colonne">
         {% for action in actions %}
-            <li><a class="carte carte-lien" href="{{ action.url }}"><span class="carte-lien__titre"><span aria-hidden="true">{{ action.icone }}</span> {{ t(action.libelle) }}</span></a></li>
+            <li><a class="carte carte-lien" href="{{ action.url }}"><span class="carte-lien__titre"><span aria-hidden="true">{{ icone_module(action.module ?? null, 24, '', action.icone) }}</span> {{ t(action.libelle) }}</span></a></li>
         {% endfor %}
     </ul>
 {% endif %}

@@ -14,6 +14,7 @@ use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Http\Route;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Service\GestionVues;
+use PortailAsso\Core\Service\IconesModules;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFunction;
@@ -114,6 +115,12 @@ final class Vues
         $this->twig->addFunction(new TwigFunction('champ_journal', function (string $champ, ?string $entiteType = null): string {
             return null !== $this->libellesJournal ? ($this->libellesJournal)()->champ($champ, $entiteType) : $champ;
         }));
+        // icone_module('stock', 24) → <svg> assaini de l'icône du module ; sans icône, le texte de repli (émoji) échappé.
+        $this->twig->addFunction(new TwigFunction('icone_module', function (?string $id, int $taille = 20, string $classe = '', string $repli = ''): string {
+            $svg = null !== $this->icones && null !== $id && '' !== $id ? ($this->icones)()->balise($id, $taille, $classe) : '';
+
+            return '' !== $svg ? $svg : htmlspecialchars($repli, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        }, ['is_safe' => ['html']]));
         $this->twig->addGlobal('app', [
             'version' => $this->version,
             'env' => $this->environnement->value,
@@ -140,7 +147,6 @@ final class Vues
     /** @var ?\Closure(Utilisateur, string): array<int, array<string, mixed>> */
     private ?\Closure $vuesEnregistrees = null;
 
-    /** @param \Closure(Utilisateur, string): array<int, array<string, mixed>> $vues */
     /** @param \Closure(): LibellesJournal $libelles */
     public function definirLibellesJournal(\Closure $libelles): void
     {
@@ -157,6 +163,15 @@ final class Vues
 
     /** @var (\Closure(): LibellesJournal)|null */
     private ?\Closure $libellesJournal = null;
+
+    /** @var (\Closure(): IconesModules)|null */
+    private ?\Closure $icones = null;
+
+    /** @param \Closure(): IconesModules $icones */
+    public function definirIcones(\Closure $icones): void
+    {
+        $this->icones = $icones;
+    }
 
     /** @param \Closure(): FournisseurAideInterface $aide */
     public function definirAide(\Closure $aide): void

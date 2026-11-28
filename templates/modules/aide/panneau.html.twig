@@ -18,7 +18,7 @@
             </ul>
         {% endif %}
     {% elseif composant %}
-        <h2 class="aide-fragment__titre">{% if composant.icone %}<span aria-hidden="true">{{ composant.icone }}</span> {% endif %}{{ composant.titre }}</h2>
+        <h2 class="aide-fragment__titre"><span aria-hidden="true">{{ icone_module(composant.id, 24, '', composant.icone ?? '') }}</span> {{ composant.titre }}</h2>
         {% if composant.resume %}<p class="aide-chapo">{{ composant.resume }}</p>{% endif %}
         <ul class="aide-liste">
             {% for a in articles %}<li><a href="{{ a.url }}">{{ a.titre }}</a> <span class="note">— {{ a.resume }}</span></li>{% endfor %}
@@ -26,7 +26,7 @@
     {% else %}
         <h2 class="aide-fragment__titre">{{ t('aide.centre.titre') }}</h2>
         <ul class="aide-liste">
-            {% for c in composants %}<li><a href="{{ c.url }}">{% if c.icone %}<span aria-hidden="true">{{ c.icone }}</span> {% endif %}{{ c.titre }}</a></li>{% endfor %}
+            {% for c in composants %}<li><a href="{{ c.url }}"><span aria-hidden="true">{{ icone_module(c.id, 24, '', c.icone ?? '') }}</span> {{ c.titre }}</a></li>{% endfor %}
         </ul>
     {% endif %}
     <p class="aide-fragment__pied"><a href="/aide">{{ t('aide.panneau.centre') }}</a></p>

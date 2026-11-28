@@ -681,3 +681,19 @@ body:has(.cadre--plein) .pied { display: none; }
 .tache__ligne { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; margin: 0; font-size: .875rem; }
 details.technique { margin-top: 1rem; padding: .5rem .75rem; border: 1px dashed var(--couleur-bordure); border-radius: var(--rayon); }
 details.technique summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+
+/* Phase 41 : icône unique de chaque module (icone_module(), docs/specifications/modules.md §3.3). */
+.icone-module { display: inline-block; flex: 0 0 auto; vertical-align: -.25em; }
+.navigation__icone { display: inline-flex; align-items: center; justify-content: center; }
+.barre-basse a span .icone-module { vertical-align: middle; }
+
+/* Phase 41 : blocs de code de l'aide (commandes, configuration) et bouton « Copier ». */
+.aide-texte pre { margin: 1rem 0; padding: .75rem var(--espace); overflow-x: auto; background: #1d2a24; color: #f3f6f4; border-radius: var(--rayon); font-size: .875rem; line-height: 1.5; tab-size: 4; }
+.aide-texte code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; }
+.aide-texte :not(pre) > code { padding: .05rem .3rem; background: var(--couleur-surface); border: 1px solid var(--couleur-bordure); border-radius: 4px; font-size: .9em; overflow-wrap: anywhere; }
+.aide-code { position: relative; }
+.aide-code pre { padding-top: 3.25rem; }
+.aide-code__copier { position: absolute; top: .5rem; right: .5rem; min-height: 40px; padding: .25rem .75rem; font-size: .875rem; }
+@media print { .aide-code__copier { display: none; } .aide-texte pre { background: none; color: inherit; border: 1px solid var(--couleur-bordure); white-space: pre-wrap; } }
+/* Sur un bouton plein (fond vert), l'icône en couleurs est posée sur une pastille claire : contraste garanti (§3.3). */
+.bouton:not(.bouton--secondaire):not(.bouton--clair) .icone-module { padding: 2px; background: #fff; border-radius: 4px; box-sizing: content-box; }
