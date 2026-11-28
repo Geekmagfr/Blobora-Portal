@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PortailAsso\Core\Kernel\Console;
 
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Persistence\EtatModulesDepot;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Infrastructure\Persistence\MigrationException;
 use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
@@ -13,6 +14,7 @@ use PortailAsso\Core\Install\DonneesInstallation;
 use PortailAsso\Core\Install\Installateur;
 use PortailAsso\Core\Install\ResultatEtape;
 use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Module\VerificateurModules;
 use PortailAsso\Core\Kernel\Traducteur;
 use PortailAsso\Core\Service\GestionDemo;
 use PortailAsso\Core\Service\GestionModules;
@@ -57,6 +59,7 @@ final class Console
             'migrations:etat' => $this->etatMigrations(),
             'taches' => $this->taches(self::options(\array_slice($arguments, 1))),
             'modules' => $this->listerModules(),
+            'modules:verifier' => $this->verifierModules(),
             'modules:activer' => $this->changerModule((string) ($arguments[1] ?? ''), true),
             'modules:desactiver' => $this->changerModule((string) ($arguments[1] ?? ''), false),
             'version' => $this->ecrire('portail-asso '.Kernel::VERSION),
@@ -282,6 +285,9 @@ final class Console
 
             return $this->echec($e->conseilReprise());
         }
+        foreach ($this->kernel->conteneur()->get(EtatModulesDepot::class)->synchroniserVersions($this->kernel->modules(), null) as $id => [$ancienne, $nouvelle]) {
+            $this->ecrire(sprintf('  Module %s : version %s → %s', $id, $ancienne ?? '?', $nouvelle));
+        }
         if ([] === $faites) {
             return $this->ecrire('Aucune migration en attente : la base est à jour.');
         }
@@ -346,6 +352,21 @@ final class Console
         return 0;
     }
 
+    /** Contrôle des manifestes, icônes et contrats des modules (CI ; docs/specifications/modules.md §11). */
+    private function verifierModules(): int
+    {
+        $racine = $this->kernel->racine();
+        $resultat = (new VerificateurModules($racine, new Traducteur($racine.'/translations')))->verifier();
+        foreach ($resultat['erreurs'] as $erreur) {
+            $this->echec('  ✗ '.$erreur);
+        }
+        if ([] !== $resultat['erreurs']) {
+            return $this->echec(sprintf('%d erreur(s) dans les modules.', \count($resultat['erreurs'])));
+        }
+
+        return $this->ecrire(sprintf('Modules conformes : %d manifeste(s) vérifié(s).', $resultat['controles']));
+    }
+
     /** Active ou désactive un module ; l'activation est suivie de « migrate » si nécessaire. */
     private function changerModule(string $id, bool $activer): int
     {
@@ -387,6 +408,7 @@ final class Console
                                  Exécute les tâches planifiées dues (cron du serveur, toutes les heures)
               migrations:etat    Liste les migrations et leur état
               modules            Liste les modules disponibles et actifs
+              modules:verifier   Contrôle les manifestes module.json, icônes et contrats (CI)
               version            Affiche la version du portail
               aide               Affiche cette aide
             TXT);
