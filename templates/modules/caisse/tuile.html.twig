@@ -1,0 +1,11 @@
+<p><a class="bouton bouton--secondaire" href="/caisse/encaisser"><span aria-hidden="true">💶</span> {{ t('caisse.navigation.encaisser') }}</a></p>
+<p>{{ t(donnees.tout_voir ? 'caisse.tuile.mois' : 'caisse.tuile.mes_mois', {nombre: donnees.nombre, total: donnees.total}) }}</p>
+{% if donnees.tout_voir %}
+    {% if donnees.natures is not empty %}
+        <ul class="widget-liste">{% for n in donnees.natures %}<li>{{ n.libelle }} · {{ n.total }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if donnees.caisses is not empty %}
+        <h3 class="widget-sous-titre">{{ t('caisse.accueil.soldes') }}</h3>
+        <ul class="widget-liste">{% for c in donnees.caisses %}<li>{{ c.libelle }} · {{ c.solde }}</li>{% endfor %}</ul>
+    {% endif %}
+{% endif %}

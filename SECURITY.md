@@ -39,6 +39,31 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 - Tous les contenus saisis (désignations, commentaires, noms de tiers, valeurs de champs personnalisés) sont du texte, jamais du HTML.
 - En-tête `Content-Security-Policy` stricte : scripts et styles propres uniquement, `nonce` pour l'inline nécessaire à htmx, pas de `unsafe-eval`.
 - En-têtes `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (caméra autorisée pour la prise de photo), `X-Frame-Options: DENY` sauf pages publiques embarquables. **Page Messagerie** (phase 30, ADR 0028) : elle seule ajoute l'origine de Nextcloud à `frame-src` et lui délègue caméra, micro, partage d'écran et plein écran (`Permissions-Policy`), par un en-tête interne jamais envoyé (`X-Portail-Cadre`, origine validée) ; partout ailleurs `frame-src 'self'` ; le portail reste **non encadrable** (`frame-ancestors 'none'`).
+- **Caisse** (phase 32, ADR 0030) :
+  - encaissements et remises en **ajout seul** : aucune route ne modifie ni ne supprime un montant, une date ou un payeur ; l'annulation exige un motif et elle est journalisée ;
+  - un bénévole ne voit que ses encaissements : le contrôle est fait côté serveur, et la fiche d'un autre répond 403 ;
+  - numéros de pièce sans trou, garantis dans la transaction ;
+  - une fiche liée (vente) ne s'encaisse qu'une fois, garanti par un index unique ;
+  - exports réservés à `caisse.voir_tout`.
+- **Adhérents** (phase 33, ADR 0032) :
+  - la cotisation et l'adhésion sont créées dans la même transaction ;
+  - une adhésion ne s'annule que par l'annulation de son encaissement ;
+  - le formulaire libre de la caisse ne peut pas rattacher un encaissement à une adhésion ;
+  - l'adresse de retour après « Adhérer » est interne uniquement (`retourSur`) ;
+  - export réservé à `adherents.exporter`.
+- **Passerelle Paheko** (phase 35) :
+  - HTTPS obligatoire en production, sauf 127.0.0.1 ;
+  - mot de passe d'API chiffré, jamais réaffiché ni journalisé, et masqué dans les traces de test ;
+  - les références et les comptes sont validés par expression régulière avant d'entrer dans une requête SQL de l'API Paheko ;
+  - réglages réservés à `caisse.configurer` ;
+  - aucun envoi sans validation de la correspondance des comptes ;
+  - pas de doublon : référence unique côté portail, et recherche dans Paheko avant chaque création.
+- **Annuaire** (phase 34) :
+  - accord obligatoire, journalisé ;
+  - visible par `adherents.annuaire.voir` (Bénévole et plus), jamais par un Lecteur ni en public ;
+  - photo servie par un contrôleur qui applique ces droits (`Cache-Control: private, no-store`), ré-encodée par le service du noyau ;
+  - une personne ne gère que sa propre fiche, celle d'un autre demande `adherents.annuaire.gerer` ;
+  - verrouillage optimiste.
 
 ## 5. CSRF
 

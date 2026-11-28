@@ -574,6 +574,11 @@ return [
         'tout_le_stock' => 'Voir tout le stock',
     ],
     'prets' => [
+        'adhesion' => [
+            'jamais' => 'Pas encore adhérent : le prêt reste possible.',
+            'expiree' => 'Cotisation expirée le {date} : le prêt reste possible.',
+            'adherer' => 'Adhérer maintenant',
+        ],
         'ensemble' => 'Prêt de l\'ensemble {code} — {nom} : ses objets disponibles sont déjà choisis.',
         'ensemble_incomplet' => 'Ces objets du kit ne partent pas (ils ne sont pas disponibles) :',
         'pour_ensemble' => 'prêt de l\'ensemble',
@@ -715,6 +720,18 @@ return [
         ],
     ],
     'sorties' => [
+        'encaisser' => [
+            'titre' => 'Encaissement',
+            'case' => 'Encaisser maintenant',
+            'aide' => 'Pour une vente avec un prix : l\'encaissement est enregistré dans la caisse en même temps que la vente.',
+            'moyen' => 'Moyen de paiement',
+            'caisse' => 'Caisse',
+            'cheque_numero' => 'Numéro du chèque',
+            'cheque_banque' => 'Banque',
+            'encaissement' => 'Encaissement',
+            'pas_encore' => 'Pas encore encaissée.',
+            'maintenant' => 'Encaisser',
+        ],
         'action' => 'Vendre / Sortir',
         'titre' => 'Vendre ou sortir l\'objet',
         'titre_fiche' => '{type} le {date}',
@@ -757,7 +774,9 @@ return [
         ],
         'messages' => [
             'sorti' => 'Sortie enregistrée : la fiche est archivée.',
+            'sorti_encaisse' => 'Vente enregistrée et encaissée ({numero}) : la fiche est archivée.',
             'annulee' => 'Sortie annulée : l\'objet est de retour en stock.',
+            'annulee_encaissee' => 'Sortie annulée : l\'objet est de retour en stock. L\'encaissement {numero} existe toujours : annulez-le dans la caisse, ou remboursez.',
         ],
         'erreurs' => [
             'formulaire' => 'La sortie n\'a pas été enregistrée : corrigez les champs signalés.',

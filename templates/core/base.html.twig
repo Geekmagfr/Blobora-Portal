@@ -81,10 +81,10 @@
         <span>{{ t('core.portail.licence') }}{% if utilisateur %} · <a href="/a-propos">{{ t('core.a_propos.titre') }}</a>{% endif %}</span>
     </footer>
     {% if avec_navigation %}
-        {# Barre du bas, téléphone seulement (ADR 0026) : Accueil, deux espaces, Ajouter, Plus. #}
+        {# Barre du bas, téléphone seulement (ADR 0026) : Accueil, les deux espaces prioritaires (« barre »), Ajouter, Plus. #}
         <nav class="barre-basse" aria-label="{{ t('core.navigation.barre') }}">
             <a href="/"{% if chemin == '/' %} aria-current="page"{% endif %}><span aria-hidden="true">🏠</span> {{ t('core.navigation.accueil') }}</a>
-            {% for espace in navigation.espaces|slice(0, 2) %}
+            {% for espace in navigation.barre ?? [] %}
                 <a href="{{ espace.url }}"{% if chemin == espace.url %} aria-current="page"{% elseif espace.actif %} aria-current="true"{% endif %}><span aria-hidden="true">{{ espace.icone }}</span> {{ t(espace.libelle_court) }}</a>
             {% endfor %}
             {% if navigation.ajouter %}<a class="barre-basse__ajouter" href="/ajouter"{% if chemin == '/ajouter' %} aria-current="page"{% endif %}><span aria-hidden="true">➕</span> {{ t('core.navigation.ajouter') }}</a>{% endif %}

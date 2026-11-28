@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PortailAsso\Modules\Stock\Service;
 
+use PortailAsso\Core\Domain\Adhesion\AdhesionsInterface;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
@@ -49,6 +50,7 @@ final class GestionPrets
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
         private readonly RegroupementDepot $regroupements,
+        private readonly AdhesionsInterface $adhesions,
     ) {
     }
 
@@ -134,7 +136,9 @@ final class GestionPrets
                 'commentaire' => $donnees->commentaire,
                 'contexte' => ['emprunteur' => GestionTiers::code($tiersId), 'objets' => $codes, 'debut' => $donnees->dateDebut->format('Y-m-d'),
                     'retour_prevu' => $donnees->dateRetourPrevue->format('Y-m-d')] + (null === $donnees->cautionMontant ? [] : ['caution' => $donnees->cautionMontant])
-                    + (null === $ensemble ? [] : ['ensemble' => $ensemble->code]),
+                    + (null === $ensemble ? [] : ['ensemble' => $ensemble->code])
+                    // Alerte seulement (§4.6 de la spécification Adhérents) : le prêt garde la trace d'un emprunteur non à jour.
+                    + ($this->adhesions->disponible() && !($this->adhesions->statuts([$tiersId])[$tiersId]['a_jour'] ?? true) ? ['adhesion' => 'non_a_jour'] : []),
             ]);
             foreach ($objets as $objet) {
                 $this->disponibilites->recalculer($objet->id);

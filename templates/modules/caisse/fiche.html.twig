@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ e.numero }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/caisse">← {{ t('caisse.navigation.encaissements') }}</a></p>
+<div class="titre-actions">
+    <h1><span class="code-objet">{{ e.numero }}</span> {{ montant }}</h1>
+    {% if not e.estAnnule() %}<a class="bouton" href="/caisse/encaisser"><span aria-hidden="true">＋</span> {{ t('caisse.fiche.encaisser_autre') }}</a>{% endif %}
+</div>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+{% if e.estAnnule() %}
+    <p class="alerte alerte--alerte">{{ t('caisse.fiche.annule', {date: e.annuleLe|date('d/m/Y H:i'), par: e.annuleParNom ?? '—', motif: e.motifAnnulation}) }}</p>
+{% endif %}
+
+<div class="carte">
+    <dl class="consultation">
+        <dt>{{ t('caisse.champs.date') }}</dt><dd>{{ e.date|date('d/m/Y') }}</dd>
+        <dt>{{ t('caisse.champs.nature') }}</dt><dd>{{ e.natureLibelle }}</dd>
+        <dt>{{ t('caisse.champs.moyen') }}</dt><dd>{{ t(e.moyen.libelle()) }}{% if e.chequeNumero %} · {{ t('caisse.fiche.cheque', {numero: e.chequeNumero}) }}{% endif %}{% if e.chequeBanque %} · {{ e.chequeBanque }}{% endif %}</dd>
+        {% if e.caisseLibelle %}<dt>{{ t('caisse.champs.caisse') }}</dt><dd>{{ e.caisseLibelle }}{% if e.remiseNumero %} · {{ t('caisse.fiche.remis') }} {% if peut('caisse.remettre') %}<a href="/caisse/remises/{{ e.remiseNumero }}">{{ e.remiseNumero }}</a>{% else %}{{ e.remiseNumero }}{% endif %}{% elseif not e.estAnnule() %} · {{ t('caisse.fiche.en_caisse') }}{% endif %}</dd>{% endif %}
+        <dt>{{ t('caisse.champs.tiers') }}</dt><dd>{% if e.tiersId %}{% if peut('core.tiers.consulter') %}<a href="/tiers/{{ e.tiersId }}">{{ e.tiersNom }}</a>{% else %}{{ e.tiersNom }}{% endif %}{% else %}{{ t('caisse.encaisser.anonyme') }}{% endif %}</dd>
+        <dt>{{ t('caisse.fiche.encaisse_par') }}</dt><dd>{{ e.encaisseParNom }} · {{ e.creeLe|date('d/m/Y H:i') }}</dd>
+        {% if e.entiteType == 'stock.sortie' %}<dt>{{ t('caisse.fiche.lien') }}</dt><dd>{{ t('caisse.fiche.lien_vente') }}</dd>{% endif %}
+        {% for envoi in envois %}<dt>{{ t('caisse.paheko.envois.comptabilite', {piece: envoi.piece}) }}</dt><dd>{{ t('caisse.paheko.envois.statuts.' ~ envoi.statut) }}{% if envoi.erreur %} · {{ envoi.erreur }}{% endif %}</dd>{% endfor %}
+        {% if e.commentaire %}<dt>{{ t('caisse.champs.commentaire') }}</dt><dd>{{ e.commentaire|nl2br }}</dd>{% endif %}
+    </dl>
+</div>
+
+{% if peut_annuler %}
+<details class="sous-section carte">
+    <summary>{{ t('caisse.fiche.annuler') }}</summary>
+    <p class="note">{{ t(annulation_auteur ? 'caisse.fiche.annuler_aide_auteur' : 'caisse.fiche.annuler_aide') }}</p>
+    <form method="post" action="/caisse/encaissements/{{ e.numero }}/annuler" class="formulaire">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'motif', libelle: 'caisse.fiche.motif', type: 'textarea', attributs: {maxlength: 500}} only %}
+        <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">✖</span> {{ t('caisse.fiche.confirmer_annulation') }}</button>
+    </form>
+</details>
+{% endif %}
+{% endblock %}

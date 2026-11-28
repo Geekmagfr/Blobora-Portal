@@ -4,6 +4,67 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 35 — Comptabilité dans Paheko (version 1.8.0)
+- **Administration → Caisse → Comptabilité (Paheko)** :
+  - adresse, identifiant et mot de passe d'API (conservé chiffré), date de début ;
+  - **Vérifier la connexion** : exercice ouvert, comptes présents dans le plan comptable ;
+  - **Valider et commencer les envois**, après vérification des comptes par la personne qui tient les comptes.
+- **Chaque encaissement, remise en banque ou annulation devient une écriture dans Paheko** :
+  - la pièce du portail sert de référence ;
+  - recette : trésorerie au débit, produit au crédit ;
+  - remise : virement interne vers la banque ;
+  - annulation : contre-écriture.
+- **Rien ne se perd, rien ne se double** :
+  - si Paheko est arrêté, l'écriture attend et la boîte d'envoi réessaie ; une tâche réémet après 24 h ;
+  - « Renvoyer » est disponible dans la liste des envois, et l'accueil signale les écritures en erreur ;
+  - une écriture déjà présente dans Paheko est retrouvée par sa référence.
+- Recette contre un vrai Paheko 1.3.19 (plan comptable associatif 2025) : écriture, coupure, renvoi sans doublon, contre-écriture.
+- Noyau 1.8.0 (requête HTTP avec réponse ; événements internes non proposés à Talk), Caisse 1.2.0, Messagerie (filtre des événements internes). Migration `caisse/0003`. ADR 0033.
+
+### Phase 34 — Annuaire des membres (version 1.7.0)
+- **Annuaire des membres** (Adhérents → Annuaire) :
+  - une grille de photos (ou d'initiales) avec le nom et ce que fait chacun, une recherche, un filtre par groupe, et une fiche agrandie au toucher ;
+  - visible par les comptes Bénévole et plus, jamais en public.
+- **Uniquement avec l'accord de la personne** :
+  - « Ma fiche dans l'annuaire » depuis son compte ;
+  - ou un gestionnaire qui a recueilli l'accord, avec la date et la manière (fiche adhérent → « Fiche d'annuaire ») ;
+  - y figurent les adhérents à jour et les membres qui ont un compte actif.
+- **Chacun choisit ce qu'il montre** : photo, texte de 140 caractères, nom réduit à l'initiale, groupes, e-mail et téléphone (rien par défaut).
+- **Retirer sa fiche** l'efface aussitôt, photo comprise. Une personne anonymisée disparaît de l'annuaire, et sa fiche est effacée par une tâche planifiée.
+- La photo est ré-encodée, sans EXIF ni GPS, et servie seulement aux membres qui voient l'annuaire.
+- Adhérents 1.1.0. Migration `adherents/0002`. Non fait : la photo comme avatar dans Nextcloud (il faudrait une adresse d'image publique, ce qui va contre le « jamais public »).
+
+### Phase 33 — Adhérents (version 1.6.0)
+- **Nouveau module Adhérents** (🪪, il demande le module Caisse) :
+  - **adhérer ou renouveler** en un formulaire : la personne (ou une nouvelle), le tarif, le montant (modifiable), le moyen de paiement. La cotisation est encaissée dans la caisse en même temps ;
+  - **12 mois glissants** : un renouvellement fait en avance commence le lendemain de la fin. Le formulaire annonce la date de fin ;
+  - **statut** : à jour, expire bientôt (30 jours, réglable), expirée, pas encore adhérent. Il s'affiche sur la liste, la fiche, la fiche du tiers et le prêt ;
+  - **annuler la cotisation** dans la caisse annule l'adhésion et recalcule les suivantes ;
+  - **listes** : filtres par statut et par nom, « À renouveler », export CSV (gestionnaire). L'accueil a une tuile, et les gestionnaires voient « À renouveler » dans leur À faire ;
+  - **Administration → Adhérents** : tarifs et alerte avant expiration.
+- **Prêt** : si l'emprunteur n'est pas à jour, une alerte s'affiche avec « Adhérer maintenant », qui revient au prêt. Le prêt reste possible, et le journal en garde la trace.
+- **Barre du bas sur téléphone** : Accueil, Stock, **Messagerie**, Ajouter, Plus. **Caisse** et **Adhérents** sont dans « Plus ». Chaque module déclare sa priorité dans la barre (`barre`).
+- Noyau 1.6.0 (contrat `AdhesionsInterface`, qualité ajoutée par un module, priorité de la barre du bas), Caisse 1.1.0, Stock 1.5.0, Adhérents 1.0.0. Migration `adherents/0001`. ADR 0032.
+
+### Phase 32 — Caisse (version 1.5.0)
+- **Nouveau module Caisse** (espace 💶, action rapide « Encaisser ») :
+  - **encaisser au téléphone** : montant, pour quoi (don, participation à l'atelier, vente, autre), moyen (espèces, chèque, virement, HelloAsso / carte), caisse, qui paie (facultatif pour un don), avec un numéro de pièce `ENC-2026-0042` sans trou ;
+  - **jamais modifié** : une erreur s'**annule** avec un motif, et la ligne reste visible. Le bénévole annule le sien pendant 15 minutes ; ensuite, c'est le gestionnaire ;
+  - **remises en banque** : on coche les espèces et les chèques déposés ; le **solde des caisses** est calculé. L'accueil des gestionnaires signale « Remise en banque à faire » au-delà de 300 € (réglable) ;
+  - un bénévole voit **ses** encaissements ; le gestionnaire voit tout, filtre et **exporte** (liste, et **écritures comptables** prêtes pour Paheko ou un tableur) ;
+  - **Administration → Caisse** : caisses, natures et leurs comptes du plan comptable associatif, comptes des moyens de paiement, seuil ;
+  - fiche d'un tiers : ses encaissements.
+- **Stock** : une **vente** peut être **encaissée en même temps** (« Encaisser maintenant », moyen, caisse). Sinon, la fiche archivée propose d'encaisser plus tard, avec le formulaire prérempli. L'annulation d'une vente encaissée rappelle d'annuler l'encaissement.
+- Noyau 1.5.0 (contrat `EncaissementsInterface`, ADR 0031), Stock 1.4.0, Caisse 1.0.0. Migrations `caisse/0001` et `caisse/0002`.
+
+### Phase 31 — Spécification Caisse, Adhérents et passerelle Paheko
+- **Spécification** `modules/adherents/SPECIFICATION.md` :
+  - **caisse** : encaissements sur le terrain, remises en banque, lien avec les ventes du Stock ;
+  - **adhérents** : 12 mois glissants, alerte dans le prêt ;
+  - **annuaire** des membres avec accord ;
+  - **comptabilité dans Paheko** auto-hébergé, alimentée par l'API, dans un seul sens.
+- ADR 0029 (Paheko pour les comptes) et 0030 (encaissements en ajout seul) ; jalon 7 dans la feuille de route (phases 32 à 35). Aucun code.
+
 ### Phase 30 — Talk dans le portail (version 1.4.0)
 - **« Messagerie » ouvre Talk dans le portail** : l'en-tête et la barre du bas (Accueil, Stock, Ajouter…) restent visibles, sur ordinateur comme au téléphone et dans l'application installée. Un lien « Ouvrir Talk dans un nouvel onglet » reste disponible en secours.
 - **Connexion automatique** : avec le numéro du fournisseur `user_oidc` (Administration → Messagerie), Talk s'ouvre directement, connecté avec le compte du portail.

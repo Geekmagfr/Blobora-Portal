@@ -506,7 +506,72 @@ sinon                                                      → disponible
 
 ## 16. Tables des modules futurs (réservées, non créées au MVP)
 
-Module Adhérents : `adherents_adhesions` (tiers_id, periode, tarif, montant, mode de paiement, payé le), `adherents_tarifs`. Module Dons : `dons_dons` (tiers_id, date, montant, mode, affectation), `dons_recus` (don_id, numero séquentiel par année, émis le, PDF, **immuable**). Détail dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`.
+Module Dons : `dons_dons` (tiers_id, date, montant, mode, affectation), `dons_recus` (don_id, numero séquentiel par année, émis le, PDF, **immuable**). Détail dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`.
+
+---
+
+## 18. Module Caisse (préfixe `caisse_`, phase 32, ADR 0029 et 0030)
+
+Encaissements et remises sont en **ajout seul** : ni `version` ni `supprime_le`. Seules les colonnes d'annulation et de remise (et, en phase 35, d'envoi à Paheko) changent. Les montants sont en **centimes entiers**.
+
+#### `caisse_caisses` (`caisse/0001`)
+id, libelle UNIQUE, compte VARCHAR(20) NULL (espèces : 530…), par_defaut, actif, version, modifie_le. `caisse/0002` crée « Caisse atelier » (530, par défaut). La caisse par défaut reste active.
+
+#### `caisse_natures` (`caisse/0001`)
+id, code UNIQUE, libelle, compte NULL (produit), libre (proposée dans le formulaire « Encaisser » ; 0 pour la cotisation, réservée au parcours « Adhérer »), nom_obligatoire, systeme (toujours active), actif, ordre, version. `caisse/0002` : don 754, participation 706, vente 707 (nom obligatoire), cotisation 756 (non libre, nom obligatoire), autre.
+
+#### `caisse_sequences` (`caisse/0001`)
+(annee, type `ENC`|`REM`) PK, dernier. Incrémenté par `INSERT … ON DUPLICATE KEY UPDATE dernier = LAST_INSERT_ID(dernier + 1)` **dans la transaction** de la pièce : la ligne reste verrouillée jusqu'à la validation, une transaction annulée rend son numéro, donc **aucun trou**.
+
+#### `caisse_encaissements` (`caisse/0001`)
+id, numero UNIQUE (`ENC-AAAA-NNNN`, année de la date de l'encaissement), date, montant_centimes (CHECK > 0), nature_id FK, moyen ENUM(especes, cheque, virement, helloasso), cheque_numero, cheque_banque, caisse_id FK NULL (CHECK : renseignée **si et seulement si** espèces ou chèque), tiers_id FK NULL (don anonyme), commentaire, entite_type + entite_id (lien polymorphe qualifié, ex. `stock.sortie`), **lien_actif** VARCHAR UNIQUE (`entite_type:entite_id` tant que non annulé : une seule vente encaissée une fois, même en concurrence ; CHECK de cohérence), encaisse_par FK utilisateurs, cree_le, remise_id FK NULL (espèces et chèques seulement), annule_le, annule_par, motif_annulation (CHECK : motif présent si et seulement si annulé).
+
+#### `caisse_remises` (`caisse/0001`)
+id, numero UNIQUE (`REM-AAAA-NNNN`), date, caisse_id FK, reference (bordereau), especes_centimes, cheques_centimes (**gardés après annulation**, pour la contre-écriture), cree_par, cree_le, annule_le, annule_par, motif_annulation. Annuler une remise remet `remise_id` à NULL sur ses encaissements.
+
+#### `caisse_envois` (`caisse/0003`, phase 35)
+- **Colonnes** :
+  - id, piece UNIQUE : référence de l'écriture, `ENC-…`, `REM-…-ESP|-CHQ`, suffixe `-ANNUL` ;
+  - source_type ENUM(encaissement, remise), source_id, date_ecriture ;
+  - statut ENUM(attente, envoye, erreur), tentatives, derniere_erreur (message de Paheko, sans secret) ;
+  - externe_id (numéro de l'écriture dans Paheko), emis_le, envoye_le.
+- **Planification** : une ligne par écriture, créée dans la transaction de l'opération, avec un événement `caisse.ecriture` (interne, destination `caisse.paheko`) dans `evenements_sortants`. L'événement ne porte que la pièce : l'écriture est **recalculée** depuis la caisse au moment de l'envoi.
+- **Pas de doublon** : la référence est unique ici, et Paheko est interrogé avant toute création.
+- **Paramètres** :
+  - `caisse.paheko.adresse`, `caisse.paheko.identifiant` ;
+  - `caisse.paheko.secret`, **chiffré** et jamais journalisé ;
+  - `caisse.paheko.depuis` ;
+  - `caisse.paheko.comptes_valides` (`{par, le}`) : rien n'est planifié sans cette validation.
+
+**Solde d'une caisse** = somme des encaissements de la caisse non annulés et non remis (calculé, jamais stocké).
+**Paramètres** : `caisse.comptes` (`{banque, cheque, virement, helloasso}`, défaut 512 / 5112 / 512 / vide), `caisse.seuil_remise_centimes` (défaut 30000).
+
+---
+
+## 19. Module Adhérents (préfixe `adherents_`, phase 33, ADR 0032)
+
+#### `adherents_tarifs` (`adherents/0001`)
+id, libelle UNIQUE, montant_centimes (0 : à saisir ; « Adhésion individuelle » créé ainsi, à régler à l'activation), actif, ordre, version, modifie_le. Un tarif utilisé se désactive, il ne se supprime pas ; le dernier tarif actif le reste.
+
+#### `adherents_adhesions` (`adherents/0001`)
+id, tiers_id FK, tarif_id FK, montant_centimes, paye_le (date de l'encaissement), debut, fin (CHECK debut ≥ paye_le, fin > debut), encaissement_numero (pièce de la caisse, sans clé étrangère vers une autre table de module), cree_par, cree_le, annule_le, motif_annulation.
+- **12 mois glissants** : `fin = debut + 1 an − 1 jour` ; un 29 février finit le 28 février.
+- **Renouvellement anticipé** : `debut = lendemain de MAX(fin)` si elle est ≥ paye_le, sinon paye_le.
+- **Statut**, calculé et jamais stocké, à partir de `MAX(fin)` des adhésions non annulées : à jour, expire bientôt (moins de `adherents.seuil_jours` jours, 30 par défaut), expirée, jamais.
+- **Annulation** : seulement par l'annulation de l'encaissement, en caisse. Les adhésions suivantes du tiers sont redatées (journal `redatee`).
+- L'encaissement porte `entite_type = 'adherents.adhesion'`, `entite_id = id`.
+- **Paramètre** : `adherents.seuil_jours`.
+
+#### `adherents_annuaire` (`adherents/0002`, phase 34)
+- **Colonnes** :
+  - tiers_id PK FK ;
+  - accord_le, accord_par ENUM(soi, gestionnaire), accord_moyen (obligatoire quand c'est un gestionnaire qui a recueilli l'accord), saisi_par ;
+  - texte VARCHAR(140), nom_abrege, montrer_groupes, montrer_email, montrer_telephone ;
+  - version, modifie_le.
+- **Photo** : dans la table `photos` du noyau (`entite_type = 'adherents.annuaire'`, `entite_id = tiers_id`), une seule, servie par `/annuaire/{id}/photo` avec les droits de l'annuaire. Le contrôle des références de fichiers compte donc ces photos.
+- **Fiche visible** : ligne présente, tiers non anonymisé, et adhésion non annulée en cours (`fin ≥ aujourd'hui`) ou compte actif lié (`tiers.utilisateur_id`).
+- **Retrait** : supprime la ligne, la photo et le fichier.
+- **Anonymisation** : la fiche est aussitôt exclue, puis la tâche `adherents.nettoyage_annuaire` l'efface (toutes les heures).
 
 ---
 

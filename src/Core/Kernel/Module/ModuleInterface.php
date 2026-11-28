@@ -49,9 +49,11 @@ interface ModuleInterface
      * `route` désigne la page d'arrivée ; sans elle, c'est le tableau de bord de
      * l'espace s'il a des widgets, sinon la première entrée de menu visible.
      * `externe` signale un espace qui ouvre une autre application (Talk).
+     * `barre` : priorité dans la barre du bas du téléphone (les deux plus petites
+     * y figurent, les autres vont dans « Plus ») ; par défaut, l'ordre.
      * Null : le module n'a pas d'espace (ses entrées vont alors en administration).
      *
-     * @return array{libelle: string, libelle_court?: string, icone?: string, ordre?: int, route?: string, externe?: bool}|null
+     * @return array{libelle: string, libelle_court?: string, icone?: string, ordre?: int, route?: string, externe?: bool, barre?: int}|null
      */
     public function espace(): ?array;
 
@@ -161,7 +163,10 @@ interface ModuleInterface
      * code préfixé => clés de traduction du libellé et du message (paramètres
      * {code}, {designation}, {lien}).
      *
-     * @return array<string, array{libelle: string, message: string}>
+     * `interne` : diffusé seulement vers la destination du module (écriture comptable),
+     * jamais proposé aux autres destinations (conversations Talk).
+     *
+     * @return array<string, array{libelle: string, message: string, interne?: bool}>
      */
     public function evenements(): array;
 

@@ -313,7 +313,7 @@ final class ModuleRegistry
             $espace = $module->espace();
             if (null !== $espace) {
                 $espaces[] = ['id' => $module->id(), 'libelle' => $espace['libelle'], 'libelle_court' => $espace['libelle_court'] ?? $espace['libelle'], 'icone' => $espace['icone'] ?? '', 'ordre' => $espace['ordre'] ?? 100,
-                    'route' => $espace['route'] ?? null, 'externe' => $espace['externe'] ?? false];
+                    'route' => $espace['route'] ?? null, 'externe' => $espace['externe'] ?? false, 'barre' => $espace['barre'] ?? $espace['ordre'] ?? 100];
             }
         }
 
@@ -445,7 +445,7 @@ final class ModuleRegistry
         return $publications;
     }
 
-    /** @return array<string, array{libelle: string, message: string}> événements déclarés par les modules actifs */
+    /** @return array<string, array{libelle: string, message: string, interne?: bool}> événements déclarés par les modules actifs */
     public function evenements(): array
     {
         $evenements = [];
@@ -454,6 +454,12 @@ final class ModuleRegistry
         }
 
         return $evenements;
+    }
+
+    /** @return array<string, array{libelle: string, message: string, interne?: bool}> événements proposés aux destinations de diffusion (Talk) */
+    public function evenementsDiffusables(): array
+    {
+        return array_filter($this->evenements(), static fn (array $e): bool => !($e['interne'] ?? false));
     }
 
     /** @return list<\PortailAsso\Core\Domain\Evenements\DestinationInterface> */

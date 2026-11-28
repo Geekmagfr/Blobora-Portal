@@ -162,7 +162,7 @@ final class MessagerieController extends ControleurAbstrait
         }
         $diffusions = $this->diffusions->toutes();
         $evenements = [];
-        foreach ($this->modules->evenements() as $code => $declaration) {
+        foreach ($this->modules->evenementsDiffusables() as $code => $declaration) {
             $evenements[] = ['code' => $code, 'libelle' => $declaration['libelle'], 'conversation' => $diffusions[$code]['conversation'] ?? '', 'actif' => $diffusions[$code]['actif'] ?? false];
         }
 

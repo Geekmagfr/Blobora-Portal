@@ -234,6 +234,16 @@ final class TiersDepot
         return [' FROM tiers t WHERE '.implode(' AND ', $conditions), $parametres];
     }
 
+    /** Ajoute une qualité (code de la liste `core.qualite_tiers`) si le tiers ne l'a pas encore ; vrai si ajoutée. */
+    public function ajouterQualite(int $tiersId, string $code): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('INSERT IGNORE INTO tiers_qualites (tiers_id, qualite_id, depuis_le) '
+            ."SELECT :tiers, v.id, CURDATE() FROM listes_valeurs v JOIN listes l ON l.id = v.liste_id WHERE l.code = 'core.qualite_tiers' AND v.code = :code");
+        $requete->execute(['tiers' => $tiersId, 'code' => $code]);
+
+        return 1 === $requete->rowCount();
+    }
+
     /** @param list<int> $qualites */
     private function remplacerQualites(int $id, array $qualites): void
     {

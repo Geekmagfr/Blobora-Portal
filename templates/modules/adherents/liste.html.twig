@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('adherents.liste.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('adherents.liste.titre') }}</h1>
+    {% if peut('adherents.adherer') %}<a class="bouton" href="/adherents/adherer"><span aria-hidden="true">🪪</span> {{ t('adherents.navigation.adherer') }}</a>{% endif %}
+</div>
+<p class="pastilles">
+    <a class="pastille pastille--info" href="/adherents?statut=a_jour">{{ t('adherents.liste.a_jour', {nombre: compteurs.a_jour}) }}</a>
+    <a class="pastille pastille--neutre" href="/adherents?statut=a_renouveler">{{ t('adherents.liste.lien_a_renouveler') }}</a>
+</p>
+<form method="get" action="/adherents" class="carte filtres" role="search">
+    <div class="champ">
+        <label for="filtre-q">{{ t('adherents.liste.recherche') }}</label>
+        <input id="filtre-q" name="q" type="search" value="{{ q }}" autocomplete="off">
+    </div>
+    <div class="champ">
+        <label for="filtre-statut">{{ t('adherents.liste.statut') }}</label>
+        <select id="filtre-statut" name="statut">{% for s in statuts %}<option value="{{ s }}"{% if statut == s %} selected{% endif %}>{{ t('adherents.filtres.' ~ s) }}</option>{% endfor %}</select>
+    </div>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('adherents.liste.chercher') }}</button>
+        <a class="bouton bouton--secondaire" href="/adherents">{{ t('adherents.liste.effacer') }}</a>
+        {% if peut('adherents.exporter') %}<a class="bouton bouton--secondaire" href="/adherents/export?statut={{ statut }}"><span aria-hidden="true">⬇</span> {{ t('adherents.liste.exporter') }}</a>{% endif %}
+    </div>
+</form>
+<p class="note" role="status">{{ t('adherents.liste.total', {nombre: total}) }}</p>
+{% if lignes is empty %}
+    <p class="note">{{ t('adherents.liste.aucun') }}</p>
+{% else %}
+    <ul class="liste-fiches liste-caisse">
+        {% for l in lignes %}
+            <li class="fiche-ligne{{ l.statut == 'expiree' ? ' fiche-ligne--inactive' : '' }}">
+                <a href="/adherents/{{ l.tiers_id }}">
+                    <span class="fiche-ligne__titre">{{ l.nom }}</span>
+                    {% include '@adherents/_statut.html.twig' with {statut: l.statut} only %}
+                    <span class="fiche-ligne__detail">{{ t(l.statut == 'expiree' ? 'adherents.liste.expiree_le' : 'adherents.liste.jusqu_au', {date: l.fin|date('d/m/Y')}) }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if pages > 1 %}
+        <nav class="pagination" aria-label="{{ t('core.journal.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="/adherents?statut={{ statut }}&amp;q={{ q|url_encode }}&amp;page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="/adherents?statut={{ statut }}&amp;q={{ q|url_encode }}&amp;page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

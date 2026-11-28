@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace PortailAsso\Modules\Stock\Service;
 
 use PortailAsso\Core\Domain\Listes\ValeurListe;
+use PortailAsso\Core\Domain\Paiement\DemandeEncaissement;
+use PortailAsso\Core\Domain\Paiement\EncaissementsInterface;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
 use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
@@ -44,11 +46,20 @@ final class GestionSorties
         private readonly Disponibilites $disponibilites,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly EncaissementsInterface $encaissements,
     ) {
     }
 
+    /** Lien polymorphe de l'encaissement d'une vente (modules/adherents/SPECIFICATION.md §3.5). */
+    public const ENTITE_SORTIE = 'stock.sortie';
+
+    public const TYPE_VENTE = 'vendu';
+
     /**
-     * @param array<string, mixed> $saisie type_sortie, date, tiers, prix, commentaire, version
+     * Une vente peut être encaissée en même temps (case « encaisser », moyen et caisse
+     * préfixés « encaissement_ »), dans la même transaction, si un module de caisse est actif.
+     *
+     * @param array<string, mixed> $saisie type_sortie, date, tiers, prix, commentaire, version, encaisser, encaissement_*
      *
      * @return array<string, string> erreurs par champ
      *
@@ -89,11 +100,21 @@ final class GestionSorties
         if (mb_strlen($commentaire) > 2000) {
             $erreurs['commentaire'] = 'stock.sorties.erreurs.trop_long';
         }
+        $paiement = null;
+        if (null !== $type && self::TYPE_VENTE === $type->code && null !== $prix && self::centimes($prix) > 0 && $this->encaissements->disponible() && '1' === ($saisie['encaisser'] ?? null)) {
+            $paiement = [];
+            foreach (['moyen', 'caisse', 'cheque_numero', 'cheque_banque'] as $champ) {
+                $paiement[$champ] = $saisie['encaissement_'.$champ] ?? null;
+            }
+            foreach ($this->encaissements->valider($paiement) as $champ => $cle) {
+                $erreurs['encaissement_'.$champ] = $cle;
+            }
+        }
         if ([] !== $erreurs || null === $type || null === $date) {
             return $erreurs;
         }
         $version = (int) (\is_scalar($saisie['version'] ?? null) ? $saisie['version'] : 0);
-        $this->connexion->transaction(function () use ($objet, $type, $date, $tiersId, $prix, $commentaire, $version, $auteur): void {
+        $this->connexion->transaction(function () use ($objet, $type, $date, $tiersId, $prix, $commentaire, $version, $auteur, $paiement): void {
             $this->objets->verrouiller([$objet->id]);
             if (null !== $this->prets->ligneActive($objet->id)) {
                 throw new OperationRefusee('stock.sorties.erreurs.pret');
@@ -125,10 +146,56 @@ final class GestionSorties
             if (0 !== $tiersId) {
                 $this->tiers->noterInteraction($tiersId);
             }
+            if (null !== $paiement && null !== $prix) {
+                $this->encaissements->encaisser(new DemandeEncaissement('vente', self::centimes($prix), 0 === $tiersId ? null : $tiersId, $date,
+                    self::ENTITE_SORTIE, $mouvement, 'Vente '.$objet->code.' — '.$objet->designation, $paiement), $auteur);
+            }
             $this->disponibilites->recalculer($objet->id);
         });
 
         return [];
+    }
+
+    /** Prix décimal (« 12.50 ») en centimes. */
+    public static function centimes(string $prix): int
+    {
+        if (1 !== preg_match('/^(\d+)(?:\.(\d{1,2}))?$/', $prix, $m)) {
+            return 0;
+        }
+
+        return (int) $m[1] * 100 + (int) str_pad($m[2] ?? '0', 2, '0');
+    }
+
+    /**
+     * Encaissement de la vente, s'il y en a un (fiche archivée).
+     *
+     * @return array{numero: string, montant_centimes: int, date: string, url: string}|null
+     */
+    public function encaissementDe(int $sortieId): ?array
+    {
+        return $this->encaissements->pourEntite(self::ENTITE_SORTIE, $sortieId);
+    }
+
+    /**
+     * Adresse pour encaisser plus tard une vente qui ne l'a pas été.
+     *
+     * @param array<string, mixed> $sortie détail de la sortie (type_code, prix, tiers_id, date_effet, id)
+     */
+    public function adresseEncaisser(Objet $objet, array $sortie): ?string
+    {
+        $prix = \is_string($sortie['prix'] ?? null) ? self::centimes($sortie['prix']) : 0;
+        if (self::TYPE_VENTE !== ($sortie['type_code'] ?? null) || $prix <= 0 || !$this->encaissements->disponible()) {
+            return null;
+        }
+
+        return $this->encaissements->adresseEncaisser(new DemandeEncaissement('vente', $prix, \is_int($sortie['tiers_id'] ?? null) ? $sortie['tiers_id'] : null,
+            new \DateTimeImmutable('today'), self::ENTITE_SORTIE, (int) $sortie['id'], 'Vente '.$objet->code.' — '.$objet->designation));
+    }
+
+    /** @return array{moyens: list<array{valeur: string, libelle: string}>, caisses: list<array{valeur: string, libelle: string}>, moyen_defaut: string, caisse_defaut: string, moyens_avec_caisse: list<string>}|null */
+    public function optionsEncaissement(): ?array
+    {
+        return $this->encaissements->disponible() ? $this->encaissements->options() : null;
     }
 
     /**

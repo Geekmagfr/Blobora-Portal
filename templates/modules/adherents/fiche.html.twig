@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ nom }} — {{ t('adherents.liste.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/adherents">← {{ t('adherents.liste.titre') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ nom }}</h1>
+    {% if peut('adherents.adherer') and not tiers.estAnonymise() %}<a class="bouton" href="/adherents/adherer?tiers={{ tiers.id }}"><span aria-hidden="true">🪪</span> {{ t(statut == 'jamais' ? 'adherents.navigation.adherer' : 'adherents.fiche.renouveler') }}</a>{% endif %}
+</div>
+<p>{% include '@adherents/_statut.html.twig' with {statut: statut} only %}
+    {% if fin %} {{ t(statut == 'expiree' ? 'adherents.liste.expiree_le' : 'adherents.liste.jusqu_au', {date: fin|date('d/m/Y')}) }}{% endif %}
+    {% if peut('core.tiers.consulter') %} · <a href="/tiers/{{ tiers.id }}">{{ t('adherents.fiche.voir_tiers') }}</a>{% endif %}
+    {% if peut('adherents.annuaire.gerer') and not tiers.estAnonymise() %} · <a href="/annuaire/personnes/{{ tiers.id }}">{{ t('adherents.annuaire.gerer_fiche_lien') }}</a>{% endif %}</p>
+
+<h2>{{ t('adherents.fiche.adhesions') }}</h2>
+{% if adhesions is empty %}
+    <p class="note">{{ t('adherents.fiche.aucune') }}</p>
+{% else %}
+    <ul class="liste-fiches liste-caisse">
+        {% for l in adhesions %}
+            <li class="fiche-ligne{{ l.a.estAnnulee() ? ' fiche-ligne--inactive' : '' }}">
+                <span class="fiche-ligne__titre">{{ t('adherents.fiche.periode', {debut: l.a.debut|date('d/m/Y'), fin: l.a.fin|date('d/m/Y')}) }}</span>
+                {% if l.a.estAnnulee() %}<span class="pastille pastille--neutre">{{ t('adherents.fiche.annulee') }}</span>{% endif %}
+                <span class="fiche-ligne__detail">{{ l.a.tarifLibelle }} · {{ l.montant }} · {{ t('adherents.fiche.paye_le', {date: l.a.payeLe|date('d/m/Y')}) }}{% if l.a.encaissementNumero %} · {% if voir_caisse %}<a href="/caisse/encaissements/{{ l.a.encaissementNumero }}">{{ l.a.encaissementNumero }}</a>{% else %}{{ l.a.encaissementNumero }}{% endif %}{% endif %}{% if l.a.estAnnulee() %} · {{ l.a.motifAnnulation }}{% endif %}</span>
+            </li>
+        {% endfor %}
+    </ul>
+    <p class="note">{{ t('adherents.fiche.annulation_aide') }}</p>
+{% endif %}
+{% endblock %}

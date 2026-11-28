@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('caisse.encaisser.titre') }} — {{ parent() }}{% endblock %}
+{% block scripts %}<script src="{{ ressource('/assets/js/paiement.js') }}" defer></script>{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('caisse.encaisser.titre') }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('caisse.erreurs.formulaire') }}</p>{% endif %}
+
+<form method="post" action="/caisse/encaissements" class="formulaire carte" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if valeurs.entite_type %}<input type="hidden" name="entite_type" value="{{ valeurs.entite_type }}"><input type="hidden" name="entite_id" value="{{ valeurs.entite_id }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'montant', libelle: 'caisse.champs.montant', aide: 'caisse.aides.montant', type: 'text', valeur: valeurs.montant,
+        erreur: erreurs.montant ?? null, attributs: {inputmode: 'decimal', autocomplete: 'off', autofocus: 'autofocus'}} only %}
+    {% include 'composants/puces.html.twig' with {nom: 'nature', libelle: 'caisse.champs.nature', options: options_natures, valeur: valeurs.nature, erreur: erreurs.nature ?? null} only %}
+
+    {% include 'composants/puces.html.twig' with {nom: 'moyen', libelle: 'caisse.champs.moyen', options: options_moyens, valeur: valeurs.moyen, erreur: erreurs.moyen ?? null, marqueur: 'data-moyen'} only %}
+    <div data-moyens="especes cheque">
+        {% include 'composants/champ.html.twig' with {nom: 'caisse', libelle: 'caisse.champs.caisse', aide: 'caisse.aides.caisse', type: 'select', options: options_caisses, valeur: valeurs.caisse, erreur: erreurs.caisse ?? null} only %}
+    </div>
+    <div data-moyens="cheque">
+        {% include 'composants/champ.html.twig' with {nom: 'cheque_numero', libelle: 'caisse.champs.cheque_numero', type: 'text', requis: false, valeur: valeurs.cheque_numero, erreur: erreurs.cheque_numero ?? null, attributs: {inputmode: 'numeric'}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'cheque_banque', libelle: 'caisse.champs.cheque_banque', type: 'text', requis: false, valeur: valeurs.cheque_banque, erreur: erreurs.cheque_banque ?? null} only %}
+    </div>
+
+    {% include 'composants/champ.html.twig' with {nom: 'tiers', libelle: 'caisse.champs.tiers', aide: 'caisse.aides.tiers', type: 'select', requis: false,
+        options: [{valeur: '', libelle: 'caisse.encaisser.anonyme'}, {valeur: 'nouveau', libelle: 'caisse.encaisser.nouvelle_personne'}]|merge(options_tiers), valeur: valeurs.tiers, erreur: erreurs.tiers ?? null} only %}
+    <details class="sous-section" data-nouveau-tiers{% if valeurs.tiers == 'nouveau' %} open{% endif %}>
+        <summary>{{ t('caisse.encaisser.nouvelle_personne') }}</summary>
+        {% if doublons is not empty %}
+            <div class="alerte alerte--alerte" role="alert">
+                <p>{{ t('caisse.encaisser.doublons') }}</p>
+                <ul>{% for d in doublons %}<li>{{ d.nom }}</li>{% endfor %}</ul>
+                <label class="case"><input type="checkbox" name="tiers_confirmer_doublon" value="1"> {{ t('caisse.encaisser.confirmer_doublon') }}</label>
+            </div>
+        {% endif %}
+        {% include 'composants/champ.html.twig' with {nom: 'tiers_prenom', libelle: 'core.tiers.champs.prenom', type: 'text', requis: false, valeur: valeurs.tiers_prenom, erreur: erreurs.tiers_prenom ?? null, autocomplete: 'given-name'} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'tiers_nom', libelle: 'core.tiers.champs.nom', type: 'text', requis: false, valeur: valeurs.tiers_nom, erreur: erreurs.tiers_nom ?? null, autocomplete: 'family-name'} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'tiers_telephone', libelle: 'core.tiers.champs.telephone', type: 'tel', requis: false, valeur: valeurs.tiers_telephone, erreur: erreurs.tiers_telephone ?? null, autocomplete: 'tel'} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'tiers_email', libelle: 'core.tiers.champs.email', type: 'email', requis: false, valeur: valeurs.tiers_email, erreur: erreurs.tiers_email ?? null, autocomplete: 'email'} only %}
+        <div class="information-rgpd{{ erreurs.tiers_informee is defined ? ' champ--erreur' : '' }}">
+            <p>{{ t('core.tiers.rgpd.mention', {association: association.nom ?? ''}) }}</p>
+            <label class="case"><input type="checkbox" name="tiers_informee" value="1"{% if valeurs.tiers_informee %} checked{% endif %}> {{ t('core.tiers.rgpd.case') }}</label>
+            {% if erreurs.tiers_informee is defined %}<p class="champ__erreur">{{ t(erreurs.tiers_informee) }}</p>{% endif %}
+        </div>
+    </details>
+
+    <details class="sous-section"{% if erreurs.date is defined or erreurs.commentaire is defined or valeurs.commentaire %} open{% endif %}>
+        <summary>{{ t('caisse.encaisser.plus') }}</summary>
+        {% include 'composants/champ.html.twig' with {nom: 'date', libelle: 'caisse.champs.date', aide: 'caisse.aides.date', type: 'date', valeur: valeurs.date, erreur: erreurs.date ?? null, attributs: {max: aujourdhui, min: date_min}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'caisse.champs.commentaire', type: 'textarea', requis: false, valeur: valeurs.commentaire, erreur: erreurs.commentaire ?? null, attributs: {maxlength: 500}} only %}
+    </details>
+
+    <div class="actions actions--collantes">
+        <button type="submit" class="bouton"><span aria-hidden="true">💶</span> {{ t('caisse.encaisser.enregistrer') }}</button>
+        <a class="bouton bouton--secondaire" href="/caisse">{{ t('caisse.encaisser.annuler_saisie') }}</a>
+    </div>
+</form>
+{% endblock %}

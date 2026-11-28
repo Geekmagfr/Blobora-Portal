@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ m.nom }} — {{ t('adherents.annuaire.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/annuaire">← {{ t('adherents.annuaire.titre') }}</a></p>
+<article class="carte annuaire-fiche">
+    {% if m.photo %}<img class="annuaire-fiche__photo" src="/annuaire/{{ m.id }}/photo" alt="{{ t('adherents.annuaire.photo_de', {nom: m.nom}) }}">
+    {% else %}<span class="annuaire__photo annuaire__photo--initiales annuaire-fiche__photo" aria-hidden="true">{{ m.initiales }}</span>{% endif %}
+    <h1>{{ m.nom }}</h1>
+    {% if m.texte %}<p>{{ m.texte }}</p>{% endif %}
+    {% if m.groupes is not empty %}<p class="pastilles">{% for g in m.groupes %}<span class="pastille pastille--info">{{ g.nom }}</span> {% endfor %}</p>{% endif %}
+    {% if m.email or m.telephone %}
+        <div class="actions">
+            {% if m.telephone %}<a class="bouton bouton--secondaire" href="tel:{{ m.telephone|replace({' ': ''}) }}"><span aria-hidden="true">📞</span> {{ m.telephone }}</a>{% endif %}
+            {% if m.email %}<a class="bouton bouton--secondaire" href="mailto:{{ m.email }}"><span aria-hidden="true">✉</span> {{ m.email }}</a>{% endif %}
+        </div>
+    {% endif %}
+    {% if peut('adherents.annuaire.gerer') %}<p><a href="/annuaire/personnes/{{ m.id }}">{{ t('adherents.annuaire.gerer_fiche') }}</a></p>{% endif %}
+</article>
+{% endblock %}

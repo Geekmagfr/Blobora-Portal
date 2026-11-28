@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('caisse.remises.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('caisse.remises.titre') }}</h1>
+    <a class="bouton" href="/caisse/remises/nouvelle"><span aria-hidden="true">🏦</span> {{ t('caisse.remises.nouvelle') }}</a>
+</div>
+<p class="note">{{ t('caisse.remises.explication') }}</p>
+{% if remises is empty %}
+    <p class="note">{{ t('caisse.remises.aucune') }}</p>
+{% else %}
+    <ul class="liste-fiches">
+        {% for l in remises %}
+            <li class="fiche-ligne{{ l.r.estAnnulee() ? ' fiche-ligne--inactive' : '' }}">
+                <a href="/caisse/remises/{{ l.r.numero }}">
+                    <span class="fiche-ligne__titre"><span class="code-objet">{{ l.r.numero }}</span> {{ l.total }}</span>
+                    {% if l.r.estAnnulee() %}<span class="pastille pastille--neutre">{{ t('caisse.accueil.annule') }}</span>{% endif %}
+                    <span class="fiche-ligne__detail">{{ l.r.date|date('d/m/Y') }} · {{ l.r.caisseLibelle }}{% if l.r.reference %} · {{ l.r.reference }}{% endif %} · {{ l.r.creeParNom }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

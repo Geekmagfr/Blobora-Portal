@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('caisse.reglages.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('caisse.reglages.titre') }}</h1>
+{% if general %}<p class="alerte alerte--erreur" role="alert">{{ t(general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('caisse.erreurs.formulaire') }}</p>{% endif %}
+<p class="alerte alerte--info">{{ t('caisse.reglages.introduction') }}</p>
+
+<section id="paheko" class="carte">
+    <h2>{{ t('caisse.paheko.titre') }}</h2>
+    <p class="note">{{ t('caisse.paheko.aide') }}</p>
+    {% if paheko_active %}<p class="alerte alerte--succes">{{ t('caisse.paheko.etat.active') }}</p>
+    {% elseif paheko.adresse and paheko.identifiant and paheko.secret_defini and paheko.depuis %}<p class="alerte alerte--alerte">{{ t('caisse.paheko.etat.comptes') }}</p>
+    {% else %}<p class="alerte alerte--info">{{ t('caisse.paheko.etat.inactive') }}</p>{% endif %}
+    {% if verification %}
+        <div class="alerte {{ verification.ok ? 'alerte--succes' : 'alerte--erreur' }}" role="status">
+            <ul>{% for m in verification.messages %}<li>{{ t(m.cle, m.parametres) }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+    {% set saisie = saisies.paheko ?? {} %}
+    <form method="post" action="/admin/caisse/paheko" class="formulaire" novalidate autocomplete="off">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'adresse', libelle: 'caisse.paheko.adresse', aide: 'caisse.paheko.adresse_aide', type: 'url', requis: false, valeur: saisie.adresse ?? paheko.adresse, erreur: erreurs.paheko.adresse ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'identifiant', libelle: 'caisse.paheko.identifiant', aide: 'caisse.paheko.identifiant_aide', type: 'text', requis: false, valeur: saisie.identifiant ?? paheko.identifiant, erreur: erreurs.paheko.identifiant ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'secret', libelle: 'caisse.paheko.secret', aide: paheko.secret_defini ? 'caisse.paheko.secret_defini' : 'caisse.paheko.secret_aide', type: 'password', requis: false, erreur: erreurs.paheko.secret ?? null, autocomplete: 'new-password'} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'depuis', libelle: 'caisse.paheko.depuis', aide: 'caisse.paheko.depuis_aide', type: 'date', requis: false, valeur: saisie.depuis ?? paheko.depuis, erreur: erreurs.paheko.depuis ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('caisse.reglages.enregistrer') }}</button>
+    </form>
+    <form method="post" action="/admin/caisse/paheko/verifier">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔌</span> {{ t('caisse.paheko.verifier') }}</button>
+    </form>
+    <form method="post" action="/admin/caisse/paheko/comptes" class="formulaire">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% if paheko.comptes_valides %}
+            <p class="note">{{ t('caisse.paheko.comptes_valides_par', {par: paheko.comptes_valides.par, le: paheko.comptes_valides.le|date('d/m/Y')}) }}</p>
+            <input type="hidden" name="valides" value="0">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⏸</span> {{ t('caisse.paheko.suspendre') }}</button>
+        {% else %}
+            <label class="case"><input type="checkbox" name="valides" value="1"> {{ t('caisse.paheko.valider_case') }}</label>
+            <button type="submit" class="bouton"><span aria-hidden="true">✔</span> {{ t('caisse.paheko.valider') }}</button>
+        {% endif %}
+    </form>
+    <h3 id="envois">{{ t('caisse.paheko.envois.titre', {attente: compteurs_envois.attente, envoye: compteurs_envois.envoye, erreur: compteurs_envois.erreur}) }}</h3>
+    {% if envois is empty %}
+        <p class="note">{{ t('caisse.paheko.envois.aucun') }}</p>
+    {% else %}
+        <ul class="liste-fiches liste-caisse">
+            {% for e in envois %}
+                <li class="fiche-ligne">
+                    <span class="fiche-ligne__titre"><span class="code-objet">{{ e.piece }}</span></span>
+                    <span class="pastille {{ e.statut == 'envoye' ? 'pastille--succes' : (e.statut == 'erreur' ? 'pastille--alerte' : 'pastille--neutre') }}">{{ t('caisse.paheko.envois.statuts.' ~ e.statut) }}</span>
+                    <span class="fiche-ligne__detail">{{ e.date|date('d/m/Y') }}{% if e.externe_id %} · {{ t('caisse.paheko.envois.ecriture', {id: e.externe_id}) }}{% endif %}{% if e.erreur %} · {{ e.erreur }}{% endif %}</span>
+                    {% if e.statut != 'envoye' %}
+                        <form method="post" action="/admin/caisse/paheko/envois/{{ e.piece }}/renvoyer">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">↻</span> {{ t('caisse.paheko.envois.renvoyer') }}</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
+<section id="comptes" class="carte">
+    <h2>{{ t('caisse.reglages.comptes.titre') }}</h2>
+    <p class="note">{{ t('caisse.reglages.comptes.aide') }}</p>
+    <form method="post" action="/admin/caisse/comptes" class="formulaire" novalidate>
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% for cle in ['banque', 'cheque', 'virement', 'helloasso'] %}
+            {% include 'composants/champ.html.twig' with {nom: cle, libelle: 'caisse.reglages.comptes.' ~ cle, type: 'text', requis: false, valeur: comptes[cle], erreur: erreurs.comptes[cle] ?? null, attributs: {maxlength: 20}} only %}
+        {% endfor %}
+        {% include 'composants/champ.html.twig' with {nom: 'seuil', libelle: 'caisse.reglages.seuil', aide: 'caisse.reglages.seuil_aide', type: 'text', valeur: seuil, erreur: erreurs.comptes.seuil ?? null, attributs: {inputmode: 'decimal'}} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('caisse.reglages.enregistrer') }}</button>
+    </form>
+</section>
+
+<section id="caisses" class="carte">
+    <h2>{{ t('caisse.reglages.caisses.titre') }}</h2>
+    <p class="note">{{ t('caisse.reglages.caisses.aide') }}</p>
+    {% for c in caisses %}
+        {% set cle = 'caisse_' ~ c.id %}
+        {% set saisie = saisies[cle] ?? {} %}
+        <details class="sous-section"{% if erreurs[cle] is defined %} open{% endif %}>
+            <summary>{{ c.libelle }}{% if c.parDefaut %} · {{ t('caisse.reglages.caisses.par_defaut') }}{% endif %}{% if not c.actif %} · {{ t('caisse.reglages.inactive') }}{% endif %}{% if c.compte %} · {{ c.compte }}{% endif %}</summary>
+            <form method="post" action="/admin/caisse/caisses/{{ c.id }}" class="formulaire" novalidate>
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <input type="hidden" name="version" value="{{ c.version }}">
+                {% include 'composants/champ.html.twig' with {nom: 'libelle', identifiant: cle ~ '-libelle', libelle: 'caisse.reglages.libelle', type: 'text', valeur: saisie.libelle ?? c.libelle, erreur: erreurs[cle].libelle ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'compte', identifiant: cle ~ '-compte', libelle: 'caisse.reglages.compte', aide: 'caisse.reglages.caisses.compte_aide', type: 'text', requis: false, valeur: saisie.compte ?? c.compte, erreur: erreurs[cle].compte ?? null} only %}
+                <label class="case"><input type="checkbox" name="actif" value="1"{% if c.actif %} checked{% endif %}> {{ t('caisse.reglages.active') }}</label>
+                <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">💾</span> {{ t('caisse.reglages.enregistrer') }}</button>
+            </form>
+            {% if not c.parDefaut and c.actif %}
+                <form method="post" action="/admin/caisse/caisses/{{ c.id }}/defaut">
+                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                    <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⭐</span> {{ t('caisse.reglages.caisses.rendre_defaut') }}</button>
+                </form>
+            {% endif %}
+        </details>
+    {% endfor %}
+    <form method="post" action="/admin/caisse/caisses" class="formulaire" novalidate>
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <h3>{{ t('caisse.reglages.caisses.ajouter') }}</h3>
+        {% include 'composants/champ.html.twig' with {nom: 'libelle', identifiant: 'nouvelle-libelle', libelle: 'caisse.reglages.libelle', type: 'text', valeur: saisies.nouvelle.libelle ?? '', erreur: erreurs.nouvelle.libelle ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'compte', identifiant: 'nouvelle-compte', libelle: 'caisse.reglages.compte', type: 'text', requis: false, valeur: saisies.nouvelle.compte ?? '', erreur: erreurs.nouvelle.compte ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('caisse.reglages.caisses.ajouter') }}</button>
+    </form>
+</section>
+
+<section id="natures" class="carte">
+    <h2>{{ t('caisse.reglages.natures.titre') }}</h2>
+    <p class="note">{{ t('caisse.reglages.natures.aide') }}</p>
+    {% for n in natures %}
+        {% set cle = 'nature_' ~ n.id %}
+        {% set saisie = saisies[cle] ?? {} %}
+        <details class="sous-section"{% if erreurs[cle] is defined %} open{% endif %}>
+            <summary>{{ n.libelle }} · {{ n.compte ?? t('caisse.reglages.natures.sans_compte') }}{% if not n.actif %} · {{ t('caisse.reglages.inactive') }}{% endif %}</summary>
+            <form method="post" action="/admin/caisse/natures/{{ n.id }}" class="formulaire" novalidate>
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <input type="hidden" name="version" value="{{ n.version }}">
+                {% include 'composants/champ.html.twig' with {nom: 'libelle', identifiant: cle ~ '-libelle', libelle: 'caisse.reglages.libelle', type: 'text', valeur: saisie.libelle ?? n.libelle, erreur: erreurs[cle].libelle ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'compte', identifiant: cle ~ '-compte', libelle: 'caisse.reglages.compte', type: 'text', requis: false, valeur: saisie.compte ?? n.compte, erreur: erreurs[cle].compte ?? null} only %}
+                {% if n.systeme %}<p class="note">{{ t('caisse.reglages.natures.systeme') }}</p>{% else %}<label class="case"><input type="checkbox" name="actif" value="1"{% if n.actif %} checked{% endif %}> {{ t('caisse.reglages.active') }}</label>{% endif %}
+                <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">💾</span> {{ t('caisse.reglages.enregistrer') }}</button>
+            </form>
+        </details>
+    {% endfor %}
+</section>
+{% endblock %}

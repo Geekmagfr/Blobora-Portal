@@ -199,6 +199,33 @@ Exemple : le module **Stock**, arrivé avec la phase 5, sur un portail installé
 
 Désactiver un module masque ses menus et ses pages ; ses tables et ses données restent en place.
 
+### Caisse (phase 32)
+
+Le module **Caisse** s'active comme les autres : *Paramètres → Modules*, ou `php bin/console modules:activer caisse` puis `php bin/console migrate`. Ensuite, dans **Administration → Caisse** :
+- vérifier avec la personne qui tient les comptes les **comptes** proposés : caisse 530, chèques à encaisser 5112, banque 512, et pour les natures don 754, participation 706, vente 707, cotisation 756 ;
+- ajouter une caisse par endroit où l'argent attend (atelier, fête…) ;
+- régler le seuil de remise en banque (300 € par défaut).
+
+La comptabilité elle-même se tiendra dans Paheko. En attendant la passerelle (phase 35), **Caisse → Export comptable (CSV)** donne les écritures de la période.
+
+### Comptabilité dans Paheko (phase 35)
+
+1. **Installer Paheko** sur le VPS, sur son sous-domaine en HTTPS. Page de téléchargement : <https://fossil.kd2.org/paheko/>. Guide pour Debian et Ubuntu : <https://fossil.kd2.org/paheko/wiki?name=Installation+sous+Debian-Ubuntu>. Ajouter `/var/lib/paheko` aux sauvegardes.
+2. Dans Paheko :
+   - créer l'association et le compte du trésorier ;
+   - choisir le **plan comptable associatif (révision 2025)** et ouvrir l'**exercice** en cours ;
+   - créer un **identifiant d'API** (Configuration → Fonctions avancées → API) avec le droit « Peut lire et modifier les données ». Recopier le mot de passe, affiché une seule fois.
+3. Dans le portail, **Administration → Caisse → Comptabilité (Paheko)** :
+   - adresse, identifiant, mot de passe d'API, date de début des envois ;
+   - **Vérifier la connexion** : exercices ouverts, comptes présents ;
+   - faire vérifier les comptes par la personne qui tient les comptes, puis **Valider et commencer les envois**.
+4. Les écritures partent juste après chaque opération. Si Paheko ne répond pas, la boîte d'envoi réessaie, puis la tâche « réémettre vers Paheko » prend le relais (toutes les heures). Les écritures en erreur apparaissent dans « À faire » et dans la liste des envois, avec **Renvoyer**.
+5. *(Facultatif, non testé)* Paheko sait se connecter à un fournisseur OpenID Connect (constantes `OIDC_CLIENT_*` de son `config.local.php`). Le portail pourrait donc servir de connexion unique, comme pour Nextcloud.
+
+### Adhérents (phase 33)
+
+Le module **Adhérents** demande le module **Caisse** : activez la Caisse d'abord, puis `php bin/console modules:activer adherents` et `php bin/console migrate`, ou passez par *Paramètres → Modules*. Dans **Administration → Adhérents**, saisissez ensuite le **montant** du tarif « Adhésion individuelle ». Il est créé sans montant.
+
 ## 8. Tâches planifiées
 
 Le portail fait régulièrement du ménage (sessions fermées et tentatives de connexion de plus de 30 jours ; plus tard : corbeille, fichiers orphelins, retards de prêt…). Trois façons de les déclencher, dans l'ordre de préférence :

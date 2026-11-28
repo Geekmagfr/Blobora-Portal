@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t(par_soi ? 'adherents.annuaire.ma_fiche' : 'adherents.annuaire.fiche_de', {nom: nom}) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ par_soi ? '/annuaire' : '/adherents/' ~ tiers_id }}">← {{ t(par_soi ? 'adherents.annuaire.titre' : 'adherents.liste.titre') }}</a></p>
+<h1>{{ t(par_soi ? 'adherents.annuaire.ma_fiche' : 'adherents.annuaire.fiche_de', {nom: nom}) }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% elseif erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('caisse.erreurs.formulaire') }}</p>{% endif %}
+{% if fiche %}
+    <p class="alerte {{ visible ? 'alerte--succes' : 'alerte--info' }}">{{ t(visible ? 'adherents.annuaire.etat.visible' : 'adherents.annuaire.etat.cachee') }}</p>
+{% else %}
+    <p class="alerte alerte--info">{{ t(par_soi ? 'adherents.annuaire.explication_soi' : 'adherents.annuaire.explication_gestionnaire') }}</p>
+{% endif %}
+
+<form method="post" action="{{ action }}" enctype="multipart/form-data" class="formulaire carte" novalidate>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if fiche %}<input type="hidden" name="version" value="{{ valeurs.version ?? fiche.version }}">{% endif %}
+    <fieldset class="champ{{ erreurs.accord is defined ? ' champ--erreur' : '' }}">
+        <legend>{{ t('adherents.annuaire.accord') }}</legend>
+        <label class="case"><input type="checkbox" name="accord" value="1"{% if valeurs.accord ?? false %} checked{% endif %}> {{ t(par_soi ? 'adherents.annuaire.accord_soi' : 'adherents.annuaire.accord_gestionnaire') }}</label>
+        {% if erreurs.accord is defined %}<p class="champ__erreur">{{ t(erreurs.accord) }}</p>{% endif %}
+        {% if not par_soi %}
+            {% include 'composants/champ.html.twig' with {nom: 'accord_le', libelle: 'adherents.annuaire.accord_le', type: 'date', valeur: valeurs.accord_le ?? '', erreur: erreurs.accord_le ?? null, attributs: {max: aujourdhui}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'accord_moyen', libelle: 'adherents.annuaire.accord_moyen', aide: 'adherents.annuaire.accord_moyen_aide', type: 'text', valeur: valeurs.accord_moyen ?? '', erreur: erreurs.accord_moyen ?? null, attributs: {maxlength: 100}} only %}
+        {% endif %}
+    </fieldset>
+    <div class="champ{{ erreurs.photo is defined ? ' champ--erreur' : '' }}">
+        <label for="champ-photo">{{ t('adherents.annuaire.photo') }}</label>
+        {% if photo %}<p><img class="annuaire__photo" src="/annuaire/{{ tiers_id }}/miniature" alt="{{ t('adherents.annuaire.photo_actuelle') }}" width="120" height="120"></p>{% endif %}
+        <input id="champ-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="champ-photo-aide">
+        <p class="champ__aide" id="champ-photo-aide">{{ t('adherents.annuaire.photo_aide') }}</p>
+        {% if photo %}<label class="case"><input type="checkbox" name="retirer_photo" value="1"> {{ t('adherents.annuaire.retirer_photo') }}</label>{% endif %}
+        {% if erreurs.photo is defined %}<p class="champ__erreur">{{ t(erreurs.photo) }}</p>{% endif %}
+    </div>
+    {% include 'composants/champ.html.twig' with {nom: 'texte', libelle: 'adherents.annuaire.texte', aide: 'adherents.annuaire.texte_aide', type: 'text', requis: false, valeur: valeurs.texte ?? '', erreur: erreurs.texte ?? null, attributs: {maxlength: 140}} only %}
+    <fieldset class="champ">
+        <legend>{{ t('adherents.annuaire.montrer') }}</legend>
+        <label class="case"><input type="checkbox" name="nom_abrege" value="1"{% if valeurs.nom_abrege ?? false %} checked{% endif %}> {{ t('adherents.annuaire.nom_abrege') }}</label>
+        <label class="case"><input type="checkbox" name="montrer_groupes" value="1"{% if valeurs.montrer_groupes ?? false %} checked{% endif %}> {{ t('adherents.annuaire.montrer_groupes') }}</label>
+        <label class="case"><input type="checkbox" name="montrer_email" value="1"{% if valeurs.montrer_email ?? false %} checked{% endif %}{% if not email %} disabled{% endif %}> {{ t('adherents.annuaire.montrer_email', {email: email ?? t('adherents.annuaire.non_renseigne')}) }}</label>
+        <label class="case"><input type="checkbox" name="montrer_telephone" value="1"{% if valeurs.montrer_telephone ?? false %} checked{% endif %}{% if not telephone %} disabled{% endif %}> {{ t('adherents.annuaire.montrer_telephone', {telephone: telephone ?? t('adherents.annuaire.non_renseigne')}) }}</label>
+    </fieldset>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('adherents.annuaire.enregistrer') }}</button>
+    </div>
+</form>
+{% if fiche %}
+<form method="post" action="{{ action }}/retirer" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <p class="note">{{ t('adherents.annuaire.retirer_aide') }}</p>
+    <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">✖</span> {{ t(par_soi ? 'adherents.annuaire.retirer_soi' : 'adherents.annuaire.retirer') }}</button>
+</form>
+{% endif %}
+{% endblock %}

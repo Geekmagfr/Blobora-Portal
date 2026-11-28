@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('caisse.remises.nouvelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/caisse/remises">← {{ t('caisse.remises.titre') }}</a></p>
+<h1>{{ t('caisse.remises.nouvelle') }}</h1>
+<p>{{ t('caisse.remises.choisir_caisse') }}</p>
+<ul class="liste-fiches">
+    {% for c in caisses %}<li class="fiche-ligne"><a href="/caisse/remises/nouvelle?caisse={{ c.id }}"><span class="fiche-ligne__titre">{{ c.libelle }}</span></a></li>{% endfor %}
+</ul>
+{% endblock %}

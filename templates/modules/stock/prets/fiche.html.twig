@@ -11,6 +11,7 @@
 <p><a href="/prets">← {{ t('stock.prets.titre') }}</a></p>
 <p class="note"><span class="code-objet">{{ pret.code() }}</span>{% if ensemble %} · {{ t('stock.prets.pour_ensemble') }} <a href="/regroupements/{{ ensemble }}">{{ ensemble }}</a>{% endif %}</p>
 <h1>{{ t('stock.prets.titre_fiche', {nom: emprunteur.nom ?? '—'}) }}</h1>
+{% if adhesion %}<p class="alerte alerte--alerte">{{ adhesion.texte }}{% if adhesion.url and peut('adherents.adherer') %} <a class="bouton bouton--secondaire" href="{{ adhesion.url }}"><span aria-hidden="true">🪪</span> {{ t('stock.prets.adhesion.adherer') }}</a>{% endif %}</p>{% endif %}
 <p class="pastilles">{% include '@stock/prets/_statut.html.twig' with {pret: pret, aujourdhui: aujourdhui} only %}</p>
 
 {% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}

@@ -53,7 +53,7 @@ final class Module extends ModuleAbstrait
     public function espace(): array
     {
         // Talk s'affiche dans le portail (ADR 0028) ; ses réglages vont en Administration.
-        return ['libelle' => 'messagerie.navigation.messagerie', 'icone' => '💬', 'ordre' => 60, 'route' => 'messagerie.ouvrir'];
+        return ['libelle' => 'messagerie.navigation.messagerie', 'icone' => '💬', 'ordre' => 60, 'barre' => 30, 'route' => 'messagerie.ouvrir'];
     }
 
     public function menu(): array

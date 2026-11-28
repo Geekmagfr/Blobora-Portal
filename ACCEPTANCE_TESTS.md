@@ -262,6 +262,62 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - contre un vrai Nextcloud 35 + `user_oidc`, en-tête modifié comme par Apache : cadre accepté et connexion automatique par le portail, en ordinateur et en téléphone (manuel) ;
   - sur le VPS après les lignes Apache : Talk utilisable dans le portail, dans Edge, Chrome, Safari, sur iPhone et sur Android, appel audio compris (VPS).
 
+## Jalon 7 — L'association tient ses comptes
+
+- **Phase 31 — Spécification** : `modules/adherents/SPECIFICATION.md` et ADR 0029–0030 relus et validés (DOC).
+- **Phase 32 — Caisse** (`CaisseTest`, `DomaineCaisseTest`, `MatriceAccesTest`) :
+  - un bénévole encaisse au téléphone (montant, nature en puces, moyen, caisse), avec un numéro `ENC-AAAA-NNNN` sans trou, même après des saisies refusées (AUTO) ;
+  - refus : montant nul, date future ou de plus de 30 jours, chèque sans caisse, vente sans payeur, cotisation hors parcours (AUTO) ;
+  - nouvelle personne créée en même temps (AUTO) ;
+  - un bénévole ne voit que les siens, et la fiche d'un autre répond 403 ; un Lecteur reçoit 403 partout (AUTO) ;
+  - annulation : motif obligatoire ; l'auteur annule le sien pendant 15 minutes, puis seul le gestionnaire ; la ligne reste ; la caisse est recalculée (AUTO) ;
+  - remise : solde exact ; « Remise en banque à faire » au-delà du seuil ; un encaissement remis ne s'annule pas ; remettre deux fois est refusé sans consommer de numéro ; l'annulation d'une remise remet les encaissements en caisse (AUTO) ;
+  - vente du Stock encaissée dans la même transaction ; une vente ne s'encaisse qu'une fois ; l'annulation de la vente rappelle l'encaissement ; « Encaisser » prérempli depuis la fiche d'une vente non encaissée (AUTO) ;
+  - export comptable : écritures, contre-écritures, comptes réglés (AUTO) ;
+  - réglages : comptes, caisses, caisse par défaut, natures, verrouillage optimiste, droits (AUTO) ;
+  - au téléphone sur le VPS : encaisser 5 € en espèces en moins de 20 secondes (VPS).
+- **Phase 33 — Adhérents** (`AdherentsTest`, `PeriodeAdhesionTest`, `MatriceAccesTest`) :
+  - adhérer le jour J donne une adhésion valable jusqu'à J + 1 an − 1 jour ; un 29 février finit le 28 février (AUTO) ;
+  - renouveler avant la fin : la nouvelle adhésion commence le lendemain (AUTO) ;
+  - la cotisation est encaissée par la caisse (nature cotisation, lien vers l'adhésion), et la personne reçoit la qualité « adhérent » (AUTO) ;
+  - annuler la cotisation dans la caisse annule l'adhésion et redate la suivante ; le formulaire libre de la caisse ne peut pas viser une adhésion (AUTO) ;
+  - listes : à jour, expire bientôt, expirée, à renouveler (expire bientôt ou depuis moins de 3 mois) ; « À renouveler » sur l'accueil des gestionnaires ; export réservé au gestionnaire ; Lecteur refusé (AUTO) ;
+  - prêt : alerte « Pas encore adhérent » ou « Cotisation expirée », avec le bouton « Adhérer maintenant » qui revient au prêt ; le prêt reste possible ; le journal note `non_a_jour` ; le retour vers un autre site est refusé (AUTO) ;
+  - réglages : montant du tarif, nouveau tarif, dernier tarif actif gardé, seuil (AUTO) ;
+  - barre du bas : Stock et Messagerie ; Caisse et Adhérents dans « Plus » (AUTO).
+- **Phase 34 — Annuaire** (`AnnuaireTest`, `MatriceAccesTest`) :
+  - « Ma fiche » : refusée sans accord ; avec accord, photo et texte, la fiche est visible (compte actif) ;
+  - téléphone montré seulement s'il est choisi, e-mail caché par défaut ;
+  - nom abrégé (« Bernard M. ») ;
+  - une nouvelle photo remplace l'ancienne et le fichier ancien est effacé ;
+  - une ancienne version donne 409 (AUTO) ;
+  - photo sans EXIF ni GPS, servie avec les droits ; Lecteur refusé partout (AUTO) ;
+  - retrait : fiche, photo et fichier effacés, journal écrit (AUTO) ;
+  - fiche remplie par un gestionnaire : moyen de l'accord obligatoire ; elle reste invisible sans adhésion ni compte, puis devient visible avec une adhésion ; un bénévole ne gère pas la fiche d'un autre (AUTO) ;
+  - anonymisation : la fiche disparaît aussitôt, puis la tâche l'efface (AUTO) ;
+  - groupes montrés ou non selon le choix (AUTO).
+- **Phase 35 — Passerelle Paheko** (`PahekoTest` contre un Paheko simulé, recette manuelle contre un vrai Paheko 1.3.19) :
+  - réglages : HTTPS exigé en production ; secret jamais affiché, journalisé ni tracé (AUTO) ;
+  - vérification : connexion, exercice ouvert, comptes manquants signalés, mauvais identifiant signalé (AUTO) ;
+  - rien n'est envoyé avant la validation des comptes, ni avant la date de début (AUTO) ;
+  - un encaissement donne une écriture `REVENUE` (530 au débit, 754 au crédit, référence de la pièce) (AUTO et manuel) ;
+  - Paheko arrêté : l'encaissement est enregistré, l'écriture passe en erreur, apparaît dans « À faire », puis part avec « Renvoyer » (AUTO et manuel) ;
+  - renvoi d'une écriture déjà dans Paheko : retrouvée par sa référence, pas recréée (AUTO et manuel) ;
+  - annulation : contre-écriture `-ANNUL` (AUTO et manuel) ;
+  - remise : un virement interne par moyen, 512 / 530 et 512 / 5112 (AUTO) ;
+  - exercice absent : erreur claire (AUTO) ;
+  - suspension des envois (AUTO) ;
+  - tâche de rattrapage après plus d'une heure (AUTO) ;
+  - sur le VPS : Paheko installé, vérification OK, encaissement visible dans Paheko (VPS).
+- **Synthèse du jalon** :
+  - encaissement en ajout seul, sans trou de numérotation, même en concurrence ;
+  - solde de caisse exact ;
+  - dates d'adhésion exactes (12 mois glissants, renouvellement anticipé) ;
+  - alerte de prêt ;
+  - annuaire seulement avec accord ;
+  - une seule écriture Paheko par pièce, même après panne et réessai ;
+  - recette contre un vrai Paheko (AUTO et VPS).
+
 ### Recette de la 1.0.0 sur le VPS (à cocher par Eric)
 
 Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.sh` puis `bin/console demo:charger --admin <id>` :

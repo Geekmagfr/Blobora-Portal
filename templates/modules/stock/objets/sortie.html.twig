@@ -2,6 +2,8 @@
 
 {% block titre %}{{ t('stock.sorties.titre') }} — {{ objet.code }} — {{ parent() }}{% endblock %}
 
+{% block scripts %}{% if encaissement %}<script src="{{ ressource('/assets/js/paiement.js') }}" defer></script>{% endif %}{% endblock %}
+
 {% block contenu %}
 <p><a href="/objets/{{ objet.code }}">← {{ objet.code }}</a></p>
 <h1>{{ t('stock.sorties.titre') }}</h1>
@@ -20,6 +22,23 @@
     {% include 'composants/champ.html.twig' with {nom: 'prix', libelle: 'stock.sorties.champs.prix', aide: 'stock.sorties.aides.prix',
         type: 'text', requis: false, valeur: valeurs.prix, erreur: erreurs.prix ?? null, attributs: {inputmode: 'decimal'}} only %}
     {% if objet.prixVenteEnvisage is not null %}<p class="note">{{ t('stock.sorties.prix_envisage', {prix: objet.prixVenteEnvisage|number_format(2, ',', ' ')}) }}</p>{% endif %}
+    {% if encaissement %}
+    <fieldset class="carte sous-section" data-type-vente="{{ type_vente }}">
+        <legend>{{ t('stock.sorties.encaisser.titre') }}</legend>
+        <label class="case"><input type="checkbox" name="encaisser" value="1" data-encaisser{% if valeurs.encaisser == '1' %} checked{% endif %}> {{ t('stock.sorties.encaisser.case') }}</label>
+        <p class="champ__aide">{{ t('stock.sorties.encaisser.aide') }}</p>
+        <div data-encaisser-detail>
+            {% include 'composants/puces.html.twig' with {nom: 'encaissement_moyen', libelle: 'stock.sorties.encaisser.moyen', options: encaissement.moyens, valeur: valeurs.encaissement_moyen, erreur: erreurs.encaissement_moyen ?? null, marqueur: 'data-moyen'} only %}
+            <div data-moyens="{{ encaissement.moyens_avec_caisse|join(' ') }}">
+                {% include 'composants/champ.html.twig' with {nom: 'encaissement_caisse', libelle: 'stock.sorties.encaisser.caisse', type: 'select', options: encaissement.caisses, valeur: valeurs.encaissement_caisse, erreur: erreurs.encaissement_caisse ?? null} only %}
+            </div>
+            <div data-moyens="cheque">
+                {% include 'composants/champ.html.twig' with {nom: 'encaissement_cheque_numero', libelle: 'stock.sorties.encaisser.cheque_numero', type: 'text', requis: false, valeur: valeurs.encaissement_cheque_numero, erreur: erreurs.encaissement_cheque_numero ?? null} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'encaissement_cheque_banque', libelle: 'stock.sorties.encaisser.cheque_banque', type: 'text', requis: false, valeur: valeurs.encaissement_cheque_banque, erreur: erreurs.encaissement_cheque_banque ?? null} only %}
+            </div>
+        </div>
+    </fieldset>
+    {% endif %}
     {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'stock.sorties.champs.commentaire', type: 'textarea', requis: false, valeur: valeurs.commentaire, erreur: erreurs.commentaire ?? null} only %}
     <div class="actions">
         <button type="submit" class="bouton"><span aria-hidden="true">📦</span> {{ t('stock.sorties.enregistrer') }}</button>

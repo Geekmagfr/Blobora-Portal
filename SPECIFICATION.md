@@ -620,7 +620,7 @@ Mots de passe hachés ; sessions sécurisées (`HttpOnly`, `Secure`, `SameSite`)
 
 ## 24. Évolutions prévues (hors MVP)
 
-Modules **Adhérents** (adhésions avec périodes et tarifs, cotisations) et **Dons** (dons, reçus fiscaux numérotés et immuables sur le modèle Cerfa, exports comptables), spécifiés dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`, en s'appuyant sur l'entité Tiers du noyau. Avant de l'écrire, comparer avec Paheko (libre, AGPL, conçu pour les associations loi 1901) : une passerelle pourrait suffire.
+**Caisse et Adhérents** : spécifiés en phase 31 dans `modules/adherents/SPECIFICATION.md`, avec la comptabilité tenue dans **Paheko** (ADR 0029 et 0030). Module **Dons** (dons, reçus fiscaux numérotés et immuables sur le modèle Cerfa, exports comptables), spécifiés dans `modules/adherents/SPECIFICATION.md` et `modules/dons/SPECIFICATION.md`, en s'appuyant sur l'entité Tiers du noyau. Avant de l'écrire, comparer avec Paheko (libre, AGPL, conçu pour les associations loi 1901) : une passerelle pourrait suffire.
 
 Autres : rappels de retour par e-mail · contrat de prêt et fiche d'intervention en PDF · étiquettes QR imprimables · import CSV · statistiques avancées et indicateurs environnementaux (kg réemployés, CO₂ évité) · caisse · multi-sites avancé · multi-associations · API d'écriture authentifiée · PWA hors ligne (uniquement avec un comportement défini) · notifications · internationalisation.
 

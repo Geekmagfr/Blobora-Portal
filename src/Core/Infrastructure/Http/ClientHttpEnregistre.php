@@ -10,8 +10,30 @@ namespace PortailAsso\Core\Infrastructure\Http;
  */
 final class ClientHttpEnregistre implements ClientHttpInterface
 {
+    /**
+     * Serveur simulé par un test (même processus) : reçoit méthode, URL, champs,
+     * en-têtes et rend [statut, corps]. Sans simulateur : 200 et « {} ».
+     *
+     * @var (\Closure(string, string, array<string, string>, array<string, string>): array{0: int, 1: string})|null
+     */
+    public static ?\Closure $simulateur = null;
+
     public function __construct(private readonly string $fichier)
     {
+    }
+
+    public function requete(string $methode, string $url, array $champs = [], array $entetes = [], int $delaiSecondes = 10): array
+    {
+        // Jamais de secret dans la trace : l'en-tête d'authentification est masqué.
+        $trace = array_map(static fn (string $v): string => str_starts_with($v, 'Basic ') ? 'Basic ***' : $v, $entetes);
+        file_put_contents($this->fichier, json_encode(['url' => $url, 'methode' => strtoupper($methode), 'champs' => $champs, 'entetes' => $trace],
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);
+        if (null === self::$simulateur) {
+            return ['statut' => 200, 'corps' => '{}'];
+        }
+        [$statut, $corps] = (self::$simulateur)(strtoupper($methode), $url, $champs, $entetes);
+
+        return ['statut' => $statut, 'corps' => $corps];
     }
 
     public function posterFormulaire(string $url, array $champs, int $delaiSecondes = 5): int

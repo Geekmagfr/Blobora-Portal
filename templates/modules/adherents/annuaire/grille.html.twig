@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('adherents.annuaire.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('adherents.annuaire.titre') }}</h1>
+    {% if a_un_tiers %}<a class="bouton bouton--secondaire" href="/annuaire/ma-fiche"><span aria-hidden="true">🙂</span> {{ t(ma_fiche ? 'adherents.annuaire.ma_fiche' : 'adherents.annuaire.y_figurer') }}</a>{% endif %}
+</div>
+<p class="note">{{ t('adherents.annuaire.introduction') }}</p>
+<form method="get" action="/annuaire" class="carte filtres" role="search">
+    <div class="champ">
+        <label for="annuaire-q">{{ t('adherents.annuaire.recherche') }}</label>
+        <input id="annuaire-q" name="q" type="search" value="{{ q }}" autocomplete="off">
+    </div>
+    {% if groupes is not empty %}
+    <div class="champ">
+        <label for="annuaire-groupe">{{ t('adherents.annuaire.groupe') }}</label>
+        <select id="annuaire-groupe" name="groupe"><option value="">{{ t('adherents.annuaire.tous_groupes') }}</option>{% for id, nom in groupes %}<option value="{{ id }}"{% if groupe == id %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select>
+    </div>
+    {% endif %}
+    <div class="actions"><button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('adherents.liste.chercher') }}</button></div>
+</form>
+{% if membres is empty %}
+    <p class="note">{{ t('adherents.annuaire.vide') }}</p>
+{% else %}
+    <ul class="annuaire">
+        {% for m in membres %}
+            <li class="annuaire__membre">
+                <a href="/annuaire/{{ m.id }}">
+                    {% if m.photo %}<img class="annuaire__photo" src="/annuaire/{{ m.id }}/miniature" alt="{{ t('adherents.annuaire.photo_de', {nom: m.nom}) }}" loading="lazy" width="160" height="160">
+                    {% else %}<span class="annuaire__photo annuaire__photo--initiales" aria-hidden="true">{{ m.initiales }}</span>{% endif %}
+                    <span class="annuaire__nom">{{ m.nom }}</span>
+                    {% if m.texte %}<span class="annuaire__texte">{{ m.texte }}</span>{% endif %}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

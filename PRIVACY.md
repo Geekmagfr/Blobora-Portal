@@ -36,6 +36,22 @@ Quand un membre se connecte à une application connectée avec son compte du por
 
 Les notifications publiées dans Talk (objets confiés) ne contiennent ni nom ni coordonnées : le code de l'objet, sa désignation et le lien vers sa fiche, consultable seulement avec un compte du portail. Évitez donc de mettre un nom de personne dans la désignation d'un objet. La boîte d'envoi du portail est purgée après 30 jours ; les messages publiés vivent ensuite dans Nextcloud, sous sa propre politique de conservation.
 
+### Encaissements (module Caisse)
+
+Un encaissement garde le nom de la personne qui paie, sauf pour un don anonyme. C'est une **pièce comptable** : elle ne se supprime pas, et elle se conserve 10 ans. L'**anonymisation** d'un tiers garde le montant et la date, mais remplace le nom. Seuls la personne qui a saisi l'encaissement et les gestionnaires voient les encaissements. Les exports CSV sont réservés aux gestionnaires.
+
+### Comptabilité (Paheko)
+
+Quand la passerelle est activée, chaque encaissement devient une écriture dans **Paheko**, hébergé par l'association. Le libellé de l'écriture contient la nature et le nom de la personne qui paie (« Cotisation — Marc Lemoine »), sauf pour un don anonyme. Ces écritures relèvent de la comptabilité et de ses durées de conservation. L'anonymisation d'une personne dans le portail ne modifie pas Paheko : il faut l'y faire à part. Le mot de passe d'API est conservé chiffré.
+
+### Adhésions (module Adhérents)
+
+Pour chaque adhérent, le portail garde ses adhésions : dates, tarif, montant et pièce de caisse. Les bénévoles voient la liste des adhérents et leur statut. L'export est réservé aux gestionnaires. Ce sont des données comptables : elles se conservent comme les encaissements. L'anonymisation remplace le nom et garde les dates et les montants.
+
+### Annuaire des membres
+
+Une personne n'y figure qu'avec **son accord**. Elle le donne elle-même depuis son compte, ou un gestionnaire le recueille, en notant la date et la manière (formulaire papier…). Cet accord couvre aussi sa photo. La personne choisit ce qu'elle montre : nom réduit à l'initiale, groupes, e-mail et téléphone, rien par défaut pour ces deux derniers. L'annuaire n'est visible que des comptes Bénévole et plus, **jamais en public**. **Retirer son accord** efface aussitôt la fiche et la photo. Une personne anonymisée disparaît de l'annuaire, et sa fiche est effacée dans l'heure. La photo d'annuaire est ré-encodée, sans EXIF ni GPS.
+
 ### Les photos
 
 Les photos d'objets sont réduites et débarrassées de **toutes leurs métadonnées** (dont la position GPS) dès leur envoi. Évitez de photographier des personnes.
