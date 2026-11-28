@@ -48,8 +48,9 @@ final class ParametreDepot
                 'valeur' => json_encode($valeur, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 'par' => $auteur?->id,
             ]);
-            // Secrets (même chiffrés) jamais recopiés dans le journal : clés listées ou finissant par « _secret ».
-            $masquee = \in_array($cle, self::MASQUEES, true) || str_ends_with($cle, '_secret');
+            // Secrets (même chiffrés) jamais recopiés dans le journal : clés listées, ou dont le dernier
+            // segment est « secret » ou finit par « _secret » (« caisse.paheko.secret », « messagerie.robot_secret »).
+            $masquee = self::masquee($cle);
             $this->journal->ecrire($auteur, 'parametre', 'modification', [
                 'entite_code' => $cle,
                 'champ' => $cle,
@@ -58,6 +59,11 @@ final class ParametreDepot
             ]);
         });
         $this->cache = null;
+    }
+
+    public static function masquee(string $cle): bool
+    {
+        return \in_array($cle, self::MASQUEES, true) || 1 === preg_match('/(^|[._])secret$/', $cle);
     }
 
     private function charger(): void
