@@ -5,7 +5,7 @@
 {% block contenu %}
 <h1>{{ t('core.navigation.plus') }}</h1>
 <nav class="navigation navigation--page" aria-label="{{ t('core.navigation.titre') }}">
-    {% include 'navigation/_liste.html.twig' with {navigation: navigation, chemin: requete.chemin, tout_deplier: true} only %}
+    {% include 'navigation/_liste.html.twig' with {navigation: navigation, chemin: requete.chemin, tout_deplier: true, centre_aide: aide_centre()} only %}
 </nav>
 <section class="carte" aria-labelledby="titre-compte-menu">
     <h2 id="titre-compte-menu">{{ t('core.compte.titre') }}</h2>

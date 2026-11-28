@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Chaînes d'interface du module Aide (français). Le contenu des articles, lui,
+ * est dans les dossiers Aide/fr/ du noyau et de chaque module.
+ */
+return [
+    'module' => [
+        'nom' => 'Aide en ligne',
+    ],
+    'permissions' => [
+        'consulter' => 'Consulter le centre d\'aide et l\'aide de chaque écran',
+    ],
+    'centre' => [
+        'titre' => 'Centre d\'aide',
+        'introduction' => 'Choisissez un sujet, ou touchez le bouton Aide en haut de n\'importe quel écran : l\'article qui le concerne s\'ouvre directement.',
+        'vide' => 'Aucun article d\'aide n\'est disponible pour l\'instant.',
+        'tous_les_articles' => 'Voir les {nombre} articles',
+        'autres_composants' => 'Autres sujets',
+        'retour' => 'Retour au centre d\'aide',
+    ],
+    'article' => [
+        'sommaire' => 'Dans cet article',
+        'ouvrir_ecran' => 'Ouvrir l\'écran concerné',
+        'voir_aussi' => 'Voir aussi',
+        'suite' => 'Article précédent et suivant',
+        'dans_composant' => 'Aide : {composant}',
+        'reserve_gestionnaire' => 'Réservé aux gestionnaires et aux administrateurs',
+        'reserve_admin' => 'Réservé aux administrateurs',
+    ],
+    'encadres' => [
+        'astuce' => 'Astuce',
+        'attention' => 'Attention',
+        'gestionnaires' => 'Réservé aux gestionnaires',
+    ],
+    'panneau' => [
+        'ouvrir' => 'Ouvrir en pleine page',
+        'autres' => 'Autres articles : {composant}',
+        'centre' => 'Tout le centre d\'aide',
+    ],
+];

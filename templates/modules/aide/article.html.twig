@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ article.titre }} — {{ t('aide.centre.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="aide aide--article">
+    {% set etapes = [{libelle: t('aide.centre.titre'), url: '/aide'}, {libelle: composant.titre, url: composant.url}] %}
+    {% if article.rubrique %}{% set etapes = etapes|merge([{libelle: article.rubrique, url: composant.url}]) %}{% endif %}
+    {% include '@aide/_fil.html.twig' with {etapes: etapes|merge([{libelle: article.titre, url: null}])} only %}
+
+    <div class="aide-article">
+        <article class="aide-article__corps" aria-labelledby="aide-article-titre">
+            <h1 id="aide-article-titre">{{ article.titre }}</h1>
+            <p class="aide-chapo">{{ article.resume }}</p>
+            {% if article.reserve %}
+                {% set reserves = {gestionnaire: t('aide.article.reserve_gestionnaire'), admin: t('aide.article.reserve_admin')} %}
+                <p class="pastille aide-reserve"><span aria-hidden="true">🔒</span> {{ reserves[article.reserve] ?? '' }}</p>
+            {% endif %}
+            {% if article.sommaire|length > 1 %}
+                <details class="aide-sommaire" open>
+                    <summary>{{ t('aide.article.sommaire') }}</summary>
+                    <ol>
+                        {% for entree in article.sommaire %}<li><a href="#{{ entree.id }}">{{ entree.titre }}</a></li>{% endfor %}
+                    </ol>
+                </details>
+            {% endif %}
+
+            {% include '@aide/_corps.html.twig' with {article: article} only %}
+
+            {% if article.ecran %}
+                <p><a class="bouton" href="{{ article.ecran }}"><span aria-hidden="true">➜</span> {{ t('aide.article.ouvrir_ecran') }}</a></p>
+            {% endif %}
+
+            {% if article.voir_aussi is not empty %}
+                <section class="aide-voir-aussi" aria-labelledby="aide-voir-aussi-titre">
+                    <h2 id="aide-voir-aussi-titre">{{ t('aide.article.voir_aussi') }}</h2>
+                    <ul class="aide-liste">
+                        {% for a in article.voir_aussi %}<li><a href="{{ a.url }}">{{ a.titre }}</a> <span class="note">— {{ a.resume }}</span></li>{% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
+            <nav class="aide-suite" aria-label="{{ t('aide.article.suite') }}">
+                {% if precedent %}<a class="aide-suite__precedent" href="{{ precedent.url }}"><span aria-hidden="true">←</span> {{ precedent.titre }}</a>{% endif %}
+                {% if suivant %}<a class="aide-suite__suivant" href="{{ suivant.url }}">{{ suivant.titre }} <span aria-hidden="true">→</span></a>{% endif %}
+            </nav>
+        </article>
+
+        <details class="aide-arbre" open>
+            <summary>{% if composant.icone %}<span aria-hidden="true">{{ composant.icone }}</span> {% endif %}{{ t('aide.article.dans_composant', {composant: composant.titre}) }}</summary>
+            {% for rubrique in rubriques %}
+                {% if rubrique.titre %}<p class="aide-arbre__rubrique">{{ rubrique.titre }}</p>{% endif %}
+                <ul>
+                    {% for a in rubrique.articles %}
+                        <li><a href="{{ a.url }}"{% if a.cle == article.cle %} aria-current="page"{% endif %}>{{ a.titre }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endfor %}
+            <p><a href="/aide">{{ t('aide.centre.retour') }}</a></p>
+        </details>
+    </div>
+</div>
+{% endblock %}

@@ -570,6 +570,76 @@ body:has(.barre-basse) .actions--collantes { bottom: var(--barre-basse-hauteur);
 .annuaire-fiche { text-align: center; }
 .annuaire-fiche__photo { width: 100%; max-width: 280px; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin: 0 auto 1rem; display: flex; }
 
+/* ---- Aide en ligne (module Aide, ADR 0035) ---- */
+.entete__aide { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; margin-left: auto; text-decoration: none; }
+.entete__aide + .compte, .entete__recherche-mobile + .entete__aide { margin-left: 0; }
+@media (max-width: 30rem) {
+    .entete:has(.entete__aide) { gap: .25rem; }
+    .entete__aide { border: 0; padding: 0; min-width: 44px; justify-content: center; font-size: 1.25rem; }
+    .entete__aide-libelle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.aide-panneau { box-sizing: border-box; margin: 0; padding: 0; border: 0; width: 100%; max-width: 100%; height: 100%; max-height: 100%; background: var(--couleur-fond); color: var(--couleur-texte); display: none; flex-direction: column; }
+.aide-panneau[open] { display: flex; }
+.aide-panneau::backdrop { background: rgba(0, 0, 0, .35); }
+@media (min-width: 48rem) {
+    .aide-panneau { margin: 0 0 0 auto; width: 420px; border-left: 1px solid var(--couleur-bordure); box-shadow: -4px 0 16px rgba(0, 0, 0, .12); }
+}
+.aide-panneau__barre { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem var(--espace); border-bottom: 1px solid var(--couleur-bordure); background: var(--couleur-surface); order: 2; }
+@media (min-width: 48rem) { .aide-panneau__barre { order: 0; } }
+.aide-panneau__titre { margin: 0; font-weight: 700; }
+.aide-panneau__barre .bouton { min-height: 44px; }
+.aide-panneau__contenu { flex: 1; overflow: auto; padding: var(--espace); }
+.aide-fragment__titre { margin-top: 0; font-size: 1.25rem; }
+.aide-fragment__pied { margin-top: 1.5rem; font-size: .875rem; }
+.aide-chapo { font-size: 1.0625rem; color: var(--couleur-attenue); }
+.aide-composants { display: grid; gap: var(--espace); grid-template-columns: 1fr; }
+@media (min-width: 48rem) { .aide-composants { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); } }
+.aide-composant { margin: 0; }
+.aide-composant h2 { font-size: 1.125rem; margin: 0 0 .25rem; }
+.aide-composant h2 a { text-decoration: none; }
+.aide-liste { padding-left: 1.25rem; }
+.aide-liste li { margin: .35rem 0; }
+.aide-articles .fiche-ligne a { flex-direction: column; align-items: flex-start; }
+.aide-rubrique { margin-bottom: 1.5rem; }
+.aide-puces { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; }
+.aide-puces a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; border: 1px solid var(--couleur-bordure); border-radius: 999px; text-decoration: none; }
+.aide-article { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+@media (min-width: 60rem) {
+    .contenu:has(.aide--article) { max-width: 72rem; }
+    .aide-article { grid-template-columns: minmax(0, 1fr) 16rem; }
+    .aide-arbre { position: sticky; top: 1rem; align-self: start; }
+}
+.aide-article__corps { min-width: 0; line-height: 1.6; }
+.aide-article__corps img, .aide-fragment img { max-width: 100%; height: auto; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); }
+.aide-texte table, .aide-encadre table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .9375rem; }
+.aide-texte th, .aide-texte td { border: 1px solid var(--couleur-bordure); padding: .4rem .6rem; text-align: left; vertical-align: top; }
+.aide-texte h2 { margin-top: 2rem; scroll-margin-top: 1rem; }
+.aide-texte ol li, .aide-texte ul li { margin: .3rem 0; }
+.aide-sommaire { margin: 1rem 0; padding: .75rem var(--espace); background: var(--couleur-surface); border-radius: var(--rayon); }
+.aide-sommaire summary, .aide-arbre summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .35rem; }
+.aide-sommaire ol { margin: .25rem 0 0; }
+.aide-arbre { padding: .75rem var(--espace); border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); font-size: .9375rem; }
+.aide-arbre ul { list-style: none; padding: 0; margin: 0 0 .75rem; }
+.aide-arbre li a { display: block; padding: .35rem 0; }
+.aide-arbre a[aria-current="page"] { font-weight: 700; color: var(--couleur-texte); text-decoration: none; }
+.aide-arbre__rubrique { margin: .5rem 0 .25rem; font-size: .8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--couleur-attenue); }
+.aide-encadre { margin: 1rem 0; padding: .75rem var(--espace); border-left: 4px solid; border-radius: var(--rayon); }
+.aide-encadre > :last-child { margin-bottom: 0; }
+.aide-encadre__titre { margin: 0 0 .25rem; font-weight: 700; }
+.aide-encadre--astuce { background: #eaf2fb; border-color: #163f69; }
+.aide-encadre--attention { background: var(--couleur-alerte-fond); border-color: var(--couleur-alerte); }
+.aide-encadre--gestionnaires { background: var(--couleur-surface); border-color: var(--couleur-attenue); }
+.aide-reserve { display: inline-block; background: var(--couleur-surface); color: var(--couleur-attenue); }
+.aide-voir-aussi { margin-top: 2rem; }
+.aide-suite { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--espace); margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--couleur-bordure); }
+.aide-suite a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; }
+.aide-suite__suivant { margin-left: auto; }
+@media print {
+    .aide-arbre, .aide-suite, .entete__aide, .aide-panneau { display: none !important; }
+    .aide-article { display: block; }
+}
+.navigation__liste--aide { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--couleur-bordure); }
+
 /* Talk dans le portail (phase 30, ADR 0028) : la page occupe tout l'espace entre l'en-tête et la barre du bas. */
 body:has(.cadre--plein) { height: 100vh; height: 100dvh; overflow: hidden; }
 body:has(.cadre--plein) .pied { display: none; }

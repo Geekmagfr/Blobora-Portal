@@ -1,0 +1,7 @@
+<nav class="fil-ariane" aria-label="{{ t('core.navigation.fil') }}">
+    <ol>
+        {% for etape in etapes %}
+            <li>{% if etape.url and not loop.last %}<a href="{{ etape.url }}">{{ etape.libelle }}</a>{% else %}<span aria-current="page">{{ etape.libelle }}</span>{% endif %}</li>
+        {% endfor %}
+    </ol>
+</nav>

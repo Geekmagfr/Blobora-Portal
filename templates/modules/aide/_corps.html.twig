@@ -1,0 +1,12 @@
+{# Corps d'un article : texte et encadrés compilés (HTML sûr, produit par ConvertisseurMarkdown). #}
+{% set icones = {astuce: '💡', attention: '⚠️', gestionnaires: '🔒'} %}
+{% for segment in article.segments %}
+    {% if segment.encadre %}
+        <aside class="aide-encadre aide-encadre--{{ segment.encadre }}">
+            <p class="aide-encadre__titre"><span aria-hidden="true">{{ icones[segment.encadre] ?? '' }}</span> {{ t('aide.encadres.' ~ segment.encadre) }}</p>
+            {{ segment.html|raw }}
+        </aside>
+    {% else %}
+        <div class="aide-texte">{{ segment.html|raw }}</div>
+    {% endif %}
+{% endfor %}

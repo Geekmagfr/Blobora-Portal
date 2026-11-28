@@ -15,6 +15,7 @@ Ce fichier est le **point d'entrée**. Il dit où est la vérité, comment on tr
 | `ROADMAP.md` | Jalons et phases, état d'avancement | Au début de chaque phase |
 | `ACCEPTANCE_TESTS.md` | Critères d'acceptation par phase | Avant de déclarer une phase terminée |
 | `INSTALLATION.md`, `API.md`, `UI.md`, `PRIVACY.md` | Références thématiques | Selon la tâche |
+| `modules/aide/SPECIFICATION.md` | Aide en ligne : dossier `Aide/fr/` de chaque composant, format des articles, filtrage par module et par rôle | Toute phase qui ajoute ou modifie un écran |
 | `modules/<nom>/SPECIFICATION.md` | Spécification d'un module futur | Quand ce module est en cours |
 | `docs/adr/` | Une fiche par décision d'architecture | Avant de proposer un changement structurel |
 
@@ -42,6 +43,7 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - Toute décision structurante → fiche `docs/adr/NNNN-titre.md` (contexte, options, décision, conséquences) et ligne dans le tableau de `ARCHITECTURE.md §1`.
 - Tout changement de schéma → `DATABASE.md` **et** migration, dans le même commit.
 - `CHANGELOG.md` mis à jour à chaque phase (section « Non publié »).
+- **Aide en ligne** (depuis la phase 36) : toute phase qui ajoute ou change un écran ou un comportement visible écrit ou met à jour l'article concerné dans le dossier `Aide/fr/` de son composant (`src/Core/Aide/fr/` pour le noyau), au vouvoiement. Une fonctionnalité sans aide n'est pas terminée : `ContenuAideTest` échoue si un écran n'a pas d'article.
 
 ## 3. Règles d'architecture impératives
 
@@ -60,7 +62,8 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - **Installateur** verrouillé par `var/installed.lock` ; ses routes ne sont pas enregistrées une fois le verrou présent.
 - **Dépendances** : pas d'ajout sans justification écrite dans la PR ; `vendor/` n'est pas commité.
 - **Sécurité** : requêtes préparées exclusivement, CSRF sur toute écriture, échappement Twig actif, validation serveur de toute entrée, en-têtes CSP, limitation des tentatives de connexion, aucun secret dans les logs ni dans le dépôt. Voir `SECURITY.md`.
-- **Interface** : rendu serveur + htmx, icône **et** libellé texte sur les boutons, chaînes dans `translations/`, mobile d'abord, RGAA.
+- **Interface** : rendu serveur + htmx, icône **et** libellé texte sur les boutons, chaînes dans `translations/`, mobile d'abord, RGAA, **vouvoiement** dans toute l'interface et l'aide.
+- **Aide** : le contenu d'un composant est dans son dossier `Aide/fr/` (clé déduite du chemin, `routes:` dans l'en-tête de l'article) ; les gabarits n'appellent que `aide_contexte()`, `aide_centre()` et `aide_url(cle)`, qui ne rendent rien si le module Aide est décoché ; jamais de lien d'aide écrit en dur ; Markdown converti uniquement par `ConvertisseurMarkdown` (`league/commonmark` en mode sûr, ADR 0034, 0035).
 
 ## 4. Déroulé d'une phase
 
@@ -68,9 +71,9 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 2. Lire les documents (§1) et le code existant concerné.
 3. Créer la branche `phase-XX-…`.
 4. Implémenter par petits commits : migrations → domaine → persistance → contrôleurs/vues → tests.
-5. Écrire ou mettre à jour les tests (PHPUnit) ; **les exécuter** (`composer test`) ainsi que l'analyse statique (`composer analyse`).
+5. Écrire ou mettre à jour les tests (PHPUnit) ; **les exécuter** (`composer test`) ainsi que l'analyse statique (`composer analyse`) et `bin/console aide:verifier`.
 6. Vérifier la liste `SECURITY.md` pour chaque nouvelle route ou écriture.
-7. Mettre à jour la documentation : `CHANGELOG.md`, `DATABASE.md` si schéma, `API.md` si route API, `ROADMAP.md` (état), ADR si décision.
+7. Mettre à jour la documentation : `CHANGELOG.md`, `DATABASE.md` si schéma, `API.md` si route API, `ROADMAP.md` (état), ADR si décision, **articles d'aide** si un écran change.
 8. Ouvrir la pull request avec le résumé de fin de tâche.
 9. Attendre la validation. Corriger sur la même branche si demandé.
 
@@ -80,7 +83,7 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - Migrations ajoutées.
 - Tests ajoutés et **résultat réel de leur exécution** (jamais « terminé » sans tests exécutés).
 - Points de `SECURITY.md` vérifiés.
-- Documentation mise à jour.
+- Documentation mise à jour, dont les articles d'aide.
 - Limites connues et questions en attente.
 - Commande pour tester sur le VPS.
 

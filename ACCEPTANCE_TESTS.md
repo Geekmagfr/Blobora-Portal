@@ -334,6 +334,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 
 ---
 
+## Jalon 8 — Le portail s'explique
+
+- **Phase 36 — Aide en ligne, lot 1** (`AideTest`, `ContenuAideTest`, `CatalogueTest`, `ConvertisseurMarkdownTest`) :
+  - le bouton Aide d'un écran mène à son article (`/prets/nouveau` → « Prêter un ou plusieurs objets ») ; le panneau est un fragment sans gabarit ; un écran sans article mène à l'aide de son composant (AUTO) ;
+  - un Lecteur ne voit ni ne trouve un article réservé aux bénévoles ou aux administrateurs (404, absent des listes) (AUTO) ;
+  - décocher le Stock : ses articles répondent 404, sa carte disparaît du centre d'aide, un lien vers lui devient du texte ; le réactiver les restaure ; un paragraphe `si-module` d'un module inactif est masqué (AUTO) ;
+  - décocher l'Aide : aucun bouton ni panneau, `/aide` répond 404, les autres pages fonctionnent (AUTO) ;
+  - aucun `<script>`, lien `javascript:` / `data:` ni attribut `onerror` ne traverse la conversion (AUTO) ;
+  - l'aide livrée compile sans erreur, chaque écran a son article, et elle est au vouvoiement (AUTO) ;
+  - sur le VPS : sur un téléphone, ouvrir l'aide de l'écran « Prêter », la lire, la fermer sans perdre la saisie (VPS).
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

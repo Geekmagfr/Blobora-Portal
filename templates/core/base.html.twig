@@ -30,6 +30,11 @@
             </form>
             <a class="entete__recherche-mobile" href="/recherche"><span aria-hidden="true">🔍</span><span class="visuellement-cache">{{ t('core.recherche.libelle') }}</span></a>
         {% endif %}
+        {% set aide = utilisateur ? aide_contexte() : null %}
+        {% if aide %}
+            {# Aide de l'écran (module Aide, ADR 0035) : lien vers l'article ; aide.js l'ouvre dans un panneau. #}
+            <a class="entete__aide bouton bouton--clair" href="{{ aide.url }}" data-aide-panneau="{{ aide.panneau }}" aria-haspopup="dialog" aria-keyshortcuts="?"><span aria-hidden="true">❓</span> <span class="entete__aide-libelle">{{ t('core.aide.bouton') }}</span></a>
+        {% endif %}
         {% if utilisateur %}
             <details class="compte">
                 <summary class="compte__resume">
@@ -57,7 +62,7 @@
     <div class="cadre{{ avec_navigation ? ' cadre--navigation' : '' }}{{ pleine_page ?? false ? ' cadre--plein' : '' }}">
         {% if avec_navigation %}
             <nav class="navigation" aria-label="{{ t('core.navigation.titre') }}">
-                {% include 'navigation/_liste.html.twig' with {navigation: navigation, chemin: chemin} only %}
+                {% include 'navigation/_liste.html.twig' with {navigation: navigation, chemin: chemin, centre_aide: aide_centre()} only %}
             </nav>
         {% endif %}
         <main id="contenu" class="contenu">
@@ -90,6 +95,16 @@
             {% if navigation.ajouter %}<a class="barre-basse__ajouter" href="/ajouter"{% if chemin == '/ajouter' %} aria-current="page"{% endif %}><span aria-hidden="true">➕</span> {{ t('core.navigation.ajouter') }}</a>{% endif %}
             <a href="/menu"{% if chemin == '/menu' %} aria-current="page"{% endif %}><span aria-hidden="true">☰</span> {{ t('core.navigation.plus') }}</a>
         </nav>
+    {% endif %}
+    {% if aide %}
+        <dialog class="aide-panneau" id="aide-panneau" aria-labelledby="aide-panneau-titre" data-chargement="{{ t('core.aide.chargement') }}" data-erreur="{{ t('core.aide.indisponible') }}" data-ouvrir="{{ t('core.aide.ouvrir_page') }}">
+            <div class="aide-panneau__barre">
+                <p class="aide-panneau__titre" id="aide-panneau-titre">{{ t('core.aide.titre') }}</p>
+                <form method="dialog"><button type="submit" class="bouton bouton--secondaire" data-aide-fermer><span aria-hidden="true">✕</span> {{ t('core.aide.fermer') }}</button></form>
+            </div>
+            <div class="aide-panneau__contenu" data-aide-contenu aria-live="polite"></div>
+        </dialog>
+        <script src="{{ ressource('/assets/js/aide.js') }}" defer></script>
     {% endif %}
 {% block scripts %}{% endblock %}
 </body>

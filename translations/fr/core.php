@@ -219,6 +219,7 @@ return [
         'lien' => 'Écran de mise à jour (administrateur)',
     ],
     'navigation' => [
+        'aide' => 'Centre d\'aide',
         'titre' => 'Navigation principale',
         'accueil' => 'Accueil',
         'utilisateurs' => 'Utilisateurs',
@@ -739,6 +740,14 @@ return [
             'compte' => 'Ce compte est inconnu ou déjà lié à un autre tiers.',
             'confirmation' => 'Écrivez ANONYMISER pour confirmer.',
         ],
+    ],
+    'aide' => [
+        'bouton' => 'Aide',
+        'titre' => 'Aide',
+        'fermer' => 'Fermer',
+        'chargement' => 'Chargement de l\'aide…',
+        'indisponible' => 'L\'aide n\'a pas pu être chargée.',
+        'ouvrir_page' => 'Ouvrir la page d\'aide',
     ],
     'a_propos' => [
         'titre' => 'À propos',

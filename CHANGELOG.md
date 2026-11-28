@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 36 — Aide en ligne (version 1.9.0)
+- **Nouveau module Aide** (actif par défaut à l'installation, désactivable dans Paramètres → Modules) :
+  - **bouton ❓ Aide** dans l'en-tête de chaque écran : il ouvre l'article de cet écran dans un panneau (plein écran sur téléphone), sans quitter la page ni perdre une saisie ; touche **?** sur ordinateur ; sans script, c'est un lien vers l'article ;
+  - entrée **❓ Centre d'aide** dans le menu latéral, sous les espaces, et dans « Plus » sur téléphone ;
+  - **centre d'aide** `/aide` : une carte par sujet (Bien démarrer, Stock et atelier, Adhérents, Caisse, Messagerie, Utiliser l'aide), pages de sujet, articles avec sommaire, encadrés, « Ouvrir l'écran concerné », « Voir aussi », article précédent et suivant ;
+  - **46 articles** au vouvoiement, pour le noyau et chaque module existant ; chaque écran a le sien. Les articles de la Messagerie décrivent Talk affiché dans le portail (phase 30) : connexion automatique, lien de secours, réglage de l'affichage et lignes Apache.
+- **Chaque module porte son aide** (`src/Modules/<Nom>/Aide/fr/`, noyau : `src/Core/Aide/fr/`) : un module décoché ne laisse aucune rubrique, aucun résultat, aucun lien mort ; le réactiver fait revenir son aide. Un article réservé à un rôle n'est ni listé ni accessible aux autres.
+- **Markdown en mode sûr** (`league/commonmark`, ADR 0034) : le HTML écrit dans un article est échappé, les liens dangereux neutralisés ; blocs `::: astuce`, `::: attention`, `::: gestionnaires`, `::: si-module …`, liens `aide:clé`.
+- `bin/console aide:compiler` et `bin/console aide:verifier [--strict]` (fichiers, liens, routes citées, écrans sans article). Le catalogue compilé est gardé dans `var/cache/aide/` et recompilé seulement quand les fichiers changent.
+- Noyau 1.9.0 : `ModuleInterface::dossierAide()`, contrat `FournisseurAideInterface` (implémentation vide sans le module), fonctions de gabarit `aide_contexte()`, `aide_centre()` et `aide_url()`. Aide 1.0.0. Permission `aide.consulter` (Lecteur et plus). Aucune migration. ADR 0034 et 0035, `modules/aide/SPECIFICATION.md`.
+- **Portail déjà installé** : cochez **Aide** dans Paramètres → Modules (seules les nouvelles installations l'ont d'office).
+
 ### Phase 35 — Comptabilité dans Paheko (version 1.8.0)
 - **Administration → Caisse → Comptabilité (Paheko)** :
   - adresse, identifiant et mot de passe d'API (conservé chiffré), date de début ;
