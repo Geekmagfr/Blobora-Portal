@@ -115,6 +115,8 @@ final class EspacesAccueilTest extends StockInstalle
 
         // Barre du bas (téléphone) et page Plus : tout l'espace déplié, le compte.
         self::assertStringContainsString('class="barre-basse"', $accueil);
+        // Bouton « Ajouter » : signe + dessiné (SVG blanc sur disque vert), plus d'émoji gris illisible.
+        self::assertMatchesRegularExpression('#class="barre-basse__ajouter"[^>]*><span class="barre-basse__plus" aria-hidden="true"><svg #', $accueil);
         $plus = $nav->get('/menu')->corps();
         self::assertStringContainsString('href="/atelier"', $plus);
         self::assertStringContainsString('href="/prets"', $plus);

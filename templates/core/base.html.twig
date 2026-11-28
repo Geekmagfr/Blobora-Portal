@@ -92,7 +92,7 @@
             {% for espace in navigation.barre ?? [] %}
                 <a href="{{ espace.url }}"{% if chemin == espace.url %} aria-current="page"{% elseif espace.actif %} aria-current="true"{% endif %}><span aria-hidden="true">{{ espace.icone }}</span> {{ t(espace.libelle_court) }}</a>
             {% endfor %}
-            {% if navigation.ajouter %}<a class="barre-basse__ajouter" href="/ajouter"{% if chemin == '/ajouter' %} aria-current="page"{% endif %}><span aria-hidden="true">➕</span> {{ t('core.navigation.ajouter') }}</a>{% endif %}
+            {% if navigation.ajouter %}<a class="barre-basse__ajouter" href="/ajouter"{% if chemin == '/ajouter' %} aria-current="page"{% endif %}><span class="barre-basse__plus" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" focusable="false"><path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span> {{ t('core.navigation.ajouter') }}</a>{% endif %}
             <a href="/menu"{% if chemin == '/menu' %} aria-current="page"{% endif %}><span aria-hidden="true">☰</span> {{ t('core.navigation.plus') }}</a>
         </nav>
     {% endif %}
