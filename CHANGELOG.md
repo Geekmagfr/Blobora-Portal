@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 39 — Refonte des Paramètres généraux (version 1.10.0)
+- **Sommaire en tuiles** (`/admin/parametres`) : Association, Données et confidentialité, Connexion, Exports, Modules. Chaque tuile affiche la **valeur actuelle** (« Corbeille : 30 jours · personnes : 3 ans »). Les liens qui doublaient la page Administration disparaissent, et le titre devient « Paramètres généraux », comme dans le fil d'Ariane.
+- **Une sous-page par sujet**, avec son propre bouton Enregistrer et un lien de retour. Elle n'écrit que ses réglages : une page ne réécrit plus ceux des autres.
+- **Association** : le logo actuel en aperçu, un bouton « Remplacer le logo… » en français à la place de « Choose File », et le nom du fichier choisi affiché.
+- **Données et confidentialité** : les durées de conservation passent en **tableau** (Qualité / Conserver pendant), sans « Durée de conservation — » répété sept fois.
+- **Tâches automatiques déplacées dans Maintenance**, en **cartes** avec la typographie des tuiles : icône et titre vert, pastille OK, À regarder ou Erreur, compte rendu rédigé (« 1 fichier qui ne sert plus à rien attend sa suppression. ») et moment du dernier passage (« il y a 2 h · lancé automatiquement »). La ligne crontab et l'adresse secrète sont repliées dans « Pour l'hébergeur ». Le sommaire des Paramètres en montre l'état résumé.
+- **Contrat des tâches** (noyau) : `TacheInterface` demande une `icone()`, et `executer()` renvoie un `RapportTache` (texte rédigé, indicateur « à regarder »). Une tâche réussie qui demande une action est enregistrée `attention` et n'est pas relancée avant son intervalle. Migration `core/0013_taches_a_regarder`.
+- Les comptes rendus des 7 tâches sont rédigés au singulier ou au pluriel, avec un message quand il n'y a rien à faire. Les libellés des tâches sont raccourcis (« Corbeille : suppression des fiches trop anciennes »).
+- Fil d'Ariane : une page peut ajouter sa propre étape (`fil_suite`), par exemple Paramètres généraux › Connexion.
+- Aide : l'article « Paramètres généraux et modules » couvre chaque sous-page, et l'article Maintenance explique les cartes des tâches.
+- Noyau 1.10.0, Caisse 1.2.1 et Adhérents 1.1.1 (tâches au nouveau format, dépendance au noyau ≥ 1.10).
+
 ### Phase 38 — Bouton « Ajouter » lisible (version 1.9.2)
 - Barre du bas du téléphone : le bouton « Ajouter » affichait un émoji ➕ gris sur le disque vert foncé, illisible. Il montre maintenant un signe + dessiné (SVG) en blanc, avec un contraste de 6,5:1 (RGAA : 3:1 minimum pour un composant d'interface), identique sur tous les téléphones.
 - Test : la barre du bas contient le signe dessiné. Noyau 1.9.2. Aucune migration.
