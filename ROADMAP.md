@@ -116,9 +116,23 @@ Aide en ligne : un module **Aide** qui affiche l'aide déclarée par le noyau et
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
 | 36 ☑ | `phase-36-aide` | Lot 1 : contrat `dossierAide()` et `FournisseurAideInterface`, module Aide (compilation Markdown en mode sûr, filtrage par module et par rôle), centre d'aide `/aide`, bouton Aide et panneau de chaque écran, `bin/console aide:compiler` et `aide:verifier` ; articles du noyau, du Stock, de la Caisse, des Adhérents et de la Messagerie, au vouvoiement | Décocher un module retire son aide sans lien mort ; décocher l'Aide ne laisse aucun bouton ; chaque écran a son article ; **version 1.9.0** |
-| 37 ◐ | `phase-37-nettoyage-noyau` | Chaque module nomme ses opérations du journal (`<module>.journal.types.*`, `LibellesJournal`) ; libellés manquants de la Caisse, des Adhérents et du noyau ajoutés ; textes du noyau qui citaient le Stock rendus neutres (application installée, installation, consultation publique) | Aucune opération du journal en clé brute (`LibellesJournalTest`) ; le noyau ne nomme que ses opérations ; **version 1.9.1** |
+| 37 ☑ | `phase-37-nettoyage-noyau` | Chaque module nomme ses opérations du journal (`<module>.journal.types.*`, `LibellesJournal`) ; libellés manquants de la Caisse, des Adhérents et du noyau ajoutés ; textes du noyau qui citaient le Stock rendus neutres (application installée, installation, consultation publique) | Aucune opération du journal en clé brute (`LibellesJournalTest`) ; le noyau ne nomme que ses opérations ; **version 1.9.1** |
 | — ☐ | à placer | Lot 2 : recherche, FAQ (et FAQ publique : page, API, shortcode WordPress), glossaire, « Quoi de neuf », aide d'état vide, aide de champ | voir `modules/aide/SPECIFICATION.md` §9 |
 | — ☐ | à placer | Lot 3 : contenus locaux de l'association, vote d'utilité, recherches sans résultat, mise en cache hors ligne | voir `modules/aide/SPECIFICATION.md` §9 |
+
+---
+
+## Jalon 9 — Le portail se met à jour et se personnalise (à spécifier)
+
+Idées retenues le 28/11 après comparaison avec les extensions de Paheko (modules Brindille et plugins PHP). Chaque ligne demande d'abord une spécification et une ADR, puis une validation d'Eric.
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| — ☐ | à placer | **Spécification des mises à jour depuis l'interface**, sur le modèle de WordPress : mise à jour du **noyau** séparée de celle des **modules** ; archives signées (vérification de signature avant toute écriture) ; sauvegarde de la base et des fichiers avant mise à jour ; migrations appliquées ensuite ; retour arrière en cas d'échec ; mode maintenance pendant l'opération ; contraintes de version entre noyau et modules ; fonctionne sur un hébergement mutualisé sans shell ; désactivable par la configuration (comme `ENABLE_UPGRADES` de Paheko) | `docs/` : spécification et ADR validées |
+| — ☐ | à placer | **Mises à jour du noyau** depuis Administration → Mises à jour : détection d'une nouvelle version, journal des changements, mise à jour en un clic | Mise à jour réelle 1.x → 1.y sur un hébergement sans shell, avec retour arrière testé |
+| — ☐ | à placer | **Mises à jour des modules** une par une : version propre à chaque module, publication séparée, installation d'un module officiel depuis l'interface (jamais de module non signé) | Un module mis à jour seul, sans toucher au noyau ni aux autres |
+| — ☐ | à placer | **Spécification des personnalisations sans code, à la manière de Brindille** : gabarits modifiables par l'association dans un langage sûr (sans PHP, sans réseau, sans écriture de fichier, sans accès aux secrets) : reçus, étiquettes, textes des courriels et des pages publiques, snippets à des endroits prévus des fiches ; modifications conservées lors des mises à jour, avec « remettre à l'état d'origine », export et import | Spécification et ADR validées : langage choisi (Twig en bac à sable ou autre), périmètre, droits |
+| — ☐ | à placer | **Éditeur de gabarits** dans l'interface, selon la spécification | Un trésorier modifie un reçu sans développeur ; la mise à jour du module conserve sa modification |
 
 ---
 
