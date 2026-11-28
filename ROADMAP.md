@@ -138,11 +138,17 @@ Idées retenues le 28/11 après comparaison avec les extensions de Paheko (modul
 
 ---
 
-## Jalon 10 — Page Modules façon « Extensions » de Paheko (à spécifier)
+## Jalon 10 — Gestion des modules façon « Extensions » de Paheko (à valider)
+
+Spécification : `docs/specifications/modules.md` (proposée le 28/11/2026). Ce jalon passe **avant** le jalon 9, dont il pose les fondations : manifeste `module.json`, version propre à chaque module, catalogue signé. Décisions du 28/11 : « Modifier le code » devient **Personnaliser** (gabarits sûrs, jalon 9) ; ce jalon **détecte** les nouvelles versions sans les installer ; modules **tiers** acceptés (dossier `extensions/`, niveaux de confiance) ; la présentation d'un module inactif reste lisible par l'administrateur.
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
-| — ☐ | à placer | **Refonte profonde de la gestion des modules**, sur le modèle de la page Extensions de Paheko : liste des modules en cartes (icône, nom, description, auteur, version, documentation), onglets Actifs / Inactifs, fiche détaillée par module (description, droits demandés, dépendances, réglages, désactivation), lien avec les mises à jour par module du jalon 9 | Spécification et maquettes validées avant tout code |
+| 40 ◐ | `phase-40-specification-modules` | Spécification validée, ADR 0036 (manifeste), 0037 (modules tiers), 0038 (Personnaliser), maquettes bureau et téléphone | Spécification, ADR et maquettes validées par Eric |
+| 41 ☐ | `phase-41-manifeste-modules` | `module.json` + `icone.svg` des 5 modules, `noyau.json`, `ModuleAbstrait` lit le manifeste, `icone_module()` remplace les émojis, table `modules` + reprise, journal des activations, `modules:verifier` en CI | Versions lues dans les manifestes ; aucune perte de l'état des modules ; **version 1.11.0** |
+| 42 ☐ | `phase-42-page-modules` | Page Paramètres → Modules en cartes : badges, accès calculé, Ouvrir / Configurer / Documentation, activer et désactiver avec dépendances et conséquences, présentation d'un module inactif, page Réglages du Stock | Carte lisible sur téléphone ; désactivation qui montre ses conséquences ; **version 1.12.0** |
+| 43 ☐ | `phase-43-details-lots-tiers` | Panneau Détails, actions par lot Activer / Désactiver, modules tiers (`extensions/`, chargeur PSR-4, confiance, réauthentification, Auteurs de confiance) | Module tiers d'exemple inactif et sans effet tant qu'il n'est pas accepté ; **version 1.13.0** |
+| 44 ☐ | `phase-44-versions-disponibles` | Catalogue signé Ed25519 (`sodium`), tâche quotidienne, onglet Mises à jour, badges, « À faire » administrateur ; pas d'installation | Catalogue falsifié rejeté ; aucune requête réseau dans une requête utilisateur ; **version 1.14.0** |
 
 ---
 
