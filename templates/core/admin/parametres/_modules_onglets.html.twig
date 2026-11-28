@@ -1,0 +1,7 @@
+{# Onglets de la page Modules (docs/specifications/modules.md §5.1). #}
+<nav class="onglets" aria-label="{{ t('core.modules.onglets.titre') }}">
+    {% for code in ['tous', 'actifs', 'inactifs'] %}
+        <a href="/admin/parametres/modules{{ code == 'tous' ? '' : '?filtre=' ~ code }}"{% if courant == code %} aria-current="page"{% endif %}>{{ t('core.modules.onglets.' ~ code) }}{% if compteurs is defined %} <span class="compteur">{{ compteurs[code] }}</span>{% endif %}</a>
+    {% endfor %}
+    <a href="/admin/parametres/modules/auteurs"{% if courant == 'auteurs' %} aria-current="page"{% endif %}>{{ t('core.modules.onglets.auteurs') }}</a>
+</nav>

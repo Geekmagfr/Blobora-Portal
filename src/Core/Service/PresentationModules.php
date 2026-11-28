@@ -7,11 +7,15 @@ namespace PortailAsso\Core\Service;
 use PortailAsso\Core\Domain\Aide\FournisseurAideInterface;
 use PortailAsso\Core\Domain\Securite\Role;
 use PortailAsso\Core\Domain\Securite\Utilisateur;
+use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\EtatModulesDepot;
+use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Module\Manifeste;
 use PortailAsso\Core\Kernel\Module\ManifesteInvalide;
 use PortailAsso\Core\Kernel\Module\ModuleInterface;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use Psr\Log\NullLogger;
 
 /**
  * Ce que montre la page Paramètres → Modules (docs/specifications/modules.md §5 à §7) :
@@ -26,6 +30,7 @@ final class PresentationModules
         private readonly Navigation $navigation,
         private readonly FournisseurAideInterface $aide,
         private readonly EtatModulesDepot $etats,
+        private readonly ConfianceModules $confiance,
     ) {
     }
 
@@ -48,12 +53,11 @@ final class PresentationModules
         foreach ($registre->disponibles() as $id => $module) {
             $cartes[] = $this->carte($module, $registre, $refuses[$id] ?? null, $espaces[$id] ?? null, $centreAide);
         }
+        foreach ($registre->tiersNonCharges() as $id => $tiers) {
+            $cartes[] = $this->carteTiersNonCharge($id, $tiers);
+        }
         foreach ($registre->indisponibles() as $id => $erreurs) {
-            $cartes[] = [
-                'id' => $id, 'nom' => $id, 'description' => null, 'version' => null, 'auteur' => null, 'officiel' => true,
-                'actif' => false, 'disponible' => false, 'raison' => implode(' ; ', $erreurs), 'acces' => [], 'ouvrir' => null,
-                'configurer' => null, 'documentation' => null, 'desactivable' => false, 'dependances' => [], 'dependants' => [], 'etat' => null,
-            ];
+            $cartes[] = self::carteVide($id) + ['raison' => implode(' ; ', $erreurs)];
         }
         $rang = static fn (array $c): int => $c['actif'] ? 0 : ($c['disponible'] ? 1 : 2);
         usort($cartes, static fn (array $a, array $b): int => [$rang($a), $a['id']] <=> [$rang($b), $b['id']]);
@@ -71,6 +75,90 @@ final class PresentationModules
         }
 
         return null;
+    }
+
+    /**
+     * Panneau Détails (docs/specifications/modules.md §6) : tout est lu dans les déclarations
+     * existantes. Pour un module tiers non accepté, seul son manifeste est lu.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function details(string $id, Utilisateur $utilisateur): ?array
+    {
+        $carte = $this->carteDe($id, $utilisateur);
+        if (null === $carte) {
+            return null;
+        }
+        $registre = $this->registre();
+        $manifeste = null;
+        if (isset($registre->disponibles()[$id])) {
+            try {
+                $manifeste = $registre->module($id)->manifeste();
+            } catch (ManifesteInvalide) {
+            }
+        } elseif (isset($registre->tiersNonCharges()[$id])) {
+            $manifeste = $registre->tiersNonCharges()[$id]['manifeste'];
+        }
+        $details = $carte + [
+            'description_longue' => $manifeste?->descriptionLongue,
+            'ajoute' => null,
+            'droits' => null,
+            'donnees' => null,
+            'prefixe' => $id.'_',
+        ];
+        if (!$carte['charge']) {
+            return $details;
+        }
+
+        $module = $registre->module($id);
+        $conteneur = $this->kernel->conteneur();
+        $actif = $carte['actif'];
+
+        // Ce que le module ajoute : déclarations statiques toujours, services seulement s'il est actif.
+        $ajoute = [
+            'espace' => $module->espace()['libelle'] ?? null,
+            'menus' => array_values(array_map(static fn (array $e): string => $e['libelle'], $module->menu())),
+            'actions' => array_values(array_map(static fn (array $a): string => $a['libelle'], $module->actionsRapides())),
+            'evenements' => array_values(array_map(static fn (array $e): string => $e['libelle'], $module->evenements())),
+            'taches' => [], 'publications' => [], 'commandes' => [], 'accueil' => null, 'corbeilles' => [], 'champs' => [], 'demo' => false,
+        ];
+        if ($actif) {
+            foreach ($module->taches($conteneur) as $tache) {
+                $ajoute['taches'][] = ['libelle' => $tache->libelle(), 'derniere' => $this->derniereExecution($tache->nom())];
+            }
+            $ajoute['publications'] = array_map(static fn ($p): string => $p->libelle(), $module->publications($conteneur));
+            $ajoute['commandes'] = array_map(static fn ($c): string => $c->nom(), $module->commandes($conteneur));
+            $ajoute['accueil'] = ['tuiles' => \count($module->tuiles($conteneur)), 'a_faire' => \count($module->aFaire($conteneur))];
+            $ajoute['corbeilles'] = array_map(static fn ($c): string => $c->libelle(), $module->corbeilles($conteneur));
+            $ajoute['champs'] = array_map(static fn ($c): string => $c->libelle(), $module->ciblesChamps($conteneur));
+            $ajoute['demo'] = [] !== $module->jeuxDemo($conteneur);
+        }
+        $details['ajoute'] = $ajoute;
+
+        // Droits : permissions déclarées, en tableau par rôle.
+        $matrice = $module->matrice();
+        $lignes = [];
+        foreach ($module->permissions() as $code => $libelle) {
+            $roles = [];
+            foreach (Role::cases() as $role) {
+                $roles[$role->value] = \in_array($code, $matrice[$role->value] ?? [], true);
+            }
+            $lignes[] = ['code' => $code, 'libelle' => $libelle, 'roles' => $roles];
+        }
+        $details['droits'] = ['roles' => array_map(static fn (Role $r): string => $r->value, Role::cases()), 'lignes' => $lignes];
+
+        // Données : migrations appliquées et en attente.
+        $dossier = $module->dossierMigrations();
+        $appliquees = 0;
+        $enAttente = 0;
+        if (null !== $dossier) {
+            $migrateur = new Migrateur($this->kernel->conteneur()->get(Connexion::class), [$id => $dossier], new NullLogger());
+            $appliquees = \count($migrateur->appliquees()[$id] ?? []);
+            $enAttente = \count($migrateur->enAttente());
+        }
+        $details['donnees'] = ['migrations' => null !== $dossier, 'appliquees' => $appliquees, 'en_attente' => $enAttente];
+
+        return $details;
     }
 
     /**
@@ -169,6 +257,71 @@ final class PresentationModules
         return $resultat;
     }
 
+    /** @return array{le: string, resultat: string}|null */
+    private function derniereExecution(string $nom): ?array
+    {
+        $connexion = $this->kernel->conteneur()->get(Connexion::class);
+        if (!$connexion->tableExiste('taches_executions')) {
+            return null;
+        }
+        $requete = $connexion->pdo()->prepare('SELECT debut_le, resultat FROM taches_executions WHERE nom = :nom ORDER BY debut_le DESC LIMIT 1');
+        $requete->execute(['nom' => $nom]);
+        $ligne = $requete->fetch();
+
+        return \is_array($ligne) ? ['le' => (string) $ligne['debut_le'], 'resultat' => (string) $ligne['resultat']] : null;
+    }
+
+    /** @return array<string, mixed> */
+    private static function carteVide(string $id): array
+    {
+        return [
+            'id' => $id, 'nom' => $id, 'description' => null, 'version' => null, 'auteur' => null, 'licence' => null, 'liens' => [],
+            'officiel' => false, 'confiance' => null, 'actif' => false, 'disponible' => false, 'charge' => false, 'a_accepter' => false,
+            'version_acceptee' => null, 'raison' => null, 'acces' => [], 'ouvrir' => null, 'configurer' => null, 'documentation' => null,
+            'desactivable' => false, 'dependances' => [], 'dependants' => [], 'etat' => null, 'services_externes' => [],
+        ];
+    }
+
+    /**
+     * Carte d'un module tiers connu par son seul manifeste : aucun code du module n'est exécuté.
+     *
+     * @param array{manifeste: Manifeste, raison: ?string, version_acceptee?: string} $tiers
+     *
+     * @return array<string, mixed>
+     */
+    private function carteTiersNonCharge(string $id, array $tiers): array
+    {
+        $m = $tiers['manifeste'];
+        $estCle = static fn (string $texte): bool => 1 === preg_match('/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/', $texte);
+        $dependances = [];
+        $registre = $this->registre();
+        foreach ($m->dependances as $dependance => $contrainte) {
+            $present = $registre->disponibles()[$dependance] ?? null;
+            $dependances[] = ['id' => $dependance, 'nom' => null === $present ? $dependance : $present->libelle(), 'contrainte' => $contrainte,
+                'present' => null !== $present, 'actif' => $registre->estActif($dependance), 'ok' => null !== $present && ModuleRegistry::satisfait($present->version(), $contrainte)];
+        }
+
+        return [
+            // Les traductions d'un module non accepté ne sont pas chargées (ce sont des fichiers PHP) : texte du manifeste, ou identifiant.
+            'nom' => $estCle($m->nom) ? ucfirst($id) : $m->nom,
+            'description' => $estCle($m->description) ? null : $m->description,
+            'version' => $m->version,
+            'auteur' => $m->auteur,
+            'licence' => $m->licence,
+            'liens' => $m->liens,
+            'confiance' => $this->confiance->evaluer($m, true),
+            'disponible' => null === $tiers['raison'],
+            'a_accepter' => null === $tiers['raison'],
+            'version_acceptee' => $tiers['version_acceptee'] ?? null,
+            'raison' => $tiers['raison'],
+            'documentation' => $m->liens['documentation'] ?? null,
+            'dependances' => $dependances,
+            'etat' => $this->etats->etat($id),
+            'services_externes' => $m->servicesExternes,
+            'texte_libre' => true,
+        ] + self::carteVide($id);
+    }
+
     /** @return array<string, mixed> */
     private function carte(ModuleInterface $module, ModuleRegistry $registre, ?string $refus, ?string $urlEspace, bool $centreAide): array
     {
@@ -222,13 +375,23 @@ final class PresentationModules
             ];
         }
 
+        $tiers = $registre->estTiers($id);
+
         return [
             'id' => $id,
             'nom' => $module->libelle(),
             'description' => $manifeste?->description,
             'version' => $module->version(),
             'auteur' => $manifeste?->auteur,
-            'officiel' => true,
+            'licence' => $manifeste?->licence,
+            'liens' => $manifeste->liens ?? [],
+            'officiel' => !$tiers,
+            'confiance' => $this->confiance->evaluer($manifeste, $tiers),
+            'charge' => true,
+            'a_accepter' => false,
+            'version_acceptee' => null,
+            'services_externes' => $manifeste->servicesExternes ?? [],
+            'texte_libre' => false,
             'actif' => $actif,
             'disponible' => null === $refus || $actif,
             'raison' => $actif ? null : $refus,

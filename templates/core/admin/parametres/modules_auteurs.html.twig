@@ -1,0 +1,42 @@
+{% extends 'admin/parametres/_page.html.twig' %}
+
+{# Auteurs de confiance des modules tiers (docs/specifications/modules.md §4.1, ADR 0037). #}
+{% block page %}
+{% include 'admin/parametres/_modules_onglets.html.twig' with {courant: 'auteurs'} %}
+<p class="note">{{ t('core.modules.auteurs.introduction') }}</p>
+
+{% if auteurs is empty %}
+    <p class="note">{{ t('core.modules.auteurs.aucun') }}</p>
+{% else %}
+    <ul class="liste-auteurs">
+        {% for a in auteurs %}
+            <li class="carte{{ a.retire_le ? ' carte--attenuee' : '' }}">
+                <p><strong>{{ a.nom }}</strong>{% if a.retire_le %} <span class="badge badge--inactif">{{ t('core.modules.auteurs.retiree', {date: a.retire_le|date('d/m/Y')}) }}</span>{% else %} <span class="badge badge--verifie">✔ {{ t('core.modules.auteurs.approuvee', {date: a.approuve_le|date('d/m/Y')}) }}</span>{% endif %}</p>
+                <p class="note">{{ t('core.modules.confiance.empreinte') }} <code>{{ a.empreinte }}</code></p>
+                {% if not a.retire_le %}
+                    <form method="post" action="/admin/parametres/modules/auteurs/{{ a.id }}/retirer">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">⊘</span> {{ t('core.modules.auteurs.retirer') }}<span class="visuellement-cache"> {{ a.nom }}</span></button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<h2>{{ t('core.modules.auteurs.ajouter') }}</h2>
+{% if erreur %}<div class="alerte alerte--erreur" role="alert"><p>{{ t(erreur) }}</p></div>{% endif %}
+<form method="post" action="/admin/parametres/modules/auteurs" class="formulaire">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <div class="champ">
+        <label for="auteur-nom">{{ t('core.modules.auteurs.nom') }}</label>
+        <input type="text" id="auteur-nom" name="nom" maxlength="120" required value="{{ saisie.nom }}">
+    </div>
+    <div class="champ">
+        <label for="auteur-cle">{{ t('core.modules.auteurs.cle') }}</label>
+        <input type="text" id="auteur-cle" name="cle_publique" required value="{{ saisie.cle }}" spellcheck="false" autocomplete="off" class="champ--code">
+        <p class="aide-champ">{{ t('core.modules.auteurs.cle_aide') }}</p>
+    </div>
+    <div class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.modules.auteurs.approuver') }}</button></div>
+</form>
+{% endblock %}

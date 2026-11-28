@@ -1,0 +1,96 @@
+{# Corps du panneau Détails d'un module (docs/specifications/modules.md §6) : page seule ou boîte de dialogue. #}
+<div class="module-details">
+    <div class="module-details__entete">
+        <span class="pastille-icone pastille-icone--petite">{{ icone_module(m.id, 34, '', '🧩') }}</span>
+        <h2 class="module-details__titre">{{ t(m.nom) }} <span class="module-details__version">{{ m.version ? t('core.modules.version', {version: m.version}) : '' }}</span></h2>
+    </div>
+
+    <details open>
+        <summary>{{ t('core.modules.details.sections.presentation') }}</summary>
+        {% if m.description_longue %}<p>{{ m.description_longue }}</p>{% elseif m.description %}<p>{{ t(m.description) }}</p>{% endif %}
+        <dl class="consultation">
+            {% if m.auteur %}<dt>{{ t('core.modules.details.auteur') }}</dt><dd>{% if m.auteur.url %}<a href="{{ m.auteur.url }}" rel="noopener">{{ m.auteur.nom }}</a>{% else %}{{ m.auteur.nom }}{% endif %}</dd>{% endif %}
+            {% if m.licence %}<dt>{{ t('core.modules.details.licence') }}</dt><dd>{{ m.licence }}</dd>{% endif %}
+            <dt>{{ t('core.modules.details.confiance') }}</dt>
+            <dd>
+                {% if m.officiel %}<span class="badge badge--officiel">✔ {{ t('core.modules.badges.officiel') }}</span> {{ t('core.modules.confiance.officiel') }}
+                {% elseif m.confiance and m.confiance.niveau == 'verifie' %}<span class="badge badge--verifie">✔ {{ t('core.modules.badges.verifie') }}</span> {{ t('core.modules.confiance.verifie', {auteur: m.confiance.auteur}) }}
+                {% else %}<span class="badge badge--erreur">⚠ {{ t('core.modules.badges.non_verifie') }}</span>{% if m.confiance and m.confiance.raison %} {{ t(m.confiance.raison) }}{% endif %}{% endif %}
+                {% if m.confiance and m.confiance.empreinte %}<br><span class="note">{{ t('core.modules.confiance.empreinte') }} <code>{{ m.confiance.empreinte }}</code></span>{% endif %}
+            </dd>
+            {% for nature, url in m.liens %}<dt>{{ t('core.modules.details.liens.' ~ nature) }}</dt><dd><a href="{{ url }}" rel="noopener">{{ url }}</a></dd>{% endfor %}
+        </dl>
+    </details>
+
+    <details open>
+        <summary>{{ t('core.modules.details.sections.version') }}</summary>
+        <dl class="consultation">
+            <dt>{{ t('core.modules.details.version_installee') }}</dt><dd>{{ m.etat and m.etat.version_installee ? m.etat.version_installee : (m.version ?? '—') }}{% if m.etat and m.etat.installe_le %} · {{ t('core.modules.details.installe_le', {date: m.etat.installe_le|date('d/m/Y')}) }}{% endif %}</dd>
+            {% if m.etat and m.etat.active_le %}<dt>{{ t('core.modules.details.active_le') }}</dt><dd>{{ m.etat.active_le|date('d/m/Y H:i') }}</dd>{% endif %}
+            {% if m.etat and m.etat.desactive_le %}<dt>{{ t('core.modules.details.desactive_le') }}</dt><dd>{{ m.etat.desactive_le|date('d/m/Y H:i') }}</dd>{% endif %}
+            {% if m.etat and m.etat.tiers_accepte_le %}<dt>{{ t('core.modules.details.accepte_le') }}</dt><dd>{{ t('core.modules.details.accepte_version', {date: m.etat.tiers_accepte_le|date('d/m/Y'), version: m.etat.tiers_accepte_version}) }}</dd>{% endif %}
+            <dt>{{ t('core.modules.details.disponible') }}</dt><dd>{{ t('core.modules.details.catalogue_a_venir') }}</dd>
+        </dl>
+    </details>
+
+    <details open>
+        <summary>{{ t('core.modules.details.sections.dependances') }}</summary>
+        {% if m.dependances is empty and m.dependants is empty %}<p>{{ t('core.modules.details.aucune_dependance') }}</p>{% endif %}
+        <ul class="liste">
+            {% for d in m.dependances %}<li>{{ d.present ? t(d.nom) : d.id }} {{ d.contrainte }} : {% if d.ok %}<span class="ok">✓</span>{% else %}<span class="badge badge--erreur">✗</span>{% endif %}{% if not d.actif %} ({{ t('core.modules.badges.inactif')|lower }}){% endif %}</li>{% endfor %}
+            {% if m.dependants is not empty %}<li>{{ t('core.modules.utilise_par', {modules: m.dependants|map(d => t(d.nom))|join(', ')}) }}</li>{% endif %}
+        </ul>
+    </details>
+
+    {% if m.ajoute %}
+    <details>
+        <summary>{{ t('core.modules.details.sections.ajoute') }}</summary>
+        <ul class="liste">
+            {% if m.ajoute.espace %}<li>{{ t('core.modules.details.ajoute.espace', {espace: t(m.ajoute.espace)}) }}</li>{% endif %}
+            {% if m.ajoute.menus is not empty %}<li>{{ t('core.modules.details.ajoute.menus', {liste: m.ajoute.menus|map(x => t(x))|join(', ')}) }}</li>{% endif %}
+            {% if m.ajoute.accueil %}<li>{{ t('core.modules.details.ajoute.accueil', {tuiles: m.ajoute.accueil.tuiles, a_faire: m.ajoute.accueil.a_faire}) }}</li>{% endif %}
+            {% if m.ajoute.actions is not empty %}<li>{{ t('core.modules.details.ajoute.actions', {liste: m.ajoute.actions|map(x => t(x))|join(', ')}) }}</li>{% endif %}
+            {% for tache in m.ajoute.taches %}<li>{{ t('core.modules.details.ajoute.tache', {tache: t(tache.libelle)}) }} {% if tache.derniere %}{{ t('core.modules.details.ajoute.derniere', {date: tache.derniere.le|date('d/m/Y H:i'), resultat: tache.derniere.resultat}) }}{% else %}{{ t('core.modules.details.ajoute.jamais') }}{% endif %}</li>{% endfor %}
+            {% if m.ajoute.evenements is not empty %}<li>{{ t('core.modules.details.ajoute.evenements', {liste: m.ajoute.evenements|map(x => t(x))|join(', ')}) }}</li>{% endif %}
+            {% if m.ajoute.publications is not empty %}<li>{{ t('core.modules.details.ajoute.publications', {liste: m.ajoute.publications|map(x => t(x))|join(', ')}) }}</li>{% endif %}
+            {% if m.ajoute.commandes is not empty %}<li>{{ t('core.modules.details.ajoute.commandes', {liste: m.ajoute.commandes|join(', ')}) }}</li>{% endif %}
+            {% if not m.actif %}<li class="note">{{ t('core.modules.details.ajoute.inactif') }}</li>{% endif %}
+        </ul>
+    </details>
+    {% endif %}
+
+    {% if m.droits %}
+    <details>
+        <summary>{{ t('core.modules.details.sections.droits') }}</summary>
+        {% if m.droits.lignes is empty %}<p>{{ t('core.modules.details.aucun_droit') }}</p>{% else %}
+        <div class="tableau-defilant">
+        <table class="tableau tableau--compact">
+            <thead><tr><th scope="col">{{ t('core.modules.details.permission') }}</th>{% for r in m.droits.roles %}<th scope="col">{{ t('core.roles.' ~ r) }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for l in m.droits.lignes %}<tr><th scope="row">{{ t(l.libelle) }}</th>{% for r in m.droits.roles %}<td>{% if l.roles[r] %}<span aria-hidden="true">✓</span><span class="visuellement-cache">{{ t('core.modules.details.oui') }}</span>{% else %}<span aria-hidden="true">—</span><span class="visuellement-cache">{{ t('core.modules.details.non') }}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table>
+        </div>
+        {% endif %}
+    </details>
+    {% endif %}
+
+    {% if m.donnees %}
+    <details>
+        <summary>{{ t('core.modules.details.sections.donnees') }}</summary>
+        <ul class="liste">
+            <li>{{ t('core.modules.details.donnees.prefixe', {prefixe: m.prefixe}) }}</li>
+            {% if m.donnees.migrations %}<li>{{ t('core.modules.details.donnees.migrations', {appliquees: m.donnees.appliquees, en_attente: m.donnees.en_attente}) }}</li>{% endif %}
+            {% if m.ajoute.corbeilles is not empty %}<li>{{ t('core.modules.details.donnees.corbeilles', {liste: m.ajoute.corbeilles|map(x => t(x))|join(', ')}) }}</li>{% endif %}
+            {% if m.ajoute.champs is not empty %}<li>{{ t('core.modules.details.donnees.champs', {liste: m.ajoute.champs|map(x => t(x))|join(', ')}) }}</li>{% endif %}
+            {% if m.ajoute.demo %}<li>{{ t('core.modules.details.donnees.demo') }}</li>{% endif %}
+        </ul>
+    </details>
+    {% endif %}
+
+    <details>
+        <summary>{{ t('core.modules.details.sections.confidentialite') }}</summary>
+        <p>{{ m.services_externes is empty ? t('core.modules.details.aucun_service') : t('core.modules.details.services', {liste: m.services_externes|join(', ')}) }}</p>
+        <p class="note">{{ t('core.modules.details.privacy') }}</p>
+    </details>
+
+    {% if not m.charge %}<p class="alerte alerte--info">{{ t('core.modules.details.non_charge') }}</p>{% endif %}
+</div>

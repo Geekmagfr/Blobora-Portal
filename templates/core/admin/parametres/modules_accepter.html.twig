@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{# Acceptation d'un module d'un autre auteur (docs/specifications/modules.md §4.1, ADR 0037). #}
+{% set fil_suite = ['core.parametres.pages.modules.titre'] %}
+{% set titre = t('core.modules.accepter.titre', {module: t(carte.nom)}) %}
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="confirmation-module">
+    <h1><span class="pastille-icone pastille-icone--petite">{{ icone_module(carte.id, 34, '', '🧩') }}</span> {{ titre }}</h1>
+    {% if erreur %}<div class="alerte alerte--erreur" role="alert"><p>{{ t(erreur) }}</p></div>{% endif %}
+
+    <dl class="consultation">
+        <dt>{{ t('core.modules.details.auteur') }}</dt><dd>{% if carte.auteur.url %}<a href="{{ carte.auteur.url }}" rel="noopener">{{ carte.auteur.nom }}</a>{% else %}{{ carte.auteur.nom }}{% endif %}</dd>
+        <dt>{{ t('core.modules.details.version_installee') }}</dt><dd>{{ carte.version }}</dd>
+        <dt>{{ t('core.modules.details.confiance') }}</dt>
+        <dd>
+            {% if carte.confiance.niveau == 'verifie' %}<span class="badge badge--verifie">✔ {{ t('core.modules.badges.verifie') }}</span> {{ t('core.modules.confiance.verifie', {auteur: carte.confiance.auteur}) }}
+            {% else %}<span class="badge badge--erreur">⚠ {{ t('core.modules.badges.non_verifie') }}</span> {{ t(carte.confiance.raison) }}{% endif %}
+            {% if carte.confiance.empreinte %}<br><span class="note">{{ t('core.modules.confiance.empreinte') }} <code>{{ carte.confiance.empreinte }}</code></span>{% endif %}
+        </dd>
+    </dl>
+
+    <div class="alerte alerte--alerte">
+        <p><strong>{{ t('core.modules.accepter.risque_titre') }}</strong></p>
+        <p>{{ t('core.modules.accepter.risque') }}</p>
+    </div>
+    {% if carte.version_acceptee %}<p>{{ t('core.modules.tiers.nouvelle_version', {version: carte.version, acceptee: carte.version_acceptee}) }}</p>{% endif %}
+
+    <form method="post" action="/admin/parametres/modules/{{ carte.id }}/accepter" class="formulaire">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <label class="case"><input type="checkbox" name="comprends" value="1" required> {{ t('core.modules.accepter.comprends') }}</label>
+        <div class="champ">
+            <label for="mot_de_passe">{{ t('core.modules.accepter.mot_de_passe') }}</label>
+            <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
+        </div>
+        <div class="actions">
+            <a class="bouton bouton--secondaire" href="/admin/parametres/modules#module-{{ carte.id }}">{{ t('core.modules.confirmer.annuler') }}</a>
+            <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.modules.accepter.bouton') }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
