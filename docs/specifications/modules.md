@@ -1,6 +1,6 @@
 # Gestion des modules — page Modules façon « Extensions » de Paheko
 
-État : **décisions prises par Eric le 28/11/2026 ; maquettes à valider** (maquettes à produire en phase 40). Versions visées : **1.11.0 à 1.14.0**. Remplace la ligne « Refonte profonde de la gestion des modules » du jalon 10 de `ROADMAP.md` et le place **avant** le jalon 9, dont il pose les fondations (manifeste, versions par module, catalogue).
+État : **validée par Eric le 28/11/2026** (maquettes, icônes et ADR 0036 à 0038 acceptés) (maquettes à produire en phase 40). Versions visées : **1.11.0 à 1.14.0**. Remplace la ligne « Refonte profonde de la gestion des modules » du jalon 10 de `ROADMAP.md` et le place **avant** le jalon 9, dont il pose les fondations (manifeste, versions par module, catalogue).
 
 Dépend de la refonte des Paramètres généraux (phase 39, `docs/specifications/parametres-generaux.md`), qui crée la sous-page `/admin/parametres/modules` en reprenant le formulaire actuel tel quel : ce document en décrit la refonte profonde.
 
@@ -26,9 +26,9 @@ Dépend de la refonte des Paramètres généraux (phase 39, `docs/specifications
 | Documentation d'un module inactif | La **présentation** du module (sa page d'accueil d'aide) reste lisible par l'administrateur même module inactif, pour décider de l'activer | 28/11 |
 | Actions par lot | Activer / Désactiver par lot dans ce jalon ; Mettre à jour par lot au jalon 9 | 28/11 |
 | Auteur des modules officiels | **Eric Fourchon**, lien vers https://geekmag.fr | 28/11 |
-| Icônes | **Dessinées pour le projet, en couleurs**, sur une pastille de fond du thème | 28/11 |
+| Icônes | **Dessinées pour le projet, en couleurs**, sur une pastille de fond du thème ; les dessins des maquettes sont **retenus tels quels** (source : `docs/maquettes/modules/source/`) | 28/11 |
 | Désactiver un module dont d'autres dépendent | **Désactivation en cascade après confirmation** : les modules dépendants sont listés puis désactivés avec lui ; les données restent | 28/11 |
-| Hébergement du catalogue | **Mixte** : publié sur GitHub Releases par la CI, servi d'abord par une adresse du domaine du projet, GitHub en secours ; signé sur le poste du mainteneur | 28/11 |
+| Hébergement du catalogue | **Mixte** : publié sur GitHub Releases par la CI, servi d'abord par `https://portail-asso.geekmag.fr/catalogue.json`, GitHub en secours ; signé sur le poste du mainteneur | 28/11 |
 | Ordre des jalons | Jalon 10 (ce document) **avant** le jalon 9 | proposé |
 
 ---
@@ -253,7 +253,7 @@ Chaque activation, désactivation, approbation de clé d'auteur et acceptation d
 ## 8. Détection des nouvelles versions (sans installation)
 
 - **Catalogue** : un fichier JSON qui liste pour le noyau et chaque module officiel : dernière version, contraintes `noyau`, date, résumé des nouveautés, URL de l'archive (utilisée au jalon 9). Il porte aussi `publie_le`, `expire_le` (30 jours plus tard) et un numéro de séquence croissant. Un module tiers peut déclarer son propre catalogue (`catalogue` dans le manifeste).
-- **Hébergement mixte** (décision du 28/11) : `noyau.json` contient une **liste d'URL** essayées dans l'ordre. La première est une adresse du domaine du projet (par exemple `https://portail-asso.geekmag.fr/catalogue.json`, fichier statique ou redirection), contrôlée par le mainteneur et hébergée en Europe. La seconde est l'URL de téléchargement direct de GitHub Releases (`…/releases/latest/download/catalogue.json`), **jamais l'API** de GitHub, limitée en requêtes par adresse IP, ce qui pose problème sur un hébergement mutualisé. Une mise à jour du noyau peut changer cette liste.
+- **Hébergement mixte** (décision du 28/11) : `noyau.json` contient une **liste d'URL** essayées dans l'ordre. La première est **`https://portail-asso.geekmag.fr/catalogue.json`** (décision du 28/11 ; sous-domaine dédié, fichier statique servi par le VPS du mainteneur, DNS et certificat HTTPS à créer avant la phase 44), contrôlée par le mainteneur et hébergée en Europe. La seconde est l'URL de téléchargement direct de GitHub Releases (`…/releases/latest/download/catalogue.json`), **jamais l'API** de GitHub, limitée en requêtes par adresse IP, ce qui pose problème sur un hébergement mutualisé. Une mise à jour du noyau peut changer cette liste.
 - **Publication** : la CI produit `catalogue.json` uniquement pour un tag stable `vX.Y.Z` et le joint à la version GitHub. Le mainteneur le **signe sur son poste** (la clé privée ne va jamais sur GitHub) puis dépose le fichier de signature sur la version et sur le domaine. Un script `bin/publier-catalogue` documente ces étapes.
 - **Signature** : chaque catalogue est accompagné d'une signature **Ed25519** vérifiée avec l'extension `sodium` de PHP (native, aucune dépendance ajoutée) et la clé publique du projet livrée dans `noyau.json`, ou la clé d'auteur approuvée pour un catalogue tiers. Un catalogue non signé ou mal signé est ignoré et signalé dans Maintenance.
 - **Anti-rejeu** : un catalogue expiré, ou dont le numéro de séquence est inférieur au dernier accepté, est refusé. Cela empêche de resservir un ancien catalogue signé pour masquer une mise à jour de sécurité.
@@ -318,7 +318,7 @@ La migration `core/NNNN_modules` crée les tables, reprend `parametres.modules_a
 
 | Module | Icône SVG en couleurs (dessinée pour le projet) | Configurer | Documentation | À faire |
 |---|---|---|---|---|
-| Noyau | logo du portail | Paramètres généraux | aide `core` | `noyau.json` |
+| Noyau | maison et feuille (maquettes) | Paramètres généraux | aide `core` | `noyau.json` |
 | Stock | vélo | **nouvelle page Réglages du Stock** | aide `stock` | manifeste, page de réglages, `presentation.md` |
 | Caisse | billet / caisse | `caisse.reglages` | aide `caisse` | manifeste, `presentation.md` |
 | Adhérents | carte de membre | `adherents.reglages` | aide `adherents` | manifeste (dépendance `caisse`), `presentation.md` |
@@ -350,4 +350,6 @@ Les émojis disparaissent de `espace()`, `menu()`, `actionsRapides()` et des `_c
 
 ## 15. Questions ouvertes
 
-Aucune : les questions du 28/11 sont tranchées (voir §2). Reste à valider les maquettes de `docs/maquettes/modules/` : liste (`1-liste-*`), actions par lot (`2-lot-*`), Détails (`3-details-*`), désactivation en cascade (`4-desactiver-*`), bureau et téléphone ; sources HTML dans `source/`.
+Aucune. Validé par Eric le 28/11/2026 : auteur, icônes (dessins des maquettes retenus), désactivation en cascade, hébergement mixte du catalogue (`portail-asso.geekmag.fr`), maquettes de `docs/maquettes/modules/` et ADR 0036 à 0038.
+
+À prévoir hors du code avant la phase 44 : entrée DNS `portail-asso.geekmag.fr`, certificat HTTPS et dossier statique sur le VPS ; paire de clés Ed25519 du projet générée sur le poste du mainteneur.

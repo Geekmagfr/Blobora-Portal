@@ -1,6 +1,6 @@
 # ADR 0036 — Manifeste déclaratif `module.json` pour chaque module
 
-- **Statut :** proposé (phase 40)
+- **Statut :** accepté (phase 40, validé par Eric le 28/11/2026)
 - **Date :** 28 novembre 2026
 
 ## Contexte

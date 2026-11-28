@@ -6,7 +6,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ### Phase 40 — Spécification de la gestion des modules (documentation)
 - Spécification `docs/specifications/modules.md` : page Modules façon « Extensions » de Paheko (cartes, accès calculé, Ouvrir / Configurer / Documentation / Personnaliser, Détails, désactivation en cascade avec ses conséquences, actions par lot), manifeste `module.json`, modules tiers et niveaux de confiance, détection des versions par catalogue signé.
-- ADR 0036 (manifeste), 0037 (modules tiers, catalogue), 0038 (Personnaliser) ; maquettes `docs/maquettes/modules/` ; jalon 10 réécrit dans `ROADMAP.md`. Aucun code modifié.
+- ADR 0036 (manifeste), 0037 (modules tiers, catalogue `portail-asso.geekmag.fr` puis GitHub Releases), 0038 (Personnaliser), acceptés le 28/11 ; maquettes `docs/maquettes/modules/` ; jalon 10 réécrit dans `ROADMAP.md`. Aucun code modifié.
 
 ### Phase 38 — Bouton « Ajouter » lisible (version 1.9.2)
 - Barre du bas du téléphone : le bouton « Ajouter » affichait un émoji ➕ gris sur le disque vert foncé, illisible. Il montre maintenant un signe + dessiné (SVG) en blanc, avec un contraste de 6,5:1 (RGAA : 3:1 minimum pour un composant d'interface), identique sur tous les téléphones.

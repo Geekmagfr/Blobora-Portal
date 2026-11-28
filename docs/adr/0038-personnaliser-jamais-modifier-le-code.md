@@ -1,6 +1,6 @@
 # ADR 0038 — « Personnaliser » un module, jamais modifier son code depuis l'interface
 
-- **Statut :** proposé (phase 40)
+- **Statut :** accepté (phase 40, validé par Eric le 28/11/2026)
 - **Date :** 28 novembre 2026
 
 ## Contexte
