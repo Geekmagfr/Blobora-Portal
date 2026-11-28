@@ -1,26 +1,69 @@
 {% extends 'admin/parametres/_page.html.twig' %}
 
-{# Formulaire repris tel quel ; sa refonte (page « Extensions » façon Paheko) est le jalon 10. #}
+{# Page Modules façon « Extensions » de Paheko (docs/specifications/modules.md §5, maquettes docs/maquettes/modules/). #}
 {% block page %}
-<section class="carte" id="modules" aria-labelledby="titre-modules">
-    <h2 id="titre-modules" class="visuellement-cache">{{ t('core.modules.titre') }}</h2>
-    {% if modules is empty %}
-        <p class="note">{{ t('core.modules.aucun') }}</p>
-    {% else %}
-        <form method="post" action="/admin/parametres/modules">
-            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
-            <fieldset class="champ">
-                <legend>{{ t('core.modules.actifs') }}</legend>
-                {% for module in modules %}
-                    <label class="case"><input type="checkbox" name="modules[]" value="{{ module.id }}"{% if module.actif %} checked{% endif %}> {{ t(module.libelle) }} <span class="note">{{ t('core.modules.version', {version: module.version}) }}</span></label>
-                {% endfor %}
-            </fieldset>
-            <p class="note">{{ t('core.modules.aide') }}</p>
-            <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.modules.enregistrer') }}</button>
-        </form>
-        {% for module in modules|filter(m => m.reglages) %}
-            <p><a href="{{ module.reglages }}"><span aria-hidden="true">⚙️</span> {{ t('core.modules.reglages', {module: t(module.libelle)}) }}</a></p>
-        {% endfor %}
-    {% endif %}
+<p class="note">{{ t('core.modules.introduction') }}</p>
+
+<section class="modules-noyau" aria-labelledby="titre-noyau">
+    <span class="pastille-icone pastille-icone--petite">{{ icone_module('core', 34) }}</span>
+    <div class="modules-noyau__texte">
+        <h2 id="titre-noyau" class="modules-noyau__titre">{{ t('core.modules.noyau.titre', {version: noyau.version}) }}</h2>
+        <p class="modules-noyau__detail">{{ t('core.modules.noyau.detail') }}</p>
+    </div>
+    <a class="bouton bouton--secondaire bouton--petit" href="/a-propos/changelog"><span aria-hidden="true">📜</span> {{ t('core.modules.noyau.nouveautes') }}</a>
 </section>
+
+<nav class="onglets" aria-label="{{ t('core.modules.onglets.titre') }}">
+    {% for code in ['tous', 'actifs', 'inactifs'] %}
+        <a href="/admin/parametres/modules{{ code == 'tous' ? '' : '?filtre=' ~ code }}"{% if filtre == code %} aria-current="page"{% endif %}>{{ t('core.modules.onglets.' ~ code) }} <span class="compteur">{{ compteurs[code] }}</span></a>
+    {% endfor %}
+</nav>
+
+{% if cartes is empty %}
+    <p class="note">{{ t('core.modules.aucun') }}</p>
+{% else %}
+    <ul class="cartes-modules">
+        {% for m in cartes %}
+            <li class="module{{ m.actif ? '' : ' module--inactif' }}" id="module-{{ m.id }}">
+                <span class="pastille-icone">{{ icone_module(m.id, 56, '', '🧩') }}</span>
+                <div class="module__corps">
+                    <h2 class="module__nom">
+                        <span>{{ t(m.nom) }}</span>
+                        {% if m.actif %}<span class="badge badge--actif"><span aria-hidden="true">●</span> {{ t('core.modules.badges.actif') }}</span>
+                        {% elseif m.disponible %}<span class="badge badge--inactif"><span aria-hidden="true">○</span> {{ t('core.modules.badges.inactif') }}</span>
+                        {% else %}<span class="badge badge--erreur"><span aria-hidden="true">⚠</span> {{ t('core.modules.badges.indisponible') }}</span>{% endif %}
+                        {% if m.officiel %}<span class="badge badge--officiel"><span aria-hidden="true">✔</span> {{ t('core.modules.badges.officiel') }}</span>{% endif %}
+                    </h2>
+                    {% if m.description %}<p class="module__description">{{ t(m.description) }}</p>{% endif %}
+                    <p class="module__meta">
+                        {% if m.auteur %}<span>{{ t('core.modules.par') }} {% if m.auteur.url %}<a href="{{ m.auteur.url }}" rel="noopener">{{ m.auteur.nom }}</a>{% else %}{{ m.auteur.nom }}{% endif %}</span>{% endif %}
+                        {% if m.version %}<span>{{ t('core.modules.version', {version: m.version}) }}</span>{% endif %}
+                        {% for a in m.acces %}<span class="module__acces module__acces--{{ a.code }}"><span aria-hidden="true">{{ {role: '👥', administration: '⚙', public: '🌐', externe: '↗'}[a.code] }}</span> {{ t(a.libelle) }}</span>{% endfor %}
+                    </p>
+                    {% if m.dependances is not empty %}
+                        <p class="module__meta">{{ t('core.modules.necessite') }}
+                            {% for d in m.dependances %}{{ d.present ? t(d.nom) : d.id }}{% if not d.ok %} <span class="badge badge--erreur">{{ t('core.modules.badges.dependance', {contrainte: d.contrainte}) }}</span>{% elseif not d.actif %} ({{ t('core.modules.badges.inactif')|lower }}){% endif %}{{ loop.last ? '' : ', ' }}{% endfor %}
+                        </p>
+                    {% endif %}
+                    {% if m.dependants is not empty %}
+                        <p class="module__meta">{{ t('core.modules.utilise_par', {modules: m.dependants|map(d => t(d.nom))|join(', ')}) }}</p>
+                    {% endif %}
+                    {% if m.raison %}<p class="alerte alerte--erreur module__raison">{{ m.raison }}</p>{% endif %}
+                </div>
+                <div class="module__boutons">
+                    {% if m.ouvrir %}<a class="bouton bouton--petit" href="{{ m.ouvrir }}"><span aria-hidden="true">›</span> {{ t('core.modules.boutons.ouvrir') }}</a>{% endif %}
+                    {% if m.configurer %}<a class="bouton bouton--secondaire bouton--petit" href="{{ m.configurer }}"><span aria-hidden="true">⚙</span> {{ t('core.modules.boutons.configurer') }}</a>{% endif %}
+                    {% if m.documentation %}<a class="bouton bouton--secondaire bouton--petit" href="{{ m.documentation }}"><span aria-hidden="true">?</span> {{ t('core.modules.boutons.documentation') }}</a>{% endif %}
+                </div>
+                <div class="module__cote">
+                    {% if m.actif and m.desactivable %}
+                        <a class="bouton bouton--secondaire bouton--petit" href="/admin/parametres/modules/{{ m.id }}/desactiver"><span aria-hidden="true">⊘</span> {{ t('core.modules.boutons.desactiver') }}<span class="visuellement-cache"> {{ t(m.nom) }}</span></a>
+                    {% elseif not m.actif and m.disponible %}
+                        <a class="bouton bouton--petit" href="/admin/parametres/modules/{{ m.id }}/activer"><span aria-hidden="true">✓</span> {{ t('core.modules.boutons.activer') }}<span class="visuellement-cache"> {{ t(m.nom) }}</span></a>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
 {% endblock %}

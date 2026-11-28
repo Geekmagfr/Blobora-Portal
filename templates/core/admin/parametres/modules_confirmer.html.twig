@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{# Confirmation d'activation ou de désactivation d'un module (docs/specifications/modules.md §7) : ce qui change, avant de valider. #}
+{% set fil_suite = ['core.parametres.pages.modules.titre'] %}
+{% set nom = t(carte.nom) %}
+{% set titre = t('core.modules.confirmer.' ~ action ~ '.titre', {module: nom}) %}
+
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="confirmation-module">
+    <h1><span class="pastille-icone pastille-icone--petite">{{ icone_module(carte.id, 34, '', '🧩') }}</span> {{ titre }}</h1>
+
+    {% if action == 'activer' %}
+        {% if avec is not empty %}
+            <div class="alerte alerte--info"><p><strong>{{ t('core.modules.confirmer.activer.avec', {modules: avec|map(m => t(m.nom))|join(', '), module: nom}) }}</strong></p></div>
+        {% endif %}
+        <p>{{ t('core.modules.confirmer.activer.effet') }}</p>
+        {% if migrations %}
+            <div class="alerte alerte--alerte"><p>{{ t('core.modules.confirmer.activer.migrations') }}</p></div>
+        {% endif %}
+    {% else %}
+        {% if avec is not empty %}
+            <div class="alerte alerte--alerte"><p><strong>{{ t('core.modules.confirmer.desactiver.avec', {modules: avec|map(m => t(m.nom))|join(', '), module: nom}) }}</strong></p></div>
+        {% endif %}
+        <p>{{ t('core.modules.confirmer.desactiver.disparait') }}</p>
+        <ul class="consequences">
+            {% if consequences.espaces is not empty %}<li>{{ t('core.modules.confirmer.desactiver.espaces', {liste: consequences.espaces|map(e => t(e))|join(', ')}) }}</li>{% endif %}
+            {% if consequences.accueil %}<li>{{ t('core.modules.confirmer.desactiver.accueil') }}</li>{% endif %}
+            {% if consequences.actions is not empty %}<li>{{ t('core.modules.confirmer.desactiver.actions', {liste: consequences.actions|map(a => t(a))|join(', ')}) }}</li>{% endif %}
+            {% if consequences.taches is not empty %}<li>{{ t('core.modules.confirmer.desactiver.taches', {liste: consequences.taches|map(a => t(a))|join(', ')}) }}</li>{% endif %}
+            {% if consequences.publications is not empty %}<li>{{ t('core.modules.confirmer.desactiver.publications', {liste: consequences.publications|map(a => t(a))|join(', ')}) }}</li>{% endif %}
+            {% if consequences.evenements is not empty %}<li>{{ t('core.modules.confirmer.desactiver.evenements', {liste: consequences.evenements|map(a => t(a))|join(', ')}) }}</li>{% endif %}
+            <li>{{ t('core.modules.confirmer.desactiver.aide') }}</li>
+        </ul>
+        <div class="alerte alerte--succes"><p>{{ t('core.modules.confirmer.desactiver.donnees') }}</p></div>
+    {% endif %}
+
+    <form method="post" action="/admin/parametres/modules/{{ carte.id }}/{{ action }}" class="actions">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <a class="bouton bouton--secondaire" href="/admin/parametres/modules#module-{{ carte.id }}">{{ t('core.modules.confirmer.annuler') }}</a>
+        {% if action == 'activer' %}
+            <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ avec is empty ? t('core.modules.confirmer.activer.bouton', {module: nom}) : t('core.modules.confirmer.activer.bouton_avec', {nombre: avec|length + 1}) }}</button>
+        {% else %}
+            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">⊘</span> {{ avec is empty ? t('core.modules.confirmer.desactiver.bouton', {module: nom}) : t('core.modules.confirmer.desactiver.bouton_avec', {nombre: avec|length + 1}) }}</button>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

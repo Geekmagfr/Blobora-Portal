@@ -33,6 +33,7 @@ use PortailAsso\Core\Http\Controller\ListesController;
 use PortailAsso\Core\Http\Controller\MaintenanceController;
 use PortailAsso\Core\Http\Controller\MediaController;
 use PortailAsso\Core\Http\Controller\MiseAJourController;
+use PortailAsso\Core\Http\Controller\ModulesController;
 use PortailAsso\Core\Http\Controller\MotDePasseController;
 use PortailAsso\Core\Http\Controller\ParametresController;
 use PortailAsso\Core\Http\Controller\PwaController;
@@ -100,7 +101,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.11.0';
+    public const VERSION = '1.12.0';
 
     private readonly Container $conteneur;
 
@@ -443,8 +444,15 @@ final class Kernel
             $r->get('/admin/parametres', [ParametresController::class, 'sommaire'], ['nom' => 'core.parametres'] + $parametres);
             foreach (ParametresController::PAGES as $page) {
                 $methode = ucfirst($page);
-                $r->get('/admin/parametres/'.$page, [ParametresController::class, $page], ['nom' => 'core.parametres.'.$page] + $parametres);
-                $r->post('/admin/parametres/'.$page, [ParametresController::class, 'enregistrer'.$methode], ['nom' => 'core.parametres.'.$page.'.enregistrer'] + $parametres);
+                $droit = 'modules' === $page ? ['permission' => PermissionsNoyau::MODULES_GERER] : $parametres;
+                $r->get('/admin/parametres/'.$page, 'modules' === $page ? [ModulesController::class, 'liste'] : [ParametresController::class, $page], ['nom' => 'core.parametres.'.$page] + $droit);
+                $r->post('/admin/parametres/'.$page, [ParametresController::class, 'enregistrer'.$methode], ['nom' => 'core.parametres.'.$page.'.enregistrer'] + $droit);
+            }
+            // Page Modules (docs/specifications/modules.md §5 à §7) : activer ou désactiver un module, après confirmation.
+            $modules = ['permission' => PermissionsNoyau::MODULES_GERER];
+            foreach (['activer' => 'Activation', 'desactiver' => 'Desactivation'] as $action => $nom) {
+                $r->get('/admin/parametres/modules/{id:[a-z][a-z0-9_]{1,29}}/'.$action, [ModulesController::class, 'confirmer'.$nom], ['nom' => 'core.modules.'.$action] + $modules);
+                $r->post('/admin/parametres/modules/{id:[a-z][a-z0-9_]{1,29}}/'.$action, [ModulesController::class, $action], ['nom' => 'core.modules.'.$action.'.confirmer'] + $modules);
             }
             $maintenance = ['permission' => PermissionsNoyau::MAINTENANCE_GERER];
             $r->get('/admin/maintenance', [MaintenanceController::class, 'page'], ['nom' => 'core.entretien'] + $maintenance);

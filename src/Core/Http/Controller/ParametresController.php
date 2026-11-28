@@ -99,11 +99,6 @@ final class ParametresController extends ControleurAbstrait
         return $this->afficher($requete, 'exports', ['separateur_csv' => (string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule')]);
     }
 
-    public function modules(Request $requete): Response
-    {
-        return $this->afficher($requete, 'modules', []);
-    }
-
     public function enregistrerAssociation(Request $requete): Response
     {
         $association = \is_string($requete->post('association')) ? trim($requete->post('association')) : '';
@@ -273,7 +268,6 @@ final class ParametresController extends ControleurAbstrait
             'annees_conservation' => ConservationTiers::ANNEES,
             'logo' => \is_string($logo) ? $logo : null,
             'taille_max_mo' => $this->fichiers->tailleMaximumMo(),
-            'modules' => 'modules' === $page ? $this->listeModules() : [],
         ], $requete, $statut);
     }
 }
