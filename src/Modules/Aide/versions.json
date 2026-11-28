@@ -1,0 +1,22 @@
+[
+    {
+        "version": "1.3.0",
+        "date": "2026-11-28",
+        "notes": "Notes de version affichées dans le panneau Détails de la page Modules."
+    },
+    {
+        "version": "1.2.0",
+        "date": "2026-11-28",
+        "notes": "Présentation d'un module désactivé, lisible depuis la page Modules."
+    },
+    {
+        "version": "1.1.0",
+        "date": "2026-11-28",
+        "notes": "Bouton « Copier » sur les blocs de code, icônes des modules dans le centre d'aide."
+    },
+    {
+        "version": "1.0.0",
+        "date": "2026-11-27",
+        "notes": "Centre d'aide, aide de chaque écran, filtrée selon les modules actifs et le rôle."
+    }
+]

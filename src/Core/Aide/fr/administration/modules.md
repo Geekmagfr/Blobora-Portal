@@ -62,6 +62,8 @@ Chaque activation et chaque désactivation est notée dans le **journal**, avec 
 
 **Détails** ouvre une fiche en sections, dans une fenêtre au-dessus de la page. Sans JavaScript, la fiche s'ouvre comme une page ordinaire.
 
+Chaque section est un **volet** : touchez son titre pour l'ouvrir ou le replier. Le petit triangle à droite du titre pointe **vers le bas** quand le volet est replié, **vers le haut** quand il est ouvert.
+
 - **Présentation** : description, auteur, licence, niveau de confiance, liens (code source, signaler un problème…).
 - **Version** : version installée, dates d'installation, d'activation ou de désactivation, et d'acceptation pour un module d'un autre auteur.
 - **Dépendances** : ce dont le module a besoin, et qui a besoin de lui.
@@ -72,6 +74,7 @@ Chaque activation et chaque désactivation est notée dans le **journal**, avec 
 - **Droits** : chaque permission du module et les rôles qui l'ont.
 - **Données** : préfixe de ses tables, mises à jour de la base appliquées ou en attente, corbeille, champs personnalisés, démonstration.
 - **Confidentialité** : services extérieurs contactés (Paheko, Nextcloud…).
+- **Notes de version**, tout en bas : le journal propre au module, une ligne par version. Par exemple : **Version 1.5.0 (28/11/2026)** — ce qui a changé. Chaque module évolue à son rythme, indépendamment du portail et des autres modules.
 
 ## Agir sur plusieurs modules à la fois
 

@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 44 — Volets et notes de version des modules (version 1.14.0)
+- **Panneau Détails** :
+  - chaque section porte un **indicateur de volet**, un petit triangle qui pointe vers le bas quand la section est repliée et vers le haut quand elle est dépliée ;
+  - une nouvelle section **Notes de version**, tout en bas, après Confidentialité, donne une ligne par version : « **Version 1.5.0** (28/11/2026) — ce qui change ».
+- **Notes de version propres à chaque module** : `versions.json` à côté de `module.json`, lisible sans exécuter le code du module (spécification §6.1). Chaque module évolue indépendamment du noyau et des autres modules.
+  - Les journaux des 5 modules officiels sont reconstitués depuis l'historique Git.
+  - `modules:verifier` exige, pour un module officiel, que la première entrée soit la version du manifeste.
+- La vérification des versions disponibles (catalogue) passe en **phase 45** (version 1.15.0).
+- Noyau 1.14.0 ; Stock 1.8.0, Caisse 1.5.0, Adhérents 1.4.0, Messagerie 1.5.0, Aide 1.3.0.
+
 ### Phase 43 — Détails, actions par lot, modules d'autres auteurs (version 1.13.0)
 - **Modules d'autres auteurs** dans `extensions/<id>/` (ADR 0037) :
   - un module déposé apparaît **inactif**, sans qu'**aucun de ses fichiers PHP ne soit lu** : seuls `module.json` et l'icône le sont ;

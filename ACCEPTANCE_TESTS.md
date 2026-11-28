@@ -383,6 +383,11 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - actions par lot Activer / Désactiver : une confirmation qui réunit les conséquences (AUTO) ;
   - sur le VPS : déposer le module d'exemple, l'accepter, le signer, approuver l'auteur ; ouvrir Détails sur téléphone (VPS).
 
+- **Phase 44** — volets et notes de version, version 1.14.0 (`LecteurVersionsTest`, `ModulesTiersTest`) :
+  - chaque section du panneau Détails porte un indicateur de volet : triangle vers le bas replié, vers le haut déplié (VPS, captures) ;
+  - tout en bas du panneau, « Notes de version » : une ligne par version, « Version x.y.z (JJ/MM/AAAA) — note », lues dans `versions.json` du module, y compris pour un module tiers non accepté (AUTO) ;
+  - `versions.json` validé (SemVer décroissantes, date réelle, note d'une ligne) ; `modules:verifier` exige, pour chaque module officiel, que la première entrée soit sa version (AUTO).
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

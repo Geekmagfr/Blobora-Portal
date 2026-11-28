@@ -1,0 +1,12 @@
+[
+    {
+        "version": "0.3.0",
+        "date": "2026-11-15",
+        "notes": "Suivi des premières séances d'atelier du filleul."
+    },
+    {
+        "version": "0.2.0",
+        "date": "2026-10-02",
+        "notes": "Première version : associer un parrain à un nouvel adhérent."
+    }
+]

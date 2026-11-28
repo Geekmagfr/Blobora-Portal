@@ -14,6 +14,7 @@ Ce guide s'adresse à toute personne qui écrit un module : l'équipe du projet 
 src/Modules/<Nom>/
 ├── module.json         # identité du module (obligatoire)
 ├── icone.svg           # icône unique (obligatoire)
+├── versions.json       # notes de version du module (obligatoire pour un module officiel, §6)
 ├── Module.php          # classe Module : ce que le module apporte au portail
 ├── Aide/fr/            # aide en ligne (modules/aide/SPECIFICATION.md)
 ├── Http/  Domain/  Infrastructure/  Demo/  Service/
@@ -61,7 +62,7 @@ Le manifeste se lit **sans exécuter le code** du module. La page Modules, le ca
 | `desactivable` | non | `true` par défaut |
 | `aide` | non | composant d'aide (par défaut : `id`) |
 | `liens` | non | `site`, `depot`, `signaler`, `documentation` ; adresses `https://` |
-| `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 44) |
+| `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 45) |
 | `services_externes` | non | services contactés (`"Paheko"`, `"Nextcloud Talk"`), pour la transparence et `PRIVACY.md` |
 | `espace_de_noms`, `cle_publique` | modules tiers | racine PSR-4 et clé de signature de l'auteur (phase 43) |
 
@@ -115,8 +116,15 @@ La CI du projet la lance à chaque pull request. Lancez aussi `composer test`, `
 ## 6. Publier une version
 
 1. Augmentez `version` dans `module.json` : correctif → dernier chiffre, évolution → chiffre du milieu. Ne passez jamais à la version majeure suivante sans décision explicite.
+1. bis. Ajoutez **en tête** de `versions.json` une entrée pour cette version. C'est le journal simplifié affiché aux administrateurs, tout en bas du panneau Détails :
+
+   ```json
+   { "version": "1.8.0", "date": "2026-11-28", "notes": "Ce qui change, en une ligne de 300 caractères au plus." }
+   ```
+
+   Entrées de la plus récente à la plus ancienne. `modules:verifier` exige, pour un module officiel, que la première entrée soit la version du manifeste. Pour un module tiers, ce fichier est facultatif mais conseillé.
 2. Ajoutez la note des bénévoles dans `Aide/fr/nouveautes.md` et la ligne technique dans `CHANGELOG.md`.
-3. Le catalogue des versions (phase 44) annonce la nouvelle version aux portails installés. Pour le projet, sa publication et sa signature sont décrites dans l'article d'aide « Catalogue des versions : hébergement et signature » (Administration, rubrique Maintenance).
+3. Le catalogue des versions (phase 45) annonce la nouvelle version aux portails installés. Pour le projet, sa publication et sa signature sont décrites dans l'article d'aide « Catalogue des versions : hébergement et signature » (Administration, rubrique Maintenance).
 
 ## 7. Module d'un autre auteur (`extensions/<id>/`)
 
@@ -126,6 +134,7 @@ Un module qui n'est pas livré avec le portail se range **entièrement dans son 
 extensions/<id>/
 ├── module.json         # avec "espace_de_noms": "Rustine\\Parrainage\\" (obligatoire)
 ├── icone.svg
+├── versions.json       # notes de version (conseillé)
 ├── signature.json      # écrit par bin/catalogue signer-module (recommandé)
 ├── src/Module.php      # classe <espace_de_noms>Module, qui étend ModuleAbstrait
 ├── src/…               # autres classes, chargées en PSR-4 depuis src/

@@ -93,6 +93,7 @@ final class ModulesTiersTest extends PortailInstalle
         $details = $admin->get('/admin/parametres/modules/parrainage/details')->corps();
         self::assertStringContainsString('Module d&#039;exemple des tests', $details, 'description longue du manifeste');
         self::assertStringContainsString('pas encore été accepté', $details);
+        self::assertStringContainsString('<strong>Version 0.2.0</strong> <span class="notes-version__date">(02/10/2026)</span>', $details, 'notes lues sans exécuter le module');
 
         $lot = $admin->get('/admin/parametres/modules/lot?action=activer&ids[]=parrainage')->statut();
         self::assertSame(303, $lot, 'lot vide : le module tiers non accepté est écarté');
@@ -177,6 +178,9 @@ final class ModulesTiersTest extends PortailInstalle
             'appliquée(s), 0 en attente', 'Services extérieurs contactés : Paheko', '<th scope="col">Bénévole</th>'] as $attendu) {
             self::assertStringContainsString($attendu, $page->corps(), $attendu);
         }
+        self::assertStringContainsString('Notes de version <span class="module-details__compte">(7)</span>', $page->corps(), 'notes de version propres au module (phase 44)');
+        self::assertMatchesRegularExpression('#<strong>Version 1\.5\.0</strong> <span class="notes-version__date">\(28/11/2026\)</span> — Notes de version affichées#u', $page->corps());
+        self::assertStringContainsString('<strong>Version 1.0.0</strong> <span class="notes-version__date">(27/11/2026)</span> — Encaissements numérotés', $page->corps());
         $fragment = $admin->get('/admin/parametres/modules/caisse/details?fragment=1')->corps();
         self::assertStringStartsWith('<div class="module-details">', trim($fragment), 'fragment pour la boîte de dialogue');
         self::assertStringContainsString('data-modules-details', $admin->get('/admin/parametres/modules')->corps());

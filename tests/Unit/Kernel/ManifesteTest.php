@@ -119,7 +119,7 @@ final class ManifesteTest extends TestCase
 
         $erreurs = implode("\n", (new VerificateurModules($racine, new Traducteur($racine.'/translations')))->verifier()['erreurs']);
         foreach (['Kernel::VERSION', 'doit correspondre au dossier', 'contrat 9 non pris en charge', 'demande le noyau >=99', 'classe PortailAsso\\Modules\\Piege\\Module introuvable',
-            'attribut onload', 'balise <script>', 'dépendance « adherents » inconnue', 'Sansmanifeste : module.json absent'] as $attendu) {
+            'attribut onload', 'balise <script>', 'dépendance « adherents » inconnue', 'Sansmanifeste : module.json absent', 'parrainage : versions.json absent'] as $attendu) {
             self::assertStringContainsString($attendu, $erreurs);
         }
     }

@@ -1,6 +1,6 @@
 {
     "id": "stock",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "nom": "stock.module.nom",
     "description": "stock.module.description",
     "icone": "icone.svg",

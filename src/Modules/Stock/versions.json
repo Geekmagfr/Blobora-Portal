@@ -1,0 +1,67 @@
+[
+    {
+        "version": "1.8.0",
+        "date": "2026-11-28",
+        "notes": "Notes de version affichées dans le panneau Détails de la page Modules."
+    },
+    {
+        "version": "1.7.0",
+        "date": "2026-11-28",
+        "notes": "Présentation du module, lisible depuis la page Modules même quand il est désactivé."
+    },
+    {
+        "version": "1.6.0",
+        "date": "2026-11-28",
+        "notes": "Fiche d'identité du module (module.json) et icône dessinée, à la place de l'émoji."
+    },
+    {
+        "version": "1.5.0",
+        "date": "2026-11-27",
+        "notes": "Alerte dans le prêt quand l'emprunteur n'est plus à jour de sa cotisation (avec Adhérents)."
+    },
+    {
+        "version": "1.4.0",
+        "date": "2026-11-27",
+        "notes": "Une vente du stock est encaissée dans la Caisse en même temps que la sortie."
+    },
+    {
+        "version": "1.3.0",
+        "date": "2026-11-26",
+        "notes": "Ajout rapide d'un objet ou d'une pièce, plusieurs photos, galerie et visionneuse."
+    },
+    {
+        "version": "1.2.0",
+        "date": "2026-11-26",
+        "notes": "Espace « Stock et atelier » : tuiles et « À faire » de l'accueil, actions rapides, recherche."
+    },
+    {
+        "version": "1.1.0",
+        "date": "2026-11-26",
+        "notes": "Message publié dans la Messagerie à l'enregistrement d'un objet confié."
+    },
+    {
+        "version": "1.0.0",
+        "date": "2026-11-21",
+        "notes": "Première version stable : catalogue public, extension WordPress, démonstration, maintenance."
+    },
+    {
+        "version": "0.4.0",
+        "date": "2026-11-21",
+        "notes": "Champs personnalisés, ensembles et lots, QR codes, corbeille, inventaire par lieu."
+    },
+    {
+        "version": "0.3.0",
+        "date": "2026-11-20",
+        "notes": "Objets confiés, prêts, interventions de l'atelier, pièces en quantité, ventes et sorties."
+    },
+    {
+        "version": "0.2.0",
+        "date": "2026-11-20",
+        "notes": "Fiches objets : création, modification, déplacement, photos, recherche et export."
+    },
+    {
+        "version": "0.1.0",
+        "date": "2026-11-20",
+        "notes": "Référentiels du stock : familles, catégories, lieux et listes de valeurs."
+    }
+]

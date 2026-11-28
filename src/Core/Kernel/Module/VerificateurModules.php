@@ -115,7 +115,7 @@ final class VerificateurModules
             }
         }
 
-        return [...$erreurs, ...$this->verifierIcone($id, $manifeste), ...$this->verifierLibelles($id, $manifeste)];
+        return [...$erreurs, ...$this->verifierIcone($id, $manifeste), ...$this->verifierLibelles($id, $manifeste), ...$this->verifierNotes($id, $manifeste)];
     }
 
     /** @return list<string> */
@@ -138,6 +138,28 @@ final class VerificateurModules
         }
 
         return $erreurs;
+    }
+
+    /**
+     * Notes de version (§6.1) : obligatoires pour un module officiel, la plus récente étant sa version.
+     *
+     * @return list<string>
+     */
+    private function verifierNotes(string $id, Manifeste $manifeste): array
+    {
+        try {
+            $notes = LecteurVersions::dansDossier((string) $manifeste->dossier);
+        } catch (ManifesteInvalide $e) {
+            return array_map(static fn (string $erreur): string => sprintf('%s : versions.json : %s', $id, $erreur), $e->erreurs);
+        }
+        if ([] === $notes) {
+            return [sprintf('%s : versions.json absent (notes de version du module)', $id)];
+        }
+        if ($notes[0]['version'] !== $manifeste->version) {
+            return [sprintf('%s : versions.json commence par %s, le manifeste annonce %s', $id, $notes[0]['version'], $manifeste->version)];
+        }
+
+        return [];
     }
 
     /** @return list<string> */

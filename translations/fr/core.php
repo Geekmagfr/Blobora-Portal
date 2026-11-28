@@ -754,6 +754,12 @@ return [
                 'droits' => 'Droits',
                 'donnees' => 'Données',
                 'confidentialite' => 'Confidentialité',
+                'notes' => 'Notes de version',
+            ],
+            'notes' => [
+                'version' => 'Version {version}',
+                'aucune' => 'Ce module ne publie pas de notes de version.',
+                'illisibles' => 'Les notes de version de ce module sont illisibles (versions.json incorrect).',
             ],
             'auteur' => 'Auteur',
             'licence' => 'Licence',
