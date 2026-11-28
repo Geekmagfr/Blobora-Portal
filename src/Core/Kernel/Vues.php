@@ -110,6 +110,10 @@ final class Vues
         $this->twig->addFunction(new TwigFunction('operation_journal', function (string $type, ?string $entiteType = null): string {
             return null !== $this->libellesJournal ? ($this->libellesJournal)()->operation($type, $entiteType) : $this->traducteur->t('core.journal.types.'.$type);
         }));
+        // champ_journal('caisse.paheko.adresse', 'parametre') → « adresse de Paheko ».
+        $this->twig->addFunction(new TwigFunction('champ_journal', function (string $champ, ?string $entiteType = null): string {
+            return null !== $this->libellesJournal ? ($this->libellesJournal)()->champ($champ, $entiteType) : $champ;
+        }));
         $this->twig->addGlobal('app', [
             'version' => $this->version,
             'env' => $this->environnement->value,

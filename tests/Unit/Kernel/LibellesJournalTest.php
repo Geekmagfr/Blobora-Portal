@@ -83,6 +83,53 @@ final class LibellesJournalTest extends TestCase
         self::assertSame([], $manquants);
     }
 
+    /** Chaque paramètre enregistré par le code (`…parametres->ecrire(<clé>, …)`) a un nom dans le journal. */
+    public function testChaqueParametreEcritAUnLibelle(): void
+    {
+        $libelles = $this->libelles();
+        $src = \dirname(__DIR__, 3).'/src';
+        $constantes = [];
+        $appels = [];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS)) as $fichier) {
+            /** @var \SplFileInfo $fichier */
+            if ('php' !== $fichier->getExtension()) {
+                continue;
+            }
+            $code = (string) file_get_contents($fichier->getPathname());
+            $classe = $fichier->getBasename('.php');
+            preg_match_all("/const ([A-Z_]+) = '([a-z_.]+)'/", $code, $c, PREG_SET_ORDER);
+            foreach ($c as [, $nom, $valeur]) {
+                $constantes[$classe.'::'.$nom] = $valeur;
+            }
+            preg_match_all("/parametres?->ecrire\\(\\s*('[a-z_.]+'|[A-Za-z]+::[A-Z_]+)/", $code, $a);
+            foreach ($a[1] as $argument) {
+                $appels[] = [$classe, $argument];
+            }
+        }
+        self::assertGreaterThan(25, \count($appels));
+        $manquants = [];
+        foreach ($appels as [$classe, $argument]) {
+            $cle = str_starts_with($argument, "'") ? trim($argument, "'") : ($constantes[str_replace('self::', $classe.'::', $argument)] ?? null);
+            self::assertIsString($cle, 'constante introuvable : '.$argument.' dans '.$classe);
+            if ($libelles->champ($cle, 'parametre') === $cle) {
+                $manquants[] = $cle.' ('.$classe.')';
+            }
+        }
+        self::assertSame([], $manquants);
+        self::assertSame('adresse de Paheko', $libelles->champ('caisse.paheko.adresse', 'parametre'));
+        self::assertSame('nom de l\'association', $libelles->champ('association.nom', 'parametre'));
+        self::assertSame('quantité', $libelles->champ('quantite', 'stock.article'));
+    }
+
+    public function testLesSecretsDesParametresNeSontJamaisRecopies(): void
+    {
+        foreach (['caisse.paheko.secret', 'messagerie.robot_secret', 'cron.jeton_hash'] as $cle) {
+            self::assertTrue(\PortailAsso\Core\Infrastructure\Persistence\ParametreDepot::masquee($cle), $cle);
+        }
+        self::assertFalse(\PortailAsso\Core\Infrastructure\Persistence\ParametreDepot::masquee('caisse.paheko.adresse'));
+        self::assertFalse(\PortailAsso\Core\Infrastructure\Persistence\ParametreDepot::masquee('public.secretariat'));
+    }
+
     /** @return list<string> chaînes littérales du 3ᵉ argument de chaque appel `…journal…->ecrire(` */
     private static function typesEcrits(string $code): array
     {

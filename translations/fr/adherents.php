@@ -29,6 +29,9 @@ return [
         'configurer' => 'Régler les tarifs et l\'alerte avant expiration',
     ],
     'journal' => [
+        'parametres' => [
+            'seuil_jours' => 'alerte avant expiration (jours)',
+        ],
         'types' => [
             'ajout_tarif' => 'Tarif ajouté',
             'modification_tarif' => 'Tarif modifié',

@@ -12,6 +12,13 @@ return [
         'reglages_resume' => 'Nextcloud Talk, préfixe des groupes, notifications diffusées.',
     ],
     'journal' => [
+        'parametres' => [
+            'adresse' => 'adresse de Nextcloud',
+            'robot_nom' => 'nom du robot Talk',
+            'robot_secret' => 'secret du robot Talk',
+            'affichage' => 'affichage de Talk dans le portail',
+            'fournisseur_oidc' => 'numéro du fournisseur « Portail » dans Nextcloud',
+        ],
         'types' => [
             'diffusion' => 'Diffusion configurée',
             'diffusion_supprimee' => 'Diffusion retirée',

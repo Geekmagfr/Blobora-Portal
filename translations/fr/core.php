@@ -480,6 +480,19 @@ return [
         ],
     ],
     'journal' => [
+        // Paramètres du noyau (fiche « parametre ») ; ceux d'un module sont dans <module>.journal.parametres.
+        'parametres' => [
+            'rgpd_retention_jours_par_qualite' => 'durées de conservation des tiers',
+            'corbeille_retention_jours' => 'durée de conservation de la corbeille',
+            'public_actif' => 'consultation publique',
+            'public_origines_cors' => 'sites autorisés à lire l\'API',
+            'public_texte_contact' => 'texte de contact des pages publiques',
+            'public_indexation' => 'indexation par les moteurs de recherche',
+            'public_publications' => 'contenus publiés',
+            'identite_prefixe_groupes' => 'préfixe des groupes transmis',
+            'export_separateur_csv' => 'séparateur des exports CSV',
+            'demo_actif' => 'démonstration',
+        ],
         'titre' => 'Journal des opérations',
         'historique' => 'Historique',
         'aucun' => 'Aucun événement.',

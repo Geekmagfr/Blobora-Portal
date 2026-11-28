@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PortailAsso\Core\Kernel;
 
 /**
- * Libellé d'une opération du journal (« Prêt », « Caisse ajoutée »…).
+ * Libellés du journal : opérations (« Prêt », « Caisse ajoutée »…) et champs modifiés.
  *
  * Le noyau ne nomme que ses propres opérations (`core.journal.types.*`) ;
  * chaque module nomme les siennes dans `<module>.journal.types.*`. On cherche,
@@ -35,6 +35,38 @@ final class LibellesJournal
         }
 
         return ucfirst(str_replace('_', ' ', $type));
+    }
+
+    /**
+     * Libellé d'un champ modifié. Pour un paramètre (fiche « parametre » du noyau), la clé
+     * « caisse.paheko.adresse » est nommée par son module : `caisse.journal.parametres.paheko_adresse` ;
+     * une clé du noyau par `core.journal.parametres.*` (ou, pour les plus anciennes, `core.journal.champs.*`).
+     * Sans libellé, on montre la clé elle-même plutôt qu'une clé de traduction.
+     */
+    public function champ(string $champ, ?string $entiteType = null): string
+    {
+        $cles = [];
+        if ('parametre' === $entiteType) {
+            $prefixe = strstr($champ, '.', true);
+            if (\is_string($prefixe) && \in_array($prefixe, ($this->composants)(), true)) {
+                $cles[] = $prefixe.'.journal.parametres.'.str_replace('.', '_', substr($champ, \strlen($prefixe) + 1));
+            }
+            $cles[] = 'core.journal.parametres.'.str_replace('.', '_', $champ);
+            $cles[] = 'core.journal.champs.'.str_replace('.', '_', $champ);
+        } else {
+            // Comme dans _evenements.html.twig : le module de la fiche, puis le noyau.
+            $module = null !== $entiteType && str_contains($entiteType, '.') ? strstr($entiteType, '.', true) : 'core';
+            foreach (array_unique([$module, 'core']) as $composant) {
+                $cles[] = $composant.'.journal.champs.'.str_replace('.', '_', $champ);
+            }
+        }
+        foreach ($cles as $cle) {
+            if ($this->traducteur->existe($cle)) {
+                return $this->traducteur->t($cle);
+            }
+        }
+
+        return 'parametre' === $entiteType ? $champ : str_replace('_', ' ', $champ);
     }
 
     /** @return list<string> */
