@@ -2,7 +2,7 @@
 titre: Encaisser
 resume: Enregistrer un don, une participation, une vente ou une autre recette, au téléphone.
 ordre: 10
-role_min: benevole
+role_min: contributeur
 routes: [caisse.encaisser]
 mots_cles: [encaissement, argent, don, participation, espèces, chèque, virement, helloasso, reçu]
 voir_aussi: [caisse.annuler, caisse.suivre]

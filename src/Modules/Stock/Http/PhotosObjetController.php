@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Http;
+namespace Blobora\Modules\Stock\Http;
 
-use PortailAsso\Core\Domain\Fichier\FichierRefuse;
-use PortailAsso\Core\Domain\Fichier\Photo;
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Http\Televersements;
-use PortailAsso\Core\Kernel\Environnement;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Service\PhotoService;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Permissions;
-use PortailAsso\Modules\Stock\Service\GestionObjets;
+use Blobora\Core\Domain\Fichier\FichierRefuse;
+use Blobora\Core\Domain\Fichier\Photo;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Http\Televersements;
+use Blobora\Core\Kernel\Environnement;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Service\PhotoService;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Permissions;
+use Blobora\Modules\Stock\Service\GestionObjets;
 
 /** Photos d'un objet (permission stock.photo.gerer), via le service des photos du noyau. */
 final class PhotosObjetController extends ControleurAbstrait

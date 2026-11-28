@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Pret;
+namespace Blobora\Modules\Stock\Domain\Pret;
 
-use PortailAsso\Modules\Stock\Domain\ReglesObjet;
+use Blobora\Modules\Stock\Domain\ReglesObjet;
 
 /**
  * Règles d'un prêt (SPECIFICATION.md §9) : dates, caution, commentaire, codes

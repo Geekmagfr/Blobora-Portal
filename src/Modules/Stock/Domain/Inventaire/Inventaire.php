@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Inventaire;
+namespace Blobora\Modules\Stock\Domain\Inventaire;
 
 /** Inventaire d'un lieu (SPECIFICATION.md §12.3). */
 final readonly class Inventaire

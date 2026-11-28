@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Http;
+namespace Blobora\Modules\Stock\Http;
 
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Categorie;
-use PortailAsso\Modules\Stock\Domain\Famille;
-use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
-use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
-use PortailAsso\Modules\Stock\Service\GestionReferentiels;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Categorie;
+use Blobora\Modules\Stock\Domain\Famille;
+use Blobora\Modules\Stock\Infrastructure\CategorieDepot;
+use Blobora\Modules\Stock\Infrastructure\FamilleDepot;
+use Blobora\Modules\Stock\Infrastructure\LieuDepot;
+use Blobora\Modules\Stock\Service\GestionReferentiels;
 
 /** Familles et catégories, et page d'accueil des référentiels (permission stock.referentiel.gerer). */
 final class ReferentielsController extends ControleurAbstrait

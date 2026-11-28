@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\GestionDemo;
-use PortailAsso\Core\Service\OperationRefusee;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\GestionDemo;
+use Blobora\Core\Service\OperationRefusee;
 
 /**
  * Page « Démonstration » (/admin/demo, administrateur) : charger le jeu de démo

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Taches;
+namespace Blobora\Core\Taches;
 
-use PortailAsso\Core\Service\Maintenance\GestionMaintenance;
+use Blobora\Core\Service\Maintenance\GestionMaintenance;
 
 /**
  * Maintenance quotidienne : corrige les caches recalculables (disponibilités,

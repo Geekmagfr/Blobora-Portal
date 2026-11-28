@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel;
+namespace Blobora\Core\Kernel;
 
 /**
  * Configuration de l'instance : lue dans var/config.php (écrit par l'installateur),

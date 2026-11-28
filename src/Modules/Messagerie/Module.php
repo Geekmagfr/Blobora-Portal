@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie;
+namespace Blobora\Modules\Messagerie;
 
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Service\EvenementsDiffuses;
-use PortailAsso\Modules\Messagerie\Accueil\AFaireMessagerie;
-use PortailAsso\Modules\Messagerie\Accueil\TuileMessagerie;
-use PortailAsso\Modules\Messagerie\Http\MessagerieController;
-use PortailAsso\Modules\Messagerie\Service\ReglagesMessagerie;
-use PortailAsso\Modules\Messagerie\Talk\DestinationTalk;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Service\EvenementsDiffuses;
+use Blobora\Modules\Messagerie\Accueil\AFaireMessagerie;
+use Blobora\Modules\Messagerie\Accueil\TuileMessagerie;
+use Blobora\Modules\Messagerie\Http\MessagerieController;
+use Blobora\Modules\Messagerie\Service\ReglagesMessagerie;
+use Blobora\Modules\Messagerie\Talk\DestinationTalk;
 
 /**
  * Module Messagerie (modules/messagerie/SPECIFICATION.md, ADR 0025) : relie le

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\Navigateur;
 
 /** ACCEPTANCE_TESTS 6.1 à 6.6, 6.9, 6.10, 6.13 — objets : création, fiche, édition, déplacement, recherche. */
 final class ObjetsTest extends StockInstalle
@@ -56,7 +56,7 @@ final class ObjetsTest extends StockInstalle
     private function benevole(): Navigateur
     {
         if (0 === $this->nombre("SELECT COUNT(*) FROM utilisateurs WHERE identifiant = 'bernard'")) {
-            $this->creerCompte('bernard', Role::Benevole);
+            $this->creerCompte('bernard', Role::Contributeur);
         }
         $nav = $this->navigateur(ip: '192.0.2.80');
         $nav->connecter('bernard', self::MOT_DE_PASSE);
@@ -120,7 +120,7 @@ final class ObjetsTest extends StockInstalle
 
     public function testVingtCreationsSimultaneesDonnentVingtCodesConsecutifs(): void
     {
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $saisie = json_encode($this->saisie(), JSON_THROW_ON_ERROR);
         $script = \dirname(__DIR__, 2).'/Support/creer_objet.php';
         $depart = (string) (microtime(true) + 2.0);

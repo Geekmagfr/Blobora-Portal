@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Identite\Oauth;
+namespace Blobora\Core\Infrastructure\Identite\Oauth;
 
+use Blobora\Core\Infrastructure\Identite\ApplicationDepot;
+use Blobora\Core\Service\Authentification;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
-use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
-use PortailAsso\Core\Service\Authentification;
 
 /** Applications connectées actives, authentifiées par leur secret (haché). */
 final class DepotClients implements ClientRepositoryInterface

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Role;
 
 /**
  * ACCEPTANCE_TESTS phase 22 — statistiques simples (SPECIFICATION.md §20) sur le
@@ -56,7 +56,7 @@ final class StatistiquesTest extends StockInstalle
         self::assertStringContainsString('Total 0 0 0 0 0 0,00 € —', self::cellules($gestion->get('/statistiques?annee='.date('Y'))->corps()));
         self::assertStringContainsString('<option value="'.date('Y').'" selected>', $gestion->get('/statistiques?annee=1999')->corps());
 
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $benevole = $this->navigateur(ip: '192.0.2.233');
         $benevole->connecter('bernard', self::MOT_DE_PASSE);
         self::assertSame(403, $benevole->get('/statistiques')->statut());

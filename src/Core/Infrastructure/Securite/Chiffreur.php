@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Securite;
+namespace Blobora\Core\Infrastructure\Securite;
 
-use PortailAsso\Core\Kernel\Config;
+use Blobora\Core\Kernel\Config;
 
 /**
  * Chiffrement symétrique des secrets conservés en base (clé privée de signature
@@ -32,6 +32,8 @@ final class Chiffreur
             throw new \RuntimeException('La clé d\'application (app.cle) est absente ou trop courte : impossible de chiffrer.');
         }
 
+        // Étiquette de dérivation figée : la changer rendrait illisibles les secrets déjà chiffrés
+        // (elle date du nom « portail-asso », avant Blobora, ADR 0039).
         return hash_hmac('sha256', 'portail-asso/'.$usage, $maitre, true);
     }
 

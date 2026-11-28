@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Http;
+namespace Blobora\Modules\Stock\Http;
 
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\ActionConfie;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Service\GestionConfies;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\ActionConfie;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Service\GestionConfies;
 
 /**
  * Actions rapides d'un objet confié, depuis sa fiche (SPECIFICATION.md §4.3) :

@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Service;
+namespace Blobora\Modules\Aide\Service;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Modules\Aide\Domain\Article;
-use PortailAsso\Modules\Aide\Domain\Catalogue;
-use PortailAsso\Modules\Aide\Domain\EnTete;
-use PortailAsso\Modules\Aide\Domain\ErreurAide;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Vocabulaire;
+use Blobora\Modules\Aide\Domain\Article;
+use Blobora\Modules\Aide\Domain\Catalogue;
+use Blobora\Modules\Aide\Domain\EnTete;
+use Blobora\Modules\Aide\Domain\ErreurAide;
 
 /**
  * Lit les dossiers d'aide (Aide/<langue>/) de chaque composant et produit le
@@ -26,8 +27,12 @@ final class Compilateur
 
     private const NOM = '[a-z0-9][a-z0-9-]{0,59}';
 
+    /** Vocabulaire appliqué aux articles pendant la compilation (jetons [[contributeur]]…, SPECIFICATION.md §17 bis). */
+    private Vocabulaire $vocabulaire;
+
     public function __construct(private readonly ConvertisseurMarkdown $markdown)
     {
+        $this->vocabulaire = Vocabulaire::parDefaut();
     }
 
     /**
@@ -36,9 +41,10 @@ final class Compilateur
      *
      * @param array<string, string> $dossiers composant => dossier Aide
      */
-    public static function signature(array $dossiers, string $langue): string
+    public static function signature(array $dossiers, string $langue, ?Vocabulaire $vocabulaire = null): string
     {
-        $empreintes = [$langue];
+        $vocabulaire ??= Vocabulaire::parDefaut();
+        $empreintes = [$langue, (string) json_encode(array_map($vocabulaire->formes(...), array_keys(Vocabulaire::TERMES)))];
         ksort($dossiers);
         foreach ($dossiers as $composant => $dossier) {
             $empreintes[] = $composant.'='.$dossier;
@@ -51,8 +57,9 @@ final class Compilateur
     }
 
     /** @param array<string, string> $dossiers composant => dossier Aide */
-    public function compiler(array $dossiers, string $langue): Catalogue
+    public function compiler(array $dossiers, string $langue, ?Vocabulaire $vocabulaire = null): Catalogue
     {
+        $this->vocabulaire = $vocabulaire ?? Vocabulaire::parDefaut();
         $composants = [];
         $rubriques = [];
         $articles = [];
@@ -91,7 +98,7 @@ final class Compilateur
             }
         }
 
-        return new Catalogue(self::signature($dossiers, $langue), $composants, $rubriques, $articles, $erreurs);
+        return new Catalogue(self::signature($dossiers, $langue, $this->vocabulaire), $composants, $rubriques, $articles, $erreurs);
     }
 
     /**
@@ -129,7 +136,7 @@ final class Compilateur
     /** @throws ErreurAide */
     private function article(string $fichier, string $composant, ?string $rubrique, string $slug): Article
     {
-        [$p, $corps] = EnTete::lire((string) file_get_contents($fichier));
+        [$p, $corps] = EnTete::lire($this->vocabulaire->appliquer((string) file_get_contents($fichier)));
         $inconnues = array_diff(array_keys($p), self::PROPRIETES_ARTICLE);
         if ([] !== $inconnues) {
             throw new ErreurAide('propriété(s) inconnue(s) : '.implode(', ', $inconnues));
@@ -144,9 +151,10 @@ final class Compilateur
         if (!\is_int($ordre)) {
             throw new ErreurAide('ordre : nombre entier attendu');
         }
-        $role = \is_string($p['role_min'] ?? null) ? Role::tryFrom($p['role_min']) : (isset($p['role_min']) ? null : Role::Lecteur);
+        // « benevole » : ancien nom du rôle contributeur (avant la phase 45), accepté pour les modules tiers.
+        $role = \is_string($p['role_min'] ?? null) ? Role::tryFrom('benevole' === $p['role_min'] ? Role::Contributeur->value : $p['role_min']) : (isset($p['role_min']) ? null : Role::Lecteur);
         if (null === $role) {
-            throw new ErreurAide('role_min inconnu (lecteur, benevole, gestionnaire ou admin)');
+            throw new ErreurAide('role_min inconnu (lecteur, contributeur, gestionnaire ou admin)');
         }
         $routes = self::liste($p, 'routes');
         foreach ($routes as $motif) {
@@ -221,7 +229,7 @@ final class Compilateur
             return [];
         }
         try {
-            [$p] = EnTete::lire((string) file_get_contents($fichier));
+            [$p] = EnTete::lire($this->vocabulaire->appliquer((string) file_get_contents($fichier)));
             $inconnues = array_diff(array_keys($p), $permises);
             if ([] !== $inconnues) {
                 throw new ErreurAide('propriété(s) inconnue(s) : '.implode(', ', $inconnues));

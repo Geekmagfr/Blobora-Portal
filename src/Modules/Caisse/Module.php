@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse;
+namespace Blobora\Modules\Caisse;
 
-use PortailAsso\Core\Domain\Paiement\EncaissementsInterface;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
-use PortailAsso\Modules\Caisse\Accueil\AFaireCaisse;
-use PortailAsso\Modules\Caisse\Accueil\AFaireEnvois;
-use PortailAsso\Modules\Caisse\Accueil\TuileCaisse;
-use PortailAsso\Modules\Caisse\Http\CaisseController;
-use PortailAsso\Modules\Caisse\Http\ReglagesCaisseController;
-use PortailAsso\Modules\Caisse\Http\RemisesController;
-use PortailAsso\Modules\Caisse\Infrastructure\LiensTiersCaisse;
-use PortailAsso\Modules\Caisse\Paheko\DestinationPaheko;
-use PortailAsso\Modules\Caisse\Service\EncaissementsCaisse;
-use PortailAsso\Modules\Caisse\Taches\RattrapageEnvois;
+use Blobora\Core\Domain\Paiement\EncaissementsInterface;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Modules\Caisse\Accueil\AFaireCaisse;
+use Blobora\Modules\Caisse\Accueil\AFaireEnvois;
+use Blobora\Modules\Caisse\Accueil\TuileCaisse;
+use Blobora\Modules\Caisse\Http\CaisseController;
+use Blobora\Modules\Caisse\Http\ReglagesCaisseController;
+use Blobora\Modules\Caisse\Http\RemisesController;
+use Blobora\Modules\Caisse\Infrastructure\LiensTiersCaisse;
+use Blobora\Modules\Caisse\Paheko\DestinationPaheko;
+use Blobora\Modules\Caisse\Service\EncaissementsCaisse;
+use Blobora\Modules\Caisse\Taches\RattrapageEnvois;
 
 /**
  * Module Caisse (modules/adherents/SPECIFICATION.md §3, ADR 0029 et 0030) :

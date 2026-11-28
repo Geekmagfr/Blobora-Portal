@@ -1,4 +1,4 @@
-# Contribuer à portail-asso
+# Contribuer à Blobora
 
 Merci de votre intérêt. Le projet est maintenu par Eric Fourchon (`Geekmagfr`) et développé avec l'aide de Claude Code selon les règles de `CLAUDE.md`.
 

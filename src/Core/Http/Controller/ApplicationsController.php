@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Identite\Application;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\Identite\Emetteur;
-use PortailAsso\Core\Service\Identite\GestionApplications;
+use Blobora\Core\Domain\Identite\Application;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Infrastructure\Identite\ApplicationDepot;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\Identite\Emetteur;
+use Blobora\Core\Service\Identite\GestionApplications;
 
 /**
  * Paramètres → Applications connectées (administrateur, SPECIFICATION.md §17.1).
@@ -40,7 +40,7 @@ final class ApplicationsController extends ControleurAbstrait
 
     public function nouvelle(Request $requete): Response
     {
-        return $this->formulaire($requete, null, ['nom' => '', 'adresses' => '', 'deconnexion' => '', 'role' => Role::Benevole->value, 'active' => true], []);
+        return $this->formulaire($requete, null, ['nom' => '', 'adresses' => '', 'deconnexion' => '', 'role' => Role::Contributeur->value, 'active' => true], []);
     }
 
     public function creer(Request $requete): Response

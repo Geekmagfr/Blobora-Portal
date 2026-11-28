@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Console;
+namespace Blobora\Modules\Stock\Console;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Kernel\Console\CommandeInterface;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Service\Disponibilites;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Kernel\Console\CommandeInterface;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Service\Disponibilites;
 
 /**
  * `bin/console stock:verifier-disponibilites [--corriger]` : recalcule la

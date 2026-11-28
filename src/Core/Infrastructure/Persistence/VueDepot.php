@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
 /** Table `vues_enregistrees` : filtres de liste mémorisés sous un nom. */
 final class VueDepot

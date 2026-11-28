@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Noyau;
+namespace Blobora\Tests\Integration\Noyau;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 
 /** ACCEPTANCE_TESTS 4.1 à 4.4 et 4.9 — journal et paramètres. */
 final class JournalTest extends PortailInstalle
@@ -112,7 +112,7 @@ final class JournalTest extends PortailInstalle
             self::assertSame(303, $admin->connecter(self::ADMIN, self::MOT_DE_PASSE)->statut());
             $admin->get('/admin/utilisateurs');
             self::assertSame(303, $admin->post('/admin/utilisateurs', [
-                'identifiant' => 'sophie', 'nom_affiche' => 'Sophie', 'email' => '', 'role' => 'benevole',
+                'identifiant' => 'sophie', 'nom_affiche' => 'Sophie', 'email' => '', 'role' => 'contributeur',
                 'mot_de_passe' => 'provisoire 2026 !', 'confirmation' => 'provisoire 2026 !',
             ])->statut());
             $id = $this->idDe('sophie');
@@ -136,7 +136,7 @@ final class JournalTest extends PortailInstalle
     {
         $admin = $this->admin();
         $admin->post('/admin/utilisateurs', [
-            'identifiant' => 'sophie', 'nom_affiche' => 'Sophie', 'email' => 'sophie@example.org', 'role' => 'benevole',
+            'identifiant' => 'sophie', 'nom_affiche' => 'Sophie', 'email' => 'sophie@example.org', 'role' => 'contributeur',
             'mot_de_passe' => 'provisoire 2026 !', 'confirmation' => 'provisoire 2026 !',
         ]);
         $id = $this->idDe('sophie');
@@ -146,7 +146,7 @@ final class JournalTest extends PortailInstalle
         $page = $admin->get('/journal/utilisateur/'.$id);
         self::assertSame(200, $page->statut());
         $texte = (string) preg_replace('/\s+/', ' ', strip_tags($page->corps()));
-        self::assertStringContainsString('Eric — Modification · rôle : benevole → gestionnaire', $texte);
+        self::assertStringContainsString('Eric — Modification · rôle : contributeur → gestionnaire', $texte);
         self::assertStringContainsString('Eric — Modification · e-mail (donnée personnelle, valeur non conservée)', $texte);
         self::assertLessThan(strpos($texte, 'Création'), strpos($texte, 'Modification'), 'le plus récent en premier');
 
@@ -154,7 +154,7 @@ final class JournalTest extends PortailInstalle
         self::assertStringNotContainsString('sophie@example.org', $contenu, 'données personnelles non recopiées dans le journal');
         self::assertStringNotContainsString('sophie.m@example.org', $contenu);
 
-        self::assertStringContainsString('benevole → gestionnaire', $admin->get('/admin/utilisateurs/'.$id)->corps(), 'historique sur la fiche');
+        self::assertStringContainsString('contributeur → gestionnaire', $admin->get('/admin/utilisateurs/'.$id)->corps(), 'historique sur la fiche');
         self::assertSame(404, $admin->get('/journal/Utilisateur/'.$id)->statut());
     }
 

@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
+use Blobora\Core\Domain\Identite\Application;
+use Blobora\Core\Domain\Identite\ReglesApplication;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Infrastructure\Identite\ApplicationDepot;
+use Blobora\Core\Infrastructure\Identite\Oauth\DepotJetons;
+use Blobora\Core\Infrastructure\Identite\Oauth\DepotPortees;
+use Blobora\Core\Infrastructure\Identite\Oauth\UtilisateurOidc;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\Identite\ClesSignature;
+use Blobora\Core\Service\Identite\ContexteOidc;
+use Blobora\Core\Service\Identite\Emetteur;
+use Blobora\Core\Service\Identite\JetonIdentite;
+use Blobora\Core\Service\Identite\PasserellePsr7;
+use Blobora\Core\Service\Identite\ServeurIdentite;
+use Blobora\Core\Service\Identite\SujetOpaque;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
 use League\OAuth2\Server\Exception\OAuthServerException;
-use PortailAsso\Core\Domain\Identite\Application;
-use PortailAsso\Core\Domain\Identite\ReglesApplication;
-use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
-use PortailAsso\Core\Infrastructure\Identite\Oauth\DepotJetons;
-use PortailAsso\Core\Infrastructure\Identite\Oauth\DepotPortees;
-use PortailAsso\Core\Infrastructure\Identite\Oauth\UtilisateurOidc;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\Identite\ClesSignature;
-use PortailAsso\Core\Service\Identite\ContexteOidc;
-use PortailAsso\Core\Service\Identite\Emetteur;
-use PortailAsso\Core\Service\Identite\JetonIdentite;
-use PortailAsso\Core\Service\Identite\PasserellePsr7;
-use PortailAsso\Core\Service\Identite\ServeurIdentite;
-use PortailAsso\Core\Service\Identite\SujetOpaque;
 
 /**
  * Fournisseur d'identité OpenID Connect (SPECIFICATION.md §17.1, ADR 0023).
@@ -204,7 +204,7 @@ final class IdentiteController extends ControleurAbstrait
             ->avecEntete('Cache-Control', 'no-store');
     }
 
-    private static function accesValide(Application $application, \PortailAsso\Core\Domain\Securite\Utilisateur $compte): bool
+    private static function accesValide(Application $application, \Blobora\Core\Domain\Securite\Utilisateur $compte): bool
     {
         return $application->active && $compte->actif && !$compte->estAnonymise() && $application->autorise($compte->role);
     }

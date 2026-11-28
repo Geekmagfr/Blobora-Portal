@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Domain;
+namespace Blobora\Modules\Caisse\Domain;
 
 /** Pourquoi on reçoit l'argent ; chaque nature a son compte de produit. */
 final readonly class Nature

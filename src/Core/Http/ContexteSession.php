@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http;
+namespace Blobora\Core\Http;
 
-use PortailAsso\Core\Domain\Securite\Session;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Session;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /**
  * Contexte de la requête courante : utilisateur connecté, session, jeton

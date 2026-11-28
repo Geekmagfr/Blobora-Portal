@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Identite;
+namespace Blobora\Core\Service\Identite;
 
-use PortailAsso\Core\Domain\Identite\Groupe;
-use PortailAsso\Core\Domain\Identite\ReglesGroupe;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Identite\GroupeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Domain\Identite\Groupe;
+use Blobora\Core\Domain\Identite\ReglesGroupe;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Identite\GroupeDepot;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 
 /**
  * Paramètres → Groupes (SPECIFICATION.md §17.2) : préfixe transmis aux

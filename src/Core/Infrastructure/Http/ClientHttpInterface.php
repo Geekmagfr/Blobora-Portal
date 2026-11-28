@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Http;
+namespace Blobora\Core\Infrastructure\Http;
 
 /** Requêtes sortantes du portail (déconnexion back-channel, robots de messagerie…). */
 interface ClientHttpInterface

@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Kernel;
+namespace Blobora\Tests\Unit\Kernel;
 
+use Blobora\Core\Kernel\LibellesJournal;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Kernel\Vocabulaire;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\LibellesJournal;
-use PortailAsso\Core\Kernel\Traducteur;
 
 /**
  * Chaque composant nomme ses opérations du journal (`<composant>.journal.types.*`) ;
@@ -71,7 +72,7 @@ final class LibellesJournalTest extends TestCase
         }
         // Opérations choisies par une variable (match, enum) : listées ici.
         $variables = ['stock' => ['restitution', 'depot_confie', 'changement_etape', 'reservation_annulee', 'consommation_retiree',
-            ...array_map(static fn (\PortailAsso\Modules\Stock\Domain\Article\TypeMouvementArticle $t): string => $t->value, \PortailAsso\Modules\Stock\Domain\Article\TypeMouvementArticle::cases())],
+            ...array_map(static fn (\Blobora\Modules\Stock\Domain\Article\TypeMouvementArticle $t): string => $t->value, \Blobora\Modules\Stock\Domain\Article\TypeMouvementArticle::cases())],
             'adherents' => ['retrait', 'retrait_anonymisation']];
         foreach ($variables as $composant => $liste) {
             foreach ($liste as $type) {
@@ -111,23 +112,26 @@ final class LibellesJournalTest extends TestCase
         foreach ($appels as [$classe, $argument]) {
             $cle = str_starts_with($argument, "'") ? trim($argument, "'") : ($constantes[str_replace('self::', $classe.'::', $argument)] ?? null);
             self::assertIsString($cle, 'constante introuvable : '.$argument.' dans '.$classe);
-            if ($libelles->champ($cle, 'parametre') === $cle) {
-                $manquants[] = $cle.' ('.$classe.')';
+            // Préfixe (« vocabulaire. ») : une clé par terme du vocabulaire.
+            foreach (str_ends_with($cle, '.') ? array_map(static fn (string $terme): string => $cle.$terme, array_keys(Vocabulaire::TERMES)) : [$cle] as $complete) {
+                if ($libelles->champ($complete, 'parametre') === $complete) {
+                    $manquants[] = $complete.' ('.$classe.')';
+                }
             }
         }
         self::assertSame([], $manquants);
         self::assertSame('adresse de Paheko', $libelles->champ('caisse.paheko.adresse', 'parametre'));
-        self::assertSame('nom de l\'association', $libelles->champ('association.nom', 'parametre'));
+        self::assertSame('nom du portail', $libelles->champ('portail.nom', 'parametre'));
         self::assertSame('quantité', $libelles->champ('quantite', 'stock.article'));
     }
 
     public function testLesSecretsDesParametresNeSontJamaisRecopies(): void
     {
         foreach (['caisse.paheko.secret', 'messagerie.robot_secret', 'cron.jeton_hash'] as $cle) {
-            self::assertTrue(\PortailAsso\Core\Infrastructure\Persistence\ParametreDepot::masquee($cle), $cle);
+            self::assertTrue(\Blobora\Core\Infrastructure\Persistence\ParametreDepot::masquee($cle), $cle);
         }
-        self::assertFalse(\PortailAsso\Core\Infrastructure\Persistence\ParametreDepot::masquee('caisse.paheko.adresse'));
-        self::assertFalse(\PortailAsso\Core\Infrastructure\Persistence\ParametreDepot::masquee('public.secretariat'));
+        self::assertFalse(\Blobora\Core\Infrastructure\Persistence\ParametreDepot::masquee('caisse.paheko.adresse'));
+        self::assertFalse(\Blobora\Core\Infrastructure\Persistence\ParametreDepot::masquee('public.secretariat'));
     }
 
     /** @return list<string> chaînes littérales du 3ᵉ argument de chaque appel `…journal…->ecrire(` */

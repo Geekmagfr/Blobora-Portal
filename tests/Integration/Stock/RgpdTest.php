@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Role;
 
 /**
  * ACCEPTANCE_TESTS phase 17 — RGPD (SPECIFICATION.md §21) : durées de
@@ -63,7 +63,7 @@ final class RgpdTest extends StockInstalle
         $gestion->get('/prets/nouveau');
         $gestion->post('/prets', ['objets' => ['VELO-000001'], 'emprunteur' => (string) $emprunteur, 'date_debut' => $jour->format('Y-m-d'), 'date_retour_prevue' => $jour->modify('+7 days')->format('Y-m-d')], true, '/prets/nouveau');
         $this->pdo->prepare('UPDATE tiers SET derniere_interaction_le = ? WHERE id = ?')->execute([$this->ilYA(4), $emprunteur]);
-        $compte = $this->creerCompte('paul', Role::Benevole);
+        $compte = $this->creerCompte('paul', Role::Contributeur);
         $this->pdo->prepare('UPDATE tiers SET utilisateur_id = ? WHERE id = ?')->execute([$compte, $benevoleTiers]);
 
         $page = self::texte($gestion->get('/tiers/a-anonymiser')->corps());
@@ -77,7 +77,7 @@ final class RgpdTest extends StockInstalle
         self::assertStringContainsString('compte utilisateur actif', $page);
         self::assertStringContainsString('2 tiers ont dépassé leur durée de conservation', self::texte($gestion->get('/')->corps()));
 
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $benevole = $this->navigateur(ip: '192.0.2.192');
         $benevole->connecter('bernard', self::MOT_DE_PASSE);
         self::assertStringNotContainsString('durée de conservation', self::texte($benevole->get('/')->corps()));

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Infrastructure;
+namespace Blobora\Modules\Caisse\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Caisse\Domain\Encaissement;
-use PortailAsso\Modules\Caisse\Domain\Moyen;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Caisse\Domain\Encaissement;
+use Blobora\Modules\Caisse\Domain\Moyen;
 
 /**
  * Table `caisse_encaissements`, en ajout seul (ADR 0030) : aucune méthode ne

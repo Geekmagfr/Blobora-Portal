@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Stock\Domain\Inventaire\DecisionInventaire;
-use PortailAsso\Modules\Stock\Domain\Inventaire\Inventaire;
-use PortailAsso\Modules\Stock\Domain\Inventaire\StatutInventaire;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Stock\Domain\Inventaire\DecisionInventaire;
+use Blobora\Modules\Stock\Domain\Inventaire\Inventaire;
+use Blobora\Modules\Stock\Domain\Inventaire\StatutInventaire;
 
 /** Tables `stock_inventaires`, `stock_inventaires_objets`, `stock_inventaires_articles` (DATABASE.md §8.1). */
 final class InventaireDepot

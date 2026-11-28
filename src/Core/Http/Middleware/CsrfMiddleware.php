@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Middleware;
+namespace Blobora\Core\Http\Middleware;
 
-use PortailAsso\Core\Http\ContexteSession;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\MiddlewareInterface;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
+use Blobora\Core\Http\ContexteSession;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\MiddlewareInterface;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
 
 /**
  * Toute requête modifiante (POST, PUT, PATCH, DELETE) doit porter le jeton

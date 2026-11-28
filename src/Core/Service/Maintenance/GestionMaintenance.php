@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Maintenance;
+namespace Blobora\Core\Service\Maintenance;
 
-use PortailAsso\Core\Domain\Maintenance\ControleInterface;
-use PortailAsso\Core\Domain\Maintenance\Ecarts;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Taches\RapportTache;
+use Blobora\Core\Domain\Maintenance\ControleInterface;
+use Blobora\Core\Domain\Maintenance\Ecarts;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Taches\RapportTache;
 
 /**
  * Écran Maintenance (SPECIFICATION.md §22.4, ADR 0022) : contrôles de cohérence

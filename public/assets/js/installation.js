@@ -1,4 +1,4 @@
-// portail-asso — assistant d'installation.
+// Blobora — assistant d'installation.
 // Vérifie depuis le navigateur que les fichiers internes (src/, var/…) ne sont
 // pas servis par le web. Fait côté navigateur, sur la même origine, plutôt que
 // par le serveur : aucune requête vers une adresse dérivée de l'en-tête Host.

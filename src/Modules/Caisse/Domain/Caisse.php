@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Domain;
+namespace Blobora\Modules\Caisse\Domain;
 
 /** Endroit où espèces et chèques attendent la remise en banque. */
 final readonly class Caisse

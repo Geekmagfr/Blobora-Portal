@@ -35,7 +35,7 @@ final class Client {
 	public static function get( $chemin, array $parametres = array() ) {
 		$base = Reglages::url();
 		if ( '' === $base ) {
-			return new \WP_Error( 'pa_non_configure', __( 'L’adresse du portail n’est pas réglée (Réglages → Portail-asso).', 'portail-asso-wp' ) );
+			return new \WP_Error( 'pa_non_configure', __( 'L’adresse du portail n’est pas réglée (Réglages → Blobora).', 'portail-asso-wp' ) );
 		}
 		$parametres = array_filter(
 			$parametres,

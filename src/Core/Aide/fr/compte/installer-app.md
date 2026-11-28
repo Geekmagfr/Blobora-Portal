@@ -7,11 +7,11 @@ mots_cles: [application, smartphone, android, iphone, écran d'accueil]
 ---
 ## Sur Android
 
-Sur l'accueil, le bandeau **« L'app de l'asso sur votre smartphone »** propose **Installer** : confirmez, et l'icône apparaît sur l'écran d'accueil (Chrome, Edge ou Samsung Internet).
+Sur l'accueil, le bandeau **« Le portail sur votre smartphone »** propose **Installer** : confirmez, et l'icône apparaît sur l'écran d'accueil (Chrome, Edge ou Samsung Internet).
 
 ## Sur iPhone et iPad
 
-Dans Safari, touchez **Partager**, puis **Sur l'écran d'accueil**, puis **Ajouter**. Le portail s'ouvrira ensuite en plein écran, au nom de l'association.
+Dans Safari, touchez **Partager**, puis **Sur l'écran d'accueil**, puis **Ajouter**. Le portail s'ouvrira ensuite en plein écran, à son nom.
 
 ## Retrouver la marche à suivre
 

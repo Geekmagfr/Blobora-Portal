@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Corbeille;
+namespace Blobora\Core\Domain\Corbeille;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /**
  * Fiches d'un module qui passent par la corbeille (SPECIFICATION.md §19),
@@ -32,14 +32,14 @@ interface CorbeilleInterface
      */
     public function expirees(\DateTimeImmutable $avant): array;
 
-    /** @throws \PortailAsso\Core\Service\OperationRefusee absente de la corbeille, ou restauration impossible */
+    /** @throws \Blobora\Core\Service\OperationRefusee absente de la corbeille, ou restauration impossible */
     public function restaurer(int $id, Utilisateur $auteur): void;
 
     /**
      * Supprime définitivement la fiche et ce qui en dépend (photos comprises) ;
      * le journal la conserve. $auteur null : purge automatique.
      *
-     * @throws \PortailAsso\Core\Service\OperationRefusee absente de la corbeille
+     * @throws \Blobora\Core\Service\OperationRefusee absente de la corbeille
      */
     public function supprimerDefinitivement(int $id, ?Utilisateur $auteur): void;
 }

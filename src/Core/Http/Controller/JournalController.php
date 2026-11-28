@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
 
 /** Journal d'administration et historique d'une entité (ACCEPTANCE_TESTS 4.3, 4.4). */
 final class JournalController extends ControleurAbstrait

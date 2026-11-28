@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Support;
+namespace Blobora\Tests\Support;
 
 /**
  * Racine de projet jetable pour les tests : liens vers les vrais templates,

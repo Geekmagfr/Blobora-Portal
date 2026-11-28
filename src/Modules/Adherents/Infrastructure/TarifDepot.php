@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Infrastructure;
+namespace Blobora\Modules\Adherents\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Adherents\Domain\Tarif;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Adherents\Domain\Tarif;
 
 /** Table `adherents_tarifs`. */
 final class TarifDepot

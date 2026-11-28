@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /** Actions qui font avancer un objet confié dans son cycle (voir EtapeConfie). */
 enum ActionConfie: string

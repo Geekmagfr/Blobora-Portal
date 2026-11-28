@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
 
 /**
  * Implémentation par défaut : un module n'a à redéfinir que ce qu'il utilise.

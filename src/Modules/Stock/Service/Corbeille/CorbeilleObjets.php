@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service\Corbeille;
+namespace Blobora\Modules\Stock\Service\Corbeille;
 
-use PortailAsso\Core\Domain\Corbeille\CorbeilleInterface;
-use PortailAsso\Core\Domain\Corbeille\ElementCorbeille;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Core\Service\PhotoService;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Service\Disponibilites;
-use PortailAsso\Modules\Stock\Service\GestionObjets;
+use Blobora\Core\Domain\Corbeille\CorbeilleInterface;
+use Blobora\Core\Domain\Corbeille\ElementCorbeille;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Core\Service\PhotoService;
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Infrastructure\InterventionDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Service\Disponibilites;
+use Blobora\Modules\Stock\Service\GestionObjets;
 
 /**
  * Objets dans la corbeille (SPECIFICATION.md §19 ; décisions du 20/11/2026, phase 16).

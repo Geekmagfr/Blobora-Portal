@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Install;
+namespace Blobora\Core\Install;
 
 /** Résultat d'un contrôle de prérequis ; libellé et détail sont des clés de traduction. */
 final class Verification

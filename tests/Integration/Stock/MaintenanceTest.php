@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\Images;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\Images;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS phase 21 — écran Maintenance : rapport d'orphelins exact sur

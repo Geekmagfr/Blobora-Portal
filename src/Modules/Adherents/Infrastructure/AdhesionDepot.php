@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Infrastructure;
+namespace Blobora\Modules\Adherents\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Adherents\Domain\Adhesion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Adherents\Domain\Adhesion;
 
 /** Table `adherents_adhesions`. Le statut d'un tiers se déduit de la fin de sa dernière adhésion non annulée. */
 final class AdhesionDepot

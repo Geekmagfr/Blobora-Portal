@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Securite;
+namespace Blobora\Tests\Integration\Securite;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\PortailInstalle;
 
 /** ACCEPTANCE_TESTS 3.1 à 3.6 — connexion, sessions, limitation, CSRF. */
 final class ConnexionTest extends PortailInstalle
@@ -54,7 +54,7 @@ final class ConnexionTest extends PortailInstalle
 
     public function testMemeMessageEtMemeTempsQueLIdentifiantExisteOuNon(): void
     {
-        $this->creerCompte('desactive', Role::Benevole, false);
+        $this->creerCompte('desactive', Role::Contributeur, false);
         $mesurer = function (string $identifiant): array {
             $durees = [];
             $corps = '';
@@ -82,7 +82,7 @@ final class ConnexionTest extends PortailInstalle
 
     public function testUnCompteDesactiveNePeutPasSeConnecter(): void
     {
-        $this->creerCompte('sophie', Role::Benevole, false);
+        $this->creerCompte('sophie', Role::Contributeur, false);
 
         $reponse = $this->navigateur()->connecter('sophie', self::MOT_DE_PASSE);
 
@@ -104,7 +104,7 @@ final class ConnexionTest extends PortailInstalle
         $ailleurs = $this->navigateur(ip: '198.51.100.7')->connecter(self::ADMIN, self::MOT_DE_PASSE);
         self::assertStringContainsString('Trop de tentatives', $ailleurs->corps(), 'le compteur de l\'identifiant vaut quelle que soit l\'IP');
 
-        $this->creerCompte('sophie', Role::Benevole);
+        $this->creerCompte('sophie', Role::Contributeur);
         self::assertStringContainsString('Trop de tentatives', $attaquant->connecter('sophie', self::MOT_DE_PASSE)->corps(), 'l\'IP de l\'attaquant est bloquée');
         self::assertSame(303, $this->navigateur(ip: '198.51.100.8')->connecter('sophie', self::MOT_DE_PASSE)->statut(), 'un autre compte, d\'une autre IP, n\'est pas gêné');
     }
@@ -165,7 +165,7 @@ final class ConnexionTest extends PortailInstalle
         $htmx = $this->navigateur();
         $htmx->connecter(self::ADMIN, self::MOT_DE_PASSE);
         $htmx->get('/');
-        $requete = \PortailAsso\Core\Kernel\Http\Request::creer('POST', '/deconnexion', [], ['X-CSRF-Token' => $htmx->jeton(), 'HX-Request' => 'true'], $htmx->cookies, ['REMOTE_ADDR' => '192.0.2.10']);
+        $requete = \Blobora\Core\Kernel\Http\Request::creer('POST', '/deconnexion', [], ['X-CSRF-Token' => $htmx->jeton(), 'HX-Request' => 'true'], $htmx->cookies, ['REMOTE_ADDR' => '192.0.2.10']);
         self::assertSame(303, $htmx->kernel()->handle($requete)->statut());
     }
 
@@ -185,7 +185,7 @@ final class ConnexionTest extends PortailInstalle
         $nav->connecter('chef', self::MOT_DE_PASSE);
         self::assertSame(200, $nav->get('/admin/utilisateurs')->statut());
 
-        $this->pdo->exec("UPDATE utilisateurs SET role = 'benevole' WHERE id = ".$id);
+        $this->pdo->exec("UPDATE utilisateurs SET role = 'contributeur' WHERE id = ".$id);
 
         self::assertSame(403, $nav->get('/admin/utilisateurs')->statut());
     }

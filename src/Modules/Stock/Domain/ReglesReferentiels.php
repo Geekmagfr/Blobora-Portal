@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /**
  * Règles de saisie des référentiels du Stock (sans accès aux données) :

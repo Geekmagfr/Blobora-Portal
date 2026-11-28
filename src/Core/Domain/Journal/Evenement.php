@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Journal;
+namespace Blobora\Core\Domain\Journal;
 
 /** Ligne du journal telle que lue pour l'affichage. */
 final class Evenement

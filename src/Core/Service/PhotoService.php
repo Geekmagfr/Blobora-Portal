@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Fichier\Photo;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Domain\Fichier\Photo;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 
 /**
  * Photos des fiches (SPECIFICATION.md §16) : table `photos` du noyau, liée à
@@ -83,7 +83,7 @@ final class PhotoService
      *
      * @param array<string, mixed> $televersement entrée de $_FILES
      *
-     * @throws \PortailAsso\Core\Domain\Fichier\FichierRefuse
+     * @throws \Blobora\Core\Domain\Fichier\FichierRefuse
      */
     public function ajouter(string $entiteType, int $entiteId, ?string $entiteCode, array $televersement, Utilisateur $auteur, bool $verifierOrigine = true): Photo
     {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Article;
+namespace Blobora\Modules\Stock\Domain\Article;
 
 /** Fiche article validée par ReglesArticle (les listes sont vérifiées par le service). */
 final readonly class SaisieArticle

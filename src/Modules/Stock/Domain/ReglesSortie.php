@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /**
  * Règles d'une sortie définitive (SPECIFICATION.md §11.2) : le destinataire est

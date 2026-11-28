@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Http;
+namespace Blobora\Modules\Stock\Http;
 
-use PortailAsso\Core\Http\AdresseAbsolue;
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Domain\Regroupement\Regroupement;
-use PortailAsso\Modules\Stock\Domain\Regroupement\TypeRegroupement;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
-use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleRegroupements;
-use PortailAsso\Modules\Stock\Service\GestionRegroupements;
+use Blobora\Core\Http\AdresseAbsolue;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Domain\Regroupement\Regroupement;
+use Blobora\Modules\Stock\Domain\Regroupement\TypeRegroupement;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\RegroupementDepot;
+use Blobora\Modules\Stock\Service\Corbeille\CorbeilleRegroupements;
+use Blobora\Modules\Stock\Service\GestionRegroupements;
 
 /**
  * Ensembles et lots (SPECIFICATION.md §13) : liste, fiche avec QR code, création

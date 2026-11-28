@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie\Accueil;
+namespace Blobora\Modules\Messagerie\Accueil;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\AFaireInterface;
-use PortailAsso\Core\Kernel\Module\ElementAFaire;
-use PortailAsso\Core\Kernel\Module\Urgence;
-use PortailAsso\Core\Service\EvenementsDiffuses;
-use PortailAsso\Modules\Messagerie\Permissions;
-use PortailAsso\Modules\Messagerie\Talk\DestinationTalk;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\AFaireInterface;
+use Blobora\Core\Kernel\Module\ElementAFaire;
+use Blobora\Core\Kernel\Module\Urgence;
+use Blobora\Core\Service\EvenementsDiffuses;
+use Blobora\Modules\Messagerie\Permissions;
+use Blobora\Modules\Messagerie\Talk\DestinationTalk;
 
 /** « À faire » des administrateurs de la messagerie : notifications abandonnées, à renvoyer depuis les réglages. */
 final class AFaireMessagerie implements AFaireInterface

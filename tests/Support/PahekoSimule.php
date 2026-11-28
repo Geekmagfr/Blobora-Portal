@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Support;
+namespace Blobora\Tests\Support;
 
 /**
  * Paheko simulé pour les tests d'intégration (même processus que le portail) :

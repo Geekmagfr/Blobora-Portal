@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie;
+namespace Blobora\Modules\Messagerie;
 
-use PortailAsso\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Role;
 
 /** Permissions du module Messagerie (modules/messagerie/SPECIFICATION.md §5). */
 final class Permissions
@@ -28,7 +28,7 @@ final class Permissions
     public static function matrice(): array
     {
         return [
-            Role::Benevole->value => [self::ACCEDER],
+            Role::Contributeur->value => [self::ACCEDER],
         ];
     }
 }

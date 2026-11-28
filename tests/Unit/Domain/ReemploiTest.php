@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Domain;
+namespace Blobora\Tests\Unit\Domain;
 
+use Blobora\Modules\Stock\Domain\Statistiques\Reemploi;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Stock\Domain\Statistiques\Reemploi;
 
 /** Taux de réemploi : vendus + donnés / sortis (décision du 21/11/2026). */
 final class ReemploiTest extends TestCase

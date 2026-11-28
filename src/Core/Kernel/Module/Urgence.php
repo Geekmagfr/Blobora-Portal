@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
 /** Niveau d'un élément « À faire » de l'accueil : sert au tri et à la pastille. */
 enum Urgence: string

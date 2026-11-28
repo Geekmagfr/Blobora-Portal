@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Service;
+namespace Blobora\Modules\Adherents\Service;
 
-use PortailAsso\Core\Domain\Fichier\FichierRefuse;
-use PortailAsso\Core\Domain\Fichier\Photo;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Core\Service\PhotoService;
-use PortailAsso\Modules\Adherents\Domain\FicheAnnuaire;
-use PortailAsso\Modules\Adherents\Infrastructure\AnnuaireDepot;
+use Blobora\Core\Domain\Fichier\FichierRefuse;
+use Blobora\Core\Domain\Fichier\Photo;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Core\Service\PhotoService;
+use Blobora\Modules\Adherents\Domain\FicheAnnuaire;
+use Blobora\Modules\Adherents\Infrastructure\AnnuaireDepot;
 
 /**
  * Annuaire des membres (§5) : la personne, ou un gestionnaire qui a recueilli son

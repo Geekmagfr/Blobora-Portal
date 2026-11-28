@@ -1,6 +1,6 @@
 # Module Messagerie — Spécification
 
-**Projet :** portail-asso · **Statut :** validé (phase 23), livré en phases 24 à 26 · **Date :** 21 novembre 2026
+**Projet :** Blobora · **Statut :** validé (phase 23), livré en phases 24 à 26 · **Date :** 21 novembre 2026
 
 Le module Messagerie **ne fait pas de messagerie lui-même**. Il relie le portail à une messagerie libre existante (au départ **Nextcloud Talk**) : les membres s'y connectent avec leur compte du portail, retrouvent leurs conversations selon leurs rôles et leurs groupes, et le portail y publie des notifications. Il s'appuie sur trois briques du **noyau** décrites dans `SPECIFICATION.md` §17.1 à §17.3 : fournisseur d'identité, groupes, événements diffusés.
 

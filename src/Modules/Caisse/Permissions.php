@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse;
+namespace Blobora\Modules\Caisse;
 
-use PortailAsso\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Role;
 
 /** Permissions du module Caisse (modules/adherents/SPECIFICATION.md §6). */
 final class Permissions
@@ -39,7 +39,7 @@ final class Permissions
     public static function matrice(): array
     {
         return [
-            Role::Benevole->value => [self::ENCAISSER],
+            Role::Contributeur->value => [self::ENCAISSER],
             Role::Gestionnaire->value => [self::VOIR_TOUT, self::ANNULER, self::REMETTRE],
         ];
     }

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Domain\Regroupement\ReglesRegroupement;
-use PortailAsso\Modules\Stock\Domain\Regroupement\Regroupement;
-use PortailAsso\Modules\Stock\Domain\Regroupement\StatutRegroupement;
-use PortailAsso\Modules\Stock\Domain\Regroupement\TypeRegroupement;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Domain\Regroupement\ReglesRegroupement;
+use Blobora\Modules\Stock\Domain\Regroupement\Regroupement;
+use Blobora\Modules\Stock\Domain\Regroupement\StatutRegroupement;
+use Blobora\Modules\Stock\Domain\Regroupement\TypeRegroupement;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\RegroupementDepot;
 
 /**
  * Ensembles et lots (SPECIFICATION.md §13 ; décisions du 20/11/2026, phase 15).

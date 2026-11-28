@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
-use PortailAsso\Core\Domain\Tiers\SaisieTiers;
-use PortailAsso\Core\Domain\Tiers\Tiers;
-use PortailAsso\Core\Domain\Tiers\TypeTiers;
+use Blobora\Core\Domain\Tiers\SaisieTiers;
+use Blobora\Core\Domain\Tiers\Tiers;
+use Blobora\Core\Domain\Tiers\TypeTiers;
 
 /** Tables `tiers` et `tiers_qualites`. Service du noyau utilisable par les modules (choix(), parId()). */
 final class TiersDepot

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Domain;
+namespace Blobora\Modules\Caisse\Domain;
 
 /** Écriture comptable simplifiée (deux comptes), telle qu'exportée ou envoyée à Paheko (§7.4). */
 final readonly class Ecriture

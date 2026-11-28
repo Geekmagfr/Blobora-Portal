@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Messagerie;
+namespace Blobora\Tests\Unit\Messagerie;
 
+use Blobora\Modules\Messagerie\Talk\ConversationTalk;
+use Blobora\Modules\Messagerie\Talk\DestinationTalk;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Messagerie\Talk\ConversationTalk;
-use PortailAsso\Modules\Messagerie\Talk\DestinationTalk;
 
 final class TalkTest extends TestCase
 {

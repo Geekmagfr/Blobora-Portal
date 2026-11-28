@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Domain;
+namespace Blobora\Modules\Caisse\Domain;
 
 /** Règles d'un encaissement (modules/adherents/SPECIFICATION.md §3.1, §3.2). */
 final class ReglesEncaissement

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Http;
+namespace Blobora\Modules\Caisse\Http;
 
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Caisse\Domain\Caisse;
-use PortailAsso\Modules\Caisse\Domain\Montant;
-use PortailAsso\Modules\Caisse\Domain\Remise;
-use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\RemiseDepot;
-use PortailAsso\Modules\Caisse\Service\GestionRemises;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Caisse\Domain\Caisse;
+use Blobora\Modules\Caisse\Domain\Montant;
+use Blobora\Modules\Caisse\Domain\Remise;
+use Blobora\Modules\Caisse\Infrastructure\EncaissementDepot;
+use Blobora\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use Blobora\Modules\Caisse\Infrastructure\RemiseDepot;
+use Blobora\Modules\Caisse\Service\GestionRemises;
 
 /** Remises en banque (§3.4) : choisir la caisse, cocher ce qu'on dépose, enregistrer. */
 final class RemisesController extends ControleurAbstrait

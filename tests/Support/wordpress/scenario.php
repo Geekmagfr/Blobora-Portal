@@ -10,13 +10,13 @@
 
 declare(strict_types=1);
 
-use PortailAsso\Tests\Support\BaseDeTest;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Tests\Support\BaseDeTest;
+use Blobora\Tests\Support\Navigateur;
 
 [, $wordpress, $racine] = $argv;
 require dirname(__DIR__, 3).'/vendor/autoload.php';
 
-$portail = new Navigateur($racine, [new PortailAsso\Modules\Stock\Module()], '192.0.2.191');
+$portail = new Navigateur($racine, [new Blobora\Modules\Stock\Module()], '192.0.2.191');
 $pdo = new PDO(BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse(), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $appels = [];
 $enPanne = false;

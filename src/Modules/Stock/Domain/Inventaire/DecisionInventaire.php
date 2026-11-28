@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Inventaire;
+namespace Blobora\Modules\Stock\Domain\Inventaire;
 
 /**
  * Sort d'un écart à la clôture (décision du 20/11/2026) : un objet attendu non

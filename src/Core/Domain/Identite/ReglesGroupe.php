@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Identite;
+namespace Blobora\Core\Domain\Identite;
 
 /**
  * Groupes transmis aux applications connectées (SPECIFICATION.md §17.2) :
  * noms des groupes libres, préfixe propre à l'installation.
  *
  * Chaque groupe est transmis comme {gid, displayName} : le gid est stable
- * (« role-benevole », « groupe-12 ») et ne change jamais ; seul le nom affiché
+ * (« role-contributeur », « groupe-12 ») et ne change jamais ; seul le nom affiché
  * porte le préfixe. Changer le préfixe ou renommer un groupe renomme donc le
  * groupe dans l'application (à la connexion suivante) sans en créer un autre :
  * les conversations Talk qui lui sont liées sont conservées.
@@ -57,11 +57,11 @@ final class ReglesGroupe
         return mb_strlen($prefixe) > self::PREFIXE_MAX ? [$prefixe, 'core.groupes.erreurs.prefixe_long'] : [$prefixe, null];
     }
 
-    /** Préfixe par défaut : initiales du nom de l'association (« Léognan en transition » → « LET — »). */
-    public static function prefixeParDefaut(string $association): string
+    /** Préfixe par défaut : initiales du nom du portail (« Léognan en transition » → « LET — »). */
+    public static function prefixeParDefaut(string $nomPortail): string
     {
         $initiales = '';
-        foreach (preg_split('/[\s\'’-]+/u', trim($association)) ?: [] as $mot) {
+        foreach (preg_split('/[\s\'’-]+/u', trim($nomPortail)) ?: [] as $mot) {
             if ('' !== $mot) {
                 $initiales .= mb_strtoupper(mb_substr(self::sansAccent($mot), 0, 1));
             }

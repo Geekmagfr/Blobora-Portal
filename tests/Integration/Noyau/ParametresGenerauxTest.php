@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Noyau;
+namespace Blobora\Tests\Integration\Noyau;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Taches\Planificateur;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Taches\Planificateur;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 
 /**
  * Phase 39 — refonte des Paramètres généraux (docs/specifications/parametres-generaux.md) :
@@ -48,14 +48,14 @@ final class ParametresGenerauxTest extends PortailInstalle
         self::assertSame(200, $page->statut());
         $corps = $page->corps();
         self::assertStringContainsString('<h1>Paramètres généraux</h1>', $corps, 'même titre que le fil d\'Ariane');
-        foreach (['association', 'donnees', 'connexion', 'exports', 'modules'] as $sousPage) {
+        foreach (['portail', 'donnees', 'connexion', 'vocabulaire', 'exports', 'modules'] as $sousPage) {
             self::assertStringContainsString('href="/admin/parametres/'.$sousPage.'"', $corps);
         }
         self::assertStringContainsString('Jamais (rester connecté)', $corps, 'valeur actuelle de la connexion');
         self::assertStringContainsString('Point-virgule (;)', $corps, 'valeur actuelle des exports');
         self::assertStringContainsString('Corbeille : 30 jours · personnes : 3 ans', $corps);
         self::assertStringNotContainsString('href="/admin/demo"', $corps, 'plus de liens en double avec la page Administration');
-        self::assertStringNotContainsString('name="association"', $corps, 'aucun formulaire sur le sommaire');
+        self::assertStringNotContainsString('name="nom"', $corps, 'aucun formulaire sur le sommaire');
     }
 
     public function testChaqueSousPageNEnregistreQueSesReglages(): void
@@ -65,13 +65,13 @@ final class ParametresGenerauxTest extends PortailInstalle
         self::assertSame(200, $page->statut());
         self::assertStringContainsString('<span aria-current="page">Connexion</span>', $page->corps(), 'fil d\'Ariane : Paramètres généraux › Connexion');
         self::assertStringContainsString('href="/admin/parametres"', $page->corps(), 'retour au sommaire');
-        $avant = $this->pdo->query("SELECT cle, valeur FROM parametres WHERE cle IN ('association.nom', 'export.separateur_csv', 'corbeille.retention_jours')")->fetchAll(\PDO::FETCH_KEY_PAIR);
+        $avant = $this->pdo->query("SELECT cle, valeur FROM parametres WHERE cle IN ('portail.nom', 'export.separateur_csv', 'corbeille.retention_jours')")->fetchAll(\PDO::FETCH_KEY_PAIR);
 
-        $reponse = $admin->post('/admin/parametres/connexion', ['session_duree' => '12h', 'association' => 'Pirate', 'separateur_csv' => 'virgule'], true, '/admin/parametres/connexion');
+        $reponse = $admin->post('/admin/parametres/connexion', ['session_duree' => '12h', 'nom' => 'Pirate', 'separateur_csv' => 'virgule'], true, '/admin/parametres/connexion');
         self::assertSame(303, $reponse->statut());
         self::assertSame('/admin/parametres', $reponse->entete('Location'));
         self::assertSame('"12h"', $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'session.duree'")->fetchColumn());
-        $apres = $this->pdo->query("SELECT cle, valeur FROM parametres WHERE cle IN ('association.nom', 'export.separateur_csv', 'corbeille.retention_jours')")->fetchAll(\PDO::FETCH_KEY_PAIR);
+        $apres = $this->pdo->query("SELECT cle, valeur FROM parametres WHERE cle IN ('portail.nom', 'export.separateur_csv', 'corbeille.retention_jours')")->fetchAll(\PDO::FETCH_KEY_PAIR);
         self::assertSame($avant, $apres, 'les champs des autres pages sont ignorés');
         self::assertStringContainsString('Après 12 heures', $admin->get('/admin/parametres')->corps());
 
@@ -83,7 +83,7 @@ final class ParametresGenerauxTest extends PortailInstalle
 
         // Les sous-pages sont réservées aux administrateurs.
         $gestionnaire = $this->connecter('gaston', Role::Gestionnaire, '192.0.2.238');
-        foreach (['/admin/parametres/association', '/admin/parametres/donnees', '/admin/parametres/modules'] as $url) {
+        foreach (['/admin/parametres/portail', '/admin/parametres/donnees', '/admin/parametres/modules'] as $url) {
             self::assertSame(403, $gestionnaire->get($url)->statut(), $url);
         }
     }

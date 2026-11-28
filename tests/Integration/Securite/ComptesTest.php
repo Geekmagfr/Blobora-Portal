@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Securite;
+namespace Blobora\Tests\Integration\Securite;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 
 /** ACCEPTANCE_TESTS 3.8, 3.9 — administration des comptes. */
 final class ComptesTest extends PortailInstalle
@@ -27,7 +27,7 @@ final class ComptesTest extends PortailInstalle
             'identifiant' => 'sophie',
             'nom_affiche' => 'Sophie',
             'email' => 'Sophie@Example.org',
-            'role' => 'benevole',
+            'role' => 'contributeur',
             'mot_de_passe' => 'provisoire 2026 !',
             'confirmation' => 'provisoire 2026 !',
         ]);
@@ -77,7 +77,7 @@ final class ComptesTest extends PortailInstalle
 
     public function testModificationAvecVerrouillageOptimiste(): void
     {
-        $id = $this->creerCompte('sophie', Role::Benevole);
+        $id = $this->creerCompte('sophie', Role::Contributeur);
         $premier = $this->admin();
         $second = $this->admin();
         $premier->get('/admin/utilisateurs/'.$id.'?edition=1');
@@ -96,7 +96,7 @@ final class ComptesTest extends PortailInstalle
 
     public function testDesactivationFermeLesSessionsEtInterditLaConnexion(): void
     {
-        $id = $this->creerCompte('sophie', Role::Benevole);
+        $id = $this->creerCompte('sophie', Role::Contributeur);
         $sophie = $this->navigateur(ip: '192.0.2.20');
         $sophie->connecter('sophie', self::MOT_DE_PASSE);
         self::assertSame(200, $sophie->get('/')->statut());
@@ -114,7 +114,7 @@ final class ComptesTest extends PortailInstalle
 
     public function testMotDePasseProvisoireParLAdministrateur(): void
     {
-        $id = $this->creerCompte('sophie', Role::Benevole);
+        $id = $this->creerCompte('sophie', Role::Contributeur);
         $sophie = $this->navigateur(ip: '192.0.2.20');
         $sophie->connecter('sophie', self::MOT_DE_PASSE);
 
@@ -128,7 +128,7 @@ final class ComptesTest extends PortailInstalle
 
     public function testFermerToutesLesSessions(): void
     {
-        $id = $this->creerCompte('sophie', Role::Benevole);
+        $id = $this->creerCompte('sophie', Role::Contributeur);
         $telephone = $this->navigateur(ip: '192.0.2.20');
         $telephone->connecter('sophie', self::MOT_DE_PASSE);
         $atelier = $this->navigateur(ip: '192.0.2.21');
@@ -145,7 +145,7 @@ final class ComptesTest extends PortailInstalle
 
     public function testAnonymisationAvecConfirmation(): void
     {
-        $id = $this->creerCompte('sophie', Role::Benevole);
+        $id = $this->creerCompte('sophie', Role::Contributeur);
         $admin = $this->admin();
         $admin->get('/admin/utilisateurs/'.$id);
 
@@ -172,7 +172,7 @@ final class ComptesTest extends PortailInstalle
         $admin->get('/admin/utilisateurs/'.$moi);
         $version = (string) $this->pdo->query('SELECT version FROM utilisateurs WHERE id = '.$moi)->fetchColumn();
 
-        $retrograde = $admin->post('/admin/utilisateurs/'.$moi, ['nom_affiche' => 'Eric', 'email' => '', 'role' => 'benevole', 'version' => $version]);
+        $retrograde = $admin->post('/admin/utilisateurs/'.$moi, ['nom_affiche' => 'Eric', 'email' => '', 'role' => 'contributeur', 'version' => $version]);
         self::assertSame(422, $retrograde->statut());
         self::assertStringContainsString('dernier administrateur actif', $retrograde->corps());
         self::assertSame('admin', $this->pdo->query('SELECT role FROM utilisateurs WHERE id = '.$moi)->fetchColumn());
@@ -189,12 +189,12 @@ final class ComptesTest extends PortailInstalle
 
     public function testLaNavigationDependDuRole(): void
     {
-        $this->creerCompte('benevole', Role::Benevole);
+        $this->creerCompte('benevole', Role::Contributeur);
         $benevole = $this->navigateur(ip: '192.0.2.40');
         $benevole->connecter('benevole', self::MOT_DE_PASSE);
         $page = $benevole->get('/')->corps();
         self::assertStringNotContainsString('href="/admin"', $page, 'pas d\'Administration pour un bénévole');
-        self::assertStringContainsString('Bénévole', $page);
+        self::assertStringContainsString('Contributeur', $page, 'sans module associatif : vocabulaire neutre');
         self::assertSame(403, $benevole->get('/admin')->statut());
 
         // Administration regroupée (ADR 0026) : un lien dans la navigation, les réglages sur la page.

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Identite;
+namespace Blobora\Core\Service\Identite;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Infrastructure\Http\ClientHttpInterface;
-use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
+use Blobora\Core\Infrastructure\Identite\ApplicationDepot;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -73,7 +73,7 @@ final class FinAcces
         return $prevenues;
     }
 
-    /** @return list<\PortailAsso\Core\Domain\Identite\Application> */
+    /** @return list<\Blobora\Core\Domain\Identite\Application> */
     private function applicationsDuCompte(int $utilisateurId): array
     {
         $requete = $this->connexion->pdo()->prepare('SELECT application_id FROM applications_comptes WHERE utilisateur_id = :utilisateur');

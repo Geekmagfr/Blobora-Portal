@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Public\PublicationInterface;
+use Blobora\Core\Domain\Public\PublicationInterface;
 
 /** Objets du stock publiés en consultation publique, selon leur destination (SPECIFICATION.md §18). */
 final class PublicationObjets implements PublicationInterface

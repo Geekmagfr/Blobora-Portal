@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Domain;
+namespace Blobora\Modules\Caisse\Domain;
 
 /**
  * Traduit encaissements, remises et annulations en écritures (§7.4) : la même

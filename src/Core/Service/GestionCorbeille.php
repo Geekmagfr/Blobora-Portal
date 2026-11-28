@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Corbeille\CorbeilleInterface;
-use PortailAsso\Core\Domain\Corbeille\ElementCorbeille;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Domain\Corbeille\CorbeilleInterface;
+use Blobora\Core\Domain\Corbeille\ElementCorbeille;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 
 /**
  * Corbeille du portail (SPECIFICATION.md §19) : réunit les fiches supprimées de

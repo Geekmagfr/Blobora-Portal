@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Kernel;
+namespace Blobora\Tests\Unit\Kernel;
 
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Environnement;
+use Blobora\Tests\Support\RacineTemporaire;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Environnement;
-use PortailAsso\Tests\Support\RacineTemporaire;
 
 /** ACCEPTANCE_TESTS 1.7 — configuration. */
 final class ConfigTest extends TestCase

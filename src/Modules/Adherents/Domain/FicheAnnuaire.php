@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Domain;
+namespace Blobora\Modules\Adherents\Domain;
 
 /** Ce qu'une personne a accepté de montrer dans l'annuaire des membres (§5). */
 final readonly class FicheAnnuaire

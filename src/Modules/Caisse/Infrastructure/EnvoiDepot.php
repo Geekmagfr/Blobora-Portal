@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Infrastructure;
+namespace Blobora\Modules\Caisse\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /** Table `caisse_envois` : une ligne par écriture à transmettre à la comptabilité. */
 final class EnvoiDepot

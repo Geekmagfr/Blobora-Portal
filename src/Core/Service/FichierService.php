@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Fichier\Fichier;
-use PortailAsso\Core\Domain\Fichier\FichierRefuse;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Kernel\LimitesEnvoi;
+use Blobora\Core\Domain\Fichier\Fichier;
+use Blobora\Core\Domain\Fichier\FichierRefuse;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Kernel\LimitesEnvoi;
 use Psr\Log\LoggerInterface;
 
 /**

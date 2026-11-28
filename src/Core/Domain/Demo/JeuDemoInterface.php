@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Demo;
+namespace Blobora\Core\Domain\Demo;
 
 /**
  * Jeu de démonstration d'un module (SPECIFICATION.md §22.5, ADR 0021), déclaré

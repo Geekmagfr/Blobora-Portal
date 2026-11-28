@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Aide\FournisseurAideInterface;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\EtatModulesDepot;
-use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\LecteurVersions;
-use PortailAsso\Core\Kernel\Module\Manifeste;
-use PortailAsso\Core\Kernel\Module\ManifesteInvalide;
-use PortailAsso\Core\Kernel\Module\ModuleInterface;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Domain\Aide\FournisseurAideInterface;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
+use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\LecteurVersions;
+use Blobora\Core\Kernel\Module\Manifeste;
+use Blobora\Core\Kernel\Module\ManifesteInvalide;
+use Blobora\Core\Kernel\Module\ModuleInterface;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Psr\Log\NullLogger;
 
 /**

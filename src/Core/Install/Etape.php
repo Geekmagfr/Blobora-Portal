@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Install;
+namespace Blobora\Core\Install;
 
 /** Étapes de l'installation, dans l'ordre d'exécution (INSTALLATION.md §6). */
 enum Etape: string

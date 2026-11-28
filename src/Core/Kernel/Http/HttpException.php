@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Http;
+namespace Blobora\Core\Kernel\Http;
 
 /**
  * Exception portant un statut HTTP : elle devient une page d'erreur propre

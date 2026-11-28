@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Console;
+namespace Blobora\Modules\Stock\Console;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Kernel\Console\CommandeInterface;
-use PortailAsso\Modules\Stock\Domain\Article\ReglesArticle;
-use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
-use PortailAsso\Modules\Stock\Service\GestionArticles;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Kernel\Console\CommandeInterface;
+use Blobora\Modules\Stock\Domain\Article\ReglesArticle;
+use Blobora\Modules\Stock\Infrastructure\ArticleDepot;
+use Blobora\Modules\Stock\Service\GestionArticles;
 
 /**
  * `bin/console stock:recalculer-quantites [--corriger]` : recalcule la quantité de

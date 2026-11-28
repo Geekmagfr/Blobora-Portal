@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Paiement;
+namespace Blobora\Core\Domain\Paiement;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /** Sans module de caisse : rien n'est proposé, rien n'est encaissé. */
 final class AucunEncaissement implements EncaissementsInterface

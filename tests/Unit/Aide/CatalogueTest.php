@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Aide;
+namespace Blobora\Tests\Unit\Aide;
 
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Modules\Aide\Domain\Article;
+use Blobora\Modules\Aide\Domain\Catalogue;
+use Blobora\Modules\Aide\Service\Compilateur;
+use Blobora\Modules\Aide\Service\ConvertisseurMarkdown;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Modules\Aide\Domain\Article;
-use PortailAsso\Modules\Aide\Domain\Catalogue;
-use PortailAsso\Modules\Aide\Service\Compilateur;
-use PortailAsso\Modules\Aide\Service\ConvertisseurMarkdown;
 
 /** modules/aide/SPECIFICATION.md §4.3 — règles de visibilité et compilation d'un dossier. */
 final class CatalogueTest extends TestCase
@@ -44,7 +44,7 @@ final class CatalogueTest extends TestCase
         self::assertTrue(Catalogue::visible(self::article(), ['stock'], Role::Lecteur));
         self::assertFalse(Catalogue::visible(self::article(), [], Role::Admin), 'module décoché : invisible même pour un administrateur');
         self::assertTrue(Catalogue::visible(self::article('core'), [], Role::Lecteur), 'le noyau est toujours actif');
-        self::assertFalse(Catalogue::visible(self::article(role: Role::Gestionnaire), ['stock'], Role::Benevole));
+        self::assertFalse(Catalogue::visible(self::article(role: Role::Gestionnaire), ['stock'], Role::Contributeur));
         self::assertTrue(Catalogue::visible(self::article(role: Role::Gestionnaire), ['stock'], Role::Admin), 'un rôle comprend les rôles inférieurs');
         self::assertFalse(Catalogue::visible(self::article(requiert: ['adherents']), ['stock'], Role::Admin));
         self::assertTrue(Catalogue::visible(self::article(requiert: ['adherents']), ['stock', 'adherents'], Role::Lecteur));
@@ -66,7 +66,7 @@ final class CatalogueTest extends TestCase
         $this->ecrire('fr/_composant.md', "---\ntitre: Stock\nresume: Le stock.\nicone: 🚲\nordre: 20\n---\n");
         $this->ecrire('fr/bienvenue.md', "---\ntitre: Bienvenue\nresume: Pour commencer.\nordre: 5\n---\n## Premier pas\nTexte.\n");
         $this->ecrire('fr/prets/_rubrique.md', "---\ntitre: Prêts\nordre: 10\n---\n");
-        $this->ecrire('fr/prets/preter.md', "---\ntitre: Prêter\nresume: Prêter un objet.\nrole_min: benevole\nroutes: [stock.prets.nouveau]\n---\nTexte.\n");
+        $this->ecrire('fr/prets/preter.md', "---\ntitre: Prêter\nresume: Prêter un objet.\nrole_min: contributeur\nroutes: [stock.prets.nouveau]\n---\nTexte.\n");
         $this->ecrire('fr/prets/casse.md', "---\ntitre: Cassé\n---\nSans résumé.\n");
         $this->ecrire('fr/prets/inconnu.md', "---\ntitre: A\nresume: B\nauteur: moi\n---\n");
         $this->ecrire('fr/notes.txt', 'ignoré');
@@ -75,13 +75,13 @@ final class CatalogueTest extends TestCase
 
         self::assertSame(['stock.bienvenue', 'stock.prets.preter'], array_keys($catalogue->articles));
         self::assertSame('Prêts', $catalogue->rubriques['stock']['prets']['titre']);
-        self::assertSame(Role::Benevole, $catalogue->articles['stock.prets.preter']->roleMin);
+        self::assertSame(Role::Contributeur, $catalogue->articles['stock.prets.preter']->roleMin);
         self::assertCount(3, $catalogue->erreurs);
         self::assertStringContainsString('resume obligatoire', implode("\n", $catalogue->erreurs));
         self::assertStringContainsString('propriété(s) inconnue(s) : auteur', implode("\n", $catalogue->erreurs));
         self::assertStringContainsString('notes.txt', implode("\n", $catalogue->erreurs));
         self::assertSame(['stock.bienvenue'], array_map(static fn (Article $a): string => $a->cle, $catalogue->visibles(['stock'], Role::Lecteur)));
-        self::assertSame(['stock.bienvenue', 'stock.prets.preter'], array_map(static fn (Article $a): string => $a->cle, $catalogue->visibles(['stock'], Role::Benevole)));
+        self::assertSame(['stock.bienvenue', 'stock.prets.preter'], array_map(static fn (Article $a): string => $a->cle, $catalogue->visibles(['stock'], Role::Contributeur)));
 
         $relu = Catalogue::depuisTableau(json_decode((string) json_encode($catalogue->versTableau()), true));
         self::assertEquals($catalogue, $relu, 'le cache relit exactement le catalogue');

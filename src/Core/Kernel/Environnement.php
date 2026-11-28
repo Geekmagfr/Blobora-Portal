@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel;
+namespace Blobora\Core\Kernel;
 
 enum Environnement: string
 {

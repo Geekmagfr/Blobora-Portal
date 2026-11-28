@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# portail-asso — déploiement sur un VPS (Apache + PHP natifs), voir INSTALLATION.md §4.
+# Blobora — déploiement sur un VPS (Apache + PHP natifs), voir INSTALLATION.md §4.
 #
 #   ./deploy.sh              met à jour la branche courante et applique les migrations
 #   ./deploy.sh --sans-pull  n'interroge pas GitHub (code déjà à jour)

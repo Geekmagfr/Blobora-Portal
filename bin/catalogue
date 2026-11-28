@@ -17,8 +17,8 @@ declare(strict_types=1);
  * Phrase secrète : demandée au clavier (sans écho), ou variable PORTAIL_CATALOGUE_PHRASE.
  */
 
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureCatalogue;
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureModule;
+use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
 
 if (PHP_SAPI !== 'cli') {
     exit(1);
@@ -75,7 +75,7 @@ function catalogue_fichier_cle(array $options): string
     }
     $maison = getenv('HOME') ?: (getenv('USERPROFILE') ?: '.');
 
-    return rtrim($maison, '/\\').DIRECTORY_SEPARATOR.'.portail-asso'.DIRECTORY_SEPARATOR.'catalogue-cle-privee.json';
+    return rtrim($maison, '/\\').DIRECTORY_SEPARATOR.'.blobora'.DIRECTORY_SEPARATOR.'catalogue-cle-privee.json';
 }
 
 function catalogue_phrase(string $invite): string
@@ -215,7 +215,7 @@ try {
 
                   php bin/catalogue cles [--fichier CHEMIN] [--remplacer]
                                 Crée la paire de clés ; la clé privée est chiffrée par une phrase secrète
-                                (par défaut ~/.portail-asso/catalogue-cle-privee.json)
+                                (par défaut ~/.blobora/catalogue-cle-privee.json)
                   php bin/catalogue signer catalogue.json [--fichier CHEMIN]
                                 Écrit catalogue.json.sig
                   php bin/catalogue verifier catalogue.json [--cle-publique BASE64]

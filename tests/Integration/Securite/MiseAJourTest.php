@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Securite;
+namespace Blobora\Tests\Integration\Securite;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\PortailInstalle;
 
 /** ACCEPTANCE_TESTS 3.12 — écran de mise à jour avec réauthentification. */
 final class MiseAJourTest extends PortailInstalle

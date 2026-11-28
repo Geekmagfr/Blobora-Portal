@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 
 /**
  * Table `modules` (docs/specifications/modules.md §10) : version installée, dates

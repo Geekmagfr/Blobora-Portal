@@ -2,12 +2,12 @@
 titre: Enregistrer et retrouver une personne ou une organisation
 resume: La fiche d'un tiers réunit ses coordonnées, ses qualités et tout ce qui le concerne dans le portail.
 ordre: 10
-role_min: benevole
+role_min: contributeur
 routes: [core.tiers, core.tiers.fiche, core.tiers.nouveau, core.tiers.edition]
 mots_cles: [personne, adhérent, emprunteur, donateur, contact, coordonnées]
 voir_aussi: [core.tiers.anonymiser]
 ---
-Un **tiers** est toute personne ou organisation en relation avec l'association : emprunteur, donateur, propriétaire d'un vélo confié, acquéreur, partenaire…
+Un **tiers** est toute personne ou organisation en relation avec vous : emprunteur, donateur, propriétaire d'un vélo confié, acquéreur, partenaire…
 
 ## Créer un tiers
 

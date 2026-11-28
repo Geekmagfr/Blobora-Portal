@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Infrastructure;
+namespace Blobora\Modules\Caisse\Infrastructure;
 
-use PortailAsso\Core\Domain\Tiers\LiensTiersInterface;
-use PortailAsso\Modules\Caisse\Domain\Montant;
+use Blobora\Core\Domain\Tiers\LiensTiersInterface;
+use Blobora\Modules\Caisse\Domain\Montant;
 
 /** Sur la fiche d'un tiers : ce qu'il a payé (encaissements, annulés compris). */
 final class LiensTiersCaisse implements LiensTiersInterface

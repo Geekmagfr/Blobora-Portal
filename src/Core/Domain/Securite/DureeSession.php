@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Securite;
+namespace Blobora\Core\Domain\Securite;
 
 /**
  * Durée d'inactivité avant déconnexion automatique (paramètre « session.duree »).

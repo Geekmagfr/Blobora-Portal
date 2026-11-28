@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Stock;
+namespace Blobora\Tests\Unit\Stock;
 
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Domain\DisponibiliteCalculator;
+use Blobora\Modules\Stock\Domain\EtapeConfie;
+use Blobora\Modules\Stock\Domain\FaitsDisponibilite;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Domain\DisponibiliteCalculator;
-use PortailAsso\Modules\Stock\Domain\EtapeConfie;
-use PortailAsso\Modules\Stock\Domain\FaitsDisponibilite;
 
 /** ACCEPTANCE_TESTS 6.11 — règle de priorité de SPECIFICATION.md §6. */
 final class DisponibiliteCalculatorTest extends TestCase

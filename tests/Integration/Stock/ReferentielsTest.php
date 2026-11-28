@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
 /** ACCEPTANCE_TESTS 5.2, 5.3, 5.6 — migrations, valeurs par défaut, familles, catégories, lieux. */
 final class ReferentielsTest extends StockInstalle
@@ -37,7 +37,7 @@ final class ReferentielsTest extends StockInstalle
         self::assertStringContainsString('<span aria-current="page">Référentiels</span>', $page->corps(), 'fil d\'Ariane : Accueil › Administration › Référentiels');
         self::assertStringContainsString('href="/admin/listes"', $nav->get('/admin')->corps());
 
-        $this->creerCompte('bernard', \PortailAsso\Core\Domain\Securite\Role::Benevole);
+        $this->creerCompte('bernard', \Blobora\Core\Domain\Securite\Role::Contributeur);
         $benevole = $this->navigateur(ip: '192.0.2.71');
         $benevole->connecter('bernard', self::MOT_DE_PASSE);
         $accueil = $benevole->get('/');

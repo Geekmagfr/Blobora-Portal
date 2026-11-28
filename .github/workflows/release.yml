@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   archive:
-    name: Archive portail-asso
+    name: Archive Blobora
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
@@ -44,7 +44,7 @@ jobs:
         run: bin/construire-archive "$VERSION" "$RUNNER_TEMP"
 
       - name: Vérifier son contenu
-        run: bin/verifier-archive "$RUNNER_TEMP/portail-asso-$VERSION.zip"
+        run: bin/verifier-archive "$RUNNER_TEMP/blobora-$VERSION.zip"
 
       - name: Archive du plugin WordPress
         run: |
@@ -61,11 +61,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          archives=("$RUNNER_TEMP/portail-asso-$VERSION.zip" "$PLUGIN_ZIP")
+          archives=("$RUNNER_TEMP/blobora-$VERSION.zip" "$PLUGIN_ZIP")
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Release déjà créée (depuis le site GitHub) : on y joint les archives et les notes.
             gh release upload "$TAG" "${archives[@]}" --clobber
-            gh release edit "$TAG" --title "portail-asso $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release edit "$TAG" --title "Blobora $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
           else
-            gh release create "$TAG" "${archives[@]}" --title "portail-asso $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" "${archives[@]}" --title "Blobora $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
           fi

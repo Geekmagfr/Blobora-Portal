@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Accueil;
+namespace Blobora\Modules\Stock\Accueil;
 
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\WidgetInterface;
-use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
-use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
-use PortailAsso\Modules\Stock\Permissions;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\WidgetInterface;
+use Blobora\Modules\Stock\Infrastructure\PretDepot;
+use Blobora\Modules\Stock\Infrastructure\TableauDeBordDepot;
+use Blobora\Modules\Stock\Permissions;
 
 /**
  * Tuile de l'espace Stock sur l'accueil du portail (ADR 0026) : disponibles par

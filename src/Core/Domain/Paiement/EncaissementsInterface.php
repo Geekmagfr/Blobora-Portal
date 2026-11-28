@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Paiement;
+namespace Blobora\Core\Domain\Paiement;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /**
  * Encaisser depuis un autre module (vente d'un objet du Stock…) sans connaître

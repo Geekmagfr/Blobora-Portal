@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Kernel;
+namespace Blobora\Tests\Unit\Kernel;
 
+use Blobora\Core\Kernel\Module\LecteurVersions;
+use Blobora\Core\Kernel\Module\ManifesteInvalide;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Module\LecteurVersions;
-use PortailAsso\Core\Kernel\Module\ManifesteInvalide;
 
 /** Phase 44 — notes de version propres à chaque module (versions.json, spécification §6.1). */
 final class LecteurVersionsTest extends TestCase

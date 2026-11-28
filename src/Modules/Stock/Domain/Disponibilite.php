@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /** Disponibilité calculée d'un objet (SPECIFICATION.md §6) — jamais saisie. */
 enum Disponibilite: string

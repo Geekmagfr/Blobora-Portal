@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Aide;
+namespace Blobora\Core\Domain\Aide;
 
 /**
  * Dossiers d'aide déclarés : celui du noyau (« core ») et ceux des modules.

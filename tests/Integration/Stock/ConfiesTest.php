@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS 9.x — objets confiés : dépôt avec propriétaire obligatoire,
@@ -30,7 +30,7 @@ final class ConfiesTest extends StockInstalle
     private function benevole(): Navigateur
     {
         if (0 === $this->nombre("SELECT COUNT(*) FROM utilisateurs WHERE identifiant = 'bernard'")) {
-            $this->creerCompte('bernard', Role::Benevole);
+            $this->creerCompte('bernard', Role::Contributeur);
         }
         $nav = $this->navigateur(ip: '192.0.2.110');
         $nav->connecter('bernard', self::MOT_DE_PASSE);

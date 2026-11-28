@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Tiers;
+namespace Blobora\Core\Domain\Tiers;
 
 /** Saisie d'un tiers validée et normalisée par ReglesTiers. */
 final readonly class SaisieTiers

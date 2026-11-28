@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Securite;
+namespace Blobora\Tests\Integration\Securite;
 
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\Jwks;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 use Lcobucci\JWT\Encoding\JoseEncoder;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
@@ -11,10 +15,6 @@ use Lcobucci\JWT\Token\Parser;
 use Lcobucci\JWT\Token\Plain;
 use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use Lcobucci\JWT\Validation\Validator;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\Jwks;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
 
 /**
  * ACCEPTANCE_TESTS phase 24 — fournisseur d'identité OpenID Connect
@@ -28,7 +28,7 @@ final class FournisseurIdentiteTest extends PortailInstalle
     private const VERIFICATEUR = 'un-verificateur-pkce-suffisamment-long-pour-la-rfc-7636-0123456789';
 
     /** @return array{client_id: string, secret: string} */
-    private function creerApplication(Navigateur $admin, string $nom = 'Nextcloud', string $role = 'benevole', string $adresses = self::RETOUR): array
+    private function creerApplication(Navigateur $admin, string $nom = 'Nextcloud', string $role = 'contributeur', string $adresses = self::RETOUR): array
     {
         $page = $admin->post('/admin/applications', ['nom' => $nom, 'adresses' => $adresses, 'role' => $role], pageDuFormulaire: '/admin/applications/nouvelle');
         self::assertSame(200, $page->statut(), $page->corps());
@@ -99,7 +99,7 @@ final class FournisseurIdentiteTest extends PortailInstalle
     public function testFluxCompletCommeNextcloud(): void
     {
         $app = $this->creerApplication($this->admin());
-        $idSophie = $this->creerCompte('sophie', Role::Benevole);
+        $idSophie = $this->creerCompte('sophie', Role::Contributeur);
         $this->pdo->exec("UPDATE utilisateurs SET email = 'sophie@example.org', nom_affiche = 'Sophie Martin' WHERE identifiant = 'sophie'");
 
         // Découverte et clés publiques, sans connexion.
@@ -121,7 +121,7 @@ final class FournisseurIdentiteTest extends PortailInstalle
         self::assertSame('/connexion?retour='.rawurlencode($demande), $versConnexion->entete('Location'));
         $formulaire = $membre->get((string) $versConnexion->entete('Location'));
         self::assertStringContainsString("form-action 'self' https://cloud.example.org;", (string) $formulaire->entete('Content-Security-Policy'));
-        self::assertNull($formulaire->entete(\PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware::FORM_ACTION));
+        self::assertNull($formulaire->entete(\Blobora\Core\Kernel\Http\SecurityHeadersMiddleware::FORM_ACTION));
         $connexion = $membre->post('/connexion', ['identifiant' => 'sophie', 'mot_de_passe' => self::MOT_DE_PASSE, 'retour' => $demande]);
         self::assertSame($demande, $connexion->entete('Location'));
         $this->pdo->exec("UPDATE utilisateurs SET doit_changer_mdp = 0 WHERE identifiant = 'sophie'");
@@ -165,7 +165,7 @@ final class FournisseurIdentiteTest extends PortailInstalle
     public function testCodeAUsageUniqueEtDeCourteDuree(): void
     {
         $app = $this->creerApplication($this->admin());
-        $this->creerCompte('sophie', Role::Benevole);
+        $this->creerCompte('sophie', Role::Contributeur);
         $membre = $this->navigateur(ip: '198.51.100.6');
         $this->pdo->exec("UPDATE utilisateurs SET doit_changer_mdp = 0 WHERE identifiant = 'sophie'");
         $membre->connecter('sophie', self::MOT_DE_PASSE);
@@ -184,7 +184,7 @@ final class FournisseurIdentiteTest extends PortailInstalle
     public function testPkceObligatoireEtVerifie(): void
     {
         $app = $this->creerApplication($this->admin());
-        $this->creerCompte('sophie', Role::Benevole);
+        $this->creerCompte('sophie', Role::Contributeur);
         $this->pdo->exec("UPDATE utilisateurs SET doit_changer_mdp = 0 WHERE identifiant = 'sophie'");
         $membre = $this->navigateur(ip: '198.51.100.6');
         $membre->connecter('sophie', self::MOT_DE_PASSE);
@@ -246,7 +246,7 @@ final class FournisseurIdentiteTest extends PortailInstalle
         self::assertStringContainsString('ne peut pas être autorisée telle quelle', $http);
 
         // Bénévole connecté : message seul ; visiteur : invitation à se connecter, rien d'autre.
-        $this->creerCompte('sophie', Role::Benevole);
+        $this->creerCompte('sophie', Role::Contributeur);
         $this->pdo->exec("UPDATE utilisateurs SET doit_changer_mdp = 0 WHERE identifiant = 'sophie'");
         $membre = $this->navigateur(ip: '198.51.100.6');
         $membre->connecter('sophie', self::MOT_DE_PASSE);
@@ -276,7 +276,7 @@ final class FournisseurIdentiteTest extends PortailInstalle
         $id = (int) $this->pdo->query('SELECT id FROM applications_connectees')->fetchColumn();
         $fiche = $admin->get('/admin/applications/'.$id);
         self::assertSame(1, preg_match('/name="version" value="(\d+)"/', $fiche->corps(), $version));
-        $admin->post('/admin/applications/'.$id, ['nom' => 'Nextcloud', 'adresses' => self::RETOUR, 'role' => 'benevole', 'version' => $version[1]], pageDuFormulaire: '/admin/applications/'.$id);
+        $admin->post('/admin/applications/'.$id, ['nom' => 'Nextcloud', 'adresses' => self::RETOUR, 'role' => 'contributeur', 'version' => $version[1]], pageDuFormulaire: '/admin/applications/'.$id);
         self::assertSame(0, (int) $this->pdo->query('SELECT active FROM applications_connectees')->fetchColumn());
         self::assertSame(400, $admin->get(self::demande($app['client_id']))->statut());
         self::assertSame('invalid_client', $this->echanger($app, 'peu-importe')[1]['error']);
@@ -308,14 +308,14 @@ final class FournisseurIdentiteTest extends PortailInstalle
     {
         $admin = $this->admin();
         foreach (['', 'cloud.example.org/code', 'https://cloud.example.org/code#ancre', 'https://moi:secret@cloud.example.org/code', 'javascript:alert(1)'] as $adresse) {
-            $page = $admin->post('/admin/applications', ['nom' => 'Essai', 'adresses' => $adresse, 'role' => 'benevole'], pageDuFormulaire: '/admin/applications/nouvelle');
+            $page = $admin->post('/admin/applications', ['nom' => 'Essai', 'adresses' => $adresse, 'role' => 'contributeur'], pageDuFormulaire: '/admin/applications/nouvelle');
             self::assertSame(422, $page->statut(), $adresse);
         }
         self::assertSame(0, (int) $this->pdo->query('SELECT COUNT(*) FROM applications_connectees')->fetchColumn());
 
         $un = $this->creerApplication($admin, 'Nextcloud');
         $deux = $this->creerApplication($admin, 'Wiki');
-        $this->creerCompte('sophie', Role::Benevole);
+        $this->creerCompte('sophie', Role::Contributeur);
         $this->pdo->exec("UPDATE utilisateurs SET doit_changer_mdp = 0 WHERE identifiant = 'sophie'");
         $membre = $this->navigateur(ip: '198.51.100.6');
         $membre->connecter('sophie', self::MOT_DE_PASSE);
@@ -333,7 +333,7 @@ final class FournisseurIdentiteTest extends PortailInstalle
     {
         $admin = $this->admin();
         $app = $this->creerApplication($admin);
-        $this->creerCompte('sophie', Role::Benevole);
+        $this->creerCompte('sophie', Role::Contributeur);
         $this->pdo->exec("UPDATE utilisateurs SET doit_changer_mdp = 0 WHERE identifiant = 'sophie'");
         $membre = $this->navigateur(ip: '198.51.100.6');
         $membre->connecter('sophie', self::MOT_DE_PASSE);
@@ -348,7 +348,7 @@ final class FournisseurIdentiteTest extends PortailInstalle
 
         // Suspendue, sans confirmation : refus ; avec : supprimée, et tout ce qui la concerne avec elle.
         preg_match('/name="version" value="(\d+)"/', $fiche, $v);
-        $admin->post('/admin/applications/'.$id, ['nom' => 'Nextcloud', 'adresses' => self::RETOUR, 'role' => 'benevole', 'version' => $v[1]]);
+        $admin->post('/admin/applications/'.$id, ['nom' => 'Nextcloud', 'adresses' => self::RETOUR, 'role' => 'contributeur', 'version' => $v[1]]);
         self::assertStringContainsString('action="/admin/applications/'.$id.'/supprimer"', $admin->get('/admin/applications/'.$id)->corps());
         $admin->post('/admin/applications/'.$id.'/supprimer', []);
         self::assertSame(1, (int) $this->pdo->query('SELECT COUNT(*) FROM applications_connectees')->fetchColumn());

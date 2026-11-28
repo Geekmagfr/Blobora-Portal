@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Maintenance;
+namespace Blobora\Core\Service\Maintenance;
 
-use PortailAsso\Core\Domain\Maintenance\ControleInterface;
-use PortailAsso\Core\Domain\Maintenance\Ecarts;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Domain\Maintenance\ControleInterface;
+use Blobora\Core\Domain\Maintenance\Ecarts;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 
 /**
  * Compteur `fichiers.nb_references` comparé aux références réelles (photos et
- * logo de l'association). C'est un cache : corrigé chaque jour sans intervention.
+ * logo du portail). C'est un cache : corrigé chaque jour sans intervention.
  * Un compteur juste est la condition pour ne jamais effacer un fichier utilisé.
  */
 final class ControleReferencesFichiers implements ControleInterface
 {
     private const REELLES = "(SELECT COUNT(*) FROM photos p WHERE p.fichier_id = f.id)
-        + IF(f.uuid = (SELECT JSON_UNQUOTE(valeur) FROM parametres WHERE cle = 'association.logo'), 1, 0)";
+        + IF(f.uuid = (SELECT JSON_UNQUOTE(valeur) FROM parametres WHERE cle = 'portail.logo'), 1, 0)";
 
     public function __construct(private readonly Connexion $connexion, private readonly JournalWriter $journal)
     {

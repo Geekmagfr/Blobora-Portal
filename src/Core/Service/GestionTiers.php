@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Listes\ValeurListe;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Domain\Tiers\ReglesTiers;
-use PortailAsso\Core\Domain\Tiers\SaisieTiers;
-use PortailAsso\Core\Domain\Tiers\Tiers;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Domain\Listes\ValeurListe;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Tiers\ReglesTiers;
+use Blobora\Core\Domain\Tiers\SaisieTiers;
+use Blobora\Core\Domain\Tiers\Tiers;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 
 /**
  * Tiers (SPECIFICATION.md §8, §21) : création, modification, lien avec un

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Http;
+namespace Blobora\Core\Kernel\Http;
 
 /**
  * Une route : méthode(s), motif, gestionnaire, nom, middlewares et permission requise.

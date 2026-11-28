@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Champ;
+namespace Blobora\Core\Domain\Champ;
 
 /** Types de champs personnalisés (SPECIFICATION.md §7.1). La valeur est celle de `champs_definitions.type`. */
 enum TypeChamp: string

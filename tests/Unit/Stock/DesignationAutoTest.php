@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Stock;
+namespace Blobora\Tests\Unit\Stock;
 
+use Blobora\Modules\Stock\Domain\ReglesObjet;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Stock\Domain\ReglesObjet;
 
 /** Désignation construite à l'ajout rapide (phase 29, ADR 0027). */
 final class DesignationAutoTest extends TestCase

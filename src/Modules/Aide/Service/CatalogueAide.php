@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Service;
+namespace Blobora\Modules\Aide\Service;
 
-use PortailAsso\Core\Domain\Aide\SourcesAide;
-use PortailAsso\Modules\Aide\Domain\Catalogue;
+use Blobora\Core\Domain\Aide\SourcesAide;
+use Blobora\Core\Kernel\Vocabulaire;
+use Blobora\Modules\Aide\Domain\Catalogue;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,7 +24,16 @@ final class CatalogueAide
         private readonly string $langue,
         private readonly string $dossierCache,
         private readonly LoggerInterface $logger,
+        private readonly ?\Closure $vocabulaire = null,
     ) {
+    }
+
+    /** Vocabulaire en vigueur : son changement fait recompiler l'aide (§17 bis). */
+    private function vocabulaire(): Vocabulaire
+    {
+        $v = null === $this->vocabulaire ? null : ($this->vocabulaire)();
+
+        return $v instanceof Vocabulaire ? $v : Vocabulaire::parDefaut();
     }
 
     public function catalogue(): Catalogue
@@ -31,7 +41,7 @@ final class CatalogueAide
         if (null !== $this->catalogue) {
             return $this->catalogue;
         }
-        $signature = Compilateur::signature($this->sources->disponibles(), $this->langue);
+        $signature = $this->signature();
         $cache = $this->lireCache();
         if (null !== $cache && $cache->signature === $signature) {
             return $this->catalogue = $cache;
@@ -43,13 +53,18 @@ final class CatalogueAide
     /** Recompile toute l'aide (noyau et tous les modules, actifs ou non) et l'enregistre. */
     public function compiler(): Catalogue
     {
-        $catalogue = $this->compilateur->compiler($this->sources->disponibles(), $this->langue);
+        $catalogue = $this->compilateur->compiler($this->sources->disponibles(), $this->langue, $this->vocabulaire());
         foreach ($catalogue->erreurs as $erreur) {
             $this->logger->warning('Aide en ligne : {erreur}', ['erreur' => $erreur]);
         }
         $this->ecrireCache($catalogue);
 
         return $this->catalogue = $catalogue;
+    }
+
+    private function signature(): string
+    {
+        return Compilateur::signature($this->sources->disponibles(), $this->langue, $this->vocabulaire());
     }
 
     private function fichierCache(): string

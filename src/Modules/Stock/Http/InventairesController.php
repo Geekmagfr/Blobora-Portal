@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Http;
+namespace Blobora\Modules\Stock\Http;
 
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Inventaire\DecisionInventaire;
-use PortailAsso\Modules\Stock\Domain\Inventaire\Inventaire;
-use PortailAsso\Modules\Stock\Infrastructure\InventaireDepot;
-use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
-use PortailAsso\Modules\Stock\Service\GestionInventaires;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Inventaire\DecisionInventaire;
+use Blobora\Modules\Stock\Domain\Inventaire\Inventaire;
+use Blobora\Modules\Stock\Infrastructure\InventaireDepot;
+use Blobora\Modules\Stock\Infrastructure\LieuDepot;
+use Blobora\Modules\Stock\Service\GestionInventaires;
 
 /**
  * Inventaire d'un lieu (SPECIFICATION.md §12.3) : ouverture, pointage par scan

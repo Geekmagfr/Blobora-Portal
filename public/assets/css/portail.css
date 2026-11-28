@@ -1,4 +1,4 @@
-/* portail-asso — feuille de style de base (mobile d'abord, contrastes RGAA) */
+/* Blobora — feuille de style de base (mobile d'abord, contrastes RGAA) */
 :root {
     --couleur-fond: #ffffff;
     --couleur-texte: #1d2a24;
@@ -794,3 +794,13 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 .notes-version { list-style: none; margin: .25rem 0 .75rem; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
 .notes-version__date { color: var(--couleur-attenue); }
 @media (prefers-reduced-motion: reduce) { .module-details summary::after { transition: none; } }
+
+/* Phase 45 : Paramètres › Vocabulaire. */
+.vocabulaire__terme { border: 0; padding: 0; margin: 0 0 1.5rem; }
+.vocabulaire__terme legend h2 { margin: 0; font-size: 1.15rem; }
+.vocabulaire__formes { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.vocabulaire__formes > .champ__aide { grid-column: 1 / -1; margin-top: 0; }
+.a-propos__nom { font-size: 1.4rem; margin-bottom: 0; }
+.a-propos__devise { margin-top: .1rem; color: var(--couleur-attenue); }
+.vocabulaire .case { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: 0; font-weight: 400; }
+.vocabulaire .case input { margin: 0; width: 1.25rem; height: 1.25rem; flex: 0 0 auto; }

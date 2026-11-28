@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Maintenance;
+namespace Blobora\Core\Domain\Maintenance;
 
 /** Résultat d'un contrôle : nombre d'écarts et quelques exemples lisibles (sans donnée personnelle). */
 final class Ecarts

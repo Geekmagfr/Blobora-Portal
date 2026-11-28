@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Kernel\Console\Console;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Console\Console;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS 13.x — sorties définitives et ventes : vente avec prix et
@@ -116,7 +116,7 @@ final class SortiesTest extends StockInstalle
         $velo = $this->objet($gestion, 'Vélo donné');
         self::assertSame(303, $this->sortir($gestion, $velo, ['type_sortie' => (string) $this->valeurId('stock.type_sortie', 'donne'), 'tiers' => (string) $this->acheteur]));
 
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $benevole = $this->navigateur(ip: '192.0.2.150');
         $benevole->connecter('bernard', self::MOT_DE_PASSE);
         $fiche = $benevole->get('/objets/'.$velo)->corps();

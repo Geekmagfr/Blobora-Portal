@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /**
  * Bloc du tableau de bord déclaré par un module. Le noyau l'affiche si

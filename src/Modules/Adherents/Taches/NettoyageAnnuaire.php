@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Taches;
+namespace Blobora\Modules\Adherents\Taches;
 
-use PortailAsso\Core\Taches\RapportTache;
-use PortailAsso\Core\Taches\TacheInterface;
-use PortailAsso\Modules\Adherents\Infrastructure\AnnuaireDepot;
-use PortailAsso\Modules\Adherents\Service\GestionAnnuaire;
+use Blobora\Core\Taches\RapportTache;
+use Blobora\Core\Taches\TacheInterface;
+use Blobora\Modules\Adherents\Infrastructure\AnnuaireDepot;
+use Blobora\Modules\Adherents\Service\GestionAnnuaire;
 
 /**
  * Une personne anonymisée disparaît aussitôt de l'annuaire (la liste l'exclut) ;

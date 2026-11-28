@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Taches;
+namespace Blobora\Core\Taches;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -15,7 +15,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Planificateur
 {
-    public const VERROU = 'portail_asso_taches';
+    public const VERROU = 'blobora_taches';
 
     public const DELAI_PARESSEUX = 86400;
 

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Identite;
+namespace Blobora\Core\Service\Identite;
 
+use Blobora\Core\Infrastructure\Identite\Oauth\DepotClients;
+use Blobora\Core\Infrastructure\Identite\Oauth\DepotCodes;
+use Blobora\Core\Infrastructure\Identite\Oauth\DepotJetons;
+use Blobora\Core\Infrastructure\Identite\Oauth\DepotPortees;
+use Blobora\Core\Infrastructure\Identite\Oauth\DepotRafraichissement;
+use Blobora\Core\Infrastructure\Securite\Chiffreur;
 use Defuse\Crypto\Encoding;
 use Defuse\Crypto\Key;
 use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\CryptKey;
 use League\OAuth2\Server\Grant\AuthCodeGrant;
 use League\OAuth2\Server\ResourceServer;
-use PortailAsso\Core\Infrastructure\Identite\Oauth\DepotClients;
-use PortailAsso\Core\Infrastructure\Identite\Oauth\DepotCodes;
-use PortailAsso\Core\Infrastructure\Identite\Oauth\DepotJetons;
-use PortailAsso\Core\Infrastructure\Identite\Oauth\DepotPortees;
-use PortailAsso\Core\Infrastructure\Identite\Oauth\DepotRafraichissement;
-use PortailAsso\Core\Infrastructure\Securite\Chiffreur;
 
 /**
  * Assemble league/oauth2-server (ADR 0023) : seul le flux « code

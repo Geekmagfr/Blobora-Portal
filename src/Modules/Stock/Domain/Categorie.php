@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /** Catégorie d'objets au sein d'une famille (Vélo › Cargo). */
 final readonly class Categorie

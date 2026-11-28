@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Domain;
+namespace Blobora\Modules\Caisse\Domain;
 
 /** Dépôt d'espèces et de chèques d'une caisse vers la banque. */
 final readonly class Remise

@@ -2,7 +2,7 @@
 titre: Récupérer des pièces sur un vélo
 resume: Démonter un vélo de l'association et remettre ses pièces en stock.
 ordre: 20
-role_min: benevole
+role_min: contributeur
 routes: [stock.articles.recuperation]
 mots_cles: [démonter, récupération, pour pièces]
 ---

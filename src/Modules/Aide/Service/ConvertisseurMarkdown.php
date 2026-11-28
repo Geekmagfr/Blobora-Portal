@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Service;
+namespace Blobora\Modules\Aide\Service;
 
+use Blobora\Modules\Aide\Domain\Article;
+use Blobora\Modules\Aide\Domain\ErreurAide;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
-use PortailAsso\Modules\Aide\Domain\Article;
-use PortailAsso\Modules\Aide\Domain\ErreurAide;
 
 /**
  * Seul point de conversion Markdown → HTML du portail (ADR 0034).

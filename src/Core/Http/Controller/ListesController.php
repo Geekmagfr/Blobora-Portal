@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Listes\Liste;
-use PortailAsso\Core\Domain\Listes\ValeurListe;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\GestionListes;
-use PortailAsso\Core\Service\OperationRefusee;
+use Blobora\Core\Domain\Listes\Liste;
+use Blobora\Core\Domain\Listes\ValeurListe;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\GestionListes;
+use Blobora\Core\Service\OperationRefusee;
 
 /**
  * Administration des listes de valeurs (permission core.liste.gerer, vérifiée

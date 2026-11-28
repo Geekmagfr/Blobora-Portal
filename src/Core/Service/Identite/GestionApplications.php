@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Identite;
+namespace Blobora\Core\Service\Identite;
 
-use PortailAsso\Core\Domain\Identite\Application;
-use PortailAsso\Core\Domain\Identite\ReglesApplication;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Domain\Identite\Application;
+use Blobora\Core\Domain\Identite\ReglesApplication;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Identite\ApplicationDepot;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 
 /**
  * Paramètres → Applications connectées (SPECIFICATION.md §17.1).
@@ -126,7 +126,7 @@ final class GestionApplications
     /**
      * @param array<string, mixed> $saisie
      *
-     * @return array{0: string, 1: list<string>, 2: \PortailAsso\Core\Domain\Securite\Role, 3: array<string, string>, 4: ?string}
+     * @return array{0: string, 1: list<string>, 2: \Blobora\Core\Domain\Securite\Role, 3: array<string, string>, 4: ?string}
      */
     private function valider(array $saisie): array
     {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Domain;
+namespace Blobora\Modules\Aide\Domain;
 
-use PortailAsso\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Role;
 
 /**
  * Un article d'aide compilé (modules/aide/SPECIFICATION.md §5).

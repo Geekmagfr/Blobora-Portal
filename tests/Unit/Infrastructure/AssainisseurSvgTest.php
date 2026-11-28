@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Infrastructure;
+namespace Blobora\Tests\Unit\Infrastructure;
 
+use Blobora\Core\Infrastructure\Fichiers\AssainisseurSvg;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Service\IconesModules;
+use Blobora\Modules\Stock\Module as ModuleStock;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Infrastructure\Fichiers\AssainisseurSvg;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Service\IconesModules;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
 
 /** Phase 41 — icônes des modules : assainies avant d'être insérées dans la page (spécification §3.3). */
 final class AssainisseurSvgTest extends TestCase

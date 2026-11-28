@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Securite;
+namespace Blobora\Tests\Unit\Securite;
 
+use Blobora\Core\Domain\Securite\DureeSession;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Utilisateur;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Domain\Securite\DureeSession;
-use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
 
 final class PolicyTest extends TestCase
 {
@@ -19,7 +19,7 @@ final class PolicyTest extends TestCase
             PermissionsNoyau::toutes() + ['stock.objet.voir' => 'x', 'stock.objet.modifier' => 'x', 'stock.vente' => 'x'],
             [
                 'lecteur' => [PermissionsNoyau::COMPTE_PERSONNEL, 'stock.objet.voir', 'permission.inconnue'],
-                'benevole' => ['stock.objet.modifier'],
+                'contributeur' => ['stock.objet.modifier'],
                 'gestionnaire' => ['stock.vente'],
             ],
         );
@@ -35,9 +35,9 @@ final class PolicyTest extends TestCase
         $policy = $this->policy();
 
         self::assertSame([PermissionsNoyau::COMPTE_PERSONNEL, 'stock.objet.voir'], $policy->permissionsDuRole(Role::Lecteur));
-        self::assertTrue($policy->roleAutorise(Role::Benevole, 'stock.objet.voir'), 'hérité du lecteur');
-        self::assertTrue($policy->roleAutorise(Role::Benevole, 'stock.objet.modifier'));
-        self::assertFalse($policy->roleAutorise(Role::Benevole, 'stock.vente'));
+        self::assertTrue($policy->roleAutorise(Role::Contributeur, 'stock.objet.voir'), 'hérité du lecteur');
+        self::assertTrue($policy->roleAutorise(Role::Contributeur, 'stock.objet.modifier'));
+        self::assertFalse($policy->roleAutorise(Role::Contributeur, 'stock.vente'));
         self::assertTrue($policy->roleAutorise(Role::Gestionnaire, 'stock.vente'));
         self::assertFalse($policy->roleAutorise(Role::Gestionnaire, PermissionsNoyau::UTILISATEURS_GERER));
     }

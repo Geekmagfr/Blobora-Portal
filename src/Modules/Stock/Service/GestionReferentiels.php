@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Codes;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Categorie;
-use PortailAsso\Modules\Stock\Domain\Famille;
-use PortailAsso\Modules\Stock\Domain\Lieu;
-use PortailAsso\Modules\Stock\Domain\ReferentielInvalide;
-use PortailAsso\Modules\Stock\Domain\ReglesReferentiels;
-use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
-use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
+use Blobora\Core\Domain\Codes;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Categorie;
+use Blobora\Modules\Stock\Domain\Famille;
+use Blobora\Modules\Stock\Domain\Lieu;
+use Blobora\Modules\Stock\Domain\ReferentielInvalide;
+use Blobora\Modules\Stock\Domain\ReglesReferentiels;
+use Blobora\Modules\Stock\Infrastructure\CategorieDepot;
+use Blobora\Modules\Stock\Infrastructure\FamilleDepot;
+use Blobora\Modules\Stock\Infrastructure\LieuDepot;
 
 /**
  * Familles, catégories et lieux du Stock (SPECIFICATION.md §4.1, §12.1 ;
@@ -340,7 +340,7 @@ final class GestionReferentiels
     /**
      * @param array<string, mixed> $saisie
      *
-     * @return array{0: ?array{nom: string, type: \PortailAsso\Core\Domain\Listes\ValeurListe, adresse: ?string, commentaire: ?string, tiers: ?int}, 1: array<string, string>}
+     * @return array{0: ?array{nom: string, type: \Blobora\Core\Domain\Listes\ValeurListe, adresse: ?string, commentaire: ?string, tiers: ?int}, 1: array<string, string>}
      */
     private function validerLieu(array $saisie, int $saufId, ?int $typeActuel = null, ?int $tiersActuel = null): array
     {

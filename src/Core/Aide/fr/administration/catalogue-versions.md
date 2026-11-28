@@ -8,14 +8,14 @@ mots_cles: [catalogue, mise à jour, versions, sous-domaine, virtualhost, apache
 voir_aussi: [core.administration.maintenance-demo, core.administration.parametres-modules]
 ---
 ::: astuce
-**Qui est concerné ?** Cette page s'adresse au **mainteneur du portail**, et plus tard aux auteurs de modules qui publieront leur propre catalogue. **Une association qui utilise le portail n'a rien à installer** : son portail lit le catalogue officiel tout seul.
+**Qui est concerné ?** Cette page s'adresse au **mainteneur du portail**, et plus tard aux auteurs de modules qui publieront leur propre catalogue. **Si vous utilisez simplement Blobora, vous n'avez rien à installer** : votre portail lit le catalogue officiel tout seul.
 :::
 
 ## À quoi sert le catalogue
 
 Le catalogue est **un petit fichier**, `catalogue.json`. Il indique la dernière version du portail et de chaque module, avec la version du portail qu'elle demande et un résumé des nouveautés.
 
-Chaque portail installé le lit **une fois par jour**, par une tâche automatique, jamais pendant que vous travaillez. Si une version plus récente existe, la page **Paramètres généraux → Modules** l'annonce. **Rien n'est installé automatiquement** : la mise à jour reste votre décision. La lecture du catalogue arrive avec la version 1.15 ; cette page prépare son hébergement dès maintenant.
+Chaque portail installé le lit **une fois par jour**, par une tâche automatique, jamais pendant que vous travaillez. Si une version plus récente existe, la page **Paramètres généraux → Modules** l'annonce. **Rien n'est installé automatiquement** : la mise à jour reste votre décision. La lecture du catalogue arrive avec la version 1.16 ; cette page prépare son hébergement dès maintenant.
 
 ## Deux hébergements : le serveur du projet d'abord, GitHub en secours
 
@@ -23,8 +23,8 @@ Le même fichier, signé, est publié à deux adresses. Le portail les essaie **
 
 | Ordre | Adresse | Rôle |
 |---|---|---|
-| 1 | `https://portail-asso.geekmag.fr/catalogue.json` | **Adresse principale**, sur le serveur (VPS) du mainteneur, en Europe. Les portails n'envoient leur adresse IP qu'au projet. |
-| 2 | `https://github.com/Geekmagfr/portail-asso/releases/latest/download/catalogue.json` | **Secours**, joint à chaque version publiée sur GitHub. Sert si le serveur du projet est éteint, en panne ou si le nom de domaine a expiré. |
+| 1 | `https://blobora.geekmag.fr/catalogue.json` | **Adresse principale**, sur le serveur (VPS) du mainteneur, en Europe. Les portails n'envoient leur adresse IP qu'au projet. |
+| 2 | `https://github.com/Geekmagfr/blobora/releases/latest/download/catalogue.json` | **Secours**, joint à chaque version publiée sur GitHub. Sert si le serveur du projet est éteint, en panne ou si le nom de domaine a expiré. |
 
 - Si la première adresse ne répond pas dans les 10 secondes, le portail essaie la seconde. Si aucune ne répond, rien n'est bloqué : la page Maintenance indique simplement que la vérification a échoué.
 - Les deux adresses sont **également sûres**. Le portail ne fait confiance au fichier que si sa **signature** est valide, quel que soit l'endroit d'où il vient. Un fichier modifié par un tiers, même sur GitHub, est rejeté.
@@ -44,7 +44,7 @@ Le dossier du sous-domaine ne contient que des **fichiers statiques** :
 
 Aucun PHP, aucune base de données, aucun secret. **La clé privée n'y est jamais.**
 
-À titre indicatif, le catalogue ressemble à ceci (son format exact est fixé avec la vérification, en version 1.15) :
+À titre indicatif, le catalogue ressemble à ceci (son format exact est fixé avec la vérification, en version 1.16) :
 
 ```json
 {
@@ -53,25 +53,25 @@ Aucun PHP, aucune base de données, aucun secret. **La clé privée n'y est jama
     "publie_le": "2026-12-05T10:00:00Z",
     "expire_le": "2027-01-04T10:00:00Z",
     "composants": {
-        "core": { "version": "1.15.0", "date": "2026-12-05", "nouveautes": "Vérification des versions disponibles." },
-        "stock": { "version": "1.9.0", "noyau": ">=1.15 <2", "date": "2026-12-05", "nouveautes": "…" }
+        "core": { "version": "1.16.0", "date": "2026-12-05", "nouveautes": "Vérification des versions disponibles." },
+        "stock": { "version": "1.10.0", "noyau": ">=1.16 <2", "date": "2026-12-05", "nouveautes": "…" }
     }
 }
 ```
 
 `sequence` augmente à chaque publication, et `expire_le` tombe 30 jours plus tard. Un portail refuse un catalogue expiré, ou plus ancien que le dernier qu'il a accepté. Ainsi, personne ne peut lui resservir un vieux catalogue signé pour lui cacher une mise à jour de sécurité. **Republiez donc le catalogue au moins une fois par mois**, même sans nouvelle version.
 
-## Créer le sous-domaine `portail-asso.geekmag.fr`
+## Créer le sous-domaine `blobora.geekmag.fr`
 
 Les commandes ci-dessous visent un serveur Debian ou Ubuntu avec Apache 2.4.34 ou plus récent et certbot. Chaque bloc a un bouton **Copier**.
 
 ### 1. Nom de domaine
 
-Chez le gestionnaire du domaine `geekmag.fr`, ajoutez un enregistrement **A** `portail-asso` vers l'adresse IPv4 du serveur, et un enregistrement **AAAA** si le serveur a une adresse IPv6. Vérifiez depuis le serveur (la propagation peut prendre de quelques minutes à quelques heures) :
+Chez le gestionnaire du domaine `geekmag.fr`, ajoutez un enregistrement **A** `blobora` vers l'adresse IPv4 du serveur, et un enregistrement **AAAA** si le serveur a une adresse IPv6. Vérifiez depuis le serveur (la propagation peut prendre de quelques minutes à quelques heures) :
 
 ```bash
-dig +short portail-asso.geekmag.fr A
-dig +short portail-asso.geekmag.fr AAAA
+dig +short blobora.geekmag.fr A
+dig +short blobora.geekmag.fr AAAA
 ```
 
 La réponse doit être l'adresse du serveur.
@@ -79,29 +79,29 @@ La réponse doit être l'adresse du serveur.
 ### 2. Dossier du catalogue
 
 ```bash
-sudo mkdir -p /var/www/portail-asso-catalogue/.well-known/acme-challenge
-printf 'User-agent: *\nDisallow: /\n' | sudo tee /var/www/portail-asso-catalogue/robots.txt
-sudo chown -R "$USER":www-data /var/www/portail-asso-catalogue
-sudo chmod -R u=rwX,g=rX,o= /var/www/portail-asso-catalogue
+sudo mkdir -p /var/www/blobora-catalogue/.well-known/acme-challenge
+printf 'User-agent: *\nDisallow: /\n' | sudo tee /var/www/blobora-catalogue/robots.txt
+sudo chown -R "$USER":www-data /var/www/blobora-catalogue
+sudo chmod -R u=rwX,g=rX,o= /var/www/blobora-catalogue
 ```
 
 Le dossier appartient à votre compte, pour que vous puissiez y déposer les fichiers. Apache, du groupe `www-data`, peut seulement les lire.
 
 ### 3. Hôte virtuel Apache (HTTP et HTTPS)
 
-Créez le fichier `/etc/apache2/sites-available/portail-asso-catalogue.conf`, par exemple avec `sudo nano`, et collez-y ce contenu **tel quel** :
+Créez le fichier `/etc/apache2/sites-available/blobora-catalogue.conf`, par exemple avec `sudo nano`, et collez-y ce contenu **tel quel** :
 
 ```apache
-# portail-asso — catalogue des versions (fichiers statiques signés).
-# Fichier : /etc/apache2/sites-available/portail-asso-catalogue.conf
+# Blobora — catalogue des versions (fichiers statiques signés).
+# Fichier : /etc/apache2/sites-available/blobora-catalogue.conf
 #
 # Utilisable AVANT et APRÈS l'obtention du certificat : la redirection vers HTTPS
 # et l'hôte HTTPS ne s'activent que lorsque le certificat existe (<IfFile>,
 # Apache 2.4.34 ou plus récent). Aucune modification n'est nécessaire entre les deux.
 
-Define CATALOGUE_NOM     portail-asso.geekmag.fr
-Define CATALOGUE_DOSSIER /var/www/portail-asso-catalogue
-Define CATALOGUE_CERT    /etc/letsencrypt/live/portail-asso.geekmag.fr
+Define CATALOGUE_NOM     blobora.geekmag.fr
+Define CATALOGUE_DOSSIER /var/www/blobora-catalogue
+Define CATALOGUE_CERT    /etc/letsencrypt/live/blobora.geekmag.fr
 
 # ---------------------------------------------------------------- HTTP (port 80)
 <VirtualHost *:80>
@@ -126,8 +126,8 @@ Define CATALOGUE_CERT    /etc/letsencrypt/live/portail-asso.geekmag.fr
         RewriteRule ^ https://${CATALOGUE_NOM}%{REQUEST_URI} [R=301,L]
     </IfFile>
 
-    ErrorLog ${APACHE_LOG_DIR}/portail-asso-catalogue-erreurs.log
-    CustomLog ${APACHE_LOG_DIR}/portail-asso-catalogue-acces.log combined
+    ErrorLog ${APACHE_LOG_DIR}/blobora-catalogue-erreurs.log
+    CustomLog ${APACHE_LOG_DIR}/blobora-catalogue-acces.log combined
 </VirtualHost>
 
 # --------------------------------------------------------------- HTTPS (port 443)
@@ -173,8 +173,8 @@ Define CATALOGUE_CERT    /etc/letsencrypt/live/portail-asso.geekmag.fr
     Header always set Referrer-Policy "no-referrer"
     Header always set Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
 
-    ErrorLog ${APACHE_LOG_DIR}/portail-asso-catalogue-erreurs.log
-    CustomLog ${APACHE_LOG_DIR}/portail-asso-catalogue-acces.log combined
+    ErrorLog ${APACHE_LOG_DIR}/blobora-catalogue-erreurs.log
+    CustomLog ${APACHE_LOG_DIR}/blobora-catalogue-acces.log combined
 </VirtualHost>
 </IfFile>
 ```
@@ -188,7 +188,7 @@ Pour un autre nom ou un autre dossier, ne changez que les trois lignes `Define` 
 sudo a2enmod ssl headers rewrite
 
 # Activer l'hôte virtuel
-sudo a2ensite portail-asso-catalogue
+sudo a2ensite blobora-catalogue
 
 # Tester la configuration : la réponse doit être « Syntax OK »
 sudo apache2ctl configtest
@@ -205,8 +205,8 @@ Si `a2enmod` vient d'activer un module (il l'écrit), remplacez la dernière com
 
 ```bash
 sudo certbot certonly --webroot \
-    -w /var/www/portail-asso-catalogue \
-    -d portail-asso.geekmag.fr \
+    -w /var/www/blobora-catalogue \
+    -d blobora.geekmag.fr \
     --deploy-hook "systemctl reload apache2"
 ```
 
@@ -226,14 +226,14 @@ sudo certbot renew --dry-run
 
 ```bash
 # HTTP renvoie vers HTTPS : « 301 Moved Permanently »
-curl -sI http://portail-asso.geekmag.fr/catalogue.json | head -n 1
+curl -sI http://blobora.geekmag.fr/catalogue.json | head -n 1
 
 # HTTPS répond (« 200 » une fois le catalogue déposé, « 404 » avant) avec le bon type
-curl -sI https://portail-asso.geekmag.fr/catalogue.json | grep -iE '^(HTTP|content-type|cache-control)'
+curl -sI https://blobora.geekmag.fr/catalogue.json | grep -iE '^(HTTP|content-type|cache-control)'
 
 # Aucune liste de fichiers, aucune écriture possible : « 403 » attendu
-curl -s -o /dev/null -w '%{http_code}\n' https://portail-asso.geekmag.fr/
-curl -s -o /dev/null -w '%{http_code}\n' -X POST https://portail-asso.geekmag.fr/catalogue.json
+curl -s -o /dev/null -w '%{http_code}\n' https://blobora.geekmag.fr/
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://blobora.geekmag.fr/catalogue.json
 ```
 
 ## Les clés de signature
@@ -246,7 +246,7 @@ Elle repose sur une **paire de clés Ed25519** :
 
 | Clé | Rôle | Où elle vit |
 |---|---|---|
-| **Clé privée** | signe le catalogue | **sur votre poste uniquement**, dans `~/.portail-asso/catalogue-cle-privee.json`, chiffrée par une phrase secrète, plus une sauvegarde hors ligne |
+| **Clé privée** | signe le catalogue | **sur votre poste uniquement**, dans `~/.blobora/catalogue-cle-privee.json`, chiffrée par une phrase secrète, plus une sauvegarde hors ligne |
 | **Clé publique** | vérifie la signature | dans `src/Core/noyau.json` (champ `cle_publique`), livrée avec chaque portail |
 
 ::: attention
@@ -261,7 +261,7 @@ Sur **votre poste**, dans une copie du dépôt (PHP 8.2 ou plus récent, extensi
 php bin/catalogue cles
 ```
 
-La commande demande deux fois une **phrase secrète** d'au moins 12 caractères. Une phrase de plusieurs mots est la plus sûre et la plus facile à retenir. Elle écrit ensuite la clé privée chiffrée dans `~/.portail-asso/catalogue-cle-privee.json`, accessible à vous seul, et affiche la **clé publique** et son **empreinte**.
+La commande demande deux fois une **phrase secrète** d'au moins 12 caractères. Une phrase de plusieurs mots est la plus sûre et la plus facile à retenir. Elle écrit ensuite la clé privée chiffrée dans `~/.blobora/catalogue-cle-privee.json`, accessible à vous seul, et affiche la **clé publique** et son **empreinte**.
 
 ### Placer chaque clé
 
@@ -281,10 +281,10 @@ php bin/catalogue signer catalogue.json
 php bin/catalogue verifier catalogue.json
 
 # 3. Déposer les deux fichiers sur le serveur du catalogue
-scp catalogue.json catalogue.json.sig votre-compte@votre-serveur:/var/www/portail-asso-catalogue/
+scp catalogue.json catalogue.json.sig votre-compte@votre-serveur:/var/www/blobora-catalogue/
 
-# 4. Les joindre à la version GitHub (secours) — remplacez v1.15.0 par la version publiée
-gh release upload v1.15.0 catalogue.json catalogue.json.sig --clobber
+# 4. Les joindre à la version GitHub (secours) — remplacez v1.16.0 par la version publiée
+gh release upload v1.16.0 catalogue.json catalogue.json.sig --clobber
 ```
 
 Ne modifiez plus `catalogue.json` après l'avoir signé : un seul octet changé (même une espace ou un retour à la ligne) rend la signature invalide.
@@ -293,7 +293,7 @@ Ne modifiez plus `catalogue.json` après l'avoir signé : un seul octet changé 
 
 - **Fichier ou phrase secrète perdus** : vous ne pouvez plus signer. Créez une nouvelle paire (`php bin/catalogue cles --remplacer`) et publiez la nouvelle clé publique dans `noyau.json`, avec une nouvelle version du portail.
   - Les portails déjà installés ne connaissent que l'ancienne clé : ils refuseront le nouveau catalogue jusqu'à ce qu'ils soient mis à jour par remplacement des fichiers.
-  - Annoncez-le aux associations.
+  - Annoncez-le aux utilisateurs de Blobora.
 - **Clé volée**, ou phrase secrète découverte : même démarche, **au plus vite**. La date d'expiration et le numéro de séquence limitent ce que l'on peut faire avec d'anciens catalogues. En revanche, un catalogue nouvellement signé avec la clé volée serait accepté jusqu'au changement de clé.
 
 ## Questions fréquentes
@@ -304,4 +304,4 @@ Ne modifiez plus `catalogue.json` après l'avoir signé : un seul octet changé 
 
 **Le serveur du catalogue est éteint : que se passe-t-il ?** Les portails lisent le catalogue de secours sur GitHub. Rien d'autre ne change.
 
-**Une association peut-elle refuser la vérification ?** Oui, à partir de la version qui l'active (1.15) : la ligne `MISES_A_JOUR_VERIFIER = false` dans la configuration du portail coupe toute requête vers le catalogue. Les nouvelles versions ne sont alors plus annoncées.
+**Un portail peut-il refuser la vérification ?** Oui, à partir de la version qui l'active (1.16) : la ligne `MISES_A_JOUR_VERIFIER = false` dans la configuration du portail coupe toute requête vers le catalogue. Les nouvelles versions ne sont alors plus annoncées.

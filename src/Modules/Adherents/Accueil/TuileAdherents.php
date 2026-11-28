@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Accueil;
+namespace Blobora\Modules\Adherents\Accueil;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\WidgetInterface;
-use PortailAsso\Modules\Adherents\Infrastructure\AdhesionDepot;
-use PortailAsso\Modules\Adherents\Permissions;
-use PortailAsso\Modules\Adherents\Service\ReglagesAdherents;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\WidgetInterface;
+use Blobora\Modules\Adherents\Infrastructure\AdhesionDepot;
+use Blobora\Modules\Adherents\Permissions;
+use Blobora\Modules\Adherents\Service\ReglagesAdherents;
 
 /** Tuile des adhérents : à jour, nouveaux du mois, à renouveler (§4.5). */
 final class TuileAdherents implements WidgetInterface

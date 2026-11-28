@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Module\AFaireInterface;
-use PortailAsso\Core\Kernel\Module\ElementAFaire;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Kernel\Module\WidgetInterface;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\AFaireAnonymisation;
-use PortailAsso\Core\Service\Navigation;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Module\AFaireInterface;
+use Blobora\Core\Kernel\Module\ElementAFaire;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Module\WidgetInterface;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\AFaireAnonymisation;
+use Blobora\Core\Service\Navigation;
 use Psr\Log\LoggerInterface;
 
 /**

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\Images;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\Images;
+use Blobora\Tests\Support\Navigateur;
 
 /** ACCEPTANCE_TESTS 6.7 et références des objets aux référentiels. */
 final class PhotosObjetTest extends StockInstalle
@@ -23,7 +23,7 @@ final class PhotosObjetTest extends StockInstalle
         $this->sources = $this->racine->chemin.'/sources';
         mkdir($this->sources);
         $this->pdo->prepare('INSERT INTO stock_lieux (nom, type_id) VALUES (?, ?)')->execute(['Atelier', $this->valeurId('stock.type_lieu', 'atelier')]);
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $this->nav = $this->navigateur(ip: '192.0.2.90');
         $this->nav->connecter('bernard', self::MOT_DE_PASSE);
         $this->nav->get('/objets/nouveau?famille=velo');

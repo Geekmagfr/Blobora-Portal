@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Caisse;
+namespace Blobora\Tests\Integration\Caisse;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Modules\Caisse\Module as ModuleCaisse;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Integration\Stock\StockInstalle;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Modules\Caisse\Module as ModuleCaisse;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Integration\Stock\StockInstalle;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS phase 32 — module Caisse (modules/adherents/SPECIFICATION.md §3,
@@ -32,8 +32,8 @@ final class CaisseTest extends StockInstalle
         $this->caisse = $this->nombre("SELECT id FROM caisse_caisses WHERE libelle = 'Caisse atelier'");
         $this->pdo->exec("INSERT INTO tiers (type, nom, prenom, consentement_le) VALUES ('personne', 'Lemoine', 'Marc', UTC_TIMESTAMP())");
         $this->marc = (int) $this->pdo->lastInsertId();
-        $this->creerCompte('bernard', Role::Benevole);
-        $this->creerCompte('jeanne', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
+        $this->creerCompte('jeanne', Role::Contributeur);
         $this->creerCompte('lea', Role::Lecteur);
     }
 

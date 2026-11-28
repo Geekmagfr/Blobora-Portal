@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Console;
+namespace Blobora\Core\Kernel\Console;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\EtatModulesDepot;
-use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
-use PortailAsso\Core\Infrastructure\Persistence\MigrationException;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Install\DemoApresInstallation;
-use PortailAsso\Core\Install\DonneesInstallation;
-use PortailAsso\Core\Install\Installateur;
-use PortailAsso\Core\Install\ResultatEtape;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\VerificateurModules;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Service\GestionDemo;
-use PortailAsso\Core\Service\GestionModules;
-use PortailAsso\Core\Service\OperationRefusee;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
+use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Infrastructure\Persistence\MigrationException;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Install\DemoApresInstallation;
+use Blobora\Core\Install\DonneesInstallation;
+use Blobora\Core\Install\Installateur;
+use Blobora\Core\Install\ResultatEtape;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\VerificateurModules;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Service\GestionDemo;
+use Blobora\Core\Service\GestionModules;
+use Blobora\Core\Service\OperationRefusee;
 
 /**
  * Console d'administration (développement, VPS, CI). Volontairement minimale :
@@ -62,7 +62,7 @@ final class Console
             'modules:verifier' => $this->verifierModules(),
             'modules:activer' => $this->changerModule((string) ($arguments[1] ?? ''), true),
             'modules:desactiver' => $this->changerModule((string) ($arguments[1] ?? ''), false),
-            'version' => $this->ecrire('portail-asso '.Kernel::VERSION),
+            'version' => $this->ecrire('Blobora '.Kernel::VERSION),
             'demo:charger' => $this->chargerDemo(self::options(\array_slice($arguments, 1))),
             'demo:supprimer' => $this->supprimerDemo(self::options(\array_slice($arguments, 1))),
             'aide', 'help', '--help', '-h' => $this->aide(),
@@ -123,7 +123,7 @@ final class Console
         }
         $admin = $options['admin'] ?? null;
         if (!\is_string($admin)) {
-            return $this->echec('Usage : bin/console install --admin <identifiant> [--association "Nom"] [--modules stock,…] [--fuseau Europe/Paris] [--demo]');
+            return $this->echec('Usage : bin/console install --admin <identifiant> [--nom "Nom du portail"] [--modules stock,…] [--fuseau Europe/Paris] [--demo]');
         }
         $config = $this->kernel->config();
         if ('' === $config->chaine('db.dsn')) {
@@ -139,7 +139,8 @@ final class Console
         $saisie = DonneesInstallation::champsDepuisDsn($config->chaine('db.dsn')) + [
             'db_utilisateur' => $config->chaine('db.utilisateur'),
             'db_mot_de_passe' => $config->chaine('db.mot_de_passe'),
-            'association' => \is_string($options['association'] ?? null) ? $options['association'] : 'Mon association',
+            // --association : ancien nom de l'option (avant Blobora), toujours accepté.
+            'nom_portail' => \is_string($options['nom'] ?? $options['association'] ?? null) ? (string) ($options['nom'] ?? $options['association']) : 'Mon portail',
             'fuseau' => \is_string($options['fuseau'] ?? null) ? $options['fuseau'] : 'Europe/Paris',
             'admin_identifiant' => $admin,
             'admin_mot_de_passe' => $motDePasse,
@@ -305,7 +306,7 @@ final class Console
         if (!$this->kernel->config()->estInstallee()) {
             return $this->echec('Portail non installé.');
         }
-        $resultats = $this->kernel->conteneur()->get(\PortailAsso\Core\Taches\Planificateur::class)->executer('cron', isset($options['toutes']));
+        $resultats = $this->kernel->conteneur()->get(\Blobora\Core\Taches\Planificateur::class)->executer('cron', isset($options['toutes']));
         if (null === $resultats) {
             return $this->ecrire('Une exécution est déjà en cours : rien à faire.');
         }
@@ -394,7 +395,7 @@ final class Console
         $this->ecrire(<<<'TXT'
             Usage : bin/console <commande>
 
-              install --admin <identifiant> [--association "Nom"] [--modules a,b] [--fuseau Zone] [--demo]
+              install --admin <identifiant> [--nom "Nom du portail"] [--modules a,b] [--fuseau Zone] [--demo]
                                  Installe le portail sur la base configurée (PORTAIL_DB_*)
                                  Mot de passe : PORTAIL_ADMIN_MOT_DE_PASSE ou entrée standard
               modules:activer <id> | modules:desactiver <id>

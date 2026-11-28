@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Accueil;
+namespace Blobora\Modules\Caisse\Accueil;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\AFaireInterface;
-use PortailAsso\Core\Kernel\Module\ElementAFaire;
-use PortailAsso\Core\Kernel\Module\Urgence;
-use PortailAsso\Modules\Caisse\Infrastructure\EnvoiDepot;
-use PortailAsso\Modules\Caisse\Permissions;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\AFaireInterface;
+use Blobora\Core\Kernel\Module\ElementAFaire;
+use Blobora\Core\Kernel\Module\Urgence;
+use Blobora\Modules\Caisse\Infrastructure\EnvoiDepot;
+use Blobora\Modules\Caisse\Permissions;
 
 /** Écritures que Paheko a refusées ou n'a pas reçues : à voir dans Administration → Caisse. */
 final class AFaireEnvois implements AFaireInterface

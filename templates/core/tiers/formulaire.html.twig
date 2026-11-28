@@ -66,7 +66,7 @@
     {% if not deja_informee %}
         <section class="carte information-rgpd{{ erreurs.informee is defined ? ' champ--erreur' : '' }}" aria-labelledby="titre-rgpd">
             <h2 id="titre-rgpd">{{ t('core.tiers.rgpd.titre') }}</h2>
-            <p>{{ t('core.tiers.rgpd.mention', {association: association.nom ?? ''}) }}</p>
+            <p>{{ t('core.tiers.rgpd.mention', {nom: instance.nom ?? ''}) }}</p>
             <label class="case"><input type="checkbox" name="informee" value="1"{% if valeurs.informee ?? false %} checked{% endif %}{% if erreurs.informee is defined %} aria-invalid="true" aria-describedby="erreur-informee"{% endif %}> {{ t('core.tiers.rgpd.case') }}</label>
             <p class="champ__aide">{{ t('core.tiers.rgpd.aide') }}</p>
             {% if erreurs.informee is defined %}<p class="champ__erreur" id="erreur-informee">{{ t(erreurs.informee) }}</p>{% endif %}

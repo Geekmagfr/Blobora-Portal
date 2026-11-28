@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Demo;
+namespace Blobora\Core\Domain\Demo;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /** Ce que le noyau fournit aux jeux de démo des modules : comptes, tiers et date du jour. */
 final class ContexteDemo

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration;
+namespace Blobora\Tests\Integration;
 
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Console\Console;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Tests\Support\BaseDeTest;
+use Blobora\Tests\Support\RacineTemporaire;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Console\Console;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Tests\Support\BaseDeTest;
-use PortailAsso\Tests\Support\RacineTemporaire;
 
 /** ACCEPTANCE_TESTS 2.1, 2.3, 2.6, 2.7, 2.8 — parcours HTTP de l'assistant et maintenance. */
 final class AssistantHttpTest extends TestCase
@@ -68,7 +68,7 @@ final class AssistantHttpTest extends TestCase
             'db_base' => 'portail_test',
             'db_utilisateur' => BaseDeTest::utilisateur(),
             'db_mot_de_passe' => BaseDeTest::motDePasse(),
-            'association' => 'Léognan en transition',
+            'nom_portail' => 'Léognan en transition',
             'fuseau' => 'Europe/Paris',
             'admin_identifiant' => 'eric',
             'admin_nom' => 'Eric',
@@ -132,7 +132,7 @@ final class AssistantHttpTest extends TestCase
     /** Phase 20 : option « charger les données de démonstration » de l'assistant. */
     public function testInstallationAvecDemonstration(): void
     {
-        $kernel = new Kernel($this->racine->chemin, Config::charger($this->racine->chemin.'/var', []), new ModuleRegistry([new \PortailAsso\Modules\Stock\Module()]));
+        $kernel = new Kernel($this->racine->chemin, Config::charger($this->racine->chemin.'/var', []), new ModuleRegistry([new \Blobora\Modules\Stock\Module()]));
         $resultat = $kernel->handle(Request::creer('POST', '/install', $this->formulaire(['modules' => ['stock'], 'demo' => '1', '_jeton' => self::JETON]), ['Host' => 'portail.example.org'], ['pa_install_jeton' => self::JETON]));
 
         self::assertSame(200, $resultat->statut(), $resultat->corps());

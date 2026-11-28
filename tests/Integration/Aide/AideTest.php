@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Aide;
+namespace Blobora\Tests\Integration\Aide;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Modules\Aide\Module as ModuleAide;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Modules\Aide\Module as ModuleAide;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 
 /**
  * ACCEPTANCE_TESTS phase 36 — module Aide, lot 1 (modules/aide/SPECIFICATION.md §9) :
@@ -24,7 +24,7 @@ final class AideTest extends PortailInstalle
     protected function setUp(): void
     {
         parent::setUp();
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $this->creerCompte('lea', Role::Lecteur);
     }
 

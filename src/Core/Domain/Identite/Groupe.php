@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Identite;
+namespace Blobora\Core\Domain\Identite;
 
 /** Groupe libre (Bureau, Atelier…), transmis aux applications connectées (SPECIFICATION.md §17.2). */
 final class Groupe

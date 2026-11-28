@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Http\Middleware\ConsultationPubliqueMiddleware;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Kernel\Http\Request;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Http\Middleware\ConsultationPubliqueMiddleware;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Kernel\Http\Request;
 
 /**
  * Réglages de la consultation publique (SPECIFICATION.md §18), lus et écrits

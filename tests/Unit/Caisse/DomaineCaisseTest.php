@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Caisse;
+namespace Blobora\Tests\Unit\Caisse;
 
+use Blobora\Modules\Caisse\Domain\Encaissement;
+use Blobora\Modules\Caisse\Domain\GenerateurEcritures;
+use Blobora\Modules\Caisse\Domain\Montant;
+use Blobora\Modules\Caisse\Domain\Moyen;
+use Blobora\Modules\Caisse\Domain\ReglesEncaissement;
+use Blobora\Modules\Caisse\Domain\Remise;
+use Blobora\Modules\Caisse\Domain\TypePiece;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Caisse\Domain\Encaissement;
-use PortailAsso\Modules\Caisse\Domain\GenerateurEcritures;
-use PortailAsso\Modules\Caisse\Domain\Montant;
-use PortailAsso\Modules\Caisse\Domain\Moyen;
-use PortailAsso\Modules\Caisse\Domain\ReglesEncaissement;
-use PortailAsso\Modules\Caisse\Domain\Remise;
-use PortailAsso\Modules\Caisse\Domain\TypePiece;
 
 /** Règles du module Caisse (modules/adherents/SPECIFICATION.md §3, §7.4, ADR 0030). */
 final class DomaineCaisseTest extends TestCase

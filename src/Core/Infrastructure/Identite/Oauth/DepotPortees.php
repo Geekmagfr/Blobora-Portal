@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Identite\Oauth;
+namespace Blobora\Core\Infrastructure\Identite\Oauth;
 
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Service\Identite\ContexteOidc;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use League\OAuth2\Server\Repositories\ScopeRepositoryInterface;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Service\Identite\ContexteOidc;
 
 /**
  * Portées OpenID Connect acceptées : openid (obligatoire), profile, email, groups.

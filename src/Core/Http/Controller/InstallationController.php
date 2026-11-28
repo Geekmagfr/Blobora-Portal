@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Install\DemoApresInstallation;
-use PortailAsso\Core\Install\DonneesInstallation;
-use PortailAsso\Core\Install\Installateur;
-use PortailAsso\Core\Install\JetonFormulaire;
-use PortailAsso\Core\Install\Prerequis;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Kernel\Vues;
+use Blobora\Core\Install\DemoApresInstallation;
+use Blobora\Core\Install\DonneesInstallation;
+use Blobora\Core\Install\Installateur;
+use Blobora\Core\Install\JetonFormulaire;
+use Blobora\Core\Install\Prerequis;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Vues;
 
 /**
  * Assistant d'installation (INSTALLATION.md §6). Ces routes n'existent que tant
@@ -26,7 +26,7 @@ use PortailAsso\Core\Kernel\Vues;
 final class InstallationController
 {
     /** Champs réaffichés après un aller-retour (les mots de passe administrateur ne le sont jamais). */
-    private const CHAMPS_CONSERVES = ['db_hote', 'db_port', 'db_base', 'db_utilisateur', 'db_mot_de_passe', 'association', 'fuseau', 'admin_identifiant', 'admin_nom', 'modules', 'demo'];
+    private const CHAMPS_CONSERVES = ['db_hote', 'db_port', 'db_base', 'db_utilisateur', 'db_mot_de_passe', 'nom_portail', 'fuseau', 'admin_identifiant', 'admin_nom', 'modules', 'demo'];
 
     public function __construct(
         private readonly Vues $vues,

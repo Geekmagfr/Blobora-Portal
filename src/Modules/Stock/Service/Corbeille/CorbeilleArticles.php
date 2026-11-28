@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service\Corbeille;
+namespace Blobora\Modules\Stock\Service\Corbeille;
 
-use PortailAsso\Core\Domain\Corbeille\CorbeilleInterface;
-use PortailAsso\Core\Domain\Corbeille\ElementCorbeille;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Core\Service\PhotoService;
-use PortailAsso\Modules\Stock\Domain\Article\Article;
-use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
-use PortailAsso\Modules\Stock\Service\GestionArticles;
+use Blobora\Core\Domain\Corbeille\CorbeilleInterface;
+use Blobora\Core\Domain\Corbeille\ElementCorbeille;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Core\Service\PhotoService;
+use Blobora\Modules\Stock\Domain\Article\Article;
+use Blobora\Modules\Stock\Infrastructure\ArticleDepot;
+use Blobora\Modules\Stock\Service\GestionArticles;
 
 /**
  * Articles dans la corbeille (SPECIFICATION.md §19). Une fiche à la corbeille

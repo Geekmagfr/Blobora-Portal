@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Http;
+namespace Blobora\Modules\Caisse\Http;
 
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Caisse\Domain\Caisse;
-use PortailAsso\Modules\Caisse\Domain\Montant;
-use PortailAsso\Modules\Caisse\Infrastructure\EnvoiDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
-use PortailAsso\Modules\Caisse\Paheko\PasserellePaheko;
-use PortailAsso\Modules\Caisse\Service\ReglagesCaisse;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Caisse\Domain\Caisse;
+use Blobora\Modules\Caisse\Domain\Montant;
+use Blobora\Modules\Caisse\Infrastructure\EnvoiDepot;
+use Blobora\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use Blobora\Modules\Caisse\Paheko\PasserellePaheko;
+use Blobora\Modules\Caisse\Service\ReglagesCaisse;
 
 /** Administration → Caisse : caisses, natures et comptes, seuil de remise (§3, §7.3). */
 final class ReglagesCaisseController extends ControleurAbstrait

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Service;
+namespace Blobora\Modules\Adherents\Service;
 
-use PortailAsso\Core\Domain\Adhesion\AdhesionsInterface;
-use PortailAsso\Modules\Adherents\Domain\Periode;
-use PortailAsso\Modules\Adherents\Infrastructure\AdhesionDepot;
+use Blobora\Core\Domain\Adhesion\AdhesionsInterface;
+use Blobora\Modules\Adherents\Domain\Periode;
+use Blobora\Modules\Adherents\Infrastructure\AdhesionDepot;
 
 /** Statut d'adhésion pour les autres modules (alerte du prêt, §4.6). */
 final class StatutsAdhesion implements AdhesionsInterface

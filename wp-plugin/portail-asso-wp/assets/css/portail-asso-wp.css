@@ -1,4 +1,4 @@
-/* Catalogue portail-asso : styles discrets, qui héritent des couleurs et polices du thème. */
+/* Catalogue Blobora : styles discrets, qui héritent des couleurs et polices du thème. */
 .pa-catalogue { margin: 1.5em 0; }
 .pa-catalogue__filtres { display: flex; flex-wrap: wrap; gap: .75em 1.5em; align-items: flex-end; margin-bottom: 1.5em; }
 .pa-catalogue__filtres p { margin: 0; }

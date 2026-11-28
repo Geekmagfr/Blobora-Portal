@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
 
 /**
  * Contrat d'un module (ARCHITECTURE.md §2.1). Le noyau ne connaît aucun module
@@ -45,7 +45,7 @@ interface ModuleInterface
     /**
      * Matrice rôle → permissions accordées (les rôles sont ceux du noyau).
      *
-     * @return array<string, list<string>> ex. ['benevole' => ['stock.objet.modifier']]
+     * @return array<string, list<string>> ex. ['contributeur' => ['stock.objet.modifier']]
      */
     public function matrice(): array;
 
@@ -110,7 +110,7 @@ interface ModuleInterface
     /**
      * Tâches planifiées du module (purges, rappels…), exécutées par le planificateur du noyau.
      *
-     * @return list<\PortailAsso\Core\Taches\TacheInterface>
+     * @return list<\Blobora\Core\Taches\TacheInterface>
      */
     public function taches(Container $conteneur): array;
 
@@ -118,49 +118,49 @@ interface ModuleInterface
      * Colonnes du module qui référencent une valeur de liste du noyau : le noyau
      * les interroge avant de supprimer une valeur et les met à jour lors d'une fusion.
      *
-     * @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface>
+     * @return list<\Blobora\Core\Domain\Listes\ReferencesListesInterface>
      */
     public function referencesListes(Container $conteneur): array;
 
     /**
      * Ce que le module rattache à un tiers, montré sur la fiche du tiers.
      *
-     * @return list<\PortailAsso\Core\Domain\Tiers\LiensTiersInterface>
+     * @return list<\Blobora\Core\Domain\Tiers\LiensTiersInterface>
      */
     public function liensTiers(Container $conteneur): array;
 
     /**
      * Fiches du module qui acceptent des champs personnalisés (SPECIFICATION.md §7.1).
      *
-     * @return list<\PortailAsso\Core\Domain\Champ\CibleChampsInterface>
+     * @return list<\Blobora\Core\Domain\Champ\CibleChampsInterface>
      */
     public function ciblesChamps(Container $conteneur): array;
 
     /**
      * Fiches du module qui passent par la corbeille (SPECIFICATION.md §19).
      *
-     * @return list<\PortailAsso\Core\Domain\Corbeille\CorbeilleInterface>
+     * @return list<\Blobora\Core\Domain\Corbeille\CorbeilleInterface>
      */
     public function corbeilles(Container $conteneur): array;
 
     /**
      * Contrôles de cohérence de l'écran Maintenance (ADR 0022).
      *
-     * @return list<\PortailAsso\Core\Domain\Maintenance\ControleInterface>
+     * @return list<\Blobora\Core\Domain\Maintenance\ControleInterface>
      */
     public function controles(Container $conteneur): array;
 
     /**
      * Jeu de données de démonstration du module (SPECIFICATION.md §22.5, ADR 0021).
      *
-     * @return list<\PortailAsso\Core\Domain\Demo\JeuDemoInterface>
+     * @return list<\Blobora\Core\Domain\Demo\JeuDemoInterface>
      */
     public function jeuxDemo(Container $conteneur): array;
 
     /**
      * Contenus publiés en consultation publique (SPECIFICATION.md §18, ADR 0020).
      *
-     * @return list<\PortailAsso\Core\Domain\Public\PublicationInterface>
+     * @return list<\Blobora\Core\Domain\Public\PublicationInterface>
      */
     public function publications(Container $conteneur): array;
 
@@ -179,14 +179,14 @@ interface ModuleInterface
     /**
      * Destinations qui diffusent les événements (au départ : Talk, module Messagerie).
      *
-     * @return list<\PortailAsso\Core\Domain\Evenements\DestinationInterface>
+     * @return list<\Blobora\Core\Domain\Evenements\DestinationInterface>
      */
     public function destinations(Container $conteneur): array;
 
     /**
      * Commandes `bin/console` du module (nom préfixé par l'identifiant du module).
      *
-     * @return list<\PortailAsso\Core\Kernel\Console\CommandeInterface>
+     * @return list<\Blobora\Core\Kernel\Console\CommandeInterface>
      */
     public function commandes(Container $conteneur): array;
 

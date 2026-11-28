@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Maintenance;
+namespace Blobora\Core\Service\Maintenance;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Service\FichierService;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Service\FichierService;
 
 /**
  * Fichiers orphelins (SPECIFICATION.md §16, SECURITY.md) : détectés par la tâche
@@ -153,7 +153,7 @@ final class GestionOrphelins
             }
         }
 
-        $logo = $this->parametres->lire('association.logo');
+        $logo = $this->parametres->lire('portail.logo');
         $requete = $pdo->prepare('SELECT f.uuid, f.chemin, f.taille_octets FROM fichiers f WHERE NOT EXISTS (SELECT 1 FROM photos p WHERE p.fichier_id = f.id) AND f.cree_le < :limite');
         $requete->execute(['limite' => $maintenant->modify('-'.self::AGE_MINIMUM_SECONDES.' seconds')->format('Y-m-d H:i:s')]);
         foreach ($requete->fetchAll() as $l) {

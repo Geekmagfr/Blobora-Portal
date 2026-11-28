@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
 /**
  * Un résultat de la recherche globale (ADR 0026). `exact` signale que la saisie

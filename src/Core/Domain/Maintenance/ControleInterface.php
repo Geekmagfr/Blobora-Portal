@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Maintenance;
+namespace Blobora\Core\Domain\Maintenance;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /**
  * Contrôle de cohérence de l'écran Maintenance (SPECIFICATION.md §22.4, ADR 0022).

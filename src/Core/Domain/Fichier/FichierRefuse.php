@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Fichier;
+namespace Blobora\Core\Domain\Fichier;
 
 /** Fichier refusé ; le message est une clé de traduction compréhensible par un bénévole. */
 final class FichierRefuse extends \RuntimeException

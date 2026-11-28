@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Champ;
+namespace Blobora\Core\Domain\Champ;
 
 /**
  * Mise en forme des valeurs des champs personnalisés, la même pour toutes les

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http;
+namespace Blobora\Core\Http;
 
 /**
  * Fichiers réellement choisis dans un formulaire, qu'il s'agisse d'un champ

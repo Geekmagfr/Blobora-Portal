@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Infrastructure\Catalogue;
+namespace Blobora\Tests\Unit\Infrastructure\Catalogue;
 
+use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
+use Blobora\Core\Kernel\Module\Extensions;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureCatalogue;
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureModule;
-use PortailAsso\Core\Kernel\Module\Extensions;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 
 /** Phase 43 — signature des fichiers d'un module tiers et découverte de extensions/ (ADR 0037). */
 final class SignatureModuleTest extends TestCase

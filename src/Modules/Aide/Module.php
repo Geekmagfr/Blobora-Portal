@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide;
+namespace Blobora\Modules\Aide;
 
-use PortailAsso\Core\Domain\Aide\FournisseurAideInterface;
-use PortailAsso\Core\Domain\Aide\SourcesAide;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Modules\Aide\Console\CommandeCompiler;
-use PortailAsso\Modules\Aide\Console\CommandeVerifier;
-use PortailAsso\Modules\Aide\Http\AideController;
-use PortailAsso\Modules\Aide\Service\CatalogueAide;
-use PortailAsso\Modules\Aide\Service\Compilateur;
-use PortailAsso\Modules\Aide\Service\FournisseurAide;
+use Blobora\Core\Domain\Aide\FournisseurAideInterface;
+use Blobora\Core\Domain\Aide\SourcesAide;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Modules\Aide\Console\CommandeCompiler;
+use Blobora\Modules\Aide\Console\CommandeVerifier;
+use Blobora\Modules\Aide\Http\AideController;
+use Blobora\Modules\Aide\Service\CatalogueAide;
+use Blobora\Modules\Aide\Service\Compilateur;
+use Blobora\Modules\Aide\Service\FournisseurAide;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -47,6 +47,7 @@ final class Module extends ModuleAbstrait
             $c->get(Traducteur::class)->langue(),
             $c->get(Kernel::class)->racine().'/var/cache/aide',
             $c->get(LoggerInterface::class),
+            static fn () => $c->get(Traducteur::class)->vocabulaire(),
         ));
         $conteneur->definir(FournisseurAideInterface::class, static fn (Container $c): FournisseurAideInterface => $c->get(FournisseurAide::class));
     }

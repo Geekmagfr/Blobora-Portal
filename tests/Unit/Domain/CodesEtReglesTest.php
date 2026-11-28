@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Domain;
+namespace Blobora\Tests\Unit\Domain;
 
+use Blobora\Core\Domain\Codes;
+use Blobora\Modules\Stock\Domain\Famille;
+use Blobora\Modules\Stock\Domain\ReferentielInvalide;
+use Blobora\Modules\Stock\Domain\ReglesReferentiels;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Domain\Codes;
-use PortailAsso\Modules\Stock\Domain\Famille;
-use PortailAsso\Modules\Stock\Domain\ReferentielInvalide;
-use PortailAsso\Modules\Stock\Domain\ReglesReferentiels;
 
 final class CodesEtReglesTest extends TestCase
 {

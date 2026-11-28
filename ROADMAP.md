@@ -1,6 +1,6 @@
 # ROADMAP.md — Plan de développement
 
-**Projet :** portail-asso · **Version :** 1.0 — 15 novembre 2026
+**Projet :** Blobora · **Version :** 1.0 — 15 novembre 2026
 
 Le développement avance par **jalons** (versions utilisables par les bénévoles) découpés en **phases** (une branche Git, une pull request, une validation d'Eric sur le VPS). Les critères d'acceptation de chaque phase sont dans `ACCEPTANCE_TESTS.md`. Règles de travail : `CLAUDE.md`.
 
@@ -148,8 +148,9 @@ Spécification : `docs/specifications/modules.md` (proposée le 28/11/2026). Ce 
 | 41 ☑ | `phase-41-manifeste-modules` | `module.json` + `icone.svg` des 5 modules, `noyau.json`, `ModuleAbstrait` lit le manifeste, `icone_module()` remplace les émojis, table `modules` + reprise, journal des activations, `modules:verifier` en CI ; outil `bin/catalogue` (clés, signature) et aide administrateur du catalogue (hébergement VPS + GitHub, hôte virtuel, clés) | Versions lues dans les manifestes ; aucune perte de l'état des modules ; **version 1.11.0** |
 | 42 ☑ | `phase-42-page-modules` | Page Paramètres → Modules en cartes : badges, accès calculé, Ouvrir / Configurer / Documentation, activer et désactiver avec dépendances et conséquences, présentation d'un module inactif, page Réglages du Stock | Carte lisible sur téléphone ; désactivation qui montre ses conséquences ; **version 1.12.0** |
 | 43 ◐ | `phase-43-details-lots-tiers` | Panneau Détails, actions par lot Activer / Désactiver, modules tiers (`extensions/`, chargeur PSR-4, confiance, réauthentification, Auteurs de confiance) | Module tiers d'exemple inactif et sans effet tant qu'il n'est pas accepté ; **version 1.13.0** |
-| 44 ☐ | `phase-44-details-notes-de-version` | Panneau Détails : indicateur de volet repliable (triangle vers le bas, vers le haut une fois déplié) ; notes de version propres à chaque module (`versions.json`) tout en bas du panneau | Chaque module officiel a ses notes de version, à jour ; **version 1.14.0** |
-| 45 ☐ | `phase-45-versions-disponibles` | Catalogue signé Ed25519 (`sodium`), tâche quotidienne, onglet Mises à jour, badges, « À faire » administrateur ; pas d'installation | Catalogue falsifié rejeté ; aucune requête réseau dans une requête utilisateur ; **version 1.15.0** |
+| 44 ◐ | `phase-44-details-notes-de-version` | Panneau Détails : indicateur de volet repliable (triangle vers le bas, vers le haut une fois déplié) ; notes de version propres à chaque module (`versions.json`) tout en bas du panneau | Chaque module officiel a ses notes de version, à jour ; **version 1.14.0** |
+| 45 ◐ | `phase-45-blobora` | **Blobora** : nom du produit (interface, À propos, espace de noms `Blobora\`, catalogue `blobora.geekmag.fr`) ; **noyau neutre** (rôle Contributeur, Nom du portail) ; **vocabulaire adaptable** (jetons `[[contributeur]]`, champ `vocabulaire` des manifestes, Paramètres › Vocabulaire) ; ADR 0039 | Sans module associatif, aucun « bénévole » ni « association » dans le noyau ; avec Adhérents, Stock ou Caisse, « Bénévole » revient ; l'administrateur choisit ses mots ; **version 1.15.0** |
+| 46 ☐ | `phase-46-versions-disponibles` | Catalogue signé Ed25519 (`sodium`), tâche quotidienne, onglet Mises à jour, badges, « À faire » administrateur ; pas d'installation | Catalogue falsifié rejeté ; aucune requête réseau dans une requête utilisateur ; **version 1.16.0** |
 
 ---
 

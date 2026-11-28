@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Domain;
+namespace Blobora\Modules\Caisse\Domain;
 
 /** Montants en centimes entiers (ADR 0030) : lecture d'une saisie « 12,50 » et affichage. */
 final class Montant

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Pret;
+namespace Blobora\Modules\Stock\Domain\Pret;
 
 /** Statut d'un prêt (SPECIFICATION.md §9). Réservé et en cours sont « actifs ». */
 enum StatutPret: string

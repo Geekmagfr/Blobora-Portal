@@ -1,6 +1,6 @@
 # DATABASE.md — Modèle de données
 
-**Projet :** portail-asso (noyau + module Stock) · **Version :** 1.1 — 15 novembre 2026 · **Moteur :** MySQL ≥ 8.0 / MariaDB ≥ 10.6, InnoDB, `utf8mb4_unicode_ci`
+**Projet :** Blobora (noyau + module Stock) · **Version :** 1.1 — 15 novembre 2026 · **Moteur :** MySQL ≥ 8.0 / MariaDB ≥ 10.6, InnoDB, `utf8mb4_unicode_ci`
 
 > Conventions : noms de tables au pluriel en français sans accent, `snake_case` ; clé primaire `id BIGINT UNSIGNED AUTO_INCREMENT` ; horodatages `DATETIME` en UTC (`cree_le`, `modifie_le`) ; suppression logique `supprime_le DATETIME NULL` ; `version INT UNSIGNED NOT NULL DEFAULT 1` sur toute table éditable par formulaire ; `is_demo TINYINT(1) NOT NULL DEFAULT 0` sur toute table métier ; `organisation_id` réservé (défaut 1) pour le multi-associations futur, non détaillé ci-dessous.
 > Chaque modification de ce document s'accompagne d'une migration dans `migrations/core/` ou `migrations/<module>/`.
@@ -394,7 +394,7 @@ chemin VARCHAR(255) PK (relatif à `var/uploads`), fichier_uuid CHAR(36) NULL (r
 ### `utilisateurs`
 *Créée par `core/0002_utilisateurs` (phase 2, pour l'administrateur de l'installation), qui ajoute aussi la clé étrangère `parametres.modifie_par`.*
 
-id, identifiant VARCHAR(50) UNIQUE, email VARCHAR(255) NULL UNIQUE, nom_affiche VARCHAR(100), mot_de_passe_hash VARCHAR(255), role ENUM('lecteur','benevole','gestionnaire','admin'), actif TINYINT(1), doit_changer_mdp TINYINT(1), derniere_connexion_le DATETIME NULL, anonymise_le DATETIME NULL, version, is_demo, cree_le, modifie_le.
+id, identifiant VARCHAR(50) UNIQUE, email VARCHAR(255) NULL UNIQUE, nom_affiche VARCHAR(100), mot_de_passe_hash VARCHAR(255), role ENUM('lecteur','contributeur','gestionnaire','admin') (`contributeur` s'appelait `benevole` avant `core/0016`, phase 45), actif TINYINT(1), doit_changer_mdp TINYINT(1), derniere_connexion_le DATETIME NULL, anonymise_le DATETIME NULL, version, is_demo, cree_le, modifie_le.
 
 ### `sessions`
 *Créée par `core/0003_sessions_connexions` (phase 3, ADR 0015).*
@@ -416,7 +416,7 @@ id, utilisateur_id FK, cible VARCHAR(40) (liste qualifiée par son composant : `
 ### Fournisseur d'identité (migration `core/0010`, phase 24, ADR 0023)
 
 #### `applications_connectees`
-id, nom VARCHAR(100), client_id CHAR(32) UNIQUE (aléatoire, public), secret_hash VARCHAR(255) (`password_hash` du secret, affiché une seule fois), adresses_retour TEXT (JSON, comparées à l'identique), adresse_deconnexion VARCHAR(500) NULL (déconnexion back-channel, `core/0011`), role_minimal ENUM des rôles (défaut `benevole`), active, version, is_demo, cree_le, modifie_le. Suspendue d'abord ; une application **suspendue** peut ensuite être supprimée définitivement (confirmation, journal `suppression` avec nom, `client_id` et nombre de comptes connectés ; codes, jetons et `applications_comptes` supprimés en cascade).
+id, nom VARCHAR(100), client_id CHAR(32) UNIQUE (aléatoire, public), secret_hash VARCHAR(255) (`password_hash` du secret, affiché une seule fois), adresses_retour TEXT (JSON, comparées à l'identique), adresse_deconnexion VARCHAR(500) NULL (déconnexion back-channel, `core/0011`), role_minimal ENUM des rôles (défaut `contributeur`, `benevole` avant `core/0016`), active, version, is_demo, cree_le, modifie_le. Suspendue d'abord ; une application **suspendue** peut ensuite être supprimée définitivement (confirmation, journal `suppression` avec nom, `client_id` et nombre de comptes connectés ; codes, jetons et `applications_comptes` supprimés en cascade).
 
 #### `oidc_codes` / `oidc_jetons`
 identifiant CHAR(80) PK (attribué par `league/oauth2-server`), application_id FK, utilisateur_id FK (`ON DELETE CASCADE` : un compte n'est jamais supprimé, seulement anonymisé), expire_le, revoque. `oidc_codes.nonce` VARCHAR(255) NULL est rendu dans le jeton d'identité. Code : 60 s, usage unique ; jeton d'accès : 10 min. Purgés par la tâche quotidienne une fois expirés.
@@ -464,7 +464,7 @@ Index : (entite_type, entite_id, le), (utilisateur_id, le), (type_evenement, le)
 ### `parametres`
 *Créée par `core/0001_parametres` (phase 1). La clé étrangère `modifie_par → utilisateurs(id)` est ajoutée par `core/0002_utilisateurs` (phase 2).*
 
-cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `association.nom`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors` (liste d'origines exactes), `public.publications` (`{"stock.objets": ["pret", "vente"]}` : choix de chaque publication, phase 18), `public.texte_contact`, `public.indexation` (false), `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree` (`"illimitee"` | `"12h"` | `"7j"` | `"30j"`, défaut `"illimitee"`), `association.logo` (UUID d'un fichier public, ou absent), `fichiers.taille_max_mo` (10), `images.largeur_max` (1600), `cron.jeton_hash` (SHA-256 du jeton : le jeton lui-même n'est jamais conservé), `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
+cle VARCHAR(100) PK, valeur JSON, modifie_par FK NULL, modifie_le. Clés initiales : `portail.nom` (`association.nom` avant `core/0016`), `portail.logo`, `association.url`, `modules.actifs` (`["stock"]`), `public.actif` (false), `public.origines_cors` (liste d'origines exactes), `public.publications` (`{"stock.objets": ["pret", "vente"]}` : choix de chaque publication, phase 18), `public.texte_contact`, `public.indexation` (false), `corbeille.retention_jours` (30), `rgpd.retention_jours_par_qualite`, `session.duree` (`"illimitee"` | `"12h"` | `"7j"` | `"30j"`, défaut `"illimitee"`), `association.logo` (UUID d'un fichier public, ou absent), `fichiers.taille_max_mo` (10), `images.largeur_max` (1600), `cron.jeton_hash` (SHA-256 du jeton : le jeton lui-même n'est jamais conservé), `cron.derniere_execution`, `demo.actif`, `app.version_schema`.
 
 ### `modules`
 *Créée par `core/0014_modules` (phase 41, `docs/specifications/modules.md` §10, ADR 0036).*
@@ -482,12 +482,17 @@ id PK, nom VARCHAR(120), cle_publique VARCHAR(64) UNIQUE (Ed25519, base64), empr
 
 La même migration ajoute **`modules.tiers_accepte_version`** VARCHAR(20) NULL : version acceptée d'un module tiers. Une autre version n'est pas chargée avant une nouvelle acceptation (journal `module_tiers_accepte`).
 
+### Noyau neutre (`core/0016_noyau_neutre`, phase 45, ADR 0039)
+- `utilisateurs.role` et `applications_connectees.role_minimal` : la valeur `benevole` devient `contributeur` (ENUM élargi, mise à jour, puis resserré : aucune perte). Le journal n'est pas réécrit : d'anciennes lignes citent `benevole`, affiché avec le mot en vigueur.
+- `parametres` : `association.nom` → `portail.nom`, `association.logo` → `portail.logo`.
+- Nouveaux paramètres `vocabulaire.contributeur` et `vocabulaire.personne` (JSON `{singulier, pluriel, un}`), écrits par Paramètres › Vocabulaire ; absents ou `null` : vocabulaire automatique (SPECIFICATION.md §17 bis).
+
 ### `migrations`
 composant VARCHAR(30) (`core`, `stock`…), version VARCHAR(20), description, appliquee_le, duree_ms — PK (composant, version).
 
 ### `taches_executions`
 *Créée par `core/0004_journal_fichiers_taches` (phase 4).*
-id, nom VARCHAR(100) (préfixé par le composant : `core.purge_sessions`, `stock.retards`…), declencheur VARCHAR(20) (`cron` = `bin/console taches`, `web` = `/cron/{jeton}`, `connexion` = mode paresseux, `admin` = bouton), debut_le, fin_le NULL, resultat ENUM('ok','attention','erreur') NULL (NULL = en cours ou interrompue ; `attention` depuis `core/0013_taches_a_regarder`, phase 39 : la tâche a réussi mais une personne doit agir), rapport TEXT NULL (compte rendu rédigé pour un bénévole, `RapportTache`) — trace des tâches planifiées. Exclusion mutuelle par le verrou MariaDB `GET_LOCK('portail_asso_taches')`.
+id, nom VARCHAR(100) (préfixé par le composant : `core.purge_sessions`, `stock.retards`…), declencheur VARCHAR(20) (`cron` = `bin/console taches`, `web` = `/cron/{jeton}`, `connexion` = mode paresseux, `admin` = bouton), debut_le, fin_le NULL, resultat ENUM('ok','attention','erreur') NULL (NULL = en cours ou interrompue ; `attention` depuis `core/0013_taches_a_regarder`, phase 39 : la tâche a réussi mais une personne doit agir), rapport TEXT NULL (compte rendu rédigé pour un bénévole, `RapportTache`) — trace des tâches planifiées. Exclusion mutuelle par le verrou MariaDB `GET_LOCK('blobora_taches')`.
 
 ---
 

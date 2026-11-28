@@ -1,9 +1,9 @@
 {
-    "name": "geekmagfr/portail-asso",
+    "name": "geekmagfr/blobora",
     "description": "Portail web libre pour associations loi 1901 : authentification unique, modules activables (Stock, Adhérents, Dons…).",
     "type": "project",
     "license": "AGPL-3.0-or-later",
-    "homepage": "https://github.com/Geekmagfr/portail-asso",
+    "homepage": "https://github.com/Geekmagfr/blobora",
     "authors": [
         { "name": "Eric Fourchon", "homepage": "https://github.com/Geekmagfr" }
     ],
@@ -30,13 +30,13 @@
     },
     "autoload": {
         "psr-4": {
-            "PortailAsso\\Core\\": "src/Core/",
-            "PortailAsso\\Modules\\": "src/Modules/"
+            "Blobora\\Core\\": "src/Core/",
+            "Blobora\\Modules\\": "src/Modules/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "PortailAsso\\Tests\\": "tests/"
+            "Blobora\\Tests\\": "tests/"
         }
     },
     "config": {
@@ -52,7 +52,7 @@
         "verifier": ["@cs", "@analyse", "@test"]
     },
     "extra": {
-        "portail-asso": {
+        "blobora": {
             "version": "0.1.0-dev"
         }
     }

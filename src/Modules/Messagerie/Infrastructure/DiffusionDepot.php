@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie\Infrastructure;
+namespace Blobora\Modules\Messagerie\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /** Table `messagerie_diffusions` : quel événement part dans quelle conversation Talk. */
 final class DiffusionDepot

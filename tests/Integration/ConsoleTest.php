@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration;
+namespace Blobora\Tests\Integration;
 
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Console\Console;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
+use Blobora\Tests\Support\BaseDeTest;
+use Blobora\Tests\Support\RacineTemporaire;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Console\Console;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
-use PortailAsso\Tests\Support\BaseDeTest;
-use PortailAsso\Tests\Support\RacineTemporaire;
 
 /** ACCEPTANCE_TESTS 1.8 — bin/console migrate. */
 final class ConsoleTest extends TestCase
@@ -115,7 +115,7 @@ final class ConsoleTest extends TestCase
         self::assertFileExists($this->racine->chemin.'/var/installed.lock');
         $hash = (string) $this->pdo->query("SELECT mot_de_passe_hash FROM utilisateurs WHERE identifiant = 'eric'")->fetchColumn();
         self::assertTrue(password_verify('une phrase de passe solide', $hash));
-        self::assertSame('"Léognan en transition"', $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'association.nom'")->fetchColumn());
+        self::assertSame('"Léognan en transition"', $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'portail.nom'")->fetchColumn());
 
         [$code, , $erreur] = $this->executer($this->kernelNonInstalle(), 'install', '--admin', 'eric', "une phrase de passe solide\n");
         self::assertSame(1, $code);

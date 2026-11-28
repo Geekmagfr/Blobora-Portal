@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Regroupement;
+namespace Blobora\Modules\Stock\Domain\Regroupement;
 
 /**
  * Saisie d'un regroupement : nom obligatoire (100 caractères), description

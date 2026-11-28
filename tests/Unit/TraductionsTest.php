@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit;
+namespace Blobora\Tests\Unit;
 
+use Blobora\Core\Kernel\Traducteur;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Traducteur;
 
 /** Chaque clé littérale utilisée dans un gabarit ou une classe existe dans les traductions. */
 final class TraductionsTest extends TestCase
@@ -44,13 +44,13 @@ final class TraductionsTest extends TestCase
     public function testLesEtapesEtStatutsOntUnLibelle(): void
     {
         $traducteur = new Traducteur(\dirname(__DIR__, 2).'/translations');
-        foreach (\PortailAsso\Core\Install\Etape::cases() as $etape) {
+        foreach (\Blobora\Core\Install\Etape::cases() as $etape) {
             self::assertTrue($traducteur->existe('core.installation.etapes.'.$etape->value), $etape->value);
         }
-        foreach (\PortailAsso\Core\Install\StatutEtape::cases() as $statut) {
+        foreach (\Blobora\Core\Install\StatutEtape::cases() as $statut) {
             self::assertTrue($traducteur->existe('core.installation.etapes.statuts.'.$statut->value), $statut->value);
         }
-        foreach (\PortailAsso\Core\Install\StatutVerification::cases() as $statut) {
+        foreach (\Blobora\Core\Install\StatutVerification::cases() as $statut) {
             self::assertTrue($traducteur->existe('core.installation.statuts.'.$statut->value), $statut->value);
         }
     }

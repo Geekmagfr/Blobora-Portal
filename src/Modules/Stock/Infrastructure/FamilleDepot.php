@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Stock\Domain\Famille;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Stock\Domain\Famille;
 
 /** Table `stock_familles`. */
 final class FamilleDepot

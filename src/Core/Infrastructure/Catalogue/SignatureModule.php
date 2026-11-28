@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Catalogue;
+namespace Blobora\Core\Infrastructure\Catalogue;
 
 /**
  * Signature des fichiers d'un module tiers (ADR 0037) : `signature.json`, à la racine du module,

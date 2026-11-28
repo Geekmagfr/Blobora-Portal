@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Support;
+namespace Blobora\Tests\Support;
 
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Install\DonneesInstallation;
+use Blobora\Core\Install\Installateur;
+use Blobora\Core\Kernel\Module\ModuleInterface;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Install\DonneesInstallation;
-use PortailAsso\Core\Install\Installateur;
-use PortailAsso\Core\Kernel\Module\ModuleInterface;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 
 /**
  * Base des tests d'intégration de la phase 3 : portail installé sur la base de
@@ -33,7 +33,7 @@ abstract class PortailInstalle extends TestCase
         $saisie = DonneesInstallation::champsDepuisDsn(BaseDeTest::dsn()) + [
             'db_utilisateur' => BaseDeTest::utilisateur(),
             'db_mot_de_passe' => BaseDeTest::motDePasse(),
-            'association' => 'Léognan en transition',
+            'nom_portail' => 'Léognan en transition',
             'fuseau' => 'Europe/Paris',
             'admin_identifiant' => self::ADMIN,
             'admin_nom' => 'Eric',

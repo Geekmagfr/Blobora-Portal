@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Public;
+namespace Blobora\Modules\Stock\Domain\Public;
 
 /**
  * Fiche publique d'un objet (SPECIFICATION.md §18, API.md) : construite à partir

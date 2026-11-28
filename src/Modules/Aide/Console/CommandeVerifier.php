@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Console;
+namespace Blobora\Modules\Aide\Console;
 
-use PortailAsso\Core\Kernel\Console\CommandeInterface;
-use PortailAsso\Modules\Aide\Service\Verificateur;
+use Blobora\Core\Kernel\Console\CommandeInterface;
+use Blobora\Modules\Aide\Service\Verificateur;
 
 /** `bin/console aide:verifier` : lancé par la CI et à la fin de chaque phase (CLAUDE.md §4). */
 final class CommandeVerifier implements CommandeInterface

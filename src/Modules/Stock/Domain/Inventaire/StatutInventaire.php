@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Inventaire;
+namespace Blobora\Modules\Stock\Domain\Inventaire;
 
 enum StatutInventaire: string
 {

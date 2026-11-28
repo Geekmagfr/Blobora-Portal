@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock;
+namespace Blobora\Modules\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Role;
 
 /** Permissions du module Stock (préfixe « stock. »). */
 final class Permissions
@@ -114,7 +114,7 @@ final class Permissions
     {
         return [
             Role::Lecteur->value => [self::OBJET_CONSULTER, self::INTERVENTION_CONSULTER, self::ARTICLE_CONSULTER, self::REGROUPEMENT_CONSULTER],
-            Role::Benevole->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER, self::ARTICLE_GERER, self::INVENTAIRE_POINTER],
+            Role::Contributeur->value => [self::OBJET_CREER, self::OBJET_MODIFIER, self::OBJET_DEPLACER, self::PHOTO_GERER, self::OBJET_EXPORTER, self::CONFIE_GERER, self::PRET_CONSULTER, self::PRET_CREER, self::INTERVENTION_GERER, self::ARTICLE_GERER, self::INVENTAIRE_POINTER],
             Role::Gestionnaire->value => [self::REFERENTIELS_GERER, self::CONFIE_DON, self::SORTIE_GERER, self::REGROUPEMENT_GERER, self::INVENTAIRE_CLOTURER, self::STATISTIQUES_CONSULTER],
         ];
     }

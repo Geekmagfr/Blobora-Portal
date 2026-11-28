@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Tiers;
+namespace Blobora\Core\Domain\Tiers;
 
 /** Personne physique ou organisation (SPECIFICATION.md §8). Données personnelles. */
 final readonly class Tiers

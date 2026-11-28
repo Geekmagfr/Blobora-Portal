@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Maintenance;
+namespace Blobora\Modules\Stock\Maintenance;
 
-use PortailAsso\Core\Domain\Maintenance\ControleInterface;
-use PortailAsso\Core\Domain\Maintenance\Ecarts;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Modules\Stock\Domain\Article\ReglesArticle;
-use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
-use PortailAsso\Modules\Stock\Service\GestionArticles;
+use Blobora\Core\Domain\Maintenance\ControleInterface;
+use Blobora\Core\Domain\Maintenance\Ecarts;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Modules\Stock\Domain\Article\ReglesArticle;
+use Blobora\Modules\Stock\Infrastructure\ArticleDepot;
+use Blobora\Modules\Stock\Service\GestionArticles;
 
 /**
  * Quantités de pièces par lieu comparées à la somme de leurs mouvements

@@ -1,12 +1,12 @@
 /*
- * Service worker de portail-asso (ARCHITECTURE.md : « réseau d'abord »).
+ * Service worker de Blobora (ARCHITECTURE.md : « réseau d'abord »).
  * Seules les ressources statiques (/assets/) et la page hors ligne sont gardées
  * en cache : aucune page de données n'est conservée sur l'appareil (fiches,
  * personnes). Sans réseau, une navigation affiche la page « hors ligne ».
  */
 'use strict';
 
-const CACHE = 'portail-asso-__VERSION__';
+const CACHE = 'blobora-__VERSION__';
 const PRECHARGE = ['/hors-ligne', '/assets/css/portail.css', '/assets/js/pwa.js'];
 
 self.addEventListener('install', (evenement) => {
@@ -16,7 +16,7 @@ self.addEventListener('install', (evenement) => {
 self.addEventListener('activate', (evenement) => {
     evenement.waitUntil(
         caches.keys()
-            .then((noms) => Promise.all(noms.filter((nom) => nom.startsWith('portail-asso-') && nom !== CACHE).map((nom) => caches.delete(nom))))
+            .then((noms) => Promise.all(noms.filter((nom) => (nom.startsWith('blobora-') || nom.startsWith('portail-asso-')) && nom !== CACHE).map((nom) => caches.delete(nom))))
             .then(() => self.clients.claim()),
     );
 });

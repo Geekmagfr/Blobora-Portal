@@ -2,7 +2,7 @@
 titre: Annuler un encaissement
 resume: Corriger une erreur sans effacer la trace : l'encaissement reste visible, barré, avec son motif.
 ordre: 20
-role_min: benevole
+role_min: contributeur
 routes: [caisse.encaissements.fiche]
 mots_cles: [erreur, annulation, corriger, faute de frappe, rembourser]
 ---

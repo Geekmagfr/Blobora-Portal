@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Taches;
+namespace Blobora\Core\Taches;
 
-use PortailAsso\Core\Service\EvenementsDiffuses;
+use Blobora\Core\Service\EvenementsDiffuses;
 
 /** Réessaie les événements diffusés en attente, puis purge les anciens (ADR 0024). */
 final class EnvoiEvenements implements TacheInterface

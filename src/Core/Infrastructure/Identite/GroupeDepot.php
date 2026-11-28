@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Identite;
+namespace Blobora\Core\Infrastructure\Identite;
 
-use PortailAsso\Core\Domain\Identite\Groupe;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Domain\Identite\Groupe;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /** Tables `groupes` et `groupes_membres` (migration core/0011). */
 final class GroupeDepot

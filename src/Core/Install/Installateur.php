@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Install;
+namespace Blobora\Core\Install;
 
-use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
-use PortailAsso\Core\Infrastructure\Persistence\MigrationException;
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Infrastructure\Logger\FichierLogger;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Infrastructure\Persistence\MigrationException;
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 
 /**
  * Exécute l'installation étape par étape (INSTALLATION.md §6).
@@ -208,7 +208,7 @@ final class Installateur
                 'mot_de_passe' => $d->dbMotDePasse,
             ],
         ];
-        $contenu = "<?php\n\n// portail-asso — configuration écrite par l'assistant d'installation le "
+        $contenu = "<?php\n\n// Blobora — configuration écrite par l'assistant d'installation le "
             .gmdate('Y-m-d H:i:s')." UTC.\n// Contient des secrets : ne jamais publier, ne jamais commiter.\n\nreturn "
             .var_export($config, true).";\n";
 
@@ -272,7 +272,7 @@ final class Installateur
     private function etapeParametres(Connexion $connexion, DonneesInstallation $d): ResultatEtape
     {
         $valeurs = [
-            'association.nom' => $d->association,
+            'portail.nom' => $d->nomPortail,
             'modules.actifs' => $d->modules,
             'app.version_schema' => Kernel::VERSION,
             'public.actif' => false,

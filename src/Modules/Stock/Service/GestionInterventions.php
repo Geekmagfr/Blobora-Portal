@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Listes\ValeurListe;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Domain\DisponibiliteCalculator;
-use PortailAsso\Modules\Stock\Domain\EtapeConfie;
-use PortailAsso\Modules\Stock\Domain\FaitsDisponibilite;
-use PortailAsso\Modules\Stock\Domain\Intervention\Intervention;
-use PortailAsso\Modules\Stock\Domain\Intervention\ReglesIntervention;
-use PortailAsso\Modules\Stock\Domain\Intervention\SaisieIntervention;
-use PortailAsso\Modules\Stock\Domain\Intervention\StatutIntervention;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
+use Blobora\Core\Domain\Listes\ValeurListe;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Domain\DisponibiliteCalculator;
+use Blobora\Modules\Stock\Domain\EtapeConfie;
+use Blobora\Modules\Stock\Domain\FaitsDisponibilite;
+use Blobora\Modules\Stock\Domain\Intervention\Intervention;
+use Blobora\Modules\Stock\Domain\Intervention\ReglesIntervention;
+use Blobora\Modules\Stock\Domain\Intervention\SaisieIntervention;
+use Blobora\Modules\Stock\Domain\Intervention\StatutIntervention;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Infrastructure\InterventionDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\PretDepot;
 
 /**
  * Interventions (SPECIFICATION.md §10, ACCEPTANCE_TESTS phase 11) : signaler un

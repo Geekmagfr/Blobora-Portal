@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Champ\DefinitionChamp;
-use PortailAsso\Core\Domain\Champ\TypeChamp;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Service\ChampsPersonnalises;
-use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
-use PortailAsso\Modules\Stock\Infrastructure\CibleChampsStock;
-use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
-use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\FiltresChamps;
-use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
+use Blobora\Core\Domain\Champ\DefinitionChamp;
+use Blobora\Core\Domain\Champ\TypeChamp;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Service\ChampsPersonnalises;
+use Blobora\Modules\Stock\Infrastructure\CategorieDepot;
+use Blobora\Modules\Stock\Infrastructure\CibleChampsStock;
+use Blobora\Modules\Stock\Infrastructure\CiblesChampsStock;
+use Blobora\Modules\Stock\Infrastructure\FamilleDepot;
+use Blobora\Modules\Stock\Infrastructure\FiltresChamps;
+use Blobora\Modules\Stock\Infrastructure\LieuDepot;
 
 /**
  * Champs personnalisés des fiches du Stock (SPECIFICATION.md §7.1, §14) : ce que

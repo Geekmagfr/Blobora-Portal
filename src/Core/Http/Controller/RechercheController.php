@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Module\ResultatRecherche;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\Navigation;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Module\ResultatRecherche;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\Navigation;
 use Psr\Log\LoggerInterface;
 
 /**

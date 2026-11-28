@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Console;
+namespace Blobora\Core\Kernel\Console;
 
 /** Commande `bin/console` déclarée par un module (nom préfixé : « stock:… »). */
 interface CommandeInterface

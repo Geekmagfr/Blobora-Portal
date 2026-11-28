@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Fichier;
+namespace Blobora\Core\Domain\Fichier;
 
 final class Fichier
 {

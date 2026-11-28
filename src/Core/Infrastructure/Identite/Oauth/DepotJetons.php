@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Identite\Oauth;
+namespace Blobora\Core\Infrastructure\Identite\Oauth;
 
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Service\Identite\SujetOpaque;
 use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Exception\UniqueTokenIdentifierConstraintViolationException;
 use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Service\Identite\SujetOpaque;
 
 /** Jetons d'accès (`oidc_jetons`), utilisés par l'application pour lire `userinfo`. */
 final class DepotJetons implements AccessTokenRepositoryInterface

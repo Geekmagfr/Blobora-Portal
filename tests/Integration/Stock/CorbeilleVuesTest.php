@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Service\GestionCorbeille;
-use PortailAsso\Tests\Support\Images;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Service\GestionCorbeille;
+use Blobora\Tests\Support\Images;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS phase 16 — corbeille : mise à la corbeille (bénévole),
@@ -74,7 +74,7 @@ final class CorbeilleVuesTest extends StockInstalle
 
     public function testCorbeilleRestaurationEtSuppressionDefinitive(): void
     {
-        $benevole = $this->connecter('bernard', Role::Benevole, '192.0.2.171');
+        $benevole = $this->connecter('bernard', Role::Contributeur, '192.0.2.171');
         $code = $this->objet($benevole, 'Vélo saisi en double');
         $id = $this->idDeObjet($code);
         $sources = $this->racine->chemin.'/sources';
@@ -155,7 +155,7 @@ final class CorbeilleVuesTest extends StockInstalle
     public function testArticlesKitsEtPurgeAutomatique(): void
     {
         $gestion = $this->gestionnaire('/objets');
-        $benevole = $this->connecter('bernard', Role::Benevole, '192.0.2.172');
+        $benevole = $this->connecter('bernard', Role::Contributeur, '192.0.2.172');
 
         // Article : caché à la corbeille, quantités restaurées avec lui, effacées par la purge.
         $benevole->get('/articles/nouveau');
@@ -210,8 +210,8 @@ final class CorbeilleVuesTest extends StockInstalle
 
     public function testVuesEnregistrees(): void
     {
-        $bernard = $this->connecter('bernard', Role::Benevole, '192.0.2.174');
-        $claire = $this->connecter('claire', Role::Benevole, '192.0.2.175');
+        $bernard = $this->connecter('bernard', Role::Contributeur, '192.0.2.174');
+        $claire = $this->connecter('claire', Role::Contributeur, '192.0.2.175');
         $etat = $this->valeurId('stock.etat', 'a_reparer');
         $filtres = '/objets?famille=velo&etat='.$etat.'&page=3';
 

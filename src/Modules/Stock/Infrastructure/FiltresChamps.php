@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Domain\Champ\DefinitionChamp;
-use PortailAsso\Core\Domain\Champ\TypeChamp;
+use Blobora\Core\Domain\Champ\DefinitionChamp;
+use Blobora\Core\Domain\Champ\TypeChamp;
 
 /**
  * Filtres sur les champs personnalisés filtrables (SPECIFICATION.md §14) :

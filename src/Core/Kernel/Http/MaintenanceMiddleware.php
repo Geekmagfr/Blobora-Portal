@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Http;
+namespace Blobora\Core\Kernel\Http;
 
-use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
-use PortailAsso\Core\Kernel\Vues;
+use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Kernel\Vues;
 use Psr\Log\LoggerInterface;
 
 /**

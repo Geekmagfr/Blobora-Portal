@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel;
+namespace Blobora\Core\Kernel;
 
 /**
  * Limites d'envoi de fichiers imposées par PHP (`upload_max_filesize`,

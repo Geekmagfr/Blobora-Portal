@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Install;
+namespace Blobora\Core\Install;
 
 /**
  * Échec d'une étape : le message est une clé de traduction compréhensible par

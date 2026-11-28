@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Accueil;
+namespace Blobora\Modules\Adherents\Accueil;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\AFaireInterface;
-use PortailAsso\Core\Kernel\Module\ElementAFaire;
-use PortailAsso\Core\Kernel\Module\Urgence;
-use PortailAsso\Modules\Adherents\Infrastructure\AdhesionDepot;
-use PortailAsso\Modules\Adherents\Permissions;
-use PortailAsso\Modules\Adherents\Service\ReglagesAdherents;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\AFaireInterface;
+use Blobora\Core\Kernel\Module\ElementAFaire;
+use Blobora\Core\Kernel\Module\Urgence;
+use Blobora\Modules\Adherents\Infrastructure\AdhesionDepot;
+use Blobora\Modules\Adherents\Permissions;
+use Blobora\Modules\Adherents\Service\ReglagesAdherents;
 
 /** « À renouveler » pour les gestionnaires : adhésions qui expirent bientôt ou depuis moins de 3 mois. */
 final class AFaireAdherents implements AFaireInterface

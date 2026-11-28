@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Kernel;
+namespace Blobora\Tests\Unit\Kernel;
 
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
+use Blobora\Tests\Support\RacineTemporaire;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
-use PortailAsso\Tests\Support\RacineTemporaire;
 
 /** ACCEPTANCE_TESTS 1.4, 1.5, 1.7, 1.10, 1.11 — comportement HTTP du noyau. */
 final class KernelTest extends TestCase
@@ -56,7 +56,7 @@ final class KernelTest extends TestCase
         $reponse = $this->kernel(modules: ['essai'])->handle(Request::creer('GET', '/inexistant'));
 
         self::assertStringContainsString('<html lang="fr">', $reponse->corps());
-        self::assertStringContainsString('portail-asso', $reponse->corps());
+        self::assertStringContainsString('Blobora', $reponse->corps());
         self::assertNotNull($reponse->entete('Content-Security-Policy'));
         self::assertSame('DENY', $reponse->entete('X-Frame-Options'));
     }
@@ -204,7 +204,7 @@ final class KernelTest extends TestCase
         $reponse = $this->kernel(modules: ['essai'])->handle(Request::creer('GET', '/sante'));
 
         self::assertSame(200, $reponse->statut());
-        self::assertSame(['application' => 'portail-asso', 'version' => Kernel::VERSION, 'modules' => ['essai']], json_decode($reponse->corps(), true));
+        self::assertSame(['application' => 'blobora', 'version' => Kernel::VERSION, 'modules' => ['essai']], json_decode($reponse->corps(), true));
         self::assertSame('no-store', $reponse->entete('Cache-Control'));
     }
 }

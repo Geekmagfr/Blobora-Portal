@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Http;
+namespace Blobora\Modules\Stock\Http;
 
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\ConsultationPublique;
-use PortailAsso\Modules\Stock\Infrastructure\CataloguePublicDepot;
-use PortailAsso\Modules\Stock\Service\CataloguePublic;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\ConsultationPublique;
+use Blobora\Modules\Stock\Infrastructure\CataloguePublicDepot;
+use Blobora\Modules\Stock\Service\CataloguePublic;
 
 /**
  * Pages publiques du stock (SPECIFICATION.md §18) : `/public/objets` et

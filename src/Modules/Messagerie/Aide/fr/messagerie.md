@@ -1,14 +1,14 @@
 ---
-titre: Ouvrir la messagerie de l'association
+titre: Ouvrir la messagerie
 resume: La messagerie est Nextcloud Talk : on s'y connecte avec son compte du portail.
 ordre: 10
-role_min: benevole
+role_min: contributeur
 routes: [messagerie.ouvrir]
 mots_cles: [talk, nextcloud, discussion, conversation, chat, appel, onglet]
 ---
 Touchez **Messagerie** (dans la barre du bas sur téléphone) : Talk s'affiche **dans le portail**. L'en-tête et la barre du bas restent visibles, pour revenir au Stock ou à l'accueil d'un geste. Vous êtes connecté avec votre compte du portail : pas de second mot de passe à retenir. Les appels audio et vidéo fonctionnent aussi dans le portail.
 
-Vous y retrouvez les conversations de vos groupes (Bénévoles, Atelier, Bureau…), selon votre rôle et les groupes dont vous faites partie.
+Vous y retrouvez les conversations de vos groupes ([[Contributeur:pluriel]], Atelier, Bureau…), selon votre rôle et les groupes dont vous faites partie.
 
 ::: astuce
 Sur téléphone, l'application Nextcloud Talk peut aussi se connecter avec le compte du portail.

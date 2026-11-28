@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Console;
+namespace Blobora\Modules\Stock\Console;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Kernel\Console\CommandeInterface;
-use PortailAsso\Core\Kernel\Environnement;
-use PortailAsso\Core\Kernel\Kernel;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Kernel\Console\CommandeInterface;
+use Blobora\Core\Kernel\Environnement;
+use Blobora\Core\Kernel\Kernel;
 
 /**
  * `bin/console stock:fixtures-objets 5000` : génère un jeu d'objets de test pour

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain;
+namespace Blobora\Core\Domain;
 
 /** Codes techniques stables déduits d'un libellé (« Très bon » → « tres_bon »). */
 final class Codes

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Aide;
+namespace Blobora\Core\Domain\Aide;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /** Sans module Aide : aucun bouton, aucun lien d'aide. */
 final class AucuneAide implements FournisseurAideInterface

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Messagerie;
+namespace Blobora\Tests\Unit\Messagerie;
 
+use Blobora\Modules\Messagerie\Talk\CadreNextcloud;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Messagerie\Talk\CadreNextcloud;
 
 /** Talk affiché dans le portail (phase 30, ADR 0028) : adresse du cadre et lecture de la politique de Nextcloud. */
 final class CadreNextcloudTest extends TestCase

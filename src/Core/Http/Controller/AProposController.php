@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Vues;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Vues;
 
 /**
  * Page « À propos » (ACCEPTANCE_TESTS 7.4) : versions du portail et des modules
- * actifs, association, auteurs, licence, journal des modifications. Réservée
+ * actifs, nom du portail, auteurs, licence, journal des modifications. Réservée
  * aux comptes connectés (les numéros de version ne sont pas affichés au public).
  */
 final class AProposController extends ControleurAbstrait

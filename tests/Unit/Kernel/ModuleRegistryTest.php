@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Kernel;
+namespace Blobora\Tests\Unit\Kernel;
 
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Tests\Fixtures\ModuleDependant\Module as ModuleDependant;
+use Blobora\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Tests\Fixtures\ModuleDependant\Module as ModuleDependant;
-use PortailAsso\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
 
 /** ACCEPTANCE_TESTS 1.10 — découverte et activation des modules. */
 final class ModuleRegistryTest extends TestCase

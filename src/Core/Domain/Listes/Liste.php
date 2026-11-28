@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Listes;
+namespace Blobora\Core\Domain\Listes;
 
 /** Liste de valeurs administrable (états, destinations, qualités…). */
 final readonly class Liste

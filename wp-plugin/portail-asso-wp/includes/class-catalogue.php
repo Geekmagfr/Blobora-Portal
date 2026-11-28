@@ -1,6 +1,6 @@
 <?php
 /**
- * Shortcode [pa_stock] et bloc « Catalogue portail-asso ».
+ * Shortcode [pa_stock] et bloc « Catalogue Blobora ».
  *
  * @package PortailAssoWp
  */

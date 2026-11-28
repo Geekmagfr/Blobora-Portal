@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents;
+namespace Blobora\Modules\Adherents;
 
-use PortailAsso\Core\Domain\Adhesion\AdhesionsInterface;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
-use PortailAsso\Modules\Adherents\Accueil\AFaireAdherents;
-use PortailAsso\Modules\Adherents\Accueil\TuileAdherents;
-use PortailAsso\Modules\Adherents\Http\AdherentsController;
-use PortailAsso\Modules\Adherents\Http\AnnuaireController;
-use PortailAsso\Modules\Adherents\Http\ReglagesAdherentsController;
-use PortailAsso\Modules\Adherents\Infrastructure\LiensTiersAdherents;
-use PortailAsso\Modules\Adherents\Service\LiaisonAdhesion;
-use PortailAsso\Modules\Adherents\Service\StatutsAdhesion;
-use PortailAsso\Modules\Adherents\Taches\NettoyageAnnuaire;
-use PortailAsso\Modules\Caisse\ContributeurCaisseInterface;
+use Blobora\Core\Domain\Adhesion\AdhesionsInterface;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Modules\Adherents\Accueil\AFaireAdherents;
+use Blobora\Modules\Adherents\Accueil\TuileAdherents;
+use Blobora\Modules\Adherents\Http\AdherentsController;
+use Blobora\Modules\Adherents\Http\AnnuaireController;
+use Blobora\Modules\Adherents\Http\ReglagesAdherentsController;
+use Blobora\Modules\Adherents\Infrastructure\LiensTiersAdherents;
+use Blobora\Modules\Adherents\Service\LiaisonAdhesion;
+use Blobora\Modules\Adherents\Service\StatutsAdhesion;
+use Blobora\Modules\Adherents\Taches\NettoyageAnnuaire;
+use Blobora\Modules\Caisse\ContributeurCaisseInterface;
 
 /**
  * Module Adhérents (modules/adherents/SPECIFICATION.md §4) : adhésions de 12 mois

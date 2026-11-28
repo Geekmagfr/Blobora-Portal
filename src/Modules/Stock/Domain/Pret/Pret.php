@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Pret;
+namespace Blobora\Modules\Stock\Domain\Pret;
 
 /** Prêt à un tiers, d'un ou plusieurs objets (une ligne par objet). */
 final readonly class Pret

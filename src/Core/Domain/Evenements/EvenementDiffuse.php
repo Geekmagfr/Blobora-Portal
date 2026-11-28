@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Evenements;
+namespace Blobora\Core\Domain\Evenements;
 
 /**
  * Événement à diffuser (SPECIFICATION.md §17.3) : jamais de donnée personnelle,

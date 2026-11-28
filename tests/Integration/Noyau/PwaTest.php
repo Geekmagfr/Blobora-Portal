@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Noyau;
+namespace Blobora\Tests\Integration\Noyau;
 
-use PortailAsso\Tests\Support\Images;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Tests\Support\Images;
+use Blobora\Tests\Support\PortailInstalle;
 
 /**
  * ACCEPTANCE_TESTS phase 22 — application installable (PWA) : manifeste au nom
@@ -37,7 +37,7 @@ final class PwaTest extends PortailInstalle
         self::assertSame(200, $sw->statut());
         self::assertSame('text/javascript; charset=utf-8', $sw->entete('Content-Type'));
         self::assertSame('/', $sw->entete('Service-Worker-Allowed'));
-        self::assertStringContainsString("const CACHE = 'portail-asso-".\PortailAsso\Core\Kernel\Kernel::VERSION."'", $sw->corps());
+        self::assertStringContainsString("const CACHE = 'blobora-".\Blobora\Core\Kernel\Kernel::VERSION."'", $sw->corps());
         self::assertStringContainsString("url.pathname.startsWith('/assets/')", $sw->corps(), 'seules les ressources statiques sont mises en cache');
 
         $horsLigne = $visiteur->get('/hors-ligne');
@@ -51,10 +51,10 @@ final class PwaTest extends PortailInstalle
         // Nom et logo de l'association (décision du 21/11/2026).
         $admin = $this->navigateur(ip: '192.0.2.222');
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        $admin->get('/admin/parametres/association');
+        $admin->get('/admin/parametres/portail');
         $sources = $this->racine->chemin.'/sources';
         mkdir($sources);
-        self::assertSame(303, $admin->televerser('/admin/parametres/association', ['association' => 'Léognan en transition'], ['logo' => Images::png($sources, 600, 300)], '/admin/parametres/association')->statut());
+        self::assertSame(303, $admin->televerser('/admin/parametres/portail', ['nom' => 'Léognan en transition'], ['logo' => Images::png($sources, 600, 300)], '/admin/parametres/portail')->statut());
         $donnees = json_decode($visiteur->get('/manifest.webmanifest')->corps(), true);
         self::assertSame(['Léognan en transition', 'Léognan en…'], [$donnees['name'], $donnees['short_name']]);
         $logo = $visiteur->get('/pwa/icone-192.png')->corps();
@@ -73,7 +73,7 @@ final class PwaTest extends PortailInstalle
         $accueil = $nav->get('/')->corps();
         // Bandeau caché tant que le script ne l'a pas jugé utile (téléphone, pas installé, pas écarté).
         self::assertMatchesRegularExpression('#<section class="bandeau-installation" data-installation-bandeau hidden#', $accueil);
-        self::assertStringContainsString('L&#039;app de l&#039;asso sur votre smartphone', $accueil);
+        self::assertStringContainsString('Le portail sur votre smartphone', $accueil);
         self::assertStringContainsString('<a class="bouton" href="/app" data-installation-ouvrir>', $accueil, 'sans script : la page /app');
         self::assertStringContainsString('<dialog class="fenetre-installation" data-installation-fenetre', $accueil);
         self::assertStringContainsString('<meta name="apple-mobile-web-app-capable" content="yes">', $accueil);

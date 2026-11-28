@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Public\PublicationInterface;
-use PortailAsso\Core\Domain\Public\ReglesConsultationPublique;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\ConsultationPublique;
-use PortailAsso\Core\Service\Publications;
+use Blobora\Core\Domain\Public\PublicationInterface;
+use Blobora\Core\Domain\Public\ReglesConsultationPublique;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\ConsultationPublique;
+use Blobora\Core\Service\Publications;
 
 /**
  * Réglages de la consultation publique (/admin/public, administrateur) et
@@ -70,7 +70,7 @@ final class ConsultationPubliqueController extends ControleurAbstrait
     public function sante(Request $requete): Response
     {
         return Response::json([
-            'application' => 'portail-asso',
+            'application' => 'blobora',
             'api' => 'v1',
             'version' => Kernel::VERSION,
             'publications' => array_map(static fn (PublicationInterface $p): string => $p->code(), $this->publications->toutes()),

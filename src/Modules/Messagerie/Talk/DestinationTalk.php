@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie\Talk;
+namespace Blobora\Modules\Messagerie\Talk;
 
-use PortailAsso\Core\Domain\Evenements\DestinationInterface;
-use PortailAsso\Core\Domain\Evenements\EvenementDiffuse;
-use PortailAsso\Modules\Messagerie\Infrastructure\DiffusionDepot;
-use PortailAsso\Modules\Messagerie\Service\ReglagesMessagerie;
+use Blobora\Core\Domain\Evenements\DestinationInterface;
+use Blobora\Core\Domain\Evenements\EvenementDiffuse;
+use Blobora\Modules\Messagerie\Infrastructure\DiffusionDepot;
+use Blobora\Modules\Messagerie\Service\ReglagesMessagerie;
 
 /**
  * Diffusion des événements dans les conversations Nextcloud Talk choisies

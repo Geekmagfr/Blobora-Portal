@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /** Famille d'objets (Vélo, Accessoire…), qui fixe le préfixe des codes : VELO-000123. */
 final readonly class Famille

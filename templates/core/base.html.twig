@@ -9,7 +9,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#1f6b45">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="{{ association.nom ?? t('core.portail.nom') }}">
+    <meta name="apple-mobile-web-app-title" content="{{ instance.nom ?? t('core.portail.nom') }}">
     <link rel="stylesheet" href="{{ ressource('/assets/css/portail.css') }}">
     <script src="{{ ressource('/assets/js/pwa.js') }}" defer></script>
 </head>
@@ -19,8 +19,8 @@
     {% set avec_navigation = navigation.espaces is defined and (navigation.espaces is not empty or navigation.administration) %}
     <header class="entete">
         <a class="entete__marque" href="/">
-            {%- if association.logo %}<img class="entete__logo" src="/media/{{ association.logo }}/miniature" alt="" width="40" height="40">{% endif -%}
-            <span>{{ association.nom ?? t('core.portail.nom') }}</span>
+            {%- if instance.logo %}<img class="entete__logo" src="/media/{{ instance.logo }}/miniature" alt="" width="40" height="40">{% endif -%}
+            <span>{{ instance.nom ?? t('core.portail.nom') }}</span>
         </a>
         {% if navigation.recherche ?? false %}
             <form class="recherche-globale" method="get" action="/recherche" role="search">
@@ -55,7 +55,7 @@
             </details>
         {% endif %}
     </header>
-    {% if association.demo ?? false %}
+    {% if instance.demo ?? false %}
         <p class="bandeau-demo" role="note"><span aria-hidden="true">🧪</span> {{ t('core.demo.bandeau') }}
             {%- if utilisateur and peut('core.demo.gerer') %} <a href="/admin/demo">{{ t('core.demo.gerer') }}</a>{% endif %}</p>
     {% endif %}

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Maintenance;
+namespace Blobora\Core\Service\Maintenance;
 
-use PortailAsso\Core\Domain\Maintenance\ControleInterface;
-use PortailAsso\Core\Domain\Maintenance\Ecarts;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Service\FichierService;
-use PortailAsso\Core\Service\PhotoService;
+use Blobora\Core\Domain\Maintenance\ControleInterface;
+use Blobora\Core\Domain\Maintenance\Ecarts;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Service\FichierService;
+use Blobora\Core\Service\PhotoService;
 
 /**
  * Fichiers référencés en base mais absents de var/uploads (restauration
@@ -74,7 +74,7 @@ final class ControleFichiersAbsents implements ControleInterface
             }
             if ($f['logo']) {
                 $this->connexion->transaction(function () use ($f, $auteur): void {
-                    $this->parametres->ecrire('association.logo', null, $auteur);
+                    $this->parametres->ecrire('portail.logo', null, $auteur);
                     $fichier = $this->fichiers->parUuid($f['uuid']);
                     if (null !== $fichier) {
                         $this->fichiers->dereferencer($fichier);
@@ -96,7 +96,7 @@ final class ControleFichiersAbsents implements ControleInterface
     /** @return list<array{uuid: string, chemin: string, description: string, photos: list<int>, logo: bool}> */
     private function absents(): array
     {
-        $logo = $this->parametres->lire('association.logo');
+        $logo = $this->parametres->lire('portail.logo');
         $absents = [];
         $pdo = $this->connexion->pdo();
         foreach ($pdo->query('SELECT id, uuid, chemin, chemin_miniature FROM fichiers ORDER BY id')->fetchAll() as $ligne) {
@@ -112,7 +112,7 @@ final class ControleFichiersAbsents implements ControleInterface
             $requete->execute(['id' => $ligne['id']]);
             $photos = $requete->fetchAll();
             $estLogo = $logo === $ligne['uuid'];
-            $description = $estLogo ? 'Logo de l\'association' : ([] === $photos ? 'Fichier sans fiche' : 'Photo de '.implode(', ', array_map(
+            $description = $estLogo ? 'Logo du portail' : ([] === $photos ? 'Fichier sans fiche' : 'Photo de '.implode(', ', array_map(
                 static fn (array $p): string => $p['entite_type'].' n° '.$p['entite_id'],
                 $photos,
             )));

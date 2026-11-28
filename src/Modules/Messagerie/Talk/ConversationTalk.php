@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie\Talk;
+namespace Blobora\Modules\Messagerie\Talk;
 
 /**
  * Jeton d'une conversation Talk, saisi tel quel ou extrait de son adresse

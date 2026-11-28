@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Install;
+namespace Blobora\Tests\Unit\Install;
 
+use Blobora\Core\Install\DonneesInstallation;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Install\DonneesInstallation;
 
 /** ACCEPTANCE_TESTS 2.4 — validation des saisies de l'assistant. */
 final class DonneesInstallationTest extends TestCase
@@ -23,7 +23,7 @@ final class DonneesInstallationTest extends TestCase
             'db_base' => 'portail_asso',
             'db_utilisateur' => 'portail',
             'db_mot_de_passe' => 'secret',
-            'association' => 'Léognan en transition',
+            'nom_portail' => 'Léognan en transition',
             'fuseau' => 'Europe/Paris',
             'admin_identifiant' => 'eric',
             'admin_nom' => '',
@@ -84,13 +84,13 @@ final class DonneesInstallationTest extends TestCase
     public function testAutresChamps(): void
     {
         [, $erreurs] = DonneesInstallation::valider($this->saisie([
-            'association' => '',
+            'nom_portail' => '',
             'fuseau' => 'Mars/Olympus',
             'admin_identifiant' => 'a b',
             'modules' => ['inconnu'],
         ]), ['stock']);
 
-        self::assertSame(['association', 'fuseau', 'admin_identifiant', 'modules'], array_values(array_intersect(['association', 'fuseau', 'admin_identifiant', 'modules'], array_keys($erreurs))));
+        self::assertSame(['nom_portail', 'fuseau', 'admin_identifiant', 'modules'], array_values(array_intersect(['nom_portail', 'fuseau', 'admin_identifiant', 'modules'], array_keys($erreurs))));
     }
 
     public function testTypesInattendusNeProvoquentPasDErreurPhp(): void

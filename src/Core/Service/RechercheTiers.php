@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Kernel\Module\RechercheInterface;
-use PortailAsso\Core\Kernel\Module\ResultatRecherche;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Kernel\Module\RechercheInterface;
+use Blobora\Core\Kernel\Module\ResultatRecherche;
 
 /** Tiers dans la recherche globale (ADR 0026) : nom, prénom, courriel, téléphone ; jamais les anonymisés. */
 final class RechercheTiers implements RechercheInterface

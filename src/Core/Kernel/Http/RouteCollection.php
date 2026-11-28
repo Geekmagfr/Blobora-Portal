@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Http;
+namespace Blobora\Core\Kernel\Http;
 
 /**
  * Table de routage. Les modules y déclarent leurs routes via Module::routes().

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
 
 /**
  * Découvre les modules (src/Modules/<Nom>/Module.php), détermine lesquels sont
@@ -38,7 +38,7 @@ final class ModuleRegistry
 
     /**
      * Découverte sur le disque : chaque sous-dossier de src/Modules contenant
-     * Module.php fournit la classe PortailAsso\Modules\<Nom>\Module.
+     * Module.php fournit la classe Blobora\Modules\<Nom>\Module.
      */
     public static function decouvrir(string $dossierModules): self
     {
@@ -50,7 +50,7 @@ final class ModuleRegistry
         sort($dossiers);
         foreach ($dossiers as $fichier) {
             $nom = basename(\dirname($fichier));
-            $classe = 'PortailAsso\\Modules\\'.$nom.'\\Module';
+            $classe = 'Blobora\\Modules\\'.$nom.'\\Module';
             if (!class_exists($classe)) {
                 require_once $fichier;
             }
@@ -460,7 +460,7 @@ final class ModuleRegistry
         return $widgets;
     }
 
-    /** @return list<\PortailAsso\Core\Taches\TacheInterface> */
+    /** @return list<\Blobora\Core\Taches\TacheInterface> */
     public function taches(Container $conteneur): array
     {
         $taches = [];
@@ -476,7 +476,7 @@ final class ModuleRegistry
         return $taches;
     }
 
-    /** @return list<\PortailAsso\Core\Domain\Tiers\LiensTiersInterface> */
+    /** @return list<\Blobora\Core\Domain\Tiers\LiensTiersInterface> */
     public function liensTiers(Container $conteneur): array
     {
         $liens = [];
@@ -487,7 +487,7 @@ final class ModuleRegistry
         return $liens;
     }
 
-    /** @return array<string, \PortailAsso\Core\Domain\Champ\CibleChampsInterface> cibles des modules actifs, par code */
+    /** @return array<string, \Blobora\Core\Domain\Champ\CibleChampsInterface> cibles des modules actifs, par code */
     public function ciblesChamps(Container $conteneur): array
     {
         $cibles = [];
@@ -500,7 +500,7 @@ final class ModuleRegistry
         return $cibles;
     }
 
-    /** @return array<string, \PortailAsso\Core\Domain\Corbeille\CorbeilleInterface> corbeilles des modules actifs, par type */
+    /** @return array<string, \Blobora\Core\Domain\Corbeille\CorbeilleInterface> corbeilles des modules actifs, par type */
     public function corbeilles(Container $conteneur): array
     {
         $corbeilles = [];
@@ -513,7 +513,7 @@ final class ModuleRegistry
         return $corbeilles;
     }
 
-    /** @return list<\PortailAsso\Core\Domain\Maintenance\ControleInterface> contrôles de maintenance des modules actifs */
+    /** @return list<\Blobora\Core\Domain\Maintenance\ControleInterface> contrôles de maintenance des modules actifs */
     public function controles(Container $conteneur): array
     {
         $controles = [];
@@ -524,7 +524,7 @@ final class ModuleRegistry
         return $controles;
     }
 
-    /** @return list<\PortailAsso\Core\Domain\Demo\JeuDemoInterface> jeux de démonstration des modules actifs */
+    /** @return list<\Blobora\Core\Domain\Demo\JeuDemoInterface> jeux de démonstration des modules actifs */
     public function jeuxDemo(Container $conteneur): array
     {
         $jeux = [];
@@ -535,7 +535,7 @@ final class ModuleRegistry
         return $jeux;
     }
 
-    /** @return list<\PortailAsso\Core\Domain\Public\PublicationInterface> publications des modules actifs */
+    /** @return list<\Blobora\Core\Domain\Public\PublicationInterface> publications des modules actifs */
     public function publications(Container $conteneur): array
     {
         $publications = [];
@@ -563,7 +563,7 @@ final class ModuleRegistry
         return array_filter($this->evenements(), static fn (array $e): bool => !($e['interne'] ?? false));
     }
 
-    /** @return list<\PortailAsso\Core\Domain\Evenements\DestinationInterface> */
+    /** @return list<\Blobora\Core\Domain\Evenements\DestinationInterface> */
     public function destinations(Container $conteneur): array
     {
         $destinations = [];
@@ -574,7 +574,7 @@ final class ModuleRegistry
         return $destinations;
     }
 
-    /** @return list<\PortailAsso\Core\Domain\Listes\ReferencesListesInterface> */
+    /** @return list<\Blobora\Core\Domain\Listes\ReferencesListesInterface> */
     public function referencesListes(Container $conteneur): array
     {
         $references = [];

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Champ;
+namespace Blobora\Core\Domain\Champ;
 
 /**
  * Règles de saisie d'une définition de champ (SPECIFICATION.md §7.1).

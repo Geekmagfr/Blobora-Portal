@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie\Service;
+namespace Blobora\Modules\Messagerie\Service;
 
-use PortailAsso\Core\Domain\Identite\ReglesApplication;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Http\ClientHttpInterface;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Securite\Chiffreur;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Service\Identite\Emetteur;
-use PortailAsso\Modules\Messagerie\Infrastructure\DiffusionDepot;
-use PortailAsso\Modules\Messagerie\Talk\CadreNextcloud;
-use PortailAsso\Modules\Messagerie\Talk\ConversationTalk;
+use Blobora\Core\Domain\Identite\ReglesApplication;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Securite\Chiffreur;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Service\Identite\Emetteur;
+use Blobora\Modules\Messagerie\Infrastructure\DiffusionDepot;
+use Blobora\Modules\Messagerie\Talk\CadreNextcloud;
+use Blobora\Modules\Messagerie\Talk\ConversationTalk;
 
 /**
  * Paramètres → Messagerie (modules/messagerie/SPECIFICATION.md §3.1) :

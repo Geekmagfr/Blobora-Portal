@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
 /**
  * Une ligne « À faire » de l'accueil (ADR 0026) : une pastille (étiquette),

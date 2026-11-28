@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /**
  * Règle de calcul de la disponibilité (SPECIFICATION.md §6), par priorité :

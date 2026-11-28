@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
 /**
  * Modules d'autres auteurs rangés dans `extensions/<id>/` (ADR 0037, docs/specifications/modules.md §4).

@@ -4,7 +4,7 @@ resume: Créer un compte, choisir son rôle, donner un mot de passe provisoire, 
 ordre: 20
 role_min: admin
 routes: [core.utilisateurs, core.utilisateurs.fiche, core.utilisateurs.nouveau]
-mots_cles: [utilisateur, compte, bénévole, rôle, mot de passe provisoire]
+mots_cles: [utilisateur, compte, [[contributeur]], rôle, mot de passe provisoire]
 voir_aussi: [core.compte.roles]
 ---
 ## Créer un compte

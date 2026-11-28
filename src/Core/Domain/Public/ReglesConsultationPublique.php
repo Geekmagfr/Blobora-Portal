@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Public;
+namespace Blobora\Core\Domain\Public;
 
 /**
  * Validation des réglages de la consultation publique (SPECIFICATION.md §18).

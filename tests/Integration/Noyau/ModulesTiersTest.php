@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Noyau;
+namespace Blobora\Tests\Integration\Noyau;
 
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureCatalogue;
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureModule;
-use PortailAsso\Core\Kernel\Console\Console;
-use PortailAsso\Core\Kernel\Module\ModuleInterface;
-use PortailAsso\Modules\Aide\Module as ModuleAide;
-use PortailAsso\Modules\Caisse\Module as ModuleCaisse;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
+use Blobora\Core\Kernel\Console\Console;
+use Blobora\Core\Kernel\Module\ModuleInterface;
+use Blobora\Modules\Aide\Module as ModuleAide;
+use Blobora\Modules\Caisse\Module as ModuleCaisse;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 
 /**
  * Phase 43 — modules d'autres auteurs (ADR 0037, docs/specifications/modules.md §4), panneau Détails (§6)
@@ -178,8 +178,8 @@ final class ModulesTiersTest extends PortailInstalle
             'appliquée(s), 0 en attente', 'Services extérieurs contactés : Paheko', '<th scope="col">Bénévole</th>'] as $attendu) {
             self::assertStringContainsString($attendu, $page->corps(), $attendu);
         }
-        self::assertStringContainsString('Notes de version <span class="module-details__compte">(7)</span>', $page->corps(), 'notes de version propres au module (phase 44)');
-        self::assertMatchesRegularExpression('#<strong>Version 1\.5\.0</strong> <span class="notes-version__date">\(28/11/2026\)</span> — Notes de version affichées#u', $page->corps());
+        self::assertStringContainsString('Notes de version <span class="module-details__compte">(8)</span>', $page->corps(), 'notes de version propres au module (phase 44)');
+        self::assertMatchesRegularExpression('#<strong>Version 1\.6\.0</strong> <span class="notes-version__date">\(28/11/2026\)</span> — Devient un module de Blobora#u', $page->corps());
         self::assertStringContainsString('<strong>Version 1.0.0</strong> <span class="notes-version__date">(27/11/2026)</span> — Encaissements numérotés', $page->corps());
         $fragment = $admin->get('/admin/parametres/modules/caisse/details?fragment=1')->corps();
         self::assertStringStartsWith('<div class="module-details">', trim($fragment), 'fragment pour la boîte de dialogue');

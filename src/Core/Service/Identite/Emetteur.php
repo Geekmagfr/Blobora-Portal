@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Identite;
+namespace Blobora\Core\Service\Identite;
 
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Environnement;
-use PortailAsso\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Environnement;
+use Blobora\Core\Kernel\Http\Request;
 
 /**
  * Identité publique du fournisseur (« iss ») : l'adresse du portail réglée à

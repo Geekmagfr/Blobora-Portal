@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Stock\Domain\Regroupement\Regroupement;
-use PortailAsso\Modules\Stock\Domain\Regroupement\StatutRegroupement;
-use PortailAsso\Modules\Stock\Domain\Regroupement\TypeRegroupement;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Stock\Domain\Regroupement\Regroupement;
+use Blobora\Modules\Stock\Domain\Regroupement\StatutRegroupement;
+use Blobora\Modules\Stock\Domain\Regroupement\TypeRegroupement;
 
 /**
  * Tables `stock_regroupements` et `stock_regroupements_objets` (DATABASE.md §9).

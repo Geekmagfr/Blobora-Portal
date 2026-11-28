@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Service;
+namespace Blobora\Modules\Caisse\Service;
 
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Modules\Caisse\ContributeurCaisseInterface;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Modules\Caisse\ContributeurCaisseInterface;
 
 /** Liaisons déclarées par les modules actifs, résolues au moment d'une annulation. */
 final class LiaisonsCaisse

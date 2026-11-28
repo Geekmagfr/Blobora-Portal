@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Domain;
+namespace Blobora\Tests\Unit\Domain;
 
+use Blobora\Core\Domain\Tiers\ReglesTiers;
+use Blobora\Core\Domain\Tiers\TypeTiers;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Domain\Tiers\ReglesTiers;
-use PortailAsso\Core\Domain\Tiers\TypeTiers;
 
 /** ACCEPTANCE_TESTS 8.1 — validation d'un tiers (minimisation, information RGPD). */
 final class ReglesTiersTest extends TestCase

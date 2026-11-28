@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Domain\Champ\CibleChampsInterface;
-use PortailAsso\Core\Domain\Champ\DefinitionChamp;
-use PortailAsso\Core\Domain\Champ\ReglesDefinition;
-use PortailAsso\Core\Domain\Champ\TypeChamp;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Kernel\Traducteur;
+use Blobora\Core\Domain\Champ\CibleChampsInterface;
+use Blobora\Core\Domain\Champ\DefinitionChamp;
+use Blobora\Core\Domain\Champ\ReglesDefinition;
+use Blobora\Core\Domain\Champ\TypeChamp;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Kernel\Traducteur;
 
 /**
  * Cibles des champs personnalisés du module Stock (SPECIFICATION.md §7.1) :

@@ -4,6 +4,23 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 45 — Blobora : noyau neutre et vocabulaire adaptable (version 1.15.0)
+- **Le portail s'appelle Blobora** (ADR 0039). Le nom vient du blob, organisme sans forme fixe qui s'adapte à son environnement, et du latin *ōra*, le rivage. Devise : « Un noyau. Des modules. Une infinité de formes. »
+  - Page **À propos** : présentation courte. Le texte complet est dans `docs/PRESENTATION_BLOBORA.md`.
+  - Code : espace de noms `Blobora\`, paquet `geekmagfr/blobora`, archive `blobora-X.Y.Z.zip`, catalogue `blobora.geekmag.fr`, dépôt `Geekmagfr/blobora`.
+  - Plugin WordPress 1.1.0 : nouveaux libellés ; shortcode, bloc et réglages inchangés.
+- **Noyau neutre** :
+  - le rôle Bénévole devient **Contributeur**, identifiant compris (`contributeur`, migration `core/0016`). Le groupe envoyé à Nextcloud devient `role-contributeur` ;
+  - « Nom de l'association » devient **Nom du portail** (Paramètres › Nom et logo, installateur). L'option `--nom` remplace `--association`, qui reste acceptée ;
+  - les phrases du noyau qui parlaient de « l'association » sont reformulées : accueil, PWA, RGPD, consultation publique, aide.
+- **Vocabulaire adaptable** (SPECIFICATION.md §17 bis) :
+  - les textes portent des jetons `[[contributeur]]`, `[[personne:pluriel]]`… ;
+  - avec Adhérents, Stock ou Caisse (champ `vocabulaire` de leur manifeste), le portail dit « Bénévole » et « membre » ;
+  - nouvelle page **Paramètres › Vocabulaire**, où l'administrateur choisit ses propres mots (journalisé) ;
+  - l'aide est recompilée quand le vocabulaire change.
+- La vérification des versions disponibles (catalogue) passe en **phase 46** (version 1.16.0).
+- Noyau 1.15.0 ; Stock 1.9.0, Caisse 1.6.0, Adhérents 1.5.0, Messagerie 1.6.0, Aide 1.4.0 (exigent le noyau `>=1.15 <2`).
+
 ### Phase 44 — Volets et notes de version des modules (version 1.14.0)
 - **Panneau Détails** :
   - chaque section porte un **indicateur de volet**, un petit triangle qui pointe vers le bas quand la section est repliée et vers le haut quand elle est dépliée ;

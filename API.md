@@ -97,7 +97,7 @@ Valeurs pour construire les filtres, limitées aux objets publics :
 ### 1.8. `GET /api/v1/public/sante`
 
 ```json
-{ "application": "portail-asso", "api": "v1", "version": "0.3.0", "publications": ["stock.objets"] }
+{ "application": "blobora", "api": "v1", "version": "0.3.0", "publications": ["stock.objets"] }
 ```
 
 Pour vérifier la connexion depuis le plugin WordPress (401 si la consultation est désactivée).

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Stock;
+namespace Blobora\Tests\Unit\Stock;
 
+use Blobora\Core\Infrastructure\Qr\CodeQr;
+use Blobora\Modules\Stock\Domain\Regroupement\ReglesRegroupement;
+use Blobora\Modules\Stock\Domain\Regroupement\Regroupement;
+use Blobora\Modules\Stock\Domain\Regroupement\TypeRegroupement;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Infrastructure\Qr\CodeQr;
-use PortailAsso\Modules\Stock\Domain\Regroupement\ReglesRegroupement;
-use PortailAsso\Modules\Stock\Domain\Regroupement\Regroupement;
-use PortailAsso\Modules\Stock\Domain\Regroupement\TypeRegroupement;
 
 /** Phase 15 — saisie d'un regroupement, lecture des codes saisis ou scannés, codes lisibles, QR code. */
 final class ReglesRegroupementTest extends TestCase

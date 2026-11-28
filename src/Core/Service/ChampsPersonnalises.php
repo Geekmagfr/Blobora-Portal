@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Champ\CibleChampsInterface;
-use PortailAsso\Core\Domain\Champ\DefinitionChamp;
-use PortailAsso\Core\Domain\Champ\Rendu;
-use PortailAsso\Core\Domain\Champ\TypeChamp;
-use PortailAsso\Core\Domain\Champ\Validateur;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\ChampDepot;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Domain\Champ\CibleChampsInterface;
+use Blobora\Core\Domain\Champ\DefinitionChamp;
+use Blobora\Core\Domain\Champ\Rendu;
+use Blobora\Core\Domain\Champ\TypeChamp;
+use Blobora\Core\Domain\Champ\Validateur;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\ChampDepot;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
 
 /**
  * Service offert aux modules pour les valeurs des champs personnalisés de leurs

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
 /**
  * ACCEPTANCE_TESTS phase 20 — mode démonstration (SPECIFICATION.md §22.5) :
@@ -45,7 +45,7 @@ final class DemoTest extends StockInstalle
         preg_match_all('#<code>(demo-[a-z]+)</code></td><td><code>([a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4})</code>#', $charge->corps(), $comptes, PREG_SET_ORDER);
         self::assertCount(4, $comptes);
         $motsDePasse = array_column($comptes, 2, 1);
-        self::assertSame(['demo-lecteur', 'demo-benevole', 'demo-gestionnaire', 'demo-admin'], array_keys($motsDePasse));
+        self::assertSame(['demo-lecteur', 'demo-contributeur', 'demo-gestionnaire', 'demo-admin'], array_keys($motsDePasse));
         self::assertStringNotContainsString($motsDePasse['demo-admin'], $admin->get('/admin/demo')->corps(), 'affichés une seule fois');
         self::assertSame(4, $this->nombre('SELECT COUNT(*) FROM utilisateurs WHERE is_demo = 1 AND actif = 1'));
 
@@ -75,7 +75,7 @@ final class DemoTest extends StockInstalle
 
         // Les comptes de démo fonctionnent ; ce qu'ils créent est de la démo.
         $demo = $this->navigateur(ip: '192.0.2.202');
-        self::assertSame(303, $demo->connecter('demo-benevole', $motsDePasse['demo-benevole'])->statut());
+        self::assertSame(303, $demo->connecter('demo-contributeur', $motsDePasse['demo-contributeur'])->statut());
         $velo = $this->nombre("SELECT id FROM stock_familles WHERE code = 'velo'");
         $ville = $this->nombre("SELECT id FROM stock_categories WHERE famille_id = ? AND code = 'ville'", [$velo]);
         $lieuDemo = $this->nombre('SELECT MIN(id) FROM stock_lieux WHERE is_demo = 1');
@@ -155,7 +155,7 @@ final class DemoTest extends StockInstalle
 
     public function testReserveeALAdministrateur(): void
     {
-        $this->creerCompte('gaston', \PortailAsso\Core\Domain\Securite\Role::Gestionnaire);
+        $this->creerCompte('gaston', \Blobora\Core\Domain\Securite\Role::Gestionnaire);
         $gestionnaire = $this->navigateur(ip: '192.0.2.204');
         $gestionnaire->connecter('gaston', self::MOT_DE_PASSE);
         self::assertSame(403, $gestionnaire->get('/admin/demo')->statut());

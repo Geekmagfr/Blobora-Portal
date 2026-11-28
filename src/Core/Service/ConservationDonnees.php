@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Domain\Tiers\ConservationTiers;
-use PortailAsso\Core\Domain\Tiers\LiensTiersInterface;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Tiers\ConservationTiers;
+use Blobora\Core\Domain\Tiers\LiensTiersInterface;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
 
 /**
  * Tiers « à anonymiser » (SPECIFICATION.md §21) : ceux dont la durée de

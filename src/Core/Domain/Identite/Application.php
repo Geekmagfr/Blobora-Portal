@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Identite;
+namespace Blobora\Core\Domain\Identite;
 
-use PortailAsso\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Role;
 
 /**
  * Application connectée au fournisseur d'identité du portail (SPECIFICATION.md

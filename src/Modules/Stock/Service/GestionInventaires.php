@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Article\ReglesArticle;
-use PortailAsso\Modules\Stock\Domain\Article\TypeMouvementArticle;
-use PortailAsso\Modules\Stock\Domain\Inventaire\DecisionInventaire;
-use PortailAsso\Modules\Stock\Domain\Inventaire\Inventaire;
-use PortailAsso\Modules\Stock\Domain\Inventaire\StatutInventaire;
-use PortailAsso\Modules\Stock\Domain\Regroupement\ReglesRegroupement;
-use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\InventaireDepot;
-use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Article\ReglesArticle;
+use Blobora\Modules\Stock\Domain\Article\TypeMouvementArticle;
+use Blobora\Modules\Stock\Domain\Inventaire\DecisionInventaire;
+use Blobora\Modules\Stock\Domain\Inventaire\Inventaire;
+use Blobora\Modules\Stock\Domain\Inventaire\StatutInventaire;
+use Blobora\Modules\Stock\Domain\Regroupement\ReglesRegroupement;
+use Blobora\Modules\Stock\Infrastructure\ArticleDepot;
+use Blobora\Modules\Stock\Infrastructure\InventaireDepot;
+use Blobora\Modules\Stock\Infrastructure\LieuDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
 
 /**
  * Inventaire d'un lieu (SPECIFICATION.md §12.3 ; décisions du 20/11/2026, phase 17).

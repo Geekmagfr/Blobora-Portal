@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Domain;
+namespace Blobora\Modules\Aide\Domain;
 
 /**
  * En-tête d'un fichier d'aide, au format restreint (ADR 0034) : une ligne

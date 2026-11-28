@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Http;
+namespace Blobora\Core\Kernel\Http;
 
 /**
  * Pose les en-têtes de sécurité sur toute réponse (SECURITY.md §4).
