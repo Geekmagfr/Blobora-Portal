@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 37 — Nettoyage du noyau (version 1.9.1)
+- **Journal** : les opérations de la Caisse, des Adhérents et de l'ajout d'une qualité s'affichaient en clé brute (`core.journal.types.ajout_caisse`, `modification_tarif`, `qualite_ajoutee`…). Elles ont maintenant un libellé : « Caisse ajoutée », « Tarif modifié », « Écriture renvoyée vers Paheko », « Fiche retirée de l'annuaire »…
+- **Chaque module nomme ses opérations** dans `<module>.journal.types.*`. Le noyau ne garde que les siennes : les 37 opérations du Stock (prêt, entrée en stock, intervention…) et les 2 de la Messagerie quittent `core.php`. Le journal cherche le libellé dans le module de la fiche, puis au noyau, puis dans les autres modules actifs (`LibellesJournal`, fonction de gabarit `operation_journal()`). Sans libellé, il affiche le code rendu lisible, jamais une clé.
+- La fiche « Comptabilité (Paheko) » a son nom dans le journal.
+- **Paramètres dans le journal** : une modification de réglage affichait la clé de traduction (`core.journal.champs.caisse_paheko_comptes_valides`). Chaque module nomme maintenant ses paramètres (`<module>.journal.parametres.*`, « validation de la correspondance des comptes », « adresse de Paheko »…), le noyau les siens (durées de conservation, consultation publique…). Sans libellé, la clé du paramètre s'affiche telle quelle.
+- **Sécurité** : le mot de passe d'API de Paheko (`caisse.paheko.secret`) n'était pas reconnu comme secret, et sa valeur **chiffrée** était recopiée dans le journal. Le masquage reconnaît désormais toute clé dont le dernier segment est `secret`. Les lignes déjà écrites restent (journal en ajout seul) ; elles sont illisibles sans la clé du serveur, mais changez le mot de passe d'API dans Paheko par précaution.
+- **Textes du noyau rendus neutres** : description de l'application installée sur téléphone (« stock, prêts, atelier »), message de l'installation sans module (« le module Stock arrivera… »), présentation de la consultation publique.
+- Les qualités de tiers (Adhérent, Emprunteur, Acquéreur…) restent au noyau (SPECIFICATION.md §8).
+- Test `LibellesJournalTest` : chaque opération écrite par le code a un libellé, et chaque fiche journalisée a son nom. Noyau 1.9.1. Aucune migration.
+
 ### Phase 36 — Aide en ligne (version 1.9.0)
 - **Nouveau module Aide** (actif par défaut à l'installation, désactivable dans Paramètres → Modules) :
   - **bouton ❓ Aide** dans l'en-tête de chaque écran : il ouvre l'article de cet écran dans un panneau (plein écran sur téléphone), sans quitter la page ni perdre une saisie ; touche **?** sur ordinateur ; sans script, c'est un lien vers l'article ;

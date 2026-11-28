@@ -82,6 +82,8 @@ final class PahekoTest extends StockInstalle
         self::assertStringNotContainsString(self::SECRET, $page);
         self::assertStringContainsString('valider la correspondance des comptes', self::texte($page));
         self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM journal WHERE commentaire LIKE ? OR contexte LIKE ?', ['%'.self::SECRET.'%', '%'.self::SECRET.'%']));
+        // Le secret chiffré n'est pas non plus recopié (paramètre « caisse.paheko.secret »).
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE champ = 'caisse.paheko.secret' AND ancienne_valeur IS NULL AND nouvelle_valeur IS NULL"));
         self::assertStringNotContainsString(self::SECRET, (string) @file_get_contents($this->racine->chemin.'/var/http-sortant.jsonl'));
 
         // Vérifier : connexion, exercice, comptes (plan sans 5112 : signalé).

@@ -99,7 +99,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.9.0';
+    public const VERSION = '1.9.1';
 
     private readonly Container $conteneur;
 
@@ -208,6 +208,8 @@ final class Kernel
         // Requêtes sortantes : jamais de réseau pendant les tests (fichier var/http-sortant.jsonl).
         $c->definir(ClientHttpInterface::class, static fn (): ClientHttpInterface => Environnement::Test === $env ? new ClientHttpEnregistre($racine.'/var/http-sortant.jsonl') : new ClientHttp());
         $kernel = $this;
+        // Libellés des opérations du journal : chaque composant nomme les siennes.
+        $c->definir(LibellesJournal::class, static fn (Container $c): LibellesJournal => new LibellesJournal($c->get(Traducteur::class), static fn (): array => $c->get(ModuleRegistry::class)->idsActifs()));
         $c->definir(Vues::class, static function (Container $c) use ($racine, $env, $kernel): Vues {
             $cache = $racine.'/var/cache/twig';
             if (!is_dir($cache) && !@mkdir($cache, 0o750, true)) {
@@ -221,6 +223,7 @@ final class Kernel
             $vues->definirAutorisation(static fn (Utilisateur $u, string $permission): bool => $c->get(Policy::class)->autorise($u, $permission));
             $vues->definirAssociation(static fn (): array => $kernel->association());
             $vues->definirAide(static fn (): FournisseurAideInterface => $c->get(FournisseurAideInterface::class));
+            $vues->definirLibellesJournal(static fn (): LibellesJournal => $c->get(LibellesJournal::class));
             foreach ($c->get(ModuleRegistry::class)->dossiersTemplates() as $id => $dossier) {
                 $vues->ajouterEspaceDeNoms($id, $dossier);
             }

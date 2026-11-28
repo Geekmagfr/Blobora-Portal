@@ -28,10 +28,30 @@ return [
         'configurer' => 'Régler la caisse : caisses, natures, comptes, seuil',
     ],
     'journal' => [
+        'parametres' => [
+            'comptes' => 'comptes des moyens de paiement',
+            'seuil_remise_centimes' => 'seuil de remise en banque (centimes)',
+            'paheko_adresse' => 'adresse de Paheko',
+            'paheko_identifiant' => 'identifiant d\'API de Paheko',
+            'paheko_secret' => 'mot de passe d\'API de Paheko',
+            'paheko_depuis' => 'date de début des envois vers Paheko',
+            'paheko_comptes_valides' => 'validation de la correspondance des comptes',
+        ],
+        'types' => [
+            'ajout_caisse' => 'Caisse ajoutée',
+            'modification_caisse' => 'Caisse modifiée',
+            'caisse_par_defaut' => 'Caisse par défaut changée',
+            'modification_nature' => 'Nature modifiée',
+            'reglages' => 'Réglages de Paheko modifiés',
+            'comptes_valides' => 'Correspondance des comptes validée',
+            'comptes_invalides' => 'Envois vers Paheko suspendus',
+            'renvoi' => 'Écriture renvoyée vers Paheko',
+        ],
         'entites' => [
             'encaissement' => 'Encaissement',
             'remise' => 'Remise en banque',
             'reglages' => 'Réglages de la caisse',
+            'paheko' => 'Comptabilité (Paheko)',
         ],
     ],
     'moyens' => [

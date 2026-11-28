@@ -186,7 +186,7 @@ Pipeline d'une requête : `index.php` → bootstrap (config, PDO, session) → r
 - **Fichiers** : type détecté par `finfo` et ré-encodage de l'image (ce qui neutralise les charges utiles et supprime l'EXIF) ; nom aléatoire ; servis via `/media/{uuid}` qui applique les droits et le cache.
 - **Verrouillage optimiste** : colonne `version` incrémentée à chaque écriture ; `UPDATE … WHERE id = ? AND version = ?` ; 0 ligne affectée → erreur 409 affichée à l'utilisateur.
 - **Installateur** : refuse toute requête si `var/installed.lock` existe ; les routes `/install/*` ne sont même pas enregistrées dans ce cas.
-- **Journalisation** : `JournalWriter` appelé par les services métier dans la **même transaction** que l'écriture ; les contrôleurs n'écrivent jamais directement dans le journal.
+- **Journalisation** : `JournalWriter` appelé par les services métier dans la **même transaction** que l'écriture ; les contrôleurs n'écrivent jamais directement dans le journal. Chaque composant nomme ses fiches (`<composant>.journal.entites.*`), ses champs (`….journal.champs.*`) et ses opérations (`….journal.types.*`) ; le noyau ne nomme que les siens, et `LibellesJournal` choisit le libellé (module de la fiche, noyau, autres modules actifs).
 
 Détail et liste de contrôle dans `SECURITY.md`.
 

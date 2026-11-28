@@ -106,6 +106,14 @@ final class Vues
 
             return null !== $this->aide && $utilisateur instanceof Utilisateur ? ($this->aide)()->url($utilisateur, $cle) : null;
         }, ['needs_context' => true]));
+        // operation_journal('pret', 'stock.pret') → « Prêt » : libellé fourni par le composant (LibellesJournal).
+        $this->twig->addFunction(new TwigFunction('operation_journal', function (string $type, ?string $entiteType = null): string {
+            return null !== $this->libellesJournal ? ($this->libellesJournal)()->operation($type, $entiteType) : $this->traducteur->t('core.journal.types.'.$type);
+        }));
+        // champ_journal('caisse.paheko.adresse', 'parametre') → « adresse de Paheko ».
+        $this->twig->addFunction(new TwigFunction('champ_journal', function (string $champ, ?string $entiteType = null): string {
+            return null !== $this->libellesJournal ? ($this->libellesJournal)()->champ($champ, $entiteType) : $champ;
+        }));
         $this->twig->addGlobal('app', [
             'version' => $this->version,
             'env' => $this->environnement->value,
@@ -133,6 +141,12 @@ final class Vues
     private ?\Closure $vuesEnregistrees = null;
 
     /** @param \Closure(Utilisateur, string): array<int, array<string, mixed>> $vues */
+    /** @param \Closure(): LibellesJournal $libelles */
+    public function definirLibellesJournal(\Closure $libelles): void
+    {
+        $this->libellesJournal = $libelles;
+    }
+
     public function definirVuesEnregistrees(\Closure $vues): void
     {
         $this->vuesEnregistrees = $vues;
@@ -140,6 +154,9 @@ final class Vues
 
     /** @var ?\Closure(): FournisseurAideInterface */
     private ?\Closure $aide = null;
+
+    /** @var (\Closure(): LibellesJournal)|null */
+    private ?\Closure $libellesJournal = null;
 
     /** @param \Closure(): FournisseurAideInterface $aide */
     public function definirAide(\Closure $aide): void
