@@ -414,7 +414,9 @@ form.en-ligne { display: inline-block; margin-left: .5rem; }
     font-size: .75rem; line-height: 1.2; text-align: center; color: var(--couleur-attenue); text-decoration: none; border-radius: var(--rayon); overflow-wrap: anywhere; }
 .barre-basse a span { font-size: 1.25rem; }
 .barre-basse a[aria-current] { color: var(--couleur-primaire); font-weight: 700; background: var(--couleur-succes-fond); }
-.barre-basse__ajouter span { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--couleur-primaire); color: #fff; }
+/* Bouton « Ajouter » : signe + dessiné en blanc sur le disque vert (contraste 6,5:1), plus un émoji gris illisible. */
+.barre-basse__ajouter .barre-basse__plus { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--couleur-primaire); color: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
+.barre-basse__ajouter .barre-basse__plus svg { display: block; }
 body:has(.barre-basse) .pied { padding-bottom: 5.5rem; }
 /* 1.2.1 : sur téléphone, la barre d'enregistrement collée en bas d'un formulaire se place
    au-dessus de la barre du bas au lieu d'être recouverte par elle. */
