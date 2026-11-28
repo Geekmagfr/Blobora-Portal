@@ -109,7 +109,7 @@ final class MessagerieTest extends StockInstalle
         $admin = $this->admin();
         $accueil = $admin->get('/')->corps();
         self::assertStringContainsString('La messagerie n&#039;est pas encore reliée à Nextcloud Talk.', $accueil);
-        self::assertMatchesRegularExpression('#href="/messagerie"[^>]*>\s*<span class="navigation__icone" aria-hidden="true">💬</span> Messagerie\s*</a>#u', $accueil, 'Talk s\'ouvre dans le portail (phase 30) : plus de mention « externe »');
+        self::assertMatchesRegularExpression('#href="/messagerie"[^>]*>\s*<span class="navigation__icone" aria-hidden="true"><svg class="icone-module"[^>]*>.*?</svg></span> Messagerie\s*</a>#us', $accueil, 'Talk s\'ouvre dans le portail (phase 30) : plus de mention « externe »');
         self::assertStringContainsString('href="/admin/messagerie"', $admin->get('/admin')->corps(), 'réglages dans Administration');
 
         $this->configurer($admin);

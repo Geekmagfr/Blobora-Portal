@@ -11,7 +11,7 @@
         <ul class="cartes-liens">
             {% for carte in section.cartes %}
                 <li><a class="carte carte-lien" href="{{ carte.url }}">
-                    <span class="carte-lien__titre"><span aria-hidden="true">{{ carte.icone }}</span> {{ t(carte.libelle) }}</span>
+                    <span class="carte-lien__titre"><span aria-hidden="true">{{ icone_module(carte.module ?? null, 20, '', carte.icone) }}</span> {{ t(carte.libelle) }}</span>
                     {% if carte.resume %}<span class="carte-lien__resume">{{ t(carte.resume) }}</span>{% endif %}
                 </a></li>
             {% endfor %}

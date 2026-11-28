@@ -9,7 +9,7 @@
     {% if actions is not empty %}
         <div class="actions actions-rapides">
             {% for action in actions %}
-                <a class="bouton{{ loop.first ? '' : ' bouton--secondaire' }}" href="{{ action.url }}"><span aria-hidden="true">{{ action.icone }}</span> {{ t(action.libelle) }}</a>
+                <a class="bouton{{ loop.first ? '' : ' bouton--secondaire' }}" href="{{ action.url }}"><span aria-hidden="true">{{ icone_module(action.module ?? null, 20, '', action.icone) }}</span> {{ t(action.libelle) }}</a>
             {% endfor %}
         </div>
     {% endif %}

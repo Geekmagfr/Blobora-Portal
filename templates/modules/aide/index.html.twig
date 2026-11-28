@@ -12,7 +12,7 @@
     <div class="aide-composants">
         {% for c in composants %}
             <section class="carte aide-composant" aria-labelledby="aide-composant-{{ c.id }}">
-                <h2 id="aide-composant-{{ c.id }}"><a href="{{ c.url }}">{% if c.icone %}<span aria-hidden="true">{{ c.icone }}</span> {% endif %}{{ c.titre }}</a></h2>
+                <h2 id="aide-composant-{{ c.id }}"><a href="{{ c.url }}"><span aria-hidden="true">{{ icone_module(c.id, 24, '', c.icone ?? '') }}</span> {{ c.titre }}</a></h2>
                 {% if c.resume %}<p class="note">{{ c.resume }}</p>{% endif %}
                 <ul class="aide-liste">
                     {% for a in c.articles %}
