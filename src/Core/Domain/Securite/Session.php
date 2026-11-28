@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Securite;
+namespace Blobora\Core\Domain\Securite;
 
 final class Session
 {

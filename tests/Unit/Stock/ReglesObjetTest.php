@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Stock;
+namespace Blobora\Tests\Unit\Stock;
 
+use Blobora\Modules\Stock\Domain\ReglesObjet;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Stock\Domain\ReglesObjet;
 
 /** ACCEPTANCE_TESTS 6.4 — validation de la saisie d'un objet, sans base. */
 final class ReglesObjetTest extends TestCase

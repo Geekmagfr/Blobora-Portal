@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Demo\ContexteDemo;
-use PortailAsso\Core\Domain\Demo\JeuDemoInterface;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Domain\Demo\ContexteDemo;
+use Blobora\Core\Domain\Demo\JeuDemoInterface;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 
 /**
  * Mode démonstration (SPECIFICATION.md §22.5, ADR 0021).
@@ -33,7 +33,7 @@ final class GestionDemo
     /** Identifiant des comptes de démo, par rôle. */
     public const COMPTES = [
         'lecteur' => ['demo-lecteur', 'Lecteur (démo)'],
-        'benevole' => ['demo-benevole', 'Bénévole (démo)'],
+        'contributeur' => ['demo-contributeur', 'Contributeur (démo)'],
         'gestionnaire' => ['demo-gestionnaire', 'Gestionnaire (démo)'],
         'admin' => ['demo-admin', 'Administrateur (démo)'],
     ];

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Infrastructure;
+namespace Blobora\Tests\Unit\Infrastructure;
 
+use Blobora\Core\Infrastructure\Persistence\Migration;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Infrastructure\Persistence\Migration;
 
 final class MigrationTest extends TestCase
 {

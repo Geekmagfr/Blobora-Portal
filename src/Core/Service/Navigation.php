@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 
 /**
  * Navigation par espaces (ADR 0026) : Accueil, puis un espace par module actif
@@ -151,7 +151,7 @@ final class Navigation
         return $actions;
     }
 
-    /** @return list<\PortailAsso\Core\Kernel\Module\RechercheInterface> sources que l'utilisateur peut interroger */
+    /** @return list<\Blobora\Core\Kernel\Module\RechercheInterface> sources que l'utilisateur peut interroger */
     public function sourcesRecherche(Utilisateur $utilisateur): array
     {
         $sources = [$this->conteneur->get(RechercheTiers::class), ...$this->modules->recherches($this->conteneur)];

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Article;
+namespace Blobora\Modules\Stock\Domain\Article;
 
 /**
  * Mouvement d'article (SPECIFICATION.md §12.2). La quantité enregistrée est

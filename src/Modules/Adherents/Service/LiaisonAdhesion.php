@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Service;
+namespace Blobora\Modules\Adherents\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Modules\Caisse\Service\LiaisonEncaissementInterface;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Container;
+use Blobora\Modules\Caisse\Service\LiaisonEncaissementInterface;
 
 /** L'annulation de l'encaissement d'une cotisation annule l'adhésion (§4.3). */
 final class LiaisonAdhesion implements LiaisonEncaissementInterface

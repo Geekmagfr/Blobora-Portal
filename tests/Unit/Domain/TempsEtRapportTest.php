@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Domain;
+namespace Blobora\Tests\Unit\Domain;
 
+use Blobora\Core\Domain\Temps\Ecoule;
+use Blobora\Core\Taches\RapportTache;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Domain\Temps\Ecoule;
-use PortailAsso\Core\Taches\RapportTache;
 
 /** Phase 39 : temps écoulé rédigé et comptes rendus de tâches au singulier ou au pluriel. */
 final class TempsEtRapportTest extends TestCase

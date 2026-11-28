@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Widget;
+namespace Blobora\Modules\Stock\Widget;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\WidgetInterface;
-use PortailAsso\Modules\Stock\Infrastructure\TableauDeBordDepot;
-use PortailAsso\Modules\Stock\Permissions;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\WidgetInterface;
+use Blobora\Modules\Stock\Infrastructure\TableauDeBordDepot;
+use Blobora\Modules\Stock\Permissions;
 
 /**
  * Widgets du Stock (ACCEPTANCE_TESTS 7.3). Un seul objet décrit les trois blocs

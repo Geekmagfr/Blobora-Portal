@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\LimitesEnvoi;
-use PortailAsso\Tests\Support\Images;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\LimitesEnvoi;
+use Blobora\Tests\Support\Images;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * Retours du 20/11/2026 sur le VPS : premier lieu créé depuis la fiche, photos
@@ -28,7 +28,7 @@ final class CreationObjetTest extends StockInstalle
     private function benevole(string $ip = '192.0.2.100'): Navigateur
     {
         if (0 === $this->nombre("SELECT COUNT(*) FROM utilisateurs WHERE identifiant = 'bernard'")) {
-            $this->creerCompte('bernard', Role::Benevole);
+            $this->creerCompte('bernard', Role::Contributeur);
         }
         $nav = $this->navigateur(ip: $ip);
         $nav->connecter('bernard', self::MOT_DE_PASSE);

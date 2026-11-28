@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Service\ChampsPersonnalises;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Domain\EtapeConfie;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Domain\SaisieObjet;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Service\ChampsPersonnalises;
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Domain\EtapeConfie;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Domain\SaisieObjet;
 
 /** Table `stock_objets` : lecture, écriture, recherche et filtres. */
 final class ObjetDepot

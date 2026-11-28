@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Identite;
+namespace Blobora\Core\Service\Identite;
 
+use Blobora\Core\Domain\Securite\Utilisateur;
 use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
 
 /**
  * Jeton d'identité OpenID Connect (RS256) : iss, sub opaque, aud, iat, exp,

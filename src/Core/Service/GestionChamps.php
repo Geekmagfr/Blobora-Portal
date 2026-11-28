@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Champ\CibleChampsInterface;
-use PortailAsso\Core\Domain\Champ\DefinitionChamp;
-use PortailAsso\Core\Domain\Champ\ReglesDefinition;
-use PortailAsso\Core\Domain\Codes;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\ChampDepot;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Domain\Champ\CibleChampsInterface;
+use Blobora\Core\Domain\Champ\DefinitionChamp;
+use Blobora\Core\Domain\Champ\ReglesDefinition;
+use Blobora\Core\Domain\Codes;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\ChampDepot;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 
 /**
  * Administration des champs personnalisés (SPECIFICATION.md §7.1, ACCEPTANCE_TESTS

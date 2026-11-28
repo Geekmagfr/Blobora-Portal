@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 
 /** Portail installé avec le module Stock et un gestionnaire « gaelle ». */
 abstract class StockInstalle extends PortailInstalle

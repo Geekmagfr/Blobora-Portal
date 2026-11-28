@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents;
+namespace Blobora\Modules\Adherents;
 
-use PortailAsso\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Role;
 
 /** Permissions du module Adhérents (modules/adherents/SPECIFICATION.md §6). */
 final class Permissions
@@ -43,7 +43,7 @@ final class Permissions
     public static function matrice(): array
     {
         return [
-            Role::Benevole->value => [self::VOIR, self::ADHERER, self::ANNUAIRE_VOIR],
+            Role::Contributeur->value => [self::VOIR, self::ADHERER, self::ANNUAIRE_VOIR],
             Role::Gestionnaire->value => [self::EXPORTER, self::ANNUAIRE_GERER],
         ];
     }

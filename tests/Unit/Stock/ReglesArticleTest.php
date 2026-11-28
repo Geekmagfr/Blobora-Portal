@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Stock;
+namespace Blobora\Tests\Unit\Stock;
 
+use Blobora\Modules\Stock\Domain\Article\Article;
+use Blobora\Modules\Stock\Domain\Article\EtatArticle;
+use Blobora\Modules\Stock\Domain\Article\ReglesArticle;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Stock\Domain\Article\Article;
-use PortailAsso\Modules\Stock\Domain\Article\EtatArticle;
-use PortailAsso\Modules\Stock\Domain\Article\ReglesArticle;
 
 /** ACCEPTANCE_TESTS 12.1 — règles d'un article et calcul des quantités (centièmes, sans flottant). */
 final class ReglesArticleTest extends TestCase

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Service\GestionVues;
-use PortailAsso\Core\Service\OperationRefusee;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Service\GestionVues;
+use Blobora\Core\Service\OperationRefusee;
 
 /** Enregistrer et retirer une vue de liste (tout utilisateur connecté, core.compte.personnel). */
 final class VuesController extends ControleurAbstrait

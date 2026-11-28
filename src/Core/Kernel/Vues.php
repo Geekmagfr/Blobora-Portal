@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel;
+namespace Blobora\Core\Kernel;
 
-use PortailAsso\Core\Domain\Aide\FournisseurAideInterface;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Http\ContexteSession;
-use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
-use PortailAsso\Core\Infrastructure\Qr\CodeQr;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Http\Route;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Service\GestionVues;
-use PortailAsso\Core\Service\IconesModules;
+use Blobora\Core\Domain\Aide\FournisseurAideInterface;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Http\ContexteSession;
+use Blobora\Core\Http\Middleware\CsrfMiddleware;
+use Blobora\Core\Infrastructure\Qr\CodeQr;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Http\Route;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Service\GestionVues;
+use Blobora\Core\Service\IconesModules;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFunction;
@@ -136,12 +136,12 @@ final class Vues
     }
 
     /** @var ?\Closure(): array{nom: ?string, logo: ?string, demo: bool} */
-    private ?\Closure $association = null;
+    private ?\Closure $portail = null;
 
-    /** @param \Closure(): array{nom: ?string, logo: ?string, demo: bool} $association */
-    public function definirAssociation(\Closure $association): void
+    /** @param \Closure(): array{nom: ?string, logo: ?string, demo: bool} $portail */
+    public function definirPortail(\Closure $portail): void
     {
-        $this->association = $association;
+        $this->portail = $portail;
     }
 
     /** @var ?\Closure(Utilisateur, string): array<int, array<string, mixed>> */
@@ -222,7 +222,7 @@ final class Vues
             }
         }
         $contexte += ['utilisateur' => null, 'csrf' => null, 'messages' => [], 'navigation' => []];
-        $contexte += ['association' => null === $this->association ? ['nom' => null, 'logo' => null, 'demo' => false] : ($this->association)()];
+        $contexte += ['instance' => null === $this->portail ? ['nom' => null, 'logo' => null, 'demo' => false] : ($this->portail)()];
 
         return $this->twig->render($gabarit, $contexte);
     }

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Modules\Stock\Domain\Statistiques\Reemploi;
-use PortailAsso\Modules\Stock\Infrastructure\StatistiquesDepot;
+use Blobora\Modules\Stock\Domain\Statistiques\Reemploi;
+use Blobora\Modules\Stock\Infrastructure\StatistiquesDepot;
 
 /** Statistiques simples d'une année (SPECIFICATION.md §20 ; décisions du 21/11/2026). */
 final class Statistiques

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Champ;
+namespace Blobora\Core\Domain\Champ;
 
 /**
  * Fiche d'un module qui accepte des champs personnalisés (« stock.objet »…),

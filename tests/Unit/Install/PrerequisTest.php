@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Install;
+namespace Blobora\Tests\Unit\Install;
 
+use Blobora\Core\Install\Prerequis;
+use Blobora\Core\Install\StatutVerification;
+use Blobora\Core\Install\Verification;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Install\Prerequis;
-use PortailAsso\Core\Install\StatutVerification;
-use PortailAsso\Core\Install\Verification;
 
 /** ACCEPTANCE_TESTS 2.2 — prérequis bloquants et avertissements. */
 final class PrerequisTest extends TestCase

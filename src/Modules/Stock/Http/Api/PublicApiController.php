@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Http\Api;
+namespace Blobora\Modules\Stock\Http\Api;
 
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Modules\Stock\Http\PublicController;
-use PortailAsso\Modules\Stock\Infrastructure\CataloguePublicDepot;
-use PortailAsso\Modules\Stock\Service\CataloguePublic;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Modules\Stock\Http\PublicController;
+use Blobora\Modules\Stock\Infrastructure\CataloguePublicDepot;
+use Blobora\Modules\Stock\Service\CataloguePublic;
 
 /**
  * API publique en lecture seule (ARCHITECTURE.md §9, API.md) : mêmes règles de

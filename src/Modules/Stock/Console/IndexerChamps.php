@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Console;
+namespace Blobora\Modules\Stock\Console;
 
-use PortailAsso\Core\Kernel\Console\CommandeInterface;
-use PortailAsso\Core\Service\GestionChamps;
-use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
+use Blobora\Core\Kernel\Console\CommandeInterface;
+use Blobora\Core\Service\GestionChamps;
+use Blobora\Modules\Stock\Infrastructure\CiblesChampsStock;
 
 /**
  * `bin/console stock:indexer-champs` : crée les colonnes virtuelles indexées des

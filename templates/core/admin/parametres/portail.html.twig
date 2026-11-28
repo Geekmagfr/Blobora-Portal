@@ -3,9 +3,9 @@
 {% block scripts %}<script src="{{ ressource('/assets/js/fichier.js') }}" defer></script>{% endblock %}
 
 {% block page %}
-<form method="post" action="/admin/parametres/association" enctype="multipart/form-data" class="carte">
+<form method="post" action="/admin/parametres/portail" enctype="multipart/form-data" class="carte">
     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
-    {% include 'composants/champ.html.twig' with {nom: 'association', libelle: 'core.parametres.association', valeur: valeurs.association, erreur: erreurs.association ?? null, attributs: {maxlength: 150}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'core.parametres.nom', valeur: valeurs.nom, erreur: erreurs.nom ?? null, attributs: {maxlength: 150}} only %}
 
     <div class="champ{{ erreurs.logo is defined ? ' champ--erreur' : '' }}">
         <span class="champ__libelle" id="libelle-logo">{{ t('core.parametres.logo') }}</span>

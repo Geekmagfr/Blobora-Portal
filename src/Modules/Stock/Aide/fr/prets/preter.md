@@ -2,7 +2,7 @@
 titre: Prêter un ou plusieurs objets
 resume: Enregistrer un prêt ou une réservation en moins d'une minute.
 ordre: 10
-role_min: benevole
+role_min: contributeur
 routes: [stock.prets.nouveau]
 mots_cles: [emprunt, emprunter, réserver, réservation, caution, emprunteur]
 voir_aussi: [stock.prets.suivre, stock.organisation.kits-lots]

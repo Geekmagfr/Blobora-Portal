@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Kernel;
+namespace Blobora\Tests\Unit\Kernel;
 
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 
 /** ACCEPTANCE_TESTS 1.6 — routeur. */
 final class RouteCollectionTest extends TestCase

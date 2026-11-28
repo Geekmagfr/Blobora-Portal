@@ -8,7 +8,7 @@ mots_cles: [catalogue, public, wordpress, orphelins, sauvegarde, démo, tâches,
 ---
 ## Consultation publique
 
-Désactivée par défaut. Une fois activée, le catalogue public montre les objets **disponibles** de l'association dont la destination est publiée (Prêt et Vente par défaut), avec leurs photos et les seuls champs marqués « visible en public ». Jamais de tiers, de lieu ni de commentaire interne. Le site WordPress de l'association peut l'afficher avec l'extension *portail-asso-wp*.
+Désactivée par défaut. Une fois activée, le catalogue public montre les objets **disponibles** dont la destination est publiée (Prêt et Vente par défaut), avec leurs photos et les seuls champs marqués « visible en public ». Jamais de tiers, de lieu ni de commentaire interne. Le site WordPress de l'association peut l'afficher avec l'extension *portail-asso-wp*.
 
 ## Maintenance
 

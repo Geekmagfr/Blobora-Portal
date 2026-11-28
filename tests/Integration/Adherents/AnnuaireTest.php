@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Adherents;
+namespace Blobora\Tests\Integration\Adherents;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Modules\Adherents\Module as ModuleAdherents;
-use PortailAsso\Modules\Adherents\Taches\NettoyageAnnuaire;
-use PortailAsso\Modules\Caisse\Module as ModuleCaisse;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Integration\Stock\StockInstalle;
-use PortailAsso\Tests\Support\Images;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Modules\Adherents\Module as ModuleAdherents;
+use Blobora\Modules\Adherents\Taches\NettoyageAnnuaire;
+use Blobora\Modules\Caisse\Module as ModuleCaisse;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Integration\Stock\StockInstalle;
+use Blobora\Tests\Support\Images;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS phase 34 — annuaire des membres (modules/adherents/SPECIFICATION.md §5) :
@@ -35,7 +35,7 @@ final class AnnuaireTest extends StockInstalle
         parent::setUp();
         $this->sources = $this->racine->chemin.'/sources';
         mkdir($this->sources);
-        $bernard = $this->creerCompte('bernard', Role::Benevole);
+        $bernard = $this->creerCompte('bernard', Role::Contributeur);
         $this->creerCompte('lea', Role::Lecteur);
         $this->pdo->prepare("INSERT INTO tiers (type, nom, prenom, email, telephone, utilisateur_id, consentement_le) VALUES ('personne', 'Martin', 'Bernard', 'bernard@exemple.org', '06 11 22 33 44', ?, UTC_TIMESTAMP())")
             ->execute([$bernard]);

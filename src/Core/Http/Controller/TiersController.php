@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Tiers\ConservationTiers;
-use PortailAsso\Core\Domain\Tiers\Tiers;
-use PortailAsso\Core\Domain\Tiers\TypeTiers;
-use PortailAsso\Core\Infrastructure\Export\Csv;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\LibellesJournal;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\ConservationDonnees;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\OperationRefusee;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Tiers\ConservationTiers;
+use Blobora\Core\Domain\Tiers\Tiers;
+use Blobora\Core\Domain\Tiers\TypeTiers;
+use Blobora\Core\Infrastructure\Export\Csv;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\LibellesJournal;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\ConservationDonnees;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\OperationRefusee;
 
 /**
  * Tiers (SPECIFICATION.md §8, §21) : liste, recherche, fiche en consultation,
@@ -209,7 +209,7 @@ final class TiersController extends ControleurAbstrait
             'nouvelle_valeur' => $e->nouvelleValeur,
         ], static fn ($v): bool => null !== $v), $this->journal->historique(GestionTiers::TYPE, $tiers->id, 1000));
         $donnees = [
-            'export' => ['association' => (string) $this->parametres->lire('association.nom', ''), 'date' => (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'), 'objet' => $this->traducteur->t('core.rgpd.export.objet')],
+            'export' => ['portail' => $nomPortail = (string) $this->parametres->lire('portail.nom', ''), 'date' => (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'), 'objet' => $this->traducteur->t('core.rgpd.export.objet', ['nom' => '' !== $nomPortail ? $nomPortail : $this->traducteur->t('core.portail.nom')])],
             'tiers' => [
                 'numero' => GestionTiers::code($tiers->id),
                 'type' => $this->traducteur->t('core.tiers.types.'.$tiers->type->value),

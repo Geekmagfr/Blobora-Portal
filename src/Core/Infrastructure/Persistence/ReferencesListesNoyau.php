@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
-use PortailAsso\Core\Domain\Listes\ReferencesListesInterface;
+use Blobora\Core\Domain\Listes\ReferencesListesInterface;
 
 /** Références des tables du noyau aux listes de valeurs : qualités des tiers. */
 final class ReferencesListesNoyau implements ReferencesListesInterface

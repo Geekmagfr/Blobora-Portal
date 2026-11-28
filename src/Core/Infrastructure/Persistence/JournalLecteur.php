@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
-use PortailAsso\Core\Domain\Journal\Evenement;
+use Blobora\Core\Domain\Journal\Evenement;
 
 /** Lecture du journal : historique d'une entité, recherche filtrée et paginée. */
 final class JournalLecteur

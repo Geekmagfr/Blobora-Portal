@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — Architecture technique
 
-**Projet :** portail-asso (noyau + modules ; premier module : Stock) · **Version :** 1.1 — 15 novembre 2026
+**Projet :** Blobora (noyau + modules ; premier module : Stock) · **Version :** 1.1 — 15 novembre 2026
 
 > Ce document explique *comment* l'application est construite et pourquoi. Le *quoi* est dans `SPECIFICATION.md`, les tables dans `DATABASE.md`.
 
@@ -49,6 +49,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 | 0036 | **Manifeste déclaratif `module.json`** | Lire un module sans exécuter son code (page Modules, catalogue, archives) ; une seule source pour version et dépendances ; icône SVG unique par module | Méthodes PHP supplémentaires ; en-tête PHPDoc |
 | 0037 | **Modules tiers dans `extensions/`, niveaux de confiance, catalogue signé** | PHP sans bac à sable : confiance visible et décidée par l'administrateur ; Ed25519 par `sodium` ; catalogue mixte domaine + GitHub, anti-rejeu | Modules tiers mélangés à `src/` ; catalogue non signé ; GitHub seul |
 | 0038 | **Personnaliser, jamais modifier le code** | Éditer du PHP depuis le web = exécution de code, signatures cassées, perte aux mises à jour ; gabarits sûrs au jalon 9 | Éditeur de code dans l'interface |
+| 0039 | **Blobora : nom de produit, noyau neutre, vocabulaire adaptable** | « portail-asso » et « Bénévole » enfermaient le produit dans le monde associatif ; un nom générique serait introuvable | Garder portail-asso ; nom générique |
 | 0014 | **Routeur, conteneur et console écrits dans le noyau ; dépendances d'exécution limitées à Twig et psr/log** | Besoins simples et stables ; surface d'attaque et maintenance réduites ; archive de distribution légère. Une bibliothèque n'est ajoutée qu'au moment où une phase en a réellement besoin (images, QR codes, PDF) | Routeur et conteneur tiers, `symfony/console` dès le socle |
 
 ---
@@ -58,7 +59,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 ### 2.1. Noyau et modules
 
 ```
- ┌──────────────────────────────── portail-asso ────────────────────────────────┐
+ ┌──────────────────────────────── Blobora ─────────────────────────────────────┐
  │  NOYAU (Core)                                                                 │
  │  authentification unique · utilisateurs & rôles · tiers · journal · fichiers  │
  │  champs personnalisés (mécanisme) · listes de valeurs · paramètres · corbeille│
@@ -117,7 +118,7 @@ Un module est un dossier `src/Modules/<Nom>/` qui expose une classe `Module` dé
 | Front | HTML sémantique, CSS moderne (variables, grid, sans framework lourd), **htmx** pour les mises à jour partielles, JS vanilla pour caméra, QR, mode édition | Aucun bundler requis ; un `Makefile` optionnel minifie |
 | PWA | `manifest.webmanifest` + service worker **« réseau d'abord »** (cache des ressources statiques uniquement) | Le hors ligne de données est explicitement hors périmètre tant que son comportement n'est pas spécifié |
 | Tests | PHPUnit (unitaires + fonctionnels HTTP), base de test MariaDB en Docker, Playwright pour quelques parcours critiques (jalon 4) | Couverture ciblée : permissions, calcul de disponibilité, règles de prêt, migrations |
-| Qualité | PHPStan niveau 6+, PHP-CS-Fixer (PSR-12), GitHub Actions (tests, analyse, construction de l'archive de distribution) | Dépôt : `github.com/Geekmagfr/portail-asso` |
+| Qualité | PHPStan niveau 6+, PHP-CS-Fixer (PSR-12), GitHub Actions (tests, analyse, construction de l'archive de distribution) | Dépôt : `github.com/Geekmagfr/blobora` |
 | Dev local | `docker compose` (PHP-Apache 8.4, MariaDB, Mailpit) | Reproduit l'hébergement cible |
 | VPS de test | Apache + PHP 8.4 natifs, MariaDB ; `git pull` + `deploy.sh` (composer install --no-dev, migrations, cache) | Voir `INSTALLATION.md` §Déploiement par Git |
 
@@ -126,7 +127,7 @@ Un module est un dossier `src/Modules/<Nom>/` qui expose une classe `Module` dé
 ## 4. Organisation du code
 
 ```
-portail-asso/
+blobora/
 ├── public/                     # seule racine web
 │   ├── index.php               # point d'entrée unique
 │   ├── .htaccess               # réécriture → index.php, blocage dotfiles
@@ -247,7 +248,7 @@ Cache : `Cache-Control: public, max-age=300`, `ETag` ; CORS limité aux origines
 ## 10. Plugin WordPress `portail-asso-wp`
 
 - Dossier `wp-plugin/portail-asso-wp/` du dépôt (publiable séparément), licence GPLv2+, aucune dépendance au code du portail.
-- Réglages : URL de l'instance portail-asso, durée de cache (défaut 5 min), texte de lien ; « Tester la connexion » (`/sante`) et « Vider le cache » (numéro de génération dans la clé des transients : vidage sans requête SQL, compatible avec un cache d'objets persistant).
+- Réglages : URL de l'instance Blobora, durée de cache (défaut 5 min), texte de lien ; « Tester la connexion » (`/sante`) et « Vider le cache » (numéro de génération dans la clé des transients : vidage sans requête SQL, compatible avec un cache d'objets persistant).
 - Shortcode `[pa_stock liste="vente|pret" famille="velo|accessoire" categorie="…" colonnes="3"]` et bloc Gutenberg équivalent. Les modules futurs pourront ajouter leurs propres shortcodes (`[pa_adhesion]`…).
 - Récupération côté serveur (`wp_remote_get`) avec `transients` pour le cache, et copie de secours de 24 h servie si le portail ne répond pas (jamais pour une réponse 401 ou 404) ; rendu d'une grille responsive (photo, désignation, destination, catégorie, taille, prix) ; la fiche s'affiche sur la même page (`?pa_objet=VELO-000123`), avec un lien vers la fiche publique du portail ; filtres Catégorie et Taille facultatifs (`filtres="oui"`), pages numérotées (`?pa_page=`) ; échappement systématique des données reçues, adresses (photos, liens) acceptées seulement si elles pointent vers le portail réglé.
 - Bloc sans étape de construction (`assets/js/bloc.js` utilise les bibliothèques de WordPress), aperçu par `ServerSideRender` : même code PHP que le shortcode.

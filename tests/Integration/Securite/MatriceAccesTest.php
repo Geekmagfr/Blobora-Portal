@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Securite;
+namespace Blobora\Tests\Integration\Securite;
 
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Kernel\Http\Route;
-use PortailAsso\Modules\Adherents\Module as ModuleAdherents;
-use PortailAsso\Modules\Caisse\Module as ModuleCaisse;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Http\Route;
+use Blobora\Modules\Adherents\Module as ModuleAdherents;
+use Blobora\Modules\Caisse\Module as ModuleCaisse;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 
 /**
  * ACCEPTANCE_TESTS 3.7 — test transversal « matrice » : toutes les routes du

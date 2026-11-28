@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Rustine\Parrainage;
 
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
 use Rustine\Parrainage\Http\Accueil;
 
 /** Module tiers d'exemple (tests de la phase 43) : rangé dans extensions/parrainage/. */

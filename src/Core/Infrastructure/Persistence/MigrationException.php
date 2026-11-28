@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
 final class MigrationException extends \RuntimeException
 {

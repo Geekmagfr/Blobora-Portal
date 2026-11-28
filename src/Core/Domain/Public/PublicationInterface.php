@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Public;
+namespace Blobora\Core\Domain\Public;
 
 /**
  * Contenu qu'un module publie en consultation publique (SPECIFICATION.md §18),

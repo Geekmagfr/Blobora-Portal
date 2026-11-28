@@ -1,6 +1,6 @@
 # Modules du portail
 
-Chaque module est un dossier `src/Modules/<Nom>/` contenant au minimum `module.json` (son identité : id, version, nom, description, icône, auteur, licence, compatibilité ; ADR 0036), `icone.svg` et `Module.php`, qui définit la classe `PortailAsso\Modules\<Nom>\Module` étendant `PortailAsso\Core\Kernel\Module\ModuleAbstrait`. Guide complet : `docs/DEVELOPPER_UN_MODULE.md`.
+Chaque module est un dossier `src/Modules/<Nom>/` contenant au minimum `module.json` (son identité : id, version, nom, description, icône, auteur, licence, compatibilité ; ADR 0036), `icone.svg` et `Module.php`, qui définit la classe `Blobora\Modules\<Nom>\Module` étendant `Blobora\Core\Kernel\Module\ModuleAbstrait`. Guide complet : `docs/DEVELOPPER_UN_MODULE.md`.
 
 Le noyau découvre les modules au démarrage et n'active que ceux listés dans le paramètre `modules.actifs` (choisis à l'installation, modifiables par l'administrateur). Voir `ARCHITECTURE.md §2.1`.
 

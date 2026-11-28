@@ -1,4 +1,4 @@
-# portail-asso — racine web (cas A : DocumentRoot = public/)
+# Blobora — racine web (cas A : DocumentRoot = public/)
 Options -Indexes -MultiViews
 DirectoryIndex index.php
 

@@ -15,6 +15,6 @@ Le **centre d'aide** réunit tout : un sujet par espace du portail, chacun avec 
 
 ## Ce que vous voyez
 
-L'aide suit les modules utilisés par l'association et votre rôle : vous ne voyez que ce qui vous concerne.
+L'aide suit les modules utilisés par le portail et votre rôle : vous ne voyez que ce qui vous concerne.
 
-Si vous ne trouvez pas votre réponse, demandez à un gestionnaire ou à un administrateur de l'association.
+Si vous ne trouvez pas votre réponse, demandez à un gestionnaire ou à un administrateur du portail.

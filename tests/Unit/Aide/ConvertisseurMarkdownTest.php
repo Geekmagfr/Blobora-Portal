@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Aide;
+namespace Blobora\Tests\Unit\Aide;
 
+use Blobora\Modules\Aide\Domain\EnTete;
+use Blobora\Modules\Aide\Domain\ErreurAide;
+use Blobora\Modules\Aide\Service\ConvertisseurMarkdown;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Aide\Domain\EnTete;
-use PortailAsso\Modules\Aide\Domain\ErreurAide;
-use PortailAsso\Modules\Aide\Service\ConvertisseurMarkdown;
 
 /**
  * modules/aide/SPECIFICATION.md §4.5 (ADR 0034) : conversion en mode sûr,

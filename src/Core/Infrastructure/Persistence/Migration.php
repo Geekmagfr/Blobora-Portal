@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
 /**
  * Une migration : fichier migrations/<composant>/NNNN_description.sql,

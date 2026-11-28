@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\FichierService;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\FichierService;
 
 /**
  * Application installable (PWA, ARCHITECTURE.md) : manifeste au nom de
- * l'association, icônes tirées de son logo (décision du 21/11/2026), service
+ * du portail, icônes tirées de son logo (décision du 21/11/2026), service
  * worker « réseau d'abord » et page hors ligne. Routes publiques : un
  * navigateur les demande avant toute connexion.
  */
@@ -34,8 +34,8 @@ final class PwaController
 
     public function manifeste(Request $requete): Response
     {
-        $nom = $this->kernel->association()['nom'] ?? null;
-        $nom = \is_string($nom) && '' !== $nom ? $nom : 'portail-asso';
+        $nom = $this->kernel->portail()['nom'] ?? null;
+        $nom = \is_string($nom) && '' !== $nom ? $nom : 'Blobora';
         $court = mb_strlen($nom) <= 12 ? $nom : rtrim(mb_substr($nom, 0, 11)).'…';
 
         return Response::json([
@@ -64,7 +64,7 @@ final class PwaController
         if (!\in_array($taille, self::TAILLES, true)) {
             throw HttpException::introuvable();
         }
-        $logo = $this->kernel->association()['logo'] ?? null;
+        $logo = $this->kernel->portail()['logo'] ?? null;
         $source = null;
         if (\is_string($logo)) {
             $fichier = $this->fichiers->parUuid($logo);

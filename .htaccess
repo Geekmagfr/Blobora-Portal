@@ -1,4 +1,4 @@
-# portail-asso — racine du projet.
+# Blobora — racine du projet.
 # Si l'hébergement impose cette racine comme DocumentRoot, toute requête est
 # renvoyée vers public/ : src/, var/, vendor/, migrations/, extensions/… restent inaccessibles.
 Options -Indexes

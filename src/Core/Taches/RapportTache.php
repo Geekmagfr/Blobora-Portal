@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Taches;
+namespace Blobora\Core\Taches;
 
 /**
  * Compte rendu d'une tâche, rédigé pour un bénévole (« Aucune fiche à supprimer. »).

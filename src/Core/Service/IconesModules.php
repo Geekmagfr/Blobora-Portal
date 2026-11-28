@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Infrastructure\Fichiers\AssainisseurSvg;
-use PortailAsso\Core\Kernel\Module\ManifesteInvalide;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Infrastructure\Fichiers\AssainisseurSvg;
+use Blobora\Core\Kernel\Module\ManifesteInvalide;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 
 /**
  * Icône unique de chaque module (et du noyau), lue dans son manifeste, assainie,

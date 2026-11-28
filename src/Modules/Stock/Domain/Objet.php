@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /** Objet suivi à l'unité (vélo, accessoire…) : champs du noyau fixe (SPECIFICATION.md §4.4). */
 final readonly class Objet

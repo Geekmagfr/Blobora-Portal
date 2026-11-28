@@ -2,7 +2,7 @@
 titre: Signaler un problème sur un objet
 resume: Créer une intervention : quoi réparer, avec quelle urgence.
 ordre: 10
-role_min: benevole
+role_min: contributeur
 routes: [stock.interventions.nouvelle]
 mots_cles: [panne, réparation, intervention, crevaison, frein, problème]
 voir_aussi: [stock.atelier.atelier]

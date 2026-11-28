@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Http;
+namespace Blobora\Modules\Aide\Http;
 
-use PortailAsso\Core\Domain\Aide\SourcesAide;
-use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Modules\Aide\Domain\Article;
-use PortailAsso\Modules\Aide\Service\FournisseurAide;
+use Blobora\Core\Domain\Aide\SourcesAide;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Modules\Aide\Domain\Article;
+use Blobora\Modules\Aide\Service\FournisseurAide;
 
 /**
  * Centre d'aide (/aide), pages d'un composant et d'un article, panneau de

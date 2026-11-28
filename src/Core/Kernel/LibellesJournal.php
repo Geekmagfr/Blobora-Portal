@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel;
+namespace Blobora\Core\Kernel;
 
 /**
  * Libellés du journal : opérations (« Prêt », « Caisse ajoutée »…) et champs modifiés.

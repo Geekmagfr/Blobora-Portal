@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Support;
+namespace Blobora\Tests\Support;
 
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\ModuleInterface;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleInterface;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 
 /**
  * Navigateur de test : un nouveau noyau par requête (comme en production),

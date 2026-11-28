@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Regroupement;
+namespace Blobora\Modules\Stock\Domain\Regroupement;
 
 /** Ensemble ou lot : référence des objets existants, sans dupliquer leurs données (SPECIFICATION.md §13). */
 final readonly class Regroupement

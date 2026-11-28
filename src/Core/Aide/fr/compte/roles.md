@@ -1,6 +1,6 @@
 ---
 titre: Ce que permet chaque rôle
-resume: Lecteur, Bénévole, Gestionnaire, Administrateur : qui peut faire quoi dans le portail.
+resume: Lecteur, [[Contributeur]], Gestionnaire, Administrateur : qui peut faire quoi dans le portail.
 type: reference
 ordre: 20
 mots_cles: [droits, permissions, rôle, accès]
@@ -10,7 +10,7 @@ Chaque compte a **un rôle pour tout le portail**. Un rôle comprend tout ce que
 | Rôle | Ce qu'il permet |
 | --- | --- |
 | Lecteur | Consulter les fiches, les listes et l'historique, sans rien modifier. |
-| Bénévole | Créer et corriger les objets et les pièces, prêter, enregistrer les retours, déplacer, signaler un problème, encaisser, faire adhérer, gérer les personnes (tiers). |
+| [[Contributeur]] | Créer et corriger les objets et les pièces, prêter, enregistrer les retours, déplacer, signaler un problème, encaisser, faire adhérer, gérer les personnes (tiers). |
 | Gestionnaire | Vendre ou sortir un objet, gérer les kits et lots, la corbeille, les listes de valeurs et les référentiels du stock, anonymiser et exporter les tiers, annuler un encaissement, remettre en banque. |
 | Administrateur | Comptes et rôles, paramètres et modules, champs personnalisés, journal, consultation publique, maintenance, démonstration, réglages de chaque module. |
 

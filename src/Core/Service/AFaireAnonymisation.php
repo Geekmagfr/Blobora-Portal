@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\AFaireInterface;
-use PortailAsso\Core\Kernel\Module\ElementAFaire;
-use PortailAsso\Core\Kernel\Module\Urgence;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\AFaireInterface;
+use Blobora\Core\Kernel\Module\ElementAFaire;
+use Blobora\Core\Kernel\Module\Urgence;
 
 /** Rappel RGPD des gestionnaires (SPECIFICATION.md §21) dans « À faire » : tiers dont la durée de conservation est écoulée. */
 final class AFaireAnonymisation implements AFaireInterface

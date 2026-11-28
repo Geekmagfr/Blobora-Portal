@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Temps;
+namespace Blobora\Core\Domain\Temps;
 
 /**
  * Temps écoulé rédigé (« il y a 2 h », « hier ») : clé de traduction `core.temps.*` et paramètres.

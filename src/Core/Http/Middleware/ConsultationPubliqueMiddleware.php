@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Middleware;
+namespace Blobora\Core\Http\Middleware;
 
-use PortailAsso\Core\Http\ContexteSession;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\MiddlewareInterface;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Service\ConsultationPublique;
+use Blobora\Core\Http\ContexteSession;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\MiddlewareInterface;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Service\ConsultationPublique;
 
 /**
  * Pages `/public/*` et API `/api/v1/public/*` (SPECIFICATION.md §18, SECURITY.md §5, ADR 0020).

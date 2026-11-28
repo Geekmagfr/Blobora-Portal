@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Intervention;
+namespace Blobora\Modules\Stock\Domain\Intervention;
 
 /** Intervention sur un objet (de l'association ou confié). */
 final readonly class Intervention

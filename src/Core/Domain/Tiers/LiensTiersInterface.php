@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Tiers;
+namespace Blobora\Core\Domain\Tiers;
 
 /**
  * Déclarée par un module pour montrer, sur la fiche d'un tiers, ce qui le

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Listes;
+namespace Blobora\Core\Domain\Listes;
 
 /**
  * Valeur d'une liste. Une valeur « système » est requise par la logique d'un

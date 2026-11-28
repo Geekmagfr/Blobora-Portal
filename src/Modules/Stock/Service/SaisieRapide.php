@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Modules\Stock\Domain\Famille;
-use PortailAsso\Modules\Stock\Domain\ReglesObjet;
-use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
-use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Modules\Stock\Domain\Famille;
+use Blobora\Modules\Stock\Domain\ReglesObjet;
+use Blobora\Modules\Stock\Infrastructure\CategorieDepot;
+use Blobora\Modules\Stock\Infrastructure\LieuDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
 
 /**
  * Ajout rapide (phase 29, ADR 0027) : aucun champ n'est obligatoire à l'ajout

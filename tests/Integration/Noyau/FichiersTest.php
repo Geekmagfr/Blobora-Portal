@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Noyau;
+namespace Blobora\Tests\Integration\Noyau;
 
-use PortailAsso\Core\Domain\Fichier\FichierRefuse;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Service\FichierService;
-use PortailAsso\Tests\Support\Images;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Fichier\FichierRefuse;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Service\FichierService;
+use Blobora\Tests\Support\Images;
+use Blobora\Tests\Support\PortailInstalle;
 
 /** ACCEPTANCE_TESTS 4.5 à 4.8 — téléversement, service des images, références. */
 final class FichiersTest extends PortailInstalle
@@ -188,22 +188,22 @@ final class FichiersTest extends PortailInstalle
     {
         $admin = $this->navigateur();
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        $admin->get('/admin/parametres/association');
-        $champs = ['association' => 'Léognan en transition'];
+        $admin->get('/admin/parametres/portail');
+        $champs = ['nom' => 'Léognan en transition'];
 
         $mauvais = $this->sources.'/script.png';
         file_put_contents($mauvais, '<?php echo 1;');
-        $refus = $admin->televerser('/admin/parametres/association', $champs, ['logo' => $mauvais], '/admin/parametres/association');
+        $refus = $admin->televerser('/admin/parametres/portail', $champs, ['logo' => $mauvais], '/admin/parametres/portail');
         self::assertSame(422, $refus->statut());
         self::assertStringContainsString('seules les images JPEG, PNG et WebP', $refus->corps());
 
-        $envoi = $admin->televerser('/admin/parametres/association', $champs, ['logo' => Images::png($this->sources, 600, 300)], '/admin/parametres/association');
+        $envoi = $admin->televerser('/admin/parametres/portail', $champs, ['logo' => Images::png($this->sources, 600, 300)], '/admin/parametres/portail');
         self::assertSame(303, $envoi->statut());
         // Page Association : aperçu du logo actuel et bouton en français (plus de « Choose File »).
-        $page = $admin->get('/admin/parametres/association')->corps();
+        $page = $admin->get('/admin/parametres/portail')->corps();
         self::assertStringContainsString('Remplacer le logo…', $page);
         self::assertStringContainsString('name="supprimer_logo"', $page);
-        $uuid = (string) $this->pdo->query("SELECT JSON_UNQUOTE(valeur) FROM parametres WHERE cle = 'association.logo'")->fetchColumn();
+        $uuid = (string) $this->pdo->query("SELECT JSON_UNQUOTE(valeur) FROM parametres WHERE cle = 'portail.logo'")->fetchColumn();
         $ligne = $this->pdo->query("SELECT public, nb_references FROM fichiers WHERE uuid = '".$uuid."'")->fetch(\PDO::FETCH_ASSOC);
         self::assertSame(['public' => 1, 'nb_references' => 1], array_map('intval', (array) $ligne));
         self::assertStringContainsString('/media/'.$uuid.'/miniature', $admin->get('/')->corps());
@@ -213,13 +213,13 @@ final class FichiersTest extends PortailInstalle
         self::assertSame(200, $anonyme->get('/media/'.$uuid)->statut());
 
         // Remplacement : l'ancien logo, plus référencé, est effacé.
-        $admin->televerser('/admin/parametres/association', $champs, ['logo' => Images::jpeg($this->sources, 300, 300)], '/admin/parametres/association');
+        $admin->televerser('/admin/parametres/portail', $champs, ['logo' => Images::jpeg($this->sources, 300, 300)], '/admin/parametres/portail');
         self::assertSame(0, (int) $this->pdo->query("SELECT COUNT(*) FROM fichiers WHERE uuid = '".$uuid."'")->fetchColumn());
         self::assertSame(1, (int) $this->pdo->query('SELECT COUNT(*) FROM fichiers')->fetchColumn());
 
-        self::assertSame(303, $admin->post('/admin/parametres/association', $champs + ['supprimer_logo' => '1'], true, '/admin/parametres/association')->statut());
+        self::assertSame(303, $admin->post('/admin/parametres/portail', $champs + ['supprimer_logo' => '1'], true, '/admin/parametres/portail')->statut());
         self::assertSame(0, (int) $this->pdo->query('SELECT COUNT(*) FROM fichiers')->fetchColumn());
         self::assertStringNotContainsString('/media/', $admin->get('/')->corps());
-        self::assertSame(3, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE entite_type = 'parametre' AND champ = 'association.logo'")->fetchColumn());
+        self::assertSame(3, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE entite_type = 'parametre' AND champ = 'portail.logo'")->fetchColumn());
     }
 }

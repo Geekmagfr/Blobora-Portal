@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Infrastructure\Catalogue;
+namespace Blobora\Tests\Unit\Infrastructure\Catalogue;
 
+use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureCatalogue;
 
 /** Phase 41 — clés et signature du catalogue des versions (ADR 0037, bin/catalogue). */
 final class SignatureCatalogueTest extends TestCase

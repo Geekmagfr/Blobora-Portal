@@ -1,6 +1,6 @@
 # ACCEPTANCE_TESTS.md — Critères d'acceptation
 
-**Projet :** portail-asso · **Version :** 1.0 — 15 novembre 2026
+**Projet :** Blobora · **Version :** 1.0 — 15 novembre 2026
 
 Chaque phase de `ROADMAP.md` est acceptée quand **tous** ses critères sont vérifiés. Chaque critère indique **comment** il se vérifie : `AUTO` (test automatisé dans `tests/`, exécuté par `composer test` et la CI), `VPS` (vérification manuelle par Eric sur le VPS de test), `DOC` (relecture de la documentation). Un critère `AUTO` non couvert par un test nommé dans la pull request n'est pas considéré comme rempli.
 
@@ -16,7 +16,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 
 | # | Critère | Vérif. |
 |---|---|---|
-| 1.1 | `docker compose up -d` démarre `app` (PHP 8.4 + Apache), `db` (MariaDB) et `mail` (Mailpit) ; `http://localhost:8080/` répond 200 avec une page « portail-asso » | VPS/local |
+| 1.1 | `docker compose up -d` démarre `app` (PHP 8.4 + Apache), `db` (MariaDB) et `mail` (Mailpit) ; `http://localhost:8080/` répond 200 avec une page « Blobora » | VPS/local |
 | 1.2 | `composer install` réussit sans avertissement de sécurité (`composer audit` propre) | AUTO (CI) |
 | 1.3 | Arborescence conforme à `ARCHITECTURE.md §4` : `public/index.php` unique point d'entrée ; `src/Core/`, `src/Modules/`, `migrations/core/`, `templates/core/`, `translations/`, `tests/`, `var/` présents | DOC |
 | 1.4 | Toute requête vers un chemin hors `public/` (ex. `/src/Core/Kernel/Kernel.php`, `/var/config.php`, `/.git/config`) renvoie 403 ou 404 | AUTO + VPS |
@@ -120,7 +120,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 7.3 | Tableau de bord : le noyau affiche les widgets déclarés par les modules actifs ; le module Stock déclare « vélos par disponibilité », « accessoires », « dernières entrées », « derniers déplacements » ; un module désactivé n'affiche rien | AUTO |
 | 7.4 | Page « À propos » : nom, version du portail, version de chaque module actif, association, créateur, licence, lien vers `CHANGELOG.md` | VPS |
 | 7.5 | Temps de réponse de la liste d'objets < 500 ms avec 5 000 objets de test et un filtre (jeu généré par `bin/console stock:fixtures-objets 5000` — les commandes d'un module portent son préfixe —, non `is_demo`) | AUTO |
-| 7.6 | Tag `v0.1.0` posé après fusion ; GitHub Actions produit l'archive `portail-asso-0.1.0.zip` contenant `vendor/` et sans `tests/`, `.git`, ni données de `var/` (seule sa protection `var/.htaccess` est livrée) | AUTO (CI) |
+| 7.6 | Tag `v0.1.0` posé après fusion ; GitHub Actions produit l'archive `blobora-0.1.0.zip` contenant `vendor/` et sans `tests/`, `.git`, ni données de `var/` (seule sa protection `var/.htaccess` est livrée) | AUTO (CI) |
 
 ---
 
@@ -330,7 +330,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 - [ ] **Clavier seul** : connexion, menu, formulaire de prêt, sans souris ; le focus reste visible.
 - [ ] **Sauvegarde/restauration** : procédure d'`INSTALLATION.md §9` rejouée.
 - [ ] **Démo supprimée** (`bin/console demo:supprimer --admin <id>`) : plus de bannière, données réelles intactes.
-- [ ] **Archive** : après le tag `v1.0.0`, la release GitHub contient `portail-asso-1.0.0.zip` et le plugin ; l'archive s'installe par l'assistant web sur un hébergement vierge.
+- [ ] **Archive** : après le tag `v1.0.0`, la release GitHub contient `blobora-1.0.0.zip` et le plugin ; l'archive s'installe par l'assistant web sur un hébergement vierge.
 
 ---
 
@@ -387,6 +387,14 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - chaque section du panneau Détails porte un indicateur de volet : triangle vers le bas replié, vers le haut déplié (VPS, captures) ;
   - tout en bas du panneau, « Notes de version » : une ligne par version, « Version x.y.z (JJ/MM/AAAA) — note », lues dans `versions.json` du module, y compris pour un module tiers non accepté (AUTO) ;
   - `versions.json` validé (SemVer décroissantes, date réelle, note d'une ligne) ; `modules:verifier` exige, pour chaque module officiel, que la première entrée soit sa version (AUTO).
+
+- **Phase 45** — Blobora, noyau neutre et vocabulaire, version 1.15.0 (`VocabulaireTest` unitaire et d'intégration, `ComptesTest`, `GroupesEtDeconnexionTest`, `ExportTableauDeBordTest`, `LibellesJournalTest`) :
+  - le portail s'appelle Blobora (titre, pied de page, À propos avec devise et présentation, `/sante` → `"application": "blobora"`) (AUTO) ;
+  - sans module associatif, l'interface du noyau dit « Contributeur » et ne parle pas d'association ; avec Stock (ou Adhérents, Caisse), elle dit « Bénévole », dans l'aide aussi (AUTO) ;
+  - Paramètres › Vocabulaire : terme en vigueur et son origine ; mots personnalisés appliqués partout puis retour à l'automatique ; saisie invalide refusée (422) ; choix journalisé ; page réservée à l'administrateur (AUTO) ;
+  - migration `core/0016` sur une base 1.14 : `benevole` → `contributeur` (comptes et applications), `association.nom` → `portail.nom`, sans perte (vérifiée à la main sur une base de démonstration) ;
+  - Nextcloud : le groupe `role-contributeur` apparaît à la prochaine connexion (VPS) ;
+  - plugin WordPress 1.1.0 : `[pa_stock]` et le bloc existants s'affichent toujours (`PluginWordpressTest`, AUTO).
 
 ## Critères transversaux (toutes phases)
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Domain;
+namespace Blobora\Modules\Caisse\Domain;
 
 /** Somme reçue, jamais modifiée (ADR 0030) : seules l'annulation et la remise la changent. */
 final readonly class Encaissement

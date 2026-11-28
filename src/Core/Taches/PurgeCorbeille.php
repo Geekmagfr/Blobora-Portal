@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Taches;
+namespace Blobora\Core\Taches;
 
-use PortailAsso\Core\Service\GestionCorbeille;
+use Blobora\Core\Service\GestionCorbeille;
 
 /**
  * Supprime définitivement les fiches restées dans la corbeille au-delà de la

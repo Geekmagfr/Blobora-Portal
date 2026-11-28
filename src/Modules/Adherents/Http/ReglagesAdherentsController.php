@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Http;
+namespace Blobora\Modules\Adherents\Http;
 
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Adherents\Infrastructure\TarifDepot;
-use PortailAsso\Modules\Adherents\Service\ReglagesAdherents;
-use PortailAsso\Modules\Caisse\Domain\Montant;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Adherents\Infrastructure\TarifDepot;
+use Blobora\Modules\Adherents\Service\ReglagesAdherents;
+use Blobora\Modules\Caisse\Domain\Montant;
 
 /** Administration → Adhérents : tarifs et seuil (§4.4). */
 final class ReglagesAdherentsController extends ControleurAbstrait

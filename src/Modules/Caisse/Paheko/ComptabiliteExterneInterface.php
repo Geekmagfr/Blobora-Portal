@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Paheko;
+namespace Blobora\Modules\Caisse\Paheko;
 
-use PortailAsso\Modules\Caisse\Domain\Ecriture;
+use Blobora\Modules\Caisse\Domain\Ecriture;
 
 /**
  * Comptabilité tenue hors du portail (§7.1) : Paheko au départ. Le reste du

@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Service;
+namespace Blobora\Modules\Caisse\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Caisse\Domain\Caisse;
-use PortailAsso\Modules\Caisse\Domain\Encaissement;
-use PortailAsso\Modules\Caisse\Domain\Montant;
-use PortailAsso\Modules\Caisse\Domain\ReglesEncaissement;
-use PortailAsso\Modules\Caisse\Domain\Remise;
-use PortailAsso\Modules\Caisse\Domain\TypePiece;
-use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\RemiseDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\SequenceDepot;
-use PortailAsso\Modules\Caisse\Paheko\PasserellePaheko;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Caisse\Domain\Caisse;
+use Blobora\Modules\Caisse\Domain\Encaissement;
+use Blobora\Modules\Caisse\Domain\Montant;
+use Blobora\Modules\Caisse\Domain\ReglesEncaissement;
+use Blobora\Modules\Caisse\Domain\Remise;
+use Blobora\Modules\Caisse\Domain\TypePiece;
+use Blobora\Modules\Caisse\Infrastructure\EncaissementDepot;
+use Blobora\Modules\Caisse\Infrastructure\RemiseDepot;
+use Blobora\Modules\Caisse\Infrastructure\SequenceDepot;
+use Blobora\Modules\Caisse\Paheko\PasserellePaheko;
 
 /** Remises en banque (modules/adherents/SPECIFICATION.md §3.4), réservées au gestionnaire. */
 final class GestionRemises

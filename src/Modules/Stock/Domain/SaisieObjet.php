@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /**
  * Saisie d'un objet validée et normalisée par ReglesObjet (textes rognés, vides

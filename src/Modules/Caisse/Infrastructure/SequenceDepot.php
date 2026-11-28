@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Infrastructure;
+namespace Blobora\Modules\Caisse\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Caisse\Domain\TypePiece;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Caisse\Domain\TypePiece;
 
 /**
  * Numéros de pièce sans trou (ADR 0030) : le compteur de l'année est incrémenté

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Kernel\Console\Console;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Console\Console;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Tests\Support\Navigateur;
 
 /** ACCEPTANCE_TESTS 7.1 à 7.5 — export CSV, tableau de bord, à propos, performances. */
 final class ExportTableauDeBordTest extends StockInstalle
@@ -55,7 +55,7 @@ final class ExportTableauDeBordTest extends StockInstalle
 
     public function testExportCsvDeLaListeFiltree(): void
     {
-        $nav = $this->connecter('bernard', Role::Benevole, '192.0.2.110');
+        $nav = $this->connecter('bernard', Role::Contributeur, '192.0.2.110');
         $this->creer($nav);
         $this->creer($nav, ['designation' => '=HYPERLINK("http://pirate")', 'etat' => $this->valeurId('stock.etat', 'a_reparer')]);
         $this->creer($nav, ['designation' => 'Casque'], 'accessoire', 'casque');
@@ -91,7 +91,7 @@ final class ExportTableauDeBordTest extends StockInstalle
 
     public function testTableauDeBord(): void
     {
-        $nav = $this->connecter('bernard', Role::Benevole, '192.0.2.120');
+        $nav = $this->connecter('bernard', Role::Contributeur, '192.0.2.120');
         self::assertStringContainsString('Aucun objet enregistré pour l', html_entity_decode($nav->get('/')->corps()));
         $this->creer($nav);
         $this->creer($nav, ['designation' => 'Biporteur'], 'velo', 'cargo');
@@ -120,7 +120,7 @@ final class ExportTableauDeBordTest extends StockInstalle
 
     public function testWidgetEnErreurNEmpechePasLAccueil(): void
     {
-        $nav = $this->connecter('bernard', Role::Benevole, '192.0.2.125');
+        $nav = $this->connecter('bernard', Role::Contributeur, '192.0.2.125');
         $this->pdo->exec('RENAME TABLE stock_mouvements_objets TO stock_mouvements_objets_cache');
         try {
             $accueil = $nav->get('/espaces/stock');
@@ -140,10 +140,10 @@ final class ExportTableauDeBordTest extends StockInstalle
         $nav = $this->connecter('lucie', Role::Lecteur, '192.0.2.131');
         self::assertStringContainsString('href="/a-propos"', $nav->get('/')->corps(), 'lien en pied de page');
         $texte = self::texte($nav->get('/a-propos')->corps());
-        foreach (['portail-asso '.Kernel::VERSION, 'Stock '.(new \PortailAsso\Modules\Stock\Module())->version(), 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/portail-asso', 'Association'] as $attendu) {
+        foreach (['Blobora '.Kernel::VERSION, 'Stock '.(new \Blobora\Modules\Stock\Module())->version(), 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/blobora', 'Léognan en transition', 'Un noyau. Des modules. Une infinité de formes.', 'Le seul blob qu\'il contient est libre.'] as $attendu) {
             self::assertStringContainsString($attendu, $texte);
         }
-        self::assertSame('1.14.0', Kernel::VERSION);
+        self::assertSame('1.15.0', Kernel::VERSION);
         $journal = $nav->get('/a-propos/changelog');
         self::assertSame(200, $journal->statut());
         self::assertStringContainsString('Phase 7', $journal->corps());

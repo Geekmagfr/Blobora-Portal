@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Champ\CibleChampsInterface;
-use PortailAsso\Core\Domain\Champ\DefinitionChamp;
-use PortailAsso\Core\Domain\Champ\TypeChamp;
-use PortailAsso\Core\Infrastructure\Persistence\ChampDepot;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\GestionChamps;
-use PortailAsso\Core\Service\OperationRefusee;
+use Blobora\Core\Domain\Champ\CibleChampsInterface;
+use Blobora\Core\Domain\Champ\DefinitionChamp;
+use Blobora\Core\Domain\Champ\TypeChamp;
+use Blobora\Core\Infrastructure\Persistence\ChampDepot;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\GestionChamps;
+use Blobora\Core\Service\OperationRefusee;
 
 /**
  * Administration des champs personnalisés (permission core.champ.gerer,

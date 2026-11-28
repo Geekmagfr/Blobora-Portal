@@ -2,7 +2,7 @@
 titre: Enregistrer un objet en quelques secondes
 resume: Photos, type, catégorie : le reste est rempli pour vous et peut être complété plus tard.
 ordre: 10
-role_min: benevole
+role_min: contributeur
 routes: [stock.objets.nouveau]
 mots_cles: [créer, nouveau, ajouter, vélo, accessoire, photo, entrée, don]
 voir_aussi: [stock.objets.fiche, stock.objets.etats]

@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Http;
+namespace Blobora\Modules\Stock\Http;
 
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Article\Article;
-use PortailAsso\Modules\Stock\Domain\Article\EtatArticle;
-use PortailAsso\Modules\Stock\Domain\Article\ReglesArticle;
-use PortailAsso\Modules\Stock\Domain\Article\TypeMouvementArticle;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
-use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Service\ChampsStock;
-use PortailAsso\Modules\Stock\Service\Corbeille\CorbeilleArticles;
-use PortailAsso\Modules\Stock\Service\GestionArticles;
-use PortailAsso\Modules\Stock\Service\SaisieRapide;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Article\Article;
+use Blobora\Modules\Stock\Domain\Article\EtatArticle;
+use Blobora\Modules\Stock\Domain\Article\ReglesArticle;
+use Blobora\Modules\Stock\Domain\Article\TypeMouvementArticle;
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Infrastructure\ArticleDepot;
+use Blobora\Modules\Stock\Infrastructure\InterventionDepot;
+use Blobora\Modules\Stock\Infrastructure\LieuDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Service\ChampsStock;
+use Blobora\Modules\Stock\Service\Corbeille\CorbeilleArticles;
+use Blobora\Modules\Stock\Service\GestionArticles;
+use Blobora\Modules\Stock\Service\SaisieRapide;
 
 /**
  * Articles (SPECIFICATION.md §5) : liste avec « à recommander », fiche avec

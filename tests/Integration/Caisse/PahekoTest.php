@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Caisse;
+namespace Blobora\Tests\Integration\Caisse;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Infrastructure\Http\ClientHttpEnregistre;
-use PortailAsso\Modules\Caisse\Module as ModuleCaisse;
-use PortailAsso\Modules\Caisse\Paheko\PasserellePaheko;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Integration\Stock\StockInstalle;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PahekoSimule;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Infrastructure\Http\ClientHttpEnregistre;
+use Blobora\Modules\Caisse\Module as ModuleCaisse;
+use Blobora\Modules\Caisse\Paheko\PasserellePaheko;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Integration\Stock\StockInstalle;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PahekoSimule;
 
 /**
  * ACCEPTANCE_TESTS phase 35 — passerelle Paheko (modules/adherents/SPECIFICATION.md §7) :
@@ -38,7 +38,7 @@ final class PahekoTest extends StockInstalle
         $this->paheko = new PahekoSimule(debut: date('Y').'-01-01', fin: date('Y').'-12-31');
         ClientHttpEnregistre::$simulateur = \Closure::fromCallable($this->paheko);
         $this->caisse = $this->nombre("SELECT id FROM caisse_caisses WHERE libelle = 'Caisse atelier'");
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
     }
 
     protected function tearDown(): void
@@ -171,7 +171,7 @@ final class PahekoTest extends StockInstalle
         // Plus d'une heure plus tard, la tâche réémet ; la boîte d'envoi part à la fin de la requête.
         $this->pdo->exec('UPDATE caisse_envois SET emis_le = UTC_TIMESTAMP() - INTERVAL 2 HOUR');
         $kernel = $this->navigateur()->kernel();
-        $kernel->handle(\PortailAsso\Core\Kernel\Http\Request::creer('GET', '/connexion', [], ['Host' => 'portail.test']));
+        $kernel->handle(\Blobora\Core\Kernel\Http\Request::creer('GET', '/connexion', [], ['Host' => 'portail.test']));
         self::assertSame(1, $kernel->conteneur()->get(PasserellePaheko::class)->rattraper());
         $kernel->terminer();
         self::assertSame('envoye', $this->envoi($piece)['statut']);

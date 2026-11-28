@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Service;
+namespace Blobora\Modules\Adherents\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Adherents\Domain\Tarif;
-use PortailAsso\Modules\Adherents\Infrastructure\TarifDepot;
-use PortailAsso\Modules\Caisse\Domain\Montant;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Adherents\Domain\Tarif;
+use Blobora\Modules\Adherents\Infrastructure\TarifDepot;
+use Blobora\Modules\Caisse\Domain\Montant;
 
 /** Administration → Adhérents : tarifs et seuil « expire bientôt » (§4.4). */
 final class ReglagesAdherents

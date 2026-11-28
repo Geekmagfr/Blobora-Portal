@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration;
+namespace Blobora\Tests\Integration;
 
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Infrastructure\Persistence\MigrationException;
+use Blobora\Tests\Support\BaseDeTest;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
-use PortailAsso\Core\Infrastructure\Persistence\MigrationException;
-use PortailAsso\Tests\Support\BaseDeTest;
 
 /** ACCEPTANCE_TESTS 1.8, 1.9 — migrations par composant. */
 final class MigrateurTest extends TestCase

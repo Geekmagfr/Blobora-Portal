@@ -2,7 +2,7 @@
 titre: La liste des adhérents et leur statut
 resume: Qui est à jour, qui doit renouveler, et l'export de la liste.
 ordre: 20
-role_min: benevole
+role_min: contributeur
 routes: [adherents.liste, adherents.fiche, adherents.export]
 mots_cles: [à jour, expirée, renouveler, statut, liste, export]
 ---

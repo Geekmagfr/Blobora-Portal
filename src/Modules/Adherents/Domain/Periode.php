@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Domain;
+namespace Blobora\Modules\Adherents\Domain;
 
 /**
  * Période d'adhésion de 12 mois glissants (décision du 27/11/2026) :

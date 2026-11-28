@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Adherents;
+namespace Blobora\Tests\Integration\Adherents;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Modules\Adherents\Module as ModuleAdherents;
-use PortailAsso\Modules\Caisse\Module as ModuleCaisse;
-use PortailAsso\Modules\Messagerie\Module as ModuleMessagerie;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Integration\Stock\StockInstalle;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Modules\Adherents\Module as ModuleAdherents;
+use Blobora\Modules\Caisse\Module as ModuleCaisse;
+use Blobora\Modules\Messagerie\Module as ModuleMessagerie;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Integration\Stock\StockInstalle;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS phase 33 — module Adhérents (modules/adherents/SPECIFICATION.md §4) :
@@ -37,7 +37,7 @@ final class AdherentsTest extends StockInstalle
         $this->tarif = $this->nombre("SELECT id FROM adherents_tarifs WHERE libelle = 'Adhésion individuelle'");
         $this->pdo->exec("INSERT INTO tiers (type, nom, prenom, consentement_le) VALUES ('personne', 'Lemoine', 'Marc', UTC_TIMESTAMP())");
         $this->marc = (int) $this->pdo->lastInsertId();
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $this->creerCompte('lea', Role::Lecteur);
     }
 
@@ -51,7 +51,7 @@ final class AdherentsTest extends StockInstalle
     }
 
     /** @param array<string, string> $saisie */
-    private function adherer(Navigateur $nav, array $saisie): \PortailAsso\Core\Kernel\Http\Response
+    private function adherer(Navigateur $nav, array $saisie): \Blobora\Core\Kernel\Http\Response
     {
         return $nav->post('/adherents/adhesions', $saisie + ['tiers' => (string) $this->marc, 'tarif' => (string) $this->tarif, 'moyen' => 'especes', 'caisse' => (string) $this->caisse],
             true, '/adherents/adherer');

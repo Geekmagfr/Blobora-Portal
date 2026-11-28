@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Listes;
+namespace Blobora\Core\Domain\Listes;
 
 /**
  * Déclarée par un module pour chaque colonne de ses tables qui référence une

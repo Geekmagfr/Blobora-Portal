@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Paheko;
+namespace Blobora\Modules\Caisse\Paheko;
 
-use PortailAsso\Core\Infrastructure\Http\ClientHttpInterface;
-use PortailAsso\Modules\Caisse\Domain\Ecriture;
-use PortailAsso\Modules\Caisse\Domain\Montant;
+use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
+use Blobora\Modules\Caisse\Domain\Ecriture;
+use Blobora\Modules\Caisse\Domain\Montant;
 
 /**
  * API de Paheko (https://paheko.cloud/api), authentification HTTP basique :

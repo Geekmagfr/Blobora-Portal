@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Article;
+namespace Blobora\Modules\Stock\Domain\Article;
 
-use PortailAsso\Modules\Stock\Domain\ReglesObjet;
+use Blobora\Modules\Stock\Domain\ReglesObjet;
 
 /**
  * Règles d'un article et de ses quantités (SPECIFICATION.md §5). Les quantités

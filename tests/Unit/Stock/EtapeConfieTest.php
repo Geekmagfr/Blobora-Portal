@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Stock;
+namespace Blobora\Tests\Unit\Stock;
 
+use Blobora\Modules\Stock\Domain\ActionConfie;
+use Blobora\Modules\Stock\Domain\EtapeConfie;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Stock\Domain\ActionConfie;
-use PortailAsso\Modules\Stock\Domain\EtapeConfie;
 
 /** ACCEPTANCE_TESTS 9.2 — cycle d'un objet confié (avancement manuel jusqu'à la phase 11). */
 final class EtapeConfieTest extends TestCase

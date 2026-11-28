@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Fichiers;
+namespace Blobora\Core\Infrastructure\Fichiers;
 
 /**
  * Assainit une icône SVG avant de l'insérer dans une page (docs/specifications/modules.md §3.3).

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Fixtures\ModuleTest;
+namespace Blobora\Tests\Fixtures\ModuleTest;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
-use PortailAsso\Core\Kernel\Module\WidgetInterface;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Core\Kernel\Module\WidgetInterface;
 
 /** Module factice : prouve que le noyau enregistre les routes des seuls modules actifs. */
 final class Module extends ModuleAbstrait
@@ -43,7 +43,7 @@ final class Module extends ModuleAbstrait
 
     public function matrice(): array
     {
-        return ['lecteur' => ['essai.voir'], 'benevole' => ['essai.voir', 'essai.creer']];
+        return ['lecteur' => ['essai.voir'], 'contributeur' => ['essai.voir', 'essai.creer']];
     }
 
     public function menu(): array

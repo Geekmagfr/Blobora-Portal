@@ -2,32 +2,32 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Listes\ValeurListe;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Service\ChampsPersonnalises;
-use PortailAsso\Core\Service\EvenementsDiffuses;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\DisponibiliteCalculator;
-use PortailAsso\Modules\Stock\Domain\EtapeConfie;
-use PortailAsso\Modules\Stock\Domain\FaitsDisponibilite;
-use PortailAsso\Modules\Stock\Domain\Famille;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Domain\ReglesObjet;
-use PortailAsso\Modules\Stock\Domain\SaisieObjet;
-use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
-use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
-use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
-use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Module;
+use Blobora\Core\Domain\Listes\ValeurListe;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Service\ChampsPersonnalises;
+use Blobora\Core\Service\EvenementsDiffuses;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\DisponibiliteCalculator;
+use Blobora\Modules\Stock\Domain\EtapeConfie;
+use Blobora\Modules\Stock\Domain\FaitsDisponibilite;
+use Blobora\Modules\Stock\Domain\Famille;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Domain\ReglesObjet;
+use Blobora\Modules\Stock\Domain\SaisieObjet;
+use Blobora\Modules\Stock\Infrastructure\CategorieDepot;
+use Blobora\Modules\Stock\Infrastructure\CiblesChampsStock;
+use Blobora\Modules\Stock\Infrastructure\FamilleDepot;
+use Blobora\Modules\Stock\Infrastructure\LieuDepot;
+use Blobora\Modules\Stock\Infrastructure\MouvementObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Module;
 
 /**
  * Création, correction et déplacement des objets (SPECIFICATION.md §3, §4, §11 ;

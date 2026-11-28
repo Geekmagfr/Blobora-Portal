@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Fixtures\ModuleDependant;
+namespace Blobora\Tests\Fixtures\ModuleDependant;
 
-use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
 
 /** Module factice qui dépend du module "essai" (ordre d'activation, dépendances manquantes). */
 final class Module extends ModuleAbstrait
@@ -40,7 +40,7 @@ final class Module extends ModuleAbstrait
 
     public function matrice(): array
     {
-        return ['lecteur' => ['dependant.voir'], 'benevole' => ['dependant.voir']];
+        return ['lecteur' => ['dependant.voir'], 'contributeur' => ['dependant.voir']];
     }
 
     public function menu(): array

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Export;
+namespace Blobora\Core\Infrastructure\Export;
 
 /**
  * Écriture CSV pour les tableurs (LibreOffice, Excel) : UTF-8 avec BOM,

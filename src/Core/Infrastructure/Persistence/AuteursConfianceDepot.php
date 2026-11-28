@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureCatalogue;
-use PortailAsso\Core\Service\OperationRefusee;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use Blobora\Core\Service\OperationRefusee;
 
 /**
  * Auteurs de confiance des modules tiers (table `modules_auteurs_confiance`, ADR 0037) :

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Identite;
+namespace Blobora\Core\Service\Identite;
 
 /**
  * État d'une requête OpenID Connect, partagé entre le contrôleur et les dépôts

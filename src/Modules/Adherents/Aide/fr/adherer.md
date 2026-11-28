@@ -2,7 +2,7 @@
 titre: Faire adhérer ou renouveler
 resume: Enregistrer l'adhésion et encaisser la cotisation en un seul formulaire.
 ordre: 10
-role_min: benevole
+role_min: contributeur
 routes: [adherents.adherer]
 mots_cles: [adhésion, cotisation, renouvellement, membre, tarif]
 voir_aussi: [adherents.liste, caisse.encaisser]

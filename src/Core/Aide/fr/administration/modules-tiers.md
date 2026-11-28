@@ -7,7 +7,7 @@ routes: [core.modules.accepter, core.modules.auteurs]
 mots_cles: [module, tiers, extension, auteur, confiance, signature, vérifié, accepter, clé]
 voir_aussi: [core.administration.modules, core.administration.catalogue-versions]
 ---
-Le portail accepte des modules écrits par d'autres personnes ou associations. Ils se rangent dans le dossier **`extensions/`** du portail, un dossier par module. Une mise à jour du portail ne touche jamais ce dossier.
+Le portail accepte des modules écrits par d'autres personnes ou organisations. Ils se rangent dans le dossier **`extensions/`** du portail, un dossier par module. Une mise à jour du portail ne touche jamais ce dossier.
 
 ::: attention
 Un module **s'exécute avec tous les droits du portail** : il peut lire et modifier toutes les données (comptes, tiers, stock, caisse, adhérents). Le portail ne peut pas l'en empêcher. N'installez que le module d'un auteur en qui vous avez confiance, obtenu à une source sûre.

@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Http;
+namespace Blobora\Modules\Adherents\Http;
 
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Infrastructure\Identite\GroupeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Kernel\Environnement;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\FichierService;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Adherents\Infrastructure\AnnuaireDepot;
-use PortailAsso\Modules\Adherents\Permissions;
-use PortailAsso\Modules\Adherents\Service\GestionAnnuaire;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Infrastructure\Identite\GroupeDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Kernel\Environnement;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\FichierService;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Adherents\Infrastructure\AnnuaireDepot;
+use Blobora\Modules\Adherents\Permissions;
+use Blobora\Modules\Adherents\Service\GestionAnnuaire;
 
 /**
  * Annuaire des membres (§5) : grille, fiche agrandie, photo servie avec les
@@ -215,7 +215,7 @@ final class AnnuaireController extends ControleurAbstrait
     }
 
     /**
-     * @param array{fiche: \PortailAsso\Modules\Adherents\Domain\FicheAnnuaire, nom: string, prenom: ?string, email: ?string, telephone: ?string, utilisateur_id: ?int} $l
+     * @param array{fiche: \Blobora\Modules\Adherents\Domain\FicheAnnuaire, nom: string, prenom: ?string, email: ?string, telephone: ?string, utilisateur_id: ?int} $l
      *
      * @return array{id: int, nom: string, initiales: string, texte: ?string, email: ?string, telephone: ?string, groupes: list<array{id: int, nom: string}>, photo: bool}
      */

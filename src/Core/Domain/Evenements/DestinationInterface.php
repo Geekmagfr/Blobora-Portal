@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Evenements;
+namespace Blobora\Core\Domain\Evenements;
 
 /** Destination d'événements diffusés, déclarée par un module (ADR 0024). */
 interface DestinationInterface

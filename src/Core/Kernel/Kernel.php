@@ -2,98 +2,99 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel;
+namespace Blobora\Core\Kernel;
 
-use PortailAsso\Core\Domain\Adhesion\AdhesionsInterface;
-use PortailAsso\Core\Domain\Adhesion\AucuneAdhesion;
-use PortailAsso\Core\Domain\Aide\AucuneAide;
-use PortailAsso\Core\Domain\Aide\FournisseurAideInterface;
-use PortailAsso\Core\Domain\Aide\SourcesAide;
-use PortailAsso\Core\Domain\Paiement\AucunEncaissement;
-use PortailAsso\Core\Domain\Paiement\EncaissementsInterface;
-use PortailAsso\Core\Domain\Securite\PermissionsNoyau;
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Http\ContexteSession;
-use PortailAsso\Core\Http\Controller\AccueilController;
-use PortailAsso\Core\Http\Controller\AdministrationController;
-use PortailAsso\Core\Http\Controller\ApplicationsController;
-use PortailAsso\Core\Http\Controller\AProposController;
-use PortailAsso\Core\Http\Controller\ChampsController;
-use PortailAsso\Core\Http\Controller\ConnexionController;
-use PortailAsso\Core\Http\Controller\ConsultationPubliqueController;
-use PortailAsso\Core\Http\Controller\CorbeilleController;
-use PortailAsso\Core\Http\Controller\CronController;
-use PortailAsso\Core\Http\Controller\DemoController;
-use PortailAsso\Core\Http\Controller\GroupesController;
-use PortailAsso\Core\Http\Controller\IdentiteController;
-use PortailAsso\Core\Http\Controller\InstallationController;
-use PortailAsso\Core\Http\Controller\JournalController;
-use PortailAsso\Core\Http\Controller\ListesController;
-use PortailAsso\Core\Http\Controller\MaintenanceController;
-use PortailAsso\Core\Http\Controller\MediaController;
-use PortailAsso\Core\Http\Controller\MiseAJourController;
-use PortailAsso\Core\Http\Controller\ModulesController;
-use PortailAsso\Core\Http\Controller\MotDePasseController;
-use PortailAsso\Core\Http\Controller\ParametresController;
-use PortailAsso\Core\Http\Controller\PwaController;
-use PortailAsso\Core\Http\Controller\RechercheController;
-use PortailAsso\Core\Http\Controller\SanteController;
-use PortailAsso\Core\Http\Controller\TiersController;
-use PortailAsso\Core\Http\Controller\UtilisateursController;
-use PortailAsso\Core\Http\Controller\VuesController;
-use PortailAsso\Core\Http\Middleware\ConsultationPubliqueMiddleware;
-use PortailAsso\Core\Http\Middleware\ContexteAnonymeMiddleware;
-use PortailAsso\Core\Http\Middleware\CsrfMiddleware;
-use PortailAsso\Core\Http\Middleware\SessionMiddleware;
-use PortailAsso\Core\Infrastructure\Http\ClientHttp;
-use PortailAsso\Core\Infrastructure\Http\ClientHttpEnregistre;
-use PortailAsso\Core\Infrastructure\Http\ClientHttpInterface;
-use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
-use PortailAsso\Core\Infrastructure\Persistence\ChampDepot;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Persistence\ReferencesListesNoyau;
-use PortailAsso\Core\Infrastructure\Persistence\TentativeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\MaintenanceMiddleware;
-use PortailAsso\Core\Kernel\Http\Pipeline;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Http\Route;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
-use PortailAsso\Core\Kernel\Module\Extensions;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Service\ConservationDonnees;
-use PortailAsso\Core\Service\EvenementsDiffuses;
-use PortailAsso\Core\Service\FichierService;
-use PortailAsso\Core\Service\GestionChamps;
-use PortailAsso\Core\Service\GestionCorbeille;
-use PortailAsso\Core\Service\GestionDemo;
-use PortailAsso\Core\Service\GestionListes;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\GestionVues;
-use PortailAsso\Core\Service\IconesModules;
-use PortailAsso\Core\Service\Identite\Emetteur;
-use PortailAsso\Core\Service\Maintenance\ControleFichiersAbsents;
-use PortailAsso\Core\Service\Maintenance\ControleReferencesFichiers;
-use PortailAsso\Core\Service\Maintenance\GestionMaintenance;
-use PortailAsso\Core\Service\Maintenance\GestionOrphelins;
-use PortailAsso\Core\Service\Navigation;
-use PortailAsso\Core\Service\PhotoService;
-use PortailAsso\Core\Service\Publications;
-use PortailAsso\Core\Taches\EnvoiEvenements;
-use PortailAsso\Core\Taches\Maintenance;
-use PortailAsso\Core\Taches\Planificateur;
-use PortailAsso\Core\Taches\PurgeCorbeille;
-use PortailAsso\Core\Taches\PurgeSessions;
-use PortailAsso\Core\Taches\PurgeTentatives;
+use Blobora\Core\Domain\Adhesion\AdhesionsInterface;
+use Blobora\Core\Domain\Adhesion\AucuneAdhesion;
+use Blobora\Core\Domain\Aide\AucuneAide;
+use Blobora\Core\Domain\Aide\FournisseurAideInterface;
+use Blobora\Core\Domain\Aide\SourcesAide;
+use Blobora\Core\Domain\Paiement\AucunEncaissement;
+use Blobora\Core\Domain\Paiement\EncaissementsInterface;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Http\ContexteSession;
+use Blobora\Core\Http\Controller\AccueilController;
+use Blobora\Core\Http\Controller\AdministrationController;
+use Blobora\Core\Http\Controller\ApplicationsController;
+use Blobora\Core\Http\Controller\AProposController;
+use Blobora\Core\Http\Controller\ChampsController;
+use Blobora\Core\Http\Controller\ConnexionController;
+use Blobora\Core\Http\Controller\ConsultationPubliqueController;
+use Blobora\Core\Http\Controller\CorbeilleController;
+use Blobora\Core\Http\Controller\CronController;
+use Blobora\Core\Http\Controller\DemoController;
+use Blobora\Core\Http\Controller\GroupesController;
+use Blobora\Core\Http\Controller\IdentiteController;
+use Blobora\Core\Http\Controller\InstallationController;
+use Blobora\Core\Http\Controller\JournalController;
+use Blobora\Core\Http\Controller\ListesController;
+use Blobora\Core\Http\Controller\MaintenanceController;
+use Blobora\Core\Http\Controller\MediaController;
+use Blobora\Core\Http\Controller\MiseAJourController;
+use Blobora\Core\Http\Controller\ModulesController;
+use Blobora\Core\Http\Controller\MotDePasseController;
+use Blobora\Core\Http\Controller\ParametresController;
+use Blobora\Core\Http\Controller\PwaController;
+use Blobora\Core\Http\Controller\RechercheController;
+use Blobora\Core\Http\Controller\SanteController;
+use Blobora\Core\Http\Controller\TiersController;
+use Blobora\Core\Http\Controller\UtilisateursController;
+use Blobora\Core\Http\Controller\VuesController;
+use Blobora\Core\Http\Middleware\ConsultationPubliqueMiddleware;
+use Blobora\Core\Http\Middleware\ContexteAnonymeMiddleware;
+use Blobora\Core\Http\Middleware\CsrfMiddleware;
+use Blobora\Core\Http\Middleware\SessionMiddleware;
+use Blobora\Core\Infrastructure\Http\ClientHttp;
+use Blobora\Core\Infrastructure\Http\ClientHttpEnregistre;
+use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
+use Blobora\Core\Infrastructure\Logger\FichierLogger;
+use Blobora\Core\Infrastructure\Persistence\ChampDepot;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Persistence\ReferencesListesNoyau;
+use Blobora\Core\Infrastructure\Persistence\TentativeDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\MaintenanceMiddleware;
+use Blobora\Core\Kernel\Http\Pipeline;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Http\Route;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Http\SecurityHeadersMiddleware;
+use Blobora\Core\Kernel\Module\Extensions;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Service\ConservationDonnees;
+use Blobora\Core\Service\EvenementsDiffuses;
+use Blobora\Core\Service\FichierService;
+use Blobora\Core\Service\GestionChamps;
+use Blobora\Core\Service\GestionCorbeille;
+use Blobora\Core\Service\GestionDemo;
+use Blobora\Core\Service\GestionListes;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\GestionVues;
+use Blobora\Core\Service\IconesModules;
+use Blobora\Core\Service\Identite\Emetteur;
+use Blobora\Core\Service\Maintenance\ControleFichiersAbsents;
+use Blobora\Core\Service\Maintenance\ControleReferencesFichiers;
+use Blobora\Core\Service\Maintenance\GestionMaintenance;
+use Blobora\Core\Service\Maintenance\GestionOrphelins;
+use Blobora\Core\Service\Navigation;
+use Blobora\Core\Service\PhotoService;
+use Blobora\Core\Service\Publications;
+use Blobora\Core\Taches\EnvoiEvenements;
+use Blobora\Core\Taches\Maintenance;
+use Blobora\Core\Taches\Planificateur;
+use Blobora\Core\Taches\PurgeCorbeille;
+use Blobora\Core\Taches\PurgeSessions;
+use Blobora\Core\Taches\PurgeTentatives;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -102,7 +103,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.14.0';
+    public const VERSION = '1.15.0';
 
     private readonly Container $conteneur;
 
@@ -199,11 +200,18 @@ final class Kernel
         $c->instance(FichierLogger::class, $logger);
         $c->instance(LoggerInterface::class, $logger);
 
-        $c->definir(Traducteur::class, static fn (Container $c): Traducteur => new Traducteur(
-            $racine.'/translations',
-            $config->chaine('app.langue', 'fr'),
-            $c->estConstruit(ModuleRegistry::class) ? $c->get(ModuleRegistry::class)->dossiersTraductions() : [],
-        ));
+        $noyau = $this;
+        $c->definir(Traducteur::class, static function (Container $c) use ($racine, $config, $noyau): Traducteur {
+            $traducteur = new Traducteur(
+                $racine.'/translations',
+                $config->chaine('app.langue', 'fr'),
+                $c->estConstruit(ModuleRegistry::class) ? $c->get(ModuleRegistry::class)->dossiersTraductions() : [],
+            );
+            // Vocabulaire adaptable (§17 bis) : lu au premier jeton [[…]] rencontré.
+            $traducteur->definirVocabulaire(static fn (): Vocabulaire => $noyau->vocabulaire());
+
+            return $traducteur;
+        });
         $c->definir(RouteCollection::class, static fn (): RouteCollection => new RouteCollection());
         $c->definir(Connexion::class, static fn (): Connexion => Connexion::depuisConfig($config));
         // Encaisser depuis un module (vente…) : sans module de caisse, rien n'est proposé.
@@ -229,7 +237,7 @@ final class Kernel
                 ($route = $r->attribut('_route')) instanceof Route ? $route->composant() : null));
             $vues->definirVuesEnregistrees(static fn (Utilisateur $u, string $cible): array => $c->get(GestionVues::class)->visibles($cible, $u));
             $vues->definirAutorisation(static fn (Utilisateur $u, string $permission): bool => $c->get(Policy::class)->autorise($u, $permission));
-            $vues->definirAssociation(static fn (): array => $kernel->association());
+            $vues->definirPortail(static fn (): array => $kernel->portail());
             $vues->definirAide(static fn (): FournisseurAideInterface => $c->get(FournisseurAideInterface::class));
             $vues->definirLibellesJournal(static fn (): LibellesJournal => $c->get(LibellesJournal::class));
             $vues->definirIcones(static fn (): IconesModules => $c->get(IconesModules::class));
@@ -323,7 +331,7 @@ final class Kernel
         ));
         $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);
         $c->definir(SessionMiddleware::class, static fn (Container $c): SessionMiddleware => new SessionMiddleware(
-            $c->get(\PortailAsso\Core\Infrastructure\Persistence\SessionDepot::class),
+            $c->get(\Blobora\Core\Infrastructure\Persistence\SessionDepot::class),
             $c->get(UtilisateurDepot::class),
             $c->get(ParametreDepot::class),
             $c->get(LoggerInterface::class),
@@ -712,25 +720,62 @@ final class Kernel
     }
 
     /**
-     * Nom et logo de l'association pour la mise en page (vides si la base n'est pas joignable).
+     * Nom et logo du portail pour la mise en page (vides si la base n'est pas joignable).
      *
      * @return array{nom: ?string, logo: ?string, demo: bool}
      */
-    public function association(): array
+    public function portail(): array
     {
         if (!$this->config->estInstallee() || '' === $this->config->chaine('db.dsn')) {
             return ['nom' => null, 'logo' => null, 'demo' => false];
         }
         try {
             $parametres = $this->conteneur->get(ParametreDepot::class);
-            $nom = $parametres->lire('association.nom');
-            $logo = $parametres->lire('association.logo');
+            $nom = $parametres->lire('portail.nom');
+            $logo = $parametres->lire('portail.logo');
 
             // « demo » : bannière du mode démonstration sur toutes les pages (SPECIFICATION.md §22.5).
             return ['nom' => \is_string($nom) ? $nom : null, 'logo' => \is_string($logo) ? $logo : null, 'demo' => true === $parametres->lire(GestionDemo::PARAMETRE, false)];
         } catch (\PDOException) {
             return ['nom' => null, 'logo' => null, 'demo' => false];
         }
+    }
+
+    /**
+     * Vocabulaire en vigueur (SPECIFICATION.md §17 bis) : choix de l'administrateur,
+     * sinon propositions des modules actifs, sinon termes neutres du noyau.
+     */
+    public function vocabulaire(): Vocabulaire
+    {
+        $propositions = [];
+        if ($this->conteneur->estConstruit(ModuleRegistry::class) || $this->config->estInstallee()) {
+            try {
+                foreach ($this->conteneur->get(ModuleRegistry::class)->actifs() as $module) {
+                    $manifeste = $module instanceof ModuleAbstrait ? $module->manifeste() : null;
+                    if (null !== $manifeste && [] !== $manifeste->vocabulaire) {
+                        $propositions[$module->id()] = $manifeste->vocabulaire;
+                    }
+                }
+            } catch (\Throwable) {
+                $propositions = [];
+            }
+        }
+        $choix = [];
+        if ($this->config->estInstallee() && '' !== $this->config->chaine('db.dsn')) {
+            try {
+                $parametres = $this->conteneur->get(ParametreDepot::class);
+                foreach (array_keys(Vocabulaire::TERMES) as $terme) {
+                    [$formes, $erreurs] = Vocabulaire::validerFormes($parametres->lire(Vocabulaire::PARAMETRE_PREFIXE.$terme));
+                    if ([] === $erreurs) {
+                        $choix[$terme] = $formes;
+                    }
+                }
+            } catch (\PDOException) {
+                $choix = [];
+            }
+        }
+
+        return Vocabulaire::resoudre($propositions, $choix);
     }
 
     /** Portail non installé : toute page mène à l'assistant (ACCEPTANCE_TESTS 2.1). */

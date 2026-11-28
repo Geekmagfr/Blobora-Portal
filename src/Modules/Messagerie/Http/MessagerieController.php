@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie\Http;
+namespace Blobora\Modules\Messagerie\Http;
 
-use PortailAsso\Core\Domain\Identite\ReglesApplication;
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\EvenementsDiffuses;
-use PortailAsso\Core\Service\Identite\Emetteur;
-use PortailAsso\Core\Service\Identite\GestionGroupes;
-use PortailAsso\Core\Service\Identite\GroupesTransmis;
-use PortailAsso\Modules\Messagerie\Infrastructure\DiffusionDepot;
-use PortailAsso\Modules\Messagerie\Service\ReglagesMessagerie;
-use PortailAsso\Modules\Messagerie\Talk\CadreNextcloud;
-use PortailAsso\Modules\Messagerie\Talk\ClientTalk;
-use PortailAsso\Modules\Messagerie\Talk\ConversationTalk;
-use PortailAsso\Modules\Messagerie\Talk\DestinationTalk;
+use Blobora\Core\Domain\Identite\ReglesApplication;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Infrastructure\Identite\ApplicationDepot;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Http\SecurityHeadersMiddleware;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\EvenementsDiffuses;
+use Blobora\Core\Service\Identite\Emetteur;
+use Blobora\Core\Service\Identite\GestionGroupes;
+use Blobora\Core\Service\Identite\GroupesTransmis;
+use Blobora\Modules\Messagerie\Infrastructure\DiffusionDepot;
+use Blobora\Modules\Messagerie\Service\ReglagesMessagerie;
+use Blobora\Modules\Messagerie\Talk\CadreNextcloud;
+use Blobora\Modules\Messagerie\Talk\ClientTalk;
+use Blobora\Modules\Messagerie\Talk\ConversationTalk;
+use Blobora\Modules\Messagerie\Talk\DestinationTalk;
 
 /**
  * Lien « Messagerie » du menu, et Paramètres → Messagerie qui réunit toutes les
@@ -175,7 +175,7 @@ final class MessagerieController extends ControleurAbstrait
             'application' => $application,
             'prefixe' => $saisie['prefixe'] ?? $this->groupes->prefixe(),
             'prefixe_actuel' => $this->groupes->prefixe(),
-            'groupe_exemple' => $this->groupes->prefixe().$this->groupes->nomDuRole(\PortailAsso\Core\Domain\Securite\Role::Benevole),
+            'groupe_exemple' => $this->groupes->prefixe().$this->groupes->nomDuRole(\Blobora\Core\Domain\Securite\Role::Contributeur),
             'evenements' => $evenements,
             'envois' => $this->evenements->recents(DestinationTalk::ID),
             'erreurs' => $erreurs,

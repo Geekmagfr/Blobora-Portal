@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
 /**
  * Notes de version d'un module (`versions.json`, docs/specifications/modules.md §6.1) :

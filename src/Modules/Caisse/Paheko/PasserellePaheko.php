@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Paheko;
+namespace Blobora\Modules\Caisse\Paheko;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Http\ClientHttpInterface;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Securite\Chiffreur;
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Environnement;
-use PortailAsso\Core\Service\EvenementsDiffuses;
-use PortailAsso\Modules\Caisse\Domain\Ecriture;
-use PortailAsso\Modules\Caisse\Domain\GenerateurEcritures;
-use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\EnvoiDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\RemiseDepot;
-use PortailAsso\Modules\Caisse\Module;
-use PortailAsso\Modules\Caisse\Service\ReglagesCaisse;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Securite\Chiffreur;
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Environnement;
+use Blobora\Core\Service\EvenementsDiffuses;
+use Blobora\Modules\Caisse\Domain\Ecriture;
+use Blobora\Modules\Caisse\Domain\GenerateurEcritures;
+use Blobora\Modules\Caisse\Infrastructure\EncaissementDepot;
+use Blobora\Modules\Caisse\Infrastructure\EnvoiDepot;
+use Blobora\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use Blobora\Modules\Caisse\Infrastructure\RemiseDepot;
+use Blobora\Modules\Caisse\Module;
+use Blobora\Modules\Caisse\Service\ReglagesCaisse;
 
 /**
  * Passerelle vers Paheko (modules/adherents/SPECIFICATION.md §7, ADR 0029, 0030) :

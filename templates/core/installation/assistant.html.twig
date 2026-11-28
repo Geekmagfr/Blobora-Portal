@@ -73,8 +73,8 @@
     </fieldset>
 
     <fieldset class="carte">
-        <legend><h2>3. {{ t('core.installation.sections.association') }}</h2></legend>
-        {% include 'installation/_champ.html.twig' with {nom: 'association'} %}
+        <legend><h2>3. {{ t('core.installation.sections.portail') }}</h2></legend>
+        {% include 'installation/_champ.html.twig' with {nom: 'nom_portail'} %}
         <div class="champ{{ erreurs.fuseau is defined ? ' champ--erreur' : '' }}">
             <label for="champ-fuseau">{{ t('core.installation.champs.fuseau.libelle') }}</label>
             <select id="champ-fuseau" name="fuseau" aria-describedby="champ-fuseau-aide">

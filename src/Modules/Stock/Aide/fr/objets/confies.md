@@ -2,7 +2,7 @@
 titre: Les vélos confiés par leur propriétaire
 resume: Suivre un vélo d'adhérent déposé à l'atelier, de son dépôt à sa restitution.
 ordre: 60
-role_min: benevole
+role_min: contributeur
 mots_cles: [confié, dépôt, propriétaire, atelier participatif, réparation, restitution]
 voir_aussi: [stock.atelier.signaler]
 ---

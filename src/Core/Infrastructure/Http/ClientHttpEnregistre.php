@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Http;
+namespace Blobora\Core\Infrastructure\Http;
 
 /**
  * En environnement de test seulement : les requêtes sortantes sont écrites

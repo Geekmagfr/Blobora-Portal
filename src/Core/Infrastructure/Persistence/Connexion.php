@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
-use PortailAsso\Core\Kernel\Config;
+use Blobora\Core\Kernel\Config;
 
 /**
  * Fabrique de connexion PDO (MySQL / MariaDB). Requêtes préparées natives,

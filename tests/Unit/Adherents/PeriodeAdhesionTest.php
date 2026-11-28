@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Adherents;
+namespace Blobora\Tests\Unit\Adherents;
 
+use Blobora\Modules\Adherents\Domain\Periode;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Adherents\Domain\Periode;
 
 /** 12 mois glissants, renouvellement anticipé, recalcul (modules/adherents/SPECIFICATION.md §4.2, §13). */
 final class PeriodeAdhesionTest extends TestCase

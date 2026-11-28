@@ -1,4 +1,4 @@
-# portail-asso — image de développement : PHP 8.4 + Apache, comme l'hébergement cible.
+# Blobora — image de développement : PHP 8.4 + Apache, comme l'hébergement cible.
 FROM php:8.4-apache
 
 RUN apt-get update \
@@ -10,6 +10,6 @@ RUN apt-get update \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
-COPY docker/php.ini /usr/local/etc/php/conf.d/portail-asso.ini
+COPY docker/php.ini /usr/local/etc/php/conf.d/blobora.ini
 
-WORKDIR /var/www/portail-asso
+WORKDIR /var/www/blobora

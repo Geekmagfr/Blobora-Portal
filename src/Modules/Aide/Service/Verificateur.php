@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Service;
+namespace Blobora\Modules\Aide\Service;
 
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Modules\Aide\Domain\Catalogue;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Modules\Aide\Domain\Catalogue;
 
 /**
  * Contrôles de `bin/console aide:verifier` (modules/aide/SPECIFICATION.md §8.1).

@@ -1,11 +1,11 @@
 ---
 titre: Paramètres généraux et modules
-resume: Nom et logo de l'association, données et confidentialité, connexion, exports, et activation des modules.
+resume: Nom et logo du portail, données et confidentialité, connexion, vocabulaire, exports, et activation des modules.
 ordre: 30
 role_min: admin
-routes: [core.parametres, core.parametres.association, core.parametres.donnees, core.parametres.connexion, core.parametres.exports]
+routes: [core.parametres, core.parametres.portail, core.parametres.donnees, core.parametres.connexion, core.parametres.exports]
 mots_cles: [modules, activer, logo, session, déconnexion, conservation, corbeille, csv]
-voir_aussi: [core.administration.modules, core.administration.catalogue-versions]
+voir_aussi: [core.administration.modules, core.administration.vocabulaire, core.administration.catalogue-versions]
 ---
 ## Le sommaire
 
@@ -13,9 +13,9 @@ voir_aussi: [core.administration.modules, core.administration.catalogue-versions
 
 En bas du sommaire, l'état des **tâches automatiques** est résumé. Le détail se trouve dans **Maintenance**.
 
-## Association
+## Nom et logo
 
-Le nom de l'association, et son logo, affiché dans l'en-tête et sur la page de connexion. Le logo actuel est montré en aperçu. **Remplacer le logo…** ouvre le choix d'une image (JPEG, PNG ou WebP). Cochez **Retirer le logo** pour revenir au nom seul.
+Le nom du portail (celui de votre association, de votre famille ou de votre organisation), et son logo, affiché dans l'en-tête et sur la page de connexion. Le logo actuel est montré en aperçu. **Remplacer le logo…** ouvre le choix d'une image (JPEG, PNG ou WebP). Cochez **Retirer le logo** pour revenir au nom seul.
 
 ## Données et confidentialité
 
@@ -26,6 +26,10 @@ Le nom de l'association, et son logo, affiché dans l'en-tête et sur la page de
 
 - **Connexion** : déconnexion automatique après inactivité. Une durée courte est utile sur les appareils partagés de l'atelier.
 - **Exports** : séparateur des fichiers CSV. Le point-virgule s'ouvre directement dans LibreOffice et Excel en français.
+
+## Vocabulaire
+
+Les mots du portail : « contributeur » ou « bénévole », « personne » ou « membre »… Voir l'article dédié.
 
 ## Modules
 

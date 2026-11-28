@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /** Table `stock_mouvements_objets` (ajout seul par l'application). */
 final class MouvementObjetDepot

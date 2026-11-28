@@ -1,6 +1,6 @@
 # SECURITY.md — Exigences et liste de contrôle sécurité
 
-**Projet :** portail-asso · **Version :** 1.1 — 15 novembre 2026
+**Projet :** Blobora · **Version :** 1.1 — 15 novembre 2026
 
 Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque phase vérifie la liste de contrôle du §14 avant sa pull request.
 
@@ -159,4 +159,4 @@ Avant d'ouvrir la pull request d'une phase, vérifier et cocher dans la PR :
 
 ## 15. Signalement d'une vulnérabilité
 
-Écrire au mainteneur via les *Security Advisories* du dépôt GitHub (`Geekmagfr/portail-asso`) plutôt que par une issue publique. Un correctif est publié avant la divulgation.
+Écrire au mainteneur via les *Security Advisories* du dépôt GitHub (`Geekmagfr/blobora`) plutôt que par une issue publique. Un correctif est publié avant la divulgation.

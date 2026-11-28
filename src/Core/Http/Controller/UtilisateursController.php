@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Infrastructure\Persistence\SessionDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\Authentification;
-use PortailAsso\Core\Service\GestionComptes;
-use PortailAsso\Core\Service\OperationRefusee;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Infrastructure\Persistence\SessionDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\Authentification;
+use Blobora\Core\Service\GestionComptes;
+use Blobora\Core\Service\OperationRefusee;
 
 /** Administration des comptes (permission core.utilisateur.gerer, vérifiée par le noyau). */
 final class UtilisateursController extends ControleurAbstrait
@@ -40,7 +40,7 @@ final class UtilisateursController extends ControleurAbstrait
 
     public function nouveau(Request $requete): Response
     {
-        return $this->formulaireCreation($requete, ['role' => Role::Benevole->value], []);
+        return $this->formulaireCreation($requete, ['role' => Role::Contributeur->value], []);
     }
 
     public function creer(Request $requete): Response

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Service;
+namespace Blobora\Modules\Caisse\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /**
  * Fiche d'un autre module qui dépend d'un encaissement (adhésion…) : son

@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Accueil;
+namespace Blobora\Modules\Stock\Accueil;
 
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\AFaireInterface;
-use PortailAsso\Core\Kernel\Module\ElementAFaire;
-use PortailAsso\Core\Kernel\Module\Urgence;
-use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
-use PortailAsso\Modules\Stock\Permissions;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\AFaireInterface;
+use Blobora\Core\Kernel\Module\ElementAFaire;
+use Blobora\Core\Kernel\Module\Urgence;
+use Blobora\Modules\Stock\Infrastructure\ArticleDepot;
+use Blobora\Modules\Stock\Infrastructure\InterventionDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\PretDepot;
+use Blobora\Modules\Stock\Permissions;
 
 /**
  * Ce que le Stock met dans « À faire » de l'accueil (ADR 0026) : prêts en

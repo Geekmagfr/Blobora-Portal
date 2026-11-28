@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Service;
+namespace Blobora\Modules\Adherents\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Adherents\Domain\Periode;
-use PortailAsso\Modules\Adherents\Domain\Tarif;
-use PortailAsso\Modules\Adherents\Infrastructure\AdhesionDepot;
-use PortailAsso\Modules\Adherents\Infrastructure\TarifDepot;
-use PortailAsso\Modules\Caisse\Domain\Montant;
-use PortailAsso\Modules\Caisse\Domain\Nature;
-use PortailAsso\Modules\Caisse\Domain\ReglesEncaissement;
-use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
-use PortailAsso\Modules\Caisse\Service\GestionEncaissements;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Adherents\Domain\Periode;
+use Blobora\Modules\Adherents\Domain\Tarif;
+use Blobora\Modules\Adherents\Infrastructure\AdhesionDepot;
+use Blobora\Modules\Adherents\Infrastructure\TarifDepot;
+use Blobora\Modules\Caisse\Domain\Montant;
+use Blobora\Modules\Caisse\Domain\Nature;
+use Blobora\Modules\Caisse\Domain\ReglesEncaissement;
+use Blobora\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use Blobora\Modules\Caisse\Service\GestionEncaissements;
 
 /**
  * Adhérer et renouveler (modules/adherents/SPECIFICATION.md §4.1 à §4.3) : la

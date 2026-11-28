@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Accueil;
+namespace Blobora\Modules\Stock\Accueil;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\RechercheInterface;
-use PortailAsso\Core\Kernel\Module\ResultatRecherche;
-use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Permissions;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\RechercheInterface;
+use Blobora\Core\Kernel\Module\ResultatRecherche;
+use Blobora\Modules\Stock\Infrastructure\ArticleDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Permissions;
 
 /**
  * Objets et pièces dans la recherche globale (ADR 0026). Les objets sortis sont

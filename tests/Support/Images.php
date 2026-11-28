@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Support;
+namespace Blobora\Tests\Support;
 
 /** Fabrique d'images de test (dont une « photo de téléphone » avec position GPS). */
 final class Images

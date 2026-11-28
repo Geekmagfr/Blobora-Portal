@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Public\PublicationInterface;
+use Blobora\Core\Domain\Public\PublicationInterface;
 
 /** Publications déclarées par les modules actifs (Module::publications()). */
 final class Publications

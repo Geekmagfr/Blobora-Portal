@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Kernel;
+namespace Blobora\Tests\Unit\Kernel;
 
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\LecteurManifeste;
+use Blobora\Core\Kernel\Module\ManifesteInvalide;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Module\VerificateurModules;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Modules\Adherents\Module as ModuleAdherents;
+use Blobora\Modules\Stock\Module as ModuleStock;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\LecteurManifeste;
-use PortailAsso\Core\Kernel\Module\ManifesteInvalide;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Kernel\Module\VerificateurModules;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Modules\Adherents\Module as ModuleAdherents;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
 
 /** Phase 41 — manifeste `module.json` (docs/specifications/modules.md §3, ADR 0036). */
 final class ManifesteTest extends TestCase
@@ -85,7 +85,8 @@ final class ManifesteTest extends TestCase
         self::assertSame('stock', $stock->id());
         self::assertSame('stock.module.nom', $stock->libelle());
         self::assertSame($stock->manifeste()?->version, $stock->version());
-        self::assertSame('>=1.11 <2', $stock->dependances()['core']);
+        self::assertSame('>=1.15 <2', $stock->dependances()['core']);
+        self::assertSame('bénévole', $stock->manifeste()?->vocabulaire['contributeur']['singulier'], 'vocabulaire proposé par le module (§17 bis)');
         self::assertArrayHasKey('caisse', (new ModuleAdherents())->dependances(), 'la dépendance à la Caisse vient du manifeste');
     }
 
@@ -94,8 +95,8 @@ final class ManifesteTest extends TestCase
         $racine = \dirname(__DIR__, 3);
         $noyau = LecteurManifeste::lireFichier($racine.'/src/Core/noyau.json');
         self::assertSame(Kernel::VERSION, $noyau->version, 'noyau.json suit Kernel::VERSION');
-        self::assertSame('https://portail-asso.geekmag.fr/catalogue.json', $noyau->catalogue[0], 'catalogue : serveur du projet d\'abord (décision du 28/11)');
-        self::assertStringStartsWith('https://github.com/Geekmagfr/portail-asso/releases/latest/download/', $noyau->catalogue[1], 'GitHub en secours, jamais l\'API');
+        self::assertSame('https://blobora.geekmag.fr/catalogue.json', $noyau->catalogue[0], 'catalogue : serveur du projet d\'abord (décision du 28/11)');
+        self::assertStringStartsWith('https://github.com/Geekmagfr/blobora/releases/latest/download/', $noyau->catalogue[1], 'GitHub en secours, jamais l\'API');
 
         $resultat = (new VerificateurModules($racine, new Traducteur($racine.'/translations')))->verifier();
         self::assertSame([], $resultat['erreurs']);
@@ -118,7 +119,7 @@ final class ManifesteTest extends TestCase
         file_put_contents($racine.'/src/Modules/Sansmanifeste/Module.php', '<?php');
 
         $erreurs = implode("\n", (new VerificateurModules($racine, new Traducteur($racine.'/translations')))->verifier()['erreurs']);
-        foreach (['Kernel::VERSION', 'doit correspondre au dossier', 'contrat 9 non pris en charge', 'demande le noyau >=99', 'classe PortailAsso\\Modules\\Piege\\Module introuvable',
+        foreach (['Kernel::VERSION', 'doit correspondre au dossier', 'contrat 9 non pris en charge', 'demande le noyau >=99', 'classe Blobora\\Modules\\Piege\\Module introuvable',
             'attribut onload', 'balise <script>', 'dépendance « adherents » inconnue', 'Sansmanifeste : module.json absent', 'parrainage : versions.json absent'] as $attendu) {
             self::assertStringContainsString($attendu, $erreurs);
         }
@@ -129,7 +130,7 @@ final class ManifesteTest extends TestCase
     {
         $dossier = sys_get_temp_dir().'/portail-modules-'.bin2hex(random_bytes(4));
         mkdir($dossier.'/Casse', 0o777, true);
-        file_put_contents($dossier.'/Casse/Module.php', "<?php\nnamespace PortailAsso\\Modules\\Casse;\nfinal class Module extends \\PortailAsso\\Core\\Kernel\\Module\\ModuleAbstrait {}\n");
+        file_put_contents($dossier.'/Casse/Module.php', "<?php\nnamespace Blobora\\Modules\\Casse;\nfinal class Module extends \\Blobora\\Core\\Kernel\\Module\\ModuleAbstrait {}\n");
         file_put_contents($dossier.'/Casse/module.json', '{"id": "casse", "version": "un"}');
 
         $registre = ModuleRegistry::decouvrir($dossier);

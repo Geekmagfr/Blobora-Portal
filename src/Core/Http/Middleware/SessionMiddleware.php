@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Middleware;
+namespace Blobora\Core\Http\Middleware;
 
-use PortailAsso\Core\Domain\Securite\DureeSession;
-use PortailAsso\Core\Http\ContexteSession;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Persistence\SessionDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Http\MiddlewareInterface;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
+use Blobora\Core\Domain\Securite\DureeSession;
+use Blobora\Core\Http\ContexteSession;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Persistence\SessionDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Http\MiddlewareInterface;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
 use Psr\Log\LoggerInterface;
 
 /**

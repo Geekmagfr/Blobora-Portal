@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Noyau;
+namespace Blobora\Tests\Integration\Noyau;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Kernel\Module\ModuleInterface;
-use PortailAsso\Modules\Adherents\Module as ModuleAdherents;
-use PortailAsso\Modules\Aide\Module as ModuleAide;
-use PortailAsso\Modules\Caisse\Module as ModuleCaisse;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Module\ModuleInterface;
+use Blobora\Modules\Adherents\Module as ModuleAdherents;
+use Blobora\Modules\Aide\Module as ModuleAide;
+use Blobora\Modules\Caisse\Module as ModuleCaisse;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 
 /**
  * Phase 42 — page Paramètres → Modules en cartes (docs/specifications/modules.md §5 à §7) :

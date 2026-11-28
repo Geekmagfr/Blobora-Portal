@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Intervention;
+namespace Blobora\Modules\Stock\Domain\Intervention;
 
 /** Champs d'une intervention validés par ReglesIntervention (les listes sont vérifiées par le service). */
 final readonly class SaisieIntervention

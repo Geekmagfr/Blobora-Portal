@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Service;
+namespace Blobora\Modules\Caisse\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Caisse\Domain\Caisse;
-use PortailAsso\Modules\Caisse\Domain\Montant;
-use PortailAsso\Modules\Caisse\Domain\Nature;
-use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Caisse\Domain\Caisse;
+use Blobora\Modules\Caisse\Domain\Montant;
+use Blobora\Modules\Caisse\Domain\Nature;
+use Blobora\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
 
 /**
  * Administration → Caisse (modules/adherents/SPECIFICATION.md §3, §7.3) :

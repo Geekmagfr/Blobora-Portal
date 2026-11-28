@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Infrastructure;
+namespace Blobora\Modules\Adherents\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Adherents\Domain\FicheAnnuaire;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Adherents\Domain\FicheAnnuaire;
 
 /**
  * Table `adherents_annuaire`. Une fiche est **visible** si l'accord est donné,

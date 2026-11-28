@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Adhesion\AdhesionsInterface;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Domain\Pret\Pret;
-use PortailAsso\Modules\Stock\Domain\Pret\ReglesPret;
-use PortailAsso\Modules\Stock\Domain\Pret\StatutPret;
-use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
-use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
+use Blobora\Core\Domain\Adhesion\AdhesionsInterface;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Domain\Pret\Pret;
+use Blobora\Modules\Stock\Domain\Pret\ReglesPret;
+use Blobora\Modules\Stock\Domain\Pret\StatutPret;
+use Blobora\Modules\Stock\Infrastructure\FamilleDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\PretDepot;
+use Blobora\Modules\Stock\Infrastructure\RegroupementDepot;
 
 /**
  * Prêts (SPECIFICATION.md §9, ACCEPTANCE_TESTS phase 10) : création (réservation

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /**
  * Cycle d'un objet confié par son propriétaire (SPECIFICATION.md §4.3) :

@@ -9,7 +9,7 @@
  */
 'use strict';
 (() => {
-    const CLE_PLUS_TARD = 'portail-asso.installation.plus-tard';
+    const CLE_PLUS_TARD = 'blobora.installation.plus-tard';
     const memoire = {
         lire(cle) { try { return window.localStorage.getItem(cle); } catch (e) { return null; } },
         ecrire(cle, valeur) { try { window.localStorage.setItem(cle, valeur); } catch (e) { /* stockage indisponible : sans effet */ } },

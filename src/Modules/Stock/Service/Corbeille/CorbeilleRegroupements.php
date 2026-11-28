@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service\Corbeille;
+namespace Blobora\Modules\Stock\Service\Corbeille;
 
-use PortailAsso\Core\Domain\Corbeille\CorbeilleInterface;
-use PortailAsso\Core\Domain\Corbeille\ElementCorbeille;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Regroupement\Regroupement;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
-use PortailAsso\Modules\Stock\Service\GestionRegroupements;
+use Blobora\Core\Domain\Corbeille\CorbeilleInterface;
+use Blobora\Core\Domain\Corbeille\ElementCorbeille;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Regroupement\Regroupement;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\RegroupementDepot;
+use Blobora\Modules\Stock\Service\GestionRegroupements;
 
 /**
  * Kits et lots dans la corbeille (SPECIFICATION.md §19). Mettre un ensemble à

@@ -1,6 +1,6 @@
 # PRIVACY.md — Données personnelles (RGPD)
 
-Ce document aide l'association qui utilise portail-asso à respecter le Règlement général sur la protection des données (RGPD). Il contient :
+Ce document aide l'association, l'organisation ou la famille qui utilise Blobora à respecter le Règlement général sur la protection des données (RGPD). Il contient :
 
 1. ce que le portail conserve et comment il le protège ;
 2. un **modèle de mention d'information** à remettre aux personnes ;
@@ -107,7 +107,7 @@ Le portail **propose** l'anonymisation ; il ne la fait pas seul. Un tiers dont l
 | Rubrique | Contenu (à compléter) |
 |---|---|
 | Responsable du traitement | [NOM DE L'ASSOCIATION], représentée par [PRÉSIDENT·E], [ADRESSE], [CONTACT] |
-| Nom du traitement | Gestion du matériel de l'association (prêts, dépôts, réparations, dons, ventes) — logiciel portail-asso |
+| Nom du traitement | Gestion du matériel de l'association (prêts, dépôts, réparations, dons, ventes) — logiciel Blobora |
 | Finalités | Suivi des objets et pièces ; prêts et réservations ; vélos confiés en réparation ; dons et ventes ; contact des personnes concernées |
 | Base légale | Exécution d'un contrat (prêt, dépôt, réparation) ; intérêt légitime (traçabilité du matériel) |
 | Personnes concernées | Adhérents, emprunteurs, donateurs, acheteurs, propriétaires de vélos confiés, partenaires et fournisseurs (personnes physiques) ; bénévoles utilisateurs du portail |
@@ -120,4 +120,4 @@ Le portail **propose** l'anonymisation ; il ne la fait pas seul. Un tiers dont l
 
 ---
 
-Pour toute question technique sur le logiciel : https://github.com/Geekmagfr/portail-asso.
+Pour toute question technique sur le logiciel : https://github.com/Geekmagfr/blobora.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit;
+namespace Blobora\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 

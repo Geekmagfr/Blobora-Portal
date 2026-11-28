@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Widget;
+namespace Blobora\Modules\Stock\Widget;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\WidgetInterface;
-use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
-use PortailAsso\Modules\Stock\Permissions;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\WidgetInterface;
+use Blobora\Modules\Stock\Infrastructure\PretDepot;
+use Blobora\Modules\Stock\Permissions;
 
 /**
  * Prêts sur le tableau de bord (SPECIFICATION.md §19) : en cours, en retard,

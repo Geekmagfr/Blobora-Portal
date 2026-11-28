@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Taches;
+namespace Blobora\Core\Taches;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /**
  * Supprime les sessions fermées depuis plus de 30 jours (ADR 0015), et les

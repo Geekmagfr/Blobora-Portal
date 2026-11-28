@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Catalogue;
+namespace Blobora\Core\Infrastructure\Catalogue;
 
 /**
  * Signature Ed25519 du catalogue des versions (ADR 0037), avec l'extension native
@@ -14,7 +14,7 @@ namespace PortailAsso\Core\Infrastructure\Catalogue;
  * - La **signature** est détachée : `catalogue.json.sig` contient la signature base64 des
  *   octets exacts de `catalogue.json`.
  *
- * Utilisée par `bin/catalogue` (poste du mainteneur) et, en phase 45, par la vérification
+ * Utilisée par `bin/catalogue` (poste du mainteneur) et, en phase 46, par la vérification
  * quotidienne des portails installés.
  */
 final class SignatureCatalogue
@@ -45,7 +45,7 @@ final class SignatureCatalogue
         $fichier = json_encode([
             'format' => self::FORMAT_CLE,
             'algorithme' => 'ed25519',
-            'usage' => 'Signature du catalogue des versions de portail-asso. Clé privée chiffrée : ne jamais publier ce fichier.',
+            'usage' => 'Signature du catalogue des versions de Blobora. Clé privée chiffrée : ne jamais publier ce fichier.',
             'cle_publique' => base64_encode($publique),
             'sel' => base64_encode($sel),
             'nonce' => base64_encode($nonce),

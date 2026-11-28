@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Service\ChampsPersonnalises;
-use PortailAsso\Modules\Stock\Domain\Article\Article;
-use PortailAsso\Modules\Stock\Domain\Article\EtatArticle;
-use PortailAsso\Modules\Stock\Domain\Article\SaisieArticle;
-use PortailAsso\Modules\Stock\Domain\Article\TypeMouvementArticle;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Service\ChampsPersonnalises;
+use Blobora\Modules\Stock\Domain\Article\Article;
+use Blobora\Modules\Stock\Domain\Article\EtatArticle;
+use Blobora\Modules\Stock\Domain\Article\SaisieArticle;
+use Blobora\Modules\Stock\Domain\Article\TypeMouvementArticle;
 
 /**
  * Articles, quantités par lieu, mouvements et pièces consommées par les

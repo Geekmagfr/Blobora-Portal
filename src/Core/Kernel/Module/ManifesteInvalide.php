@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
 /** Manifeste absent, illisible ou incomplet : le module est indisponible, jamais le portail. */
 final class ManifesteInvalide extends \RuntimeException

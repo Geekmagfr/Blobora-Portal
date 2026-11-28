@@ -2,7 +2,7 @@
 titre: Ma fiche dans l'annuaire
 resume: Choisir d'apparaître dans l'annuaire, ce qu'on y montre, et se retirer à tout moment.
 ordre: 20
-role_min: benevole
+role_min: contributeur
 routes: [adherents.annuaire.ma_fiche]
 mots_cles: [accord, photo, retirer, vie privée, droit à l'image]
 ---

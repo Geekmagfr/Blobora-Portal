@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Domain\Tiers\LiensTiersInterface;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Domain\Tiers\LiensTiersInterface;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /**
  * Ce que le Stock rattache à un tiers : objets dont il est la provenance ou le

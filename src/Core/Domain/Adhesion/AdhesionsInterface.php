@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Adhesion;
+namespace Blobora\Core\Domain\Adhesion;
 
 /**
  * Statut d'adhésion d'un tiers, pour un autre module (alerte du prêt, §4.6 de

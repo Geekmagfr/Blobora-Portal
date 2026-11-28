@@ -1,5 +1,5 @@
 /**
- * Bloc « Catalogue portail-asso » : réglages dans la barre latérale, aperçu
+ * Bloc « Catalogue Blobora » : réglages dans la barre latérale, aperçu
  * rendu par le serveur (même code que le shortcode [pa_stock]). Sans étape de
  * construction : utilise les bibliothèques fournies par WordPress.
  */
@@ -9,7 +9,7 @@
 
 	blocks.registerBlockType( 'portail-asso/stock', {
 		apiVersion: 2,
-		title: __( 'Catalogue portail-asso', 'portail-asso-wp' ),
+		title: __( 'Catalogue Blobora', 'portail-asso-wp' ),
 		description: __( 'Objets publiés par le portail de l’association (vélos à vendre, à prêter…).', 'portail-asso-wp' ),
 		category: 'widgets',
 		icon: 'grid-view',

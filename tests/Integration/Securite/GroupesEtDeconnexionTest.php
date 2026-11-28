@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Securite;
+namespace Blobora\Tests\Integration\Securite;
 
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\Jwks;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 use Lcobucci\JWT\Encoding\JoseEncoder;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
@@ -11,10 +15,6 @@ use Lcobucci\JWT\Token\Parser;
 use Lcobucci\JWT\Token\Plain;
 use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use Lcobucci\JWT\Validation\Validator;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\Jwks;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
 
 /**
  * ACCEPTANCE_TESTS phase 25 — groupes transmis aux applications connectées
@@ -38,7 +38,7 @@ final class GroupesEtDeconnexionTest extends PortailInstalle
     }
 
     /** @return array{client_id: string, secret: string} */
-    private function application(Navigateur $admin, string $nom = 'Nextcloud', string $role = 'benevole', ?string $deconnexion = self::DECONNEXION): array
+    private function application(Navigateur $admin, string $nom = 'Nextcloud', string $role = 'contributeur', ?string $deconnexion = self::DECONNEXION): array
     {
         $page = $admin->post('/admin/applications', ['nom' => $nom, 'adresses' => self::RETOUR, 'deconnexion' => $deconnexion ?? '', 'role' => $role], pageDuFormulaire: '/admin/applications/nouvelle');
         self::assertSame(200, $page->statut(), $page->corps());
@@ -100,12 +100,12 @@ final class GroupesEtDeconnexionTest extends PortailInstalle
         $admin = $this->admin();
         $page = $admin->get('/admin/groupes');
         self::assertSame(200, $page->statut());
-        self::assertStringContainsString('value="LET — "', $page->corps(), 'préfixe par défaut : initiales de l\'association');
-        self::assertStringContainsString('LET — Bénévoles', html_entity_decode($page->corps()));
+        self::assertStringContainsString('value="LET — "', $page->corps(), 'préfixe par défaut : initiales du nom du portail');
+        self::assertStringContainsString('LET — Contributeurs', html_entity_decode($page->corps()));
 
         $app = $this->application($admin);
         $gestionnaire = $this->membre('gaelle', Role::Gestionnaire);
-        $benevole = $this->membre('sophie', Role::Benevole);
+        $benevole = $this->membre('sophie', Role::Contributeur);
 
         $creation = $admin->post('/admin/groupes', ['nom' => 'Atelier', 'description' => 'Mécanique du samedi'], pageDuFormulaire: '/admin/groupes/nouveau');
         self::assertSame(303, $creation->statut(), $creation->corps());
@@ -118,11 +118,11 @@ final class GroupesEtDeconnexionTest extends PortailInstalle
         $claims = $this->seConnecter($gestionnaire, $app);
         self::assertSame([
             ['gid' => 'role-lecteur', 'displayName' => 'LET — Lecteurs'],
-            ['gid' => 'role-benevole', 'displayName' => 'LET — Bénévoles'],
+            ['gid' => 'role-contributeur', 'displayName' => 'LET — Contributeurs'],
             ['gid' => 'role-gestionnaire', 'displayName' => 'LET — Gestionnaires'],
             ['gid' => 'groupe-'.$id, 'displayName' => 'LET — Atelier'],
         ], $claims['groups']);
-        self::assertSame(['gid' => 'role-benevole', 'displayName' => 'LET — Bénévoles'], $this->seConnecter($benevole, $app)['groups'][1]);
+        self::assertSame(['gid' => 'role-contributeur', 'displayName' => 'LET — Contributeurs'], $this->seConnecter($benevole, $app)['groups'][1]);
         // Sans la portée « groups » : rien n'est transmis.
         self::assertArrayNotHasKey('groups', $this->seConnecter($benevole, $app, 'openid profile'));
 
@@ -153,8 +153,8 @@ final class GroupesEtDeconnexionTest extends PortailInstalle
     {
         $admin = $this->admin();
         $nextcloud = $this->application($admin);
-        $wiki = $this->application($admin, 'Wiki', 'benevole', null);
-        $sophie = $this->membre('sophie', Role::Benevole);
+        $wiki = $this->application($admin, 'Wiki', 'contributeur', null);
+        $sophie = $this->membre('sophie', Role::Contributeur);
         $claims = $this->seConnecter($sophie, $nextcloud);
         $this->seConnecter($sophie, $wiki);
         $this->pdo->exec("INSERT INTO groupes (nom, actif, version, cree_le, modifie_le) VALUES ('Bureau', 1, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())");
@@ -190,7 +190,7 @@ final class GroupesEtDeconnexionTest extends PortailInstalle
     public function testRoleAbaisseDeconnecteSeulementDesApplicationsQuIlNOuvrePlus(): void
     {
         $admin = $this->admin();
-        $this->application($admin, 'Nextcloud', 'benevole', self::DECONNEXION);
+        $this->application($admin, 'Nextcloud', 'contributeur', self::DECONNEXION);
         $compta = $this->application($admin, 'Compta', 'gestionnaire', 'https://compta.example.org/deconnexion');
         $nextcloud = ['client_id' => (string) $this->pdo->query("SELECT client_id FROM applications_connectees WHERE nom = 'Nextcloud'")->fetchColumn()];
         $gaelle = $this->membre('gaelle', Role::Gestionnaire);
@@ -200,8 +200,8 @@ final class GroupesEtDeconnexionTest extends PortailInstalle
         $id = $this->idDe('gaelle');
         $fiche = $admin->get('/admin/utilisateurs/'.$id.'?edition=1');
         preg_match('/name="version" value="(\d+)"/', $fiche->corps(), $v);
-        $admin->post('/admin/utilisateurs/'.$id, ['nom_affiche' => 'gaelle', 'email' => '', 'role' => 'benevole', 'version' => $v[1]]);
-        self::assertSame('benevole', $this->pdo->query("SELECT role FROM utilisateurs WHERE id = $id")->fetchColumn());
+        $admin->post('/admin/utilisateurs/'.$id, ['nom_affiche' => 'gaelle', 'email' => '', 'role' => 'contributeur', 'version' => $v[1]]);
+        self::assertSame('contributeur', $this->pdo->query("SELECT role FROM utilisateurs WHERE id = $id")->fetchColumn());
 
         $requetes = $this->requetesSortantes();
         self::assertSame(['https://compta.example.org/deconnexion'], array_column($requetes, 'url'));
@@ -214,7 +214,7 @@ final class GroupesEtDeconnexionTest extends PortailInstalle
     public function testAdresseDeDeconnexionValidee(): void
     {
         $admin = $this->admin();
-        $page = $admin->post('/admin/applications', ['nom' => 'X', 'adresses' => self::RETOUR, 'deconnexion' => 'javascript:alert(1)', 'role' => 'benevole'], pageDuFormulaire: '/admin/applications/nouvelle');
+        $page = $admin->post('/admin/applications', ['nom' => 'X', 'adresses' => self::RETOUR, 'deconnexion' => 'javascript:alert(1)', 'role' => 'contributeur'], pageDuFormulaire: '/admin/applications/nouvelle');
         self::assertSame(422, $page->statut());
         self::assertStringContainsString('adresse de déconnexion doit être complète', html_entity_decode($page->corps(), ENT_QUOTES));
         $decouverte = json_decode($this->navigateur()->get('/.well-known/openid-configuration')->corps(), true);

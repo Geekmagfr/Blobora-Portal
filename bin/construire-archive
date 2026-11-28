@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Construit l'archive de distribution portail-asso-<version>.zip pour un
+# Construit l'archive de distribution blobora-<version>.zip pour un
 # hébergement sans Git ni shell (ACCEPTANCE_TESTS 7.6) :
 #   - fichiers suivis par Git, hors exclusions de .gitattributes (tests, outils…) ;
 #   - vendor/ installé sans les dépendances de développement ;
@@ -10,7 +10,7 @@ set -euo pipefail
 version="${1:?Usage : bin/construire-archive <version> [dossier de sortie]}"
 racine="$(cd "$(dirname "$0")/.." && pwd)"
 sortie="$(cd "${2:-$racine}" && pwd)"
-nom="portail-asso-${version}"
+nom="blobora-${version}"
 
 version_code="$(sed -n "s/.*public const VERSION = '\(.*\)';/\1/p" "$racine/src/Core/Kernel/Kernel.php")"
 if [[ "$version_code" != "$version" ]]; then

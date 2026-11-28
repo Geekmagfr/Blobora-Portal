@@ -1,6 +1,6 @@
 {
     "id": "adherents",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "nom": "adherents.module.nom",
     "description": "adherents.module.description",
     "icone": "icone.svg",
@@ -9,13 +9,25 @@
         "url": "https://geekmag.fr"
     },
     "licence": "AGPL-3.0-or-later",
-    "noyau": ">=1.11 <2",
+    "noyau": ">=1.15 <2",
     "contrat": 1,
     "dependances": {
         "caisse": ">=1.3"
     },
     "liens": {
-        "depot": "https://github.com/Geekmagfr/portail-asso",
-        "signaler": "https://github.com/Geekmagfr/portail-asso/issues"
+        "depot": "https://github.com/Geekmagfr/blobora",
+        "signaler": "https://github.com/Geekmagfr/blobora/issues"
+    },
+    "vocabulaire": {
+        "contributeur": {
+            "singulier": "bénévole",
+            "pluriel": "bénévoles",
+            "un": "un bénévole"
+        },
+        "personne": {
+            "singulier": "membre",
+            "pluriel": "membres",
+            "un": "un membre"
+        }
     }
 }

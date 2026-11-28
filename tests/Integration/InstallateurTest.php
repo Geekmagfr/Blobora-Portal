@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration;
+namespace Blobora\Tests\Integration;
 
+use Blobora\Core\Install\DonneesInstallation;
+use Blobora\Core\Install\Etape;
+use Blobora\Core\Install\Installateur;
+use Blobora\Core\Install\InstallationException;
+use Blobora\Core\Install\ResultatEtape;
+use Blobora\Core\Install\StatutEtape;
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Tests\Support\BaseDeTest;
+use Blobora\Tests\Support\RacineTemporaire;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Install\DonneesInstallation;
-use PortailAsso\Core\Install\Etape;
-use PortailAsso\Core\Install\Installateur;
-use PortailAsso\Core\Install\InstallationException;
-use PortailAsso\Core\Install\ResultatEtape;
-use PortailAsso\Core\Install\StatutEtape;
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Tests\Support\BaseDeTest;
-use PortailAsso\Tests\Support\RacineTemporaire;
 
 /** ACCEPTANCE_TESTS 2.4, 2.5, 2.6 — installation, reprise, garde. */
 final class InstallateurTest extends TestCase
@@ -47,7 +47,7 @@ final class InstallateurTest extends TestCase
         $saisie = DonneesInstallation::champsDepuisDsn(BaseDeTest::dsn()) + [
             'db_utilisateur' => BaseDeTest::utilisateur(),
             'db_mot_de_passe' => BaseDeTest::motDePasse(),
-            'association' => 'Léognan en transition',
+            'nom_portail' => 'Léognan en transition',
             'fuseau' => 'Europe/Paris',
             'admin_identifiant' => $admin,
             'admin_nom' => 'Eric F.',
@@ -116,7 +116,7 @@ final class InstallateurTest extends TestCase
         self::assertStringNotContainsString(self::MOT_DE_PASSE, (string) $admin[0]['mot_de_passe_hash']);
 
         $parametres = $this->pdo->query('SELECT cle, valeur FROM parametres')->fetchAll(\PDO::FETCH_KEY_PAIR);
-        self::assertSame('"Léognan en transition"', $parametres['association.nom']);
+        self::assertSame('"Léognan en transition"', $parametres['portail.nom']);
         self::assertSame('[]', $parametres['modules.actifs']);
     }
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Paiement;
+namespace Blobora\Core\Domain\Paiement;
 
 /** Encaissement demandé par un autre module (vente d'un objet…). */
 final readonly class DemandeEncaissement

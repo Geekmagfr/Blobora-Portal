@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureCatalogue;
-use PortailAsso\Core\Infrastructure\Catalogue\SignatureModule;
-use PortailAsso\Core\Infrastructure\Persistence\AuteursConfianceDepot;
-use PortailAsso\Core\Kernel\Module\Manifeste;
+use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
+use Blobora\Core\Infrastructure\Persistence\AuteursConfianceDepot;
+use Blobora\Core\Kernel\Module\Manifeste;
 
 /**
  * Niveau de confiance d'un module (docs/specifications/modules.md §4.1, ADR 0037) :

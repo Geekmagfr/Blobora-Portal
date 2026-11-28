@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
-use PortailAsso\Core\Domain\Listes\Liste;
-use PortailAsso\Core\Domain\Listes\ValeurListe;
+use Blobora\Core\Domain\Listes\Liste;
+use Blobora\Core\Domain\Listes\ValeurListe;
 
 /**
  * Accès aux tables `listes` et `listes_valeurs`. Service du noyau utilisable

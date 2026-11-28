@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Taches;
+namespace Blobora\Core\Taches;
 
 /** Tâche planifiée ; les modules déclarent les leurs dans Module::taches(). */
 interface TacheInterface

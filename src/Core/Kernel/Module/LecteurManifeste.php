@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
+
+use Blobora\Core\Kernel\Vocabulaire;
 
 /**
  * Lit et valide un `module.json` ou un `noyau.json` (docs/specifications/modules.md §3).
@@ -19,7 +21,7 @@ final class LecteurManifeste
     private const ESPACE_NOMS = '/^[A-Z][A-Za-z0-9]*(?:\\\\[A-Z][A-Za-z0-9]*)*\\\\$/';
     private const LIENS = ['site', 'depot', 'signaler', 'documentation'];
     private const CHAMPS = ['id', 'version', 'nom', 'description', 'description_longue', 'icone', 'auteur', 'licence', 'noyau', 'contrat',
-        'dependances', 'desactivable', 'aide', 'liens', 'catalogue', 'services_externes', 'espace_de_noms', 'cle_publique'];
+        'dependances', 'desactivable', 'aide', 'liens', 'catalogue', 'services_externes', 'espace_de_noms', 'cle_publique', 'vocabulaire'];
 
     /** @var array<string, Manifeste> */
     private static array $cache = [];
@@ -170,7 +172,7 @@ final class LecteurManifeste
         $services = self::listeChaines($donnees, 'services_externes', $erreurs);
 
         $espace = $donnees['espace_de_noms'] ?? null;
-        if (null !== $espace && (!\is_string($espace) || 1 !== preg_match(self::ESPACE_NOMS, $espace) || str_starts_with($espace, 'PortailAsso\\'))) {
+        if (null !== $espace && (!\is_string($espace) || 1 !== preg_match(self::ESPACE_NOMS, $espace) || str_starts_with($espace, 'Blobora\\'))) {
             $erreurs[] = 'espace_de_noms : racine PSR-4 propre à l\'auteur, terminée par \\ (ex. "Rustine\\\\Parrainage\\\\")';
             $espace = null;
         }
@@ -181,6 +183,26 @@ final class LecteurManifeste
         }
         if (isset($donnees['description_longue']) && !\is_string($donnees['description_longue'])) {
             $erreurs[] = 'description_longue : texte attendu';
+        }
+
+        $vocabulaire = [];
+        if (isset($donnees['vocabulaire'])) {
+            if (!\is_array($donnees['vocabulaire']) || array_is_list($donnees['vocabulaire'])) {
+                $erreurs[] = 'vocabulaire : objet { terme: { singulier, pluriel, un } } attendu';
+            } else {
+                foreach ($donnees['vocabulaire'] as $terme => $formes) {
+                    if (!isset(Vocabulaire::TERMES[$terme])) {
+                        $erreurs[] = sprintf('vocabulaire : terme « %s » inconnu (termes du noyau : %s)', $terme, implode(', ', array_keys(Vocabulaire::TERMES)));
+                        continue;
+                    }
+                    [$propres, $fautes] = Vocabulaire::validerFormes($formes);
+                    if ([] !== $fautes) {
+                        $erreurs[] = sprintf('vocabulaire.%s : formes singulier, pluriel et un, 40 lettres au plus', $terme);
+                        continue;
+                    }
+                    $vocabulaire[(string) $terme] = $propres;
+                }
+            }
         }
 
         if ([] !== $erreurs) {
@@ -206,6 +228,7 @@ final class LecteurManifeste
             espaceDeNoms: $espace,
             clePublique: $cle,
             dossier: $dossier,
+            vocabulaire: $vocabulaire,
             descriptionLongue: isset($donnees['description_longue']) && \is_string($donnees['description_longue']) ? trim($donnees['description_longue']) : null,
         );
     }

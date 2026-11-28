@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Http;
+namespace Blobora\Core\Infrastructure\Http;
 
 /**
  * Client HTTP minimal, pour hébergement mutualisé : extension curl si elle est
@@ -34,7 +34,7 @@ final class ClientHttp implements ClientHttpInterface
             }
             curl_setopt_array($curl, [
                 CURLOPT_HTTPGET => true,
-                CURLOPT_HTTPHEADER => ['User-Agent: portail-asso', 'Accept: text/html'],
+                CURLOPT_HTTPHEADER => ['User-Agent: Blobora', 'Accept: text/html'],
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_FOLLOWLOCATION => false,
                 CURLOPT_CONNECTTIMEOUT => $delaiSecondes,
@@ -49,7 +49,7 @@ final class ClientHttp implements ClientHttpInterface
             curl_exec($curl);
             $statut = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
         } else {
-            $contexte = stream_context_create(['http' => ['method' => 'GET', 'header' => "User-Agent: portail-asso\r\n", 'timeout' => $delaiSecondes, 'follow_location' => 0, 'ignore_errors' => true]]);
+            $contexte = stream_context_create(['http' => ['method' => 'GET', 'header' => "User-Agent: Blobora\r\n", 'timeout' => $delaiSecondes, 'follow_location' => 0, 'ignore_errors' => true]]);
             $reponse = @file_get_contents($url, false, $contexte);
             if (false === $reponse) {
                 return ['statut' => 0, 'entetes' => []];
@@ -74,7 +74,7 @@ final class ClientHttp implements ClientHttpInterface
     private function poster(string $url, string $corps, array $entetes, int $delaiSecondes): int
     {
         $lignes = [];
-        foreach ($entetes + ['Accept' => 'application/json', 'User-Agent' => 'portail-asso'] as $nom => $valeur) {
+        foreach ($entetes + ['Accept' => 'application/json', 'User-Agent' => 'Blobora'] as $nom => $valeur) {
             $lignes[] = $nom.': '.str_replace(["\r", "\n"], '', $valeur);
         }
         if (\function_exists('curl_init')) {
@@ -128,7 +128,7 @@ final class ClientHttp implements ClientHttpInterface
             return ['statut' => 0, 'corps' => ''];
         }
         $lignes = [];
-        foreach ($entetes + ['Accept' => 'application/json', 'User-Agent' => 'portail-asso'] as $nom => $valeur) {
+        foreach ($entetes + ['Accept' => 'application/json', 'User-Agent' => 'Blobora'] as $nom => $valeur) {
             $lignes[] = $nom.': '.str_replace(["\r", "\n"], '', $valeur);
         }
         if (\function_exists('curl_init')) {

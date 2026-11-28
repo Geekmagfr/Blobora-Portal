@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Evenements\DestinationInterface;
-use PortailAsso\Core\Domain\Evenements\EvenementDiffuse;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Service\Identite\Emetteur;
+use Blobora\Core\Domain\Evenements\DestinationInterface;
+use Blobora\Core\Domain\Evenements\EvenementDiffuse;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Service\Identite\Emetteur;
 use Psr\Log\LoggerInterface;
 
 /**

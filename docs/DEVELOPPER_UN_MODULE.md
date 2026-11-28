@@ -1,4 +1,4 @@
-# Développer un module pour portail-asso
+# Développer un module pour Blobora
 
 **Version du document :** 1.0 — 28 novembre 2026 (contrat de module 1, noyau ≥ 1.11)
 
@@ -36,7 +36,7 @@ Le manifeste se lit **sans exécuter le code** du module. La page Modules, le ca
     "icone": "icone.svg",
     "auteur": { "nom": "La Rustine", "url": "https://larustine.example" },
     "licence": "AGPL-3.0-or-later",
-    "noyau": ">=1.11 <2",
+    "noyau": ">=1.15 <2",
     "contrat": 1,
     "dependances": { "adherents": ">=1.2" },
     "liens": {
@@ -56,14 +56,15 @@ Le manifeste se lit **sans exécuter le code** du module. La page Modules, le ca
 | `icone` | oui | fichier SVG du dossier (§3) |
 | `auteur` | oui | `{ "nom": …, "url": "https://…" }` |
 | `licence` | oui | identifiant SPDX. Le portail est sous AGPL-3.0-or-later |
-| `noyau` | oui | versions du noyau acceptées : bornes séparées par une espace, toutes requises (`>=1.11 <2`). Opérateurs `>=`, `>`, `<=`, `<`, `=` ; `*` pour tout accepter |
+| `noyau` | oui | versions du noyau acceptées : bornes séparées par une espace, toutes requises (`>=1.15 <2`). Opérateurs `>=`, `>`, `<=`, `<`, `=` ; `*` pour tout accepter |
 | `contrat` | oui | version de `ModuleInterface` visée. Aujourd'hui : `1` |
 | `dependances` | non | autres modules requis : `{ "caisse": ">=1.3" }`. Le noyau se déclare dans `noyau`, pas ici |
 | `desactivable` | non | `true` par défaut |
 | `aide` | non | composant d'aide (par défaut : `id`) |
 | `liens` | non | `site`, `depot`, `signaler`, `documentation` ; adresses `https://` |
-| `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 45) |
+| `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 46) |
 | `services_externes` | non | services contactés (`"Paheko"`, `"Nextcloud Talk"`), pour la transparence et `PRIVACY.md` |
+| `vocabulaire` | non | mots du noyau que votre module propose quand il est actif : `contributeur` et `personne`, chacun avec `singulier`, `pluriel` et `un` (ex. « bénévole », « bénévoles », « un bénévole »). L'administrateur garde le dernier mot (Paramètres › Vocabulaire) |
 | `espace_de_noms`, `cle_publique` | modules tiers | racine PSR-4 et clé de signature de l'auteur (phase 43) |
 
 Un champ inconnu est une erreur : cela protège des fautes de frappe.
@@ -79,9 +80,9 @@ Un champ inconnu est une erreur : cela protège des fautes de frappe.
 ## 4. La classe `Module`
 
 ```php
-namespace PortailAsso\Modules\Parrainage;
+namespace Blobora\Modules\Parrainage;
 
-use PortailAsso\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
 
 final class Module extends ModuleAbstrait
 {
@@ -93,6 +94,7 @@ final class Module extends ModuleAbstrait
 ```
 
 - **Étendez toujours `ModuleAbstrait`.** Il lit le manifeste (`id()`, `libelle()`, `version()`, `dependances()` : ne les redéfinissez pas). Il fournit aussi une valeur neutre pour chaque méthode du contrat : si le noyau ajoute une méthode à `ModuleInterface`, votre module reste compatible sans changement.
+- **Rôles** dans `matrice()` : `lecteur`, `contributeur`, `gestionnaire`, `admin` (`contributeur` s'appelait `benevole` avant la version 1.15 du noyau). Dans vos textes, ne nommez pas le rôle en dur : écrivez `[[Contributeur]]`, `[[contributeur:pluriel]]`, `[[personne:un]]`… Le portail affiche le mot en vigueur (« Contributeur », « Bénévole », ou celui choisi par l'administrateur).
 - Le contrat ne passe à `2` qu'en cas de rupture réelle. Le noyau annonce les contrats qu'il accepte (`Manifeste::CONTRATS_ACCEPTES`).
 - Règles d'architecture (`CLAUDE.md §3`) : vos tables uniquement (préfixe `<id>_`), jamais celles d'un autre composant. Passez par les services du noyau (`TiersService`, `JournalWriter`, `FichierService`…). Vérifiez chaque permission côté serveur. Toute écriture produit sa ligne de journal dans la même transaction.
 
@@ -123,8 +125,8 @@ La CI du projet la lance à chaque pull request. Lancez aussi `composer test`, `
    ```
 
    Entrées de la plus récente à la plus ancienne. `modules:verifier` exige, pour un module officiel, que la première entrée soit la version du manifeste. Pour un module tiers, ce fichier est facultatif mais conseillé.
-2. Ajoutez la note des bénévoles dans `Aide/fr/nouveautes.md` et la ligne technique dans `CHANGELOG.md`.
-3. Le catalogue des versions (phase 45) annonce la nouvelle version aux portails installés. Pour le projet, sa publication et sa signature sont décrites dans l'article d'aide « Catalogue des versions : hébergement et signature » (Administration, rubrique Maintenance).
+2. Ajoutez la note des utilisateurs dans `Aide/fr/nouveautes.md` et la ligne technique dans `CHANGELOG.md`.
+3. Le catalogue des versions (phase 46) annonce la nouvelle version aux portails installés. Pour le projet, sa publication et sa signature sont décrites dans l'article d'aide « Catalogue des versions : hébergement et signature » (Administration, rubrique Maintenance).
 
 ## 7. Module d'un autre auteur (`extensions/<id>/`)
 
@@ -145,7 +147,7 @@ extensions/<id>/
 ```
 
 - **Identifiant** : le nom du dossier. Les identifiants des modules officiels (`core`, `stock`, `caisse`, `adherents`, `messagerie`, `aide`, `dons`) sont refusés.
-- **Espace de noms** propre à l'auteur, jamais `PortailAsso\`. Le portail enregistre un chargeur limité à ce préfixe et à `src/`. Pas de Composer : un module tiers n'apporte pas de dépendance (à revoir au jalon 9).
+- **Espace de noms** propre à l'auteur, jamais `Blobora\`. Le portail enregistre un chargeur limité à ce préfixe et à `src/`. Pas de Composer : un module tiers n'apporte pas de dépendance (à revoir au jalon 9).
 - **Aucun code n'est exécuté** avant l'acceptation par un administrateur, qui redonne son mot de passe. Jusque-là, seuls `module.json` et `icone.svg` sont lus : dans `module.json`, préférez donc un **nom et une description en texte** plutôt que des clés de traduction. L'acceptation vaut pour une **version** ; changer `version` demande une nouvelle acceptation.
 - **Signature** : générez une fois votre paire de clés (`php bin/catalogue cles`), puis signez le dossier à chaque publication :
 

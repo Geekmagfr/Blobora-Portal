@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Domain;
+namespace Blobora\Tests\Unit\Domain;
 
+use Blobora\Core\Domain\Champ\DefinitionChamp;
+use Blobora\Core\Domain\Champ\ReglesDefinition;
+use Blobora\Core\Domain\Champ\Rendu;
+use Blobora\Core\Domain\Champ\TypeChamp;
+use Blobora\Core\Domain\Champ\Validateur;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Domain\Champ\DefinitionChamp;
-use PortailAsso\Core\Domain\Champ\ReglesDefinition;
-use PortailAsso\Core\Domain\Champ\Rendu;
-use PortailAsso\Core\Domain\Champ\TypeChamp;
-use PortailAsso\Core\Domain\Champ\Validateur;
 
 /** Phase 14 — validation des valeurs par type, règles d'une définition, mise en forme. */
 final class ChampsTest extends TestCase

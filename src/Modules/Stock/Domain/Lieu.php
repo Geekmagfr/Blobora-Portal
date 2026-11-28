@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain;
+namespace Blobora\Modules\Stock\Domain;
 
 /** Lieu de stockage (atelier, garage, chez un bénévole…). */
 final readonly class Lieu

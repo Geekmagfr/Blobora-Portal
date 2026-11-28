@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Codes;
-use PortailAsso\Core\Domain\Listes\Liste;
-use PortailAsso\Core\Domain\Listes\ReferencesListesInterface;
-use PortailAsso\Core\Domain\Listes\ValeurListe;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Domain\Codes;
+use Blobora\Core\Domain\Listes\Liste;
+use Blobora\Core\Domain\Listes\ReferencesListesInterface;
+use Blobora\Core\Domain\Listes\ValeurListe;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
 
 /**
  * Administration des listes de valeurs (SPECIFICATION.md §7.2, ACCEPTANCE_TESTS 5.4).

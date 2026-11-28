@@ -1,0 +1,35 @@
+{% extends 'admin/parametres/_page.html.twig' %}
+
+{% block page %}
+<p>{{ t('core.vocabulaire.introduction') }}</p>
+<form method="post" action="/admin/parametres/vocabulaire" class="carte vocabulaire">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% for ligne in termes %}
+        {% set terme = ligne.terme %}
+        {% set saisie = valeurs[terme] %}
+        {% set origine = ligne.modules is empty ? t('core.vocabulaire.origine_noyau') : t('core.vocabulaire.origine_modules', {modules: ligne.modules|join(', ')}) %}
+        <fieldset class="vocabulaire__terme" id="terme-{{ terme }}">
+            <legend><h2>{{ t('core.vocabulaire.termes.' ~ terme ~ '.titre') }}</h2></legend>
+            <p class="champ__aide">{{ t('core.vocabulaire.termes.' ~ terme ~ '.aide') }}</p>
+            <p class="vocabulaire__actuel"><strong>{{ t('core.vocabulaire.en_vigueur', ligne.en_vigueur) }}</strong>
+                <span class="note">({{ ligne.source == 'module' ? t('core.vocabulaire.sources.module', {modules: ligne.modules|join(', ')}) : t('core.vocabulaire.sources.' ~ ligne.source) }})</span></p>
+            <div class="champ" role="radiogroup" aria-label="{{ t('core.vocabulaire.termes.' ~ terme ~ '.titre') }}">
+                <label class="case"><input type="radio" name="vocabulaire[{{ terme }}][mode]" value="auto"{% if saisie.mode == 'auto' %} checked{% endif %}> {{ t('core.vocabulaire.mode.auto', {singulier: ligne.automatique.singulier, origine: origine}) }}</label>
+                <label class="case"><input type="radio" name="vocabulaire[{{ terme }}][mode]" value="perso"{% if saisie.mode == 'perso' %} checked{% endif %}> {{ t('core.vocabulaire.mode.perso') }}</label>
+            </div>
+            <div class="vocabulaire__formes">
+                {% for forme in ['singulier', 'pluriel', 'un'] %}
+                    {% set cle = terme ~ '.' ~ forme %}
+                    <div class="champ{{ erreurs[cle] is defined ? ' champ--erreur' : '' }}">
+                        <label for="vocabulaire-{{ terme }}-{{ forme }}">{{ t('core.vocabulaire.formes.' ~ forme) }}</label>
+                        <input id="vocabulaire-{{ terme }}-{{ forme }}" name="vocabulaire[{{ terme }}][{{ forme }}]" value="{{ saisie[forme] }}" maxlength="40" autocomplete="off"{% if erreurs[cle] is defined %} aria-invalid="true" aria-describedby="erreur-{{ terme }}-{{ forme }}"{% endif %}>
+                        {% if erreurs[cle] is defined %}<p class="champ__erreur" id="erreur-{{ terme }}-{{ forme }}" role="alert">{{ t(erreurs[cle]) }}</p>{% endif %}
+                    </div>
+                {% endfor %}
+                <p class="champ__aide">{{ t('core.vocabulaire.formes_aide') }}</p>
+            </div>
+        </fieldset>
+    {% endfor %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

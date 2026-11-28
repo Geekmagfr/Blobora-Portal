@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
 /**
  * ACCEPTANCE_TESTS phase 19 — plugin WordPress `wp-plugin/portail-asso-wp`, de

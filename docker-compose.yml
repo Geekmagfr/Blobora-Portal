@@ -1,4 +1,4 @@
-# portail-asso — environnement de développement local.
+# Blobora — environnement de développement local.
 #   docker compose up -d
 #   docker compose exec app composer install
 #   puis http://localhost:8080 (assistant, champs de base pré-remplis), ou :
@@ -13,7 +13,7 @@ services:
     ports:
       - "8080:80"
     volumes:
-      - .:/var/www/portail-asso
+      - .:/var/www/blobora
     environment:
       PORTAIL_APP_ENV: dev
       PORTAIL_APP_URL: http://localhost:8080

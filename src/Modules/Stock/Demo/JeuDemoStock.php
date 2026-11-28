@@ -2,34 +2,34 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Demo;
+namespace Blobora\Modules\Stock\Demo;
 
-use PortailAsso\Core\Domain\Demo\ContexteDemo;
-use PortailAsso\Core\Domain\Demo\JeuDemoInterface;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Demo\ImagesDemo;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Service\PhotoService;
-use PortailAsso\Modules\Stock\Domain\ActionConfie;
-use PortailAsso\Modules\Stock\Domain\Article\TypeMouvementArticle;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Domain\Regroupement\TypeRegroupement;
-use PortailAsso\Modules\Stock\Infrastructure\ArticleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\CategorieDepot;
-use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
-use PortailAsso\Modules\Stock\Infrastructure\InterventionDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
-use PortailAsso\Modules\Stock\Service\GestionArticles;
-use PortailAsso\Modules\Stock\Service\GestionConfies;
-use PortailAsso\Modules\Stock\Service\GestionInterventions;
-use PortailAsso\Modules\Stock\Service\GestionObjets;
-use PortailAsso\Modules\Stock\Service\GestionPrets;
-use PortailAsso\Modules\Stock\Service\GestionReferentiels;
-use PortailAsso\Modules\Stock\Service\GestionRegroupements;
-use PortailAsso\Modules\Stock\Service\GestionSorties;
+use Blobora\Core\Domain\Demo\ContexteDemo;
+use Blobora\Core\Domain\Demo\JeuDemoInterface;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Demo\ImagesDemo;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Service\PhotoService;
+use Blobora\Modules\Stock\Domain\ActionConfie;
+use Blobora\Modules\Stock\Domain\Article\TypeMouvementArticle;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Domain\Regroupement\TypeRegroupement;
+use Blobora\Modules\Stock\Infrastructure\ArticleDepot;
+use Blobora\Modules\Stock\Infrastructure\CategorieDepot;
+use Blobora\Modules\Stock\Infrastructure\FamilleDepot;
+use Blobora\Modules\Stock\Infrastructure\InterventionDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\PretDepot;
+use Blobora\Modules\Stock\Service\GestionArticles;
+use Blobora\Modules\Stock\Service\GestionConfies;
+use Blobora\Modules\Stock\Service\GestionInterventions;
+use Blobora\Modules\Stock\Service\GestionObjets;
+use Blobora\Modules\Stock\Service\GestionPrets;
+use Blobora\Modules\Stock\Service\GestionReferentiels;
+use Blobora\Modules\Stock\Service\GestionRegroupements;
+use Blobora\Modules\Stock\Service\GestionSorties;
 
 /**
  * Jeu de démonstration du Stock (SPECIFICATION.md §22.5) : 6 lieux, 35 objets
@@ -150,7 +150,7 @@ final class JeuDemoStock implements JeuDemoInterface
     public function charger(ContexteDemo $c): void
     {
         $this->contexte = $c;
-        $benevole = $c->compte(Role::Benevole);
+        $benevole = $c->compte(Role::Contributeur);
         $gestionnaire = $c->compte(Role::Gestionnaire);
         $this->creerLieux($gestionnaire);
         $this->creerObjets($c, $benevole);
@@ -500,7 +500,7 @@ final class JeuDemoStock implements JeuDemoInterface
             ->execute(['jour' => $c->jour('-31 days'), 'objet' => $this->objets['vtt_gris']->id]);
     }
 
-    private function intervention(int $id): \PortailAsso\Modules\Stock\Domain\Intervention\Intervention
+    private function intervention(int $id): \Blobora\Modules\Stock\Domain\Intervention\Intervention
     {
         return $this->depotInterventions->parId($id) ?? throw new \LogicException('Intervention absente : '.$id);
     }

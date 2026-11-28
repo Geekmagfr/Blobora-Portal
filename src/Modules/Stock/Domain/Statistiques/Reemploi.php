@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Statistiques;
+namespace Blobora\Modules\Stock\Domain\Statistiques;
 
 /**
  * Taux de réemploi (décision du 21/11/2026) : parmi les objets sortis sur la

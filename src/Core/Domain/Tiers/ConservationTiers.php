@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Tiers;
+namespace Blobora\Core\Domain\Tiers;
 
 /**
  * Durées de conservation des données des tiers (SPECIFICATION.md §21) :

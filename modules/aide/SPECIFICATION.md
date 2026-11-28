@@ -1,6 +1,6 @@
 # modules/aide/SPECIFICATION.md — Cahier des charges : module Aide en ligne
 
-**Projet :** portail-asso · **Module :** Aide (`aide`) · **Version du document :** 1.1 — 27 novembre 2026
+**Projet :** Blobora · **Module :** Aide (`aide`) · **Version du document :** 1.1 — 27 novembre 2026
 **Statut :** validé le 27/11/2026 ; lot 1 livré en phase 36 (version 1.9.0), lots 2 et 3 à placer
 
 > Ce document décrit le module Aide : ce qu'il fait, comment chaque composant y déclare son aide, et comment l'aide d'un module décoché disparaît. Il complète `SPECIFICATION.md` (noyau + Stock) et `ARCHITECTURE.md`.
@@ -9,7 +9,7 @@
 
 ## 1. Contexte et objectifs
 
-L'aide en ligne devient un **module Aide** de portail-asso : il fournit le centre d'aide et l'aide contextuelle, tandis que **chaque composant (noyau, Stock, futurs Adhérents et Dons) livre son propre contenu d'aide**. Seule l'aide des modules actifs est affichée.
+L'aide en ligne devient un **module Aide** de Blobora : il fournit le centre d'aide et l'aide contextuelle, tandis que **chaque composant (noyau, Stock, futurs Adhérents et Dons) livre son propre contenu d'aide**. Seule l'aide des modules actifs est affichée.
 
 Le portail vise des bénévoles non techniciens, sur smartphone, dans l'atelier (SPECIFICATION §1). Ils doivent trouver une réponse sans quitter l'écran où ils sont bloqués, et sans appeler l'administrateur.
 

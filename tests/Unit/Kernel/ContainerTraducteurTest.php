@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Kernel;
+namespace Blobora\Tests\Unit\Kernel;
 
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Traducteur;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Container;
-use PortailAsso\Core\Kernel\Traducteur;
 
 final class ContainerTraducteurTest extends TestCase
 {

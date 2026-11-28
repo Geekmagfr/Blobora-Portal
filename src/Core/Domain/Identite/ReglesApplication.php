@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Identite;
+namespace Blobora\Core\Domain\Identite;
 
-use PortailAsso\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Role;
 
 /**
  * Validation des applications connectées (SPECIFICATION.md §17.1, ADR 0023).
@@ -139,6 +139,6 @@ final class ReglesApplication
 
     public static function role(mixed $saisie): Role
     {
-        return \is_string($saisie) ? (Role::tryFrom($saisie) ?? Role::Benevole) : Role::Benevole;
+        return \is_string($saisie) ? (Role::tryFrom($saisie) ?? Role::Contributeur) : Role::Contributeur;
     }
 }

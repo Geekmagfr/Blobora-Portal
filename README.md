@@ -1,12 +1,16 @@
-# portail-asso
+# Blobora
 
-Portail web libre pour associations loi 1901 : une authentification unique, des modules activables.
+*Un noyau. Des modules. Une infinité de formes.*
+
+Blobora est un portail web libre et modulaire : une authentification unique, un socle commun, et des modules activables qui lui donnent sa forme. Un même Blobora peut devenir un portail familial, un espace associatif, un intranet d'organisation, un lieu communautaire… Le nom vient du blob, cet organisme sans forme fixe qui s'adapte à son environnement, et du latin *ōra*, le rivage (voir [docs/PRESENTATION_BLOBORA.md](docs/PRESENTATION_BLOBORA.md)).
+
+Le noyau emploie un vocabulaire neutre ; les modules d'un milieu apportent le leur (avec Adhérents, Stock ou Caisse, un « contributeur » devient un « bénévole »), et l'administrateur peut choisir ses propres mots.
 
 - **Noyau** : utilisateurs et rôles, tiers (personnes et organisations), journal, photos, champs personnalisés, installation par assistant web, mise à jour intégrée.
 - **Module Stock** (premier module) : vélos, accessoires et pièces ; prêts, interventions, atelier participatif (vélos confiés par les adhérents), ventes et sorties, consultation publique embarquable dans WordPress.
 - **Modules à venir** : Adhérents (cotisations), Dons (reçus fiscaux).
 
-Pensé pour des bénévoles sur smartphone, installable sur un hébergement mutualisé (Apache, PHP 8.4, MySQL/MariaDB).
+Pensé d'abord pour le smartphone, installable sur un hébergement mutualisé (Apache, PHP 8.4, MySQL/MariaDB).
 
 Première association utilisatrice : Léognan en transition. Créé par Eric Fourchon.
 
@@ -36,7 +40,7 @@ Voir [`INSTALLATION.md`](INSTALLATION.md). En résumé : déposer l'archive, cr�
 Développement local :
 
 ```bash
-git clone https://github.com/Geekmagfr/portail-asso.git && cd portail-asso
+git clone https://github.com/Geekmagfr/blobora.git && cd blobora
 docker compose up -d
 ```
 

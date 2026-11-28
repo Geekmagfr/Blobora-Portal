@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Maintenance;
+namespace Blobora\Modules\Stock\Maintenance;
 
-use PortailAsso\Core\Domain\Maintenance\ControleInterface;
-use PortailAsso\Core\Domain\Maintenance\Ecarts;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Service\Disponibilites;
+use Blobora\Core\Domain\Maintenance\ControleInterface;
+use Blobora\Core\Domain\Maintenance\Ecarts;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Service\Disponibilites;
 
 /**
  * Disponibilité mémorisée (`disponibilite_cache`) comparée à celle calculée à
@@ -72,7 +72,7 @@ final class ControleDisponibilites implements ControleInterface
         });
     }
 
-    /** @return list<array{0: \PortailAsso\Modules\Stock\Domain\Objet, 1: Disponibilite}> */
+    /** @return list<array{0: \Blobora\Modules\Stock\Domain\Objet, 1: Disponibilite}> */
     private function ecarts(): array
     {
         $ecarts = [];

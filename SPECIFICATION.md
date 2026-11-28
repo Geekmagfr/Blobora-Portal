@@ -1,6 +1,6 @@
-# SPECIFICATION.md — Cahier des charges fonctionnel : portail-asso et module Stock
+# SPECIFICATION.md — Cahier des charges fonctionnel : Blobora et module Stock
 
-**Projet :** **portail-asso** — portail web libre pour associations loi 1901, composé d'un noyau (authentification unique, utilisateurs, tiers, journal) et de modules activables. Premier module : **Stock**. Le nom de l'association est un paramètre.
+**Projet :** **Blobora** (anciennement « portail-asso ») — portail web libre et modulaire, composé d'un **noyau neutre** (authentification unique, utilisateurs, tiers, journal) et de modules activables qui lui donnent sa destination : association, famille, organisation… Premier module : **Stock**. Le nom du portail est un paramètre ; le vocabulaire s'adapte aux modules actifs (§17 bis).
 **Version du document :** 2.1 — 15 novembre 2026
 **Statut :** validé pour démarrage du jalon 1
 **Première association utilisatrice :** Léognan en transition (association loi 1901)
@@ -11,11 +11,11 @@
 
 ## 0. Portail et modules
 
-portail-asso est un **monolithe modulaire** : une seule application, une seule base, une seule session. Le **noyau** fournit ce que tous les modules partagent ; chaque **module** s'active indépendamment et apporte ses écrans, ses tables (préfixées), ses permissions et ses entrées de menu.
+Blobora est un **monolithe modulaire** : une seule application, une seule base, une seule session. Le **noyau** fournit ce que tous les modules partagent ; chaque **module** s'active indépendamment et apporte ses écrans, ses tables (préfixées), ses permissions et ses entrées de menu.
 
 | Appartient au **noyau** (sections de ce document) | Appartient au **module Stock** |
 |---|---|
-| Principes généraux (§3), Tiers (§8), Champs personnalisés et listes (§7, mécanisme), Journal (§15), Photos et fichiers (§16), Utilisateurs et rôles (§17), fournisseur d'identité, groupes et événements diffusés (§17.1–§17.3), Consultation publique – cadre (§18), Corbeille – mécanisme (§19), Accueil du portail, espaces, administration et recherche globale – cadre (§20), RGPD (§21), Installation / mise à jour / maintenance (§22), Sécurité (§23), Licence (§28) | Objets (§4), Articles (§5), États et disponibilité (§6), Prêts (§9), Interventions (§10), Entrées / sorties / ventes (§11), Lieux et mouvements (§12), Regroupements (§13), Recherche et export (§14), listes publiques d'objets et plugin WordPress (§18), indicateurs, tuile et « À faire » du Stock (§20) |
+| Principes généraux (§3), Tiers (§8), Champs personnalisés et listes (§7, mécanisme), Journal (§15), Photos et fichiers (§16), Utilisateurs et rôles (§17), fournisseur d'identité, groupes et événements diffusés (§17.1–§17.3), noyau neutre et vocabulaire (§17 bis), Consultation publique – cadre (§18), Corbeille – mécanisme (§19), Accueil du portail, espaces, administration et recherche globale – cadre (§20), RGPD (§21), Installation / mise à jour / maintenance (§22), Sécurité (§23), Licence (§28) | Objets (§4), Articles (§5), États et disponibilité (§6), Prêts (§9), Interventions (§10), Entrées / sorties / ventes (§11), Lieux et mouvements (§12), Regroupements (§13), Recherche et export (§14), listes publiques d'objets et plugin WordPress (§18), indicateurs, tuile et « À faire » du Stock (§20) |
 
 Modules prévus ensuite : **Messagerie** (connexion à Nextcloud Talk, notifications ; `modules/messagerie/SPECIFICATION.md`), **Adhérents** (adhésions, cotisations) et **Dons** (dons, reçus fiscaux), chacun avec sa propre spécification (`modules/<nom>/SPECIFICATION.md`). Tant qu'un seul module existe, noyau et Stock sont décrits dans ce fichier ; la partie Stock sera déplacée dans `modules/stock/SPECIFICATION.md` à l'arrivée du deuxième module. Le module **Aide** (aide en ligne : chaque composant livre la sienne, seule celle des modules actifs est montrée) est spécifié dans `modules/aide/SPECIFICATION.md`.
 
@@ -33,14 +33,14 @@ Un utilisateur se connecte **une seule fois** au portail et accède à tous les 
 | Historique / journal | Deux mécanismes | Un seul journal, deux vues (§15) |
 | Rôles | 2 | 4 (§17) |
 | Phasage | 16 phases | 4 jalons livrables (§25) |
-| Portail | Application unique « Léognan en transition » | **Portail multi-modules** à authentification unique, nom `portail-asso`, premier module Stock (§0) |
+| Portail | Application unique « Léognan en transition » | **Portail multi-modules** à authentification unique, nom `blobora`, premier module Stock (§0) |
 | Nouveautés | — | Actions rapides mobiles, verrouillage optimiste, RGPD, mise à jour de version, export CSV dans le MVP, numéro de marquage, liste publique embarquable dans WordPress |
 
 ---
 
 ## 1. Présentation et objectifs
 
-Le module Stock de portail-asso est destiné aux associations qui collectent, stockent, réparent, prêtent, vendent ou redistribuent des vélos, des accessoires et des pièces, et qui animent un atelier de réparation ouvert à leurs adhérents.
+Le module Stock de Blobora est destiné aux associations qui collectent, stockent, réparent, prêtent, vendent ou redistribuent des vélos, des accessoires et des pièces, et qui animent un atelier de réparation ouvert à leurs adhérents.
 
 L'application doit permettre de savoir à tout moment :
 
@@ -456,8 +456,8 @@ Le journal est en **ajout seul** : jamais modifié, jamais supprimé par l'appli
 | Rôle | Peut |
 |---|---|
 | **Lecteur** | consulter tout ce qui n'est pas réservé aux gestionnaires (fiches, listes, historique) ; pas de modification |
-| **Bénévole** | tout ce que fait le lecteur + créer/modifier objets et articles, actions rapides (prêts, retours, déplacements, interventions, consommations), ajouter photos et commentaires, exporter les listes d'objets |
-| **Gestionnaire** | tout ce que fait le bénévole + tiers (anonymisation et export ; le bénévole les crée et les modifie, décision du 20/11/2026), sorties définitives et ventes, corbeille (restaurer / supprimer définitivement), regroupements, listes de valeurs et lieux, exports complets, vues publiques |
+| **Contributeur** (« Bénévole » avec un module associatif, §17 bis) | tout ce que fait le lecteur + créer/modifier objets et articles, actions rapides (prêts, retours, déplacements, interventions, consommations), ajouter photos et commentaires, exporter les listes d'objets |
+| **Gestionnaire** | tout ce que fait le contributeur + tiers (anonymisation et export ; le contributeur les crée et les modifie, décision du 20/11/2026), sorties définitives et ventes, corbeille (restaurer / supprimer définitivement), regroupements, listes de valeurs et lieux, exports complets, vues publiques |
 | **Administrateur** | tout + comptes utilisateurs et rôles, champs personnalisés, paramètres, journal d'administration, mode démo, maintenance, mise à jour |
 
 Les rôles sont **globaux au portail** (§0). Chaque module déclare ses permissions (`stock.objet.modifier`, `stock.pret.creer`…) et la matrice rôle → permissions du module. Un module désactivé ne donne aucune permission.
@@ -472,7 +472,7 @@ Règles : toute permission est **vérifiée côté serveur** ; cacher un bouton 
 
 Le portail peut servir de **fournisseur d'identité OpenID Connect** à des applications de l'association (au départ Nextcloud pour Talk, plus tard un wiki, Paheko…) : un membre s'y connecte avec son compte du portail, sans second mot de passe.
 
-- **Paramètres → Applications connectées** (administrateur) : ajouter une application (nom, adresses de retour autorisées, adresse de déconnexion back-channel), afficher **une seule fois** son identifiant et son secret, choisir les **rôles autorisés** (par défaut Bénévole et plus), activer ou suspendre, révoquer le secret, **supprimer définitivement** une application suspendue (confirmation explicite ; ajout du 26/11/2026). Chaque changement est journalisé.
+- **Paramètres → Applications connectées** (administrateur) : ajouter une application (nom, adresses de retour autorisées, adresse de déconnexion back-channel), afficher **une seule fois** son identifiant et son secret, choisir les **rôles autorisés** (par défaut Contributeur et plus), activer ou suspendre, révoquer le secret, **supprimer définitivement** une application suspendue (confirmation explicite ; ajout du 26/11/2026). Chaque changement est journalisé.
 - **Connexion** : flux « code d'autorisation » avec PKCE, adresses de retour comparées à l'identique, code à usage unique et de courte durée (60 s), jetons signés par une clé de l'installation. Si la personne n'est pas connectée au portail, l'écran de connexion habituel s'affiche (mêmes protections : limitation des tentatives, mot de passe provisoire à remplacer). Un rôle non autorisé reçoit une page claire, sans retour vers l'application.
 - **Informations transmises** : identifiant opaque et stable par application (jamais le numéro interne ni l'identifiant de connexion), nom affiché, adresse e-mail si le compte en a une, groupes (§17.2). Rien d'autre.
 - **Fin d'accès** : désactiver un compte, lui retirer un rôle autorisé, fermer ses sessions ou l'anonymiser **prévient chaque application** (déconnexion back-channel) et refuse toute nouvelle connexion. Les comptes créés dans l'application restent sous la responsabilité de son administrateur.
@@ -481,9 +481,9 @@ Le portail peut servir de **fournisseur d'identité OpenID Connect** à des appl
 
 ### 17.2. Groupes (jalon 5)
 
-- Un **groupe par rôle**, automatique (Lecteurs, Bénévoles, Gestionnaires, Administrateurs ; un rôle inclut les rôles inférieurs : un gestionnaire est aussi dans « Bénévoles » et « Lecteurs »).
+- Un **groupe par rôle**, automatique (Lecteurs, Contributeurs — « Bénévoles » avec un module associatif —, Gestionnaires, Administrateurs ; un rôle inclut les rôles inférieurs : un gestionnaire est aussi dans « Contributeurs » et « Lecteurs »).
 - Des **groupes libres** créés par l'administrateur (Bureau, Atelier, Bourse aux vélos…), auxquels il ajoute ou retire des comptes. Un compte désactivé ou anonymisé sort de tous les groupes.
-- Chaque groupe est transmis avec un identifiant **stable** (« role-benevole », « groupe-12 ») et un nom affiché préfixé : renommer un groupe ou changer le préfixe renomme le groupe dans l'application, sans en créer un autre (phase 25). Un groupe libre peut être **archivé** : il n'est plus transmis, ses membres sont conservés.
+- Chaque groupe est transmis avec un identifiant **stable** (« role-contributeur », « groupe-12 » ; « role-benevole » avant la version 1.15) et un nom affiché préfixé : renommer un groupe ou changer le préfixe renomme le groupe dans l'application, sans en créer un autre (phase 25). Un groupe libre peut être **archivé** : il n'est plus transmis, ses membres sont conservés.
 - Les groupes sont transmis aux applications connectées avec un **préfixe** propre à l'installation, réglable par l'administrateur (par exemple « LET — » pour Léognan en transition) ; quand le module Messagerie est actif, ce réglage figure aussi sur sa page Paramètres → Messagerie, qui réunit toutes les options de la messagerie, pour ne jamais se confondre avec ceux d'autres communautés.
 - Les groupes ne donnent **aucune permission dans le portail** (les permissions restent celles du rôle, §17) ; ils servent aux applications connectées et, plus tard, aux modules.
 
@@ -492,6 +492,19 @@ Le portail peut servir de **fournisseur d'identité OpenID Connect** à des appl
 Un module peut **déclarer des événements** (« Objet confié », plus tard « Prêt en retard »…) et un autre module peut **les diffuser** (au départ, Messagerie vers Talk). Le noyau enregistre chaque événement dans une **boîte d'envoi**, dans la même transaction que l'écriture métier ; l'envoi est tenté juste après, puis réessayé par la tâche planifiée (au plus 24 h, puis abandon signalé à l'administrateur). Aucun événement n'est émis pour une ligne de démonstration. Un événement ne porte pas de donnée personnelle : un code, un libellé, un lien vers la fiche. Les lignes de la boîte d'envoi sont purgées après 30 jours.
 
 ---
+
+## 17 bis. Noyau neutre et vocabulaire du portail (phase 45, décisions du 28/11/2026)
+
+Blobora n'est pas réservé aux associations : ce sont les modules qui donnent sa destination au portail. Le noyau n'emploie donc **aucun terme propre à un milieu**.
+
+- **Nom du portail** (et non plus « nom de l'association ») : réglage de l'installateur et de Paramètres › Nom et logo. Il s'affiche dans l'en-tête, la page de connexion, la mention d'information des tiers et l'export RGPD.
+- **Rôle Contributeur** : le rôle entre Lecteur et Gestionnaire s'appelle *contributeur* (identifiant `contributeur`, auparavant `benevole` ; migration `core/0016`). Le groupe transmis aux applications connectées devient `role-contributeur` : Nextcloud le voit comme un nouveau groupe à la prochaine connexion de chacun.
+- **Vocabulaire adaptable** : deux termes du noyau varient, *contributeur* et *personne*, chacun sous trois formes (singulier, pluriel, avec « un/une »). Les textes de l'interface et de l'aide portent des jetons : `[[contributeur]]`, `[[contributeur:pluriel]]`, `[[contributeur:un]]`, une majuscule initiale donnant `Contributeur`.
+  - Un module **propose** ses mots dans son manifeste (`vocabulaire`). Adhérents, Stock et Caisse proposent *bénévole* et *membre*. Quand plusieurs modules actifs proposent un terme, le premier dans l'ordre d'activation l'emporte.
+  - L'administrateur peut **choisir ses propres mots** dans **Paramètres › Vocabulaire** (par exemple *parent*, *proche* pour un portail familial), ou revenir à l'automatique. Chaque choix est journalisé (paramètres `vocabulaire.<terme>`).
+  - Ordre de priorité : choix de l'administrateur, puis proposition des modules actifs, puis mot neutre du noyau.
+  - Seul l'affichage change : identifiants, données, journal et qualités des tiers (listes de valeurs) ne dépendent pas du vocabulaire. L'aide est recompilée quand le vocabulaire change.
+- Les modules d'un milieu gardent leur propre vocabulaire dans leurs écrans (le Stock parle d'atelier et de bénévoles).
 
 ## 18. Consultation publique et intégration WordPress
 
@@ -672,4 +685,4 @@ Les critères détaillés sont dans `ACCEPTANCE_TESTS.md`. Résumé par jalon :
 
 ## 28. Licence et crédits
 
-Portail et modules : **GNU AGPLv3**. Plugin WordPress : **GPLv2 ou ultérieure**. Créateur : Eric Fourchon. Première association utilisatrice : Léognan en transition. Dépôt : `github.com/Geekmagfr/portail-asso`. La rubrique « À propos » affiche nom, version du portail et de chaque module, description, association, créateur, changelog et licence.
+Portail et modules : **GNU AGPLv3**. Plugin WordPress : **GPLv2 ou ultérieure**. Créateur : Eric Fourchon. Première association utilisatrice : Léognan en transition. Dépôt : `github.com/Geekmagfr/blobora`. La rubrique « À propos » affiche nom, version du portail et de chaque module, description, association, créateur, changelog et licence.

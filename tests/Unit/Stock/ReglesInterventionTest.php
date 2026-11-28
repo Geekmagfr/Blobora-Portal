@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Stock;
+namespace Blobora\Tests\Unit\Stock;
 
+use Blobora\Modules\Stock\Domain\Intervention\Intervention;
+use Blobora\Modules\Stock\Domain\Intervention\ReglesIntervention;
+use Blobora\Modules\Stock\Domain\Intervention\StatutIntervention;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Stock\Domain\Intervention\Intervention;
-use PortailAsso\Modules\Stock\Domain\Intervention\ReglesIntervention;
-use PortailAsso\Modules\Stock\Domain\Intervention\StatutIntervention;
 
 /** ACCEPTANCE_TESTS 11.1 — règles d'une intervention (saisie, temps passé, retard). */
 final class ReglesInterventionTest extends TestCase

@@ -83,7 +83,7 @@ admin.suivre(PORTAIL + '/connexion', {'_csrf': jeton_csrf(page), 'identifiant': 
 _, _, page = admin.suivre(PORTAIL + '/admin/applications/nouvelle')
 retour = NEXTCLOUD + '/index.php/apps/user_oidc/code'
 deconnexion = NEXTCLOUD + '/index.php/apps/user_oidc/backchannel-logout/portail'
-statut, _, page = admin.suivre(PORTAIL + '/admin/applications', {'_csrf': jeton_csrf(page), 'nom': 'Nextcloud', 'adresses': retour, 'deconnexion': deconnexion, 'role': 'benevole'})
+statut, _, page = admin.suivre(PORTAIL + '/admin/applications', {'_csrf': jeton_csrf(page), 'nom': 'Nextcloud', 'adresses': retour, 'deconnexion': deconnexion, 'role': 'contributeur'})
 client_id = re.search(r'client ID\)</dt><dd><code>([a-f0-9]{32})</code>', page)
 secret = re.search(r'client secret\)</dt><dd><code>([A-Za-z0-9_-]{43})</code>', page)
 verifier(statut == 200 and client_id and secret, 'application créée, secret affiché une fois')

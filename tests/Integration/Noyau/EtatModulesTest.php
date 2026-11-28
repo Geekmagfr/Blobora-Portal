@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Noyau;
+namespace Blobora\Tests\Integration\Noyau;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Kernel\Console\Console;
-use PortailAsso\Core\Kernel\Module\ModuleInterface;
-use PortailAsso\Modules\Aide\Module as ModuleAide;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Console\Console;
+use Blobora\Core\Kernel\Module\ModuleInterface;
+use Blobora\Modules\Aide\Module as ModuleAide;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Support\PortailInstalle;
 
 /**
  * Phase 41 — état des modules (table `modules`, docs/specifications/modules.md §10),
@@ -96,7 +96,7 @@ final class EtatModulesTest extends PortailInstalle
 
     public function testIconesDessineesEtAideDuCatalogue(): void
     {
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $admin = $this->navigateur();
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS 9 — espaces et accueil du portail (phase 27, ADR 0026) :
@@ -43,7 +43,7 @@ final class EspacesAccueilTest extends StockInstalle
     {
         $this->chargerDemo();
 
-        $benevole = $this->connecte('bernard', Role::Benevole, '192.0.2.201');
+        $benevole = $this->connecte('bernard', Role::Contributeur, '192.0.2.201');
         $accueil = $benevole->get('/');
         self::assertSame(200, $accueil->statut());
         $texte = self::texte($accueil->corps());
@@ -86,7 +86,7 @@ final class EspacesAccueilTest extends StockInstalle
     public function testNavigationParEspacesEtFilDAriane(): void
     {
         $this->chargerDemo();
-        $nav = $this->connecte('bernard', Role::Benevole, '192.0.2.210');
+        $nav = $this->connecte('bernard', Role::Contributeur, '192.0.2.210');
 
         // Sur l'accueil, l'espace Stock est replié : pas de sous-entrées.
         $accueil = $nav->get('/')->corps();
@@ -149,14 +149,14 @@ final class EspacesAccueilTest extends StockInstalle
             self::assertStringContainsString('href="'.$lien.'"', $admin, $lien);
         }
 
-        $benevole = $this->connecte('bernard', Role::Benevole, '192.0.2.220');
+        $benevole = $this->connecte('bernard', Role::Contributeur, '192.0.2.220');
         self::assertSame(403, $benevole->get('/admin')->statut());
     }
 
     public function testRechercheGlobale(): void
     {
         $this->chargerDemo();
-        $nav = $this->connecte('bernard', Role::Benevole, '192.0.2.230');
+        $nav = $this->connecte('bernard', Role::Contributeur, '192.0.2.230');
         self::assertStringContainsString('action="/recherche"', $nav->get('/')->corps());
 
         // Un code complet mène à la fiche, majuscules ou non.

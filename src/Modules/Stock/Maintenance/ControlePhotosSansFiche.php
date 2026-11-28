@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Maintenance;
+namespace Blobora\Modules\Stock\Maintenance;
 
-use PortailAsso\Core\Domain\Maintenance\ControleInterface;
-use PortailAsso\Core\Domain\Maintenance\Ecarts;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Service\PhotoService;
+use Blobora\Core\Domain\Maintenance\ControleInterface;
+use Blobora\Core\Domain\Maintenance\Ecarts;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Service\PhotoService;
 
 /**
  * Photos rattachées à une fiche du Stock qui n'existe plus (suppression faite

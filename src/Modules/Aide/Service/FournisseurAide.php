@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Service;
+namespace Blobora\Modules\Aide\Service;
 
-use PortailAsso\Core\Domain\Aide\FournisseurAideInterface;
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Modules\Aide\Domain\Article;
-use PortailAsso\Modules\Aide\Domain\Catalogue;
-use PortailAsso\Modules\Aide\Permissions;
+use Blobora\Core\Domain\Aide\FournisseurAideInterface;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Modules\Aide\Domain\Article;
+use Blobora\Modules\Aide\Domain\Catalogue;
+use Blobora\Modules\Aide\Permissions;
 
 /**
  * Ce que voit un utilisateur : l'aide des composants actifs, à hauteur de son

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Kernel\Traducteur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Kernel\Traducteur;
 
 /** Les deux cibles de champs personnalisés du module, partagées par le conteneur. */
 final class CiblesChampsStock

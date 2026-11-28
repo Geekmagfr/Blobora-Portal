@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Persistence;
+namespace Blobora\Core\Infrastructure\Persistence;
 
-use PortailAsso\Core\Domain\Securite\Session;
+use Blobora\Core\Domain\Securite\Session;
 
 /**
  * Sessions persistantes. Le jeton du cookie n'est jamais stocké : seulement son

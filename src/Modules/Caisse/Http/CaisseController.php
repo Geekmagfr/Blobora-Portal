@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Http;
+namespace Blobora\Modules\Caisse\Http;
 
-use PortailAsso\Core\Domain\Securite\Policy;
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Infrastructure\Export\Csv;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Caisse\Domain\Encaissement;
-use PortailAsso\Modules\Caisse\Domain\Montant;
-use PortailAsso\Modules\Caisse\Domain\Moyen;
-use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\EnvoiDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
-use PortailAsso\Modules\Caisse\Permissions;
-use PortailAsso\Modules\Caisse\Service\ExportComptable;
-use PortailAsso\Modules\Caisse\Service\GestionEncaissements;
+use Blobora\Core\Domain\Securite\Policy;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Infrastructure\Export\Csv;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Caisse\Domain\Encaissement;
+use Blobora\Modules\Caisse\Domain\Montant;
+use Blobora\Modules\Caisse\Domain\Moyen;
+use Blobora\Modules\Caisse\Infrastructure\EncaissementDepot;
+use Blobora\Modules\Caisse\Infrastructure\EnvoiDepot;
+use Blobora\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use Blobora\Modules\Caisse\Permissions;
+use Blobora\Modules\Caisse\Service\ExportComptable;
+use Blobora\Modules\Caisse\Service\GestionEncaissements;
 
 /**
  * Encaisser, consulter, annuler, exporter (modules/adherents/SPECIFICATION.md §3.1

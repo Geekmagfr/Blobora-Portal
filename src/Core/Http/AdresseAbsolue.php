@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http;
+namespace Blobora\Core\Http;
 
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Http\Request;
 
 /**
  * Adresse complète d'une page, pour un QR code ou un lien partagé : l'adresse du

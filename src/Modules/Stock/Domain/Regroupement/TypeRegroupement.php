@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Regroupement;
+namespace Blobora\Modules\Stock\Domain\Regroupement;
 
 /** Ensemble (kit prêté ou vendu ensemble) ou lot (groupe de travail temporaire), SPECIFICATION.md §13. */
 enum TypeRegroupement: string

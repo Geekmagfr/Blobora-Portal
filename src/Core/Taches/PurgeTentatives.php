@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Taches;
+namespace Blobora\Core\Taches;
 
-use PortailAsso\Core\Infrastructure\Persistence\TentativeDepot;
+use Blobora\Core\Infrastructure\Persistence\TentativeDepot;
 
 /** Supprime les tentatives de connexion de plus de 30 jours (seules données contenant une adresse IP). */
 final class PurgeTentatives implements TacheInterface

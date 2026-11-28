@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Service;
+namespace Blobora\Modules\Caisse\Service;
 
-use PortailAsso\Core\Domain\Paiement\DemandeEncaissement;
-use PortailAsso\Core\Domain\Paiement\EncaissementsInterface;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Caisse\Domain\Montant;
-use PortailAsso\Modules\Caisse\Domain\Moyen;
-use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use Blobora\Core\Domain\Paiement\DemandeEncaissement;
+use Blobora\Core\Domain\Paiement\EncaissementsInterface;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Caisse\Domain\Montant;
+use Blobora\Modules\Caisse\Domain\Moyen;
+use Blobora\Modules\Caisse\Infrastructure\EncaissementDepot;
+use Blobora\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
 
 /** Encaisser depuis un autre module (vente d'un objet du Stock, §3.5). */
 final class EncaissementsCaisse implements EncaissementsInterface

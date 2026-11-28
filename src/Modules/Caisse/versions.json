@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.6.0",
+        "date": "2026-11-28",
+        "notes": "Devient un module de Blobora ; avec lui, le portail parle de bénévoles et de membres."
+    },
+    {
         "version": "1.5.0",
         "date": "2026-11-28",
         "notes": "Notes de version affichées dans le panneau Détails de la page Modules."

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Aide\Console;
+namespace Blobora\Modules\Aide\Console;
 
-use PortailAsso\Core\Kernel\Console\CommandeInterface;
-use PortailAsso\Modules\Aide\Service\CatalogueAide;
+use Blobora\Core\Kernel\Console\CommandeInterface;
+use Blobora\Modules\Aide\Service\CatalogueAide;
 
 /** `bin/console aide:compiler` : recompile l'aide sans attendre la première visite (deploy.sh). */
 final class CommandeCompiler implements CommandeInterface

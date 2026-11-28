@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie\Talk;
+namespace Blobora\Modules\Messagerie\Talk;
 
 /**
  * Talk affiché dans le portail (phase 30, ADR 0028), sans accès aux données :

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Install;
+namespace Blobora\Core\Install;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /**
  * Données saisies dans l'assistant, validées côté serveur. Les erreurs sont des
@@ -23,7 +23,7 @@ final class DonneesInstallation
         public readonly string $dbBase,
         public readonly string $dbUtilisateur,
         public readonly string $dbMotDePasse,
-        public readonly string $association,
+        public readonly string $nomPortail,
         public readonly string $fuseau,
         public readonly string $adminIdentifiant,
         public readonly string $adminNom,
@@ -46,11 +46,11 @@ final class DonneesInstallation
         $texte = static fn (string $cle): string => trim(\is_scalar($saisie[$cle] ?? null) ? (string) $saisie[$cle] : '');
         $erreurs = self::validerBase($saisie);
 
-        $association = $texte('association');
-        if ('' === $association) {
-            $erreurs['association'] = 'core.installation.erreurs.association_vide';
-        } elseif (mb_strlen($association) > 150) {
-            $erreurs['association'] = 'core.installation.erreurs.association_longue';
+        $nomPortail = $texte('nom_portail');
+        if ('' === $nomPortail) {
+            $erreurs['nom_portail'] = 'core.installation.erreurs.nom_portail_vide';
+        } elseif (mb_strlen($nomPortail) > 150) {
+            $erreurs['nom_portail'] = 'core.installation.erreurs.nom_portail_long';
         }
 
         $fuseau = $texte('fuseau') ?: 'Europe/Paris';
@@ -94,7 +94,7 @@ final class DonneesInstallation
             $texte('db_base'),
             $texte('db_utilisateur'),
             \is_string($saisie['db_mot_de_passe'] ?? null) ? $saisie['db_mot_de_passe'] : '',
-            $association,
+            $nomPortail,
             $fuseau,
             $identifiant,
             '' === $nom ? $identifiant : $nom,

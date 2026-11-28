@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Infrastructure;
+namespace Blobora\Tests\Unit\Infrastructure;
 
+use Blobora\Core\Infrastructure\Logger\FichierLogger;
+use Blobora\Tests\Support\RacineTemporaire;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Infrastructure\Logger\FichierLogger;
-use PortailAsso\Tests\Support\RacineTemporaire;
 
 /** ACCEPTANCE_TESTS 1.12 — logs techniques sans secret. */
 final class FichierLoggerTest extends TestCase

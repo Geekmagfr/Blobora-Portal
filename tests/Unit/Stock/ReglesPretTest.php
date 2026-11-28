@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Stock;
+namespace Blobora\Tests\Unit\Stock;
 
+use Blobora\Modules\Stock\Domain\Pret\Pret;
+use Blobora\Modules\Stock\Domain\Pret\ReglesPret;
+use Blobora\Modules\Stock\Domain\Pret\StatutPret;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Modules\Stock\Domain\Pret\Pret;
-use PortailAsso\Modules\Stock\Domain\Pret\ReglesPret;
-use PortailAsso\Modules\Stock\Domain\Pret\StatutPret;
 
 /** ACCEPTANCE_TESTS 10.1 — règles d'un prêt (dates, caution, codes, prolongation, dégradation). */
 final class ReglesPretTest extends TestCase

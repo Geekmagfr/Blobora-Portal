@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Messagerie;
+namespace Blobora\Tests\Integration\Messagerie;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Modules\Messagerie\Module as ModuleMessagerie;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Integration\Stock\StockInstalle;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Modules\Messagerie\Module as ModuleMessagerie;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Integration\Stock\StockInstalle;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS phase 26 — module Messagerie (modules/messagerie/SPECIFICATION.md)
@@ -36,7 +36,7 @@ final class MessagerieTest extends StockInstalle
         $this->atelier = (int) $this->pdo->lastInsertId();
         $this->pdo->exec("INSERT INTO tiers (type, nom, prenom, consentement_le) VALUES ('personne', 'Lemoine', 'Marc', UTC_TIMESTAMP())");
         $this->marc = (int) $this->pdo->lastInsertId();
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $this->creerCompte('lea', Role::Lecteur);
     }
 
@@ -305,7 +305,7 @@ final class MessagerieTest extends StockInstalle
         self::assertStringContainsString("frame-ancestors 'none'", $csp, 'le portail reste non encadrable');
         self::assertSame('DENY', $apres->entete('X-Frame-Options'));
         self::assertStringContainsString('microphone=("'.self::NEXTCLOUD.'")', (string) $apres->entete('Permissions-Policy'), 'appels Talk : micro délégué au seul Nextcloud');
-        self::assertNull($apres->entete(\PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware::CADRE), 'en-tête interne jamais envoyé');
+        self::assertNull($apres->entete(\Blobora\Core\Kernel\Http\SecurityHeadersMiddleware::CADRE), 'en-tête interne jamais envoyé');
         self::assertStringContainsString("frame-src 'self';", (string) $benevole->get('/')->entete('Content-Security-Policy'), 'ailleurs, aucun cadre extérieur');
 
         // Connexion directe par le portail avec le numéro du fournisseur ; ou ouverture de Nextcloud à la place de la page.

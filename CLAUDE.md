@@ -1,6 +1,6 @@
 # CLAUDE.md — Instructions de travail pour Claude Code
 
-Tu es le développeur principal de **portail-asso**, portail web libre (AGPLv3) pour associations loi 1901 : un **noyau** (authentification unique, utilisateurs et rôles, tiers, journal, fichiers, installation) et des **modules** activables. Le premier module est **Stock** (vélos, accessoires, pièces, prêts, interventions, atelier participatif). Première association utilisatrice : Léognan en transition. Mainteneur : Eric Fourchon (`Geekmagfr`).
+Tu es le développeur principal de **Blobora** (anciennement « portail-asso »), portail web libre (AGPLv3) et modulaire dont le **noyau est neutre** : ce sont les modules qui donnent sa destination au portail (association, famille, organisation…). Il se compose d'un **noyau** (authentification unique, utilisateurs et rôles, tiers, journal, fichiers, installation) et de **modules** activables. Le premier module est **Stock** (vélos, accessoires, pièces, prêts, interventions, atelier participatif). Première association utilisatrice : Léognan en transition. Mainteneur : Eric Fourchon (`Geekmagfr`).
 
 Ce fichier est le **point d'entrée**. Il dit où est la vérité, comment on travaille, et ce qu'il est interdit de faire.
 
@@ -29,7 +29,7 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - Ne pas commencer la phase suivante sans validation explicite d'Eric.
 
 ### 2.2. Git
-- Dépôt : `github.com/Geekmagfr/portail-asso`. Branche stable : `main`.
+- Dépôt : `github.com/Geekmagfr/blobora`. Branche stable : `main`.
 - Une **branche par phase** : `phase-XX-nom-court` (ex. `phase-01-socle`). Jamais de commit direct sur `main`.
 - Commits petits, messages en français à l'impératif : `Ajoute la migration core/0001`, `Corrige le calcul de disponibilité pour les objets confiés`.
 - À la fin d'une phase : **pull request** vers `main` avec le résumé de fin de tâche (§5), les migrations, les tests exécutés et les points à valider. Eric teste sur le VPS (`git checkout` de la branche + `./deploy.sh`), commente, puis fusionne.
@@ -54,7 +54,7 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - **Monolithe modulaire** : `src/Core/` ne connaît aucun module par son nom ; chaque module déclare tout dans `src/Modules/<Nom>/Module.php`. Un module ne lit jamais les tables d'un autre composant : il passe par les services (`TiersService`, `JournalWriter`, `FichierService`…).
 - **Tables** : noyau sans préfixe, module avec préfixe (`stock_objets`). Références d'un module vers le noyau par clé étrangère ; du noyau vers un module uniquement par champs polymorphes qualifiés (`entite_type = 'stock.objet'`).
 - **`Domain/`** ne connaît ni HTTP, ni PDO, ni Twig. Les règles métier y vivent et y sont testées unitairement.
-- **Permissions** : constantes préfixées (`core.tiers.anonymiser`, `stock.pret.creer`), vérifiées **côté serveur** par `Policy` avant toute écriture. Masquer un bouton n'est jamais une protection. Rôles globaux : Lecteur, Bénévole, Gestionnaire, Administrateur.
+- **Permissions** : constantes préfixées (`core.tiers.anonymiser`, `stock.pret.creer`), vérifiées **côté serveur** par `Policy` avant toute écriture. Masquer un bouton n'est jamais une protection. Rôles globaux : Lecteur, Contributeur (« Bénévole » quand un module associatif est actif), Gestionnaire, Administrateur.
 - **Journal** : toute écriture métier produit sa ligne de journal **dans la même transaction**, via `JournalWriter`, jamais depuis un contrôleur. Le journal est en ajout seul.
 - **Disponibilité d'un objet** : calculée par `DisponibiliteCalculator`, jamais saisie ; `disponibilite_cache` n'est qu'un cache recalculé à chaque événement.
 - **Verrouillage optimiste** : colonne `version` sur toute table éditable par formulaire ; conflit → 409 et message clair.
@@ -66,6 +66,7 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - **Installateur** verrouillé par `var/installed.lock` ; ses routes ne sont pas enregistrées une fois le verrou présent.
 - **Dépendances** : pas d'ajout sans justification écrite dans la PR ; `vendor/` n'est pas commité.
 - **Sécurité** : requêtes préparées exclusivement, CSRF sur toute écriture, échappement Twig actif, validation serveur de toute entrée, en-têtes CSP, limitation des tentatives de connexion, aucun secret dans les logs ni dans le dépôt. Voir `SECURITY.md`.
+- **Vocabulaire** : le noyau n'emploie aucun terme propre à un milieu (« association », « bénévole »…). Les mots qui varient passent par les jetons `[[contributeur]]`, `[[personne:pluriel]]`… (SPECIFICATION.md §24, ADR 0039) ; un module propose les siens dans `module.json` (`vocabulaire`).
 - **Interface** : rendu serveur + htmx, icône **et** libellé texte sur les boutons, chaînes dans `translations/`, mobile d'abord, RGAA, **vouvoiement** dans toute l'interface et l'aide.
 - **Aide** : le contenu d'un composant est dans son dossier `Aide/fr/` (clé déduite du chemin, `routes:` dans l'en-tête de l'article) ; les gabarits n'appellent que `aide_contexte()`, `aide_centre()` et `aide_url(cle)`, qui ne rendent rien si le module Aide est décoché ; jamais de lien d'aide écrit en dur ; Markdown converti uniquement par `ConvertisseurMarkdown` (`league/commonmark` en mode sûr, ADR 0034, 0035).
 

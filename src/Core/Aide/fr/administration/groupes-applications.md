@@ -13,7 +13,7 @@ Le portail peut servir de **compte unique** pour d'autres applications, comme Ne
 
 ## Groupes
 
-Les applications reçoivent les groupes de chaque membre : un groupe par rôle, et des **groupes libres** que vous créez (Bureau, Atelier…). Le **préfixe** (les initiales de l'association par défaut) évite les confusions dans Nextcloud.
+Les applications reçoivent les groupes de chaque compte : un groupe par rôle, et des **groupes libres** que vous créez (Bureau, Atelier…). Le **préfixe** (les initiales de l'association par défaut) évite les confusions dans Nextcloud.
 
 ::: attention
 Désactiver un compte, changer son rôle ou fermer ses sessions le déconnecte aussi des applications connectées.

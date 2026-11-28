@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Domain;
+namespace Blobora\Tests\Unit\Domain;
 
+use Blobora\Core\Domain\Public\ReglesConsultationPublique;
+use Blobora\Modules\Stock\Domain\Public\FichePublique;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Domain\Public\ReglesConsultationPublique;
-use PortailAsso\Modules\Stock\Domain\Public\FichePublique;
 
 /** Règles de la consultation publique (SPECIFICATION.md §18) et fiche publique d'un objet. */
 final class ConsultationPubliqueTest extends TestCase

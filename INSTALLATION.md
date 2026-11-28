@@ -1,8 +1,8 @@
 # INSTALLATION.md — Installation, mise à jour, exploitation
 
-**Projet :** portail-asso · **Version :** 1.1 — 15 novembre 2026
+**Projet :** Blobora · **Version :** 1.1 — 15 novembre 2026
 
-Trois façons de faire tourner portail-asso :
+Trois façons de faire tourner Blobora :
 
 | Situation | Méthode | Section |
 |---|---|---|
@@ -28,7 +28,7 @@ L'assistant d'installation vérifie chacun de ces points et refuse de continuer 
 
 ## 2. Installation sur hébergement mutualisé (archive)
 
-1. Télécharger l'archive `portail-asso-X.Y.Z.zip` depuis la page *Releases* du dépôt. Elle contient déjà `vendor/` ; `var/` n'y contient que sa protection, l'assistant crée le reste. (Elle est construite par `bin/construire-archive X.Y.Z`, lancé automatiquement par GitHub à chaque tag `vX.Y.Z`.)
+1. Télécharger l'archive `blobora-X.Y.Z.zip` depuis la page *Releases* du dépôt. Elle contient déjà `vendor/` ; `var/` n'y contient que sa protection, l'assistant crée le reste. (Elle est construite par `bin/construire-archive X.Y.Z`, lancé automatiquement par GitHub à chaque tag `vX.Y.Z`.)
 2. Décompresser localement.
 3. Déposer les fichiers par FTP/SFTP :
    - **Cas A (recommandé)** : la racine web de l'hébergement peut pointer vers un sous-dossier → déposer tout, faire pointer la racine vers `public/`.
@@ -56,7 +56,7 @@ cd /tmp && php -r "copy('https://getcomposer.org/installer', 'composer-setup.php
 rm -f composer-setup.php && composer --version
 sudo a2enmod rewrite headers
 # Base
-sudo mariadb -e "CREATE DATABASE portail_asso CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER 'portail'@'localhost' IDENTIFIED BY 'mot-de-passe-fort'; GRANT ALL ON portail_asso.* TO 'portail'@'localhost';"
+sudo mariadb -e "CREATE DATABASE blobora CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER 'portail'@'localhost' IDENTIFIED BY 'mot-de-passe-fort'; GRANT ALL ON blobora.* TO 'portail'@'localhost';"
 # Votre compte dans le groupe du serveur web : deploy.sh et bin/console doivent pouvoir
 # lire var/config.php et écrire dans var/, que l'assistant (exécuté par Apache) a créés.
 sudo usermod -aG www-data $USER    # puis se déconnecter / reconnecter
@@ -66,29 +66,29 @@ Le dépôt étant **privé**, le serveur y accède par une **clé de déploiemen
 
 ```bash
 # Clé dédiée (avec votre compte, pas root)
-ssh-keygen -t ed25519 -f ~/.ssh/portail-asso -N "" -C "VPS portail-asso"
-cat ~/.ssh/portail-asso.pub
+ssh-keygen -t ed25519 -f ~/.ssh/blobora -N "" -C "VPS blobora"
+cat ~/.ssh/blobora.pub
 # → GitHub : Settings du dépôt → Deploy keys → Add deploy key ; coller la clé,
 #   NE PAS cocher « Allow write access ».
 cat >> ~/.ssh/config <<'CONF'
 Host github-portail
     HostName github.com
     User git
-    IdentityFile ~/.ssh/portail-asso
+    IdentityFile ~/.ssh/blobora
     IdentitiesOnly yes
 CONF
 chmod 600 ~/.ssh/config
-ssh -T github-portail      # répondre « yes » la première fois ; attendu : « Hi Geekmagfr/portail-asso! »
+ssh -T github-portail      # répondre « yes » la première fois ; attendu : « Hi Geekmagfr/blobora! »
 
 # Code (le dossier cible doit être vide ou inexistant)
-sudo mkdir -p /var/www/portail-asso && sudo chown $USER:www-data /var/www/portail-asso
-git clone git@github-portail:Geekmagfr/portail-asso.git /var/www/portail-asso
-cd /var/www/portail-asso && ./deploy.sh
+sudo mkdir -p /var/www/blobora && sudo chown $USER:www-data /var/www/blobora
+git clone git@github-portail:Geekmagfr/blobora.git /var/www/blobora
+cd /var/www/blobora && ./deploy.sh
 ```
 
-Si le dépôt devient public, `git clone https://github.com/Geekmagfr/portail-asso.git` suffit. Message « ni ceci ni aucun de ses répertoires parents n'est un dépôt git » : le dossier n'a pas été obtenu par `git clone` (fichiers copiés à la main) ; le renommer puis cloner comme ci-dessus.
+Si le dépôt devient public, `git clone https://github.com/Geekmagfr/blobora.git` suffit. Message « ni ceci ni aucun de ses répertoires parents n'est un dépôt git » : le dossier n'a pas été obtenu par `git clone` (fichiers copiés à la main) ; le renommer puis cloner comme ci-dessus.
 
-VirtualHost Apache : `DocumentRoot /var/www/portail-asso/public`, `AllowOverride All` sur ce dossier, HTTPS via certbot. Un exemple complet est dans `docs/apache-vhost.example.conf` (remplacer `portail.example.org` par le sous-domaine retenu).
+VirtualHost Apache : `DocumentRoot /var/www/blobora/public`, `AllowOverride All` sur ce dossier, HTTPS via certbot. Un exemple complet est dans `docs/apache-vhost.example.conf` (remplacer `portail.example.org` par le sous-domaine retenu).
 
 Ouvrir ensuite l'adresse du site : l'assistant d'installation (§6) démarre. **Faites-le aussitôt après le déploiement** : tant que l'installation n'est pas terminée, toute personne qui atteint l'adresse peut la réaliser à votre place (voir `SECURITY.md §8`).
 
@@ -109,7 +109,7 @@ Le message de `deploy.sh` indique le paquet et la commande adaptés à la versio
 ### 4.2. Tester une branche de phase
 
 ```bash
-cd /var/www/portail-asso
+cd /var/www/blobora
 git fetch && git checkout phase-06-objets
 ./deploy.sh
 ```
@@ -127,7 +127,7 @@ Une migration déjà appliquée par une branche de phase n'est pas annulée par 
 ## 5. Développement local
 
 ```bash
-git clone https://github.com/Geekmagfr/portail-asso.git && cd portail-asso
+git clone https://github.com/Geekmagfr/blobora.git && cd blobora
 docker compose up -d        # PHP-Apache 8.4 sur http://localhost:8080, MariaDB, Mailpit sur :8025
 docker compose exec app composer install
 docker compose exec app bin/console migrate
@@ -169,7 +169,7 @@ Les mots de passe de l'administrateur ne sont jamais réaffichés dans le formul
 ### En ligne de commande
 
 ```bash
-PORTAIL_DB_DSN="mysql:host=localhost;port=3306;dbname=portail_asso;charset=utf8mb4" \
+PORTAIL_DB_DSN="mysql:host=localhost;port=3306;dbname=blobora;charset=utf8mb4" \
 PORTAIL_DB_UTILISATEUR=portail PORTAIL_DB_MOT_DE_PASSE='…' \
 php bin/console install --admin eric --association "Léognan en transition" [--modules stock] [--fuseau Europe/Paris]
 ```
@@ -250,7 +250,7 @@ Le portail fait régulièrement du ménage (sessions fermées et tentatives de c
    et ajouter la ligne affichée dans *Paramètres → Tâches automatiques* (chemin adapté à l'installation) :
 
    ```
-   7 * * * * php /var/www/portail-asso/bin/console taches >/dev/null 2>&1
+   7 * * * * php /var/www/blobora/bin/console taches >/dev/null 2>&1
    ```
 
    Les tâches dues s'exécutent toutes les heures. Pour tout lancer à la main : `php bin/console taches --toutes --verbeux`.
@@ -266,8 +266,8 @@ Chaque exécution est tracée (date, tâche, déclencheur, résultat) dans *Para
 1. Sur le portail : **Paramètres → Consultation publique** → cocher « Activer », choisir les destinations publiées, Enregistrer.
 2. Récupérer l'archive `portail-asso-wp-X.Y.Z.zip` jointe à la release GitHub (ou, depuis le dépôt : `cd wp-plugin && zip -r portail-asso-wp.zip portail-asso-wp`).
 3. WordPress : **Extensions → Ajouter → Téléverser une extension**, choisir l'archive, Activer.
-4. **Réglages → Portail-asso** : adresse du portail (`https://portail.mon-asso.fr`), durée du cache (5 minutes), puis « Tester la connexion ».
-5. Sur une page : bloc « Catalogue portail-asso », ou shortcode `[pa_stock liste="vente" filtres="oui"]` (attributs : `liste`, `famille`, `categorie`, `taille`, `colonnes`, `par_page`, `filtres`).
+4. **Réglages → Blobora** : adresse du portail (`https://portail.mon-asso.fr`), durée du cache (5 minutes), puis « Tester la connexion ».
+5. Sur une page : bloc « Catalogue Blobora », ou shortcode `[pa_stock liste="vente" filtres="oui"]` (attributs : `liste`, `famille`, `categorie`, `taille`, `colonnes`, `par_page`, `filtres`).
 
 Le plugin interroge l'API depuis le serveur WordPress : aucun réglage CORS n'est nécessaire. Il fonctionne avec WordPress 6.0 ou plus et PHP 7.4 ou plus.
 

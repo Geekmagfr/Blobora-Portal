@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Tiers;
+namespace Blobora\Core\Domain\Tiers;
 
 /**
  * Validation d'un tiers, sans accès aux données. Minimisation (§21) : seuls nom,

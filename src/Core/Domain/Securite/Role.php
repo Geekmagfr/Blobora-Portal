@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Securite;
+namespace Blobora\Core\Domain\Securite;
 
 /**
  * Rôles globaux du portail (SPECIFICATION.md §17), hiérarchiques : un rôle
@@ -11,7 +11,7 @@ namespace PortailAsso\Core\Domain\Securite;
 enum Role: string
 {
     case Lecteur = 'lecteur';
-    case Benevole = 'benevole';
+    case Contributeur = 'contributeur';
     case Gestionnaire = 'gestionnaire';
     case Admin = 'admin';
 
@@ -19,7 +19,7 @@ enum Role: string
     {
         return match ($this) {
             self::Lecteur => 1,
-            self::Benevole => 2,
+            self::Contributeur => 2,
             self::Gestionnaire => 3,
             self::Admin => 4,
         };

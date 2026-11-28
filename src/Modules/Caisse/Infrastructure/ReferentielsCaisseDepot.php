@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Infrastructure;
+namespace Blobora\Modules\Caisse\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Caisse\Domain\Caisse;
-use PortailAsso\Modules\Caisse\Domain\Nature;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Caisse\Domain\Caisse;
+use Blobora\Modules\Caisse\Domain\Nature;
 
 /** Caisses et natures d'encaissement : listes réglables par l'administrateur. */
 final class ReferentielsCaisseDepot

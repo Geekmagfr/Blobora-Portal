@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service;
+namespace Blobora\Core\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\TentativeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\TentativeDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 
 /**
  * Redemande le mot de passe de la personne connectée avant une action lourde de conséquences

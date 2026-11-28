@@ -31,7 +31,7 @@
         {% include 'composants/champ.html.twig' with {nom: 'tiers_telephone', libelle: 'core.tiers.champs.telephone', type: 'tel', requis: false, valeur: valeurs.tiers_telephone, erreur: erreurs.tiers_telephone ?? null, autocomplete: 'tel'} only %}
         {% include 'composants/champ.html.twig' with {nom: 'tiers_email', libelle: 'core.tiers.champs.email', type: 'email', requis: false, valeur: valeurs.tiers_email, erreur: erreurs.tiers_email ?? null, autocomplete: 'email'} only %}
         <div class="information-rgpd{{ erreurs.tiers_informee is defined ? ' champ--erreur' : '' }}">
-            <p>{{ t('core.tiers.rgpd.mention', {association: association.nom ?? ''}) }}</p>
+            <p>{{ t('core.tiers.rgpd.mention', {nom: instance.nom ?? ''}) }}</p>
             <label class="case"><input type="checkbox" name="tiers_informee" value="1"{% if valeurs.tiers_informee %} checked{% endif %}> {{ t('core.tiers.rgpd.case') }}</label>
             {% if erreurs.tiers_informee is defined %}<p class="champ__erreur">{{ t(erreurs.tiers_informee) }}</p>{% endif %}
         </div>

@@ -8,13 +8,13 @@ declare(strict_types=1);
  * Usage : php creer_objet.php <racine> <id auteur> <json de la saisie> <heure de départ (microtime)>
  */
 
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Config;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Modules\Stock\Infrastructure\FamilleDepot;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Modules\Stock\Service\GestionObjets;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Config;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Modules\Stock\Infrastructure\FamilleDepot;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Modules\Stock\Service\GestionObjets;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 

@@ -2,7 +2,7 @@
 titre: Déplacer un objet
 resume: Changer le lieu de rangement d'un objet, avec un commentaire.
 ordre: 40
-role_min: benevole
+role_min: contributeur
 routes: [stock.objets.deplacer_formulaire]
 mots_cles: [lieu, ranger, déplacement, garage, local]
 ---

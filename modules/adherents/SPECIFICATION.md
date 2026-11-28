@@ -1,6 +1,6 @@
 # Modules Caisse et Adhérents, passerelle Paheko — Spécification
 
-**Projet :** portail-asso · **Statut :** validé par Eric le 27/11/2026 (phase 31), livré en phases 32 à 35 · **Date :** 27 novembre 2026
+**Projet :** Blobora · **Statut :** validé par Eric le 27/11/2026 (phase 31), livré en phases 32 à 35 · **Date :** 27 novembre 2026
 
 L'association va percevoir des aides et doit **formaliser ses comptes**. Aujourd'hui, l'argent liquide circule sans suivi. Cette spécification organise trois choses :
 

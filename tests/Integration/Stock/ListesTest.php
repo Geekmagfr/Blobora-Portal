@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
 /** ACCEPTANCE_TESTS 5.4 — administration des listes de valeurs par un gestionnaire. */
 final class ListesTest extends StockInstalle

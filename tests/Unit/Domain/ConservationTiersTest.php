@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Domain;
+namespace Blobora\Tests\Unit\Domain;
 
+use Blobora\Core\Domain\Tiers\ConservationTiers;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Domain\Tiers\ConservationTiers;
 
 /** Phase 17 — durées de conservation des données des tiers (SPECIFICATION.md §21). */
 final class ConservationTiersTest extends TestCase

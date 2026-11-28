@@ -1,6 +1,6 @@
 {
     "id": "messagerie",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "nom": "messagerie.module.nom",
     "description": "messagerie.module.description",
     "icone": "icone.svg",
@@ -9,11 +9,11 @@
         "url": "https://geekmag.fr"
     },
     "licence": "AGPL-3.0-or-later",
-    "noyau": ">=1.11 <2",
+    "noyau": ">=1.15 <2",
     "contrat": 1,
     "liens": {
-        "depot": "https://github.com/Geekmagfr/portail-asso",
-        "signaler": "https://github.com/Geekmagfr/portail-asso/issues"
+        "depot": "https://github.com/Geekmagfr/blobora",
+        "signaler": "https://github.com/Geekmagfr/blobora/issues"
     },
     "services_externes": [
         "Nextcloud Talk"

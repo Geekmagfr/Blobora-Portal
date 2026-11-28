@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Demo;
+namespace Blobora\Core\Infrastructure\Demo;
 
 /**
  * Illustrations génériques des données de démonstration, dessinées avec GD

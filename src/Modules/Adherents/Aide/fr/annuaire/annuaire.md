@@ -2,7 +2,7 @@
 titre: Consulter l'annuaire des membres
 resume: Une grille de photos, avec le nom et ce que fait chacun, réservée aux membres de l'association.
 ordre: 10
-role_min: benevole
+role_min: contributeur
 routes: [adherents.annuaire, adherents.annuaire.fiche]
 mots_cles: [trombinoscope, membres, photo, contact, groupe]
 voir_aussi: [adherents.annuaire.ma-fiche]

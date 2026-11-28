@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
 /**
  * Manifeste déclaratif d'un module (`module.json`) ou du noyau (`noyau.json`) :
@@ -23,6 +23,7 @@ final class Manifeste
      * @param array<string, string> $liens site, depot, signaler, documentation
      * @param list<string> $catalogue adresses du catalogue des versions, dans l'ordre
      * @param list<string> $servicesExternes services contactés (transparence, RGPD)
+     * @param array<string, array{singulier: string, pluriel: string, un: string}> $vocabulaire termes du noyau que le module propose de remplacer (§17 bis)
      */
     public function __construct(
         public readonly string $id,
@@ -44,6 +45,7 @@ final class Manifeste
         public readonly ?string $clePublique = null,
         public readonly ?string $dossier = null,
         public readonly ?string $descriptionLongue = null,
+        public readonly array $vocabulaire = [],
     ) {
     }
 

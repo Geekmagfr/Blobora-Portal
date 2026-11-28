@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
-use PortailAsso\Core\Kernel\Console\Console;
-use PortailAsso\Modules\Stock\Module as ModuleStock;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Kernel\Console\Console;
+use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Tests\Support\PortailInstalle;
 
 /**
  * ACCEPTANCE_TESTS 5.1 et 5.2 — activer le Stock sur un portail installé sans

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Identite\Oauth;
+namespace Blobora\Core\Infrastructure\Identite\Oauth;
 
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Service\Identite\ContexteOidc;
 use League\OAuth2\Server\Entities\AuthCodeEntityInterface;
 use League\OAuth2\Server\Exception\UniqueTokenIdentifierConstraintViolationException;
 use League\OAuth2\Server\Repositories\AuthCodeRepositoryInterface;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Service\Identite\ContexteOidc;
 
 /** Codes d'autorisation (`oidc_codes`) : 60 secondes, usage unique, avec le nonce de la demande. */
 final class DepotCodes implements AuthCodeRepositoryInterface

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Support;
+namespace Blobora\Tests\Support;
 
 /** Reconstruit une clé publique PEM depuis une clé JWKS (n, e), comme le ferait une application cliente. */
 final class Jwks

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Service;
+namespace Blobora\Modules\Caisse\Service;
 
-use PortailAsso\Modules\Caisse\Domain\Caisse;
-use PortailAsso\Modules\Caisse\Domain\Ecriture;
-use PortailAsso\Modules\Caisse\Domain\GenerateurEcritures;
-use PortailAsso\Modules\Caisse\Domain\Nature;
-use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\RemiseDepot;
+use Blobora\Modules\Caisse\Domain\Caisse;
+use Blobora\Modules\Caisse\Domain\Ecriture;
+use Blobora\Modules\Caisse\Domain\GenerateurEcritures;
+use Blobora\Modules\Caisse\Domain\Nature;
+use Blobora\Modules\Caisse\Infrastructure\EncaissementDepot;
+use Blobora\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use Blobora\Modules\Caisse\Infrastructure\RemiseDepot;
 
 /**
  * Écritures de la période, pour l'export comptable CSV (§7.6) : encaissements,

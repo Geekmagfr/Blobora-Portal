@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Identite\Groupe;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Infrastructure\Identite\GroupeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\Identite\GestionGroupes;
-use PortailAsso\Core\Service\Identite\GroupesTransmis;
+use Blobora\Core\Domain\Identite\Groupe;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Infrastructure\Identite\GroupeDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\Identite\GestionGroupes;
+use Blobora\Core\Service\Identite\GroupesTransmis;
 
 /** Paramètres → Groupes (administrateur, SPECIFICATION.md §17.2). */
 final class GroupesController extends ControleurAbstrait

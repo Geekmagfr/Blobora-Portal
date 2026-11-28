@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Aide;
+namespace Blobora\Core\Domain\Aide;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Securite\Utilisateur;
 
 /**
  * Aide en ligne vue du noyau (modules/aide/SPECIFICATION.md §4.2, ADR 0035).

@@ -19,7 +19,7 @@ voir_aussi: [core.administration.modules-tiers, core.administration.parametres-m
 - **Par…** : l'auteur du module, avec un lien vers son site.
 - **La version** installée.
 - **L'accès**, calculé à partir des droits du module :
-  - « Bénévoles et plus », « Gestionnaires et administrateurs », « Administration seulement »… ;
+  - « [[Contributeur:pluriel]] et plus », « Gestionnaires et administrateurs », « Administration seulement »… ;
   - **Public** quand le module publie des pages visibles sans connexion (catalogue, site WordPress).
 - **Nécessite** : les modules dont il a besoin. **Utilisé par** : les modules actifs qui ont besoin de lui.
 
@@ -53,7 +53,7 @@ En haut de la page, la carte du **portail** donne sa version et mène aux **Nouv
 - leurs articles dans l'aide.
 
 ::: attention
-**Les données sont conservées** : réactiver le module les retrouve telles quelles. Prévenez tout de même les bénévoles. Un module désactivé disparaît de leur menu, et ses contenus publics disparaissent du site WordPress.
+**Les données sont conservées** : réactiver le module les retrouve telles quelles. Prévenez tout de même les [[personne:pluriel]] qui l'utilisent. Un module désactivé disparaît de leur menu, et ses contenus publics disparaissent du site WordPress.
 :::
 
 Chaque activation et chaque désactivation est notée dans le **journal**, avec votre nom.

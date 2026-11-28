@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 /*
- * portail-asso — point d'entrée HTTP unique.
+ * Blobora — point d'entrée HTTP unique.
  * Tout le reste du code vit hors de la racine web (src/, templates/, var/…).
  */
 
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Kernel;
 
 require dirname(__DIR__).'/vendor/autoload.php';
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Page Réglages → Portail-asso.
+ * Page Réglages → Blobora.
  *
  * @package PortailAssoWp
  */
@@ -32,7 +32,7 @@ final class Admin {
 	 * Entrée du menu Réglages.
 	 */
 	public static function menu() {
-		add_options_page( __( 'Portail-asso', 'portail-asso-wp' ), __( 'Portail-asso', 'portail-asso-wp' ), 'manage_options', self::PAGE, array( self::class, 'page' ) );
+		add_options_page( __( 'Blobora', 'portail-asso-wp' ), __( 'Blobora', 'portail-asso-wp' ), 'manage_options', self::PAGE, array( self::class, 'page' ) );
 	}
 
 	/**
@@ -109,7 +109,7 @@ final class Admin {
 		$resultat = get_transient( 'pa_wp_test_' . get_current_user_id() );
 		delete_transient( 'pa_wp_test_' . get_current_user_id() );
 
-		echo '<div class="wrap"><h1>' . esc_html__( 'Portail-asso', 'portail-asso-wp' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Blobora', 'portail-asso-wp' ) . '</h1>';
 		if ( is_array( $resultat ) ) {
 			echo '<div class="notice notice-' . ( $resultat['ok'] ? 'success' : 'error' ) . ' is-dismissible"><p>' . esc_html( $resultat['message'] ) . '</p></div>';
 		}

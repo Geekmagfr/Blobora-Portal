@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Champ\DefinitionChamp;
-use PortailAsso\Core\Domain\Fichier\Fichier;
-use PortailAsso\Core\Http\AdresseAbsolue;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Service\ChampsPersonnalises;
-use PortailAsso\Core\Service\ConsultationPublique;
-use PortailAsso\Core\Service\FichierService;
-use PortailAsso\Core\Service\PhotoService;
-use PortailAsso\Modules\Stock\Domain\Public\FichePublique;
-use PortailAsso\Modules\Stock\Infrastructure\CataloguePublicDepot;
-use PortailAsso\Modules\Stock\Infrastructure\CiblesChampsStock;
+use Blobora\Core\Domain\Champ\DefinitionChamp;
+use Blobora\Core\Domain\Fichier\Fichier;
+use Blobora\Core\Http\AdresseAbsolue;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Service\ChampsPersonnalises;
+use Blobora\Core\Service\ConsultationPublique;
+use Blobora\Core\Service\FichierService;
+use Blobora\Core\Service\PhotoService;
+use Blobora\Modules\Stock\Domain\Public\FichePublique;
+use Blobora\Modules\Stock\Infrastructure\CataloguePublicDepot;
+use Blobora\Modules\Stock\Infrastructure\CiblesChampsStock;
 
 /**
  * Catalogue public des objets (SPECIFICATION.md §18) : pages `/public/objets`

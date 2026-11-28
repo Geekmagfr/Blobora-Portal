@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Domain\Listes\ReferencesListesInterface;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Domain\Listes\ReferencesListesInterface;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /**
  * Colonnes du module Stock qui pointent vers `listes_valeurs`. Chaque phase qui

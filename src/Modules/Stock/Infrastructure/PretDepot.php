@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Stock\Domain\Pret\Pret;
-use PortailAsso\Modules\Stock\Domain\Pret\SaisiePret;
-use PortailAsso\Modules\Stock\Domain\Pret\StatutPret;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Stock\Domain\Pret\Pret;
+use Blobora\Modules\Stock\Domain\Pret\SaisiePret;
+use Blobora\Modules\Stock\Domain\Pret\StatutPret;
 
 /**
  * Prêts et lignes de prêt (DATABASE.md §6). L'exclusivité « une ligne active par

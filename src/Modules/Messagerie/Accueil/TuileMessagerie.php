@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie\Accueil;
+namespace Blobora\Modules\Messagerie\Accueil;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
-use PortailAsso\Core\Kernel\Module\WidgetInterface;
-use PortailAsso\Core\Service\EvenementsDiffuses;
-use PortailAsso\Modules\Messagerie\Permissions;
-use PortailAsso\Modules\Messagerie\Service\ReglagesMessagerie;
-use PortailAsso\Modules\Messagerie\Talk\DestinationTalk;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Module\WidgetInterface;
+use Blobora\Core\Service\EvenementsDiffuses;
+use Blobora\Modules\Messagerie\Permissions;
+use Blobora\Modules\Messagerie\Service\ReglagesMessagerie;
+use Blobora\Modules\Messagerie\Talk\DestinationTalk;
 
 /** Tuile de la messagerie sur l'accueil (ADR 0026) : lien vers Talk et dernières notifications publiées par le portail. */
 final class TuileMessagerie implements WidgetInterface

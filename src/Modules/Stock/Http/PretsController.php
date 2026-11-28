@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Http;
+namespace Blobora\Modules\Stock\Http;
 
-use PortailAsso\Core\Domain\Adhesion\AdhesionsInterface;
-use PortailAsso\Core\Http\Controller\ControleurAbstrait;
-use PortailAsso\Core\Infrastructure\Persistence\JournalLecteur;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Infrastructure\Persistence\UtilisateurDepot;
-use PortailAsso\Core\Kernel\Http\HttpException;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\Disponibilite;
-use PortailAsso\Modules\Stock\Domain\Pret\Pret;
-use PortailAsso\Modules\Stock\Domain\Pret\ReglesPret;
-use PortailAsso\Modules\Stock\Domain\Pret\StatutPret;
-use PortailAsso\Modules\Stock\Domain\Regroupement\Regroupement;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\PretDepot;
-use PortailAsso\Modules\Stock\Infrastructure\RegroupementDepot;
-use PortailAsso\Modules\Stock\Service\GestionPrets;
+use Blobora\Core\Domain\Adhesion\AdhesionsInterface;
+use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Http\HttpException;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\Disponibilite;
+use Blobora\Modules\Stock\Domain\Pret\Pret;
+use Blobora\Modules\Stock\Domain\Pret\ReglesPret;
+use Blobora\Modules\Stock\Domain\Pret\StatutPret;
+use Blobora\Modules\Stock\Domain\Regroupement\Regroupement;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\PretDepot;
+use Blobora\Modules\Stock\Infrastructure\RegroupementDepot;
+use Blobora\Modules\Stock\Service\GestionPrets;
 
 /**
  * Prêts (SPECIFICATION.md §9) : liste filtrée, formulaire « Prêter » (plusieurs

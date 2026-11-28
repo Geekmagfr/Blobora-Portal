@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Unit\Kernel;
+namespace Blobora\Tests\Unit\Kernel;
 
+use Blobora\Core\Kernel\Http\MiddlewareInterface;
+use Blobora\Core\Kernel\Http\Pipeline;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Http\SecurityHeadersMiddleware;
 use PHPUnit\Framework\TestCase;
-use PortailAsso\Core\Kernel\Http\MiddlewareInterface;
-use PortailAsso\Core\Kernel\Http\Pipeline;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
 
 /** ACCEPTANCE_TESTS 1.11 — en-têtes de sécurité ; pipeline de middlewares. */
 final class HttpTest extends TestCase

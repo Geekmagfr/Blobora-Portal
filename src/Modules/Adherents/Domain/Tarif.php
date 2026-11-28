@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Adherents\Domain;
+namespace Blobora\Modules\Adherents\Domain;
 
 final readonly class Tarif
 {

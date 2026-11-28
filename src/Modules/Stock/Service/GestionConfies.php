@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Service;
+namespace Blobora\Modules\Stock\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Stock\Domain\ActionConfie;
-use PortailAsso\Modules\Stock\Domain\DisponibiliteCalculator;
-use PortailAsso\Modules\Stock\Domain\EtapeConfie;
-use PortailAsso\Modules\Stock\Domain\FaitsDisponibilite;
-use PortailAsso\Modules\Stock\Domain\Objet;
-use PortailAsso\Modules\Stock\Infrastructure\LieuDepot;
-use PortailAsso\Modules\Stock\Infrastructure\MouvementObjetDepot;
-use PortailAsso\Modules\Stock\Infrastructure\ObjetDepot;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Stock\Domain\ActionConfie;
+use Blobora\Modules\Stock\Domain\DisponibiliteCalculator;
+use Blobora\Modules\Stock\Domain\EtapeConfie;
+use Blobora\Modules\Stock\Domain\FaitsDisponibilite;
+use Blobora\Modules\Stock\Domain\Objet;
+use Blobora\Modules\Stock\Infrastructure\LieuDepot;
+use Blobora\Modules\Stock\Infrastructure\MouvementObjetDepot;
+use Blobora\Modules\Stock\Infrastructure\ObjetDepot;
 
 /**
  * Cycle d'un objet confié par son propriétaire (SPECIFICATION.md §4.3,

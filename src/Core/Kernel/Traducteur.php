@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel;
+namespace Blobora\Core\Kernel;
 
 /**
  * Chaînes d'interface externalisées : translations/<langue>/<composant>.php
@@ -14,6 +14,11 @@ final class Traducteur
     /** @var array<string, array<string, mixed>> composant => tableau */
     private array $catalogues = [];
 
+    /** @var (\Closure(): Vocabulaire)|null vocabulaire en vigueur, lu au premier jeton rencontré */
+    private ?\Closure $sourceVocabulaire = null;
+
+    private ?Vocabulaire $vocabulaire = null;
+
     /**
      * @param array<string, string> $dossiersComposants composant => dossier de traductions propre
      *                                                  (modules tiers : extensions/<id>/translations)
@@ -23,6 +28,28 @@ final class Traducteur
         private readonly string $langue = 'fr',
         private readonly array $dossiersComposants = [],
     ) {
+    }
+
+    /** @param \Closure(): Vocabulaire $source */
+    public function definirVocabulaire(\Closure $source): void
+    {
+        $this->sourceVocabulaire = $source;
+        $this->vocabulaire = null;
+    }
+
+    public function vocabulaire(): Vocabulaire
+    {
+        if (null === $this->vocabulaire) {
+            $this->vocabulaire = null === $this->sourceVocabulaire ? Vocabulaire::parDefaut() : ($this->sourceVocabulaire)();
+        }
+
+        return $this->vocabulaire;
+    }
+
+    /** Remplace les jetons de vocabulaire ([[contributeur]]…) d'un texte déjà traduit. */
+    public function adapter(string $texte): string
+    {
+        return str_contains($texte, '[[') ? $this->vocabulaire()->appliquer($texte) : $texte;
     }
 
     public function langue(): string
@@ -47,7 +74,7 @@ final class Traducteur
             $valeur = strtr($valeur, $remplacements);
         }
 
-        return $valeur;
+        return $this->adapter($valeur);
     }
 
     public function existe(string $cle): bool

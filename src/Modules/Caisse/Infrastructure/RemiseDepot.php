@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Infrastructure;
+namespace Blobora\Modules\Caisse\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Caisse\Domain\Remise;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Caisse\Domain\Remise;
 
 /** Table `caisse_remises`, en ajout seul (ADR 0030). */
 final class RemiseDepot

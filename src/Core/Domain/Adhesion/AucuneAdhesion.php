@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Adhesion;
+namespace Blobora\Core\Domain\Adhesion;
 
 /** Sans module d'adhésions : personne n'est signalé, rien n'est proposé. */
 final class AucuneAdhesion implements AdhesionsInterface

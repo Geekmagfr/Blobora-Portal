@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Logger;
+namespace Blobora\Core\Infrastructure\Logger;
 
 use Psr\Log\AbstractLogger;
 use Psr\Log\LogLevel;

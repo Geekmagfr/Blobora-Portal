@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Service;
+namespace Blobora\Modules\Caisse\Service;
 
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\JournalWriter;
-use PortailAsso\Core\Infrastructure\Persistence\TiersDepot;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Modules\Caisse\Domain\Encaissement;
-use PortailAsso\Modules\Caisse\Domain\Montant;
-use PortailAsso\Modules\Caisse\Domain\Moyen;
-use PortailAsso\Modules\Caisse\Domain\Nature;
-use PortailAsso\Modules\Caisse\Domain\ReglesEncaissement;
-use PortailAsso\Modules\Caisse\Domain\TypePiece;
-use PortailAsso\Modules\Caisse\Infrastructure\EncaissementDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
-use PortailAsso\Modules\Caisse\Infrastructure\SequenceDepot;
-use PortailAsso\Modules\Caisse\Paheko\PasserellePaheko;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Modules\Caisse\Domain\Encaissement;
+use Blobora\Modules\Caisse\Domain\Montant;
+use Blobora\Modules\Caisse\Domain\Moyen;
+use Blobora\Modules\Caisse\Domain\Nature;
+use Blobora\Modules\Caisse\Domain\ReglesEncaissement;
+use Blobora\Modules\Caisse\Domain\TypePiece;
+use Blobora\Modules\Caisse\Infrastructure\EncaissementDepot;
+use Blobora\Modules\Caisse\Infrastructure\ReferentielsCaisseDepot;
+use Blobora\Modules\Caisse\Infrastructure\SequenceDepot;
+use Blobora\Modules\Caisse\Paheko\PasserellePaheko;
 
 /**
  * Encaisser et annuler (modules/adherents/SPECIFICATION.md §3.1, §3.2, ADR 0030).

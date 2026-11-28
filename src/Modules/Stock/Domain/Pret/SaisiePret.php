@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Pret;
+namespace Blobora\Modules\Stock\Domain\Pret;
 
 /** Champs d'un prêt validés par ReglesPret (l'emprunteur et les objets sont vérifiés par le service). */
 final readonly class SaisiePret

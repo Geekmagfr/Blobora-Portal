@@ -2,7 +2,7 @@
 titre: Faire l'inventaire d'un lieu
 resume: Pointer les objets présents avec la caméra du téléphone, puis régler les écarts.
 ordre: 20
-role_min: benevole
+role_min: contributeur
 routes: [stock.inventaires, stock.inventaires.fiche, stock.inventaires.cloture]
 mots_cles: [inventaire, pointage, scanner, qr code, caméra, écart, perdu]
 ---

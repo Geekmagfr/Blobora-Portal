@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 
 /**
  * Point de contrôle minimal pour le déploiement : version et modules actifs.
@@ -22,7 +22,7 @@ final class SanteController
     public function index(Request $requete): Response
     {
         return Response::json([
-            'application' => 'portail-asso',
+            'application' => 'blobora',
             'version' => Kernel::VERSION,
             'modules' => $this->modules->idsActifs(),
         ])->avecEntete('Cache-Control', 'no-store');

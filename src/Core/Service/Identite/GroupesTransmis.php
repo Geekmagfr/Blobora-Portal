@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Service\Identite;
+namespace Blobora\Core\Service\Identite;
 
-use PortailAsso\Core\Domain\Identite\ReglesGroupe;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Infrastructure\Identite\GroupeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Kernel\Traducteur;
+use Blobora\Core\Domain\Identite\ReglesGroupe;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Identite\GroupeDepot;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Kernel\Traducteur;
 
 /**
  * Groupes d'un compte tels que transmis aux applications connectées
@@ -37,9 +37,9 @@ final class GroupesTransmis
 
     public function prefixeParDefaut(): string
     {
-        $association = $this->parametres->lire('association.nom', '');
+        $nom = $this->parametres->lire('portail.nom', '');
 
-        return ReglesGroupe::prefixeParDefaut(\is_string($association) ? $association : '');
+        return ReglesGroupe::prefixeParDefaut(\is_string($nom) ? $nom : '');
     }
 
     public function nomDuRole(Role $role): string

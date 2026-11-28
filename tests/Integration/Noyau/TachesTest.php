@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Noyau;
+namespace Blobora\Tests\Integration\Noyau;
 
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Kernel\Console\Console;
-use PortailAsso\Core\Taches\Planificateur;
-use PortailAsso\Tests\Support\Navigateur;
-use PortailAsso\Tests\Support\PortailInstalle;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Console\Console;
+use Blobora\Core\Taches\Planificateur;
+use Blobora\Tests\Support\Navigateur;
+use Blobora\Tests\Support\PortailInstalle;
 
 /** ACCEPTANCE_TESTS 4.10 et 4.11 — tâches planifiées, cron, jeton. */
 final class TachesTest extends PortailInstalle
@@ -137,7 +137,7 @@ final class TachesTest extends PortailInstalle
 
     public function testModeParesseuxALaConnexionDUnGestionnaire(): void
     {
-        $this->creerCompte('bernard', Role::Benevole);
+        $this->creerCompte('bernard', Role::Contributeur);
         $this->creerCompte('gaelle', Role::Gestionnaire);
         $this->pdo->exec('DELETE FROM taches_executions');
 

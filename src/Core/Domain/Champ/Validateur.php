@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Domain\Champ;
+namespace Blobora\Core\Domain\Champ;
 
 /**
  * Validation et normalisation des valeurs des champs personnalisés selon leur

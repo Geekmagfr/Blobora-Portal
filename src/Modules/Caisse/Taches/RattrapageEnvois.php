@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Caisse\Taches;
+namespace Blobora\Modules\Caisse\Taches;
 
-use PortailAsso\Core\Taches\RapportTache;
-use PortailAsso\Core\Taches\TacheInterface;
-use PortailAsso\Modules\Caisse\Paheko\PasserellePaheko;
+use Blobora\Core\Taches\RapportTache;
+use Blobora\Core\Taches\TacheInterface;
+use Blobora\Modules\Caisse\Paheko\PasserellePaheko;
 
 /** Réémet vers Paheko les écritures restées sans réponse (Paheko arrêté plus de 24 h…). */
 final class RattrapageEnvois implements TacheInterface

@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% if not public.indexation or public.apercu %}<meta name="robots" content="noindex, nofollow">{% endif %}
-    <title>{% block titre %}{{ association.nom ?? t('core.portail.nom') }}{% endblock %}</title>
+    <title>{% block titre %}{{ instance.nom ?? t('core.portail.nom') }}{% endblock %}</title>
     <link rel="icon" href="/pwa/icone-192.png" type="image/png">
     <link rel="stylesheet" href="{{ ressource('/assets/css/portail.css') }}">
 </head>
@@ -14,11 +14,11 @@
     <a class="lien-evitement" href="#contenu">{{ t('core.portail.aller_au_contenu') }}</a>
     <header class="entete">
         <span class="entete__marque">
-            {%- if association.logo %}<img class="entete__logo" src="/media/{{ association.logo }}/miniature" alt="" width="40" height="40">{% endif -%}
-            <span>{{ association.nom ?? t('core.portail.nom') }}</span>
+            {%- if instance.logo %}<img class="entete__logo" src="/media/{{ instance.logo }}/miniature" alt="" width="40" height="40">{% endif -%}
+            <span>{{ instance.nom ?? t('core.portail.nom') }}</span>
         </span>
     </header>
-    {% if association.demo ?? false %}<p class="bandeau-demo" role="note"><span aria-hidden="true">🧪</span> {{ t('core.demo.bandeau') }}</p>{% endif %}
+    {% if instance.demo ?? false %}<p class="bandeau-demo" role="note"><span aria-hidden="true">🧪</span> {{ t('core.demo.bandeau') }}</p>{% endif %}
     <main id="contenu" class="contenu">
         {% if public.apercu %}
             <div class="alerte alerte--alerte" role="status">{{ t('core.public.apercu') }}</div>

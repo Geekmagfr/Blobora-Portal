@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Article;
+namespace Blobora\Modules\Stock\Domain\Article;
 
 /** Article suivi en quantité (pièce, consommable) : pas d'identité par unité, il ne se prête pas. */
 final readonly class Article

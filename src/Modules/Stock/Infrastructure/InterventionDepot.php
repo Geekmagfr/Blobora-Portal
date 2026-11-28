@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Infrastructure;
+namespace Blobora\Modules\Stock\Infrastructure;
 
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Modules\Stock\Domain\Intervention\Intervention;
-use PortailAsso\Modules\Stock\Domain\Intervention\SaisieIntervention;
-use PortailAsso\Modules\Stock\Domain\Intervention\StatutIntervention;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Modules\Stock\Domain\Intervention\Intervention;
+use Blobora\Modules\Stock\Domain\Intervention\SaisieIntervention;
+use Blobora\Modules\Stock\Domain\Intervention\StatutIntervention;
 
 /** Interventions (DATABASE.md §7) et vue Atelier. */
 final class InterventionDepot

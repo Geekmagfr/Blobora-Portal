@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Kernel\Module;
+namespace Blobora\Core\Kernel\Module;
 
-use PortailAsso\Core\Infrastructure\Fichiers\AssainisseurSvg;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Traducteur;
+use Blobora\Core\Infrastructure\Fichiers\AssainisseurSvg;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Traducteur;
 
 /**
  * Contrôles de `bin/console modules:verifier`, lancés par la CI
@@ -100,7 +100,7 @@ final class VerificateurModules
             $erreurs[] = sprintf('%s : demande le noyau %s, présent en %s', $id, $manifeste->noyau, Kernel::VERSION);
         }
 
-        $classe = 'PortailAsso\\Modules\\'.$nom.'\\Module';
+        $classe = 'Blobora\\Modules\\'.$nom.'\\Module';
         if (!class_exists($classe)) {
             $erreurs[] = sprintf('%s : classe %s introuvable', $id, $classe);
         } else {

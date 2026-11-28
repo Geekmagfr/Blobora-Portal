@@ -2,29 +2,30 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Fichier\FichierRefuse;
-use PortailAsso\Core\Domain\Securite\DureeSession;
-use PortailAsso\Core\Domain\Securite\Utilisateur;
-use PortailAsso\Core\Domain\Temps\Ecoule;
-use PortailAsso\Core\Domain\Tiers\ConservationTiers;
-use PortailAsso\Core\Infrastructure\Export\Csv;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
-use PortailAsso\Core\Infrastructure\Persistence\ListeDepot;
-use PortailAsso\Core\Infrastructure\Persistence\ParametreDepot;
-use PortailAsso\Core\Kernel\Environnement;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Kernel;
-use PortailAsso\Core\Kernel\Traducteur;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\FichierService;
-use PortailAsso\Core\Service\GestionCorbeille;
-use PortailAsso\Core\Service\GestionModules;
-use PortailAsso\Core\Service\GestionTiers;
-use PortailAsso\Core\Service\OperationRefusee;
-use PortailAsso\Core\Taches\Planificateur;
+use Blobora\Core\Domain\Fichier\FichierRefuse;
+use Blobora\Core\Domain\Securite\DureeSession;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Domain\Temps\Ecoule;
+use Blobora\Core\Domain\Tiers\ConservationTiers;
+use Blobora\Core\Infrastructure\Export\Csv;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Kernel\Environnement;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Traducteur;
+use Blobora\Core\Kernel\Vocabulaire;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\FichierService;
+use Blobora\Core\Service\GestionCorbeille;
+use Blobora\Core\Service\GestionModules;
+use Blobora\Core\Service\GestionTiers;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Core\Taches\Planificateur;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -35,7 +36,7 @@ use Psr\Log\LoggerInterface;
  */
 final class ParametresController extends ControleurAbstrait
 {
-    public const PAGES = ['association', 'donnees', 'connexion', 'exports', 'modules'];
+    public const PAGES = ['portail', 'donnees', 'connexion', 'vocabulaire', 'exports', 'modules'];
 
     public function __construct(
         private readonly Vues $vues,
@@ -53,7 +54,7 @@ final class ParametresController extends ControleurAbstrait
 
     public function sommaire(Request $requete): Response
     {
-        $nom = (string) $this->parametres->lire('association.nom', '');
+        $nom = (string) $this->parametres->lire('portail.nom', '');
         $conservation = array_unique(array_values($this->conservationEnregistree()));
         $modules = $this->listeModules();
         $resume = $this->planificateur->resume();
@@ -66,12 +67,16 @@ final class ParametresController extends ControleurAbstrait
         return $this->vues->reponse('admin/parametres/sommaire.html.twig', [
             'pages' => self::PAGES,
             'valeurs' => [
-                'association' => $this->traducteur->t(\is_string($this->parametres->lire('association.logo')) ? 'core.parametres.valeurs.logo_defini' : 'core.parametres.valeurs.sans_logo', ['nom' => $nom]),
+                'portail' => $this->traducteur->t(\is_string($this->parametres->lire('portail.logo')) ? 'core.parametres.valeurs.logo_defini' : 'core.parametres.valeurs.sans_logo', ['nom' => $nom]),
                 'donnees' => $this->traducteur->t('core.parametres.valeurs.donnees', [
                     'corbeille' => $this->traducteur->t('core.parametres.retentions.'.GestionCorbeille::retention($this->parametres)),
                     'conservation' => 1 === \count($conservation) ? $this->traducteur->t('core.parametres.annees_court', ['nombre' => (string) reset($conservation)]) : $this->traducteur->t('core.parametres.valeurs.conservation_variable'),
                 ]),
                 'connexion' => $this->traducteur->t('core.parametres.durees.'.$this->parametres->lire('session.duree', DureeSession::Illimitee->value)),
+                'vocabulaire' => $this->traducteur->t('core.parametres.valeurs.vocabulaire', [
+                    'contributeur' => $this->kernel->vocabulaire()->forme('contributeur'),
+                    'personne' => $this->kernel->vocabulaire()->forme('personne'),
+                ]),
                 'exports' => $this->traducteur->t('core.parametres.separateurs.'.$this->parametres->lire(Csv::PARAMETRE, 'point_virgule')),
                 'modules' => $this->traducteur->t('core.parametres.valeurs.modules', ['actifs' => \count(array_filter($modules, static fn (array $m): bool => $m['actif'])), 'total' => \count($modules)]),
             ],
@@ -79,9 +84,9 @@ final class ParametresController extends ControleurAbstrait
         ], $requete);
     }
 
-    public function association(Request $requete): Response
+    public function portail(Request $requete): Response
     {
-        return $this->afficher($requete, 'association', ['association' => (string) $this->parametres->lire('association.nom', '')]);
+        return $this->afficher($requete, 'portail', ['nom' => (string) $this->parametres->lire('portail.nom', '')]);
     }
 
     public function donnees(Request $requete): Response
@@ -94,17 +99,87 @@ final class ParametresController extends ControleurAbstrait
         return $this->afficher($requete, 'connexion', ['session_duree' => (string) $this->parametres->lire('session.duree', DureeSession::Illimitee->value)]);
     }
 
+    /** Vocabulaire du portail (SPECIFICATION.md §17 bis) : termes en vigueur, leur origine, et le choix de l'administrateur. */
+    public function vocabulaire(Request $requete): Response
+    {
+        $saisie = [];
+        foreach (array_keys(Vocabulaire::TERMES) as $terme) {
+            [$formes, $erreurs] = Vocabulaire::validerFormes($this->parametres->lire(Vocabulaire::PARAMETRE_PREFIXE.$terme));
+            $saisie[$terme] = [] === $erreurs ? ['mode' => 'perso'] + $formes : ['mode' => 'auto'] + $this->kernel->vocabulaire()->formes($terme);
+        }
+
+        return $this->afficher($requete, 'vocabulaire', $saisie, contexte: ['termes' => $this->termesVocabulaire()]);
+    }
+
+    public function enregistrerVocabulaire(Request $requete): Response
+    {
+        $envoi = $requete->post('vocabulaire');
+        $envoi = \is_array($envoi) ? $envoi : [];
+        $saisie = [];
+        $choix = [];
+        $erreurs = [];
+        foreach (array_keys(Vocabulaire::TERMES) as $terme) {
+            $ligne = \is_array($envoi[$terme] ?? null) ? $envoi[$terme] : [];
+            $mode = 'perso' === ($ligne['mode'] ?? null) ? 'perso' : 'auto';
+            [$formes, $fautes] = Vocabulaire::validerFormes(array_intersect_key($ligne, array_flip(Vocabulaire::FORMES)));
+            $saisie[$terme] = ['mode' => $mode] + $formes;
+            if ('auto' === $mode) {
+                $choix[$terme] = null;
+                continue;
+            }
+            foreach ($fautes as $forme => $cle) {
+                $erreurs[$terme.'.'.$forme] = $cle;
+            }
+            $choix[$terme] = $formes;
+        }
+        if ([] !== $erreurs) {
+            return $this->afficher($requete, 'vocabulaire', $saisie, $erreurs, 422, contexte: ['termes' => $this->termesVocabulaire()]);
+        }
+        $auteur = $this->utilisateur($requete);
+        foreach ($choix as $terme => $formes) {
+            $this->parametres->ecrire(Vocabulaire::PARAMETRE_PREFIXE.$terme, $formes, $auteur);
+        }
+
+        return $this->enregistre($requete, $auteur, 'vocabulaire');
+    }
+
+    /**
+     * Pour chaque terme : forme neutre du noyau, proposition des modules actifs et origine du mot en vigueur.
+     *
+     * @return list<array{terme: string, defaut: array{singulier: string, pluriel: string, un: string}, automatique: array{singulier: string, pluriel: string, un: string}, en_vigueur: array{singulier: string, pluriel: string, un: string}, source: string, modules: list<string>}>
+     */
+    private function termesVocabulaire(): array
+    {
+        $vocabulaire = $this->kernel->vocabulaire();
+        $registre = $this->kernel->modules();
+        $termes = [];
+        foreach (Vocabulaire::TERMES as $terme => $defaut) {
+            $propositions = $vocabulaire->propositions($terme);
+            $source = $vocabulaire->source($terme);
+            $termes[] = [
+                'terme' => $terme,
+                'defaut' => $defaut,
+                'automatique' => [] === $propositions ? $defaut : $propositions[(string) array_key_first($propositions)],
+                'en_vigueur' => $vocabulaire->formes($terme),
+                'source' => str_starts_with($source, 'module:') ? 'module' : $source,
+                'modules' => array_values(array_map(fn (string $id): string => $this->traducteur->t($registre->disponibles()[$id]->libelle()), array_filter(array_keys($propositions), static fn (string $id): bool => isset($registre->disponibles()[$id])))),
+            ];
+        }
+
+        return $termes;
+    }
+
     public function exports(Request $requete): Response
     {
         return $this->afficher($requete, 'exports', ['separateur_csv' => (string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule')]);
     }
 
-    public function enregistrerAssociation(Request $requete): Response
+    public function enregistrerPortail(Request $requete): Response
     {
-        $association = \is_string($requete->post('association')) ? trim($requete->post('association')) : '';
-        $valeurs = ['association' => $association];
-        if ('' === $association || mb_strlen($association) > 150) {
-            return $this->afficher($requete, 'association', $valeurs, ['association' => 'core.parametres.erreurs.association'], 422);
+        $nom = \is_string($requete->post('nom')) ? trim($requete->post('nom')) : '';
+        $valeurs = ['nom' => $nom];
+        if ('' === $nom || mb_strlen($nom) > 150) {
+            return $this->afficher($requete, 'portail', $valeurs, ['nom' => 'core.parametres.erreurs.nom'], 422);
         }
         $auteur = $this->utilisateur($requete);
         $televersement = $requete->fichiers()['logo'] ?? null;
@@ -115,17 +190,17 @@ final class ParametresController extends ControleurAbstrait
                 // Origine (is_uploaded_file) toujours vérifiée, sauf en environnement de test.
                 $nouveauLogo = $this->fichiers->depuisTeleversement($televersement, $auteur, true, Environnement::Test !== $this->kernel->config()->environnement());
             } catch (FichierRefuse $e) {
-                return $this->afficher($requete, 'association', $valeurs, ['logo' => $e->cleMessage], 422, $e->parametres);
+                return $this->afficher($requete, 'portail', $valeurs, ['logo' => $e->cleMessage], 422, $e->parametres);
             }
         }
-        $this->parametres->ecrire('association.nom', $association, $auteur);
+        $this->parametres->ecrire('portail.nom', $nom, $auteur);
         if (null !== $nouveauLogo) {
             $this->remplacerLogo($nouveauLogo->uuid, $auteur);
         } elseif ('1' === $requete->post('supprimer_logo')) {
             $this->remplacerLogo(null, $auteur);
         }
 
-        return $this->enregistre($requete, $auteur, 'association');
+        return $this->enregistre($requete, $auteur, 'portail');
     }
 
     public function enregistrerDonnees(Request $requete): Response
@@ -229,11 +304,11 @@ final class ParametresController extends ControleurAbstrait
 
     private function remplacerLogo(?string $uuid, Utilisateur $auteur): void
     {
-        $ancienUuid = $this->parametres->lire('association.logo');
+        $ancienUuid = $this->parametres->lire('portail.logo');
         $ancien = \is_string($ancienUuid) ? $this->fichiers->parUuid($ancienUuid) : null;
         $nouveau = null === $uuid ? null : $this->fichiers->parUuid($uuid);
         $this->connexion->transaction(function () use ($nouveau, $ancien, $uuid, $auteur): void {
-            $this->parametres->ecrire('association.logo', $uuid, $auteur);
+            $this->parametres->ecrire('portail.logo', $uuid, $auteur);
             if (null !== $nouveau) {
                 $this->fichiers->referencer($nouveau);
             }
@@ -253,10 +328,11 @@ final class ParametresController extends ControleurAbstrait
      * @param array<string, string|array<string, string>> $valeurs
      * @param array<string, string> $erreurs
      * @param array<string, scalar> $parametresErreur
+     * @param array<string, mixed> $contexte variables propres à la page
      */
-    private function afficher(Request $requete, string $page, array $valeurs, array $erreurs = [], int $statut = 200, array $parametresErreur = []): Response
+    private function afficher(Request $requete, string $page, array $valeurs, array $erreurs = [], int $statut = 200, array $parametresErreur = [], array $contexte = []): Response
     {
-        $logo = $this->parametres->lire('association.logo');
+        $logo = $this->parametres->lire('portail.logo');
 
         return $this->vues->reponse('admin/parametres/'.$page.'.html.twig', [
             'page' => $page,
@@ -268,6 +344,6 @@ final class ParametresController extends ControleurAbstrait
             'annees_conservation' => ConservationTiers::ANNEES,
             'logo' => \is_string($logo) ? $logo : null,
             'taille_max_mo' => $this->fichiers->tailleMaximumMo(),
-        ], $requete, $statut);
+        ] + $contexte, $requete, $statut);
     }
 }

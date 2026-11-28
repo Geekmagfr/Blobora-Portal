@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Tests\Integration\Stock;
+namespace Blobora\Tests\Integration\Stock;
 
-use PortailAsso\Tests\Support\Images;
-use PortailAsso\Tests\Support\Navigateur;
+use Blobora\Tests\Support\Images;
+use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS phase 18 — consultation publique et API (SPECIFICATION.md §18) :
@@ -35,7 +35,7 @@ final class PublicTest extends StockInstalle
     }
 
     /** @param array<string, string> $entetes */
-    private static function anonyme(Navigateur $nav, string $uri, array $entetes = []): \PortailAsso\Core\Kernel\Http\Response
+    private static function anonyme(Navigateur $nav, string $uri, array $entetes = []): \Blobora\Core\Kernel\Http\Response
     {
         return $nav->get($uri, $entetes);
     }
@@ -109,7 +109,7 @@ final class PublicTest extends StockInstalle
         self::assertSame(303, $admin->post('/admin/public', $reglages, true, '/admin/public')->statut());
         self::assertSame(['https://www.exemple.org'], json_decode((string) $this->ligne("SELECT valeur FROM parametres WHERE cle = 'public.origines_cors'")['valeur'], true));
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'parametre' AND entite_code = 'public.actif'"));
-        $this->creerCompte('gaston', \PortailAsso\Core\Domain\Securite\Role::Gestionnaire);
+        $this->creerCompte('gaston', \Blobora\Core\Domain\Securite\Role::Gestionnaire);
         $gestionnaire = $this->navigateur(ip: '192.0.2.183');
         $gestionnaire->connecter('gaston', self::MOT_DE_PASSE);
         self::assertSame(403, $gestionnaire->get('/admin/public')->statut());

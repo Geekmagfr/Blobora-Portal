@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Messagerie\Talk;
+namespace Blobora\Modules\Messagerie\Talk;
 
-use PortailAsso\Core\Infrastructure\Http\ClientHttpInterface;
+use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
 
 /**
  * Robot Nextcloud Talk (API « bots-v1 ») : message signé HMAC-SHA256 sur

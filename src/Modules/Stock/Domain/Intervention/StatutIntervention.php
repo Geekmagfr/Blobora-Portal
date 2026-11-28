@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Modules\Stock\Domain\Intervention;
+namespace Blobora\Modules\Stock\Domain\Intervention;
 
 /** Statut d'une intervention (SPECIFICATION.md §10). À faire et en cours sont « ouvertes ». */
 enum StatutIntervention: string

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Infrastructure\Identite;
+namespace Blobora\Core\Infrastructure\Identite;
 
-use PortailAsso\Core\Domain\Identite\Application;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Domain\Identite\Application;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /** Table `applications_connectees` (DATABASE.md, migration core/0010). */
 final class ApplicationDepot

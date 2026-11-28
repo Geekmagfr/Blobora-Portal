@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace PortailAsso\Core\Http\Controller;
+namespace Blobora\Core\Http\Controller;
 
-use PortailAsso\Core\Domain\Identite\ReglesApplication;
-use PortailAsso\Core\Domain\Securite\Role;
-use PortailAsso\Core\Infrastructure\Identite\ApplicationDepot;
-use PortailAsso\Core\Kernel\Http\Request;
-use PortailAsso\Core\Kernel\Http\Response;
-use PortailAsso\Core\Kernel\Http\RouteCollection;
-use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
-use PortailAsso\Core\Kernel\Vues;
-use PortailAsso\Core\Service\Authentification;
-use PortailAsso\Core\Service\ConsultationPublique;
-use PortailAsso\Core\Service\Publications;
-use PortailAsso\Core\Taches\Planificateur;
+use Blobora\Core\Domain\Identite\ReglesApplication;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Infrastructure\Identite\ApplicationDepot;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Http\SecurityHeadersMiddleware;
+use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\Authentification;
+use Blobora\Core\Service\ConsultationPublique;
+use Blobora\Core\Service\Publications;
+use Blobora\Core\Taches\Planificateur;
 use Psr\Log\LoggerInterface;
 
 final class ConnexionController extends ControleurAbstrait
