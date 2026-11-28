@@ -6,6 +6,8 @@ namespace PortailAsso\Core\Service\Maintenance;
 
 use PortailAsso\Core\Domain\Maintenance\ControleInterface;
 use PortailAsso\Core\Domain\Maintenance\Ecarts;
+use PortailAsso\Core\Kernel\Traducteur;
+use PortailAsso\Core\Taches\RapportTache;
 
 /**
  * Écran Maintenance (SPECIFICATION.md §22.4, ADR 0022) : contrôles de cohérence
@@ -17,7 +19,7 @@ final class GestionMaintenance
     public const TYPE = 'maintenance';
 
     /** @param list<ControleInterface> $controles */
-    public function __construct(private readonly array $controles, private readonly GestionOrphelins $orphelins)
+    public function __construct(private readonly array $controles, private readonly GestionOrphelins $orphelins, private readonly ?Traducteur $traducteur = null)
     {
     }
 
@@ -38,17 +40,25 @@ final class GestionMaintenance
         return null;
     }
 
-    /** Tâche quotidienne : un court rapport, sans donnée personnelle. */
-    public function quotidien(\DateTimeImmutable $maintenant): string
+    /**
+     * Tâche quotidienne : compte rendu rédigé, sans donnée personnelle. « À regarder »
+     * quand des fichiers orphelins attendent qu'un administrateur les supprime (ADR 0022).
+     */
+    public function quotidien(\DateTimeImmutable $maintenant): RapportTache
     {
-        $morceaux = [];
+        $phrases = [];
         foreach ($this->controles as $c) {
             if ($c->automatique() && !$c->verifier()->estVide()) {
-                $morceaux[] = sprintf('%s : %d correction(s)', $c->code(), $c->reparer(null));
+                $corrections = $c->reparer(null);
+                $libelle = null !== $this->traducteur ? $this->traducteur->t($c->libelle()) : $c->code();
+                $phrases[] = sprintf('%s : %s', $libelle, RapportTache::nombre($corrections, 'rien à corriger.', '1 correction faite.', '%d corrections faites.'));
             }
         }
-        $morceaux[] = sprintf('%d fichier(s) orphelin(s) en attente', $this->orphelins->detecter($maintenant));
+        $orphelins = $this->orphelins->detecter($maintenant);
+        if ($orphelins > 0) {
+            $phrases[] = RapportTache::nombre($orphelins, '', '1 fichier qui ne sert plus à rien attend sa suppression.', '%d fichiers qui ne servent plus à rien attendent leur suppression.');
+        }
 
-        return implode(' ; ', $morceaux).'.';
+        return new RapportTache([] === $phrases ? 'Tout est en ordre.' : implode(' ', $phrases), $orphelins > 0);
     }
 }

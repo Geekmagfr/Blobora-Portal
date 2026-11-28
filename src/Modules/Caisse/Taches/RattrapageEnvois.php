@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PortailAsso\Modules\Caisse\Taches;
 
+use PortailAsso\Core\Taches\RapportTache;
 use PortailAsso\Core\Taches\TacheInterface;
 use PortailAsso\Modules\Caisse\Paheko\PasserellePaheko;
 
@@ -24,13 +25,18 @@ final class RattrapageEnvois implements TacheInterface
         return 'caisse.taches.rattrapage_envois';
     }
 
+    public function icone(): string
+    {
+        return '💶';
+    }
+
     public function intervalle(): int
     {
         return 3600;
     }
 
-    public function executer(): string
+    public function executer(): RapportTache
     {
-        return sprintf('%d écriture(s) réémise(s) vers Paheko.', $this->passerelle->rattraper());
+        return new RapportTache(RapportTache::nombre($this->passerelle->rattraper(), 'Aucune écriture en attente.', '1 écriture renvoyée vers Paheko.', '%d écritures renvoyées vers Paheko.'));
     }
 }

@@ -43,7 +43,13 @@ final class Module extends ModuleAbstrait
 
     public function version(): string
     {
-        return '1.2.0';
+        return '1.2.1';
+    }
+
+    /** Tâches au format de la 1.10 du noyau (icône, compte rendu rédigé). */
+    public function dependances(): array
+    {
+        return ['core' => '>=1.10'];
     }
 
     public function permissions(): array

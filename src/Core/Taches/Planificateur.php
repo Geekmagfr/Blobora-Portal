@@ -65,7 +65,7 @@ final class Planificateur
     public function estDue(TacheInterface $tache): bool
     {
         $requete = $this->connexion->pdo()->prepare(
-            "SELECT COUNT(*) FROM taches_executions WHERE nom = :nom AND resultat = 'ok' AND debut_le > UTC_TIMESTAMP() - INTERVAL :secondes SECOND",
+            "SELECT COUNT(*) FROM taches_executions WHERE nom = :nom AND resultat IN ('ok', 'attention') AND debut_le > UTC_TIMESTAMP() - INTERVAL :secondes SECOND",
         );
         $requete->execute(['nom' => $tache->nom(), 'secondes' => max(60, $tache->intervalle() - 300)]);
 
@@ -79,6 +79,58 @@ final class Planificateur
         $requete->execute(['secondes' => self::DELAI_PARESSEUX]);
 
         return 0 === (int) $requete->fetchColumn();
+    }
+
+    /**
+     * Dernière exécution de chaque tâche, dans l'ordre de déclaration (cartes de Maintenance).
+     *
+     * @return list<array{tache: TacheInterface, execution: ?array{nom: string, declencheur: string, debut_le: string, fin_le: ?string, resultat: ?string, rapport: ?string}}>
+     */
+    public function etatDesTaches(): array
+    {
+        $dernieres = [];
+        $requete = $this->connexion->pdo()->query(
+            'SELECT e.nom, e.declencheur, e.debut_le, e.fin_le, e.resultat, e.rapport FROM taches_executions e
+             JOIN (SELECT nom, MAX(id) AS id FROM taches_executions GROUP BY nom) d ON d.id = e.id',
+        );
+        foreach ($requete->fetchAll() as $ligne) {
+            if (\is_array($ligne)) {
+                $dernieres[(string) $ligne['nom']] = $ligne;
+            }
+        }
+        $etat = [];
+        foreach ($this->taches as $tache) {
+            /** @var array{nom: string, declencheur: string, debut_le: string, fin_le: ?string, resultat: ?string, rapport: ?string}|null $execution */
+            $execution = $dernieres[$tache->nom()] ?? null;
+            $etat[] = ['tache' => $tache, 'execution' => $execution];
+        }
+
+        return $etat;
+    }
+
+    /**
+     * Résumé pour la page Paramètres : dernier passage et pire résultat des dernières exécutions.
+     *
+     * @return array{dernier: ?string, resultat: 'ok'|'attention'|'erreur'|'aucun'}
+     */
+    public function resume(): array
+    {
+        $dernier = null;
+        $pire = 'aucun';
+        $rang = ['aucun' => 0, 'ok' => 1, 'attention' => 2, 'erreur' => 3];
+        foreach ($this->etatDesTaches() as $e) {
+            if (null === $e['execution']) {
+                continue;
+            }
+            $dernier = null === $dernier || $e['execution']['debut_le'] > $dernier ? $e['execution']['debut_le'] : $dernier;
+            $resultat = $e['execution']['resultat'] ?? 'ok';
+            $resultat = \in_array($resultat, ['ok', 'attention', 'erreur'], true) ? $resultat : 'ok';
+            if ($rang[$resultat] > $rang[$pire]) {
+                $pire = $resultat;
+            }
+        }
+
+        return ['dernier' => $dernier, 'resultat' => $pire];
     }
 
     /** @return list<array{nom: string, declencheur: string, debut_le: string, fin_le: ?string, resultat: ?string, rapport: ?string}> */
@@ -97,16 +149,20 @@ final class Planificateur
         $pdo->prepare('INSERT INTO taches_executions (nom, declencheur, debut_le) VALUES (:nom, :declencheur, UTC_TIMESTAMP())')
             ->execute(['nom' => $tache->nom(), 'declencheur' => mb_substr($declencheur, 0, 20)]);
         $id = (int) $pdo->lastInsertId();
+        $resultat = 'ok';
         try {
-            $rapport = $tache->executer();
+            $compteRendu = $tache->executer();
+            $rapport = $compteRendu->texte;
+            $resultat = $compteRendu->aRegarder ? 'attention' : 'ok';
             $statut = 'faite';
         } catch (\Throwable $e) {
-            $rapport = 'Erreur : '.$e->getMessage();
+            $rapport = 'La tâche a échoué : '.$e->getMessage();
             $statut = 'erreur';
+            $resultat = 'erreur';
             $this->logger->error('Tâche {nom} en échec : {message}', ['nom' => $tache->nom(), 'message' => $e->getMessage(), 'exception' => $e]);
         }
         $pdo->prepare('UPDATE taches_executions SET fin_le = UTC_TIMESTAMP(), resultat = :resultat, rapport = :rapport WHERE id = :id')
-            ->execute(['resultat' => 'faite' === $statut ? 'ok' : 'erreur', 'rapport' => mb_substr($rapport, 0, 2000), 'id' => $id]);
+            ->execute(['resultat' => $resultat, 'rapport' => mb_substr($rapport, 0, 2000), 'id' => $id]);
         $this->logger->info('Tâche {nom} ({declencheur}) : {rapport}', ['nom' => $tache->nom(), 'declencheur' => $declencheur, 'rapport' => $rapport]);
 
         return ['nom' => $tache->nom(), 'statut' => $statut, 'rapport' => $rapport];

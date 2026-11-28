@@ -23,16 +23,29 @@ final class EnvoiEvenements implements TacheInterface
         return 'core.taches.noms.evenements';
     }
 
+    public function icone(): string
+    {
+        return '💬';
+    }
+
     public function intervalle(): int
     {
         return 300;
     }
 
-    public function executer(): string
+    public function executer(): RapportTache
     {
         $bilan = $this->evenements->envoyerEnAttente(100);
         $purges = $this->evenements->purger();
 
-        return sprintf('%d envoyé(s), %d en échec (réessai plus tard), %d abandonné(s), %d ancien(s) supprimé(s).', $bilan['envoyes'], $bilan['echecs'], $bilan['abandons'], $purges);
+        $phrases = array_filter([
+            RapportTache::nombre($bilan['envoyes'], '', '1 notification envoyée.', '%d notifications envoyées.'),
+            RapportTache::nombre($bilan['echecs'], '', '1 envoi en échec, nouvel essai plus tard.', '%d envois en échec, nouvel essai plus tard.'),
+            RapportTache::nombre($bilan['abandons'], '', '1 envoi abandonné après plusieurs essais.', '%d envois abandonnés après plusieurs essais.'),
+            RapportTache::nombre($purges, '', '1 ancien envoi effacé.', '%d anciens envois effacés.'),
+        ]);
+
+        // Un envoi abandonné ne repartira pas seul : une personne doit vérifier la destination.
+        return new RapportTache([] === $phrases ? 'Rien à envoyer.' : implode(' ', $phrases), $bilan['abandons'] > 0);
     }
 }

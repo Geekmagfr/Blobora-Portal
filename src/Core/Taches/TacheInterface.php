@@ -13,9 +13,15 @@ interface TacheInterface
     /** Clé de traduction du libellé. */
     public function libelle(): string;
 
+    /** Icône affichée devant le libellé dans Maintenance (un émoji, comme les tuiles). */
+    public function icone(): string;
+
     /** Intervalle minimal entre deux exécutions, en secondes. */
     public function intervalle(): int;
 
-    /** Exécute la tâche ; renvoie un court rapport (sans donnée personnelle ni secret). */
-    public function executer(): string;
+    /**
+     * Exécute la tâche ; renvoie un compte rendu rédigé pour un bénévole
+     * (sans donnée personnelle ni secret), éventuellement « à regarder ».
+     */
+    public function executer(): RapportTache;
 }

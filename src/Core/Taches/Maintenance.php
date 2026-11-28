@@ -27,12 +27,17 @@ final class Maintenance implements TacheInterface
         return 'core.taches.noms.maintenance';
     }
 
+    public function icone(): string
+    {
+        return '🔧';
+    }
+
     public function intervalle(): int
     {
         return 86400;
     }
 
-    public function executer(): string
+    public function executer(): RapportTache
     {
         return $this->maintenance->quotidien(new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
     }
