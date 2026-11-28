@@ -62,7 +62,7 @@ Le manifeste se lit **sans exécuter le code** du module. La page Modules, le ca
 | `desactivable` | non | `true` par défaut |
 | `aide` | non | composant d'aide (par défaut : `id`) |
 | `liens` | non | `site`, `depot`, `signaler`, `documentation` ; adresses `https://` |
-| `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 46) |
+| `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 47) |
 | `services_externes` | non | services contactés (`"Paheko"`, `"Nextcloud Talk"`), pour la transparence et `PRIVACY.md` |
 | `vocabulaire` | non | mots du noyau que votre module propose quand il est actif : `contributeur` et `personne`, chacun avec `singulier`, `pluriel` et `un` (ex. « bénévole », « bénévoles », « un bénévole »). L'administrateur garde le dernier mot (Paramètres › Vocabulaire) |
 | `espace_de_noms`, `cle_publique` | modules tiers | racine PSR-4 et clé de signature de l'auteur (phase 43) |
@@ -126,7 +126,7 @@ La CI du projet la lance à chaque pull request. Lancez aussi `composer test`, `
 
    Entrées de la plus récente à la plus ancienne. `modules:verifier` exige, pour un module officiel, que la première entrée soit la version du manifeste. Pour un module tiers, ce fichier est facultatif mais conseillé.
 2. Ajoutez la note des utilisateurs dans `Aide/fr/nouveautes.md` et la ligne technique dans `CHANGELOG.md`.
-3. Le catalogue des versions (phase 46) annonce la nouvelle version aux portails installés. Pour le projet, sa publication et sa signature sont décrites dans l'article d'aide « Catalogue des versions : hébergement et signature » (Administration, rubrique Maintenance).
+3. Le catalogue des versions (phase 47) annonce la nouvelle version aux portails installés. Pour le projet, sa publication et sa signature sont décrites dans l'article d'aide « Catalogue des versions : hébergement et signature » (Administration, rubrique Maintenance).
 
 ## 7. Module d'un autre auteur (`extensions/<id>/`)
 

@@ -5,10 +5,11 @@
 {% block contenu %}
 <h1>{{ t('core.a_propos.titre') }}</h1>
 <section class="carte a-propos">
-    <p class="a-propos__nom"><strong>{{ t('core.portail.nom') }}</strong></p>
+    <p class="a-propos__logo"><img src="{{ ressource('/assets/img/blobora-logo.svg') }}" alt="{{ t('core.portail.nom') }}" width="280" height="157"></p>
     <p class="a-propos__devise"><em>{{ t('core.a_propos.devise') }}</em></p>
     <p>{{ t('core.a_propos.presentation') }}</p>
     <p>{{ t('core.a_propos.libre') }}{% if source %} <a href="{{ source }}">{{ t('core.a_propos.en_savoir_plus') }}</a>{% endif %}</p>
+    <p class="note">{{ t('core.a_propos.marque') }}{% if source %} <a href="{{ source }}/blob/main/TRADEMARKS.md">{{ t('core.a_propos.marque_lien') }}</a>{% endif %}</p>
     <dl class="details version-liste">
         <div><dt>{{ t('core.a_propos.portail') }}</dt><dd>{{ instance.nom ?? '—' }}</dd></div>
         <div><dt>{{ t('core.a_propos.version') }}</dt><dd>{{ t('core.portail.nom') }} {{ version }}</dd></div>

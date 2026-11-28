@@ -1025,6 +1025,8 @@ return [
         'presentation' => 'Blobora tire son nom du blob, cet organisme sans forme fixe qui s\'adapte à son environnement, et du latin ōra, le rivage. Comme lui, il offre un socle commun auquel chacun ajoute les modules qui lui ressemblent. Il peut devenir un portail familial, un espace associatif, un intranet, un lieu communautaire… ou ce que vous n\'avez pas encore imaginé.',
         'libre' => 'Logiciel libre sous licence AGPLv3. Le seul blob qu\'il contient est libre.',
         'en_savoir_plus' => 'En savoir plus sur Blobora',
+        'marque' => 'Le nom « Blobora » et son logo désignent le projet d\'origine ; ils ne sont pas couverts par la licence du code. Une version modifiée choisit son propre nom.',
+        'marque_lien' => 'Le nom et le logo',
         'portail' => 'Portail',
         'version' => 'Version',
         'modules' => 'Modules actifs',

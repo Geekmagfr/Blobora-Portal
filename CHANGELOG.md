@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 46 — Logo de Blobora et charte du nom (version 1.16.0)
+- **Logo vectoriel** dans `docs/marque/`, redessiné en SVG d'après le logo officiel :
+  - icône complète, petite icône lisible jusqu'à 16 px, logo clair et sombre ;
+  - le mot BLOBORA est dessiné en tracés, sans police à installer.
+- **Dans le portail** :
+  - icône du noyau (page Modules, centre d'aide) ;
+  - favicon et icônes de l'appli smartphone quand le portail n'a pas de logo (le vélo par défaut disparaît) ;
+  - petite icône dans l'en-tête sans logo et dans le pied de page ;
+  - logo sur la page de connexion (sans logo du portail), dans l'installateur et sur la page À propos.
+- **`TRADEMARKS.md`** : le nom et le logo désignent le projet d'origine, maintenu par Eric de GeekMag.fr, et ne sont pas couverts par l'AGPL (article 7 e). Un fork est invité à choisir son propre nom ; « basé sur Blobora » reste permis. Mention et lien dans le README et la page À propos.
+- La vérification des versions disponibles (catalogue) passe en **phase 47** (version 1.17.0).
+
 ### Phase 45 — Blobora : noyau neutre et vocabulaire adaptable (version 1.15.0)
 - **Le portail s'appelle Blobora** (ADR 0039). Le nom vient du blob, organisme sans forme fixe qui s'adapte à son environnement, et du latin *ōra*, le rivage. Devise : « Un noyau. Des modules. Une infinité de formes. »
   - Page **À propos** : présentation courte. Le texte complet est dans `docs/PRESENTATION_BLOBORA.md`.

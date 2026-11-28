@@ -72,7 +72,9 @@ final class PwaController
                 $source = $this->fichiers->cheminAbsolu($fichier);
             }
         }
-        $cache = $this->kernel->racine().'/var/cache/pwa/'.(null === $source ? 'defaut' : $logo).'-'.$taille.'.png';
+        // Sans logo du portail : l'icône de Blobora (phase 46).
+        $source ??= \dirname(__DIR__, 4).'/public/assets/img/blobora-icone-512.png';
+        $cache = $this->kernel->racine().'/var/cache/pwa/'.(\is_string($logo) && !str_ends_with($source, 'blobora-icone-512.png') ? $logo : 'blobora-'.Kernel::VERSION).'-'.$taille.'.png';
         if (!is_file($cache)) {
             @mkdir(\dirname($cache), 0o750, true);
             $png = self::dessiner($taille, $source);
@@ -106,7 +108,7 @@ final class PwaController
             ->avecEntete('Cache-Control', 'public, max-age=86400');
     }
 
-    /** Icône carrée : le logo centré sur fond blanc, ou un vélo blanc sur fond vert. */
+    /** Icône carrée : le logo (du portail, sinon de Blobora) centré sur fond blanc ; repli : fond uni. */
     private static function dessiner(int $taille, ?string $logo): string
     {
         $image = imagecreatetruecolor($taille, $taille);
@@ -126,18 +128,6 @@ final class PwaController
             imagecopyresampled($image, $source, (int) (($taille - $nl) / 2), (int) (($taille - $nh) / 2), 0, 0, $nl, $nh, $l, $h);
         } else {
             imagefill($image, 0, 0, (int) imagecolorallocate($image, 0x1F, 0x6B, 0x45));
-            $blanc = (int) imagecolorallocate($image, 255, 255, 255);
-            $e = $taille / 192;
-            imagesetthickness($image, max(2, (int) round(9 * $e)));
-            $vert = (int) imagecolorallocate($image, 0x1F, 0x6B, 0x45);
-            foreach ([[60, 118], [132, 118]] as [$x, $y]) {
-                // Roue : anneau épais (disque blanc, puis disque vert au centre).
-                imagefilledellipse($image, (int) ($x * $e), (int) ($y * $e), (int) (60 * $e), (int) (60 * $e), $blanc);
-                imagefilledellipse($image, (int) ($x * $e), (int) ($y * $e), (int) (44 * $e), (int) (44 * $e), $vert);
-            }
-            foreach ([[60, 118, 92, 118], [92, 118, 120, 76], [60, 118, 82, 76], [82, 76, 120, 76], [120, 76, 132, 118], [76, 66, 92, 66], [114, 66, 128, 62]] as [$x1, $y1, $x2, $y2]) {
-                imageline($image, (int) ($x1 * $e), (int) ($y1 * $e), (int) ($x2 * $e), (int) ($y2 * $e), $blanc);
-            }
         }
         ob_start();
         imagepng($image);

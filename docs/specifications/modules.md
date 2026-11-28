@@ -1,6 +1,6 @@
 # Gestion des modules — page Modules façon « Extensions » de Paheko
 
-État : **validée par Eric le 28/11/2026** (maquettes, icônes et ADR 0036 à 0038 acceptés) (maquettes à produire en phase 40). Versions visées : **1.11.0 à 1.16.0**. Remplace la ligne « Refonte profonde de la gestion des modules » du jalon 10 de `ROADMAP.md` et le place **avant** le jalon 9, dont il pose les fondations (manifeste, versions par module, catalogue).
+État : **validée par Eric le 28/11/2026** (maquettes, icônes et ADR 0036 à 0038 acceptés) (maquettes à produire en phase 40). Versions visées : **1.11.0 à 1.17.0**. Remplace la ligne « Refonte profonde de la gestion des modules » du jalon 10 de `ROADMAP.md` et le place **avant** le jalon 9, dont il pose les fondations (manifeste, versions par module, catalogue).
 
 Dépend de la refonte des Paramètres généraux (phase 39, `docs/specifications/parametres-generaux.md`), qui crée la sous-page `/admin/parametres/modules` en reprenant le formulaire actuel tel quel : ce document en décrit la refonte profonde.
 
@@ -279,7 +279,7 @@ Chaque activation, désactivation, approbation de clé d'auteur et acceptation d
 - **Tâche planifiée** `core.modules.versions` (planificateur existant), **une fois par jour**, jamais pendant une requête utilisateur. Délai de 10 s, résultat mémorisé dans la table `modules` (`version_disponible`, `verifie_le`).
 - **Désactivable** par la configuration (`MISES_A_JOUR_VERIFIER = false`), parce que la requête révèle l'adresse du serveur. Dans ce cas, l'onglet Mises à jour l'indique.
 - **Affichage** : badge sur la carte, compteur sur l'onglet Mises à jour, ligne dans l'en-tête du noyau, et un « À faire » pour l'administrateur sur l'accueil (« 2 mises à jour disponibles »). Le bouton **Mettre à jour** n'existe pas encore. La carte montre « Mise à jour possible en remplaçant les fichiers » avec un lien vers `INSTALLATION.md`, jusqu'au jalon 9.
-- Une version disponible mais **incompatible** avec le noyau installé est signalée comme telle (« nécessite le portail 1.17 »).
+- Une version disponible mais **incompatible** avec le noyau installé est signalée comme telle (« nécessite le portail 1.18 »).
 
 ---
 
@@ -359,7 +359,8 @@ Les émojis disparaissent de `espace()`, `menu()`, `actionsRapides()` et des `_c
 | 43 | `phase-43-details-lots-tiers` | Panneau Détails ; actions par lot Activer / Désactiver ; découverte de `extensions/`, chargeur PSR-4, identifiants réservés, niveaux de confiance, Auteurs de confiance, réauthentification et acceptation d'un module tiers, `MODULES_TIERS` ; module tiers d'exemple dans les tests | Un module d'exemple déposé dans `extensions/` apparaît « Non vérifié », ne charge rien tant qu'il n'est pas accepté, puis fonctionne ; lot de 3 modules activé en une confirmation | 1.13.0 |
 | 44 | `phase-44-details-notes-de-version` | Ajoutée le 28/11 : indicateur de volet (triangle vers le bas fermé, vers le haut ouvert) sur chaque section du panneau Détails ; **notes de version propres à chaque module** (`versions.json`, §6.1), affichées tout en bas du panneau | Chaque module officiel a son journal, dont la première entrée est sa version ; un volet replié se repère d'un coup d'œil | 1.14.0 |
 | 45 | `phase-45-blobora` | Ajoutée le 28/11 : le produit devient **Blobora** (ADR 0039) ; noyau neutre (rôle Contributeur, Nom du portail) ; champ `vocabulaire` du manifeste et Paramètres › Vocabulaire (SPECIFICATION.md §17 bis) ; catalogue servi par `blobora.geekmag.fr` | Sans module associatif, le noyau ne dit ni « bénévole » ni « association » ; Adhérents, Stock et Caisse rétablissent « Bénévole » | 1.15.0 |
-| 46 | `phase-46-versions-disponibles` | Catalogue officiel signé (publication par GitHub Actions), vérification Ed25519 avec `sodium`, tâche quotidienne, onglet Mises à jour, badges, « À faire » de l'administrateur, catalogues tiers, `MISES_A_JOUR_VERIFIER` | Un catalogue falsifié, expiré ou rejoué est rejeté (tests) ; la seconde URL prend le relais si la première ne répond pas ; une version incompatible est signalée ; aucune requête réseau pendant une requête utilisateur | 1.16.0 |
+| 46 | `phase-46-logo-blobora` | Ajoutée le 28/11 : logo Blobora vectoriel (icône du noyau, favicon et icônes de l'appli par défaut, connexion, installateur, À propos) ; `TRADEMARKS.md` | Le logo reste lisible à 16 px | 1.16.0 |
+| 47 | `phase-47-versions-disponibles` | Catalogue officiel signé (publication par GitHub Actions), vérification Ed25519 avec `sodium`, tâche quotidienne, onglet Mises à jour, badges, « À faire » de l'administrateur, catalogues tiers, `MISES_A_JOUR_VERIFIER` | Un catalogue falsifié, expiré ou rejoué est rejeté (tests) ; la seconde URL prend le relais si la première ne répond pas ; une version incompatible est signalée ; aucune requête réseau pendant une requête utilisateur | 1.17.0 |
 | → jalon 9 | | Installation des mises à jour (noyau, module, lot), téléversement d'un module tiers signé, éditeur de gabarits et bouton Personnaliser | voir `ROADMAP.md` | |
 
 ## 14. Hors périmètre
@@ -374,4 +375,4 @@ Les émojis disparaissent de `espace()`, `menu()`, `actionsRapides()` et des `_c
 
 Aucune. Validé par Eric le 28/11/2026 : auteur, icônes (dessins des maquettes retenus), désactivation en cascade, hébergement mixte du catalogue (`blobora.geekmag.fr`), maquettes de `docs/maquettes/modules/` et ADR 0036 à 0038.
 
-À prévoir hors du code avant la phase 46 : entrée DNS `blobora.geekmag.fr`, certificat HTTPS et dossier statique sur le VPS ; paire de clés Ed25519 du projet générée sur le poste du mainteneur.
+À prévoir hors du code avant la phase 47 : entrée DNS `blobora.geekmag.fr`, certificat HTTPS et dossier statique sur le VPS ; paire de clés Ed25519 du projet générée sur le poste du mainteneur.

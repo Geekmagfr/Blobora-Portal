@@ -41,4 +41,4 @@ Option 3.
 - Un nouveau texte du noyau qui parle du rôle ou des personnes emploie les jetons, jamais « bénévole » ou « membre » en dur.
 - Les modules officiels exigent le noyau `>=1.15 <2` (espace de noms et champ `vocabulaire`).
 - Nextcloud voit un nouveau groupe `role-contributeur` : à reprendre dans les partages et conversations qui visaient `role-benevole`.
-- Le futur site du projet et le logo de Blobora (le blob) restent à faire, hors du code.
+- Le logo de Blobora est intégré en phase 46 (`docs/marque/`, `TRADEMARKS.md`) ; le futur site du projet reste à faire, hors du code.

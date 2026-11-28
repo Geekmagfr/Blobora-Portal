@@ -505,6 +505,7 @@ Blobora n'est pas réservé aux associations : ce sont les modules qui donnent s
   - Ordre de priorité : choix de l'administrateur, puis proposition des modules actifs, puis mot neutre du noyau.
   - Seul l'affichage change : identifiants, données, journal et qualités des tiers (listes de valeurs) ne dépendent pas du vocabulaire. L'aide est recompilée quand le vocabulaire change.
 - Les modules d'un milieu gardent leur propre vocabulaire dans leurs écrans (le Stock parle d'atelier et de bénévoles).
+- **Identité visuelle** (phase 46) : le logo de Blobora (fichiers dans `docs/marque/`) sert d'icône au noyau, d'icône à l'appli et à l'onglet quand le portail n'a pas de logo, et figure sur la page de connexion (sans logo du portail), l'installateur et la page À propos. Le logo du portail, quand il existe, reste prioritaire. Le nom et le logo sont hors licence du code (`TRADEMARKS.md`) : un fork choisit les siens.
 
 ## 18. Consultation publique et intégration WordPress
 
