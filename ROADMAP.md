@@ -89,7 +89,7 @@ Interface et ergonomie (maquettes validées par Eric le 26/11/2026, ADR 0026 et 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
 | 27 ☑ | `phase-27-espaces-accueil` | Navigation par **espaces** déclarés par les modules ; **accueil du portail** (À faire réunis, actions rapides, tuiles, activité récente) ; tableau de bord du Stock déplacé dans son espace ; page **Administration** regroupée ; en-tête avec **recherche globale** et menu du compte ; fil d'Ariane ; **barre du bas** et pages Ajouter / Plus sur téléphone | Un bénévole trouve sur l'accueil ce qui l'attend, sans réglage dans son menu ; un nouveau module s'ajoute comme un espace sans toucher au noyau ; **version 1.2.0** |
-| 30 ◐ | `phase-30-messagerie-integree` | **Talk affiché dans le portail** (cadre, barre du bas et en-tête gardés), connexion automatique par le portail, réglage et vérification de l'autorisation côté Nextcloud (ADR 0028) | Messagerie ouverte au téléphone sans quitter le portail ; **version 1.4.0** |
+| 30 ☑ | `phase-30-messagerie-integree` | **Talk affiché dans le portail** (cadre, barre du bas et en-tête gardés), connexion automatique par le portail, réglage et vérification de l'autorisation côté Nextcloud (ADR 0028) | Messagerie ouverte au téléphone sans quitter le portail ; **version 1.4.0** |
 | 29 ☑ | `phase-29-ajout-rapide` | **Ajout rapide** d'un objet ou d'une pièce (aucun champ obligatoire, valeurs par défaut honnêtes, fiches « à compléter », photos multiples, « Enregistrer + un autre ») ; **galerie** et visionneuse plein écran (ADR 0027) | Un vélo enregistré au téléphone en quelques secondes ; les fiches à compléter visibles sur l'accueil ; **version 1.3.0** |
 | 28 ☑ | `phase-28-installation-telephone` | Bandeau « L'app de l'asso sur votre smartphone » sur l'accueil (téléphone) : installation directe sur Android, marche à suivre sur iPhone ; masqué une fois installé ou après « Plus tard » | Portail installé sur un Android et un iPhone depuis le bandeau |
 
@@ -102,10 +102,10 @@ Encaissements sur le terrain, adhérents, annuaire, comptabilité dans **Paheko*
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
 | 31 ☑ | `phase-31-specification-adherents` | Spécification : modules Caisse et Adhérents, annuaire, passerelle Paheko ; ADR 0029–0030 ; critères du jalon 7 | Spécification validée par Eric |
-| 32 ◐ | `phase-32-caisse` | Encaissements (ajout seul, pièces numérotées), caisses, annulation, remises en banque, soldes, lien vente Stock, export comptable CSV, tuiles et À faire | Un bénévole encaisse au téléphone ; le solde de caisse est exact ; **version 1.5.0** |
-| 33 ◐ | `phase-33-adherents` | Tarifs, adhésion et renouvellement (12 mois glissants), statut, listes, « à renouveler », alerte dans le prêt | Adhérer, renouveler, annuler avec des dates exactes ; **version 1.6.0** |
-| 34 ◐ | `phase-34-annuaire` | Annuaire des membres consenti (photo, texte, contacts choisis), retrait ; avatar Nextcloud si possible | Aucune fiche sans accord ; Lecteur refusé ; **version 1.7.0** |
-| 35 ◐ | `phase-35-passerelle-paheko` | Installation de Paheko documentée, réglages, correspondance des comptes, envois sans doublon, contre-écritures, état des envois ; recette contre un vrai Paheko | Un encaissement donne une seule écriture dans Paheko, même après une panne ; **version 1.8.0** |
+| 32 ☑ | `phase-32-caisse` | Encaissements (ajout seul, pièces numérotées), caisses, annulation, remises en banque, soldes, lien vente Stock, export comptable CSV, tuiles et À faire | Un bénévole encaisse au téléphone ; le solde de caisse est exact ; **version 1.5.0** |
+| 33 ☑ | `phase-33-adherents` | Tarifs, adhésion et renouvellement (12 mois glissants), statut, listes, « à renouveler », alerte dans le prêt | Adhérer, renouveler, annuler avec des dates exactes ; **version 1.6.0** |
+| 34 ☑ | `phase-34-annuaire` | Annuaire des membres consenti (photo, texte, contacts choisis), retrait ; avatar Nextcloud si possible | Aucune fiche sans accord ; Lecteur refusé ; **version 1.7.0** |
+| 35 ☑ | `phase-35-passerelle-paheko` | Installation de Paheko documentée, réglages, correspondance des comptes, envois sans doublon, contre-écritures, état des envois ; recette contre un vrai Paheko | Un encaissement donne une seule écriture dans Paheko, même après une panne ; **version 1.8.0** |
 
 ---
 
@@ -115,7 +115,8 @@ Aide en ligne : un module **Aide** qui affiche l'aide déclarée par le noyau et
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
-| 36 ◐ | `phase-36-aide` | Lot 1 : contrat `dossierAide()` et `FournisseurAideInterface`, module Aide (compilation Markdown en mode sûr, filtrage par module et par rôle), centre d'aide `/aide`, bouton Aide et panneau de chaque écran, `bin/console aide:compiler` et `aide:verifier` ; articles du noyau, du Stock, de la Caisse, des Adhérents et de la Messagerie, au vouvoiement | Décocher un module retire son aide sans lien mort ; décocher l'Aide ne laisse aucun bouton ; chaque écran a son article ; **version 1.9.0** |
+| 36 ☑ | `phase-36-aide` | Lot 1 : contrat `dossierAide()` et `FournisseurAideInterface`, module Aide (compilation Markdown en mode sûr, filtrage par module et par rôle), centre d'aide `/aide`, bouton Aide et panneau de chaque écran, `bin/console aide:compiler` et `aide:verifier` ; articles du noyau, du Stock, de la Caisse, des Adhérents et de la Messagerie, au vouvoiement | Décocher un module retire son aide sans lien mort ; décocher l'Aide ne laisse aucun bouton ; chaque écran a son article ; **version 1.9.0** |
+| 37 ◐ | `phase-37-nettoyage-noyau` | Chaque module nomme ses opérations du journal (`<module>.journal.types.*`, `LibellesJournal`) ; libellés manquants de la Caisse, des Adhérents et du noyau ajoutés ; textes du noyau qui citaient le Stock rendus neutres (application installée, installation, consultation publique) | Aucune opération du journal en clé brute (`LibellesJournalTest`) ; le noyau ne nomme que ses opérations ; **version 1.9.1** |
 | — ☐ | à placer | Lot 2 : recherche, FAQ (et FAQ publique : page, API, shortcode WordPress), glossaire, « Quoi de neuf », aide d'état vide, aide de champ | voir `modules/aide/SPECIFICATION.md` §9 |
 | — ☐ | à placer | Lot 3 : contenus locaux de l'association, vote d'utilité, recherches sans résultat, mise en cache hors ligne | voir `modules/aide/SPECIFICATION.md` §9 |
 
