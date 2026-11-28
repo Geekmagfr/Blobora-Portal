@@ -1,6 +1,6 @@
 # Refonte de Administration → Paramètres généraux
 
-État : **spécification en validation** (28/11/2026). Version visée : **1.10.0**. Maquettes : `docs/maquettes/parametres-generaux/` (bureau et téléphone).
+État : **validée par Eric le 28/11/2026** (maquettes acceptées). Version visée : **1.10.0**. Maquettes : `docs/maquettes/parametres-generaux/` (bureau et téléphone).
 
 ## 1. Constats (page actuelle, 1.9.1)
 
@@ -53,14 +53,15 @@
 - **Modules** : le formulaire actuel, sans changement, en attendant le jalon dédié.
 
 ### 3.3. Maintenance → Tâches automatiques (maquettes `4-maintenance-taches-*`)
-- Une **carte par tâche**, sur ordinateur comme sur téléphone, sans tableau :
+- Une **carte par tâche**, sur ordinateur comme sur téléphone, sans tableau, **avec la même typographie que les tuiles** (validé par Eric le 28/11) :
+  - titre en vert et en gras (`carte-lien__titre`), précédé d'une **icône** déclarée par la tâche (🔑 sessions, 🚪 tentatives de connexion, 🗑 corbeille, 🔧 vérifications, 💬 messagerie, 💶 comptabilité, 🪪 annuaire) ;
   - libellé clair ;
   - pastille « OK », « À regarder » ou « Erreur » ;
   - **résultat rédigé** (« 1 fichier qui ne sert plus à rien attend sa suppression ») ;
   - « Dernier passage il y a 2 h · lancé automatiquement » ou « … · lancé à la main ».
 - Le bouton « Lancer toutes les tâches maintenant ».
 - Un bloc repliable « Pour l'hébergeur : déclencher les tâches automatiquement », qui contient la ligne crontab, l'adresse secrète et son bouton.
-- Chaque tâche fournit un **résultat rédigé**, une phrase en français par résultat, déclarée par le composant de la tâche. Le rapport technique reste dans le journal des exécutions.
+- Chaque tâche fournit une **icône** et un **résultat rédigé**, une phrase en français par résultat, déclarée par le composant de la tâche. Le rapport technique reste dans le journal des exécutions.
 
 ## 4. Compatibilité
 - `/admin/parametres#taches` redirige vers `/admin/maintenance#taches`.
