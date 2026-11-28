@@ -26,13 +26,20 @@ final class PurgeCorbeille implements TacheInterface
         return 'core.taches.noms.purge_corbeille';
     }
 
+    public function icone(): string
+    {
+        return '🗑';
+    }
+
     public function intervalle(): int
     {
         return 86400;
     }
 
-    public function executer(): string
+    public function executer(): RapportTache
     {
-        return sprintf('%d fiche(s) supprimée(s) définitivement de la corbeille.', $this->corbeille->purger(new \DateTimeImmutable('now', new \DateTimeZone('UTC'))));
+        $n = $this->corbeille->purger(new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+
+        return new RapportTache(RapportTache::nombre($n, 'Aucune fiche à supprimer.', '1 fiche supprimée définitivement de la corbeille.', '%d fiches supprimées définitivement de la corbeille.'));
     }
 }

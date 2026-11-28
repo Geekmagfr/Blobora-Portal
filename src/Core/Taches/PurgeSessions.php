@@ -26,12 +26,17 @@ final class PurgeSessions implements TacheInterface
         return 'core.taches.noms.purge_sessions';
     }
 
+    public function icone(): string
+    {
+        return '🔑';
+    }
+
     public function intervalle(): int
     {
         return 86400;
     }
 
-    public function executer(): string
+    public function executer(): RapportTache
     {
         $requete = $this->connexion->pdo()->prepare('DELETE FROM sessions WHERE revoquee_le IS NOT NULL AND revoquee_le < UTC_TIMESTAMP() - INTERVAL 30 DAY');
         $requete->execute();
@@ -41,6 +46,11 @@ final class PurgeSessions implements TacheInterface
             $oidc += (int) $this->connexion->pdo()->exec('DELETE FROM '.$table.' WHERE expire_le < UTC_TIMESTAMP() - INTERVAL 1 DAY');
         }
 
-        return sprintf('%d session(s) fermée(s) supprimée(s), %d code(s) et jeton(s) d\'applications connectées expirés.', $sessions, $oidc);
+        if (0 === $sessions + $oidc) {
+            return new RapportTache('Aucune session à supprimer.');
+        }
+
+        return new RapportTache(trim(RapportTache::nombre($sessions, '', '1 session fermée supprimée.', '%d sessions fermées supprimées.')
+            .' '.RapportTache::nombre($oidc, '', '1 accès expiré d\'une application connectée supprimé.', '%d accès expirés d\'applications connectées supprimés.')));
     }
 }

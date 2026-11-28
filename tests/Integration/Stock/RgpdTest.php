@@ -43,15 +43,15 @@ final class RgpdTest extends StockInstalle
         // Paramètres : le donateur garde ses données 10 ans (reçus fiscaux).
         $admin = $this->navigateur(ip: '192.0.2.191');
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        self::assertStringContainsString('name="conservation[donateur]"', $admin->get('/admin/parametres')->corps());
-        $reponse = $admin->post('/admin/parametres', ['association' => 'Léognan en transition', 'session_duree' => 'illimitee', 'separateur_csv' => 'point_virgule', 'retention_corbeille' => '30',
-            'conservation' => ['donateur' => '10']], true, '/admin/parametres');
+        self::assertStringContainsString('name="conservation[donateur]"', $admin->get('/admin/parametres/donnees')->corps());
+        $reponse = $admin->post('/admin/parametres/donnees', ['retention_corbeille' => '30',
+            'conservation' => ['donateur' => '10']], true, '/admin/parametres/donnees');
         self::assertSame(303, $reponse->statut());
         $durees = json_decode((string) $this->ligne("SELECT valeur FROM parametres WHERE cle = 'rgpd.retention_jours_par_qualite'")['valeur'], true);
         self::assertIsArray($durees);
         self::assertSame([3650, 1095], [$durees['donateur'], $durees['adherent']]);
-        self::assertSame(422, $admin->post('/admin/parametres', ['association' => 'Léognan en transition', 'session_duree' => 'illimitee', 'separateur_csv' => 'point_virgule', 'retention_corbeille' => '30',
-            'conservation' => ['donateur' => '4']], true, '/admin/parametres')->statut());
+        self::assertSame(422, $admin->post('/admin/parametres/donnees', ['retention_corbeille' => '30',
+            'conservation' => ['donateur' => '4']], true, '/admin/parametres/donnees')->statut());
 
         // Engagements : un prêt en cours, un compte bénévole actif.
         $gestion = $this->gestionnaire('/');

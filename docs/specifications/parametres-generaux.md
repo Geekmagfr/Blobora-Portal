@@ -1,6 +1,6 @@
 # Refonte de Administration → Paramètres généraux
 
-État : **validée par Eric le 28/11/2026** (maquettes acceptées). Version visée : **1.10.0**. Maquettes : `docs/maquettes/parametres-generaux/` (bureau et téléphone).
+État : **validée par Eric le 28/11/2026** (maquettes acceptées) ; réalisée en phase 39 (1.10.0). Version visée : **1.10.0**. Maquettes : `docs/maquettes/parametres-generaux/` (bureau et téléphone).
 
 ## 1. Constats (page actuelle, 1.9.1)
 
@@ -64,7 +64,7 @@
 - Chaque tâche fournit une **icône** et un **résultat rédigé**, une phrase en français par résultat, déclarée par le composant de la tâche. Le rapport technique reste dans le journal des exécutions.
 
 ## 4. Compatibilité
-- `/admin/parametres#taches` redirige vers `/admin/maintenance#taches`.
+- L'ancre `/admin/parametres#taches` n'est pas transmise au serveur et ne peut donc pas être redirigée : le sommaire affiche à la place un lien « Voir le détail dans Maintenance » vers `/admin/maintenance#taches`. Les formulaires des tâches passent sous `/admin/maintenance/taches` et `/admin/maintenance/jeton-cron` (permission `core.entretien.gerer`, réservée comme avant aux administrateurs).
 - Les liens d'aide existants restent valides : les articles d'aide seront découpés par sous-page.
 - Les routes POST actuelles sont remplacées par une route par sous-page. Elles gardent la protection CSRF et la permission `core.parametres.gerer`, et journalisent comme aujourd'hui.
 

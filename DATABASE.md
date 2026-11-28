@@ -471,7 +471,7 @@ composant VARCHAR(30) (`core`, `stock`…), version VARCHAR(20), description, ap
 
 ### `taches_executions`
 *Créée par `core/0004_journal_fichiers_taches` (phase 4).*
-id, nom VARCHAR(100) (préfixé par le composant : `core.purge_sessions`, `stock.retards`…), declencheur VARCHAR(20) (`cron` = `bin/console taches`, `web` = `/cron/{jeton}`, `connexion` = mode paresseux, `admin` = bouton), debut_le, fin_le NULL, resultat ENUM('ok','erreur') NULL (NULL = en cours ou interrompue), rapport TEXT NULL — trace des tâches planifiées. Exclusion mutuelle par le verrou MariaDB `GET_LOCK('portail_asso_taches')`.
+id, nom VARCHAR(100) (préfixé par le composant : `core.purge_sessions`, `stock.retards`…), declencheur VARCHAR(20) (`cron` = `bin/console taches`, `web` = `/cron/{jeton}`, `connexion` = mode paresseux, `admin` = bouton), debut_le, fin_le NULL, resultat ENUM('ok','attention','erreur') NULL (NULL = en cours ou interrompue ; `attention` depuis `core/0013_taches_a_regarder`, phase 39 : la tâche a réussi mais une personne doit agir), rapport TEXT NULL (compte rendu rédigé pour un bénévole, `RapportTache`) — trace des tâches planifiées. Exclusion mutuelle par le verrou MariaDB `GET_LOCK('portail_asso_taches')`.
 
 ---
 

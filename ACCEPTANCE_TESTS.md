@@ -345,6 +345,15 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - l'aide livrée compile sans erreur, chaque écran a son article, et elle est au vouvoiement (AUTO) ;
   - sur le VPS : sur un téléphone, ouvrir l'aide de l'écran « Prêter », la lire, la fermer sans perdre la saisie (VPS).
 
+## Refonte des Paramètres généraux (phase 39, 1.10.0)
+
+- **Phase 39** (`ParametresGenerauxTest`, `TachesTest`, `TempsEtRapportTest`, spécification `docs/specifications/parametres-generaux.md`) :
+  - `/admin/parametres` est un sommaire en tuiles (Association, Données et confidentialité, Connexion, Exports, Modules) avec la valeur actuelle de chaque réglage, sans formulaire ni lien en double avec la page Administration ; titre « Paramètres généraux » comme le fil d'Ariane (AUTO) ;
+  - chaque sous-page a son bouton Enregistrer et n'écrit que ses réglages : un champ d'une autre page envoyé avec le formulaire est ignoré (AUTO) ;
+  - durées de conservation en tableau, une liste par qualité avec une étiquette complète ; logo en aperçu avec « Remplacer le logo… » en français (AUTO) ;
+  - tâches automatiques dans Maintenance : une carte par tâche (icône et titre comme les tuiles, pastille, compte rendu rédigé, moment et déclencheur), détail hébergeur replié ; une tâche réussie qui demande une action est « À regarder » et n'est pas relancée avant son intervalle ; le sommaire des Paramètres en donne l'état (AUTO) ;
+  - sur le VPS : parcourir le sommaire et chaque sous-page sur téléphone et sur ordinateur, enregistrer un réglage, vérifier le message et la tuile mise à jour (VPS).
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

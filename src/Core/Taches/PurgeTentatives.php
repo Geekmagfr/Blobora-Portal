@@ -23,13 +23,18 @@ final class PurgeTentatives implements TacheInterface
         return 'core.taches.noms.purge_tentatives';
     }
 
+    public function icone(): string
+    {
+        return '🚪';
+    }
+
     public function intervalle(): int
     {
         return 86400;
     }
 
-    public function executer(): string
+    public function executer(): RapportTache
     {
-        return sprintf('%d tentative(s) de connexion supprimée(s).', $this->tentatives->purger(30));
+        return new RapportTache(RapportTache::nombre($this->tentatives->purger(30), 'Aucune tentative à supprimer.', '1 tentative de connexion supprimée.', '%d tentatives de connexion supprimées.'));
     }
 }

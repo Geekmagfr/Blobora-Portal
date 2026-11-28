@@ -1,0 +1,27 @@
+{% extends 'admin/parametres/_page.html.twig' %}
+
+{% block page %}
+<form method="post" action="/admin/parametres/donnees" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <h2>{{ t('core.parametres.sections.corbeille') }}</h2>
+    {% include 'composants/champ.html.twig' with {nom: 'retention_corbeille', libelle: 'core.parametres.retention_corbeille', aide: 'core.parametres.retention_aide', type: 'select', options: [{valeur: '7', libelle: 'core.parametres.retentions.7'}, {valeur: '30', libelle: 'core.parametres.retentions.30'}, {valeur: '90', libelle: 'core.parametres.retentions.90'}, {valeur: '0', libelle: 'core.parametres.retentions.0'}], valeur: valeurs.retention_corbeille, erreur: erreurs.retention_corbeille ?? null} only %}
+
+    <h2 id="titre-conservation">{{ t('core.parametres.conservation_titre') }}</h2>
+    <p class="note" id="aide-conservation">{{ t('core.parametres.conservation_aide') }}</p>
+    {% if erreurs.conservation is defined %}<p class="champ__erreur" role="alert">{{ t(erreurs.conservation) }}</p>{% endif %}
+    <table class="tableau tableau--conservation" aria-labelledby="titre-conservation" aria-describedby="aide-conservation">
+        <thead><tr><th scope="col">{{ t('core.parametres.conservation_colonnes.qualite') }}</th><th scope="col">{{ t('core.parametres.conservation_colonnes.duree') }}</th></tr></thead>
+        <tbody>
+            {% for q in qualites %}
+                <tr>
+                    <th scope="row"><label for="conservation-{{ q.code }}">{{ q.libelle }}</label></th>
+                    <td><select id="conservation-{{ q.code }}" name="conservation[{{ q.code }}]" aria-label="{{ t('core.parametres.conservation', {qualite: q.libelle}) }}">
+                        {% for a in annees_conservation %}<option value="{{ a }}"{% if (valeurs.conservation[q.code] ?? '') == a ~ '' %} selected{% endif %}>{{ t('core.parametres.annees', {nombre: a}) }}</option>{% endfor %}
+                    </select></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+{% endblock %}

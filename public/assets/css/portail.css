@@ -655,3 +655,29 @@ body:has(.cadre--plein) .pied { display: none; }
     .cadre--plein { padding-bottom: var(--barre-basse-hauteur); }
     .messagerie-integree__secours .note { display: none; }
 }
+
+/* Paramètres généraux (phase 39) : valeur actuelle sur les tuiles, logo, bouton de fichier en français, conservation en tableau. */
+.carte-lien__valeur { align-self: flex-start; margin-top: .25rem; padding: .125rem .375rem; border-radius: 4px; background: var(--couleur-surface); color: var(--couleur-texte); font-size: .8125rem; }
+.etat-taches { margin-top: 1.5rem; }
+.etat-taches p { margin: .5rem 0 0; }
+.champ__libelle { display: block; font-weight: 600; margin-bottom: .25rem; }
+.logo-actuel { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: .25rem 0; }
+.logo-actuel img { width: 88px; height: 88px; object-fit: contain; padding: .25rem; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); background: #fff; }
+.bouton-fichier { cursor: pointer; }
+.champ input.bouton-fichier__champ { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bouton-fichier:has(+ .bouton-fichier__champ:focus-visible) { outline: 3px solid var(--couleur-focus, #1565c0); outline-offset: 2px; }
+.tableau--conservation { max-width: 34rem; }
+.tableau--conservation th[scope=row] { vertical-align: middle; font-weight: 600; }
+.tableau--conservation td { width: 12rem; }
+.tableau--conservation select { width: 100%; min-height: 44px; font-size: 1rem; }
+.lien-retour { display: inline-flex; gap: .25rem; min-height: 44px; align-items: center; }
+
+/* Maintenance → Tâches automatiques : une carte par tâche, typographie des tuiles. */
+.taches-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.tache { display: grid; gap: .25rem; padding: var(--espace); border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); background: var(--couleur-fond); }
+.tache--attention { border-color: var(--couleur-alerte); }
+.tache--erreur { border-color: var(--couleur-erreur); }
+.taches-liste .tache__titre { display: flex; gap: .375rem; align-items: baseline; margin: 0; font-size: 1rem; font-weight: 700; color: var(--couleur-primaire); }
+.tache__ligne { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; margin: 0; font-size: .875rem; }
+details.technique { margin-top: 1rem; padding: .5rem .75rem; border: 1px dashed var(--couleur-bordure); border-radius: var(--rayon); }
+details.technique summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }

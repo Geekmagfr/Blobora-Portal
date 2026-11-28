@@ -208,11 +208,11 @@ final class ComptesTest extends PortailInstalle
     public function testParametresDeSession(): void
     {
         $admin = $this->admin();
-        $page = $admin->get('/admin/parametres');
+        $page = $admin->get('/admin/parametres/connexion');
         self::assertStringContainsString('Jamais (rester connecté)', $page->corps());
 
-        self::assertSame(422, $admin->post('/admin/parametres', ['association' => 'Léognan en transition', 'session_duree' => '3ans'])->statut());
-        self::assertSame(303, $admin->post('/admin/parametres', ['association' => 'Léognan en transition', 'session_duree' => '7j'])->statut());
+        self::assertSame(422, $admin->post('/admin/parametres/connexion', ['session_duree' => '3ans'])->statut());
+        self::assertSame(303, $admin->post('/admin/parametres/connexion', ['session_duree' => '7j'])->statut());
         self::assertSame('"7j"', $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'session.duree'")->fetchColumn());
         self::assertSame($this->idDe(self::ADMIN), (int) $this->pdo->query("SELECT modifie_par FROM parametres WHERE cle = 'session.duree'")->fetchColumn());
     }

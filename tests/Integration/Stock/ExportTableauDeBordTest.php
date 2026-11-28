@@ -78,11 +78,11 @@ final class ExportTableauDeBordTest extends StockInstalle
         // Séparateur réglé par l'administrateur.
         $admin = $this->navigateur(ip: '192.0.2.111');
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        $admin->get('/admin/parametres');
-        self::assertSame(303, $admin->post('/admin/parametres', ['association' => 'LeT', 'session_duree' => 'illimitee', 'separateur_csv' => 'virgule'], true, '/admin/parametres')->statut());
+        $admin->get('/admin/parametres/exports');
+        self::assertSame(303, $admin->post('/admin/parametres/exports', ['separateur_csv' => 'virgule'], true, '/admin/parametres/exports')->statut());
         self::assertStringStartsWith("\u{FEFF}Code,Famille,", $nav->get('/objets/export')->corps());
         self::assertStringContainsString(',120.50,', $nav->get('/objets/export')->corps(), 'point décimal avec la virgule comme séparateur');
-        self::assertSame(422, $admin->post('/admin/parametres', ['association' => 'LeT', 'session_duree' => 'illimitee', 'separateur_csv' => '|'], true, '/admin/parametres')->statut());
+        self::assertSame(422, $admin->post('/admin/parametres/exports', ['separateur_csv' => '|'], true, '/admin/parametres/exports')->statut());
 
         $lecteur = $this->connecter('lucie', Role::Lecteur, '192.0.2.112');
         self::assertSame(403, $lecteur->get('/objets/export')->statut());
@@ -143,7 +143,7 @@ final class ExportTableauDeBordTest extends StockInstalle
         foreach (['portail-asso '.Kernel::VERSION, 'Stock 1.5.0', 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/portail-asso', 'Association'] as $attendu) {
             self::assertStringContainsString($attendu, $texte);
         }
-        self::assertSame('1.9.2', Kernel::VERSION);
+        self::assertSame('1.10.0', Kernel::VERSION);
         $journal = $nav->get('/a-propos/changelog');
         self::assertSame(200, $journal->statut());
         self::assertStringContainsString('Phase 7', $journal->corps());
