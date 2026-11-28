@@ -47,7 +47,7 @@ return [
         'configurer' => 'Régler la messagerie : Nextcloud, robot, notifications',
     ],
     'titre' => 'Messagerie',
-    'retour_parametres' => 'Paramètres',
+    'retour_parametres' => 'Modules',
     'introduction' => 'La messagerie de l\'association est Nextcloud Talk. Toutes ses options sont réunies ici : adresse de Nextcloud, connexion par le compte du portail, groupes, robot et notifications.',
     'non_configuree' => 'La messagerie n\'est pas encore réglée : un administrateur doit indiquer l\'adresse de Nextcloud.',
     'nextcloud' => [

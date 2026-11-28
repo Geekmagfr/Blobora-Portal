@@ -51,10 +51,10 @@ final class PwaTest extends PortailInstalle
         // Nom et logo de l'association (décision du 21/11/2026).
         $admin = $this->navigateur(ip: '192.0.2.222');
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        $admin->get('/admin/parametres');
+        $admin->get('/admin/parametres/association');
         $sources = $this->racine->chemin.'/sources';
         mkdir($sources);
-        self::assertSame(303, $admin->televerser('/admin/parametres', ['association' => 'Léognan en transition', 'session_duree' => 'illimitee'], ['logo' => Images::png($sources, 600, 300)], '/admin/parametres')->statut());
+        self::assertSame(303, $admin->televerser('/admin/parametres/association', ['association' => 'Léognan en transition'], ['logo' => Images::png($sources, 600, 300)], '/admin/parametres/association')->statut());
         $donnees = json_decode($visiteur->get('/manifest.webmanifest')->corps(), true);
         self::assertSame(['Léognan en transition', 'Léognan en…'], [$donnees['name'], $donnees['short_name']]);
         $logo = $visiteur->get('/pwa/icone-192.png')->corps();

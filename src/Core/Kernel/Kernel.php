@@ -99,7 +99,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.9.2';
+    public const VERSION = '1.10.0';
 
     private readonly Container $conteneur;
 
@@ -302,6 +302,7 @@ final class Kernel
         $c->definir(GestionMaintenance::class, static fn (Container $c): GestionMaintenance => new GestionMaintenance(
             [$c->get(ControleFichiersAbsents::class), $c->get(ControleReferencesFichiers::class), ...$registre->controles($c)],
             $c->get(GestionOrphelins::class),
+            $c->get(Traducteur::class),
         ));
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
@@ -435,13 +436,20 @@ final class Kernel
             }
 
             $parametres = ['permission' => PermissionsNoyau::PARAMETRES_GERER];
-            $r->get('/admin/parametres', [ParametresController::class, 'formulaire'], ['nom' => 'core.parametres'] + $parametres);
-            $r->post('/admin/parametres', [ParametresController::class, 'enregistrer'], ['nom' => 'core.parametres.enregistrer'] + $parametres);
+            // Paramètres généraux : sommaire puis une sous-page par sujet, chacune avec son enregistrement.
+            $r->get('/admin/parametres', [ParametresController::class, 'sommaire'], ['nom' => 'core.parametres'] + $parametres);
+            foreach (ParametresController::PAGES as $page) {
+                $methode = ucfirst($page);
+                $r->get('/admin/parametres/'.$page, [ParametresController::class, $page], ['nom' => 'core.parametres.'.$page] + $parametres);
+                $r->post('/admin/parametres/'.$page, [ParametresController::class, 'enregistrer'.$methode], ['nom' => 'core.parametres.'.$page.'.enregistrer'] + $parametres);
+            }
             $maintenance = ['permission' => PermissionsNoyau::MAINTENANCE_GERER];
             $r->get('/admin/maintenance', [MaintenanceController::class, 'page'], ['nom' => 'core.entretien'] + $maintenance);
             $r->post('/admin/maintenance/controles/{code:[a-z]+\.[a-z_]+}', [MaintenanceController::class, 'reparer'], ['nom' => 'core.entretien.reparer'] + $maintenance);
             $r->post('/admin/maintenance/orphelins/rechercher', [MaintenanceController::class, 'rechercherOrphelins'], ['nom' => 'core.entretien.orphelins.rechercher'] + $maintenance);
             $r->post('/admin/maintenance/orphelins/supprimer', [MaintenanceController::class, 'purgerOrphelins'], ['nom' => 'core.entretien.orphelins.supprimer'] + $maintenance);
+            $r->post('/admin/maintenance/taches', [MaintenanceController::class, 'lancerTaches'], ['nom' => 'core.entretien.taches'] + $maintenance);
+            $r->post('/admin/maintenance/jeton-cron', [MaintenanceController::class, 'genererJetonCron'], ['nom' => 'core.entretien.jeton_cron'] + $maintenance);
             $demo = ['permission' => PermissionsNoyau::DEMO_GERER];
             $r->get('/admin/demo', [DemoController::class, 'page'], ['nom' => 'core.demo'] + $demo);
             $r->post('/admin/demo/charger', [DemoController::class, 'charger'], ['nom' => 'core.demo.charger'] + $demo);
@@ -473,9 +481,6 @@ final class Kernel
             $r->post('/oidc/jeton', [IdentiteController::class, 'jeton'], ['nom' => 'core.identite.jeton', 'public' => true, 'sans_csrf' => true]);
             $r->ajouter(['GET', 'POST'], '/oidc/utilisateur', [IdentiteController::class, 'infos'], ['nom' => 'core.identite.utilisateur', 'public' => true, 'sans_csrf' => true]);
             $r->get('/api/v1/public/sante', [ConsultationPubliqueController::class, 'sante'], ['nom' => 'core.api.public.sante', 'public' => true, 'middlewares' => [ConsultationPubliqueMiddleware::class]]);
-            $r->post('/admin/parametres/taches', [ParametresController::class, 'lancerTaches'], ['nom' => 'core.parametres.taches'] + $parametres);
-            $r->post('/admin/parametres/jeton-cron', [ParametresController::class, 'genererJetonCron'], ['nom' => 'core.parametres.jeton_cron'] + $parametres);
-            $r->post('/admin/parametres/modules', [ParametresController::class, 'enregistrerModules'], ['nom' => 'core.parametres.modules'] + $parametres);
 
             $listes = ['permission' => PermissionsNoyau::LISTES_GERER];
             $liste = '/admin/listes/{code:[a-z][a-z0-9_]{1,29}\.[a-z][a-z0-9_]{1,49}}';

@@ -1,0 +1,9 @@
+{% extends 'admin/parametres/_page.html.twig' %}
+
+{% block page %}
+<form method="post" action="/admin/parametres/exports" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% include 'composants/champ.html.twig' with {nom: 'separateur_csv', libelle: 'core.parametres.separateur_csv', aide: 'core.parametres.separateur_aide', type: 'select', options: [{valeur: 'point_virgule', libelle: 'core.parametres.separateurs.point_virgule'}, {valeur: 'virgule', libelle: 'core.parametres.separateurs.virgule'}, {valeur: 'tabulation', libelle: 'core.parametres.separateurs.tabulation'}], valeur: valeurs.separateur_csv, erreur: erreurs.separateur_csv ?? null} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

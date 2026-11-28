@@ -188,17 +188,21 @@ final class FichiersTest extends PortailInstalle
     {
         $admin = $this->navigateur();
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        $admin->get('/admin/parametres');
-        $champs = ['association' => 'Léognan en transition', 'session_duree' => 'illimitee'];
+        $admin->get('/admin/parametres/association');
+        $champs = ['association' => 'Léognan en transition'];
 
         $mauvais = $this->sources.'/script.png';
         file_put_contents($mauvais, '<?php echo 1;');
-        $refus = $admin->televerser('/admin/parametres', $champs, ['logo' => $mauvais], '/admin/parametres');
+        $refus = $admin->televerser('/admin/parametres/association', $champs, ['logo' => $mauvais], '/admin/parametres/association');
         self::assertSame(422, $refus->statut());
         self::assertStringContainsString('seules les images JPEG, PNG et WebP', $refus->corps());
 
-        $envoi = $admin->televerser('/admin/parametres', $champs, ['logo' => Images::png($this->sources, 600, 300)], '/admin/parametres');
+        $envoi = $admin->televerser('/admin/parametres/association', $champs, ['logo' => Images::png($this->sources, 600, 300)], '/admin/parametres/association');
         self::assertSame(303, $envoi->statut());
+        // Page Association : aperçu du logo actuel et bouton en français (plus de « Choose File »).
+        $page = $admin->get('/admin/parametres/association')->corps();
+        self::assertStringContainsString('Remplacer le logo…', $page);
+        self::assertStringContainsString('name="supprimer_logo"', $page);
         $uuid = (string) $this->pdo->query("SELECT JSON_UNQUOTE(valeur) FROM parametres WHERE cle = 'association.logo'")->fetchColumn();
         $ligne = $this->pdo->query("SELECT public, nb_references FROM fichiers WHERE uuid = '".$uuid."'")->fetch(\PDO::FETCH_ASSOC);
         self::assertSame(['public' => 1, 'nb_references' => 1], array_map('intval', (array) $ligne));
@@ -209,11 +213,11 @@ final class FichiersTest extends PortailInstalle
         self::assertSame(200, $anonyme->get('/media/'.$uuid)->statut());
 
         // Remplacement : l'ancien logo, plus référencé, est effacé.
-        $admin->televerser('/admin/parametres', $champs, ['logo' => Images::jpeg($this->sources, 300, 300)], '/admin/parametres');
+        $admin->televerser('/admin/parametres/association', $champs, ['logo' => Images::jpeg($this->sources, 300, 300)], '/admin/parametres/association');
         self::assertSame(0, (int) $this->pdo->query("SELECT COUNT(*) FROM fichiers WHERE uuid = '".$uuid."'")->fetchColumn());
         self::assertSame(1, (int) $this->pdo->query('SELECT COUNT(*) FROM fichiers')->fetchColumn());
 
-        self::assertSame(303, $admin->post('/admin/parametres', $champs + ['supprimer_logo' => '1'], true, '/admin/parametres')->statut());
+        self::assertSame(303, $admin->post('/admin/parametres/association', $champs + ['supprimer_logo' => '1'], true, '/admin/parametres/association')->statut());
         self::assertSame(0, (int) $this->pdo->query('SELECT COUNT(*) FROM fichiers')->fetchColumn());
         self::assertStringNotContainsString('/media/', $admin->get('/')->corps());
         self::assertSame(3, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE entite_type = 'parametre' AND champ = 'association.logo'")->fetchColumn());

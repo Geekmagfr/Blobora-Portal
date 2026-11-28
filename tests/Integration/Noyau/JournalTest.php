@@ -119,8 +119,8 @@ final class JournalTest extends PortailInstalle
             $admin->get('/admin/utilisateurs/'.$id);
             self::assertSame(303, $admin->post('/admin/utilisateurs/'.$id, ['nom_affiche' => 'Sophie M.', 'email' => '', 'role' => 'gestionnaire', 'version' => '1'], true, '/admin/utilisateurs/'.$id)->statut());
             self::assertSame(303, $admin->post('/admin/utilisateurs/'.$id.'/desactiver', [], true, '/admin/utilisateurs/'.$id)->statut());
-            $admin->get('/admin/parametres');
-            self::assertSame(303, $admin->post('/admin/parametres', ['association' => 'LeT', 'session_duree' => '7j'], true, '/admin/parametres')->statut());
+            $admin->get('/admin/parametres/connexion');
+            self::assertSame(303, $admin->post('/admin/parametres/connexion', ['session_duree' => '7j'], true, '/admin/parametres/connexion')->statut());
             self::assertSame(303, $admin->post('/deconnexion', [], true, '/')->statut());
 
             $types = $this->pdo->query('SELECT DISTINCT type_evenement FROM journal')->fetchAll(\PDO::FETCH_COLUMN);
@@ -200,9 +200,9 @@ final class JournalTest extends PortailInstalle
         self::assertSame(403, $gestionnaire->get('/admin/parametres')->statut());
 
         $admin = $this->admin();
-        $admin->get('/admin/parametres');
-        $admin->post('/admin/parametres', ['association' => 'Léognan en transition', 'session_duree' => '12h'], true, '/admin/parametres');
-        $admin->post('/admin/parametres', ['association' => 'Léognan en transition', 'session_duree' => '12h'], true, '/admin/parametres');
+        $admin->get('/admin/parametres/connexion');
+        $admin->post('/admin/parametres/connexion', ['session_duree' => '12h'], true, '/admin/parametres/connexion');
+        $admin->post('/admin/parametres/connexion', ['session_duree' => '12h'], true, '/admin/parametres/connexion');
 
         $lignes = $this->pdo->query("SELECT champ, ancienne_valeur, nouvelle_valeur, utilisateur_id FROM journal WHERE entite_type = 'parametre' AND champ = 'session.duree'")->fetchAll(\PDO::FETCH_ASSOC);
         self::assertCount(1, $lignes, 'une seule ligne : la seconde soumission ne change rien');

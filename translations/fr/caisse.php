@@ -161,7 +161,7 @@ return [
         ],
     ],
     'taches' => [
-        'rattrapage_envois' => 'Comptabilité : réémettre vers Paheko les écritures restées sans réponse',
+        'rattrapage_envois' => 'Comptabilité : renvoi vers Paheko',
     ],
     'paheko' => [
         'titre' => 'Comptabilité (Paheko)',

@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.parametres.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.parametres.titre') }}</h1>
+<p class="note">{{ t('core.parametres.introduction') }}</p>
+<ul class="cartes-liens">
+    {% for p in pages %}
+        <li><a class="carte carte-lien" href="/admin/parametres/{{ p }}">
+            <span class="carte-lien__titre"><span aria-hidden="true">{{ t('core.parametres.pages.' ~ p ~ '.icone') }}</span> {{ t('core.parametres.pages.' ~ p ~ '.titre') }}</span>
+            <span class="carte-lien__resume">{{ t('core.parametres.pages.' ~ p ~ '.resume') }}</span>
+            <span class="carte-lien__valeur">{{ valeurs[p] }}</span>
+        </a></li>
+    {% endfor %}
+</ul>
+
+<section class="carte etat-taches" aria-labelledby="titre-etat-taches">
+    <h2 id="titre-etat-taches">{{ t('core.parametres.taches_resume.titre') }}</h2>
+    {% if taches.quand is null %}
+        <p>{{ t('core.parametres.taches_resume.aucun') }}</p>
+    {% else %}
+        <p><span class="pastille pastille--{{ {ok: 'succes', attention: 'alerte', erreur: 'erreur'}[taches.resultat] ?? 'neutre' }}">{{ t('core.taches.resultats.' ~ taches.resultat) }}</span>
+            {{ t('core.parametres.taches_resume.' ~ taches.resultat, {quand: taches.quand}) }}</p>
+    {% endif %}
+    <p><a href="/admin/maintenance#taches">{{ t('core.parametres.taches_resume.lien') }}</a></p>
+</section>
+{% endblock %}

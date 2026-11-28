@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PortailAsso\Modules\Adherents\Taches;
 
+use PortailAsso\Core\Taches\RapportTache;
 use PortailAsso\Core\Taches\TacheInterface;
 use PortailAsso\Modules\Adherents\Infrastructure\AnnuaireDepot;
 use PortailAsso\Modules\Adherents\Service\GestionAnnuaire;
@@ -28,18 +29,23 @@ final class NettoyageAnnuaire implements TacheInterface
         return 'adherents.taches.nettoyage_annuaire';
     }
 
+    public function icone(): string
+    {
+        return '🪪';
+    }
+
     public function intervalle(): int
     {
         return 3600;
     }
 
-    public function executer(): string
+    public function executer(): RapportTache
     {
         $ids = $this->annuaire->anonymises();
         foreach ($ids as $id) {
             $this->gestion->retirer($id, null, 'retrait_anonymisation');
         }
 
-        return sprintf('%d fiche(s) d\'annuaire de personnes anonymisées effacée(s).', \count($ids));
+        return new RapportTache(RapportTache::nombre(\count($ids), 'Aucune fiche à retirer.', '1 fiche de personne anonymisée retirée de l\'annuaire.', '%d fiches de personnes anonymisées retirées de l\'annuaire.'));
     }
 }

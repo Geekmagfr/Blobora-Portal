@@ -131,7 +131,7 @@ final class AnnuaireTest extends StockInstalle
         self::assertStringNotContainsString('anonymisé', self::texte($bernard->get('/annuaire')->corps()));
         self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM adherents_annuaire'));
         $tache = $this->navigateur()->kernel()->conteneur()->get(NettoyageAnnuaire::class);
-        self::assertStringStartsWith('1 fiche(s)', $tache->executer());
+        self::assertSame('1 fiche de personne anonymisée retirée de l\'annuaire.', $tache->executer()->texte);
         self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM adherents_annuaire'));
     }
 

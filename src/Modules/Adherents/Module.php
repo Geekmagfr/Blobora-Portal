@@ -40,12 +40,12 @@ final class Module extends ModuleAbstrait implements ContributeurCaisseInterface
 
     public function version(): string
     {
-        return '1.1.0';
+        return '1.1.1';
     }
 
     public function dependances(): array
     {
-        return ['core' => '>=1.6', 'caisse' => '>=1.1'];
+        return ['core' => '>=1.10', 'caisse' => '>=1.2.1'];
     }
 
     public function permissions(): array

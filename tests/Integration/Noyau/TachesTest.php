@@ -17,7 +17,7 @@ final class TachesTest extends PortailInstalle
     {
         $nav = $this->navigateur();
         $nav->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        $nav->get('/admin/parametres');
+        $nav->get('/admin/maintenance');
         // La connexion d'un administrateur a déclenché le mode paresseux : on repart de zéro.
         $this->pdo->exec('DELETE FROM taches_executions');
 
@@ -26,7 +26,7 @@ final class TachesTest extends PortailInstalle
 
     private function genererJeton(Navigateur $admin): string
     {
-        $page = $admin->post('/admin/parametres/jeton-cron', [], true, '/admin/parametres');
+        $page = $admin->post('/admin/maintenance/jeton-cron', [], true, '/admin/maintenance');
         self::assertSame(200, $page->statut());
         self::assertSame('no-store', $page->entete('Cache-Control'));
         self::assertSame(1, preg_match('#https?://portail\.test/cron/([a-f0-9]{64})#', $page->corps(), $m));
@@ -51,7 +51,7 @@ final class TachesTest extends PortailInstalle
         $admin = $this->admin();
         $jeton = $this->genererJeton($admin);
         self::assertSame(hash('sha256', $jeton), json_decode((string) $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'cron.jeton_hash'")->fetchColumn()));
-        self::assertStringNotContainsString($jeton, $admin->get('/admin/parametres')->corps(), 'plus jamais affiché');
+        self::assertStringNotContainsString($jeton, $admin->get('/admin/maintenance')->corps(), 'plus jamais affiché');
 
         self::assertSame(404, $anonyme->get('/cron/'.$faux)->statut());
         $reponse = $anonyme->get('/cron/'.$jeton);
@@ -103,12 +103,18 @@ final class TachesTest extends PortailInstalle
         self::assertSame(['core.evenements' => 1, 'core.maintenance' => 1, 'core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('cron'));
 
         $admin = $this->admin();
-        $reponse = $admin->post('/admin/parametres/taches', [], true, '/admin/parametres');
+        $reponse = $admin->post('/admin/maintenance/taches', [], true, '/admin/maintenance');
         self::assertSame(303, $reponse->statut());
         self::assertSame(['core.evenements' => 1, 'core.maintenance' => 1, 'core.purge_corbeille' => 1, 'core.purge_sessions' => 1, 'core.purge_tentatives' => 1], $this->executions('admin'), 'forcé même si non dû');
-        $page = $admin->get('/admin/parametres');
+        $page = $admin->get('/admin/maintenance');
         self::assertStringContainsString('5 tâche(s) exécutée(s).', $page->corps());
-        self::assertStringContainsString('administrateur', $page->corps());
+        self::assertStringContainsString('lancé à la main', $page->corps());
+        self::assertStringContainsString('Aucune session à supprimer.', $page->corps(), 'compte rendu rédigé');
+        self::assertStringContainsString('<span aria-hidden="true">🔑</span> Sessions fermées', $page->corps(), 'icône et libellé de la tâche');
+        // Résumé dans les Paramètres généraux, lien vers le détail.
+        $sommaire = $admin->get('/admin/parametres')->corps();
+        self::assertStringContainsString('href="/admin/maintenance#taches"', $sommaire);
+        self::assertStringNotContainsString('bin/console taches', $sommaire, 'détail technique dans Maintenance seulement');
         self::assertStringContainsString('bin/console taches', $page->corps());
     }
 

@@ -19,11 +19,11 @@ final class ActivationTest extends PortailInstalle
     {
         $admin = $this->navigateur([new ModuleStock()]);
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        $parametres = $admin->get('/admin/parametres');
+        $parametres = $admin->get('/admin/parametres/modules');
         self::assertStringContainsString('name="modules[]" value="stock"', $parametres->corps());
         self::assertSame(404, $admin->get('/stock/referentiels')->statut(), 'inactif : routes absentes');
 
-        $activation = $admin->post('/admin/parametres/modules', ['modules' => ['stock']], true, '/admin/parametres');
+        $activation = $admin->post('/admin/parametres/modules', ['modules' => ['stock']], true, '/admin/parametres/modules');
         self::assertSame(303, $activation->statut());
         self::assertSame('/mise-a-jour', $activation->entete('Location'));
         self::assertSame(503, $admin->get('/')->statut(), 'maintenance tant que les migrations du module attendent');
@@ -35,8 +35,8 @@ final class ActivationTest extends PortailInstalle
         self::assertStringContainsString('href="/stock/referentiels"', $admin->get('/admin')->corps());
         self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE entite_type = 'parametre' AND champ = 'modules.actifs'")->fetchColumn());
 
-        $admin->get('/admin/parametres');
-        self::assertSame(303, $admin->post('/admin/parametres/modules', [], true, '/admin/parametres')->statut());
+        $admin->get('/admin/parametres/modules');
+        self::assertSame(303, $admin->post('/admin/parametres/modules', [], true, '/admin/parametres/modules')->statut());
         $accueil = $admin->get('/');
         self::assertSame(200, $accueil->statut());
         self::assertStringNotContainsString('/stock/referentiels', $admin->get('/admin')->corps());
@@ -51,10 +51,10 @@ final class ActivationTest extends PortailInstalle
     {
         $admin = $this->navigateur([new ModuleStock()]);
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
-        $admin->get('/admin/parametres');
-        $admin->post('/admin/parametres/modules', ['modules' => ['stock', 'pirate']], true, '/admin/parametres');
+        $admin->get('/admin/parametres/modules');
+        $admin->post('/admin/parametres/modules', ['modules' => ['stock', 'pirate']], true, '/admin/parametres/modules');
         self::assertSame('[]', (string) $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'modules.actifs'")->fetchColumn());
-        self::assertStringContainsString('Module inconnu', $admin->get('/admin/parametres')->corps());
+        self::assertStringContainsString('Module inconnu', $admin->get('/admin/parametres/modules')->corps());
     }
 
     public function testActivationEnLigneDeCommande(): void
