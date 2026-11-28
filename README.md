@@ -1,5 +1,7 @@
 # Blobora
 
+<p align="center"><img src="docs/marque/blobora-logo.svg" alt="Blobora" width="320"></p>
+
 *Un noyau. Des modules. Une infinité de formes.*
 
 Blobora est un portail web libre et modulaire : une authentification unique, un socle commun, et des modules activables qui lui donnent sa forme. Un même Blobora peut devenir un portail familial, un espace associatif, un intranet d'organisation, un lieu communautaire… Le nom vient du blob, cet organisme sans forme fixe qui s'adapte à son environnement, et du latin *ōra*, le rivage (voir [docs/PRESENTATION_BLOBORA.md](docs/PRESENTATION_BLOBORA.md)).
@@ -51,3 +53,7 @@ Voir [`CONTRIBUTING.md`](CONTRIBUTING.md). Les vulnérabilités se signalent par
 ## Licence
 
 Portail et modules : [GNU AGPL v3](LICENSE). Plugin WordPress (`wp-plugin/`) : GPL v2 ou ultérieure.
+
+## Nom et logo
+
+Le code est libre (AGPLv3). Le nom « Blobora » et son logo désignent le projet d'origine et ne sont pas couverts par cette licence : un fork choisit son propre nom (il peut se dire « basé sur Blobora »). Voir [TRADEMARKS.md](TRADEMARKS.md) ; les fichiers du logo sont dans [docs/marque/](docs/marque/).

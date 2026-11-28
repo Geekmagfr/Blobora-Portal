@@ -19,7 +19,8 @@
     {% set avec_navigation = navigation.espaces is defined and (navigation.espaces is not empty or navigation.administration) %}
     <header class="entete">
         <a class="entete__marque" href="/">
-            {%- if instance.logo %}<img class="entete__logo" src="/media/{{ instance.logo }}/miniature" alt="" width="40" height="40">{% endif -%}
+            {%- if instance.logo %}<img class="entete__logo" src="/media/{{ instance.logo }}/miniature" alt="" width="40" height="40">
+            {%- else %}<img class="entete__logo entete__logo--blobora" src="{{ ressource('/assets/img/blobora-icone-petite.svg') }}" alt="" width="40" height="40">{% endif -%}
             <span>{{ instance.nom ?? t('core.portail.nom') }}</span>
         </a>
         {% if navigation.recherche ?? false %}
@@ -86,7 +87,7 @@
         </main>
     </div>
     <footer class="pied">
-        <span>{{ t('core.portail.nom') }} {{ app.version }}</span>
+        <span class="pied__produit"><img src="{{ ressource('/assets/img/blobora-icone-petite.svg') }}" alt="" width="20" height="20"> {{ t('core.portail.nom') }} {{ app.version }}</span>
         <span>{{ t('core.portail.licence') }}{% if utilisateur %} · <a href="/a-propos">{{ t('core.a_propos.titre') }}</a>{% endif %}</span>
     </footer>
     {% if avec_navigation %}

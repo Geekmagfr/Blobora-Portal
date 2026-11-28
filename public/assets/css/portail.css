@@ -804,3 +804,10 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 .a-propos__devise { margin-top: .1rem; color: var(--couleur-attenue); }
 .vocabulaire .case { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: 0; font-weight: 400; }
 .vocabulaire .case input { margin: 0; width: 1.25rem; height: 1.25rem; flex: 0 0 auto; }
+
+/* Phase 46 : logo Blobora. */
+.entete__logo--blobora { background: #fff; border-radius: 8px; padding: 3px; }
+.pied__produit { display: inline-flex; align-items: center; gap: .35rem; }
+.pied__produit img { width: 20px; height: 20px; }
+.connexion__logo--blobora img, .installation__logo img { display: block; margin: 0 auto; max-width: 70%; height: auto; }
+.a-propos__logo img { display: block; max-width: 280px; width: 100%; height: auto; }

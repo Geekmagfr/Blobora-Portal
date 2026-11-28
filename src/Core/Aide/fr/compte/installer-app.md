@@ -7,7 +7,7 @@ mots_cles: [application, smartphone, android, iphone, écran d'accueil]
 ---
 ## Sur Android
 
-Sur l'accueil, le bandeau **« Le portail sur votre smartphone »** propose **Installer** : confirmez, et l'icône apparaît sur l'écran d'accueil (Chrome, Edge ou Samsung Internet).
+Sur l'accueil, le bandeau **« Le portail sur votre smartphone »** propose **Installer** : confirmez, et l'icône apparaît sur l'écran d'accueil (Chrome, Edge ou Samsung Internet). C'est le logo de votre portail s'il en a un, sinon celui de Blobora.
 
 ## Sur iPhone et iPad
 

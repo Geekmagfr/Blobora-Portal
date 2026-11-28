@@ -4,7 +4,8 @@
 
 {% block contenu %}
 <div class="etroit">
-    {% if instance.logo %}<p class="connexion__logo"><img src="/media/{{ instance.logo }}" alt="{{ instance.nom ?? '' }}"></p>{% endif %}
+    {% if instance.logo %}<p class="connexion__logo"><img src="/media/{{ instance.logo }}" alt="{{ instance.nom ?? '' }}"></p>
+    {% else %}<p class="connexion__logo connexion__logo--blobora"><img src="{{ ressource('/assets/img/blobora-logo.svg') }}" alt="{{ t('core.portail.nom') }}" width="220" height="123"></p>{% endif %}
     <h1>{{ t('core.connexion.titre') }}</h1>
     {% if deconnecte %}<p class="alerte alerte--succes" role="status">{{ t('core.connexion.deconnecte') }}</p>{% endif %}
     {% if erreur %}<p class="alerte alerte--erreur" role="alert">{{ t(erreur) }}</p>{% endif %}

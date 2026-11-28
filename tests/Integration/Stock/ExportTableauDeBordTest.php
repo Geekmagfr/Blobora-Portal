@@ -143,7 +143,10 @@ final class ExportTableauDeBordTest extends StockInstalle
         foreach (['Blobora '.Kernel::VERSION, 'Stock '.(new \Blobora\Modules\Stock\Module())->version(), 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/blobora', 'Léognan en transition', 'Un noyau. Des modules. Une infinité de formes.', 'Le seul blob qu\'il contient est libre.'] as $attendu) {
             self::assertStringContainsString($attendu, $texte);
         }
-        self::assertSame('1.15.0', Kernel::VERSION);
+        self::assertSame('1.16.0', Kernel::VERSION);
+        $corps = $nav->get('/a-propos')->corps();
+        self::assertMatchesRegularExpression('#<img src="/assets/img/blobora-logo\.svg\?v=[0-9a-f]+" alt="Blobora"#', $corps, 'logo de Blobora (phase 46)');
+        self::assertStringContainsString('/blob/main/TRADEMARKS.md', $corps, 'lien vers la charte du nom et du logo');
         $journal = $nav->get('/a-propos/changelog');
         self::assertSame(200, $journal->statut());
         self::assertStringContainsString('Phase 7', $journal->corps());

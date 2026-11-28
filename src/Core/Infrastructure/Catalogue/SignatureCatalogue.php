@@ -14,7 +14,7 @@ namespace Blobora\Core\Infrastructure\Catalogue;
  * - La **signature** est détachée : `catalogue.json.sig` contient la signature base64 des
  *   octets exacts de `catalogue.json`.
  *
- * Utilisée par `bin/catalogue` (poste du mainteneur) et, en phase 46, par la vérification
+ * Utilisée par `bin/catalogue` (poste du mainteneur) et, en phase 47, par la vérification
  * quotidienne des portails installés.
  */
 final class SignatureCatalogue

@@ -30,6 +30,21 @@ final class PwaTest extends PortailInstalle
         self::assertSame(200, $defaut->statut());
         self::assertSame('image/png', $defaut->entete('Content-Type'));
         self::assertSame([192, 192], \array_slice((array) getimagesizefromstring($defaut->corps()), 0, 2));
+        // Phase 46 : sans logo du portail, l'icône est le blob de Blobora (jaune à gauche, bleu à droite).
+        $image = imagecreatefromstring($defaut->corps());
+        self::assertNotFalse($image);
+        $jaune = 0;
+        $bleu = 0;
+        for ($x = 0; $x < 192; $x += 2) {
+            for ($y = 0; $y < 192; $y += 2) {
+                $c = imagecolorat($image, $x, $y);
+                [$r, $v, $b] = [($c >> 16) & 0xFF, ($c >> 8) & 0xFF, $c & 0xFF];
+                $jaune += (int) ($r > 200 && $v > 180 && $b < 110);
+                $bleu += (int) ($b > 200 && $r < 120);
+            }
+        }
+        self::assertGreaterThan(40, $jaune, 'jaune du blob');
+        self::assertGreaterThan(40, $bleu, 'bleu du blob');
         self::assertSame([512, 512], \array_slice((array) getimagesizefromstring($visiteur->get('/pwa/icone-512.png')->corps()), 0, 2));
         self::assertSame(404, $visiteur->get('/pwa/icone-64.png')->statut());
 

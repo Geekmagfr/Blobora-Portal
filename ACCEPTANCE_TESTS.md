@@ -396,6 +396,12 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - Nextcloud : le groupe `role-contributeur` apparaît à la prochaine connexion (VPS) ;
   - plugin WordPress 1.1.0 : `[pa_stock]` et le bloc existants s'affichent toujours (`PluginWordpressTest`, AUTO).
 
+- **Phase 46** — logo de Blobora, version 1.16.0 (`PwaTest`, `ExportTableauDeBordTest`, `ManifesteTest`) :
+  - l'icône du noyau est le blob et passe l'assainissement sans perte (`modules:verifier`) (AUTO) ;
+  - sans logo du portail, `/pwa/icone-192.png` et `/pwa/icone-512.png` montrent le blob ; avec un logo, le logo du portail (AUTO) ;
+  - la page À propos montre le logo et le lien vers `TRADEMARKS.md` ; la connexion et l'installateur montrent le logo (AUTO) ;
+  - lisibilité à 16, 32 et 40 px vérifiée sur captures (VPS).
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

@@ -15,7 +15,7 @@ En bas du sommaire, l'état des **tâches automatiques** est résumé. Le détai
 
 ## Nom et logo
 
-Le nom du portail (celui de votre association, de votre famille ou de votre organisation), et son logo, affiché dans l'en-tête et sur la page de connexion. Le logo actuel est montré en aperçu. **Remplacer le logo…** ouvre le choix d'une image (JPEG, PNG ou WebP). Cochez **Retirer le logo** pour revenir au nom seul.
+Le nom du portail (celui de votre association, de votre famille ou de votre organisation), et son logo, affiché dans l'en-tête et sur la page de connexion. Le logo actuel est montré en aperçu. **Remplacer le logo…** ouvre le choix d'une image (JPEG, PNG ou WebP). Cochez **Retirer le logo** pour revenir au nom seul, accompagné de la petite icône de Blobora. Votre logo sert aussi d'icône à l'appli sur smartphone.
 
 ## Données et confidentialité
 

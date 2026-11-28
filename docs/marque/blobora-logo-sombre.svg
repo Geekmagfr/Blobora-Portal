@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" role="img" aria-labelledby="titre">
-  <title id="titre">Blobora</title>
-  <g transform="translate(244 0)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 70 1000 560">
+  <title>Blobora</title>
+  <g transform="translate(244 10)">
   <defs>
-    <linearGradient id="corps" x1="60" y1="300" x2="490" y2="260" gradientUnits="userSpaceOnUse">
+    <linearGradient id="blobora-corps" x1="60" y1="300" x2="490" y2="260" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#F4DC1E"/>
       <stop offset="0.28" stop-color="#A6CF2F"/>
       <stop offset="0.5" stop-color="#21AE86"/>
@@ -10,20 +10,18 @@
       <stop offset="0.84" stop-color="#2E78F0"/>
       <stop offset="1" stop-color="#8048EE"/>
     </linearGradient>
-    <linearGradient id="goutte-jaune" x1="70" y1="135" x2="130" y2="195" gradientUnits="userSpaceOnUse">
+    <linearGradient id="blobora-goutte-jaune" x1="70" y1="135" x2="130" y2="195" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#F6E23A"/>
       <stop offset="1" stop-color="#B9D432"/>
     </linearGradient>
-    <linearGradient id="goutte-violette" x1="430" y1="362" x2="482" y2="410" gradientUnits="userSpaceOnUse">
+    <linearGradient id="blobora-goutte-violette" x1="430" y1="362" x2="482" y2="410" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#3F6FF2"/>
       <stop offset="1" stop-color="#8A46EC"/>
     </linearGradient>
   </defs>
-  <!-- Le blob : un corps souple, percé d'un vide, qui se change en réseau. -->
-  <path fill="url(#corps)" fill-rule="evenodd" d="M58 318C48 250 98 192 168 200C214 205 236 180 260 150C290 110 350 95 395 118C426 134 441 162 446 190C480 205 500 242 486 281C473 317 441 331 421 351C406 396 361 421 315 406C275 393 250 371 214 386C158 410 72 390 58 318Z M158 291C158 261 189 245 214 255C240 265 264 285 292 292C264 300 240 318 214 326C187 334 158 321 158 291Z"/>
-  <circle cx="100" cy="164" r="33" fill="url(#goutte-jaune)"/>
-  <circle cx="456" cy="386" r="27" fill="url(#goutte-violette)"/>
-  <!-- Le réseau des modules. -->
+  <path fill="url(#blobora-corps)" fill-rule="evenodd" d="M58 318C48 250 98 192 168 200C214 205 236 180 260 150C290 110 350 95 395 118C426 134 441 162 446 190C480 205 500 242 486 281C473 317 441 331 421 351C406 396 361 421 315 406C275 393 250 371 214 386C158 410 72 390 58 318Z M158 291C158 261 189 245 214 255C240 265 264 285 292 292C264 300 240 318 214 326C187 334 158 321 158 291Z"/>
+  <circle cx="100" cy="164" r="33" fill="url(#blobora-goutte-jaune)"/>
+  <circle cx="456" cy="386" r="27" fill="url(#blobora-goutte-violette)"/>
   <g fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="5" stroke-linecap="round">
     <path d="M300 218L352 192L396 140M352 192L432 252L392 350L302 322L300 218L362 292L432 252M362 292L392 350M302 322L362 292"/>
   </g>
@@ -36,6 +34,6 @@
     <circle cx="392" cy="350" r="11"/>
     <circle cx="302" cy="322" r="10"/>
   </g>
-  </g>
-  <text x="500" y="640" text-anchor="middle" font-family="'Nunito', 'Varela Round', 'Arial Rounded MT Bold', 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="150" letter-spacing="10" fill="#FFFFFF">BLOBORA</text>
+</g>
+  <path transform="translate(120.0 500) scale(0.79832)" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M0 130V0H40A30.0 30.0 0 0 1 40 60H0M40 60H44A35.0 35.0 0 0 1 44 130H0 M131.0 0V130H183.0 M235.0 65.0A65.0 65.0 0 1 1 365.0 65.0A65.0 65.0 0 1 1 235.0 65.0Z M417.0 130V0H457.0A30.0 30.0 0 0 1 457.0 60H417.0M457.0 60H461.0A35.0 35.0 0 0 1 461.0 130H417.0 M548.0 65.0A65.0 65.0 0 1 1 678.0 65.0A65.0 65.0 0 1 1 548.0 65.0Z M730.0 130V0H772.0A30.0 30.0 0 0 1 772.0 60H730.0M766.0 60L804.0 130 M856.0 130L904.0 0L952.0 130M878.0 90H930.0"/>
 </svg>
