@@ -7,6 +7,7 @@ namespace Blobora\Core\Service;
 use Blobora\Core\Domain\Aide\FournisseurAideInterface;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
 use Blobora\Core\Infrastructure\Persistence\Migrateur;
@@ -32,7 +33,21 @@ final class PresentationModules
         private readonly FournisseurAideInterface $aide,
         private readonly EtatModulesDepot $etats,
         private readonly ConfianceModules $confiance,
+        private readonly CatalogueDepot $catalogue,
     ) {
+    }
+
+    /** @var array<string, array{composant: string, source: string, version: string, noyau: ?string, date_version: ?string, nouveautes: string, verifie_le: string}>|null */
+    private ?array $versionsAnnoncees = null;
+
+    /**
+     * Versions annoncées par les catalogues lus (phase 47), mémorisées pour la requête.
+     *
+     * @return array<string, array{composant: string, source: string, version: string, noyau: ?string, date_version: ?string, nouveautes: string, verifie_le: string}>
+     */
+    public function versionsAnnoncees(): array
+    {
+        return $this->versionsAnnoncees ??= $this->catalogue->versions();
     }
 
     /**
@@ -290,7 +305,7 @@ final class PresentationModules
             'id' => $id, 'nom' => $id, 'description' => null, 'version' => null, 'auteur' => null, 'licence' => null, 'liens' => [],
             'officiel' => false, 'confiance' => null, 'actif' => false, 'disponible' => false, 'charge' => false, 'a_accepter' => false,
             'version_acceptee' => null, 'raison' => null, 'acces' => [], 'ouvrir' => null, 'configurer' => null, 'documentation' => null,
-            'desactivable' => false, 'dependances' => [], 'dependants' => [], 'etat' => null, 'services_externes' => [],
+            'desactivable' => false, 'dependances' => [], 'dependants' => [], 'etat' => null, 'mise_a_jour' => null, 'services_externes' => [],
         ];
     }
 
@@ -328,7 +343,7 @@ final class PresentationModules
             'raison' => $tiers['raison'],
             'documentation' => $m->liens['documentation'] ?? null,
             'dependances' => $dependances,
-            'etat' => $this->etats->etat($id),
+            'etat' => $this->etats->etat($id), 'mise_a_jour' => null,
             'services_externes' => $m->servicesExternes,
             'texte_libre' => true,
         ] + self::carteVide($id);
@@ -415,6 +430,7 @@ final class PresentationModules
             'dependances' => $dependances,
             'dependants' => $actif ? array_map(static fn (string $d): array => ['id' => $d, 'nom' => $registre->module($d)->libelle()], $this->dependantsActifs($id)) : [],
             'etat' => $this->etats->etat($id),
+            'mise_a_jour' => VerificationVersions::miseAJour($this->versionsAnnoncees(), $id, $module->version()),
         ];
     }
 

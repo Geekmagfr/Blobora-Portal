@@ -29,7 +29,17 @@
             {% if m.etat and m.etat.active_le %}<dt>{{ t('core.modules.details.active_le') }}</dt><dd>{{ m.etat.active_le|date('d/m/Y H:i') }}</dd>{% endif %}
             {% if m.etat and m.etat.desactive_le %}<dt>{{ t('core.modules.details.desactive_le') }}</dt><dd>{{ m.etat.desactive_le|date('d/m/Y H:i') }}</dd>{% endif %}
             {% if m.etat and m.etat.tiers_accepte_le %}<dt>{{ t('core.modules.details.accepte_le') }}</dt><dd>{{ t('core.modules.details.accepte_version', {date: m.etat.tiers_accepte_le|date('d/m/Y'), version: m.etat.tiers_accepte_version}) }}</dd>{% endif %}
-            <dt>{{ t('core.modules.details.disponible') }}</dt><dd>{{ t('core.modules.details.catalogue_a_venir') }}</dd>
+            <dt>{{ t('core.modules.details.disponible') }}</dt><dd>
+                {%- if m.mise_a_jour -%}
+                    <strong>{{ m.mise_a_jour.version }}</strong>{% if m.mise_a_jour.date %} ({{ m.mise_a_jour.date|date('d/m/Y') }}){% endif %}
+                    {%- if m.mise_a_jour.nouveautes %} — {{ m.mise_a_jour.nouveautes }}{% endif %}
+                    {%- if not m.mise_a_jour.compatible %} <span class="badge badge--alerte">{{ t('core.modules.badges.incompatible', {version: m.mise_a_jour.version, noyau: m.mise_a_jour.noyau}) }}</span>{% endif %}
+                {%- elseif m.officiel -%}
+                    {{ t('core.modules.details.a_jour') }}
+                {%- else -%}
+                    {{ t('core.modules.details.sans_catalogue') }}
+                {%- endif -%}
+            </dd>
         </dl>
     </details>
 

@@ -4,6 +4,28 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 47 — Versions disponibles (version 1.17.0)
+- **Catalogue signé des versions**, lu une fois par jour par la tâche `core.modules.versions` :
+  - adresses de `noyau.json` essayées dans l'ordre (`blobora.geekmag.fr`, puis GitHub en secours) ;
+  - signature Ed25519 vérifiée avec `sodium` ;
+  - catalogue expiré ou plus ancien que le dernier accepté refusé (anti-rejeu) ;
+  - HTTPS seulement, trois redirections au plus, 256 Ko au plus, 10 s par adresse.
+- **Jamais de réseau pendant une requête de personne** : la tâche n'est pas lancée par le secours « à la connexion ».
+- **Paramètres → Modules** :
+  - badge « Mise à jour disponible » ou « nécessite le portail … », avec les nouveautés ;
+  - onglet **Mises à jour** avec son compteur ;
+  - état de la vérification sur la carte du portail ;
+  - version disponible dans le panneau Détails.
+- **Ailleurs** :
+  - « À faire » de l'administrateur sur l'accueil ;
+  - contrôle « Vérification des versions disponibles » dans Maintenance.
+- **Catalogues des modules tiers** : leurs adresses dans le manifeste, signés par une clé d'auteur approuvée ; chacun n'annonce que son module.
+- **Publication** :
+  - `php bin/catalogue generer` produit le catalogue (versions du dépôt, valable 30 jours), joint par la CI à chaque version ;
+  - le mainteneur le signe sur son poste.
+- **Configuration** : `'mises_a_jour' => ['verifier' => false]` coupe la vérification.
+- Migration `core/0017_catalogue_versions`.
+
 ### Phase 46 — Logo de Blobora et charte du nom (version 1.16.0)
 - **Logo vectoriel** dans `docs/marque/`, redessiné en SVG d'après le logo officiel :
   - icône complète, petite icône lisible jusqu'à 16 px, logo clair et sombre ;

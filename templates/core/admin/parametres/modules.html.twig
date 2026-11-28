@@ -9,14 +9,21 @@
     <div class="modules-noyau__texte">
         <h2 id="titre-noyau" class="modules-noyau__titre">{{ t('core.modules.noyau.titre', {version: noyau.version}) }}</h2>
         <p class="modules-noyau__detail">{{ t('core.modules.noyau.detail') }}</p>
+        {% if noyau.mise_a_jour %}
+            <p class="modules-noyau__maj"><span class="badge badge--maj"><span aria-hidden="true">⬆</span> {{ t('core.modules.badges.mise_a_jour', {version: noyau.mise_a_jour.version}) }}</span>
+                {% if noyau.mise_a_jour.nouveautes %}{{ noyau.mise_a_jour.nouveautes }}{% endif %}
+                <a href="{{ doc_mise_a_jour }}" rel="noopener">{{ t('core.modules.maj.comment') }}</a></p>
+        {% endif %}
+        {% include 'admin/parametres/_verification_versions.html.twig' %}
     </div>
     <a class="bouton bouton--secondaire bouton--petit" href="/a-propos/changelog"><span aria-hidden="true">📜</span> {{ t('core.modules.noyau.nouveautes') }}</a>
 </section>
 
 {% include 'admin/parametres/_modules_onglets.html.twig' with {courant: filtre} %}
 
+{% if filtre == 'mises_a_jour' %}<p class="note">{{ t('core.modules.maj.introduction') }}</p>{% endif %}
 {% if cartes is empty %}
-    <p class="note">{{ t('core.modules.aucun') }}</p>
+    <p class="note">{{ t(filtre == 'mises_a_jour' ? 'core.modules.maj.aucune' : 'core.modules.aucun') }}</p>
 {% else %}
 <form method="get" action="/admin/parametres/modules/lot" class="modules-lot" data-modules-lot>
     <div class="lot">
@@ -49,6 +56,8 @@
                         {% if m.officiel %}<span class="badge badge--officiel"><span aria-hidden="true">✔</span> {{ t('core.modules.badges.officiel') }}</span>
                         {% elseif m.confiance and m.confiance.niveau == 'verifie' %}<span class="badge badge--verifie"><span aria-hidden="true">✔</span> {{ t('core.modules.badges.verifie') }}</span>
                         {% elseif m.confiance %}<span class="badge badge--erreur"><span aria-hidden="true">⚠</span> {{ t('core.modules.badges.non_verifie') }}</span>{% endif %}
+                        {% if m.mise_a_jour and m.mise_a_jour.compatible %}<span class="badge badge--maj"><span aria-hidden="true">⬆</span> {{ t('core.modules.badges.mise_a_jour', {version: m.mise_a_jour.version}) }}</span>
+                        {% elseif m.mise_a_jour %}<span class="badge badge--alerte"><span aria-hidden="true">⚠</span> {{ t('core.modules.badges.incompatible', {version: m.mise_a_jour.version, noyau: m.mise_a_jour.noyau}) }}</span>{% endif %}
                     </h2>
                     {% if m.description %}<p class="module__description">{{ t(m.description) }}</p>{% endif %}
                     <p class="module__meta">
@@ -68,6 +77,10 @@
                         <p class="alerte alerte--alerte module__raison">{{ m.version_acceptee ? t('core.modules.tiers.nouvelle_version', {version: m.version, acceptee: m.version_acceptee}) : t('core.modules.tiers.avertissement') }}</p>
                     {% endif %}
                     {% if m.raison %}<p class="alerte alerte--erreur module__raison">{{ m.raison }}</p>{% endif %}
+                    {% if m.mise_a_jour %}
+                        <p class="module__maj">{% if m.mise_a_jour.nouveautes %}<span class="module__nouveautes">{{ t('core.modules.maj.nouveautes', {version: m.mise_a_jour.version}) }} {{ m.mise_a_jour.nouveautes }}</span> {% endif %}
+                            {{ t(m.mise_a_jour.compatible ? 'core.modules.maj.remplacer' : 'core.modules.maj.attendre') }} <a href="{{ doc_mise_a_jour }}" rel="noopener">{{ t('core.modules.maj.comment') }}</a></p>
+                    {% endif %}
                 </div>
                 <div class="module__boutons">
                     {% if m.ouvrir %}<a class="bouton bouton--petit" href="{{ m.ouvrir }}"><span aria-hidden="true">›</span> {{ t('core.modules.boutons.ouvrir') }}</a>{% endif %}

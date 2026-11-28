@@ -29,6 +29,7 @@ return [
         'rien' => 'Rien d\'urgent : tout est à jour.',
         'etiquettes' => [
             'rgpd' => 'Données personnelles',
+            'mises_a_jour' => 'Mises à jour',
         ],
         'actions' => [
             'voir' => 'Voir',
@@ -480,6 +481,7 @@ return [
         'explication' => 'Le portail fait régulièrement un peu de ménage.',
         'noms' => [
             'purge_sessions' => 'Sessions fermées : suppression après 30 jours',
+            'versions' => 'Versions disponibles : lecture du catalogue signé',
             'purge_corbeille' => 'Corbeille : suppression des fiches trop anciennes',
             'maintenance' => 'Vérifications quotidiennes',
             'purge_tentatives' => 'Tentatives de connexion : suppression après 30 jours',
@@ -664,11 +666,25 @@ return [
             'detail' => 'Le socle commun à tous les modules : comptes et rôles, tiers, journal, fichiers, paramètres, mises à jour.',
             'nouveautes' => 'Nouveautés',
         ],
+        'maj' => [
+            'introduction' => 'Versions plus récentes annoncées par le catalogue signé, vérifié une fois par jour. L\'installation depuis le portail arrivera avec une prochaine version : en attendant, une mise à jour se fait en remplaçant les fichiers.',
+            'aucune' => 'Tout est à jour : aucune version plus récente n\'est annoncée.',
+            'remplacer' => 'Mise à jour possible en remplaçant les fichiers.',
+            'attendre' => 'Cette version demande d\'abord une version plus récente du portail.',
+            'comment' => 'Comment faire',
+            'nouveautes' => 'Nouveautés de la {version} :',
+            'desactivee' => 'La vérification des versions disponibles est désactivée dans la configuration du portail (MISES_A_JOUR_VERIFIER).',
+            'jamais' => 'Les versions disponibles n\'ont pas encore été vérifiées : la tâche automatique s\'en charge une fois par jour.',
+            'verifiee' => 'Versions disponibles vérifiées le {quand}.',
+            'echec' => 'Vérification des versions impossible le {quand} : {raison}.',
+            'derniere_reussie' => 'Dernière vérification réussie le {quand}.',
+        ],
         'onglets' => [
             'titre' => 'Filtrer les modules',
             'tous' => 'Tous',
             'actifs' => 'Actifs',
             'inactifs' => 'Inactifs',
+            'mises_a_jour' => 'Mises à jour',
             'auteurs' => 'Auteurs de confiance',
         ],
         'badges' => [
@@ -679,6 +695,8 @@ return [
             'dependance' => 'version {contrainte} requise',
             'verifie' => 'Vérifié',
             'non_verifie' => 'Non vérifié',
+            'mise_a_jour' => 'Mise à jour disponible : {version}',
+            'incompatible' => '{version} nécessite le portail {noyau}',
         ],
         'acces' => [
             'lecteur' => 'Lecteurs et plus',
@@ -786,7 +804,8 @@ return [
             'accepte_le' => 'Accepté',
             'accepte_version' => 'le {date}, en version {version}',
             'disponible' => 'Version disponible',
-            'catalogue_a_venir' => 'La vérification des nouvelles versions arrive avec une prochaine version du portail.',
+            'a_jour' => 'Aucune version plus récente annoncée par le catalogue.',
+            'sans_catalogue' => 'Ce module ne publie pas de catalogue de versions.',
             'aucune_dependance' => 'Aucune dépendance.',
             'aucun_droit' => 'Ce module ne déclare aucune permission.',
             'permission' => 'Permission',
@@ -1018,6 +1037,25 @@ return [
             'caracteres' => 'Lettres, espaces, apostrophes et tirets seulement, 40 caractères au plus.',
             'formes' => 'Formes attendues : singulier, pluriel et « un ».',
         ],
+    ],
+    'catalogue' => [
+        'statuts' => [
+            'ok' => 'catalogue lu et vérifié',
+            'injoignable' => 'aucune adresse du catalogue ne répond depuis cet hébergement',
+            'signature' => 'la signature du catalogue est invalide',
+            'expire' => 'le catalogue a expiré',
+            'rejeu' => 'un ancien catalogue a été refusé',
+            'format' => 'le catalogue est illisible',
+            'cle_absente' => 'la clé publique du projet n\'est pas encore configurée',
+        ],
+        'maintenance' => [
+            'libelle' => 'Vérification des versions disponibles',
+            'aide' => 'La tâche quotidienne lit le catalogue signé des versions. Un écart signale qu\'elle n\'a pas pu le lire ou le vérifier ; elle réessaie d\'elle-même chaque jour.',
+            'source_officielle' => 'Catalogue officiel',
+            'source_module' => 'Catalogue du module {module}',
+        ],
+        'a_faire' => '{nombre} mise(s) à jour disponible(s) pour le portail ou ses modules.',
+        'etiquette' => 'Mises à jour',
     ],
     'a_propos' => [
         'titre' => 'À propos',

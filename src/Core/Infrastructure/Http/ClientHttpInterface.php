@@ -42,4 +42,12 @@ interface ClientHttpInterface
      * @return array{statut: int, entetes: array<string, string>} noms d'en-têtes en minuscules ; statut 0 si injoignable
      */
     public function lireEntetes(string $url, int $delaiSecondes = 5): array;
+
+    /**
+     * Télécharge un petit fichier en GET (catalogue des versions) : HTTPS seulement,
+     * trois redirections HTTPS au plus, taille bornée.
+     *
+     * @return array{statut: int, corps: string} statut 0 si injoignable, trop gros ou redirigé hors HTTPS
+     */
+    public function telecharger(string $url, int $octetsMax = 262144, int $delaiSecondes = 10): array;
 }

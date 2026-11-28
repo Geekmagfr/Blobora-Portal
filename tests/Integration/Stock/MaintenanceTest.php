@@ -67,7 +67,7 @@ final class MaintenanceTest extends StockInstalle
         // Tout est cohérent au départ.
         $page = $admin->get('/admin/maintenance');
         self::assertSame(200, $page->statut());
-        self::assertSame(5, substr_count($page->corps(), 'Cohérent</span>'));
+        self::assertSame(6, substr_count($page->corps(), 'Cohérent</span>'), 'dont la vérification des versions (phase 47)');
         self::assertStringContainsString('Aucun fichier orphelin.', $page->corps());
         self::assertStringContainsString('4 fichier(s)', self::texte($page->corps()), 'deux photos et leurs miniatures');
 
@@ -146,7 +146,7 @@ final class MaintenanceTest extends StockInstalle
         self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM photos'), 'seule la photo du vélo intact reste');
 
         $texte = self::texte($admin->get('/admin/maintenance')->corps());
-        self::assertSame(5, substr_count($texte, 'Cohérent'));
+        self::assertSame(6, substr_count($texte, 'Cohérent'));
         self::assertSame(404, $admin->post('/admin/maintenance/controles/core.inconnu', [], true, '/admin/maintenance')->statut());
     }
 

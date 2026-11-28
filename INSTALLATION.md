@@ -190,6 +190,14 @@ Le mot de passe de l'administrateur est lu dans la variable `PORTAIL_ADMIN_MOT_D
 
 Les migrations ne sont jamais destructrices sans mention explicite dans `CHANGELOG.md`.
 
+### Savoir qu'une version est disponible (depuis la version 1.17)
+
+Une fois par jour, la tâche `core.modules.versions` lit le catalogue signé des versions (`https://blobora.geekmag.fr/catalogue.json`, puis GitHub en secours) et l'annonce dans *Paramètres → Modules* (badge, onglet **Mises à jour**) et dans l'« À faire » de l'administrateur. Rien n'est installé automatiquement.
+
+- Elle passe par le cron ou l'adresse secrète des tâches, jamais pendant la connexion d'une personne.
+- Elle révèle l'adresse IP du serveur aux hébergeurs du catalogue. Pour la couper : `'mises_a_jour' => ['verifier' => false]` dans `var/config.php`, ou `PORTAIL_MISES_A_JOUR_VERIFIER=false`.
+- Un miroir peut remplacer les adresses (`'mises_a_jour' => ['catalogue' => ['https://…/catalogue.json']]`) ; la signature reste vérifiée avec la clé publique du projet.
+
 ### Activer un module sur un portail déjà installé
 
 Exemple : le module **Stock**, arrivé avec la phase 5, sur un portail installé avant lui.

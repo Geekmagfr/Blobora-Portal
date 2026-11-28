@@ -728,6 +728,10 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 .badge--officiel { background: #eaf2fb; color: #163f69; border-color: #a9c4e2; }
 .badge--erreur { background: var(--couleur-erreur-fond); color: var(--couleur-erreur); border-color: #e6a5a7; }
 .badge--maj { background: var(--couleur-alerte-fond); color: var(--couleur-alerte); border-color: #e3c37a; }
+.badge--alerte { background: var(--couleur-erreur-fond); color: var(--couleur-erreur); border-color: #e6a5a7; }
+.module__maj { margin: .5rem 0 0; }
+.modules-noyau__maj { margin: .35rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.modules-noyau__verification { margin: .35rem 0 0; }
 .confirmation-module { max-width: 40rem; }
 .confirmation-module h1 { display: flex; align-items: center; gap: .75rem; }
 .consequences { padding-left: 1.25rem; }

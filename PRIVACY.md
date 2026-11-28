@@ -52,6 +52,10 @@ Pour chaque adhérent, le portail garde ses adhésions : dates, tarif, montant e
 
 Une personne n'y figure qu'avec **son accord**. Elle le donne elle-même depuis son compte, ou un gestionnaire le recueille, en notant la date et la manière (formulaire papier…). Cet accord couvre aussi sa photo. La personne choisit ce qu'elle montre : nom réduit à l'initiale, groupes, e-mail et téléphone, rien par défaut pour ces deux derniers. L'annuaire n'est visible que des comptes Bénévole et plus, **jamais en public**. **Retirer son accord** efface aussitôt la fiche et la photo. Une personne anonymisée disparaît de l'annuaire, et sa fiche est effacée dans l'heure. La photo d'annuaire est ré-encodée, sans EXIF ni GPS.
 
+### Vérification des versions disponibles
+
+Une fois par jour, le portail télécharge le catalogue des versions du projet (`blobora.geekmag.fr`, puis GitHub en secours). Aucune donnée du portail n'est envoyée ; ces serveurs voient seulement l'adresse IP du serveur, comme pour toute page web. La vérification se coupe dans la configuration (`'mises_a_jour' => ['verifier' => false]`).
+
 ### Les photos
 
 Les photos d'objets sont réduites et débarrassées de **toutes leurs métadonnées** (dont la position GPS) dès leur envoi. Évitez de photographier des personnes.

@@ -18,6 +18,7 @@ use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Kernel\Module\WidgetInterface;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\AFaireAnonymisation;
+use Blobora\Core\Service\AFaireMisesAJour;
 use Blobora\Core\Service\Navigation;
 use Psr\Log\LoggerInterface;
 
@@ -121,7 +122,7 @@ final class AccueilController extends ControleurAbstrait
     private function aFaire(Utilisateur $utilisateur): array
     {
         /** @var list<AFaireInterface> $sources */
-        $sources = [$this->conteneur->get(AFaireAnonymisation::class), ...$this->modules->aFaire($this->conteneur)];
+        $sources = [$this->conteneur->get(AFaireAnonymisation::class), $this->conteneur->get(AFaireMisesAJour::class), ...$this->modules->aFaire($this->conteneur)];
         $elements = [];
         $total = 0;
         $erreur = false;

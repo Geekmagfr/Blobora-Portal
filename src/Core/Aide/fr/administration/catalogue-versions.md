@@ -15,7 +15,7 @@ voir_aussi: [core.administration.maintenance-demo, core.administration.parametre
 
 Le catalogue est **un petit fichier**, `catalogue.json`. Il indique la dernière version du portail et de chaque module, avec la version du portail qu'elle demande et un résumé des nouveautés.
 
-Chaque portail installé le lit **une fois par jour**, par une tâche automatique, jamais pendant que vous travaillez. Si une version plus récente existe, la page **Paramètres généraux → Modules** l'annonce. **Rien n'est installé automatiquement** : la mise à jour reste votre décision. La lecture du catalogue arrive avec la version 1.17 ; cette page prépare son hébergement dès maintenant.
+Chaque portail installé le lit **une fois par jour**, par une tâche automatique, jamais pendant que vous travaillez. Si une version plus récente existe, la page **Paramètres généraux → Modules** l'annonce. **Rien n'est installé automatiquement** : la mise à jour reste votre décision.
 
 ## Deux hébergements : le serveur du projet d'abord, GitHub en secours
 
@@ -44,12 +44,12 @@ Le dossier du sous-domaine ne contient que des **fichiers statiques** :
 
 Aucun PHP, aucune base de données, aucun secret. **La clé privée n'y est jamais.**
 
-À titre indicatif, le catalogue ressemble à ceci (son format exact est fixé avec la vérification, en version 1.17) :
+Le catalogue ressemble à ceci. Le numéro de **séquence** (date et heure de publication) ne fait qu'augmenter : un portail refuse un catalogue plus ancien que le dernier accepté.
 
 ```json
 {
     "format": 1,
-    "sequence": 12,
+    "sequence": 202612051000,
     "publie_le": "2026-12-05T10:00:00Z",
     "expire_le": "2027-01-04T10:00:00Z",
     "composants": {
@@ -274,7 +274,11 @@ La commande demande deux fois une **phrase secrète** d'au moins 12 caractères.
 À chaque version, et au moins une fois par mois pour renouveler la date d'expiration :
 
 ```bash
-# 1. Signer le catalogue produit par la CI (écrit catalogue.json.sig)
+# 0. Produire le catalogue : joint à chaque version GitHub par la CI, ou généré
+#    sur votre poste (chaque mois, pour renouveler la date d'expiration)
+php bin/catalogue generer --sortie catalogue.json
+
+# 1. Le signer (écrit catalogue.json.sig)
 php bin/catalogue signer catalogue.json
 
 # 2. Vérifier avec la clé publique de noyau.json
@@ -304,4 +308,6 @@ Ne modifiez plus `catalogue.json` après l'avoir signé : un seul octet changé 
 
 **Le serveur du catalogue est éteint : que se passe-t-il ?** Les portails lisent le catalogue de secours sur GitHub. Rien d'autre ne change.
 
-**Un portail peut-il refuser la vérification ?** Oui, à partir de la version qui l'active (1.17) : la ligne `MISES_A_JOUR_VERIFIER = false` dans la configuration du portail coupe toute requête vers le catalogue. Les nouvelles versions ne sont alors plus annoncées.
+**Un portail peut-il refuser la vérification ?** Oui. Dans `var/config.php`, ajoutez `'mises_a_jour' => ['verifier' => false]` (ou la variable d'environnement `PORTAIL_MISES_A_JOUR_VERIFIER=false`) : plus aucune requête ne part vers le catalogue, et les nouvelles versions ne sont plus annoncées. L'onglet **Mises à jour** le rappelle.
+
+**Où voir le résultat ?** Dans **Paramètres généraux → Modules** : la carte du portail dit quand les versions ont été vérifiées, les cartes portent un badge **Mise à jour disponible**, et l'onglet **Mises à jour** les réunit. Une vérification impossible (serveur injoignable, signature invalide, catalogue expiré) est aussi signalée dans **Maintenance**.
