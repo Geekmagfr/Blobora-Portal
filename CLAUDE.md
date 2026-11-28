@@ -35,6 +35,10 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - À la fin d'une phase : **pull request** vers `main` avec le résumé de fin de tâche (§5), les migrations, les tests exécutés et les points à valider. Eric teste sur le VPS (`git checkout` de la branche + `./deploy.sh`), commente, puis fusionne.
 - Ne jamais réécrire l'historique d'une branche déjà poussée ; ne jamais fusionner soi-même.
 
+### 2.2 bis. Numéros de version
+- Chaque phase qui change le code incrémente la version du noyau (`Kernel::VERSION`) et celle des modules touchés : correctif → dernier chiffre (1.9.0 → 1.9.1), évolution → chiffre du milieu (1.9.1 → 1.10.0, puis 1.11.0…).
+- **Ne jamais passer en 2.0.0** (ni un module en version majeure suivante) sans qu'Eric l'ait demandé explicitement : après 1.9.x vient 1.10.0, pas 2.0.0.
+
 ### 2.3. Questions
 - Quand une décision fonctionnelle manque ou change le comportement global : **ne pas inventer**. Signaler, proposer, et poser la question **de manière interactive** (outil de questions à choix quand il est disponible, sinon liste numérotée courte). Attendre la réponse.
 - Pour un détail technique sans impact fonctionnel : choisir une solution raisonnable, la documenter (commentaire ou ADR si structurant).
