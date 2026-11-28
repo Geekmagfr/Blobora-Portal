@@ -4,7 +4,7 @@
 
 Ce guide s'adresse à toute personne qui écrit un module : l'équipe du projet comme un auteur extérieur. Il complète `src/Modules/README.md`, `ARCHITECTURE.md §2.1` et la spécification `docs/specifications/modules.md`.
 
-> **Modules d'autres auteurs.** Leur emplacement (`extensions/<id>/`), leur chargement et leurs niveaux de confiance arrivent en phase 43 (ADR 0037). La structure décrite ici est la même ; seuls le dossier et l'espace de noms PHP changeront.
+> **Modules d'autres auteurs** (depuis la 1.13, ADR 0037) : voir §7. La structure décrite ici est la même ; seuls le dossier et l'espace de noms PHP changent.
 
 ---
 
@@ -117,3 +117,33 @@ La CI du projet la lance à chaque pull request. Lancez aussi `composer test`, `
 1. Augmentez `version` dans `module.json` : correctif → dernier chiffre, évolution → chiffre du milieu. Ne passez jamais à la version majeure suivante sans décision explicite.
 2. Ajoutez la note des bénévoles dans `Aide/fr/nouveautes.md` et la ligne technique dans `CHANGELOG.md`.
 3. Le catalogue des versions (phase 44) annonce la nouvelle version aux portails installés. Pour le projet, sa publication et sa signature sont décrites dans l'article d'aide « Catalogue des versions : hébergement et signature » (Administration, rubrique Maintenance).
+
+## 7. Module d'un autre auteur (`extensions/<id>/`)
+
+Un module qui n'est pas livré avec le portail se range **entièrement dans son propre dossier** :
+
+```
+extensions/<id>/
+├── module.json         # avec "espace_de_noms": "Rustine\\Parrainage\\" (obligatoire)
+├── icone.svg
+├── signature.json      # écrit par bin/catalogue signer-module (recommandé)
+├── src/Module.php      # classe <espace_de_noms>Module, qui étend ModuleAbstrait
+├── src/…               # autres classes, chargées en PSR-4 depuis src/
+├── migrations/NNNN_description.sql
+├── templates/          # espace de noms Twig "@<id>"
+├── translations/fr/<id>.php
+└── Aide/fr/
+```
+
+- **Identifiant** : le nom du dossier. Les identifiants des modules officiels (`core`, `stock`, `caisse`, `adherents`, `messagerie`, `aide`, `dons`) sont refusés.
+- **Espace de noms** propre à l'auteur, jamais `PortailAsso\`. Le portail enregistre un chargeur limité à ce préfixe et à `src/`. Pas de Composer : un module tiers n'apporte pas de dépendance (à revoir au jalon 9).
+- **Aucun code n'est exécuté** avant l'acceptation par un administrateur, qui redonne son mot de passe. Jusque-là, seuls `module.json` et `icone.svg` sont lus : dans `module.json`, préférez donc un **nom et une description en texte** plutôt que des clés de traduction. L'acceptation vaut pour une **version** ; changer `version` demande une nouvelle acceptation.
+- **Signature** : générez une fois votre paire de clés (`php bin/catalogue cles`), puis signez le dossier à chaque publication :
+
+  ```bash
+  php bin/catalogue signer-module extensions/<id>
+  ```
+
+  `signature.json` liste l'empreinte de chaque fichier et porte votre signature. Un fichier ajouté, retiré ou modifié rend le module « Non vérifié ». Donnez votre **clé publique** et son **empreinte** (`php bin/catalogue empreinte`) aux administrateurs, par votre site ou par courriel : en l'approuvant (onglet *Auteurs de confiance*), ils voient votre module « Vérifié ».
+- Exemple complet, utilisé par les tests : `tests/Fixtures/extensions/parrainage/`.
+

@@ -68,6 +68,7 @@ use PortailAsso\Core\Kernel\Http\Response;
 use PortailAsso\Core\Kernel\Http\Route;
 use PortailAsso\Core\Kernel\Http\RouteCollection;
 use PortailAsso\Core\Kernel\Http\SecurityHeadersMiddleware;
+use PortailAsso\Core\Kernel\Module\Extensions;
 use PortailAsso\Core\Kernel\Module\ModuleRegistry;
 use PortailAsso\Core\Service\ConservationDonnees;
 use PortailAsso\Core\Service\EvenementsDiffuses;
@@ -101,7 +102,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.12.0';
+    public const VERSION = '1.13.0';
 
     private readonly Container $conteneur;
 
@@ -198,7 +199,11 @@ final class Kernel
         $c->instance(FichierLogger::class, $logger);
         $c->instance(LoggerInterface::class, $logger);
 
-        $c->definir(Traducteur::class, static fn (): Traducteur => new Traducteur($racine.'/translations', $config->chaine('app.langue', 'fr')));
+        $c->definir(Traducteur::class, static fn (Container $c): Traducteur => new Traducteur(
+            $racine.'/translations',
+            $config->chaine('app.langue', 'fr'),
+            $c->estConstruit(ModuleRegistry::class) ? $c->get(ModuleRegistry::class)->dossiersTraductions() : [],
+        ));
         $c->definir(RouteCollection::class, static fn (): RouteCollection => new RouteCollection());
         $c->definir(Connexion::class, static fn (): Connexion => Connexion::depuisConfig($config));
         // Encaisser depuis un module (vente…) : sans module de caisse, rien n'est proposé.
@@ -237,6 +242,8 @@ final class Kernel
 
         // Modules : découverte, activation selon la base (ou la configuration), services et routes.
         $registre = $this->registreFourni ?? ModuleRegistry::decouvrir($racine.'/src/Modules');
+        // Modules d'autres auteurs (extensions/, ADR 0037) : chargés seulement une fois acceptés.
+        $registre->ajouterExtensions(new Extensions($racine.'/extensions'), $this->tiersAcceptes($c), false !== $this->config->get('modules.tiers', true));
         $this->modulesRefuses = $registre->activer($this->modulesDemandes($c), self::VERSION);
         foreach ($this->modulesRefuses as $id => $raison) {
             $logger->warning('Module "{module}" non activé : {raison}', ['module' => $id, 'raison' => $raison]);
@@ -333,6 +340,33 @@ final class Kernel
                 $r->get('/install', [InstallationController::class, 'afficher'], ['nom' => 'core.installation', 'public' => true]);
                 $r->post('/install', [InstallationController::class, 'traiter'], ['nom' => 'core.installation.traiter', 'public' => true]);
             }, [], 'core');
+        }
+    }
+
+    /**
+     * Modules tiers acceptés par un administrateur (table `modules`, ADR 0037).
+     *
+     * @return array<string, string> id => version acceptée
+     */
+    private function tiersAcceptes(Container $c): array
+    {
+        if (!$this->config->estInstallee() || '' === $this->config->chaine('db.dsn')) {
+            return [];
+        }
+        try {
+            $connexion = $c->get(Connexion::class);
+            if (!$connexion->tableExiste('modules')) {
+                return [];
+            }
+
+            $acceptes = [];
+            foreach ($connexion->pdo()->query("SELECT id, tiers_accepte_version FROM modules WHERE origine = 'tiers' AND tiers_accepte_le IS NOT NULL")->fetchAll(\PDO::FETCH_NUM) as [$id, $version]) {
+                $acceptes[(string) $id] = (string) $version;
+            }
+
+            return $acceptes;
+        } catch (\PDOException) {
+            return [];
         }
     }
 
@@ -450,6 +484,14 @@ final class Kernel
             }
             // Page Modules (docs/specifications/modules.md §5 à §7) : activer ou désactiver un module, après confirmation.
             $modules = ['permission' => PermissionsNoyau::MODULES_GERER];
+            $r->get('/admin/parametres/modules/lot', [ModulesController::class, 'confirmerLot'], ['nom' => 'core.modules.lot'] + $modules);
+            $r->post('/admin/parametres/modules/lot', [ModulesController::class, 'appliquerLot'], ['nom' => 'core.modules.lot.appliquer'] + $modules);
+            $r->get('/admin/parametres/modules/auteurs', [ModulesController::class, 'auteurs'], ['nom' => 'core.modules.auteurs'] + $modules);
+            $r->post('/admin/parametres/modules/auteurs', [ModulesController::class, 'ajouterAuteur'], ['nom' => 'core.modules.auteurs.ajouter'] + $modules);
+            $r->post('/admin/parametres/modules/auteurs/{id:\d+}/retirer', [ModulesController::class, 'retirerAuteur'], ['nom' => 'core.modules.auteurs.retirer'] + $modules);
+            $r->get('/admin/parametres/modules/{id:[a-z][a-z0-9_]{1,29}}/details', [ModulesController::class, 'details'], ['nom' => 'core.modules.details'] + $modules);
+            $r->get('/admin/parametres/modules/{id:[a-z][a-z0-9_]{1,29}}/accepter', [ModulesController::class, 'confirmerAcceptation'], ['nom' => 'core.modules.accepter'] + $modules);
+            $r->post('/admin/parametres/modules/{id:[a-z][a-z0-9_]{1,29}}/accepter', [ModulesController::class, 'accepter'], ['nom' => 'core.modules.accepter.confirmer'] + $modules);
             foreach (['activer' => 'Activation', 'desactiver' => 'Desactivation'] as $action => $nom) {
                 $r->get('/admin/parametres/modules/{id:[a-z][a-z0-9_]{1,29}}/'.$action, [ModulesController::class, 'confirmer'.$nom], ['nom' => 'core.modules.'.$action] + $modules);
                 $r->post('/admin/parametres/modules/{id:[a-z][a-z0-9_]{1,29}}/'.$action, [ModulesController::class, $action], ['nom' => 'core.modules.'.$action.'.confirmer'] + $modules);

@@ -43,6 +43,7 @@ final class Manifeste
         public readonly ?string $espaceDeNoms = null,
         public readonly ?string $clePublique = null,
         public readonly ?string $dossier = null,
+        public readonly ?string $descriptionLongue = null,
     ) {
     }
 

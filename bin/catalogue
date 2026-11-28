@@ -12,11 +12,13 @@ declare(strict_types=1);
  *   php bin/catalogue signer catalogue.json [--fichier CHEMIN]
  *   php bin/catalogue verifier catalogue.json [--cle-publique BASE64]
  *   php bin/catalogue empreinte [--cle-publique BASE64]
+ *   php bin/catalogue signer-module extensions/<id> [--fichier CHEMIN]   (auteurs de modules tiers)
  *
  * Phrase secrète : demandée au clavier (sans écho), ou variable PORTAIL_CATALOGUE_PHRASE.
  */
 
 use PortailAsso\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use PortailAsso\Core\Infrastructure\Catalogue\SignatureModule;
 
 if (PHP_SAPI !== 'cli') {
     exit(1);
@@ -28,6 +30,7 @@ if (is_file($racine.'/vendor/autoload.php')) {
 } else {
     // Utilisable depuis un simple clone du dépôt, sans « composer install ».
     require $racine.'/src/Core/Infrastructure/Catalogue/SignatureCatalogue.php';
+    require $racine.'/src/Core/Infrastructure/Catalogue/SignatureModule.php';
 }
 
 /** @return array{0: list<string>, 1: array<string, string|true>} */
@@ -176,6 +179,24 @@ try {
             catalogue_dire('✓ Signature valide (clé '.SignatureCatalogue::empreinte($cle).').');
             exit(0);
 
+        case 'signer-module':
+            $dossier = rtrim($arguments[1] ?? catalogue_echec('Indiquez le dossier du module : php bin/catalogue signer-module extensions/<id>'), '/\\');
+            $manifeste = json_decode((string) @file_get_contents($dossier.'/module.json'), true);
+            if (!is_array($manifeste) || !is_string($manifeste['id'] ?? null) || !is_string($manifeste['version'] ?? null)) {
+                catalogue_echec($dossier.'/module.json absent ou sans id ni version.');
+            }
+            $fichierCle = @file_get_contents(catalogue_fichier_cle($options));
+            if (false === $fichierCle) {
+                catalogue_echec('Clé privée introuvable : '.catalogue_fichier_cle($options).' (php bin/catalogue cles pour la créer)');
+            }
+            $contenu = SignatureModule::signer($dossier, $manifeste['id'], $manifeste['version'], $fichierCle, catalogue_phrase('Phrase secrète : '));
+            file_put_contents($dossier.'/'.SignatureModule::FICHIER, $contenu);
+            $nombre = count(SignatureModule::empreintes($dossier));
+            catalogue_dire(sprintf('✓ %s/%s écrit : %d fichier(s) signé(s) pour %s %s.', $dossier, SignatureModule::FICHIER, $nombre, $manifeste['id'], $manifeste['version']));
+            catalogue_dire('  Toute modification ultérieure d\'un fichier du module demande de signer à nouveau.');
+            catalogue_dire('  Donnez votre clé publique et son empreinte aux administrateurs : php bin/catalogue empreinte');
+            exit(0);
+
         case 'empreinte':
             $cle = is_string($options['cle-publique'] ?? null) ? $options['cle-publique'] : catalogue_cle_publique_du_noyau($racine);
             if (null === $cle && is_file(catalogue_fichier_cle($options))) {
@@ -201,6 +222,8 @@ try {
                                 Vérifie avec la clé publique de src/Core/noyau.json (ou celle indiquée)
                   php bin/catalogue empreinte [--cle-publique BASE64]
                                 Affiche la clé publique et son empreinte
+                  php bin/catalogue signer-module extensions/<id> [--fichier CHEMIN]
+                                Auteur d'un module tiers : signe tous ses fichiers (signature.json)
                 TXT);
             exit('aide' === $commande ? 0 : 1);
     }

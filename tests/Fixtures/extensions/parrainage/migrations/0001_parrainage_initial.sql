@@ -1,0 +1,6 @@
+CREATE TABLE `parrainage_liens` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `filleul_id` BIGINT UNSIGNED NOT NULL,
+    `parrain_id` BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

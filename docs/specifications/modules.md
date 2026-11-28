@@ -117,13 +117,14 @@ Règles :
 - Activer un module **tiers** demande une **réauthentification** et une case à cocher : « Je comprends que ce module aura accès à toutes les données du portail ». L'acceptation est journalisée.
 - Les clés d'auteur approuvées sont gérées dans Paramètres → Modules → Auteurs de confiance (ajout d'une clé publique Ed25519, empreinte affichée, retrait). Approuver une clé est journalisé.
 - La vérification de signature et l'installation par téléversement d'archive relèvent du jalon 9. Dans ce jalon, un module tiers arrive par dépôt de fichiers (FTP, Git) dans `extensions/`. Il apparaît alors **inactif**, avec son niveau de confiance.
-- Une constante de configuration `MODULES_TIERS = false` masque et refuse tout module de `extensions/` (pour les hébergeurs prudents).
+- Une option de configuration (`'modules' => ['tiers' => false]` dans `var/config.php`, phase 43) refuse tout module de `extensions/` : ils restent affichés, jamais chargés (pour les hébergeurs prudents).
+- **Réalisé en phase 43** : l'acceptation vaut pour une version (une nouvelle version demande une nouvelle acceptation) ; « Vérifié » repose sur `signature.json` (empreintes de tous les fichiers, signées par `bin/catalogue signer-module`).
 
 ### 4.2. Emplacement et chargement des modules tiers
 
 - Les modules tiers vivent dans **`extensions/<id>/`**, à la racine, hors de `src/`. Une mise à jour du noyau (remplacement de `src/`) ne les efface donc jamais. Les fichiers `.htaccess` fournis interdisent l'accès web à `extensions/`, comme pour `src/`.
 - Pas de Composer sur l'hébergement cible : le noyau enregistre un **chargeur PSR-4 minimal** pour chaque module tiers actif, à partir de `espace_de_noms` → `extensions/<id>/src/`. Un module tiers ne peut pas apporter de dépendance Composer dans ce jalon (à reconsidérer au jalon 9).
-- Ses migrations, gabarits, traductions, aide et ressources publiques suivent la même structure qu'un module officiel. Les ressources publiques sont copiées dans `public/assets/modules/<id>/` à l'activation.
+- Ses migrations, gabarits, traductions et aide sont rangés dans son propre dossier (`extensions/<id>/migrations`, `templates`, `translations`, `Aide`). La copie de ses ressources publiques vers `public/assets/modules/<id>/` est **reportée au jalon 9**, avec l'installation d'archives.
 - **Identifiants réservés** : les identifiants des modules officiels existants et annoncés (`stock`, `caisse`, `adherents`, `messagerie`, `aide`, `dons`, `core`) sont refusés pour un module tiers, ce qui évite les collisions de tables et de permissions. La liste vit dans le noyau et le catalogue officiel peut l'étendre.
 
 ---
@@ -245,7 +246,7 @@ Chaque activation, désactivation, approbation de clé d'auteur et acceptation d
 
 - *(Phase 43.)* Une case de sélection par carte et une case « Tout sélectionner ». La barre propose **Activer** et **Désactiver** (puis **Mettre à jour** au jalon 9).
 - Le lot est validé d'un bloc : l'ordre suit les dépendances (`ModuleRegistry::activer()`), et une seule confirmation réunit les conséquences de tous les modules. Pour un lot qui contient un module tiers, la réauthentification est demandée une seule fois.
-- Le résultat est affiché module par module (activé, refusé avec sa raison).
+- Le résultat est affiché module par module (activé, refusé avec sa raison). **Réalisé en phase 43** : un message de synthèse ; les modules tiers pas encore acceptés sont **écartés du lot** et s'acceptent un par un (une acceptation demande le mot de passe et ne charge le module qu'à la requête suivante).
 - Le tout est un simple formulaire `POST` avec jeton CSRF et fonctionne sans JavaScript.
 
 ---

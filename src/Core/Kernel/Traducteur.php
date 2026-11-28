@@ -14,9 +14,14 @@ final class Traducteur
     /** @var array<string, array<string, mixed>> composant => tableau */
     private array $catalogues = [];
 
+    /**
+     * @param array<string, string> $dossiersComposants composant => dossier de traductions propre
+     *                                                  (modules tiers : extensions/<id>/translations)
+     */
     public function __construct(
         private readonly string $dossier,
         private readonly string $langue = 'fr',
+        private readonly array $dossiersComposants = [],
     ) {
     }
 
@@ -73,7 +78,7 @@ final class Traducteur
     private function catalogue(string $composant): array
     {
         if (!isset($this->catalogues[$composant])) {
-            $fichier = sprintf('%s/%s/%s.php', rtrim($this->dossier, '/'), $this->langue, $composant);
+            $fichier = sprintf('%s/%s/%s.php', rtrim($this->dossiersComposants[$composant] ?? $this->dossier, '/'), $this->langue, $composant);
             $this->catalogues[$composant] = [];
             if (is_file($fichier)) {
                 $lu = require $fichier;

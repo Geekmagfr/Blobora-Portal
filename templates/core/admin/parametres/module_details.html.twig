@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{# Détails d'un module, en page simple (sans JavaScript, adresse partageable) — docs/specifications/modules.md §6. #}
+{% set fil_suite = ['core.parametres.pages.modules.titre'] %}
+{% block titre %}{{ t(m.nom) }} — {{ t('core.modules.boutons.details') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('core.modules.details.titre', {module: t(m.nom)}) }}</h1>
+{% include 'admin/parametres/_module_details.html.twig' %}
+<p class="actions"><a class="bouton bouton--secondaire" href="/admin/parametres/modules#module-{{ m.id }}"><span aria-hidden="true">←</span> {{ t('core.modules.details.retour') }}</a></p>
+{% endblock %}

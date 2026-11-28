@@ -22,6 +22,12 @@ final class ModuleRegistry
     /** @var array<string, list<string>> dossier en minuscules => erreurs : modules écartés à la découverte (manifeste invalide) */
     private array $indisponibles = [];
 
+    /** @var array<string, Manifeste> modules tiers chargés (acceptés), par identifiant */
+    private array $tiers = [];
+
+    /** @var array<string, array{manifeste: Manifeste, raison: ?string, version_acceptee?: string}> modules tiers connus par leur manifeste mais non chargés */
+    private array $tiersNonCharges = [];
+
     /** @param iterable<ModuleInterface> $modules */
     public function __construct(iterable $modules = [])
     {
@@ -172,6 +178,74 @@ final class ModuleRegistry
 
         // « 2 » et « 2.0.0 » sont la même version : on complète à trois nombres.
         return implode('.', array_pad(\array_slice($parties, 0, 3), 3, '0'));
+    }
+
+    /**
+     * Ajoute les modules de `extensions/` (ADR 0037) : seuls ceux que l'administrateur a acceptés
+     * sont chargés ; les autres ne sont connus que par leur manifeste (aucun code exécuté).
+     *
+     * @param array<string, string> $acceptes id => version acceptée : une autre version n'est pas chargée
+     */
+    public function ajouterExtensions(Extensions $extensions, array $acceptes, bool $autorisees): void
+    {
+        foreach ($extensions->erreurs() as $dossier => $erreurs) {
+            $this->indisponibles[$dossier] = $erreurs;
+        }
+        foreach ($extensions->manifestes() as $id => $manifeste) {
+            if (isset($this->disponibles[$id])) {
+                $this->indisponibles[$id] = ['identifiant déjà utilisé par un autre module'];
+                continue;
+            }
+            if (!$autorisees) {
+                $this->tiersNonCharges[$id] = ['manifeste' => $manifeste, 'raison' => 'modules d\'autres auteurs désactivés par la configuration (modules.tiers)'];
+                continue;
+            }
+            if (!isset($acceptes[$id])) {
+                $this->tiersNonCharges[$id] = ['manifeste' => $manifeste, 'raison' => null];
+                continue;
+            }
+            if ($acceptes[$id] !== $manifeste->version) {
+                // Code modifié depuis l'acceptation : rien n'est exécuté avant une nouvelle acceptation.
+                $this->tiersNonCharges[$id] = ['manifeste' => $manifeste, 'raison' => null, 'version_acceptee' => $acceptes[$id]];
+                continue;
+            }
+            try {
+                $this->enregistrer($extensions->charger($id));
+                $this->tiers[$id] = $manifeste;
+            } catch (\Throwable $e) {
+                $this->tiersNonCharges[$id] = ['manifeste' => $manifeste, 'raison' => $e->getMessage()];
+            }
+        }
+    }
+
+    public function estTiers(string $id): bool
+    {
+        return isset($this->tiers[$id]) || isset($this->tiersNonCharges[$id]);
+    }
+
+    /** @return array<string, array{manifeste: Manifeste, raison: ?string, version_acceptee?: string}> modules tiers non chargés (non acceptés, ou en erreur) */
+    public function tiersNonCharges(): array
+    {
+        return $this->tiersNonCharges;
+    }
+
+    /**
+     * Dossiers de traductions propres des modules chargés (modules tiers acceptés, actifs ou non :
+     * leur nom s'affiche sur la page Modules).
+     *
+     * @return array<string, string> composant => dossier
+     */
+    public function dossiersTraductions(): array
+    {
+        $dossiers = [];
+        foreach ($this->disponibles as $module) {
+            $dossier = $module->dossierTraductions();
+            if (null !== $dossier) {
+                $dossiers[$module->id()] = $dossier;
+            }
+        }
+
+        return $dossiers;
     }
 
     /** @return array<string, list<string>> modules écartés à la découverte : id présumé => erreurs du manifeste */

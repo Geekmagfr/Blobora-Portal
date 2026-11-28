@@ -24,7 +24,7 @@ abstract class ModuleAbstrait implements ModuleInterface
     public function manifeste(): ?Manifeste
     {
         if (!$this->manifesteLu) {
-            $this->manifeste = LecteurManifeste::dansDossier($this->dossierModule());
+            $this->manifeste = LecteurManifeste::dansDossier($this->dossierRacine());
             $this->manifesteLu = true;
         }
 
@@ -161,41 +161,69 @@ abstract class ModuleAbstrait implements ModuleInterface
         return [];
     }
 
+    /*
+     * Deux dispositions (docs/DEVELOPPER_UN_MODULE.md) :
+     * - module officiel : src/Modules/<Nom>/{module.json, Module.php, Aide/} ; migrations, gabarits
+     *   et traductions dans les dossiers communs du projet (migrations/<id>, templates/modules/<id>,
+     *   translations/) ;
+     * - module tiers (ADR 0037) : extensions/<id>/{module.json, src/Module.php, Aide/, migrations/,
+     *   templates/, translations/, public/}, tout dans son propre dossier.
+     */
+
     public function dossierMigrations(): ?string
     {
-        $dossier = $this->racineProjet().'/migrations/'.$this->id();
+        $dossier = $this->estExtension() ? $this->dossierRacine().'/migrations' : $this->racineProjet().'/migrations/'.$this->id();
 
         return is_dir($dossier) ? $dossier : null;
     }
 
     public function dossierTemplates(): ?string
     {
-        $dossier = $this->racineProjet().'/templates/modules/'.$this->id();
+        $dossier = $this->estExtension() ? $this->dossierRacine().'/templates' : $this->racineProjet().'/templates/modules/'.$this->id();
 
         return is_dir($dossier) ? $dossier : null;
     }
 
     public function dossierTraductions(): ?string
     {
-        return null;
+        $dossier = $this->dossierRacine().'/translations';
+
+        return $this->estExtension() && is_dir($dossier) ? $dossier : null;
     }
 
     public function dossierAide(): ?string
     {
-        $dossier = \dirname((string) (new \ReflectionClass($this))->getFileName()).'/Aide';
+        $dossier = $this->dossierRacine().'/Aide';
 
         return is_dir($dossier) ? $dossier : null;
     }
 
-    /** Dossier du module : celui de sa classe Module.php. */
+    /** Dossier de la classe Module.php. */
     protected function dossierModule(): string
     {
         return \dirname((string) (new \ReflectionClass($this))->getFileName());
     }
 
+    /** Dossier qui porte module.json : celui de Module.php (officiel) ou son parent (extensions/<id>/src/Module.php). */
+    protected function dossierRacine(): string
+    {
+        $dossier = $this->dossierModule();
+        if (!is_file($dossier.'/module.json') && 'src' === basename($dossier) && is_file(\dirname($dossier).'/module.json')) {
+            return \dirname($dossier);
+        }
+
+        return $dossier;
+    }
+
+    /** Vrai pour un module tiers rangé dans extensions/<id>/. */
+    protected function estExtension(): bool
+    {
+        return $this->dossierRacine() !== $this->dossierModule();
+    }
+
     private function manifesteObligatoire(): Manifeste
     {
-        return $this->manifeste() ?? throw new ManifesteInvalide($this->dossierModule().'/module.json', ['fichier absent : un module déclare son identité dans module.json']);
+        return $this->manifeste() ?? throw new ManifesteInvalide($this->dossierRacine().'/module.json', ['fichier absent : un module déclare son identité dans module.json']);
     }
 
     protected function racineProjet(): string

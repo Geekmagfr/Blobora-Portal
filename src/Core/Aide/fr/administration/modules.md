@@ -3,9 +3,9 @@ titre: Activer et désactiver les modules
 resume: La page Modules : une carte par module, son rôle, son auteur, qui y a accès, et l'activation ou la désactivation avec leurs conséquences.
 ordre: 35
 role_min: admin
-routes: [core.parametres.modules, core.modules.activer, core.modules.desactiver]
+routes: [core.parametres.modules, core.modules.activer, core.modules.desactiver, core.modules.details, core.modules.lot]
 mots_cles: [modules, extensions, activer, désactiver, dépendance, version, auteur, configurer, documentation]
-voir_aussi: [core.administration.parametres-modules, core.administration.catalogue-versions]
+voir_aussi: [core.administration.modules-tiers, core.administration.parametres-modules, core.administration.catalogue-versions]
 ---
 **Administration → Paramètres généraux → Modules** présente une **carte par module**, à la manière de la page Extensions de Paheko.
 
@@ -14,7 +14,7 @@ voir_aussi: [core.administration.parametres-modules, core.administration.catalog
 - **L'icône, le nom et une phrase** qui dit à quoi sert le module.
 - **Les pastilles** :
   - **Actif** ou **Inactif** ;
-  - **Officiel** pour un module livré avec le portail ;
+  - **Officiel** pour un module livré avec le portail. Un module d'un autre auteur porte **Vérifié** ou **Non vérifié** : voir l'article sur les modules d'autres auteurs ;
   - **Indisponible** quand le module ne peut pas être activé, avec la raison écrite sur la carte : fichier de description invalide, portail trop ancien…
 - **Par…** : l'auteur du module, avec un lien vers son site.
 - **La version** installée.
@@ -32,7 +32,9 @@ En haut de la page, la carte du **portail** donne sa version et mène aux **Nouv
 | **Ouvrir** | mène à l'espace du module (module actif) |
 | **Configurer** | mène aux réglages du module ; pour le Stock, à ses référentiels |
 | **Documentation** | ouvre l'aide du module. Pour un module **inactif**, seule sa **présentation** s'ouvre, pour vous aider à décider de l'activer ; son aide complète apparaît une fois le module activé |
+| **Détails** | ouvre la fiche complète du module, décrite plus bas |
 | **Activer** / **Désactiver** | voir ci-dessous |
+| **Accepter…** | pour un module d'un autre auteur pas encore accepté : voir l'article dédié |
 
 ## Activer un module
 
@@ -55,3 +57,27 @@ En haut de la page, la carte du **portail** donne sa version et mène aux **Nouv
 :::
 
 Chaque activation et chaque désactivation est notée dans le **journal**, avec votre nom.
+
+## Les détails d'un module
+
+**Détails** ouvre une fiche en sections, dans une fenêtre au-dessus de la page. Sans JavaScript, la fiche s'ouvre comme une page ordinaire.
+
+- **Présentation** : description, auteur, licence, niveau de confiance, liens (code source, signaler un problème…).
+- **Version** : version installée, dates d'installation, d'activation ou de désactivation, et d'acceptation pour un module d'un autre auteur.
+- **Dépendances** : ce dont le module a besoin, et qui a besoin de lui.
+- **Ce que le module ajoute** :
+  - espace, menus, tuiles et « À faire » de l'accueil, actions rapides ;
+  - tâches automatiques, avec leur dernière exécution ;
+  - événements, contenus publics, commandes.
+- **Droits** : chaque permission du module et les rôles qui l'ont.
+- **Données** : préfixe de ses tables, mises à jour de la base appliquées ou en attente, corbeille, champs personnalisés, démonstration.
+- **Confidentialité** : services extérieurs contactés (Paheko, Nextcloud…).
+
+## Agir sur plusieurs modules à la fois
+
+1. Cochez les modules voulus, ou cochez **Tout sélectionner**.
+2. Choisissez **Activer** ou **Désactiver**, puis **Appliquer aux modules cochés**.
+3. Une seule page de confirmation réunit tout : les modules activés ou désactivés en plus à cause des dépendances, et tout ce qui va disparaître.
+
+Un module d'un autre auteur pas encore accepté est écarté du lot : il s'accepte une première fois seul, avec votre mot de passe.
+

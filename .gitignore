@@ -7,6 +7,11 @@
 !/var/.gitkeep
 !/var/.htaccess
 
+# Modules d'autres auteurs installés localement (jamais dans le dépôt du portail)
+/extensions/*
+!/extensions/README.md
+!/extensions/.htaccess
+
 # Environnements
 .env
 .env.*

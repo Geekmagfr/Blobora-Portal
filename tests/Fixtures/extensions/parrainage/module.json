@@ -1,0 +1,15 @@
+{
+    "id": "parrainage",
+    "version": "0.3.0",
+    "nom": "parrainage.module.nom",
+    "description": "Associer un nouvel adhérent à un parrain et suivre ses premières séances d'atelier.",
+    "description_longue": "Module d'exemple des tests de portail-asso : un auteur extérieur, un espace, une permission, une table.",
+    "icone": "icone.svg",
+    "auteur": { "nom": "La Rustine", "url": "https://larustine.example" },
+    "licence": "AGPL-3.0-or-later",
+    "noyau": ">=1.13 <2",
+    "contrat": 1,
+    "liens": { "documentation": "https://larustine.example/parrainage" },
+    "services_externes": [],
+    "espace_de_noms": "Rustine\\Parrainage\\"
+}
