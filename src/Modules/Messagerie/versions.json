@@ -1,0 +1,32 @@
+[
+    {
+        "version": "1.5.0",
+        "date": "2026-11-28",
+        "notes": "Notes de version affichées dans le panneau Détails de la page Modules."
+    },
+    {
+        "version": "1.4.0",
+        "date": "2026-11-28",
+        "notes": "Présentation du module, lisible depuis la page Modules même quand il est désactivé."
+    },
+    {
+        "version": "1.3.0",
+        "date": "2026-11-28",
+        "notes": "Fiche d'identité du module (module.json) et icône dessinée, à la place de l'émoji."
+    },
+    {
+        "version": "1.2.0",
+        "date": "2026-11-27",
+        "notes": "Nextcloud Talk affiché dans le portail, avec réglage et vérification de l'affichage."
+    },
+    {
+        "version": "1.1.0",
+        "date": "2026-11-26",
+        "notes": "Espace Messagerie dans le menu et action rapide « Ouvrir la messagerie »."
+    },
+    {
+        "version": "1.0.0",
+        "date": "2026-11-26",
+        "notes": "Lien avec Nextcloud Talk : diffusion automatique des événements de l'atelier."
+    }
+]

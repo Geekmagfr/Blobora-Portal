@@ -102,7 +102,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.13.0';
+    public const VERSION = '1.14.0';
 
     private readonly Container $conteneur;
 

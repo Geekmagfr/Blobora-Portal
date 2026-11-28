@@ -92,5 +92,18 @@
         <p class="note">{{ t('core.modules.details.privacy') }}</p>
     </details>
 
+    <details>
+        <summary>{{ t('core.modules.details.sections.notes') }}{% if m.notes_version is not empty %} <span class="module-details__compte">({{ m.notes_version|length }})</span>{% endif %}</summary>
+        {% if m.notes_version is not empty %}
+            <ol class="notes-version">
+                {% for n in m.notes_version %}
+                    <li><strong>{{ t('core.modules.details.notes.version', {version: n.version}) }}</strong> <span class="notes-version__date">({{ n.date|date('d/m/Y') }})</span> — {{ n.notes }}</li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p>{{ m.notes_erreur ? t('core.modules.details.notes.illisibles') : t('core.modules.details.notes.aucune') }}</p>
+        {% endif %}
+    </details>
+
     {% if not m.charge %}<p class="alerte alerte--info">{{ t('core.modules.details.non_charge') }}</p>{% endif %}
 </div>

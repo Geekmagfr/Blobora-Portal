@@ -15,7 +15,7 @@ voir_aussi: [core.administration.maintenance-demo, core.administration.parametre
 
 Le catalogue est **un petit fichier**, `catalogue.json`. Il indique la dernière version du portail et de chaque module, avec la version du portail qu'elle demande et un résumé des nouveautés.
 
-Chaque portail installé le lit **une fois par jour**, par une tâche automatique, jamais pendant que vous travaillez. Si une version plus récente existe, la page **Paramètres généraux → Modules** l'annonce. **Rien n'est installé automatiquement** : la mise à jour reste votre décision. La lecture du catalogue arrive avec la version 1.14 ; cette page prépare son hébergement dès maintenant.
+Chaque portail installé le lit **une fois par jour**, par une tâche automatique, jamais pendant que vous travaillez. Si une version plus récente existe, la page **Paramètres généraux → Modules** l'annonce. **Rien n'est installé automatiquement** : la mise à jour reste votre décision. La lecture du catalogue arrive avec la version 1.15 ; cette page prépare son hébergement dès maintenant.
 
 ## Deux hébergements : le serveur du projet d'abord, GitHub en secours
 
@@ -44,7 +44,7 @@ Le dossier du sous-domaine ne contient que des **fichiers statiques** :
 
 Aucun PHP, aucune base de données, aucun secret. **La clé privée n'y est jamais.**
 
-À titre indicatif, le catalogue ressemble à ceci (son format exact est fixé avec la vérification, en version 1.14) :
+À titre indicatif, le catalogue ressemble à ceci (son format exact est fixé avec la vérification, en version 1.15) :
 
 ```json
 {
@@ -53,8 +53,8 @@ Aucun PHP, aucune base de données, aucun secret. **La clé privée n'y est jama
     "publie_le": "2026-12-05T10:00:00Z",
     "expire_le": "2027-01-04T10:00:00Z",
     "composants": {
-        "core": { "version": "1.14.0", "date": "2026-12-05", "nouveautes": "Vérification des versions disponibles." },
-        "stock": { "version": "1.9.0", "noyau": ">=1.14 <2", "date": "2026-12-05", "nouveautes": "…" }
+        "core": { "version": "1.15.0", "date": "2026-12-05", "nouveautes": "Vérification des versions disponibles." },
+        "stock": { "version": "1.9.0", "noyau": ">=1.15 <2", "date": "2026-12-05", "nouveautes": "…" }
     }
 }
 ```
@@ -283,8 +283,8 @@ php bin/catalogue verifier catalogue.json
 # 3. Déposer les deux fichiers sur le serveur du catalogue
 scp catalogue.json catalogue.json.sig votre-compte@votre-serveur:/var/www/portail-asso-catalogue/
 
-# 4. Les joindre à la version GitHub (secours) — remplacez v1.14.0 par la version publiée
-gh release upload v1.14.0 catalogue.json catalogue.json.sig --clobber
+# 4. Les joindre à la version GitHub (secours) — remplacez v1.15.0 par la version publiée
+gh release upload v1.15.0 catalogue.json catalogue.json.sig --clobber
 ```
 
 Ne modifiez plus `catalogue.json` après l'avoir signé : un seul octet changé (même une espace ou un retour à la ligne) rend la signature invalide.
@@ -304,4 +304,4 @@ Ne modifiez plus `catalogue.json` après l'avoir signé : un seul octet changé 
 
 **Le serveur du catalogue est éteint : que se passe-t-il ?** Les portails lisent le catalogue de secours sur GitHub. Rien d'autre ne change.
 
-**Une association peut-elle refuser la vérification ?** Oui, à partir de la version qui l'active (1.14) : la ligne `MISES_A_JOUR_VERIFIER = false` dans la configuration du portail coupe toute requête vers le catalogue. Les nouvelles versions ne sont alors plus annoncées.
+**Une association peut-elle refuser la vérification ?** Oui, à partir de la version qui l'active (1.15) : la ligne `MISES_A_JOUR_VERIFIER = false` dans la configuration du portail coupe toute requête vers le catalogue. Les nouvelles versions ne sont alors plus annoncées.

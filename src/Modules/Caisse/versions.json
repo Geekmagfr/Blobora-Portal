@@ -1,0 +1,37 @@
+[
+    {
+        "version": "1.5.0",
+        "date": "2026-11-28",
+        "notes": "Notes de version affichées dans le panneau Détails de la page Modules."
+    },
+    {
+        "version": "1.4.0",
+        "date": "2026-11-28",
+        "notes": "Présentation du module, lisible depuis la page Modules même quand il est désactivé."
+    },
+    {
+        "version": "1.3.0",
+        "date": "2026-11-28",
+        "notes": "Fiche d'identité du module (module.json) et icône dessinée, à la place de l'émoji."
+    },
+    {
+        "version": "1.2.1",
+        "date": "2026-11-28",
+        "notes": "La tâche d'envoi vers Paheko a son icône et un compte rendu rédigé."
+    },
+    {
+        "version": "1.2.0",
+        "date": "2026-11-27",
+        "notes": "Envoi des écritures vers la comptabilité Paheko, sans perte ni doublon."
+    },
+    {
+        "version": "1.1.0",
+        "date": "2026-11-27",
+        "notes": "L'annulation d'un encaissement se répercute sur la vente ou l'adhésion liée."
+    },
+    {
+        "version": "1.0.0",
+        "date": "2026-11-27",
+        "notes": "Encaissements numérotés, caisses, annulations, remises en banque, export comptable."
+    }
+]

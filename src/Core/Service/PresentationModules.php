@@ -11,6 +11,7 @@ use PortailAsso\Core\Infrastructure\Persistence\Connexion;
 use PortailAsso\Core\Infrastructure\Persistence\EtatModulesDepot;
 use PortailAsso\Core\Infrastructure\Persistence\Migrateur;
 use PortailAsso\Core\Kernel\Kernel;
+use PortailAsso\Core\Kernel\Module\LecteurVersions;
 use PortailAsso\Core\Kernel\Module\Manifeste;
 use PortailAsso\Core\Kernel\Module\ManifesteInvalide;
 use PortailAsso\Core\Kernel\Module\ModuleInterface;
@@ -99,7 +100,18 @@ final class PresentationModules
         } elseif (isset($registre->tiersNonCharges()[$id])) {
             $manifeste = $registre->tiersNonCharges()[$id]['manifeste'];
         }
+        $notes = [];
+        $notesErreur = false;
+        if (null !== $manifeste?->dossier) {
+            try {
+                $notes = LecteurVersions::dansDossier($manifeste->dossier);
+            } catch (ManifesteInvalide) {
+                $notesErreur = true;
+            }
+        }
         $details = $carte + [
+            'notes_version' => $notes,
+            'notes_erreur' => $notesErreur,
             'description_longue' => $manifeste?->descriptionLongue,
             'ajoute' => null,
             'droits' => null,

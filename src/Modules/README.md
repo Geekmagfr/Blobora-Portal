@@ -8,6 +8,7 @@ Le noyau découvre les modules au démarrage et n'active que ceux listés dans l
 src/Modules/<Nom>/
 ├── module.json         # identité : id, version, nom, description, icône, auteur, licence, noyau, contrat, dépendances
 ├── icone.svg           # icône unique du module (couleurs, viewBox carré, assainie à l'affichage)
+├── versions.json       # notes de version du module, de la plus récente à la plus ancienne
 ├── Module.php          # déclarations : routes, permissions, matrice, menu, widgets…
 ├── Http/               # contrôleurs du module
 ├── Domain/             # règles métier (ni HTTP, ni PDO, ni Twig)
