@@ -247,7 +247,7 @@ Elle repose sur une **paire de clés Ed25519** :
 | Clé | Rôle | Où elle vit |
 |---|---|---|
 | **Clé privée** | signe le catalogue | **sur votre poste uniquement**, dans `~/.blobora/catalogue-cle-privee.json`, chiffrée par une phrase secrète, plus une sauvegarde hors ligne |
-| **Clé publique** | vérifie la signature | dans `src/Core/noyau.json` (champ `cle_publique`), livrée avec chaque portail |
+| **Clé publique** | vérifie la signature | dans `src/Core/noyau.json` (champ `cle_publique`), livrée avec chaque portail depuis la version 1.17 ; empreinte du projet : **3791 2DB0 CF9B 8EBD 10D0 8707 5337 E79E** |
 
 ::: attention
 La clé privée ne va **jamais** sur le serveur du catalogue, ni dans GitHub (dépôt, secrets de GitHub Actions), ni dans un courriel ou une messagerie. Quiconque la possède, avec sa phrase secrète, peut annoncer une fausse version à tous les portails.

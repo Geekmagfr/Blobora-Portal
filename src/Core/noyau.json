@@ -18,5 +18,6 @@
     "catalogue": [
         "https://blobora.geekmag.fr/catalogue.json",
         "https://github.com/Geekmagfr/blobora/releases/latest/download/catalogue.json"
-    ]
+    ],
+    "cle_publique": "g858+bbY0pBYo4yorP7Tecw8+Tr/iyUh1lwBkKUUN9c="
 }

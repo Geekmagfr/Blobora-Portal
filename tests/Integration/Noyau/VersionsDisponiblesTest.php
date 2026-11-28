@@ -52,7 +52,7 @@ final class VersionsDisponiblesTest extends PortailInstalle
     private function configurer(array $misesAJour): void
     {
         $config = require $this->racine->chemin.'/var/config.php';
-        $config['mises_a_jour'] = $misesAJour;
+        $config['mises_a_jour'] = $misesAJour + ['verifier' => true];
         $this->racine->ecrireConfig($config);
     }
 

@@ -339,7 +339,8 @@ final class Kernel
             }
             $adresses = $config->get('mises_a_jour.catalogue', null === $noyau ? [] : $noyau->catalogue);
             $cle = $config->get('mises_a_jour.cle_publique', $noyau?->clePublique);
-            $verifier = $config->get('mises_a_jour.verifier', true);
+            // En test, rien ne part vers le vrai catalogue sauf si le test le demande.
+            $verifier = $config->get('mises_a_jour.verifier', Environnement::Test !== $config->environnement());
 
             return new VerificationVersions(
                 $c->get(ClientHttpInterface::class),

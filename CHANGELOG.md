@@ -24,6 +24,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
   - `php bin/catalogue generer` produit le catalogue (versions du dépôt, valable 30 jours), joint par la CI à chaque version ;
   - le mainteneur le signe sur son poste.
 - **Configuration** : `'mises_a_jour' => ['verifier' => false]` coupe la vérification.
+- Clé publique du projet livrée dans `noyau.json` (empreinte 3791 2DB0 CF9B 8EBD 10D0 8707 5337 E79E).
 - Migration `core/0017_catalogue_versions`.
 
 ### Phase 46 — Logo de Blobora et charte du nom (version 1.16.0)
