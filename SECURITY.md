@@ -65,6 +65,8 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
   - une personne ne gère que sa propre fiche, celle d'un autre demande `adherents.annuaire.gerer` ;
   - verrouillage optimiste.
 
+- **Icônes des modules** (phase 41) : un SVG n'est jamais inséré tel quel. `AssainisseurSvg` (liste blanche de balises de dessin et d'attributs ; couleurs limitées aux valeurs de couleur et à `url(#id)` internes) retire scripts, gestionnaires `on…`, `style`, liens et images externes, et refuse `DOCTYPE` et entités. `modules:verifier` fait échouer la CI si l'assainissement retire quoi que ce soit d'une icône livrée.
+
 ## 5. CSRF
 
 - Jeton par session sur **toute** requête modifiante (POST, PUT, PATCH, DELETE), formulaires classiques et requêtes htmx (en-tête).
@@ -131,6 +133,7 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 ## 12. Dépendances et chaîne de construction
 
 - Dépendances Composer minimales et justifiées ; `composer audit` dans la CI ; `league/oauth2-server` et ses dépendances (`lcobucci/jwt`, `defuse/php-encryption`, `league/uri`, `league/event`, interfaces PSR-7) ajoutées en phase 24 avec `nyholm/psr7` (ADR 0023) ; `vendor/` non commité, construit par GitHub Actions pour l'archive de distribution.
+- **Catalogue des versions** (ADR 0037) : signature Ed25519 (`sodium`, natif) ; clé privée sur le poste du mainteneur uniquement, chiffrée par phrase secrète (Argon2id + secretbox) par `bin/catalogue`, jamais sur un serveur ni dans GitHub (ni dépôt, ni secrets d'Actions) ; `bin/catalogue` est exclu de l'archive de distribution.
 - Versions de PHP supportées : ≥ 8.2, cible 8.4 ; les versions en fin de vie sont retirées du support à la version majeure suivante.
 
 ## 13. Vie privée

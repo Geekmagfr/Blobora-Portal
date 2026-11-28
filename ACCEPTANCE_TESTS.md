@@ -354,6 +354,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - tâches automatiques dans Maintenance : une carte par tâche (icône et titre comme les tuiles, pastille, compte rendu rédigé, moment et déclencheur), détail hébergeur replié ; une tâche réussie qui demande une action est « À regarder » et n'est pas relancée avant son intervalle ; le sommaire des Paramètres en donne l'état (AUTO) ;
   - sur le VPS : parcourir le sommaire et chaque sous-page sur téléphone et sur ordinateur, enregistrer un réglage, vérifier le message et la tuile mise à jour (VPS).
 
+## Gestion des modules (jalon 10, `docs/specifications/modules.md`)
+
+- **Phase 41** — manifestes et icônes, version 1.11.0 (`ManifesteTest`, `AssainisseurSvgTest`, `SignatureCatalogueTest`, `EtatModulesTest`) :
+  - chaque module et le noyau ont un `module.json` / `noyau.json` valide ; `ModuleAbstrait` y lit l'identifiant, le nom, la version et les dépendances ; `bin/console modules:verifier` est vert en CI et signale un manifeste incomplet, un contrat ou un noyau incompatible, une icône piégée, une traduction manquante (AUTO) ;
+  - les contraintes à plusieurs bornes (`>=1.11 <2`) sont comprises (AUTO) ;
+  - les émojis des modules sont remplacés par une icône SVG unique, assainie (aucun script, gestionnaire `on…`, style ni lien externe), dans le menu, la barre du bas, l'accueil, l'administration et l'aide (AUTO) ;
+  - table `modules` : reprise des modules actifs à la mise à jour, version notée après les migrations, activation et désactivation datées et journalisées ; la liste des modules actifs reste dans les paramètres (retour arrière vers 1.10 sans perte) (AUTO) ;
+  - `bin/catalogue` : clé privée chiffrée par phrase secrète, signature et vérification d'un fichier ; un octet changé invalide la signature (AUTO) ;
+  - article d'aide administrateur « Catalogue des versions : hébergement et signature », avec bouton Copier sur chaque bloc ; l'hôte virtuel fourni passe `apache2ctl configtest` avant et après l'obtention du certificat (AUTO pour l'article ; hôte virtuel testé sur Apache 2.4.58 pendant la phase) ;
+  - sur le VPS : icônes lisibles sur téléphone et ordinateur (menu, barre du bas, accueil, centre d'aide) ; bouton Copier de l'article (VPS).
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |
