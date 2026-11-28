@@ -293,7 +293,21 @@ Si Nextcloud et le portail sont sur le **même serveur** et que Nextcloud refuse
    - **Générer le secret du robot** : recopier aussitôt les trois commandes affichées (le secret n'est plus jamais montré) et les lancer sur le serveur Nextcloud — `talk:bot:install`, `talk:bot:list` pour le numéro du robot, `talk:bot:setup <numéro> <jeton>` pour chaque conversation destinataire (le jeton est la fin de l'adresse de la conversation, après `/call/`) ;
    - **Notifications** : cocher « Objet confié à l'atelier » et coller l'adresse de la conversation ;
    - **Message d'essai** pour vérifier.
-3. Les notifications partent juste après chaque enregistrement ; en cas d'échec (Nextcloud injoignable, robot non activé), la tâche « Envoi des notifications » réessaie toutes les 5 minutes pendant 24 h. Sur un mutualisé, le déclenchement par le serveur (cron) est conseillé, sinon les réessais n'ont lieu qu'aux passages d'un administrateur.
+3. **Talk affiché dans le portail** (phase 30, ADR 0028). Quand on touche « Messagerie », Talk s'ouvre **dans** le portail : l'en-tête et la barre du bas restent visibles. Il faut :
+   - **un domaine commun.** Nextcloud et le portail doivent être des sous-domaines du même domaine (`fichiers.lestransitionneurs.fr` et `leognanentransition.lestransitionneurs.fr`). Sinon, les navigateurs (Safari d'abord) bloquent les cookies de Nextcloud dans le cadre, et la connexion échoue ;
+   - **l'autorisation côté Nextcloud.** Par défaut, Nextcloud refuse d'être affiché dans un autre site (`frame-ancestors 'self'`), et aucun réglage de son interface ne le change. Dans la configuration Apache **du site Nextcloud** (bloc `<VirtualHost *:443>` de `fichiers…`), ajoutez ces lignes, en mettant l'adresse de **votre** portail ; Paramètres → Messagerie les affiche déjà remplies :
+     ```apache
+     <IfModule mod_headers.c>
+         Header edit Content-Security-Policy "frame-ancestors 'self'" "frame-ancestors 'self' https://leognanentransition.lestransitionneurs.fr"
+         Header always edit Content-Security-Policy "frame-ancestors 'self'" "frame-ancestors 'self' https://leognanentransition.lestransitionneurs.fr"
+     </IfModule>
+     ```
+     puis `sudo a2enmod headers && sudo apachectl configtest && sudo systemctl reload apache2`. Seul le portail est autorisé : les autres sites et les autres communautés ne voient aucun changement. L'en-tête `X-Frame-Options: SAMEORIGIN` de Nextcloud peut rester : les navigateurs l'ignorent dès que `frame-ancestors` est présent. La vue d'ensemble de sécurité de Nextcloud peut signaler l'en-tête modifié : c'est attendu.
+     Avec **nginx**, il faut remplacer l'en-tête au lieu de le modifier : `fastcgi_hide_header Content-Security-Policy;` puis `add_header Content-Security-Policy "<politique de Nextcloud avec frame-ancestors 'self' https://votre-portail>" always;`. La politique exacte se lit avec `curl -sI https://votre-nextcloud/index.php/login`.
+   - **la vérification.** Dans **Paramètres → Messagerie → Affichage dans le portail**, le bouton **Vérifier l'affichage dans le portail** lit les en-têtes de Nextcloud et dit si c'est bon.
+   - **(facultatif) le numéro du fournisseur**, à noter au même endroit : la colonne `ID` de `occ user_oidc:provider`. Avec lui, la connexion par le portail se fait toute seule dans le cadre, sans la page de connexion de Nextcloud.
+   - **l'autre choix**, au même endroit : « Le portail ouvre Nextcloud à la place de la page », comme avant la 1.4. Les notifications sur téléphone restent celles de l'application Nextcloud Talk.
+4. Les notifications partent juste après chaque enregistrement ; en cas d'échec (Nextcloud injoignable, robot non activé), la tâche « Envoi des notifications » réessaie toutes les 5 minutes pendant 24 h. Sur un mutualisé, le déclenchement par le serveur (cron) est conseillé, sinon les réessais n'ont lieu qu'aux passages d'un administrateur.
 
 ## 9. Sauvegarde et restauration
 

@@ -17,6 +17,16 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
      */
     public const FORM_ACTION = 'X-Portail-Form-Action';
 
+    /**
+     * En-tête interne (jamais envoyé) : origine d'une application connectée que
+     * la page affiche dans un cadre (Talk dans le portail, ADR 0028). Ajoute
+     * cette seule origine à « frame-src » et lui délègue caméra, micro, partage
+     * d'écran et plein écran ; le portail lui-même reste non encadrable.
+     */
+    public const CADRE = 'X-Portail-Cadre';
+
+    private const ORIGINE = '#^https?://[a-z0-9.-]+(:\d{1,5})?$#';
+
     public function __construct(private readonly bool $https = false)
     {
     }
@@ -27,7 +37,10 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
         $reponse = $suivant($requete->avecAttribut('csp_nonce', $nonce));
         $actionSupplementaire = $reponse->entete(self::FORM_ACTION);
         $reponse->sansEntete(self::FORM_ACTION);
-        $formAction = "form-action 'self'".(null !== $actionSupplementaire && 1 === preg_match('#^https?://[a-z0-9.-]+(:\d{1,5})?$#', $actionSupplementaire) ? ' '.$actionSupplementaire : '');
+        $formAction = "form-action 'self'".(null !== $actionSupplementaire && 1 === preg_match(self::ORIGINE, $actionSupplementaire) ? ' '.$actionSupplementaire : '');
+        $cadre = $reponse->entete(self::CADRE);
+        $reponse->sansEntete(self::CADRE);
+        $cadre = null !== $cadre && 1 === preg_match(self::ORIGINE, $cadre) ? $cadre : null;
 
         $csp = implode('; ', [
             "default-src 'self'",
@@ -36,6 +49,7 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
             "img-src 'self' data: blob:",
             "font-src 'self'",
             "connect-src 'self'",
+            "frame-src 'self'".(null !== $cadre ? ' '.$cadre : ''),
             "frame-ancestors 'none'",
             $formAction,
             "base-uri 'self'",
@@ -45,7 +59,8 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
         $reponse->avecEntete('Content-Security-Policy', $csp)
             ->avecEntete('X-Content-Type-Options', 'nosniff')
             ->avecEntete('Referrer-Policy', 'strict-origin-when-cross-origin')
-            ->avecEntete('Permissions-Policy', 'camera=(self), geolocation=(), microphone=()')
+            ->avecEntete('Permissions-Policy', null === $cadre ? 'camera=(self), geolocation=(), microphone=()'
+                : sprintf('camera=(self "%1$s"), microphone=("%1$s"), display-capture=("%1$s"), fullscreen=(self "%1$s"), autoplay=(self "%1$s"), geolocation=()', $cadre))
             ->avecEntete('Cross-Origin-Opener-Policy', 'same-origin');
 
         if (!$reponse->aEntete('X-Frame-Options')) {

@@ -254,6 +254,14 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - plusieurs photos envoyées d'un coup à la création et depuis la fiche ; galerie (compteur, vignettes, visionneuse) (AUTO) ;
   - au téléphone : barre d'enregistrement compacte, puces, aperçu de la désignation, visionneuse (glisser, flèches, Échap) ; axe-core sans violation (manuel) ; sur le VPS : photos prises avec l'appareil du téléphone (VPS).
 
+- **Phase 30 — Talk dans le portail** (`MessagerieTest`, `CadreNextcloudTest`) :
+  - `/messagerie` affiche Nextcloud dans un cadre, avec la barre du bas et un lien de secours (AUTO) ;
+  - seule l'origine de Nextcloud est dans `frame-src`, et seulement sur cette page ; micro et caméra lui sont délégués ; le portail reste non encadrable (AUTO) ;
+  - le numéro du fournisseur donne la connexion directe ; le réglage « onglet » redirige comme avant ; une saisie invalide est refusée (AUTO) ;
+  - la vérification lit les en-têtes de Nextcloud : refus, accord, injoignable (AUTO) ;
+  - contre un vrai Nextcloud 35 + `user_oidc`, en-tête modifié comme par Apache : cadre accepté et connexion automatique par le portail, en ordinateur et en téléphone (manuel) ;
+  - sur le VPS après les lignes Apache : Talk utilisable dans le portail, dans Edge, Chrome, Safari, sur iPhone et sur Android, appel audio compris (VPS).
+
 ## Jalon 7 — L'association tient ses comptes
 
 - **Phase 31 — Spécification** : `modules/adherents/SPECIFICATION.md` et ADR 0029–0030 relus et validés (DOC).
@@ -300,7 +308,8 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
   - exercice absent : erreur claire (AUTO) ;
   - suspension des envois (AUTO) ;
   - tâche de rattrapage après plus d'une heure (AUTO) ;
-  - sur le VPS : Paheko installé, vérification OK, encaissement visible dans Paheko (VPS)., à détailler ici au début de chaque phase. En résumé :
+  - sur le VPS : Paheko installé, vérification OK, encaissement visible dans Paheko (VPS).
+- **Synthèse du jalon** :
   - encaissement en ajout seul, sans trou de numérotation, même en concurrence ;
   - solde de caisse exact ;
   - dates d'adhésion exactes (12 mois glissants, renouvellement anticipé) ;

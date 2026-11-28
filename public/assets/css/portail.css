@@ -569,3 +569,17 @@ body:has(.barre-basse) .actions--collantes { bottom: var(--barre-basse-hauteur);
 .annuaire__texte { color: var(--couleur-attenue); font-size: .875rem; }
 .annuaire-fiche { text-align: center; }
 .annuaire-fiche__photo { width: 100%; max-width: 280px; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin: 0 auto 1rem; display: flex; }
+
+/* Talk dans le portail (phase 30, ADR 0028) : la page occupe tout l'espace entre l'en-tête et la barre du bas. */
+body:has(.cadre--plein) { height: 100vh; height: 100dvh; overflow: hidden; }
+body:has(.cadre--plein) .pied { display: none; }
+.cadre--plein { min-height: 0; }
+.cadre--plein .contenu, .cadre--navigation.cadre--plein .contenu { display: flex; flex-direction: column; max-width: none; margin: 0; padding: 0; min-height: 0; }
+.cadre--plein .contenu > .alerte { margin: .5rem; }
+.messagerie-integree { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.messagerie-integree__cadre { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+.messagerie-integree__secours { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin: 0; padding: .35rem .75rem; font-size: .8125rem; border-top: 1px solid var(--couleur-bordure); background: var(--couleur-fond); }
+@media (max-width: 47.99rem) {
+    .cadre--plein { padding-bottom: var(--barre-basse-hauteur); }
+    .messagerie-integree__secours .note { display: none; }
+}
