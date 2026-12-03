@@ -602,6 +602,8 @@ Alternative pour le développement et les tests : `docker compose up` (voir `INS
 
 Après remplacement des fichiers par une nouvelle version, l'application détecte l'écart de version, affiche un écran **Mettre à jour**, recommande une sauvegarde, exécute les migrations en attente et journalise. Les migrations sont rejouables en sécurité, jamais destructrices sans migration explicite documentée dans `CHANGELOG.md`.
 
+**Jalon 9 (phases 49 à 53)** : le portail et chacun de ses modules se mettent à jour **depuis l'interface**, d'un clic de l'administrateur, jamais automatiquement : archives authentifiées par le catalogue signé, sauvegarde de la base et du code, retour arrière automatique en cas d'échec et possible pendant 7 jours. Les modules officiels sont publiés séparément du noyau ; l'assistant d'installation télécharge ceux que l'on choisit. Détail : `docs/specifications/mises-a-jour.md` (ADR 0040, 0041). La procédure manuelle ci-dessus reste valable (installation par Git, mises à jour désactivées par la configuration).
+
 ### 22.3. Tâches planifiées
 
 L'hébergement mutualisé n'offre pas toujours de cron. Les tâches (purge de la corbeille, orphelins, calculs de retard, futurs rappels) sont déclenchées soit par un **cron externe** appelant `/cron/{jeton}`, soit de manière **paresseuse** à la connexion d'un gestionnaire si la dernière exécution date de plus de 24 h. Chaque exécution est journalisée.
