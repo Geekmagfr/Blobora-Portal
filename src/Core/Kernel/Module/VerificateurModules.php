@@ -52,6 +52,7 @@ final class VerificateurModules
 
         // Modules officiels
         $manifestes = [];
+        ModuleRegistry::enregistrerChargeur($this->racine.'/src/Modules'); // hors de Composer (ADR 0041)
         $fichiers = glob($this->racine.'/src/Modules/*/Module.php') ?: [];
         sort($fichiers);
         foreach ($fichiers as $fichier) {

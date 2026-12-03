@@ -30,6 +30,22 @@ final class Traducteur
     ) {
     }
 
+    /**
+     * Dossiers de traductions des modules officiels (src/Modules/<Nom>/translations, ADR 0041),
+     * pour les outils qui lisent le dépôt sans démarrer le noyau (vérifications, tests).
+     *
+     * @return array<string, string> composant => dossier
+     */
+    public static function dossiersModules(string $dossierModules): array
+    {
+        $dossiers = [];
+        foreach (glob(rtrim($dossierModules, '/').'/*/translations', \GLOB_ONLYDIR) ?: [] as $dossier) {
+            $dossiers[strtolower(basename(\dirname($dossier)))] = $dossier;
+        }
+
+        return $dossiers;
+    }
+
     /** @param \Closure(): Vocabulaire $source */
     public function definirVocabulaire(\Closure $source): void
     {

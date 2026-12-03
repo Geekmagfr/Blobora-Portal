@@ -46,6 +46,7 @@ final class ModuleRegistry
         if (!is_dir($dossierModules)) {
             return $registre;
         }
+        self::enregistrerChargeur($dossierModules);
         $dossiers = glob(rtrim($dossierModules, '/').'/*/Module.php') ?: [];
         sort($dossiers);
         foreach ($dossiers as $fichier) {
@@ -66,6 +67,37 @@ final class ModuleRegistry
         }
 
         return $registre;
+    }
+
+    /**
+     * Chargeur PSR-4 des modules officiels (ADR 0041) : Blobora\Modules\<Nom>\… → src/Modules/<Nom>/….
+     * L'archive de distribution ne met pas les modules dans la classmap de Composer : un module
+     * installé ou remplacé à part est ainsi toujours chargé depuis son dossier. En développement,
+     * autoload-dev de Composer fait de même (tests, PHPStan).
+     */
+    public static function enregistrerChargeur(string $dossierModules): void
+    {
+        static $enregistres = [];
+        $source = realpath($dossierModules);
+        if (false === $source || isset($enregistres[$source])) {
+            return;
+        }
+        $enregistres[$source] = true;
+        $prefixe = 'Blobora\\Modules\\';
+        spl_autoload_register(static function (string $classe) use ($prefixe, $source): void {
+            if (!str_starts_with($classe, $prefixe)) {
+                return;
+            }
+            $relatif = str_replace('\\', '/', substr($classe, \strlen($prefixe)));
+            if (1 !== preg_match('#^[A-Za-z0-9_/]+$#', $relatif) || str_contains($relatif, '..')) {
+                return;
+            }
+            $fichier = realpath($source.'/'.$relatif.'.php');
+            // Jamais en dehors de src/Modules/.
+            if (false !== $fichier && str_starts_with($fichier, $source.\DIRECTORY_SEPARATOR)) {
+                require_once $fichier;
+            }
+        });
     }
 
     public function enregistrer(ModuleInterface $module): void
