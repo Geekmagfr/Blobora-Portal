@@ -47,7 +47,8 @@ final class AssistantHttpTest extends TestCase
      */
     private function requete(string $methode, string $uri, array $post = []): Response
     {
-        $kernel = new Kernel($this->racine->chemin, Config::charger($this->racine->chemin.'/var', []), new ModuleRegistry());
+        // Jamais de réseau en test : l'assistant ne lit pas le vrai catalogue des versions.
+        $kernel = new Kernel($this->racine->chemin, Config::charger($this->racine->chemin.'/var', ['PORTAIL_MISES_A_JOUR_VERIFIER' => 'false']), new ModuleRegistry());
         if ([] !== $post) {
             $post['_jeton'] = self::JETON;
         }
