@@ -410,6 +410,20 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - aucune requête réseau pendant les requêtes de personnes, connexion comprise ; aucune quand la vérification est désactivée (AUTO) ;
   - le catalogue produit par `bin/catalogue generer` se relit (AUTO) ; signature et publication réelles sur `blobora.geekmag.fr` (VPS, après création de la clé du projet).
 
+## Jalon 11 — Le portail de la famille
+
+### Phase 54 — Courriels du noyau (1.19.0, ADR 0042)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 54.1 | Paramètres généraux → Courriels réservé à l'administrateur (403 pour un Gestionnaire, lecture et écriture) | AUTO |
+| 54.2 | Mot de passe SMTP chiffré en base, jamais réaffiché, absent du journal (même chiffré) ; l'enregistrer sans le retaper le garde ; « Effacer » le retire | AUTO |
+| 54.3 | Saisie invalide refusée (adresse, serveur, port, chiffrement) ; retours à la ligne refusés (injection d'en-têtes) | AUTO |
+| 54.4 | Écriture métier annulée → aucun courriel ; envoi désactivé ou démo → rien de programmé | AUTO |
+| 54.5 | Échec → nouvel essai plus tard ; jamais deux envois ; abandon après 24 h, visible et renvoyable ; purge après 30 jours | AUTO |
+| 54.6 | Courriel de test reçu dans la boîte de l'administrateur sur le VPS (SMTP réel) ; message d'erreur du serveur affiché en cas d'échec | VPS |
+| 54.7 | Réglages fournis par `var/config.php` : écran en lecture seule, mot de passe jamais affiché | AUTO |
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

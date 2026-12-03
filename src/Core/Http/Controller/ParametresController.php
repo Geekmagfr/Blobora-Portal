@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Http\Controller;
 
+use Blobora\Core\Domain\Courriel\Courriel;
 use Blobora\Core\Domain\Fichier\FichierRefuse;
 use Blobora\Core\Domain\Securite\DureeSession;
 use Blobora\Core\Domain\Securite\Utilisateur;
@@ -20,11 +21,13 @@ use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Traducteur;
 use Blobora\Core\Kernel\Vocabulaire;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\Courriels;
 use Blobora\Core\Service\FichierService;
 use Blobora\Core\Service\GestionCorbeille;
 use Blobora\Core\Service\GestionModules;
 use Blobora\Core\Service\GestionTiers;
 use Blobora\Core\Service\OperationRefusee;
+use Blobora\Core\Service\ReglagesCourriels;
 use Blobora\Core\Taches\Planificateur;
 use Psr\Log\LoggerInterface;
 
@@ -36,7 +39,7 @@ use Psr\Log\LoggerInterface;
  */
 final class ParametresController extends ControleurAbstrait
 {
-    public const PAGES = ['portail', 'donnees', 'connexion', 'vocabulaire', 'exports', 'modules'];
+    public const PAGES = ['portail', 'donnees', 'connexion', 'vocabulaire', 'courriels', 'exports', 'modules'];
 
     public function __construct(
         private readonly Vues $vues,
@@ -49,6 +52,8 @@ final class ParametresController extends ControleurAbstrait
         private readonly GestionModules $gestionModules,
         private readonly ListeDepot $listes,
         private readonly Traducteur $traducteur,
+        private readonly ReglagesCourriels $reglagesCourriels,
+        private readonly Courriels $courriels,
     ) {
     }
 
@@ -77,6 +82,7 @@ final class ParametresController extends ControleurAbstrait
                     'contributeur' => $this->kernel->vocabulaire()->forme('contributeur'),
                     'personne' => $this->kernel->vocabulaire()->forme('personne'),
                 ]),
+                'courriels' => $this->resumeCourriels(),
                 'exports' => $this->traducteur->t('core.parametres.separateurs.'.$this->parametres->lire(Csv::PARAMETRE, 'point_virgule')),
                 'modules' => $this->traducteur->t('core.parametres.valeurs.modules', ['actifs' => \count(array_filter($modules, static fn (array $m): bool => $m['actif'])), 'total' => \count($modules)]),
             ],
@@ -242,6 +248,81 @@ final class ParametresController extends ControleurAbstrait
         $this->parametres->ecrire('session.duree', $duree->value, $auteur);
 
         return $this->enregistre($requete, $auteur, 'connexion');
+    }
+
+    /** Envoi des courriels (ADR 0042) : serveur SMTP ou fonction mail() de l'hébergement, test, derniers envois. */
+    public function courriels(Request $requete): Response
+    {
+        return $this->afficherCourriels($requete, $this->reglagesCourriels->reglages()->enTableau(), []);
+    }
+
+    public function enregistrerCourriels(Request $requete): Response
+    {
+        $auteur = $this->utilisateur($requete);
+        $erreurs = $this->reglagesCourriels->enregistrer($requete->toutPost(), $auteur);
+        if ([] !== $erreurs) {
+            $saisie = $requete->toutPost();
+            unset($saisie['mot_de_passe']);
+
+            return $this->afficherCourriels($requete, $saisie, $erreurs, 422);
+        }
+
+        return $this->enregistre($requete, $auteur, 'courriels');
+    }
+
+    /** Envoie tout de suite un courriel de test à l'adresse du compte de l'administrateur. */
+    public function testerCourriels(Request $requete): Response
+    {
+        $auteur = $this->utilisateur($requete);
+        $adresse = $auteur->email;
+        if (null === $adresse || !Courriel::adresseValide($adresse)) {
+            return $this->rediriger($requete, '/admin/parametres/courriels', 'core.courriels.messages.sans_adresse', 'erreur');
+        }
+        $nom = (string) $this->parametres->lire('portail.nom', 'Blobora');
+        $erreur = $this->courriels->envoyerTest(new Courriel($adresse, $this->traducteur->t('core.courriels.test.sujet', ['portail' => $nom]),
+            $this->traducteur->t('core.courriels.test.texte', ['portail' => $nom, 'nom' => $auteur->nomAffiche])));
+        $this->logger->info('Courriel de test demandé par {auteur} : {resultat}.', ['auteur' => $auteur->identifiant, 'resultat' => null === $erreur ? 'envoyé' : 'échec']);
+        if (null !== $erreur) {
+            return $this->afficherCourriels($requete, $this->reglagesCourriels->reglages()->enTableau(), [], 200, ['echec' => $erreur]);
+        }
+
+        return $this->rediriger($requete, '/admin/parametres/courriels', 'core.courriels.messages.test_envoye');
+    }
+
+    public function renvoyerCourriel(Request $requete, string $id): Response
+    {
+        $remis = $this->courriels->renvoyer((int) $id);
+
+        return $this->rediriger($requete, '/admin/parametres/courriels', $remis ? 'core.courriels.messages.renvoye' : 'core.courriels.messages.deja_envoye', $remis ? 'succes' : 'erreur');
+    }
+
+    private function resumeCourriels(): string
+    {
+        $reglages = $this->reglagesCourriels->reglages();
+        if (!$reglages->actif) {
+            return $this->traducteur->t('core.courriels.valeurs.inactif');
+        }
+
+        return $this->traducteur->t('smtp' === $reglages->mode ? 'core.courriels.valeurs.smtp' : 'core.courriels.valeurs.php', ['hote' => $reglages->hote, 'expediteur' => $reglages->expediteur]);
+    }
+
+    /**
+     * @param array<string, mixed> $valeurs
+     * @param array<string, string> $erreurs
+     * @param array<string, string> $test
+     */
+    private function afficherCourriels(Request $requete, array $valeurs, array $erreurs, int $statut = 200, array $test = []): Response
+    {
+        $valeurs = array_map(static fn (mixed $v): string => \is_bool($v) ? ($v ? '1' : '') : (\is_scalar($v) ? (string) $v : ''), $valeurs);
+
+        return $this->afficher($requete, 'courriels', $valeurs, $erreurs, $statut, [], [
+            'par_configuration' => $this->reglagesCourriels->parLaConfiguration(),
+            'mot_de_passe_defini' => $this->reglagesCourriels->motDePasseDefini(),
+            'actif' => $this->reglagesCourriels->reglages()->actif,
+            'recents' => $this->courriels->recents(),
+            'email_compte' => $this->utilisateur($requete)->email,
+            'test' => $test,
+        ]);
     }
 
     public function enregistrerExports(Request $requete): Response
