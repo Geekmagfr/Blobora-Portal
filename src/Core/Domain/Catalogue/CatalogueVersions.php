@@ -23,7 +23,13 @@ final class CatalogueVersions
     private const COMPOSANT = '/^[a-z][a-z0-9_]{1,29}$/';
     private const NOUVEAUTES_MAX = 500;
 
-    /** @param array<string, array{version: string, noyau: ?string, date: ?string, nouveautes: string, archive: ?string}> $composants */
+    private const TEXTE_MAX = 300;
+
+    /**
+     * @param array<string, array{version: string, noyau: ?string, date: ?string, nouveautes: string, archive: ?string,
+     *     sha256: ?string, taille: ?int, officiel: bool, nom: ?string, description: ?string}> $composants
+     *     sha256, taille, officiel, nom et description : ajoutés en 1.18 (docs/specifications/mises-a-jour.md §4.4)
+     */
     private function __construct(
         public readonly int $sequence,
         public readonly \DateTimeImmutable $publieLe,
@@ -77,6 +83,18 @@ final class CatalogueVersions
             $date = $entree['date'] ?? null;
             $nouveautes = $entree['nouveautes'] ?? '';
             $archive = $entree['archive'] ?? null;
+            $sha256 = $entree['sha256'] ?? null;
+            $taille = $entree['taille'] ?? null;
+            $officiel = $entree['officiel'] ?? false;
+            $nom = $entree['nom'] ?? null;
+            $description = $entree['description'] ?? null;
+            if ((null !== $sha256 && (!\is_string($sha256) || 1 !== preg_match('/^[0-9a-f]{64}$/', $sha256)))
+                || (null !== $taille && (!\is_int($taille) || $taille < 1))
+                || !\is_bool($officiel)
+                || (null !== $nom && !\is_string($nom))
+                || (null !== $description && !\is_string($description))) {
+                throw new CatalogueRefuse(CatalogueRefuse::FORMAT, 'composant '.$id.' : champs sha256, taille, officiel, nom ou description invalides');
+            }
             if ((null !== $noyau && (!\is_string($noyau) || 1 !== preg_match('/^(\*|(?:(?:>=|<=|>|<|=)?\d+(?:\.\d+){0,2} ?)+)$/', trim($noyau))))
                 || (null !== $date && (!\is_string($date) || false === \DateTimeImmutable::createFromFormat('!Y-m-d', $date)))
                 || !\is_string($nouveautes)
@@ -89,10 +107,23 @@ final class CatalogueVersions
                 'date' => $date,
                 'nouveautes' => mb_substr(trim(preg_replace('/\s+/u', ' ', $nouveautes) ?? ''), 0, self::NOUVEAUTES_MAX),
                 'archive' => $archive,
+                'sha256' => $sha256,
+                'taille' => $taille,
+                'officiel' => $officiel,
+                'nom' => null === $nom ? null : mb_substr(trim($nom), 0, self::TEXTE_MAX),
+                'description' => null === $description ? null : mb_substr(trim($description), 0, self::TEXTE_MAX),
             ];
         }
 
         return new self($sequence, $publie, $expire, $composants);
+    }
+
+    /** Vrai si le composant peut être installé depuis l'interface : adresse, empreinte et taille connues (§4.4). */
+    public function installable(string $id): bool
+    {
+        $entree = $this->composants[$id] ?? null;
+
+        return null !== $entree && null !== $entree['archive'] && null !== $entree['sha256'] && null !== $entree['taille'];
     }
 
     private static function instant(mixed $valeur): ?\DateTimeImmutable

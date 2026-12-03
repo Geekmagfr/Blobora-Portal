@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Construit l'archive de distribution blobora-<version>.zip pour un
-# hébergement sans Git ni shell (ACCEPTANCE_TESTS 7.6) :
-#   - fichiers suivis par Git, hors exclusions de .gitattributes (tests, outils…) ;
-#   - vendor/ installé sans les dépendances de développement ;
-#   - var/ réduit à sa protection (.htaccess) : aucune donnée, aucun secret.
-# Usage : bin/construire-archive <version> [dossier de sortie]   (depuis un commit propre)
+# Construit les archives de distribution pour un hébergement sans Git ni shell
+# (ACCEPTANCE_TESTS 7.6, docs/specifications/mises-a-jour.md §4.1, ADR 0041) :
+#   - blobora-<version>.zip : le noyau seul (fichiers suivis par Git, hors exclusions de
+#     .gitattributes ; vendor/ sans dépendances de développement ; var/ réduit à sa
+#     protection ; src/Modules/ sans aucun module) ;
+#   - blobora-<id>-<version du module>.zip : un module officiel, dossier <Nom>/ seul.
+# Les signatures (signature.json) sont ajoutées ensuite sur le poste du mainteneur
+# (php bin/catalogue publier).
+# Usage : bin/construire-archive <version du noyau> [dossier de sortie]   (depuis un commit propre)
 set -euo pipefail
 
 version="${1:?Usage : bin/construire-archive <version> [dossier de sortie]}"
@@ -29,6 +32,11 @@ git -C "$racine" archive --format=tar --prefix="${nom}/" HEAD | tar -x -C "$trav
     find vendor -name .git -prune -exec rm -rf {} +
     # var/ : seulement sa protection ; l'installateur crée cache/, logs/, uploads/.
     find var -mindepth 1 ! -name .htaccess -delete
+    # Modules officiels : chacun son archive (ADR 0041). src/Modules/ ne garde que son README.
+    mkdir -p ../modules
+    for module in src/Modules/*/; do
+        mv "$module" ../modules/
+    done
     for interdit in tests .git .github var/config.php var/installed.lock; do
         [[ ! -e "$interdit" ]] || { echo "✗ $interdit présent dans l'archive." >&2; exit 1; }
     done
@@ -37,3 +45,14 @@ git -C "$racine" archive --format=tar --prefix="${nom}/" HEAD | tar -x -C "$trav
 rm -f "$sortie/${nom}.zip"
 (cd "$travail" && zip -qr -X "$sortie/${nom}.zip" "$nom")
 echo "✓ $sortie/${nom}.zip ($(du -h "$sortie/${nom}.zip" | cut -f1))"
+
+for dossier in "$travail"/modules/*/; do
+    module="$(basename "$dossier")"
+    id="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["id"] ?? "";' "$dossier/module.json")"
+    version_module="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["version"] ?? "";' "$dossier/module.json")"
+    [[ -n "$id" && -n "$version_module" ]] || { echo "✗ $module/module.json sans id ni version." >&2; exit 1; }
+    archive="blobora-${id}-${version_module}.zip"
+    rm -f "$sortie/$archive"
+    (cd "$travail/modules" && zip -qr -X "$sortie/$archive" "$module")
+    echo "✓ $sortie/$archive ($(du -h "$sortie/$archive" | cut -f1))"
+done
