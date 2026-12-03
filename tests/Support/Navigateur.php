@@ -66,6 +66,23 @@ final class Navigateur
     }
 
     /**
+     * Requête POST sans jeton de formulaire, avec des en-têtes (appels faits par un script de la page).
+     *
+     * @param array<string, mixed> $donnees
+     * @param array<string, string> $entetes
+     */
+    public function postScript(string $uri, array $donnees, array $entetes): Response
+    {
+        return $this->envoyer('POST', $uri, $donnees, $entetes);
+    }
+
+    /** Pose un cookie comme le ferait le navigateur. */
+    public function poserCookie(string $nom, string $valeur): void
+    {
+        $this->cookies[$nom] = $valeur;
+    }
+
+    /**
      * Formulaire avec fichiers : chaque entrée de $fichiers est le chemin d'un
      * fichier local, transmis comme une entrée de $_FILES.
      *
