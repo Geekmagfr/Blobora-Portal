@@ -13,9 +13,13 @@
 #   bin/essai-mise-a-jour /var/www/blobora-essai /var/www/blobora-catalogue/essai https://blobora.geekmag.fr/essai
 set -euo pipefail
 
-installation="${1:?Usage : bin/essai-mise-a-jour <dossier d'installation> <dossier de publication> <adresse de publication>}"
-publication="${2:?Indiquez le dossier de publication (servi en HTTPS)}"
-adresse="${3:?Indiquez l'adresse HTTPS du dossier de publication}"
+if [[ $# -ne 3 ]]; then
+    echo "Usage : bin/essai-mise-a-jour <dossier d'installation> <dossier de publication> <adresse de publication>" >&2
+    exit 1
+fi
+installation="$1"
+publication="$2"
+adresse="$3"
 adresse="${adresse%/}"
 racine="$(cd "$(dirname "$0")/.." && pwd)"
 cle="${HOME}/.blobora/essai-cle.json"

@@ -7,7 +7,7 @@
 
 {% block contenu %}
 <div class="confirmation-module mise-a-jour">
-    <h1><span class="pastille-icone pastille-icone--petite">{{ icone_module('core', 34) }}</span> {{ titre }}{{ aide_contexte() }}</h1>
+    <h1><span class="pastille-icone pastille-icone--petite">{{ icone_module('core', 34) }}</span> {{ titre }}</h1>
     {% if erreur %}<div class="alerte alerte--erreur" role="alert"><p>{{ t(erreur) }}</p></div>{% endif %}
 
     {% if en_cours %}

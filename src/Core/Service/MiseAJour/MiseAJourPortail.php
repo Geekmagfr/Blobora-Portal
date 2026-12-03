@@ -121,7 +121,7 @@ final class MiseAJourPortail
             && version_compare($annonce['version'], $this->versionInstallee(), '>');
         $ajouter('catalogue', $installable, true, ['version' => (string) ($annonce['version'] ?? '')]);
         $php = $annonce['php'] ?? null;
-        $ajouter('php', null === $php || ModuleRegistry::satisfait(\PHP_VERSION, $php), true, ['exige' => (string) $php, 'actuelle' => \PHP_VERSION]);
+        $ajouter('php', null === $php || ModuleRegistry::satisfait(\PHP_VERSION, $php), true, ['exige' => $php ?? '—', 'actuelle' => \PHP_VERSION]);
         $ajouter('extensions', class_exists(\ZipArchive::class) && \function_exists('sodium_crypto_sign_verify_detached') && \function_exists('gzopen'));
         $remplacement = new RemplacementNoyau($this->racine);
         $problemes = $remplacement->nonModifiables($remplacement->entrees($this->racine));
