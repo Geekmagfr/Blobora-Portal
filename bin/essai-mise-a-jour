@@ -3,7 +3,9 @@
 # sur un serveur où le portail est déployé par Git (VPS) :
 #   1. installe, À PARTIR DE L'ARCHIVE, le portail de la version courante dans un dossier séparé
 #      (sans .git : c'est la condition pour que le bouton « Mettre à jour » soit proposé) ;
-#   2. construit une fausse version suivante (X.Y.Z+1) et la signe avec une CLÉ DE TEST ;
+#   2. construit une fausse version suivante (X.Y.Z+1 pour le portail et chaque module) et la signe
+#      avec une CLÉ DE TEST ; le module Messagerie n'est pas installé au départ : il apparaît dans
+#      l'onglet « Disponibles » ;
 #   3. publie ses archives et un catalogue de test dans un dossier servi en HTTPS.
 # Le portail de production et le catalogue officiel ne sont jamais touchés.
 #
@@ -50,6 +52,7 @@ mkdir -p "$installation"
 unzip -q "$travail/actuelle/blobora-$version.zip" -d "$travail/actuelle/extrait"
 cp -a "$travail/actuelle/extrait/blobora-$version/." "$installation/"
 for module in "$travail"/actuelle/blobora-*-*.zip; do
+    [[ "$(basename "$module")" == blobora-messagerie-* ]] && continue   # proposé dans « Disponibles »
     unzip -q "$module" -d "$installation/src/Modules/"
 done
 echo "✓ portail $version et ses modules : $(ls "$installation/src/Modules" | grep -v README | tr '\n' ' ')"
@@ -60,6 +63,11 @@ git clone -q --no-hardlinks "$racine" "$travail/clone"
     cd "$travail/clone"
     sed -i "s/public const VERSION = '$version';/public const VERSION = '$suivante';/" src/Core/Kernel/Kernel.php
     sed -i "s/\"version\": \"$version\"/\"version\": \"$suivante\"/" src/Core/noyau.json
+    # Chaque module officiel passe aussi à sa version X.Y.Z+1.
+    for manifeste in src/Modules/*/module.json; do
+        php -r '$f = $argv[1]; $m = json_decode(file_get_contents($f), true); $v = explode(".", $m["version"]); $v[2]++;
+            file_put_contents($f, preg_replace("/\"version\": \"[^\"]+\"/", "\"version\": \"".implode(".", $v)."\"", file_get_contents($f), 1));' "$manifeste"
+    done
     git -c user.name=essai -c user.email=essai@example.org commit -qam "Version d'essai $suivante"
     mkdir -p "$travail/suivante"
     bin/construire-archive "$suivante" "$travail/suivante" >/dev/null
@@ -98,7 +106,9 @@ Essai prêt. Il reste à faire, une fois :
        'cle_publique' => '$cle_publique',
      ],
 5. Dans le portail d'essai : Maintenance → « Lancer toutes les tâches maintenant » (lecture du catalogue),
-   puis Paramètres généraux → Modules → « Mettre à jour le portail » : $version → $suivante.
+   puis Paramètres généraux → Modules :
+   - « Mettre à jour » sur la carte d'un module (module seul), ou « Tout mettre à jour » (portail $version → $suivante et modules) ;
+   - onglet « Disponibles » : « Installer » Messagerie.
 
 Pour recommencer : videz $installation et la base d'essai, puis relancez ce script.
 TXT
