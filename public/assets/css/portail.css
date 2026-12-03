@@ -815,3 +815,18 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 .pied__produit img { width: 20px; height: 20px; }
 .connexion__logo--blobora img, .installation__logo img { display: block; margin: 0 auto; max-width: 70%; height: auto; }
 .a-propos__logo img { display: block; max-width: 280px; width: 100%; height: auto; }
+
+/* Phase 50 : mise à jour du portail depuis l'interface (mises-a-jour.md §15). */
+.controles-maj, .etapes-maj, .historique-maj { list-style: none; padding: 0; margin: .5rem 0 1rem; }
+.controles-maj__ligne, .etapes-maj__ligne { display: flex; gap: .6rem; align-items: baseline; padding: .4rem 0; border-bottom: 1px solid var(--couleur-bordure); }
+.controles-maj__ligne--ok > span:first-child { color: var(--couleur-primaire); }
+.controles-maj__ligne--bloquant > span:first-child { color: var(--couleur-erreur); font-weight: 700; }
+.controles-maj__ligne--avertissement > span:first-child { color: var(--couleur-alerte); }
+.etapes-maj__ligne { align-items: center; }
+.etapes-maj__icone { width: 1.5rem; text-align: center; }
+.etapes-maj__etat { margin-left: auto; }
+.etapes-maj__ligne--faite .etapes-maj__icone { color: var(--couleur-primaire); }
+.etapes-maj__ligne--en-cours { font-weight: 700; }
+.etapes-maj__ligne--echec .etapes-maj__icone { color: var(--couleur-erreur); }
+.mise-a-jour__barre { width: 100%; height: 1rem; margin: .5rem 0; }
+.historique-maj li { padding: .3rem 0; }

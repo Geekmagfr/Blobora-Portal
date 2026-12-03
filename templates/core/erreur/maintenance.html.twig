@@ -5,8 +5,15 @@
 {% block contenu %}
     <section class="erreur" aria-labelledby="titre-maintenance">
         <h1 id="titre-maintenance">{{ t('core.maintenance.titre') }}</h1>
-        <p>{{ t('core.maintenance.texte') }}</p>
-        <p class="note">{{ t('core.maintenance.administrateur') }}</p>
-        <p><a class="bouton bouton--secondaire" href="/mise-a-jour">{{ t('core.maintenance.lien') }}</a></p>
+        {% if operation is defined and operation %}
+            {# Mise à jour lancée depuis l'interface (mises-a-jour.md §7, §8). #}
+            <p>{{ t('core.maintenance.operation') }}</p>
+            <p class="note">{{ t('core.maintenance.operation_administrateur', {operation: operation}) }}</p>
+            <p><a class="bouton bouton--secondaire" href="{{ secours }}"><span aria-hidden="true">🛟</span> {{ t('core.maintenance.secours') }}</a></p>
+        {% else %}
+            <p>{{ t('core.maintenance.texte') }}</p>
+            <p class="note">{{ t('core.maintenance.administrateur') }}</p>
+            <p><a class="bouton bouton--secondaire" href="/mise-a-jour">{{ t('core.maintenance.lien') }}</a></p>
+        {% endif %}
     </section>
 {% endblock %}

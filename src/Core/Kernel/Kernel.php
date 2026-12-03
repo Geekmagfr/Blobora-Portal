@@ -33,6 +33,7 @@ use Blobora\Core\Http\Controller\ListesController;
 use Blobora\Core\Http\Controller\MaintenanceController;
 use Blobora\Core\Http\Controller\MediaController;
 use Blobora\Core\Http\Controller\MiseAJourController;
+use Blobora\Core\Http\Controller\MisesAJourController;
 use Blobora\Core\Http\Controller\ModulesController;
 use Blobora\Core\Http\Controller\MotDePasseController;
 use Blobora\Core\Http\Controller\ParametresController;
@@ -54,9 +55,11 @@ use Blobora\Core\Infrastructure\Persistence\AuteursConfianceDepot;
 use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\ChampDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
 use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Infrastructure\Persistence\MisesAJourDepot;
 use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Infrastructure\Persistence\ReferencesListesNoyau;
 use Blobora\Core\Infrastructure\Persistence\TentativeDepot;
@@ -90,10 +93,12 @@ use Blobora\Core\Service\Maintenance\ControleFichiersAbsents;
 use Blobora\Core\Service\Maintenance\ControleReferencesFichiers;
 use Blobora\Core\Service\Maintenance\GestionMaintenance;
 use Blobora\Core\Service\Maintenance\GestionOrphelins;
+use Blobora\Core\Service\MiseAJour\MiseAJourPortail;
 use Blobora\Core\Service\Navigation;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Core\Service\Publications;
 use Blobora\Core\Service\VerificationVersions;
+use Blobora\Core\Taches\EntretienMisesAJour;
 use Blobora\Core\Taches\EnvoiEvenements;
 use Blobora\Core\Taches\Maintenance;
 use Blobora\Core\Taches\Planificateur;
@@ -109,7 +114,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.18.0';
+    public const VERSION = '1.19.0';
 
     private readonly Container $conteneur;
 
@@ -352,11 +357,30 @@ final class Kernel
                 !\in_array($verifier, [false, 0, '0', 'false', 'non', 'no'], true),
             );
         });
+        // Mise à jour depuis l'interface (mises-a-jour.md, ADR 0040) : désactivable par la configuration.
+        $c->definir(MiseAJourPortail::class, static function (Container $c) use ($config, $racine): MiseAJourPortail {
+            $installer = $config->get('mises_a_jour.installer', true);
+
+            return new MiseAJourPortail(
+                $racine,
+                !\in_array($installer, [false, 0, '0', 'false', 'non', 'no'], true),
+                $c->get(ClientHttpInterface::class),
+                $c->get(Connexion::class),
+                $c->get(Migrateur::class),
+                $c->get(EtatModulesDepot::class),
+                $c->get(ModuleRegistry::class),
+                $c->get(ParametreDepot::class),
+                $c->get(MisesAJourDepot::class),
+                $c->get(UtilisateurDepot::class),
+                $c->get(VerificationVersions::class)->clePublique(),
+                $c->get(LoggerInterface::class),
+            );
+        });
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
             [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
                 new Maintenance($c->get(GestionMaintenance::class)), new EnvoiEvenements($c->get(EvenementsDiffuses::class)),
-                new VerificationVersionsTache($c->get(VerificationVersions::class)), ...$registre->taches($c)],
+                new VerificationVersionsTache($c->get(VerificationVersions::class)), new EntretienMisesAJour($c->get(MiseAJourPortail::class)), ...$registre->taches($c)],
             $c->get(LoggerInterface::class),
         ));
         $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);
@@ -524,6 +548,14 @@ final class Kernel
             $modules = ['permission' => PermissionsNoyau::MODULES_GERER];
             $r->get('/admin/parametres/modules/lot', [ModulesController::class, 'confirmerLot'], ['nom' => 'core.modules.lot'] + $modules);
             $r->post('/admin/parametres/modules/lot', [ModulesController::class, 'appliquerLot'], ['nom' => 'core.modules.lot.appliquer'] + $modules);
+            // Mise à jour du portail depuis l'interface (mises-a-jour.md §15, ADR 0040).
+            $installer = ['permission' => PermissionsNoyau::MISES_A_JOUR_INSTALLER];
+            $r->get(MisesAJourController::PAGE, [MisesAJourController::class, 'confirmation'], ['nom' => 'core.mises_a_jour'] + $installer);
+            $r->post(MisesAJourController::PAGE, [MisesAJourController::class, 'lancer'], ['nom' => 'core.mises_a_jour.lancer'] + $installer);
+            $r->get(MisesAJourController::PAGE.'/{uuid:[0-9a-f-]{36}}', [MisesAJourController::class, 'progression'], ['nom' => 'core.mises_a_jour.progression'] + $installer);
+            // Autorisée par le jeton de l'opération (cookie SameSite=Strict + en-tête), pas par la session :
+            // elle doit répondre pendant la maintenance et après le remplacement du code.
+            $r->post(MisesAJourController::ETAPE, [MisesAJourController::class, 'etape'], ['nom' => 'core.mises_a_jour.etape', 'public' => true, 'sans_csrf' => true]);
             $r->get('/admin/parametres/modules/auteurs', [ModulesController::class, 'auteurs'], ['nom' => 'core.modules.auteurs'] + $modules);
             $r->post('/admin/parametres/modules/auteurs', [ModulesController::class, 'ajouterAuteur'], ['nom' => 'core.modules.auteurs.ajouter'] + $modules);
             $r->post('/admin/parametres/modules/auteurs/{id:\d+}/retirer', [ModulesController::class, 'retirerAuteur'], ['nom' => 'core.modules.auteurs.retirer'] + $modules);
@@ -650,6 +682,7 @@ final class Kernel
                 $this->conteneur->get(Migrateur::class),
                 $this->conteneur->get(Vues::class),
                 $this->conteneur->get(LoggerInterface::class),
+                $this->racine.'/var/maintenance.json',
             ));
             $pipeline->ajouter($this->conteneur->get(SessionMiddleware::class));
         } else {

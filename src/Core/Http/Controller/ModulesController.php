@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Http\Controller;
 
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Infrastructure\Persistence\AuteursConfianceDepot;
 use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
@@ -13,6 +15,7 @@ use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\GestionModules;
+use Blobora\Core\Service\MiseAJour\MiseAJourPortail;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\PresentationModules;
 use Blobora\Core\Service\Reauthentification;
@@ -42,6 +45,8 @@ final class ModulesController extends ControleurAbstrait
         private readonly Reauthentification $reauthentification,
         private readonly VerificationVersions $verification,
         private readonly CatalogueDepot $catalogue,
+        private readonly Policy $policy,
+        private readonly MiseAJourPortail $misesAJour,
     ) {
     }
 
@@ -73,6 +78,8 @@ final class ModulesController extends ControleurAbstrait
                 'officiel' => $this->catalogue->source(VerificationVersions::SOURCE_OFFICIELLE),
             ],
             'doc_mise_a_jour' => self::DOC_MISE_A_JOUR,
+            // Bouton « Mettre à jour le portail » (mises-a-jour.md §15.1) : droit, installation par archive, configuration.
+            'peut_mettre_a_jour' => $this->policy->autorise($this->utilisateur($requete), PermissionsNoyau::MISES_A_JOUR_INSTALLER) && $this->misesAJour->possible(),
         ], $requete);
     }
 

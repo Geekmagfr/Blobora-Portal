@@ -12,7 +12,8 @@
         {% if noyau.mise_a_jour %}
             <p class="modules-noyau__maj"><span class="badge badge--maj"><span aria-hidden="true">⬆</span> {{ t('core.modules.badges.mise_a_jour', {version: noyau.mise_a_jour.version}) }}</span>
                 {% if noyau.mise_a_jour.nouveautes %}{{ noyau.mise_a_jour.nouveautes }}{% endif %}
-                <a href="{{ doc_mise_a_jour }}" rel="noopener">{{ t('core.modules.maj.comment') }}</a></p>
+                {% if peut_mettre_a_jour %}<a class="bouton bouton--petit" href="/admin/parametres/modules/mise-a-jour"><span aria-hidden="true">⬆</span> {{ t('core.modules.maj.mettre_a_jour') }}</a>
+                {% else %}<a href="{{ doc_mise_a_jour }}" rel="noopener">{{ t('core.modules.maj.comment') }}</a>{% endif %}</p>
         {% endif %}
         {% include 'admin/parametres/_verification_versions.html.twig' %}
     </div>
