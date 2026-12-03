@@ -830,3 +830,9 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 .etapes-maj__ligne--echec .etapes-maj__icone { color: var(--couleur-erreur); }
 .mise-a-jour__barre { width: 100%; height: 1rem; margin: .5rem 0; }
 .historique-maj li { padding: .3rem 0; }
+/* Phase 51 : plan d'une opération (portail et modules). */
+.plan-maj { list-style: none; padding: 0; margin: .5rem 0 1rem; }
+.plan-maj__ligne { display: flex; gap: .75rem; align-items: flex-start; padding: .5rem 0; border-bottom: 1px solid var(--couleur-bordure); }
+.plan-maj--court li { padding: .15rem 0; }
+.installation-distants { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--couleur-bordure); }
+.installation-distants h3 { font-size: 1rem; margin: 0 0 .5rem; }

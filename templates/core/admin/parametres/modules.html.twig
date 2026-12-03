@@ -12,7 +12,7 @@
         {% if noyau.mise_a_jour %}
             <p class="modules-noyau__maj"><span class="badge badge--maj"><span aria-hidden="true">⬆</span> {{ t('core.modules.badges.mise_a_jour', {version: noyau.mise_a_jour.version}) }}</span>
                 {% if noyau.mise_a_jour.nouveautes %}{{ noyau.mise_a_jour.nouveautes }}{% endif %}
-                {% if peut_mettre_a_jour %}<a class="bouton bouton--petit" href="/admin/parametres/modules/mise-a-jour"><span aria-hidden="true">⬆</span> {{ t('core.modules.maj.mettre_a_jour') }}</a>
+                {% if peut_mettre_a_jour and noyau.mise_a_jour.installable %}<a class="bouton bouton--petit" href="/admin/parametres/modules/mise-a-jour?composants=core"><span aria-hidden="true">⬆</span> {{ t('core.modules.maj.mettre_a_jour') }}</a>
                 {% else %}<a href="{{ doc_mise_a_jour }}" rel="noopener">{{ t('core.modules.maj.comment') }}</a>{% endif %}</p>
         {% endif %}
         {% include 'admin/parametres/_verification_versions.html.twig' %}
@@ -22,8 +22,37 @@
 
 {% include 'admin/parametres/_modules_onglets.html.twig' with {courant: filtre} %}
 
-{% if filtre == 'mises_a_jour' %}<p class="note">{{ t('core.modules.maj.introduction') }}</p>{% endif %}
-{% if cartes is empty %}
+{% if filtre == 'mises_a_jour' %}<p class="note">{{ t('core.modules.maj.introduction') }}</p>
+    {% if tout_mettre_a_jour and peut_mettre_a_jour %}<p><a class="bouton" href="/admin/parametres/modules/mise-a-jour?composants=tout"><span aria-hidden="true">⬆</span> {{ t('core.modules.maj.tout') }}</a></p>{% endif %}
+{% endif %}
+{% if filtre == 'disponibles' %}
+    {# Modules officiels pas encore installés (mises-a-jour.md §11.1). #}
+    <p class="note">{{ t('core.modules.maj.disponibles_introduction') }}</p>
+    {% if disponibles is empty %}
+        <p class="note">{{ t('core.modules.maj.disponibles_aucun') }}</p>
+    {% else %}
+        <ul class="cartes-modules">
+            {% for d in disponibles %}
+                <li class="module module--inactif" id="module-{{ d.id }}">
+                    <span class="module__case" aria-hidden="true"></span>
+                    <span class="pastille-icone"><span class="icone-module" aria-hidden="true">🧩</span></span>
+                    <div class="module__corps">
+                        <h2 class="module__nom"><span>{{ d.nom }}</span> <span class="badge badge--officiel"><span aria-hidden="true">✔</span> {{ t('core.modules.badges.officiel') }}</span></h2>
+                        {% if d.description %}<p class="module__description">{{ d.description }}</p>{% endif %}
+                        <p class="module__meta"><span>{{ t('core.modules.version', {version: d.version}) }}</span>
+                            {% if d.dependances is not empty %}<span>{{ t('core.modules.necessite') }} {{ d.dependances|join(', ') }}</span>{% endif %}</p>
+                        {% if not d.compatible %}<p class="module__maj">{{ t('core.modules.maj.demande_portail', {noyau: d.noyau}) }} {{ t('core.modules.maj.avec_portail') }}</p>{% endif %}
+                    </div>
+                    <div class="module__cote">
+                        {% if peut_mettre_a_jour and d.installable %}
+                            <a class="bouton bouton--petit" href="/admin/parametres/modules/mise-a-jour?composants={{ d.id }}"><span aria-hidden="true">⬇</span> {{ t('core.modules.maj.installer') }}<span class="visuellement-cache"> {{ d.nom }}</span></a>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% elseif cartes is empty %}
     <p class="note">{{ t(filtre == 'mises_a_jour' ? 'core.modules.maj.aucune' : 'core.modules.aucun') }}</p>
 {% else %}
 <form method="get" action="/admin/parametres/modules/lot" class="modules-lot" data-modules-lot>
@@ -80,7 +109,12 @@
                     {% if m.raison %}<p class="alerte alerte--erreur module__raison">{{ m.raison }}</p>{% endif %}
                     {% if m.mise_a_jour %}
                         <p class="module__maj">{% if m.mise_a_jour.nouveautes %}<span class="module__nouveautes">{{ t('core.modules.maj.nouveautes', {version: m.mise_a_jour.version}) }} {{ m.mise_a_jour.nouveautes }}</span> {% endif %}
-                            {{ t(m.mise_a_jour.compatible ? 'core.modules.maj.remplacer' : 'core.modules.maj.attendre') }} <a href="{{ doc_mise_a_jour }}" rel="noopener">{{ t('core.modules.maj.comment') }}</a></p>
+                            {% if peut_mettre_a_jour and m.officiel and m.mise_a_jour.installable %}
+                                {% if not m.mise_a_jour.compatible %}{{ t('core.modules.maj.avec_portail') }} {% endif %}
+                                <a class="bouton bouton--petit" href="/admin/parametres/modules/mise-a-jour?composants={{ m.id }}"><span aria-hidden="true">⬆</span> {{ t('core.modules.maj.mettre_a_jour_module') }}<span class="visuellement-cache"> {{ t(m.nom) }}</span></a>
+                            {% else %}
+                                {{ t(m.mise_a_jour.compatible ? 'core.modules.maj.remplacer' : 'core.modules.maj.attendre') }} <a href="{{ doc_mise_a_jour }}" rel="noopener">{{ t('core.modules.maj.comment') }}</a>
+                            {% endif %}</p>
                     {% endif %}
                 </div>
                 <div class="module__boutons">

@@ -109,6 +109,31 @@
             {% endfor %}
         {% endif %}
         {% if erreurs.modules is defined %}<p class="champ__erreur">{{ t(erreurs.modules) }}</p>{% endif %}
+
+        {# Modules officiels à télécharger depuis le catalogue signé (mises-a-jour.md §11.2, §11.3). #}
+        <div class="installation-distants">
+            <h3>{{ t('core.installation.modules.telecharger_titre') }}</h3>
+            {% if distants is not null %}
+                {% if distants is empty %}
+                    <p class="note">{{ t('core.installation.modules.rien_a_telecharger') }}</p>
+                {% else %}
+                    <p class="note">{{ t('core.installation.modules.telecharger_aide') }}</p>
+                    {% for d in distants %}
+                        <label class="case">
+                            <input type="checkbox" name="telecharger[]" value="{{ d.id }}"{% if d.id in (saisie.telecharger ?? []) %} checked{% endif %}>
+                            {{ d.nom }} <span class="note">{{ d.version }}{% if d.dependances is not empty %} — {{ t('core.installation.modules.avec', {modules: d.dependances|join(', ')}) }}{% endif %}</span>
+                            {% if d.description %}<br><span class="note">{{ d.description }}</span>{% endif %}
+                        </label>
+                    {% endfor %}
+                {% endif %}
+            {% else %}
+                {% for id in saisie.telecharger ?? [] %}<input type="hidden" name="telecharger[]" value="{{ id }}">{% endfor %}
+                <p class="note">{{ t('core.installation.modules.chercher_aide') }}</p>
+                <button type="submit" name="action" value="chercher_modules" class="bouton bouton--secondaire" formnovalidate><span aria-hidden="true">🔎</span> {{ t('core.installation.modules.chercher') }}</button>
+            {% endif %}
+            {% if erreurs.telecharger is defined %}<p class="champ__erreur" role="alert">{{ t(erreurs.telecharger) }}</p>{% endif %}
+            {% if erreurs.telecharger_detail is defined %}<p class="champ__erreur" role="alert">{{ erreurs.telecharger_detail }}</p>{% endif %}
+        </div>
         <label class="case">
             <input type="checkbox" name="demo" value="1" aria-describedby="aide-demo"{% if (saisie.demo ?? '') == '1' %} checked{% endif %}>
             {{ t('core.installation.demo.libelle') }}

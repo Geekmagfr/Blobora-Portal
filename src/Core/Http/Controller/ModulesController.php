@@ -13,9 +13,10 @@ use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\GestionModules;
-use Blobora\Core\Service\MiseAJour\MiseAJourPortail;
+use Blobora\Core\Service\MiseAJour\MisesAJour;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\PresentationModules;
 use Blobora\Core\Service\Reauthentification;
@@ -32,7 +33,7 @@ final class ModulesController extends ControleurAbstrait
     /** Mise à jour par remplacement des fichiers, jusqu'au jalon 9 (installation depuis l'interface). */
     public const DOC_MISE_A_JOUR = 'https://github.com/Geekmagfr/Blobora-Portal/blob/main/INSTALLATION.md#7-mise-%C3%A0-jour';
 
-    private const FILTRES = ['tous', 'actifs', 'inactifs', 'mises_a_jour'];
+    private const FILTRES = ['tous', 'actifs', 'inactifs', 'mises_a_jour', 'disponibles'];
     private const PAGE = '/admin/parametres/modules';
 
     public function __construct(
@@ -46,7 +47,8 @@ final class ModulesController extends ControleurAbstrait
         private readonly VerificationVersions $verification,
         private readonly CatalogueDepot $catalogue,
         private readonly Policy $policy,
-        private readonly MiseAJourPortail $misesAJour,
+        private readonly MisesAJour $misesAJour,
+        private readonly ModuleRegistry $modules,
     ) {
     }
 
@@ -61,8 +63,12 @@ final class ModulesController extends ControleurAbstrait
         ];
         $noyau = VerificationVersions::miseAJour($this->presentation->versionsAnnoncees(), 'core', Kernel::VERSION);
         $compteurs['mises_a_jour'] = \count(array_filter($cartes, static fn (array $c): bool => null !== $c['mise_a_jour'])) + (null === $noyau ? 0 : 1);
+        $disponibles = $this->disponibles();
+        $compteurs['disponibles'] = \count($disponibles);
+        $annonces = MisesAJour::annonces($this->catalogue->versions());
         $visibles = array_values(array_filter($cartes, static fn (array $c): bool => match ($filtre) {
             'tous' => true,
+            'disponibles' => false,
             'mises_a_jour' => null !== $c['mise_a_jour'],
             default => ('actifs' === $filtre) === $c['actif'],
         }));
@@ -80,7 +86,38 @@ final class ModulesController extends ControleurAbstrait
             'doc_mise_a_jour' => self::DOC_MISE_A_JOUR,
             // Bouton « Mettre à jour le portail » (mises-a-jour.md §15.1) : droit, installation par archive, configuration.
             'peut_mettre_a_jour' => $this->policy->autorise($this->utilisateur($requete), PermissionsNoyau::MISES_A_JOUR_INSTALLER) && $this->misesAJour->possible(),
+            'disponibles' => $disponibles,
+            'tout_mettre_a_jour' => \count($this->misesAJour->aMettreAJour($annonces)) > 1,
         ], $requete);
+    }
+
+    /**
+     * Modules officiels annoncés par le catalogue et pas encore installés (onglet Disponibles,
+     * mises-a-jour.md §11.1).
+     *
+     * @return list<array{id: string, nom: string, description: ?string, version: string, noyau: ?string, compatible: bool, installable: bool, dependances: list<string>}>
+     */
+    private function disponibles(): array
+    {
+        $liste = [];
+        foreach ($this->presentation->versionsAnnoncees() as $id => $annonce) {
+            if ('core' === $id || !$annonce['officiel'] || isset($this->modules->disponibles()[$id])) {
+                continue;
+            }
+            $liste[] = [
+                'id' => $id,
+                'nom' => $annonce['nom'] ?? $id,
+                'description' => $annonce['description'],
+                'version' => $annonce['version'],
+                'noyau' => $annonce['noyau'],
+                'compatible' => null === $annonce['noyau'] || ModuleRegistry::satisfait(Kernel::VERSION, $annonce['noyau']),
+                'installable' => null !== $annonce['archive'] && null !== $annonce['sha256'] && null !== $annonce['taille'],
+                'dependances' => array_keys($annonce['dependances']),
+            ];
+        }
+        usort($liste, static fn (array $a, array $b): int => strcmp($a['nom'], $b['nom']));
+
+        return $liste;
     }
 
     /** Confirmation d'activation : dépendances à activer en même temps, mise à jour éventuelle. */
