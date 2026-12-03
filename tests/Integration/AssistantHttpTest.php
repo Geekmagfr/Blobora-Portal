@@ -99,6 +99,16 @@ final class AssistantHttpTest extends TestCase
         self::assertFileDoesNotExist($this->racine->chemin.'/var/config.php', 'un test n\'écrit rien');
     }
 
+    public function testChercherLesModulesSansAccesAuCatalogue(): void
+    {
+        $page = $this->requete('GET', '/install');
+        self::assertStringContainsString('Voir les modules disponibles', $page->corps());
+        $reponse = $this->requete('POST', '/install', $this->formulaire(['action' => 'chercher_modules', '_jeton' => self::JETON]));
+        self::assertSame(200, $reponse->statut());
+        self::assertStringContainsString('ne joint pas le catalogue officiel', $reponse->corps(), 'sans réseau (ou vérification coupée), l\'assistant le dit et continue');
+        self::assertFileDoesNotExist($this->racine->chemin.'/var/installed.lock');
+    }
+
     public function testLesMotsDePasseAdministrateurNeSontJamaisReaffiches(): void
     {
         $reponse = $this->requete('POST', '/install', $this->formulaire(['admin_confirmation' => 'différente et assez longue']));

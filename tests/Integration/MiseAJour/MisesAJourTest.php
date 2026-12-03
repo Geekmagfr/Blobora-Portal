@@ -19,7 +19,7 @@ use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\MiseAJour\Secours;
-use Blobora\Core\Service\MiseAJour\MiseAJourPortail;
+use Blobora\Core\Service\MiseAJour\MisesAJour;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Tests\Support\BaseDeTest;
 use Blobora\Tests\Support\PortailInstalle;
@@ -32,7 +32,7 @@ use Psr\Log\NullLogger;
  */
 #[RequiresPhpExtension('zip')]
 #[RequiresPhpExtension('sodium')]
-final class MiseAJourPortailTest extends PortailInstalle
+final class MisesAJourTest extends PortailInstalle
 {
     private const PHRASE = 'phrase de test assez longue';
     private const NOUVELLE = '9.0.0';
@@ -100,6 +100,59 @@ final class MiseAJourPortailTest extends PortailInstalle
         return $archive;
     }
 
+    /** @param array<string, array<string, mixed>> $composants */
+    private function catalogueDe(array $composants): CatalogueVersions
+    {
+        $maintenant = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+
+        return CatalogueVersions::lire((string) json_encode([
+            'format' => 1, 'sequence' => 1, 'publie_le' => $maintenant->format('Y-m-d\TH:i:s\Z'), 'expire_le' => $maintenant->modify('+30 days')->format('Y-m-d\TH:i:s\Z'),
+            'composants' => $composants,
+        ]), $maintenant, null);
+    }
+
+    /** Dossier d'un module minimal (module.json, Module.php, icône). */
+    private function ecrireModule(string $dossier, string $nom, string $version, string $noyau): void
+    {
+        $id = strtolower($nom);
+        $this->ecrire($dossier, [
+            'module.json' => json_encode(['id' => $id, 'version' => $version, 'nom' => $nom, 'description' => 'Module d\'essai', 'icone' => 'icone.svg',
+                'auteur' => ['nom' => 'Essai'], 'licence' => 'AGPL-3.0-or-later', 'noyau' => $noyau, 'contrat' => 1]),
+            'Module.php' => '<?php namespace Blobora\\Modules\\'.$nom.'; final class Module extends \\Blobora\\Core\\Kernel\\Module\\ModuleAbstrait {}',
+            'icone.svg' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#1f6b45"/></svg>',
+            'versions.json' => '[]',
+            'migrations/.gitkeep' => '',
+            'Aide/'.$version.'.txt' => 'version '.$version,
+        ]);
+    }
+
+    /**
+     * Archive signée d'un module, servie à l'adresse renvoyée.
+     *
+     * @return array<string, mixed> entrée du catalogue
+     */
+    private function archiveModule(string $nom, string $version, string $noyau): array
+    {
+        $source = $this->dossier.'/construction-'.$nom.'-'.$version.'/'.$nom;
+        $this->ecrireModule($source, $nom, $version, $noyau);
+        file_put_contents($source.'/'.SignatureModule::FICHIER, SignatureModule::signer($source, strtolower($nom), $version, $this->cle['fichier'], self::PHRASE));
+        $archive = $this->dossier.'/blobora-'.strtolower($nom).'-'.$version.'.zip';
+        PublicationArchives::compresser($source, $archive);
+        $adresse = 'https://exemple.org/'.basename($archive);
+        ClientHttpEnregistre::$fichiers[$adresse] = $archive;
+
+        return ['version' => $version, 'noyau' => $noyau, 'officiel' => true, 'nom' => $nom, 'archive' => $adresse, 'sha256' => hash_file('sha256', $archive), 'taille' => filesize($archive)];
+    }
+
+    /** Registre du portail factice : le module installé, actif. */
+    private function registre(string $id): ModuleRegistry
+    {
+        $registre = ModuleRegistry::decouvrir($this->site.'/src/Modules');
+        $registre->activer([$id], '1.19.0');
+
+        return $registre;
+    }
+
     private function catalogue(string $archive, ?string $empreinte = null): CatalogueVersions
     {
         $maintenant = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
@@ -110,20 +163,20 @@ final class MiseAJourPortailTest extends PortailInstalle
         ]), $maintenant, null);
     }
 
-    private function service(): MiseAJourPortail
+    private function service(?ModuleRegistry $modules = null): MisesAJour
     {
         $connexion = new Connexion(BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse());
         $journal = new JournalWriter($connexion);
         $utilisateurs = new UtilisateurDepot($connexion);
 
-        return new MiseAJourPortail(
+        return new MisesAJour(
             $this->site,
             true,
             new ClientHttpEnregistre($this->dossier.'/http.jsonl'),
             $connexion,
             new Migrateur($connexion, ['core' => $this->migrations]),
             new EtatModulesDepot($connexion, $journal),
-            new ModuleRegistry(),
+            $modules ?? new ModuleRegistry(),
             new ParametreDepot($connexion, $journal),
             new MisesAJourDepot($connexion, $journal, $utilisateurs),
             $utilisateurs,
@@ -133,7 +186,7 @@ final class MiseAJourPortailTest extends PortailInstalle
     }
 
     /** @return array{statut: string, etape: string, faites: list<string>, erreur: ?string, secours: ?string} */
-    private function conduire(MiseAJourPortail $service, string $uuid, string $jeton, ?\Closure $avant = null): array
+    private function conduire(MisesAJour $service, string $uuid, string $jeton, ?\Closure $avant = null): array
     {
         for ($i = 0; $i < 100; ++$i) {
             $etat = Secours::lireJson($service->dossier($uuid).'/etat.json');
@@ -158,7 +211,8 @@ final class MiseAJourPortailTest extends PortailInstalle
     {
         $service = $this->service();
         $archive = $this->archive();
-        self::assertFalse(MiseAJourPortail::bloque($service->controles($this->catalogue($archive)->composants['core'])));
+        $annonces = MisesAJour::annonces($this->catalogue($archive)->composants);
+        self::assertFalse(MisesAJour::bloque($service->controles($service->plan($annonces, ['core'])['composants'], $annonces)));
         $operation = $service->lancer($this->administrateur(), $this->catalogue($archive));
 
         $etapes = [];
@@ -167,7 +221,7 @@ final class MiseAJourPortailTest extends PortailInstalle
         });
 
         self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
-        self::assertSame(MiseAJourPortail::ETAPES, array_values(array_unique($etapes)));
+        self::assertSame(MisesAJour::ETAPES, array_values(array_unique($etapes)));
         self::assertSame(self::NOUVELLE, $service->versionInstallee());
         self::assertSame('<?php // nouveau', file_get_contents($this->site.'/public/index.php'));
         self::assertFileDoesNotExist($this->site.'/public/assets/ancien.css', 'remplacement complet');
@@ -264,8 +318,9 @@ final class MiseAJourPortailTest extends PortailInstalle
         $service = $this->service();
         $archive = $this->archive();
         mkdir($this->site.'/.git');
-        $controles = $service->controles($this->catalogue($archive)->composants['core']);
-        self::assertTrue(MiseAJourPortail::bloque($controles));
+        $annonces = MisesAJour::annonces($this->catalogue($archive)->composants);
+        $controles = $service->controles($service->plan($annonces, ['core'])['composants'], $annonces);
+        self::assertTrue(MisesAJour::bloque($controles));
         self::assertFalse($controles[0]['ok'], 'installation par Git');
         $this->expectException(OperationRefusee::class);
         $service->lancer($this->administrateur(), $this->catalogue($archive));
@@ -305,5 +360,97 @@ final class MiseAJourPortailTest extends PortailInstalle
         self::assertSame(449, (int) $this->pdo->query('SELECT COUNT(*) FROM essai_texte')->fetchColumn());
         self::assertSame(0, (int) $this->pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'essai_apres'")->fetchColumn());
         $this->pdo->exec('DROP TABLE essai_texte');
+    }
+
+    public function testMettreAJourUnModuleSeul(): void
+    {
+        $nom = 'Essai'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $id = strtolower($nom);
+        $this->ecrireModule($this->site.'/src/Modules/'.$nom, $nom, '1.0.0', '>=1.19 <2');
+        $service = $this->service($this->registre($id));
+        $catalogue = $this->catalogueDe([$id => $this->archiveModule($nom, '1.1.0', '>=1.19 <2')]);
+
+        $operation = $service->lancer($this->administrateur(), $catalogue, [$id]);
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
+        self::assertSame('1.1.0', json_decode((string) file_get_contents($this->site.'/src/Modules/'.$nom.'/module.json'), true)['version']);
+        self::assertFileDoesNotExist($this->site.'/src/Modules/'.$nom.'/Aide/1.0.0.txt', 'module remplacé en entier');
+        self::assertSame('<?php // ancien', file_get_contents($this->site.'/public/index.php'), 'portail pas touché');
+        self::assertSame('{"id":"stock"}', file_get_contents($this->site.'/src/Modules/Stock/module.json'), 'les autres modules non plus');
+        self::assertFileExists($this->site.'/var/sauvegardes/'.$operation['uuid'].'/code/src/Modules/'.$nom.'/Aide/1.0.0.txt');
+        self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE type_evenement = 'mise_a_jour_terminee' AND champ = 'version.{$id}' AND nouvelle_valeur = '1.1.0'")->fetchColumn());
+    }
+
+    public function testInstallerUnModuleOfficiel(): void
+    {
+        $nom = 'Nouveau'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $id = strtolower($nom);
+        $service = $this->service();
+        $catalogue = $this->catalogueDe([$id => $this->archiveModule($nom, '1.0.0', '>=1.19 <2')]);
+
+        $operation = $service->lancer($this->administrateur(), $catalogue, [$id]);
+        self::assertSame('installation', Secours::lireJson($service->dossier($operation['uuid']).'/etat.json')['type'] ?? null);
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
+        self::assertFileExists($this->site.'/src/Modules/'.$nom.'/Module.php');
+        self::assertSame('valide', SignatureModule::verifier($this->site.'/src/Modules/'.$nom, $id, '1.0.0')['etat']);
+        self::assertSame('installation', $this->pdo->query('SELECT type FROM mises_a_jour')->fetchColumn());
+    }
+
+    public function testUnModuleQuiDemandeLeNouveauPortailLEntraine(): void
+    {
+        $nom = 'Essai'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $id = strtolower($nom);
+        $this->ecrireModule($this->site.'/src/Modules/'.$nom, $nom, '1.0.0', '>=1.19 <2');
+        $service = $this->service($this->registre($id));
+        $archive = $this->archive();
+        $catalogue = $this->catalogueDe([
+            'core' => ['version' => self::NOUVELLE, 'archive' => self::ADRESSE, 'sha256' => hash_file('sha256', $archive), 'taille' => filesize($archive)],
+            $id => $this->archiveModule($nom, '2.0.0', '>=9.0 <10'),
+        ]);
+        $annonces = MisesAJour::annonces($catalogue->composants);
+        self::assertSame(['core', $id], array_keys($service->plan($annonces, [$id])['composants']), 'le portail est ajouté, et passe en premier');
+
+        $operation = $service->lancer($this->administrateur(), $catalogue, [$id]);
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
+        self::assertSame(self::NOUVELLE, $service->versionInstallee());
+        self::assertSame('2.0.0', json_decode((string) file_get_contents($this->site.'/src/Modules/'.$nom.'/module.json'), true)['version']);
+    }
+
+    public function testLAssistantInstalleLesModulesChoisisEtLeursDependances(): void
+    {
+        $base = 'Base'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $haut = 'Haut'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $annonceHaut = $this->archiveModule($haut, '1.0.0', '>=1.0 <99');
+        $catalogue = (string) json_encode([
+            'format' => 1, 'sequence' => 1, 'publie_le' => gmdate('Y-m-d\\TH:i:s\\Z'), 'expire_le' => gmdate('Y-m-d\\TH:i:s\\Z', time() + 86400),
+            'composants' => [
+                strtolower($base) => $this->archiveModule($base, '1.0.0', '>=1.0 <99'),
+                strtolower($haut) => $annonceHaut + ['dependances' => [strtolower($base) => '>=1.0']],
+            ],
+        ]);
+        $signature = SignatureCatalogue::signer($catalogue, $this->cle['fichier'], self::PHRASE);
+        ClientHttpEnregistre::$simulateur = static fn (string $methode, string $url): array => match ($url) {
+            'https://catalogue.example/catalogue.json' => [200, $catalogue],
+            'https://catalogue.example/catalogue.json.sig' => [200, $signature],
+            default => [404, ''],
+        };
+        try {
+            $distants = new \Blobora\Core\Service\MiseAJour\InstallationModules($this->site, new ClientHttpEnregistre($this->dossier.'/http.jsonl'), ['https://catalogue.example/catalogue.json'], $this->cle['cle_publique']);
+            $lu = $distants->catalogue();
+            self::assertCount(2, \Blobora\Core\Service\MiseAJour\InstallationModules::proposes($lu, []));
+
+            $installes = $distants->installer($lu, [strtolower($haut)], ['stock']);
+        } finally {
+            ClientHttpEnregistre::$simulateur = null;
+        }
+        self::assertEqualsCanonicalizing([strtolower($base), strtolower($haut)], $installes, 'la dépendance vient avec');
+        self::assertFileExists($this->site.'/src/Modules/'.$haut.'/Module.php');
+        self::assertFileExists($this->site.'/src/Modules/'.$base.'/Module.php');
+        self::assertSame([], glob($this->site.'/var/mises-a-jour/installation-*') ?: [], 'dossier de travail nettoyé');
     }
 }
