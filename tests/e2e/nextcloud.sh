@@ -63,7 +63,7 @@ PORTAIL_ADMIN_MOT_DE_PASSE="$mot_de_passe" php "$portail/bin/console" install --
 php -r '
     $pdo = new PDO(getenv("PORTAIL_DB_DSN"), getenv("PORTAIL_DB_UTILISATEUR"), getenv("PORTAIL_DB_MOT_DE_PASSE"));
     $h = password_hash($argv[1], PASSWORD_DEFAULT);
-    foreach ([["benevole-oidc", "Bénévole OIDC", "benevole"], ["lectrice-oidc", "Lectrice OIDC", "lecteur"]] as [$i, $n, $r]) {
+    foreach ([["benevole-oidc", "Bénévole OIDC", "contributeur"], ["lectrice-oidc", "Lectrice OIDC", "lecteur"]] as [$i, $n, $r]) {
         $pdo->prepare("INSERT INTO utilisateurs (identifiant, email, nom_affiche, mot_de_passe_hash, role, actif, doit_changer_mdp, version, cree_le, modifie_le) VALUES (?, ?, ?, ?, ?, 1, 0, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())")
             ->execute([$i, $i."@example.org", $n, $h, $r]);
     }
