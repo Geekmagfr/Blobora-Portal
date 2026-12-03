@@ -28,8 +28,12 @@ L'assistant d'installation vérifie chacun de ces points et refuse de continuer 
 
 ## 2. Installation sur hébergement mutualisé (archive)
 
-1. Télécharger l'archive `blobora-X.Y.Z.zip` depuis la page *Releases* du dépôt. Elle contient déjà `vendor/` ; `var/` n'y contient que sa protection, l'assistant crée le reste. (Elle est construite par `bin/construire-archive X.Y.Z`, lancé automatiquement par GitHub à chaque tag `vX.Y.Z`.)
-2. Décompresser localement.
+1. Télécharger depuis la page *Releases* du dépôt :
+   - l'archive du portail, `blobora-X.Y.Z.zip`. Elle contient déjà `vendor/` ; `var/` n'y contient que sa protection, l'assistant crée le reste. Depuis la version 1.18, elle **ne contient aucun module** (ADR 0041) ;
+   - l'archive de chaque module voulu, `blobora-<module>-X.Y.Z.zip` (par exemple `blobora-stock-1.10.0.zip`).
+
+   (Elles sont construites par `bin/construire-archive X.Y.Z`, lancé automatiquement par GitHub à chaque étiquette `vX.Y.Z` ou `<module>-vX.Y.Z`, puis signées par le mainteneur.)
+2. Décompresser localement l'archive du portail, puis **chaque archive de module dans le dossier `src/Modules/`** du portail : on obtient par exemple `src/Modules/Stock/module.json`. L'assistant proposera ces modules. (À partir de la phase 51, l'assistant saura les télécharger lui-même.)
 3. Déposer les fichiers par FTP/SFTP :
    - **Cas A (recommandé)** : la racine web de l'hébergement peut pointer vers un sous-dossier → déposer tout, faire pointer la racine vers `public/`.
    - **Cas B** : la racine web est imposée → déposer le contenu de `public/` à la racine et le reste dans un dossier frère ; le fichier `.htaccess` fourni pour ce cas interdit l'accès à `src/`, `var/`, `templates/`, `migrations/`, `vendor/`. Voir annexe B.
@@ -179,7 +183,10 @@ Le mot de passe de l'administrateur est lu dans la variable `PORTAIL_ADMIN_MOT_D
 ## 7. Mise à jour
 
 1. Sauvegarder (§9).
-2. Remplacer les fichiers par ceux de la nouvelle version (archive) ou `git pull` + `./deploy.sh` (Git). Ne jamais écraser `var/`.
+2. Remplacer les fichiers par ceux de la nouvelle version, ou `git pull` + `./deploy.sh` (Git). Ne jamais écraser `var/`. Par archive (depuis la 1.18, ADR 0041) :
+   - **portail** : remplacer tout, **sauf** `var/`, `extensions/` et `src/Modules/` (qui contient vos modules) ;
+   - **module** : supprimer le dossier `src/Modules/<Nom>/`, puis y décompresser `blobora-<module>-X.Y.Z.zip`. Un module se remplace toujours en entier, jamais fichier par fichier ;
+   - **passage de la 1.17 à la 1.18** : remplacer le portail **et chaque module installé** (les modules d'avant la 1.18 rangeaient leurs fichiers ailleurs). Les anciens dossiers `migrations/<module>/`, `templates/modules/` et `translations/fr/<module>.php` ne servent plus : vous pouvez les supprimer.
 3. Tant que des migrations attendent (noyau ou module actif), le portail affiche une page « Mise à jour en cours » (HTTP 503, `/sante` reste disponible). Appliquer les migrations :
    - **par Git** : `./deploy.sh` les applique automatiquement ;
    - **sinon** : `php bin/console migrate` si vous avez un accès SSH ;

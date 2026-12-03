@@ -1,6 +1,6 @@
 # Développer un module pour Blobora
 
-**Version du document :** 1.0 — 28 novembre 2026 (contrat de module 1, noyau ≥ 1.11)
+**Version du document :** 1.1 — 3 décembre 2026 (contrat de module 1, noyau ≥ 1.18 : chaque module tient dans son dossier)
 
 Ce guide s'adresse à toute personne qui écrit un module : l'équipe du projet comme un auteur extérieur. Il complète `src/Modules/README.md`, `ARCHITECTURE.md §2.1` et la spécification `docs/specifications/modules.md`.
 
@@ -18,10 +18,12 @@ src/Modules/<Nom>/
 ├── Module.php          # classe Module : ce que le module apporte au portail
 ├── Aide/fr/            # aide en ligne (modules/aide/SPECIFICATION.md)
 ├── Http/  Domain/  Infrastructure/  Demo/  Service/
-migrations/<id>/NNNN_description.sql
-templates/modules/<id>/          # gabarits, espace de noms Twig "@<id>"
-translations/fr/<id>.php         # chaînes, dont <id>.module.nom et <id>.module.description
+├── migrations/NNNN_description.sql
+├── templates/          # gabarits, espace de noms Twig "@<id>"
+└── translations/fr/<id>.php   # chaînes, dont <id>.module.nom et <id>.module.description
 ```
+
+Depuis la version 1.18 du portail (ADR 0041), **tout le module tient dans ce dossier** : il est publié dans sa propre archive `blobora-<id>-X.Y.Z.zip` et s'installe ou se met à jour en remplaçant ce seul dossier. Ses classes sont chargées par le chargeur du noyau (`ModuleRegistry::enregistrerChargeur`), jamais par Composer ; un module n'apporte pas de dépendance Composer (`vendor/` appartient au noyau : exigez la version du noyau qui contient la bibliothèque).
 
 ## 2. Le manifeste `module.json`
 

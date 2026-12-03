@@ -86,7 +86,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 
 | # | Critère | Vérif. |
 |---|---|---|
-| 5.1 | `src/Modules/Stock/Module.php` déclare identifiant `stock`, version, permissions `stock.*`, matrice rôle → permissions, routes, entrées de menu, migrations `migrations/stock/` ; désactiver le module dans `parametres.modules_actifs` fait disparaître menu et routes sans erreur | AUTO |
+| 5.1 | `src/Modules/Stock/Module.php` déclare identifiant `stock`, version, permissions `stock.*`, matrice rôle → permissions, routes, entrées de menu, migrations `src/Modules/Stock/migrations/` (depuis la 1.18, ADR 0041) ; désactiver le module dans `parametres.modules_actifs` fait disparaître menu et routes sans erreur | AUTO |
 | 5.2 | Migrations `stock/0001_initial` (familles, categories, lieux) et `stock/0002_valeurs_par_defaut` appliquées par `bin/console migrate` et par l'écran de mise à jour ; `DATABASE.md` à jour | AUTO + DOC |
 | 5.3 | Listes de valeurs du noyau (`listes`, `listes_valeurs`) créées avec les codes qualifiés `stock.etat`, `stock.destination`, `stock.type_intervention`, `stock.mode_entree`, `stock.type_sortie`, `stock.priorite`, `stock.type_lieu`, `stock.categorie_article`, `stock.unite`, `core.qualite_tiers`, et les valeurs par défaut de `SPECIFICATION.md §6, §7.2, §8, §12.1` | AUTO |
 | 5.4 | Un gestionnaire peut ajouter, renommer, réordonner, désactiver une valeur ; une valeur `systeme` ne peut être désactivée ni supprimée ; une valeur utilisée ne peut être supprimée, seulement désactivée ou fusionnée (la fusion remplace les références et est journalisée) | AUTO |

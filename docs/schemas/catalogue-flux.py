@@ -20,15 +20,15 @@ def numero(x, y, n, couleur):
     t(x, y + 5, str(n), 14, '700', '#FFFFFF', 'middle')
 
 # Acteurs
-boite(30, 70, 270, 160, OR, 'Poste du mainteneur', ['votre ordinateur personnel', 'clé privée (ici seulement)', 'signe le catalogue'], '#FFF6EE')
-boite(600, 70, 270, 160, '#24292F', 'GitHub', ['dépôt Blobora-Portal', 'CI : produit catalogue.json', 'Releases : copie de secours'], '#F6F8FA')
+boite(30, 70, 270, 160, OR, 'Poste du mainteneur', ['votre ordinateur personnel', 'clé privée (ici seulement)', 'signe archives et catalogue'], '#FFF6EE')
+boite(600, 70, 270, 160, '#24292F', 'GitHub', ['dépôt Blobora-Portal', 'CI : archives + catalogue.json', 'Releases : copie de secours'], '#F6F8FA')
 boite(30, 470, 340, 160, GR, 'Serveur maître', ['blobora.geekmag.fr (votre VPS)', 'catalogue.json', 'catalogue.json.sig', 'fichiers statiques, sans clé privée'], '#EEF7F1')
 boite(30, 900, 840, 150, BL, 'Serveur client', ['chaque Blobora installé (par exemple le portail de Léognan)', 'lit le catalogue une fois par jour, par une tâche automatique', 'vérifie la signature avec la clé publique livrée dans noyau.json', 'n’ouvre aucun port entrant : il ne fait que des requêtes sortantes'], '#EEF4FC')
 t(450, 38, 'Catalogue des versions : qui parle à qui', 22, '700', '#1B2A22', 'middle')
 
 # Poste <-> GitHub (publication) : trois flèches horizontales, texte au-dessus de chacune
 fleche(304, 120, 592, 120, OR); numero(322, 98, 1, OR); t(342, 103, 'requête · HTTPS · port 443', 13)
-fleche(596, 168, 308, 168, OR, True); numero(322, 146, 2, OR); t(342, 151, 'téléchargement de catalogue.json', 13)
+fleche(596, 168, 308, 168, OR, True); numero(322, 146, 2, OR); t(342, 151, 'téléchargement des fichiers', 13)
 fleche(304, 216, 592, 216, OR); numero(322, 194, 4, OR); t(342, 199, 'envoi (upload) · HTTPS · 443', 13)
 # Poste -> serveur maître : envoi
 fleche(160, 234, 160, 462, OR); numero(186, 330, 3, OR)

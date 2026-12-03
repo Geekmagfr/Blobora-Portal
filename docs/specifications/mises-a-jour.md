@@ -1,6 +1,6 @@
 # Mises à jour depuis l'interface (jalon 9)
 
-Statut : **proposée le 03/12/2026** (phase 48), à valider par Eric. Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
+Statut : **validée le 03/12/2026** (phase 48, PR #59). Réalisation en cours : phase 49 (modules autonomes, §4). Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
 
 Ce document complète `docs/specifications/modules.md` (§8 : détection des versions, phase 47) et remplace, pour la mise à jour, le texte de `SPECIFICATION.md §22.2`.
 
@@ -71,7 +71,7 @@ src/Modules/Stock/
 
 - Les classes des modules (officiels et tiers) sont chargées par le **chargeur PSR-4 du noyau** (celui des modules tiers, phase 43), plus par Composer : `Blobora\Modules\` sort de `composer.json`, et la *classmap* ne contient que le noyau et `vendor/`.
 - Le `Migrateur`, Twig et le traducteur lisent les dossiers du module à partir de son emplacement déclaré par le registre. Les séquences de migrations et les tables restent les mêmes : aucune donnée ne bouge.
-- Les ressources publiques d'un module (`assets/`) sont copiées dans `public/assets/modules/<id>/` à l'installation et à chaque mise à jour du module, puis supprimées quand le module est retiré (`public/` doit rester la seule racine web).
+- Les ressources publiques d'un module (`assets/`) sont copiées dans `public/assets/modules/<id>/` à l'installation et à chaque mise à jour du module, puis supprimées quand le module est retiré (`public/` doit rester la seule racine web). *Phase 49 : aucun module officiel n'a de ressource publique (le script de l'aide, `public/assets/js/aide.js`, appartient au noyau) ; la copie sera réalisée avec l'installation des modules (phase 51).*
 
 ### 4.3. Intégrité : empreinte dans le catalogue et `signature.json`
 
@@ -102,9 +102,10 @@ Une entrée sans `archive` ou sans `sha256` est **annoncée** (badge, comme en p
 
 Le principe de la phase 47 ne change pas : la CI produit, le **poste du mainteneur signe**, la clé privée ne quitte jamais le poste.
 
-1. **CI** (tag `vX.Y.Z` pour le noyau, tag `<id>-vX.Y.Z` pour un module) : construit l'archive, la vérifie (`bin/verifier-archive`), produit un `catalogue.json` **non signé** qui contient adresses, empreintes et tailles, et joint le tout à la *Release*.
-2. **Poste** : `php bin/catalogue publier vX.Y.Z` (nouvelle sous-commande) télécharge les archives de la *Release*, ajoute dans chacune son `signature.json` signé, recalcule empreintes et tailles, met à jour le catalogue, le signe, puis renvoie archives, catalogue et signature vers la *Release* et le serveur maître. La phrase secrète n'est demandée qu'une fois.
+1. **CI** (étiquette `vX.Y.Z` pour le noyau, `<id>-vX.Y.Z` pour un module) : construit **toutes** les archives (noyau + chaque module à sa version courante), les vérifie (`bin/verifier-archive`), produit un `catalogue.json` **non signé** qui les décrit toutes (adresses dans cette *Release*, empreintes, tailles), et joint le tout à la *Release*. Reconstruire tout à chaque étiquette garantit que la *Release* la plus récente porte un catalogue complet et cohérent (adresse de secours `…/releases/latest/download/`). *Précision de la phase 49.*
+2. **Poste** : les fichiers de la *Release* sont téléchargés (`gh release download`), puis `php bin/catalogue publier DOSSIER` ajoute dans chaque archive son `signature.json` signé, recalcule empreintes et tailles, met à jour le catalogue (nouvelles dates) et le signe. La phrase secrète n'est demandée qu'une fois. Le mainteneur renvoie ensuite archives, catalogue et signature vers la *Release* (`gh release upload`) et le catalogue vers le serveur maître (`scp`) : l'outil ne fait lui-même aucune requête réseau.
 3. Contrôle de publication (bloquant) : la dernière version de chaque module officiel est compatible avec la dernière version du noyau, sinon `publier` refuse et dit quel module republier.
+4. **Renouvellement mensuel** : `php bin/catalogue renouveler catalogue.json` repousse les dates du catalogue publié sans toucher aux composants, puis le signe.
 
 Le catalogue publié liste toujours **le noyau et tous les modules officiels**, chacun à sa dernière version.
 

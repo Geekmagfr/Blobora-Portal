@@ -3,7 +3,7 @@
 **Projet :** Blobora (noyau + module Stock) · **Version :** 1.1 — 15 novembre 2026 · **Moteur :** MySQL ≥ 8.0 / MariaDB ≥ 10.6, InnoDB, `utf8mb4_unicode_ci`
 
 > Conventions : noms de tables au pluriel en français sans accent, `snake_case` ; clé primaire `id BIGINT UNSIGNED AUTO_INCREMENT` ; horodatages `DATETIME` en UTC (`cree_le`, `modifie_le`) ; suppression logique `supprime_le DATETIME NULL` ; `version INT UNSIGNED NOT NULL DEFAULT 1` sur toute table éditable par formulaire ; `is_demo TINYINT(1) NOT NULL DEFAULT 0` sur toute table métier ; `organisation_id` réservé (défaut 1) pour le multi-associations futur, non détaillé ci-dessous.
-> Chaque modification de ce document s'accompagne d'une migration dans `migrations/core/` ou `migrations/<module>/`.
+> Chaque modification de ce document s'accompagne d'une migration dans `migrations/core/` ou `src/Modules/<Nom>/migrations/`.
 
 ## 0. Appartenance des tables : noyau et modules
 
