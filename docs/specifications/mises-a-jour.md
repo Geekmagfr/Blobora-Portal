@@ -1,6 +1,6 @@
 # Mises à jour depuis l'interface (jalon 9)
 
-Statut : **validée le 03/12/2026** (phase 48, PR #59). Réalisation en cours : phase 49 (modules autonomes, §4). Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
+Statut : **validée le 03/12/2026** (phase 48, PR #59). Réalisé : phase 49 (modules autonomes, §4) ; phase 50 (mise à jour du portail, §5 à §9.1, §13, §14, §16) ; voir les précisions du §18. Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
 
 Ce document complète `docs/specifications/modules.md` (§8 : détection des versions, phase 47) et remplace, pour la mise à jour, le texte de `SPECIFICATION.md §22.2`.
 
@@ -340,6 +340,14 @@ La ligne est écrite à la fin de l'opération (étape 7) ou du retour arrière.
 | 51 | `phase-51-mise-a-jour-modules` | Mise à jour d'un module, plan combiné et compatibilité (§10), **Tout mettre à jour**, onglet **Disponibles** et installation d'un module officiel (§11.1), étape Modules de l'assistant (§11.2) | Un module mis à jour seul ; portail + module incompatible mis à jour ensemble ; installation neuve avec modules téléchargés | 1.20.0 |
 | 52 | `phase-52-retour-version-precedente` | Bouton **Revenir à la version précédente** (§9.2), réinsertion du journal, sauvegardes listées, téléchargées et purgées dans Maintenance (§9.1) | Retour arrière réel après une mise à jour réussie, journal intact | 1.21.0 |
 | 53 | `phase-53-modules-tiers-televersement` | Mise à jour d'un module tiers depuis le catalogue de son auteur (§12.1) ; **Ajouter un module** par téléversement, officiel ou tiers (§11.3, §12.2) | Archive signée par un auteur de confiance installée ; archive non signée ou d'un inconnu refusée | 1.22.0 |
+
+**Précisions de la phase 50** (réalisation) :
+
+- L'avancement est une route `POST /mise-a-jour/operation` qui répond toujours en **JSON**, sans gabarit : après le remplacement du code, la requête ne charge plus rien de l'ancienne version. Elle est autorisée par le jeton de l'opération (cookie `blobora_maj`) et l'en-tête `X-Blobora-Mise-A-Jour`, pas par la session, et passe la maintenance. La page de progression (`/admin/parametres/modules/mise-a-jour/<uuid>`) passe aussi la maintenance pour le navigateur qui porte ce cookie.
+- La version installée est lue dans `src/Core/noyau.json` (remplacé avec le code), pas dans la classe en mémoire.
+- Un contrôle de plus : le site doit être servi depuis `public/` du portail (la variante où le contenu de `public/` est ailleurs se met à jour par FTP).
+- La page de secours sait **annuler** ; la **reprise** se fait en rouvrant la page de progression depuis le navigateur de l'opération. Sans ce navigateur, on annule.
+- Une opération terminée par la page de secours (le portail n'y tourne pas) est reportée dans l'historique et le journal par la tâche quotidienne `core.mises_a_jour.historique`, qui supprime aussi les sauvegardes de plus de 7 jours. Le passage de la 1.18 à la 1.19 se fait encore à la main : la 1.18 n'a pas ce bouton.
 
 ## 19. Hors périmètre
 

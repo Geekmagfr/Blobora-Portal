@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 50 — Mettre à jour le portail depuis l'interface (version 1.19.0)
+- **Bouton « Mettre à jour le portail »** (Paramètres généraux → Modules), réservé aux administrateurs (permission `core.mises_a_jour.installer`), pour une installation par archive (jamais par Git) ; désactivable par `'mises_a_jour' => ['installer' => false]` ou `PORTAIL_MISES_A_JOUR_INSTALLER=false`.
+- **Contrôles avant toute écriture** : installation par archive servie depuis `public/`, configuration, opération déjà en cours, version installable (adresse, empreinte, taille), PHP et extensions, droits d'écriture, espace disque, migrations en attente, temps d'exécution.
+- **Opération par étapes courtes** conduite par la page de progression (JSON, sans gabarit) : télécharger et vérifier l'archive (empreinte du catalogue signé **et** `signature.json` de la clé du projet), maintenance, sauvegarde de la base par tranches, remplacement du code par renommage de dossiers entiers (jamais `var/`, `extensions/`, `src/Modules/`), migrations par le nouveau code, vérification, fin. Le catalogue est relu et vérifié au lancement, jamais pris dans le cache.
+- **Retour arrière** : échec avant le remplacement → rien n'a changé ; pendant → ancien code remis aussitôt ; après → **page de secours** autonome (`/mise-a-jour/secours`, garde en tête de `public/index.php`) qui remet la base puis le code, même si le nouveau code ne démarre plus. Annulation possible depuis la page de secours (navigateur de l'opération ou identifiants d'un administrateur).
+- **Sauvegarde de mise à jour** (`var/sauvegardes/<opération>/` : base et code remplacé), gardée 7 jours, 3 au plus ; **historique** (table `mises_a_jour`, migration `core/0018`) et journal ; tâche quotidienne `core.mises_a_jour.historique`.
+- Catalogue : `sha256`, `taille` et `php` mémorisés (`catalogue_versions`).
+- `bin/essai-mise-a-jour` : prépare un essai réel sur le VPS (installation par archive à côté, fausse version suivante signée par une clé de test, catalogue de test).
+- Aide **Mettre à jour le portail** ; aide Modules mise à jour.
+- Modules : la mise à jour depuis l'interface viendra en phase 51 ; aucun module ne change de version.
+
 ### Phase 49 — Modules autonomes (version 1.18.0)
 - **Chaque module officiel tient dans son dossier** `src/Modules/<Nom>/` (ADR 0041) : ses migrations (`migrations/`), gabarits (`templates/`) et traductions (`translations/`) y ont été déplacés depuis les dossiers communs du projet. Aucune table ni aucune donnée ne change.
 - **Chargement des modules sans Composer** : chargeur du noyau confiné à `src/Modules/` ; les modules ne sont plus dans la *classmap* de l'archive (seulement dans `autoload-dev`, pour les tests et l'analyse).

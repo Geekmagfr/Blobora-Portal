@@ -14,3 +14,4 @@
 /wp-plugin export-ignore
 # Outil du mainteneur (clés et signature du catalogue), lancé sur son poste, jamais sur un portail.
 /bin/catalogue export-ignore
+/bin/essai-mise-a-jour export-ignore

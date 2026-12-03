@@ -182,6 +182,24 @@ Le mot de passe de l'administrateur est lu dans la variable `PORTAIL_ADMIN_MOT_D
 
 ## 7. Mise à jour
 
+### Depuis l'interface (portail installé par archive, depuis la 1.19)
+
+**Paramètres généraux → Modules → Mettre à jour le portail** (administrateur) : contrôles, sauvegarde automatique de la base et du code, remplacement, migrations, retour arrière automatique en cas d'échec. Détail : aide en ligne **Mettre à jour le portail**, `docs/specifications/mises-a-jour.md`.
+
+- Le serveur web doit pouvoir **écrire dans tout le dossier du portail** (pas seulement `var/`), puisque c'est lui qui remplace le code. Sur un mutualisé, PHP tourne en général avec votre compte FTP : rien à faire. Sinon : `chown -R <compte>:www-data` et `chmod -R g+w` sur le dossier du portail.
+- Une installation **par Git** n'a pas ce bouton : elle se met à jour avec `git pull && ./deploy.sh`.
+- Pour l'interdire sur un serveur : `'mises_a_jour' => ['installer' => false]` dans `var/config.php` (ou `PORTAIL_MISES_A_JOUR_INSTALLER=false`).
+- Les modules se mettent encore à jour à la main (ci-dessous) jusqu'à la phase 51.
+
+**Essai sur un VPS déployé par Git** (`bin/essai-mise-a-jour`) : le script installe, à partir de l'archive, une copie d'essai du portail dans un dossier séparé, construit une fausse version suivante signée avec une **clé de test**, et la publie avec un catalogue de test dans un dossier servi en HTTPS. Il affiche ensuite les dernières étapes (site Apache, base vide, réglage `mises_a_jour` de `var/config.php`). Le portail de production et le catalogue officiel ne sont pas touchés.
+
+```bash
+cd /var/www/portailasso                      # copie Git, sur la branche à tester
+bin/essai-mise-a-jour /var/www/blobora-essai /var/www/blobora-catalogue/essai https://blobora.geekmag.fr/essai
+```
+
+### À la main
+
 1. Sauvegarder (§9).
 2. Remplacer les fichiers par ceux de la nouvelle version, ou `git pull` + `./deploy.sh` (Git). Ne jamais écraser `var/`. Par archive (depuis la 1.18, ADR 0041) :
    - **portail** : remplacer tout, **sauf** `var/`, `extensions/` et `src/Modules/` (qui contient vos modules) ;
