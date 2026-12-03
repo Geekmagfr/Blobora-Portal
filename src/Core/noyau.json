@@ -12,12 +12,12 @@
     "noyau": "*",
     "contrat": 1,
     "liens": {
-        "depot": "https://github.com/Geekmagfr/blobora",
-        "signaler": "https://github.com/Geekmagfr/blobora/issues"
+        "depot": "https://github.com/Geekmagfr/Blobora-Portal",
+        "signaler": "https://github.com/Geekmagfr/Blobora-Portal/issues"
     },
     "catalogue": [
         "https://blobora.geekmag.fr/catalogue.json",
-        "https://github.com/Geekmagfr/blobora/releases/latest/download/catalogue.json"
+        "https://github.com/Geekmagfr/Blobora-Portal/releases/latest/download/catalogue.json"
     ],
     "cle_publique": "g858+bbY0pBYo4yorP7Tecw8+Tr/iyUh1lwBkKUUN9c="
 }

@@ -12,7 +12,7 @@ Affiche sur votre site les objets publiés par un portail Blobora (vélos à ven
 
 == Description ==
 
-[Blobora](https://github.com/Geekmagfr/blobora) est un portail libre (AGPLv3) et modulaire, par exemple pour une association : stock de vélos et de matériel, prêts, atelier participatif.
+[Blobora](https://github.com/Geekmagfr/Blobora-Portal) est un portail libre (AGPLv3) et modulaire, par exemple pour une association : stock de vélos et de matériel, prêts, atelier participatif.
 
 Cette extension interroge l'API publique du portail, en lecture seule, et affiche une grille des objets publiés. Un clic sur un objet ouvre sa fiche (photos, caractéristiques, prix) sur la même page du site.
 

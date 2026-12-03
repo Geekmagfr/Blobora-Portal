@@ -78,15 +78,15 @@ Host github-portail
     IdentitiesOnly yes
 CONF
 chmod 600 ~/.ssh/config
-ssh -T github-portail      # répondre « yes » la première fois ; attendu : « Hi Geekmagfr/blobora! »
+ssh -T github-portail      # répondre « yes » la première fois ; attendu : « Hi Geekmagfr/Blobora-Portal! »
 
 # Code (le dossier cible doit être vide ou inexistant)
 sudo mkdir -p /var/www/blobora && sudo chown $USER:www-data /var/www/blobora
-git clone git@github-portail:Geekmagfr/blobora.git /var/www/blobora
+git clone git@github-portail:Geekmagfr/Blobora-Portal.git /var/www/blobora
 cd /var/www/blobora && ./deploy.sh
 ```
 
-Si le dépôt devient public, `git clone https://github.com/Geekmagfr/blobora.git` suffit. Message « ni ceci ni aucun de ses répertoires parents n'est un dépôt git » : le dossier n'a pas été obtenu par `git clone` (fichiers copiés à la main) ; le renommer puis cloner comme ci-dessus.
+Si le dépôt devient public, `git clone https://github.com/Geekmagfr/Blobora-Portal.git` suffit. Message « ni ceci ni aucun de ses répertoires parents n'est un dépôt git » : le dossier n'a pas été obtenu par `git clone` (fichiers copiés à la main) ; le renommer puis cloner comme ci-dessus.
 
 VirtualHost Apache : `DocumentRoot /var/www/blobora/public`, `AllowOverride All` sur ce dossier, HTTPS via certbot. Un exemple complet est dans `docs/apache-vhost.example.conf` (remplacer `portail.example.org` par le sous-domaine retenu).
 
@@ -127,7 +127,7 @@ Une migration déjà appliquée par une branche de phase n'est pas annulée par 
 ## 5. Développement local
 
 ```bash
-git clone https://github.com/Geekmagfr/blobora.git && cd blobora
+git clone https://github.com/Geekmagfr/Blobora-Portal.git && cd blobora
 docker compose up -d        # PHP-Apache 8.4 sur http://localhost:8080, MariaDB, Mailpit sur :8025
 docker compose exec app composer install
 docker compose exec app bin/console migrate

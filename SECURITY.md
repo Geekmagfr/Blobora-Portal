@@ -159,4 +159,4 @@ Avant d'ouvrir la pull request d'une phase, vérifier et cocher dans la PR :
 
 ## 15. Signalement d'une vulnérabilité
 
-Écrire au mainteneur via les *Security Advisories* du dépôt GitHub (`Geekmagfr/blobora`) plutôt que par une issue publique. Un correctif est publié avant la divulgation.
+Écrire au mainteneur via les *Security Advisories* du dépôt GitHub (`Geekmagfr/Blobora-Portal`) plutôt que par une issue publique. Un correctif est publié avant la divulgation.

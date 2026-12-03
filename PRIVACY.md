@@ -124,4 +124,4 @@ Le portail **propose** l'anonymisation ; il ne la fait pas seul. Un tiers dont l
 
 ---
 
-Pour toute question technique sur le logiciel : https://github.com/Geekmagfr/blobora.
+Pour toute question technique sur le logiciel : https://github.com/Geekmagfr/Blobora-Portal.

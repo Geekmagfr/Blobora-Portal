@@ -15,8 +15,8 @@
         "caisse": ">=1.3"
     },
     "liens": {
-        "depot": "https://github.com/Geekmagfr/blobora",
-        "signaler": "https://github.com/Geekmagfr/blobora/issues"
+        "depot": "https://github.com/Geekmagfr/Blobora-Portal",
+        "signaler": "https://github.com/Geekmagfr/Blobora-Portal/issues"
     },
     "vocabulaire": {
         "contributeur": {

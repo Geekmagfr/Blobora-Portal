@@ -20,7 +20,7 @@ Il fallait aussi un nom distinctif, compréhensible dans plusieurs langues et fa
 Option 3.
 
 - **Nom : Blobora** (blob + *ōra*, le rivage), devise « Un noyau. Des modules. Une infinité de formes. » Le texte de présentation est dans `docs/PRESENTATION_BLOBORA.md`.
-  - Espace de noms PHP `Blobora\`, paquet `geekmagfr/blobora`, dépôt `Geekmagfr/blobora` (renommé par Eric ; GitHub redirige l'ancienne adresse), catalogue `blobora.geekmag.fr`.
+  - Espace de noms PHP `Blobora\`, paquet `geekmagfr/blobora`, dépôt `Geekmagfr/Blobora-Portal` (renommé par Eric ; GitHub redirige l'ancienne adresse), catalogue `blobora.geekmag.fr`.
 - **Noyau neutre** :
   - le réglage « Nom de l'association » devient **Nom du portail** (`portail.nom`) ;
   - le rôle `benevole` devient **`contributeur`**, identifiant compris (migration `core/0016`). Le groupe envoyé aux applications connectées devient `role-contributeur`.

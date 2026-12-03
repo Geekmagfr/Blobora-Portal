@@ -42,7 +42,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 ### Phase 45 — Blobora : noyau neutre et vocabulaire adaptable (version 1.15.0)
 - **Le portail s'appelle Blobora** (ADR 0039). Le nom vient du blob, organisme sans forme fixe qui s'adapte à son environnement, et du latin *ōra*, le rivage. Devise : « Un noyau. Des modules. Une infinité de formes. »
   - Page **À propos** : présentation courte. Le texte complet est dans `docs/PRESENTATION_BLOBORA.md`.
-  - Code : espace de noms `Blobora\`, paquet `geekmagfr/blobora`, archive `blobora-X.Y.Z.zip`, catalogue `blobora.geekmag.fr`, dépôt `Geekmagfr/blobora`.
+  - Code : espace de noms `Blobora\`, paquet `geekmagfr/blobora`, archive `blobora-X.Y.Z.zip`, catalogue `blobora.geekmag.fr`, dépôt `Geekmagfr/Blobora-Portal`.
   - Plugin WordPress 1.1.0 : nouveaux libellés ; shortcode, bloc et réglages inchangés.
 - **Noyau neutre** :
   - le rôle Bénévole devient **Contributeur**, identifiant compris (`contributeur`, migration `core/0016`). Le groupe envoyé à Nextcloud devient `role-contributeur` ;

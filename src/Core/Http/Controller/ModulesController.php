@@ -27,7 +27,7 @@ use Blobora\Core\Service\VerificationVersions;
 final class ModulesController extends ControleurAbstrait
 {
     /** Mise à jour par remplacement des fichiers, jusqu'au jalon 9 (installation depuis l'interface). */
-    public const DOC_MISE_A_JOUR = 'https://github.com/Geekmagfr/blobora/blob/main/INSTALLATION.md#7-mise-%C3%A0-jour';
+    public const DOC_MISE_A_JOUR = 'https://github.com/Geekmagfr/Blobora-Portal/blob/main/INSTALLATION.md#7-mise-%C3%A0-jour';
 
     private const FILTRES = ['tous', 'actifs', 'inactifs', 'mises_a_jour'];
     private const PAGE = '/admin/parametres/modules';

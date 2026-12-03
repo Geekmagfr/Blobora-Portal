@@ -74,7 +74,7 @@ Exemple :
   "noyau": ">=1.11 <2",
   "contrat": 1,
   "dependances": {},
-  "liens": { "depot": "https://github.com/Geekmagfr/blobora", "signaler": "https://github.com/Geekmagfr/blobora/issues" }
+  "liens": { "depot": "https://github.com/Geekmagfr/Blobora-Portal", "signaler": "https://github.com/Geekmagfr/Blobora-Portal/issues" }
 }
 ```
 

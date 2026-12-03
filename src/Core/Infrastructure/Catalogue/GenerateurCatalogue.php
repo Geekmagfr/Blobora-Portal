@@ -16,7 +16,7 @@ final class GenerateurCatalogue
 {
     public const FORMAT = 1;
     public const DUREE_JOURS = 30;
-    public const DEPOT = 'https://github.com/Geekmagfr/blobora';
+    public const DEPOT = 'https://github.com/Geekmagfr/Blobora-Portal';
 
     /** Contenu JSON du catalogue (octets exacts à signer). */
     public static function generer(string $racine, \DateTimeImmutable $maintenant, ?string $nouveautesNoyau = null): string

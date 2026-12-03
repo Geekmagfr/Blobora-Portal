@@ -42,7 +42,7 @@ Voir [`INSTALLATION.md`](INSTALLATION.md). En résumé : déposer l'archive, cr�
 Développement local :
 
 ```bash
-git clone https://github.com/Geekmagfr/blobora.git && cd blobora
+git clone https://github.com/Geekmagfr/Blobora-Portal.git && cd blobora
 docker compose up -d
 ```
 
