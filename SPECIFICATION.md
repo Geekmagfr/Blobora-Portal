@@ -686,4 +686,4 @@ Les critères détaillés sont dans `ACCEPTANCE_TESTS.md`. Résumé par jalon :
 
 ## 28. Licence et crédits
 
-Portail et modules : **GNU AGPLv3**. Plugin WordPress : **GPLv2 ou ultérieure**. Créateur : Eric Fourchon. Première association utilisatrice : Léognan en transition. Dépôt : `github.com/Geekmagfr/blobora`. La rubrique « À propos » affiche nom, version du portail et de chaque module, description, association, créateur, changelog et licence.
+Portail et modules : **GNU AGPLv3**. Plugin WordPress : **GPLv2 ou ultérieure**. Créateur : Eric Fourchon. Première association utilisatrice : Léognan en transition. Dépôt : `github.com/Geekmagfr/Blobora-Portal`. La rubrique « À propos » affiche nom, version du portail et de chaque module, description, association, créateur, changelog et licence.

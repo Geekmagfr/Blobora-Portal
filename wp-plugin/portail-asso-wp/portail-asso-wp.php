@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Blobora – catalogue
- * Plugin URI:        https://github.com/Geekmagfr/blobora
+ * Plugin URI:        https://github.com/Geekmagfr/Blobora-Portal
  * Description:       Affiche sur votre site les objets publiés par un portail Blobora (vélos à vendre ou à prêter…) grâce à son API publique en lecture seule. Shortcode [pa_stock] et bloc « Catalogue portail-asso ».
  * Version:           1.1.0
  * Requires at least: 6.0

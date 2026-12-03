@@ -8,6 +8,7 @@ declare(strict_types=1);
  * À lancer sur le POSTE DU MAINTENEUR, jamais sur le serveur : la clé privée ne le quitte pas.
  * Aide en ligne : Administration › Catalogue des versions : hébergement et signature.
  *
+ *   php bin/catalogue generer [--sortie catalogue.json] [--nouveautes TEXTE]   (CI et renouvellement mensuel)
  *   php bin/catalogue cles [--fichier CHEMIN] [--remplacer]
  *   php bin/catalogue signer catalogue.json [--fichier CHEMIN]
  *   php bin/catalogue verifier catalogue.json [--cle-publique BASE64]
@@ -17,6 +18,7 @@ declare(strict_types=1);
  * Phrase secrète : demandée au clavier (sans écho), ou variable PORTAIL_CATALOGUE_PHRASE.
  */
 
+use Blobora\Core\Infrastructure\Catalogue\GenerateurCatalogue;
 use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
 use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
 
@@ -31,6 +33,7 @@ if (is_file($racine.'/vendor/autoload.php')) {
     // Utilisable depuis un simple clone du dépôt, sans « composer install ».
     require $racine.'/src/Core/Infrastructure/Catalogue/SignatureCatalogue.php';
     require $racine.'/src/Core/Infrastructure/Catalogue/SignatureModule.php';
+    require $racine.'/src/Core/Infrastructure/Catalogue/GenerateurCatalogue.php';
 }
 
 /** @return array{0: list<string>, 1: array<string, string|true>} */
@@ -44,7 +47,7 @@ function catalogue_arguments(array $argv): array
             if (str_contains($nom, '=')) {
                 [$nom, $valeur] = explode('=', $nom, 2);
                 $options[$nom] = $valeur;
-            } elseif (isset($argv[$i + 1]) && !str_starts_with($argv[$i + 1], '--') && in_array($nom, ['fichier', 'cle-publique'], true)) {
+            } elseif (isset($argv[$i + 1]) && !str_starts_with($argv[$i + 1], '--') && in_array($nom, ['fichier', 'cle-publique', 'sortie', 'nouveautes'], true)) {
                 $options[$nom] = $argv[++$i];
             } else {
                 $options[$nom] = true;
@@ -110,6 +113,17 @@ $commande = $arguments[0] ?? 'aide';
 
 try {
     switch ($commande) {
+        case 'generer':
+            $nouveautes = is_string($options['nouveautes'] ?? null) ? $options['nouveautes'] : null;
+            $contenu = GenerateurCatalogue::generer($racine, new DateTimeImmutable('now', new DateTimeZone('UTC')), $nouveautes);
+            $sortie = is_string($options['sortie'] ?? null) ? $options['sortie'] : 'catalogue.json';
+            if (false === file_put_contents($sortie, $contenu)) {
+                catalogue_echec('Impossible d\'écrire '.$sortie);
+            }
+            catalogue_dire('✓ Catalogue écrit : '.$sortie.' (valable '.GenerateurCatalogue::DUREE_JOURS.' jours).');
+            catalogue_dire('  Signez-le sans le modifier : php bin/catalogue signer '.$sortie);
+            exit(0);
+
         case 'cles':
             $fichier = catalogue_fichier_cle($options);
             if (is_file($fichier) && true !== ($options['remplacer'] ?? null)) {
@@ -213,6 +227,8 @@ try {
             catalogue_dire(<<<'TXT'
                 Clés et signature du catalogue des versions — à lancer sur le poste du mainteneur.
 
+                  php bin/catalogue generer [--sortie catalogue.json] [--nouveautes TEXTE]
+                                Produit le catalogue (versions du dépôt, valable 30 jours)
                   php bin/catalogue cles [--fichier CHEMIN] [--remplacer]
                                 Crée la paire de clés ; la clé privée est chiffrée par une phrase secrète
                                 (par défaut ~/.blobora/catalogue-cle-privee.json)

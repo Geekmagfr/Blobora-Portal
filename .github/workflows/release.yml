@@ -52,6 +52,9 @@ jobs:
           (cd wp-plugin && zip -qr "$RUNNER_TEMP/portail-asso-wp-$version.zip" portail-asso-wp)
           echo "PLUGIN_ZIP=$RUNNER_TEMP/portail-asso-wp-$version.zip" >> "$GITHUB_ENV"
 
+      - name: Catalogue des versions (à signer par le mainteneur, phase 47)
+        run: php bin/catalogue generer --sortie "$RUNNER_TEMP/catalogue.json"
+
       - name: Notes de version (section du CHANGELOG)
         run: |
           awk -v v="## [$VERSION]" 'index($0, v) == 1 {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
@@ -61,7 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          archives=("$RUNNER_TEMP/blobora-$VERSION.zip" "$PLUGIN_ZIP")
+          archives=("$RUNNER_TEMP/blobora-$VERSION.zip" "$PLUGIN_ZIP" "$RUNNER_TEMP/catalogue.json")
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Release déjà créée (depuis le site GitHub) : on y joint les archives et les notes.
             gh release upload "$TAG" "${archives[@]}" --clobber

@@ -78,15 +78,15 @@ Host github-portail
     IdentitiesOnly yes
 CONF
 chmod 600 ~/.ssh/config
-ssh -T github-portail      # répondre « yes » la première fois ; attendu : « Hi Geekmagfr/blobora! »
+ssh -T github-portail      # répondre « yes » la première fois ; attendu : « Hi Geekmagfr/Blobora-Portal! »
 
 # Code (le dossier cible doit être vide ou inexistant)
 sudo mkdir -p /var/www/blobora && sudo chown $USER:www-data /var/www/blobora
-git clone git@github-portail:Geekmagfr/blobora.git /var/www/blobora
+git clone git@github-portail:Geekmagfr/Blobora-Portal.git /var/www/blobora
 cd /var/www/blobora && ./deploy.sh
 ```
 
-Si le dépôt devient public, `git clone https://github.com/Geekmagfr/blobora.git` suffit. Message « ni ceci ni aucun de ses répertoires parents n'est un dépôt git » : le dossier n'a pas été obtenu par `git clone` (fichiers copiés à la main) ; le renommer puis cloner comme ci-dessus.
+Si le dépôt devient public, `git clone https://github.com/Geekmagfr/Blobora-Portal.git` suffit. Message « ni ceci ni aucun de ses répertoires parents n'est un dépôt git » : le dossier n'a pas été obtenu par `git clone` (fichiers copiés à la main) ; le renommer puis cloner comme ci-dessus.
 
 VirtualHost Apache : `DocumentRoot /var/www/blobora/public`, `AllowOverride All` sur ce dossier, HTTPS via certbot. Un exemple complet est dans `docs/apache-vhost.example.conf` (remplacer `portail.example.org` par le sous-domaine retenu).
 
@@ -127,7 +127,7 @@ Une migration déjà appliquée par une branche de phase n'est pas annulée par 
 ## 5. Développement local
 
 ```bash
-git clone https://github.com/Geekmagfr/blobora.git && cd blobora
+git clone https://github.com/Geekmagfr/Blobora-Portal.git && cd blobora
 docker compose up -d        # PHP-Apache 8.4 sur http://localhost:8080, MariaDB, Mailpit sur :8025
 docker compose exec app composer install
 docker compose exec app bin/console migrate
@@ -189,6 +189,14 @@ Le mot de passe de l'administrateur est lu dans la variable `PORTAIL_ADMIN_MOT_D
 4. Lire `CHANGELOG.md` pour les changements de comportement.
 
 Les migrations ne sont jamais destructrices sans mention explicite dans `CHANGELOG.md`.
+
+### Savoir qu'une version est disponible (depuis la version 1.17)
+
+Une fois par jour, la tâche `core.modules.versions` lit le catalogue signé des versions (`https://blobora.geekmag.fr/catalogue.json`, puis GitHub en secours) et l'annonce dans *Paramètres → Modules* (badge, onglet **Mises à jour**) et dans l'« À faire » de l'administrateur. Rien n'est installé automatiquement.
+
+- Elle passe par le cron ou l'adresse secrète des tâches, jamais pendant la connexion d'une personne.
+- Elle révèle l'adresse IP du serveur aux hébergeurs du catalogue. Pour la couper : `'mises_a_jour' => ['verifier' => false]` dans `var/config.php`, ou `PORTAIL_MISES_A_JOUR_VERIFIER=false`.
+- Un miroir peut remplacer les adresses (`'mises_a_jour' => ['catalogue' => ['https://…/catalogue.json']]`) ; la signature reste vérifiée avec la clé publique du projet.
 
 ### Activer un module sur un portail déjà installé
 

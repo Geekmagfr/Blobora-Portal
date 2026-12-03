@@ -96,7 +96,7 @@ final class ManifesteTest extends TestCase
         $noyau = LecteurManifeste::lireFichier($racine.'/src/Core/noyau.json');
         self::assertSame(Kernel::VERSION, $noyau->version, 'noyau.json suit Kernel::VERSION');
         self::assertSame('https://blobora.geekmag.fr/catalogue.json', $noyau->catalogue[0], 'catalogue : serveur du projet d\'abord (décision du 28/11)');
-        self::assertStringStartsWith('https://github.com/Geekmagfr/blobora/releases/latest/download/', $noyau->catalogue[1], 'GitHub en secours, jamais l\'API');
+        self::assertStringStartsWith('https://github.com/Geekmagfr/Blobora-Portal/releases/latest/download/', $noyau->catalogue[1], 'GitHub en secours, jamais l\'API');
 
         $resultat = (new VerificateurModules($racine, new Traducteur($racine.'/translations')))->verifier();
         self::assertSame([], $resultat['erreurs']);

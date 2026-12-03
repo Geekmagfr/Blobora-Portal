@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Blobora\Core\Http\Controller;
 
 use Blobora\Core\Infrastructure\Persistence\AuteursConfianceDepot;
+use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
 use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
@@ -15,6 +16,7 @@ use Blobora\Core\Service\GestionModules;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\PresentationModules;
 use Blobora\Core\Service\Reauthentification;
+use Blobora\Core\Service\VerificationVersions;
 
 /**
  * Page Paramètres → Modules, façon « Extensions » de Paheko (docs/specifications/modules.md §5 à §7) :
@@ -24,7 +26,10 @@ use Blobora\Core\Service\Reauthentification;
  */
 final class ModulesController extends ControleurAbstrait
 {
-    private const FILTRES = ['tous', 'actifs', 'inactifs'];
+    /** Mise à jour par remplacement des fichiers, jusqu'au jalon 9 (installation depuis l'interface). */
+    public const DOC_MISE_A_JOUR = 'https://github.com/Geekmagfr/Blobora-Portal/blob/main/INSTALLATION.md#7-mise-%C3%A0-jour';
+
+    private const FILTRES = ['tous', 'actifs', 'inactifs', 'mises_a_jour'];
     private const PAGE = '/admin/parametres/modules';
 
     public function __construct(
@@ -35,6 +40,8 @@ final class ModulesController extends ControleurAbstrait
         private readonly EtatModulesDepot $etats,
         private readonly AuteursConfianceDepot $auteurs,
         private readonly Reauthentification $reauthentification,
+        private readonly VerificationVersions $verification,
+        private readonly CatalogueDepot $catalogue,
     ) {
     }
 
@@ -47,14 +54,25 @@ final class ModulesController extends ControleurAbstrait
             'actifs' => \count(array_filter($cartes, static fn (array $c): bool => $c['actif'])),
             'inactifs' => \count(array_filter($cartes, static fn (array $c): bool => !$c['actif'])),
         ];
-        $visibles = array_values(array_filter($cartes, static fn (array $c): bool => 'tous' === $filtre || ('actifs' === $filtre) === $c['actif']));
+        $noyau = VerificationVersions::miseAJour($this->presentation->versionsAnnoncees(), 'core', Kernel::VERSION);
+        $compteurs['mises_a_jour'] = \count(array_filter($cartes, static fn (array $c): bool => null !== $c['mise_a_jour'])) + (null === $noyau ? 0 : 1);
+        $visibles = array_values(array_filter($cartes, static fn (array $c): bool => match ($filtre) {
+            'tous' => true,
+            'mises_a_jour' => null !== $c['mise_a_jour'],
+            default => ('actifs' === $filtre) === $c['actif'],
+        }));
 
         return $this->vues->reponse('admin/parametres/modules.html.twig', [
             'page' => 'modules',
             'cartes' => $visibles,
             'filtre' => $filtre,
             'compteurs' => $compteurs,
-            'noyau' => ['version' => Kernel::VERSION],
+            'noyau' => ['version' => Kernel::VERSION, 'mise_a_jour' => $noyau],
+            'verification' => [
+                'active' => $this->verification->active(),
+                'officiel' => $this->catalogue->source(VerificationVersions::SOURCE_OFFICIELLE),
+            ],
+            'doc_mise_a_jour' => self::DOC_MISE_A_JOUR,
         ], $requete);
     }
 

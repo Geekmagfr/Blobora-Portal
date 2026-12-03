@@ -118,7 +118,7 @@ Un module est un dossier `src/Modules/<Nom>/` qui expose une classe `Module` dé
 | Front | HTML sémantique, CSS moderne (variables, grid, sans framework lourd), **htmx** pour les mises à jour partielles, JS vanilla pour caméra, QR, mode édition | Aucun bundler requis ; un `Makefile` optionnel minifie |
 | PWA | `manifest.webmanifest` + service worker **« réseau d'abord »** (cache des ressources statiques uniquement) | Le hors ligne de données est explicitement hors périmètre tant que son comportement n'est pas spécifié |
 | Tests | PHPUnit (unitaires + fonctionnels HTTP), base de test MariaDB en Docker, Playwright pour quelques parcours critiques (jalon 4) | Couverture ciblée : permissions, calcul de disponibilité, règles de prêt, migrations |
-| Qualité | PHPStan niveau 6+, PHP-CS-Fixer (PSR-12), GitHub Actions (tests, analyse, construction de l'archive de distribution) | Dépôt : `github.com/Geekmagfr/blobora` |
+| Qualité | PHPStan niveau 6+, PHP-CS-Fixer (PSR-12), GitHub Actions (tests, analyse, construction de l'archive de distribution) | Dépôt : `github.com/Geekmagfr/Blobora-Portal` |
 | Dev local | `docker compose` (PHP-Apache 8.4, MariaDB, Mailpit) | Reproduit l'hébergement cible |
 | VPS de test | Apache + PHP 8.4 natifs, MariaDB ; `git pull` + `deploy.sh` (composer install --no-dev, migrations, cache) | Voir `INSTALLATION.md` §Déploiement par Git |
 

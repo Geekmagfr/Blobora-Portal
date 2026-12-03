@@ -29,7 +29,7 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - Ne pas commencer la phase suivante sans validation explicite d'Eric.
 
 ### 2.2. Git
-- Dépôt : `github.com/Geekmagfr/blobora`. Branche stable : `main`.
+- Dépôt : `github.com/Geekmagfr/Blobora-Portal`. Branche stable : `main`.
 - Une **branche par phase** : `phase-XX-nom-court` (ex. `phase-01-socle`). Jamais de commit direct sur `main`.
 - Commits petits, messages en français à l'impératif : `Ajoute la migration core/0001`, `Corrige le calcul de disponibilité pour les objets confiés`.
 - À la fin d'une phase : **pull request** vers `main` avec le résumé de fin de tâche (§5), les migrations, les tests exécutés et les points à valider. Eric teste sur le VPS (`git checkout` de la branche + `./deploy.sh`), commente, puis fusionne.

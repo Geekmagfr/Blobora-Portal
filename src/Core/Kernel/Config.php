@@ -89,6 +89,7 @@ final class Config
             'PORTAIL_DB_UTILISATEUR' => 'db.utilisateur',
             'PORTAIL_DB_MOT_DE_PASSE' => 'db.mot_de_passe',
             'PORTAIL_MODULES_DEFAUT' => 'modules.defaut',
+            'PORTAIL_MISES_A_JOUR_VERIFIER' => 'mises_a_jour.verifier',
         ];
         foreach ($correspondances as $variable => $chemin) {
             if (!isset($env[$variable]) || '' === $env[$variable]) {

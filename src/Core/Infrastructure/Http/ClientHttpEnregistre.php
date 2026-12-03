@@ -36,6 +36,17 @@ final class ClientHttpEnregistre implements ClientHttpInterface
         return ['statut' => $statut, 'corps' => $corps];
     }
 
+    /** Téléchargement simulé par le même simulateur que requete() (GET) ; HTTPS exigé comme en vrai. */
+    public function telecharger(string $url, int $octetsMax = 262144, int $delaiSecondes = 10): array
+    {
+        $reponse = $this->requete('GET', $url);
+        if ('https' !== strtolower((string) parse_url($url, PHP_URL_SCHEME)) || \strlen($reponse['corps']) > $octetsMax) {
+            return ['statut' => 0, 'corps' => ''];
+        }
+
+        return $reponse;
+    }
+
     public function posterFormulaire(string $url, array $champs, int $delaiSecondes = 5): int
     {
         file_put_contents($this->fichier, json_encode(['url' => $url, 'champs' => $champs], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);

@@ -1,0 +1,14 @@
+{# État de la vérification des versions disponibles (phase 47, modules.md §8). #}
+{% set officiel = verification.officiel ?? null %}
+<p class="modules-noyau__verification note">
+    {%- if not verification.active -%}
+        {{ t('core.modules.maj.desactivee') }}
+    {%- elseif officiel is null -%}
+        {{ t('core.modules.maj.jamais') }}
+    {%- elseif officiel.statut == 'ok' -%}
+        {{ t('core.modules.maj.verifiee', {quand: officiel.verifie_le|date('d/m/Y à H:i')}) }}
+    {%- else -%}
+        <span aria-hidden="true">⚠</span> {{ t('core.modules.maj.echec', {quand: officiel.verifie_le|date('d/m/Y à H:i'), raison: t('core.catalogue.statuts.' ~ officiel.statut)}) }}
+        {%- if officiel.reussi_le %} {{ t('core.modules.maj.derniere_reussie', {quand: officiel.reussi_le|date('d/m/Y')}) }}{% endif %}
+    {%- endif -%}
+</p>

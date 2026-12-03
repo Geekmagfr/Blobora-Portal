@@ -74,7 +74,7 @@ Exemple :
   "noyau": ">=1.11 <2",
   "contrat": 1,
   "dependances": {},
-  "liens": { "depot": "https://github.com/Geekmagfr/blobora", "signaler": "https://github.com/Geekmagfr/blobora/issues" }
+  "liens": { "depot": "https://github.com/Geekmagfr/Blobora-Portal", "signaler": "https://github.com/Geekmagfr/Blobora-Portal/issues" }
 }
 ```
 
@@ -280,6 +280,11 @@ Chaque activation, désactivation, approbation de clé d'auteur et acceptation d
 - **Désactivable** par la configuration (`MISES_A_JOUR_VERIFIER = false`), parce que la requête révèle l'adresse du serveur. Dans ce cas, l'onglet Mises à jour l'indique.
 - **Affichage** : badge sur la carte, compteur sur l'onglet Mises à jour, ligne dans l'en-tête du noyau, et un « À faire » pour l'administrateur sur l'accueil (« 2 mises à jour disponibles »). Le bouton **Mettre à jour** n'existe pas encore. La carte montre « Mise à jour possible en remplaçant les fichiers » avec un lien vers `INSTALLATION.md`, jusqu'au jalon 9.
 - Une version disponible mais **incompatible** avec le noyau installé est signalée comme telle (« nécessite le portail 1.18 »).
+- **Réalisé en phase 47**, avec ces précisions :
+  - le résultat est un cache non journalisé (tables `catalogue_sources` et `catalogue_versions`, en plus de `modules.version_disponible`) ;
+  - la tâche n'est jamais lancée par le secours « à la connexion » (`TacheReseauInterface`), seulement par le cron, l'adresse secrète ou « Lancer maintenant » dans Maintenance ;
+  - `bin/publier-catalogue` est devenu la sous-commande `php bin/catalogue generer` (même outil que la signature) ; la CI joint le catalogue non signé à chaque version ;
+  - la configuration accepte `'mises_a_jour' => ['verifier' => false, 'catalogue' => [...], 'cle_publique' => '…']`.
 
 ---
 

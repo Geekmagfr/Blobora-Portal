@@ -2,7 +2,7 @@
 
 Le code de Blobora est libre (AGPLv3) : vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer, y compris sous forme de fork.
 
-Le **nom « Blobora »** et son **logo** ne font pas partie de cette licence. Ils désignent le projet d'origine, publié sur `github.com/Geekmagfr/blobora` et maintenu par Eric de [GeekMag.fr](https://geekmag.fr). Conformément à l'article 7 e) de l'AGPLv3, cette licence ne vous accorde aucun droit sur eux.
+Le **nom « Blobora »** et son **logo** ne font pas partie de cette licence. Ils désignent le projet d'origine, publié sur `github.com/Geekmagfr/Blobora-Portal` et maintenu par Eric de [GeekMag.fr](https://geekmag.fr). Conformément à l'article 7 e) de l'AGPLv3, cette licence ne vous accorde aucun droit sur eux.
 
 Nous vous demandons, par respect pour le projet de départ et pour éviter toute confusion :
 

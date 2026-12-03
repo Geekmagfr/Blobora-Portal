@@ -487,6 +487,12 @@ La même migration ajoute **`modules.tiers_accepte_version`** VARCHAR(20) NULL :
 - `parametres` : `association.nom` → `portail.nom`, `association.logo` → `portail.logo`.
 - Nouveaux paramètres `vocabulaire.contributeur` et `vocabulaire.personne` (JSON `{singulier, pluriel, un}`), écrits par Paramètres › Vocabulaire ; absents ou `null` : vocabulaire automatique (SPECIFICATION.md §17 bis).
 
+### `catalogue_sources` et `catalogue_versions`
+*Créées par `core/0017_catalogue_versions` (phase 47, modules.md §8).* Cache recalculé chaque jour par la tâche `core.modules.versions` : non journalisé, peut être vidé sans perte.
+- `catalogue_sources` : source VARCHAR(30) PK (`officiel` ou identifiant d'un module tiers), statut VARCHAR(20) (`ok`, `injoignable`, `signature`, `expire`, `rejeu`, `format`, `cle_absente`), adresse NULL (adresse qui a répondu), sequence BIGINT NULL (dernier numéro accepté : anti-rejeu), publie_le NULL, verifie_le, reussi_le NULL.
+- `catalogue_versions` : composant VARCHAR(30) PK (`core` ou identifiant de module), source, version, noyau NULL (contrainte), date_version DATE NULL, nouveautes VARCHAR(500), archive NULL (jalon 9), verifie_le.
+- La lecture réussie met aussi à jour `modules.version_disponible` et `modules.verifie_le`.
+
 ### `migrations`
 composant VARCHAR(30) (`core`, `stock`…), version VARCHAR(20), description, appliquee_le, duree_ms — PK (composant, version).
 

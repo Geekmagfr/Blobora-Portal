@@ -49,7 +49,8 @@ final class Planificateur
         try {
             $resultats = [];
             foreach ($this->taches as $tache) {
-                if (!$forcer && !$this->estDue($tache)) {
+                // Jamais de réseau pendant la connexion d'une personne : la tâche attend le cron.
+                if ((!$forcer && !$this->estDue($tache)) || ('connexion' === $declencheur && $tache instanceof TacheReseauInterface)) {
                     $resultats[] = ['nom' => $tache->nom(), 'statut' => 'pas_due', 'rapport' => ''];
                     continue;
                 }

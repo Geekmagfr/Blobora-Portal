@@ -50,6 +50,8 @@ use Blobora\Core\Infrastructure\Http\ClientHttp;
 use Blobora\Core\Infrastructure\Http\ClientHttpEnregistre;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
 use Blobora\Core\Infrastructure\Logger\FichierLogger;
+use Blobora\Core\Infrastructure\Persistence\AuteursConfianceDepot;
+use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\ChampDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
@@ -69,6 +71,7 @@ use Blobora\Core\Kernel\Http\Route;
 use Blobora\Core\Kernel\Http\RouteCollection;
 use Blobora\Core\Kernel\Http\SecurityHeadersMiddleware;
 use Blobora\Core\Kernel\Module\Extensions;
+use Blobora\Core\Kernel\Module\LecteurManifeste;
 use Blobora\Core\Kernel\Module\ModuleAbstrait;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Service\ConservationDonnees;
@@ -82,6 +85,7 @@ use Blobora\Core\Service\GestionTiers;
 use Blobora\Core\Service\GestionVues;
 use Blobora\Core\Service\IconesModules;
 use Blobora\Core\Service\Identite\Emetteur;
+use Blobora\Core\Service\Maintenance\ControleCatalogue;
 use Blobora\Core\Service\Maintenance\ControleFichiersAbsents;
 use Blobora\Core\Service\Maintenance\ControleReferencesFichiers;
 use Blobora\Core\Service\Maintenance\GestionMaintenance;
@@ -89,12 +93,14 @@ use Blobora\Core\Service\Maintenance\GestionOrphelins;
 use Blobora\Core\Service\Navigation;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Core\Service\Publications;
+use Blobora\Core\Service\VerificationVersions;
 use Blobora\Core\Taches\EnvoiEvenements;
 use Blobora\Core\Taches\Maintenance;
 use Blobora\Core\Taches\Planificateur;
 use Blobora\Core\Taches\PurgeCorbeille;
 use Blobora\Core\Taches\PurgeSessions;
 use Blobora\Core\Taches\PurgeTentatives;
+use Blobora\Core\Taches\VerificationVersionsTache;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -103,7 +109,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.16.0';
+    public const VERSION = '1.17.0';
 
     private readonly Container $conteneur;
 
@@ -319,14 +325,38 @@ final class Kernel
             $racine.'/var/uploads',
         ));
         $c->definir(GestionMaintenance::class, static fn (Container $c): GestionMaintenance => new GestionMaintenance(
-            [$c->get(ControleFichiersAbsents::class), $c->get(ControleReferencesFichiers::class), ...$registre->controles($c)],
+            [$c->get(ControleFichiersAbsents::class), $c->get(ControleReferencesFichiers::class), $c->get(ControleCatalogue::class), ...$registre->controles($c)],
             $c->get(GestionOrphelins::class),
             $c->get(Traducteur::class),
         ));
+        // Versions disponibles (modules.md §8) : catalogue officiel de noyau.json, sauf réglage
+        // de la configuration (« mises_a_jour » : verifier, catalogue, cle_publique).
+        $c->definir(VerificationVersions::class, static function (Container $c) use ($config): VerificationVersions {
+            try {
+                $noyau = LecteurManifeste::lireFichier(\dirname(__DIR__).'/noyau.json');
+            } catch (\Throwable) {
+                $noyau = null;
+            }
+            $adresses = $config->get('mises_a_jour.catalogue', null === $noyau ? [] : $noyau->catalogue);
+            $cle = $config->get('mises_a_jour.cle_publique', $noyau?->clePublique);
+            // En test, rien ne part vers le vrai catalogue sauf si le test le demande.
+            $verifier = $config->get('mises_a_jour.verifier', Environnement::Test !== $config->environnement());
+
+            return new VerificationVersions(
+                $c->get(ClientHttpInterface::class),
+                $c->get(CatalogueDepot::class),
+                $c->get(ModuleRegistry::class),
+                $c->get(AuteursConfianceDepot::class),
+                \is_array($adresses) ? array_values(array_filter($adresses, 'is_string')) : [],
+                \is_string($cle) && '' !== $cle ? $cle : null,
+                !\in_array($verifier, [false, 0, '0', 'false', 'non', 'no'], true),
+            );
+        });
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
             [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
-                new Maintenance($c->get(GestionMaintenance::class)), new EnvoiEvenements($c->get(EvenementsDiffuses::class)), ...$registre->taches($c)],
+                new Maintenance($c->get(GestionMaintenance::class)), new EnvoiEvenements($c->get(EvenementsDiffuses::class)),
+                new VerificationVersionsTache($c->get(VerificationVersions::class)), ...$registre->taches($c)],
             $c->get(LoggerInterface::class),
         ));
         $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);

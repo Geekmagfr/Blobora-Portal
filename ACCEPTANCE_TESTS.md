@@ -402,6 +402,14 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - la page À propos montre le logo et le lien vers `TRADEMARKS.md` ; la connexion et l'installateur montrent le logo (AUTO) ;
   - lisibilité à 16, 32 et 40 px vérifiée sur captures (VPS).
 
+- **Phase 47** — versions disponibles, version 1.17.0 (`CatalogueVersionsTest`, `VersionsDisponiblesTest`) :
+  - un catalogue falsifié (signature), expiré ou rejoué (séquence plus ancienne) est refusé, et signalé dans Maintenance (AUTO) ;
+  - la seconde adresse prend le relais si la première ne répond pas (AUTO) ;
+  - une version incompatible est signalée (« nécessite le portail … ») (AUTO) ;
+  - badge, onglet Mises à jour avec compteur, panneau Détails, « À faire » réservé à l'administrateur (AUTO) ;
+  - aucune requête réseau pendant les requêtes de personnes, connexion comprise ; aucune quand la vérification est désactivée (AUTO) ;
+  - le catalogue produit par `bin/catalogue generer` se relit (AUTO) ; signature et publication réelles sur `blobora.geekmag.fr` (VPS, après création de la clé du projet).
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

@@ -4,6 +4,29 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 47 — Versions disponibles (version 1.17.0)
+- **Catalogue signé des versions**, lu une fois par jour par la tâche `core.modules.versions` :
+  - adresses de `noyau.json` essayées dans l'ordre (`blobora.geekmag.fr`, puis GitHub en secours) ;
+  - signature Ed25519 vérifiée avec `sodium` ;
+  - catalogue expiré ou plus ancien que le dernier accepté refusé (anti-rejeu) ;
+  - HTTPS seulement, trois redirections au plus, 256 Ko au plus, 10 s par adresse.
+- **Jamais de réseau pendant une requête de personne** : la tâche n'est pas lancée par le secours « à la connexion ».
+- **Paramètres → Modules** :
+  - badge « Mise à jour disponible » ou « nécessite le portail … », avec les nouveautés ;
+  - onglet **Mises à jour** avec son compteur ;
+  - état de la vérification sur la carte du portail ;
+  - version disponible dans le panneau Détails.
+- **Ailleurs** :
+  - « À faire » de l'administrateur sur l'accueil ;
+  - contrôle « Vérification des versions disponibles » dans Maintenance.
+- **Catalogues des modules tiers** : leurs adresses dans le manifeste, signés par une clé d'auteur approuvée ; chacun n'annonce que son module.
+- **Publication** :
+  - `php bin/catalogue generer` produit le catalogue (versions du dépôt, valable 30 jours), joint par la CI à chaque version ;
+  - le mainteneur le signe sur son poste.
+- **Configuration** : `'mises_a_jour' => ['verifier' => false]` coupe la vérification.
+- Clé publique du projet livrée dans `noyau.json` (empreinte 3791 2DB0 CF9B 8EBD 10D0 8707 5337 E79E).
+- Migration `core/0017_catalogue_versions`.
+
 ### Phase 46 — Logo de Blobora et charte du nom (version 1.16.0)
 - **Logo vectoriel** dans `docs/marque/`, redessiné en SVG d'après le logo officiel :
   - icône complète, petite icône lisible jusqu'à 16 px, logo clair et sombre ;
@@ -19,7 +42,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 ### Phase 45 — Blobora : noyau neutre et vocabulaire adaptable (version 1.15.0)
 - **Le portail s'appelle Blobora** (ADR 0039). Le nom vient du blob, organisme sans forme fixe qui s'adapte à son environnement, et du latin *ōra*, le rivage. Devise : « Un noyau. Des modules. Une infinité de formes. »
   - Page **À propos** : présentation courte. Le texte complet est dans `docs/PRESENTATION_BLOBORA.md`.
-  - Code : espace de noms `Blobora\`, paquet `geekmagfr/blobora`, archive `blobora-X.Y.Z.zip`, catalogue `blobora.geekmag.fr`, dépôt `Geekmagfr/blobora`.
+  - Code : espace de noms `Blobora\`, paquet `geekmagfr/blobora`, archive `blobora-X.Y.Z.zip`, catalogue `blobora.geekmag.fr`, dépôt `Geekmagfr/Blobora-Portal`.
   - Plugin WordPress 1.1.0 : nouveaux libellés ; shortcode, bloc et réglages inchangés.
 - **Noyau neutre** :
   - le rôle Bénévole devient **Contributeur**, identifiant compris (`contributeur`, migration `core/0016`). Le groupe envoyé à Nextcloud devient `role-contributeur` ;

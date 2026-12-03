@@ -3,7 +3,7 @@
     "description": "Portail web libre pour associations loi 1901 : authentification unique, modules activables (Stock, Adhérents, Dons…).",
     "type": "project",
     "license": "AGPL-3.0-or-later",
-    "homepage": "https://github.com/Geekmagfr/blobora",
+    "homepage": "https://github.com/Geekmagfr/Blobora-Portal",
     "authors": [
         { "name": "Eric Fourchon", "homepage": "https://github.com/Geekmagfr" }
     ],

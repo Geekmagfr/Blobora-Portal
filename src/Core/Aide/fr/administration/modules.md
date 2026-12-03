@@ -4,7 +4,7 @@ resume: La page Modules : une carte par module, son rôle, son auteur, qui y a a
 ordre: 35
 role_min: admin
 routes: [core.parametres.modules, core.modules.activer, core.modules.desactiver, core.modules.details, core.modules.lot]
-mots_cles: [modules, extensions, activer, désactiver, dépendance, version, auteur, configurer, documentation]
+mots_cles: [modules, extensions, activer, désactiver, dépendance, version, mise à jour, auteur, configurer, documentation]
 voir_aussi: [core.administration.modules-tiers, core.administration.parametres-modules, core.administration.catalogue-versions]
 ---
 **Administration → Paramètres généraux → Modules** présente une **carte par module**, à la manière de la page Extensions de Paheko.
@@ -24,6 +24,18 @@ voir_aussi: [core.administration.modules-tiers, core.administration.parametres-m
 - **Nécessite** : les modules dont il a besoin. **Utilisé par** : les modules actifs qui ont besoin de lui.
 
 En haut de la page, la carte du **portail** donne sa version et mène aux **Nouveautés**. Les onglets **Tous**, **Actifs** et **Inactifs** filtrent la liste.
+
+## Mises à jour disponibles
+
+Une fois par jour, le portail lit le **catalogue des versions** du projet, signé pour qu'on ne puisse pas le falsifier. Quand une version plus récente existe :
+
+- la carte du module porte le badge **Mise à jour disponible**, avec les nouveautés ;
+- l'onglet **Mises à jour** réunit ces modules, et le portail lui-même s'il est concerné ;
+- l'accueil vous le rappelle dans **À faire**.
+
+Une version qui demande un portail plus récent est signalée comme telle : mettez d'abord le portail à jour.
+
+Rien n'est installé tout seul. Pour l'instant, une mise à jour se fait en **remplaçant les fichiers** (lien **Comment faire**) ; l'installation depuis le portail arrivera avec une prochaine version. La carte du portail indique quand la dernière vérification a eu lieu, ou pourquoi elle a échoué.
 
 ## Les boutons
 
