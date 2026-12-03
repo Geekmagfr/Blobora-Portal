@@ -27,7 +27,7 @@ final class CatalogueVersions
 
     /**
      * @param array<string, array{version: string, noyau: ?string, date: ?string, nouveautes: string, archive: ?string,
-     *     sha256: ?string, taille: ?int, officiel: bool, nom: ?string, description: ?string}> $composants
+     *     sha256: ?string, taille: ?int, php: ?string, officiel: bool, nom: ?string, description: ?string}> $composants
      *     sha256, taille, officiel, nom et description : ajoutés en 1.18 (docs/specifications/mises-a-jour.md §4.4)
      */
     private function __construct(
@@ -88,7 +88,9 @@ final class CatalogueVersions
             $officiel = $entree['officiel'] ?? false;
             $nom = $entree['nom'] ?? null;
             $description = $entree['description'] ?? null;
-            if ((null !== $sha256 && (!\is_string($sha256) || 1 !== preg_match('/^[0-9a-f]{64}$/', $sha256)))
+            $php = $entree['php'] ?? null;
+            if ((null !== $php && (!\is_string($php) || 1 !== preg_match('/^(\*|(?:(?:>=|<=|>|<|=)?\d+(?:\.\d+){0,2} ?)+)$/', trim($php))))
+                || (null !== $sha256 && (!\is_string($sha256) || 1 !== preg_match('/^[0-9a-f]{64}$/', $sha256)))
                 || (null !== $taille && (!\is_int($taille) || $taille < 1))
                 || !\is_bool($officiel)
                 || (null !== $nom && !\is_string($nom))
@@ -109,6 +111,7 @@ final class CatalogueVersions
                 'archive' => $archive,
                 'sha256' => $sha256,
                 'taille' => $taille,
+                'php' => null === $php ? null : trim($php),
                 'officiel' => $officiel,
                 'nom' => null === $nom ? null : mb_substr(trim($nom), 0, self::TEXTE_MAX),
                 'description' => null === $description ? null : mb_substr(trim($description), 0, self::TEXTE_MAX),
