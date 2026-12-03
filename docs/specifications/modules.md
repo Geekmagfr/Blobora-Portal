@@ -366,11 +366,11 @@ Les émojis disparaissent de `espace()`, `menu()`, `actionsRapides()` et des `_c
 | 45 | `phase-45-blobora` | Ajoutée le 28/11 : le produit devient **Blobora** (ADR 0039) ; noyau neutre (rôle Contributeur, Nom du portail) ; champ `vocabulaire` du manifeste et Paramètres › Vocabulaire (SPECIFICATION.md §17 bis) ; catalogue servi par `blobora.geekmag.fr` | Sans module associatif, le noyau ne dit ni « bénévole » ni « association » ; Adhérents, Stock et Caisse rétablissent « Bénévole » | 1.15.0 |
 | 46 | `phase-46-logo-blobora` | Ajoutée le 28/11 : logo Blobora vectoriel (icône du noyau, favicon et icônes de l'appli par défaut, connexion, installateur, À propos) ; `TRADEMARKS.md` | Le logo reste lisible à 16 px | 1.16.0 |
 | 47 | `phase-47-versions-disponibles` | Catalogue officiel signé (publication par GitHub Actions), vérification Ed25519 avec `sodium`, tâche quotidienne, onglet Mises à jour, badges, « À faire » de l'administrateur, catalogues tiers, `MISES_A_JOUR_VERIFIER` | Un catalogue falsifié, expiré ou rejoué est rejeté (tests) ; la seconde URL prend le relais si la première ne répond pas ; une version incompatible est signalée ; aucune requête réseau pendant une requête utilisateur | 1.17.0 |
-| → jalon 9 | | Installation des mises à jour (noyau, module, lot), téléversement d'un module tiers signé, éditeur de gabarits et bouton Personnaliser | voir `ROADMAP.md` | |
+| → jalon 9 | | Installation des mises à jour (noyau, module, lot), téléversement d'un module signé : `docs/specifications/mises-a-jour.md` (phases 48 à 53) ; éditeur de gabarits et bouton Personnaliser : à spécifier | voir `ROADMAP.md` | |
 
 ## 14. Hors périmètre
 
-- L'installation ou la mise à jour depuis l'interface, et le téléversement d'archives (jalon 9).
+- L'installation ou la mise à jour depuis l'interface, et le téléversement d'archives (jalon 9, spécifiés dans `docs/specifications/mises-a-jour.md`).
 - La suppression des données d'un module (désinstallation complète).
 - Les dépendances Composer d'un module tiers.
 - Un rôle par module (évolution prévue par ADR 0012, indépendante).

@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 48 — Spécification des mises à jour depuis l'interface (documentation)
+- `docs/specifications/mises-a-jour.md` : mise à jour du portail et des modules d'un clic de l'administrateur (jamais automatique), archives authentifiées par le catalogue signé et `signature.json`, opération par étapes courtes, sauvegarde de la base et du code, retour arrière automatique et pendant 7 jours, fichier de secours autonome, plan combiné portail + modules, installation des modules officiels depuis l'interface et l'assistant, modules tiers mis à jour et téléversés (signés seulement).
+- ADR 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
+- `ROADMAP.md` : phases 49 à 53 ; phase 47 terminée.
+
 ### Phase 47 — Versions disponibles (version 1.17.0)
 - **Catalogue signé des versions**, lu une fois par jour par la tâche `core.modules.versions` :
   - adresses de `noyau.json` essayées dans l'ordre (`blobora.geekmag.fr`, puis GitHub en secours) ;

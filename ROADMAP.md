@@ -124,15 +124,18 @@ Aide en ligne : un module **Aide** qui affiche l'aide déclarée par le noyau et
 
 ---
 
-## Jalon 9 — Le portail se met à jour et se personnalise (à spécifier)
+## Jalon 9 — Le portail se met à jour et se personnalise
 
-Idées retenues le 28/11 après comparaison avec les extensions de Paheko (modules Brindille et plugins PHP). Chaque ligne demande d'abord une spécification et une ADR, puis une validation d'Eric.
+Idées retenues le 28/11 après comparaison avec les extensions de Paheko (modules Brindille et plugins PHP). Chaque ligne demande d'abord une spécification et une ADR, puis une validation d'Eric. Mises à jour : spécifiées en phase 48 (`docs/specifications/mises-a-jour.md`) ; personnalisations : à spécifier après la phase 53.
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
-| — ☐ | à placer | **Spécification des mises à jour depuis l'interface**, sur le modèle de WordPress : mise à jour du **noyau** séparée de celle des **modules** ; archives signées (vérification de signature avant toute écriture) ; sauvegarde de la base et des fichiers avant mise à jour ; migrations appliquées ensuite ; retour arrière en cas d'échec ; mode maintenance pendant l'opération ; contraintes de version entre noyau et modules ; fonctionne sur un hébergement mutualisé sans shell ; désactivable par la configuration (comme `ENABLE_UPGRADES` de Paheko) | `docs/` : spécification et ADR validées |
-| — ☐ | à placer | **Mises à jour du noyau** depuis Administration → Mises à jour : détection d'une nouvelle version, journal des changements, mise à jour en un clic | Mise à jour réelle 1.x → 1.y sur un hébergement sans shell, avec retour arrière testé |
-| — ☐ | à placer | **Mises à jour des modules** une par une : version propre à chaque module, publication séparée, installation d'un module officiel depuis l'interface (jamais de module non signé) | Un module mis à jour seul, sans toucher au noyau ni aux autres |
+| 48 ◐ | `phase-48-specification-mises-a-jour` | **Spécification des mises à jour depuis l'interface** (`docs/specifications/mises-a-jour.md`), ADR 0040 (moteur : archives authentifiées, étapes, sauvegarde, secours) et 0041 (modules officiels publiés séparément). Décisions du 03/12 : jamais automatique ; retour arrière automatique et pendant 7 jours ; modules officiels séparés, téléchargés par l'assistant ; portail et modules mis à jour ensemble si nécessaire ; modules tiers mis à jour et téléversés, signés seulement | Spécification et ADR validées par Eric |
+| 49 ☐ | `phase-49-modules-autonomes` | Chaque module officiel regroupé dans son dossier, chargeur PSR-4 du noyau, une archive signée par composant, catalogue avec empreintes, `bin/catalogue publier` | Les 5 modules fonctionnent depuis leur seul dossier ; aucune donnée ne bouge ; **version 1.18.0** |
+| 50 ☐ | `phase-50-mise-a-jour-noyau` | Moteur d'opération par étapes, contrôles, maintenance, sauvegarde, retour arrière automatique, secours autonome ; mise à jour du portail seul | Mise à jour réelle sur un mutualisé sans shell ; échec simulé → état d'avant ; **version 1.19.0** |
+| 51 ☐ | `phase-51-mise-a-jour-modules` | Mise à jour d'un module, plan combiné, **Tout mettre à jour**, onglet Disponibles, étape Modules de l'assistant d'installation | Module mis à jour seul ; portail + module incompatible ensemble ; **version 1.20.0** |
+| 52 ☐ | `phase-52-retour-version-precedente` | **Revenir à la version précédente** (7 jours), journal réinséré, sauvegardes dans Maintenance | Retour réel après une mise à jour réussie ; **version 1.21.0** |
+| 53 ☐ | `phase-53-modules-tiers-televersement` | Mise à jour des modules tiers depuis le catalogue de leur auteur ; **Ajouter un module** par téléversement (signé seulement) | Archive non signée ou d'un inconnu refusée ; **version 1.22.0** |
 | — ☐ | à placer | **Spécification des personnalisations sans code, à la manière de Brindille** : gabarits modifiables par l'association dans un langage sûr (sans PHP, sans réseau, sans écriture de fichier, sans accès aux secrets) : reçus, étiquettes, textes des courriels et des pages publiques, snippets à des endroits prévus des fiches ; modifications conservées lors des mises à jour, avec « remettre à l'état d'origine », export et import | Spécification et ADR validées : langage choisi (Twig en bac à sable ou autre), périmètre, droits |
 | — ☐ | à placer | **Éditeur de gabarits** dans l'interface, selon la spécification | Un trésorier modifie un reçu sans développeur ; la mise à jour du module conserve sa modification |
 
@@ -151,7 +154,7 @@ Spécification : `docs/specifications/modules.md` (proposée le 28/11/2026). Ce 
 | 44 ☑ | `phase-44-details-notes-de-version` | Panneau Détails : indicateur de volet repliable (triangle vers le bas, vers le haut une fois déplié) ; notes de version propres à chaque module (`versions.json`) tout en bas du panneau | Chaque module officiel a ses notes de version, à jour ; **version 1.14.0** |
 | 45 ☑ | `phase-45-blobora` | **Blobora** : nom du produit (interface, À propos, espace de noms `Blobora\`, catalogue `blobora.geekmag.fr`) ; **noyau neutre** (rôle Contributeur, Nom du portail) ; **vocabulaire adaptable** (jetons `[[contributeur]]`, champ `vocabulaire` des manifestes, Paramètres › Vocabulaire) ; ADR 0039 | Sans module associatif, aucun « bénévole » ni « association » dans le noyau ; avec Adhérents, Stock ou Caisse, « Bénévole » revient ; l'administrateur choisit ses mots ; **version 1.15.0** |
 | 46 ☑ | `phase-46-logo-blobora` | Logo Blobora : version vectorielle simplifiée (icône, petite icône, logo clair et sombre) dans `docs/marque/` ; favicon, icônes de l'appli (PWA), en-tête, connexion, installateur et page À propos ; icône du noyau dans la page Modules ; `TRADEMARKS.md` (nom et logo hors AGPL, demande de respect pour les forks) | Le logo reste lisible à 16 px ; un fork sait qu'il doit choisir son nom ; **version 1.16.0** |
-| 47 ◐ | `phase-47-versions-disponibles` | Catalogue signé Ed25519 (`sodium`), tâche quotidienne, onglet Mises à jour, badges, « À faire » administrateur ; pas d'installation | Catalogue falsifié rejeté ; aucune requête réseau dans une requête utilisateur ; **version 1.17.0** |
+| 47 ☑ | `phase-47-versions-disponibles` | Catalogue signé Ed25519 (`sodium`), tâche quotidienne, onglet Mises à jour, badges, « À faire » administrateur ; pas d'installation | Catalogue falsifié rejeté ; aucune requête réseau dans une requête utilisateur ; **version 1.17.0** |
 
 ---
 
