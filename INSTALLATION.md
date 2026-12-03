@@ -33,7 +33,9 @@ L'assistant d'installation vérifie chacun de ces points et refuse de continuer 
    - l'archive de chaque module voulu, `blobora-<module>-X.Y.Z.zip` (par exemple `blobora-stock-1.10.0.zip`).
 
    (Elles sont construites par `bin/construire-archive X.Y.Z`, lancé automatiquement par GitHub à chaque étiquette `vX.Y.Z` ou `<module>-vX.Y.Z`, puis signées par le mainteneur.)
-2. Décompresser localement l'archive du portail, puis **chaque archive de module dans le dossier `src/Modules/`** du portail : on obtient par exemple `src/Modules/Stock/module.json`. L'assistant proposera ces modules. (À partir de la phase 51, l'assistant saura les télécharger lui-même.)
+2. Décompresser localement l'archive du portail. Les modules : au choix,
+   - laissez l'**assistant** les télécharger (section **Modules**, bouton **Voir les modules disponibles** : il faut que le serveur puisse joindre le catalogue en HTTPS) ;
+   - ou décompressez **chaque archive de module dans le dossier `src/Modules/`** du portail (on obtient par exemple `src/Modules/Stock/module.json`) : l'assistant les proposera.
 3. Déposer les fichiers par FTP/SFTP :
    - **Cas A (recommandé)** : la racine web de l'hébergement peut pointer vers un sous-dossier → déposer tout, faire pointer la racine vers `public/`.
    - **Cas B** : la racine web est imposée → déposer le contenu de `public/` à la racine et le reste dans un dossier frère ; le fichier `.htaccess` fourni pour ce cas interdit l'accès à `src/`, `var/`, `templates/`, `migrations/`, `vendor/`. Voir annexe B.
@@ -189,7 +191,7 @@ Le mot de passe de l'administrateur est lu dans la variable `PORTAIL_ADMIN_MOT_D
 - Le serveur web doit pouvoir **écrire dans tout le dossier du portail** (pas seulement `var/`), puisque c'est lui qui remplace le code. Sur un mutualisé, PHP tourne en général avec votre compte FTP : rien à faire. Sinon : `chown -R <compte>:www-data` et `chmod -R g+w` sur le dossier du portail.
 - Une installation **par Git** n'a pas ce bouton : elle se met à jour avec `git pull && ./deploy.sh`.
 - Pour l'interdire sur un serveur : `'mises_a_jour' => ['installer' => false]` dans `var/config.php` (ou `PORTAIL_MISES_A_JOUR_INSTALLER=false`).
-- Les modules se mettent encore à jour à la main (ci-dessous) jusqu'à la phase 51.
+- Les **modules officiels** se mettent à jour de la même façon (bouton **Mettre à jour** sur leur carte, **Tout mettre à jour**), et s'installent depuis l'onglet **Disponibles**. Les modules d'autres auteurs (`extensions/`) se mettent encore à jour à la main.
 
 **Essai sur un VPS déployé par Git** (`bin/essai-mise-a-jour`) : le script installe, à partir de l'archive, une copie d'essai du portail dans un dossier séparé, construit une fausse version suivante signée avec une **clé de test**, et la publie avec un catalogue de test dans un dossier servi en HTTPS. Il affiche ensuite les dernières étapes (site Apache, base vide, réglage `mises_a_jour` de `var/config.php`). Le portail de production et le catalogue officiel ne sont pas touchés.
 

@@ -494,10 +494,12 @@ La même migration ajoute **`modules.tiers_accepte_version`** VARCHAR(20) NULL :
 - La lecture réussie met aussi à jour `modules.version_disponible` et `modules.verifie_le`.
 - *`core/0018_mises_a_jour` (phase 50)* ajoute à `catalogue_versions` : sha256 CHAR(64) NULL, taille INT UNSIGNED NULL, php VARCHAR(30) NULL (champs d'installation du catalogue 1.18, mises-a-jour.md §4.4). Une version n'est installable que si archive, sha256 et taille sont connus.
 
+- *`core/0019_catalogue_modules_disponibles` (phase 51)* ajoute à `catalogue_versions` : officiel TINYINT(1), nom VARCHAR(100) NULL, description VARCHAR(300) NULL, dependances JSON NULL. Le catalogue officiel mémorise désormais **tous** ses composants, y compris les modules officiels pas encore installés (onglet **Disponibles**), jamais un module tiers installé (qui a son propre catalogue).
+
 ### `mises_a_jour`
 *Créée par `core/0018_mises_a_jour` (phase 50, mises-a-jour.md §16, ADR 0040).* Historique des opérations de mise à jour, une ligne écrite à la **fin** de l'opération (réussie, échouée ou annulée). L'état d'une opération en cours vit dans `var/mises-a-jour/<uuid>/etat.json`, pas en base, puisque la base peut être restaurée pendant l'opération ; une opération terminée par la page de secours (sans le portail) est reportée ici par la tâche quotidienne `core.mises_a_jour.historique`.
 - id PK, uuid CHAR(36) UNIQUE, type VARCHAR(20) (`mise_a_jour` ; `installation`, `televersement`, `retour` aux phases suivantes), statut VARCHAR(20) (`terminee`, `echouee`, `annulee`, `revenue`), plan JSON (`{"core": {"avant", "apres", "archive", "sha256", "taille"}}`), lancee_par FK `utilisateurs` NULL (ON DELETE SET NULL), lancee_le, terminee_le, sauvegarde VARCHAR(255) NULL (dossier `var/sauvegardes/<uuid>`, NULL une fois supprimée), retour_possible_jusqu_au NULL (7 jours après la fin, phase 52), erreur TEXT NULL (message compréhensible, sans secret).
-- Chaque ligne a sa ligne de journal (`entite_type = 'mise_a_jour'`, `entite_code` = uuid) : `mise_a_jour_terminee`, `mise_a_jour_echouee`, `mise_a_jour_annulee`.
+- Chaque opération a une ligne de journal **par composant** (`entite_type = 'mise_a_jour'`, `entite_code` = uuid, `champ` = `version` pour le portail ou `version.<module>`, anciennes et nouvelles versions) : `mise_a_jour_terminee`, `mise_a_jour_echouee`, `mise_a_jour_annulee`. Depuis la phase 51, `plan` liste tous les composants (`{"core": {...}, "stock": {...}}`) et `type` vaut `installation` quand rien n'était installé avant.
 
 ### `migrations`
 composant VARCHAR(30) (`core`, `stock`…), version VARCHAR(20), description, appliquee_le, duree_ms — PK (composant, version).

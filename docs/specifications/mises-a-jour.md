@@ -1,6 +1,6 @@
 # Mises à jour depuis l'interface (jalon 9)
 
-Statut : **validée le 03/12/2026** (phase 48, PR #59). Réalisé : phase 49 (modules autonomes, §4) ; phase 50 (mise à jour du portail, §5 à §9.1, §13, §14, §16) ; voir les précisions du §18. Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
+Statut : **validée le 03/12/2026** (phase 48, PR #59). Réalisé : phase 49 (modules autonomes, §4) ; phase 50 (mise à jour du portail, §5 à §9.1, §13, §14, §16) ; phase 51 (modules, plan combiné, Disponibles, assistant, §10, §11) ; voir les précisions du §18. Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
 
 Ce document complète `docs/specifications/modules.md` (§8 : détection des versions, phase 47) et remplace, pour la mise à jour, le texte de `SPECIFICATION.md §22.2`.
 
@@ -348,6 +348,14 @@ La ligne est écrite à la fin de l'opération (étape 7) ou du retour arrière.
 - Un contrôle de plus : le site doit être servi depuis `public/` du portail (la variante où le contenu de `public/` est ailleurs se met à jour par FTP).
 - La page de secours sait **annuler** ; la **reprise** se fait en rouvrant la page de progression depuis le navigateur de l'opération. Sans ce navigateur, on annule.
 - Une opération terminée par la page de secours (le portail n'y tourne pas) est reportée dans l'historique et le journal par la tâche quotidienne `core.mises_a_jour.historique`, qui supprime aussi les sauvegardes de plus de 7 jours. Le passage de la 1.18 à la 1.19 se fait encore à la main : la 1.18 n'a pas ce bouton.
+
+**Précisions de la phase 51** (réalisation) :
+
+- Le catalogue porte aussi `dependances` (objet `{"caisse": ">=1.7"}`, tiré du `module.json`) : le plan installe les dépendances manquantes. Les contraintes de version **entre modules** ne sont pas encore résolues par le plan, seulement leur présence ; l'activation les vérifie comme avant.
+- Le plan est calculé par une règle pure (`Domain/MiseAJour/PlanMiseAJour`) : à l'écran de confirmation d'après le cache, puis **recalculé au lancement** d'après le catalogue relu et vérifié.
+- La préparation traite **un composant par requête** (portail d'abord).
+- L'assistant ne lit le catalogue que lorsque la personne touche **Voir les modules disponibles** (pas à chaque affichage : sans accès sortant, l'attente serait à chaque fois). Les modules cochés sont activés avec le portail ; leurs données de démonstration suivent l'option habituelle.
+- Sans catalogue (§11.3), le téléversement d'une archive viendra en phase 53 ; d'ici là, l'archive se décompresse dans `src/Modules/` par FTP.
 
 ## 19. Hors périmètre
 

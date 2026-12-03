@@ -35,7 +35,7 @@ Une fois par jour, le portail lit le **catalogue des versions** du projet, sign�
 
 Une version qui demande un portail plus récent est signalée comme telle : mettez d'abord le portail à jour.
 
-Rien n'est installé tout seul. Le **portail** se met à jour d'un clic : bouton **Mettre à jour le portail** sur sa carte (voir l'aide **Mettre à jour le portail**). Les **modules** se mettent encore à jour en **remplaçant leurs fichiers** (lien **Comment faire**) ; leur installation depuis le portail arrivera avec une prochaine version. La carte du portail indique quand la dernière vérification a eu lieu, ou pourquoi elle a échoué.
+Rien n'est installé tout seul. Le **portail** et les **modules officiels** se mettent à jour d'un clic : bouton **Mettre à jour** sur leur carte, ou **Tout mettre à jour** dans l'onglet **Mises à jour** (voir l'aide **Mettre à jour le portail et les modules**). L'onglet **Disponibles** liste les modules officiels que vous pouvez **installer** depuis le catalogue. Les modules d'autres auteurs se mettent encore à jour en **remplaçant leurs fichiers** (lien **Comment faire**). La carte du portail indique quand la dernière vérification a eu lieu, ou pourquoi elle a échoué.
 
 ## Les boutons
 

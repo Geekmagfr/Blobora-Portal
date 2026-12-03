@@ -1,10 +1,10 @@
 ---
-titre: Mettre à jour le portail
-resume: Installer d'un clic une nouvelle version du portail, ce qui est vérifié et sauvegardé, ce qui se passe en cas d'échec, et la page de secours.
+titre: Mettre à jour le portail et les modules
+resume: Mettre à jour d'un clic le portail et les modules officiels, en installer de nouveaux, ce qui est vérifié et sauvegardé, ce qui se passe en cas d'échec, et la page de secours.
 ordre: 45
 role_min: admin
 routes: [core.mises_a_jour, core.mises_a_jour.progression]
-mots_cles: [mise à jour, mettre à jour, nouvelle version, sauvegarde, retour arrière, secours, maintenance, archive, signature]
+mots_cles: [mise à jour, mettre à jour, nouvelle version, installer un module, disponibles, tout mettre à jour, sauvegarde, retour arrière, secours, maintenance, archive, signature]
 voir_aussi: [core.administration.modules, core.administration.catalogue-versions, core.administration.maintenance-demo]
 ---
 ::: astuce
@@ -13,9 +13,26 @@ voir_aussi: [core.administration.modules, core.administration.catalogue-versions
 
 ## Ce que fait la mise à jour
 
-Quand le catalogue signé annonce une version plus récente du portail, **Paramètres généraux → Modules** affiche le badge **Mise à jour disponible** et le bouton **Mettre à jour le portail**. Rien ne s'installe tout seul : c'est vous qui lancez la mise à jour.
+Quand le catalogue signé annonce une version plus récente, **Paramètres généraux → Modules** affiche le badge **Mise à jour disponible** et un bouton :
 
-Cette page met à jour le **portail** (le noyau). Les **modules** (Stock, Caisse…) se mettent encore à jour en remplaçant leurs fichiers ; leur mise à jour depuis l'interface viendra avec une prochaine version.
+- **Mettre à jour le portail**, sur la carte du portail ;
+- **Mettre à jour**, sur la carte d'un module officiel (Stock, Caisse…) ;
+- **Tout mettre à jour**, en tête de l'onglet **Mises à jour**, quand plusieurs versions attendent ;
+- **Installer**, dans l'onglet **Disponibles**, pour un module officiel pas encore installé.
+
+Rien ne s'installe tout seul : c'est vous qui lancez l'opération. Les modules d'autres auteurs (`extensions/`) se mettent encore à jour en remplaçant leurs fichiers.
+
+## Ce qui sera installé : le plan
+
+L'écran de confirmation montre **tout ce qui va changer**, avant de commencer. Le portail calcule ce qu'il faut pour que tout reste compatible :
+
+- un module qui demande une version plus récente du portail **entraîne le portail** (mention « ajouté pour rester compatible ») ;
+- une nouvelle version du portail **entraîne les modules actifs** qui ne l'accepteraient plus, dans leur dernière version ;
+- installer un module **installe aussi les modules dont il a besoin** (par exemple Caisse pour Adhérents) ;
+- si un module **actif** n'a pas encore de version compatible avec le nouveau portail, la mise à jour est **bloquée** et l'écran explique pourquoi ; vous pouvez attendre, ou désactiver ce module (ses données restent) ;
+- un module **désactivé** qui ne serait plus compatible ne bloque pas : il reste installé, sans pouvoir être activé.
+
+Tout se fait en **une seule opération** : une sauvegarde, un retour arrière possible. Un module installé arrive **désactivé** : activez-le ensuite depuis la page Modules.
 
 ## Avant de commencer : les contrôles
 
@@ -53,7 +70,7 @@ Pendant la mise à jour, le portail est **indisponible pour tout le monde**, que
 | Télécharger et vérifier l'archive | L'archive est téléchargée depuis l'adresse du catalogue. Son **empreinte** doit être celle du catalogue signé, et **chaque fichier** doit porter la signature du projet. Sinon, elle est refusée et rien ne change. |
 | Mettre le portail en maintenance | Les autres personnes voient « Mise à jour en cours ». |
 | Sauvegarder la base de données | Toute la base est copiée dans `var/sauvegardes/<opération>/`, par petites tranches. |
-| Remplacer le code du portail | Les dossiers du portail sont remplacés en entier ; l'ancien code est gardé à côté de la sauvegarde. `var/` (configuration, photos), les modules et `extensions/` ne sont jamais touchés. |
+| Remplacer le code | Les dossiers du portail, et le dossier de chaque module du plan, sont remplacés **en entier** ; l'ancien code est gardé à côté de la sauvegarde. `var/` (configuration, photos), `extensions/` et les modules hors du plan ne sont jamais touchés. |
 | Mettre à jour la base de données | Le nouveau portail applique ses migrations. |
 | Vérifier le nouveau portail | Version annoncée, base à jour, modules chargés. |
 | Terminer | Le portail sort de maintenance. La mise à jour est notée dans le journal. |
@@ -96,3 +113,5 @@ Si même la page de secours ne répond pas, tout se trouve dans `var/sauvegardes
 **Puis-je revenir à la version d'avant après une mise à jour réussie ?** Pas encore depuis l'interface : ce bouton arrive avec une prochaine version. En attendant, la sauvegarde des 7 derniers jours permet une restauration à la main (dernier recours ci-dessus).
 
 **Pourquoi le bouton n'apparaît-il pas ?** Il faut le rôle Administrateur, une installation par archive, des mises à jour permises par la configuration, et une version installable annoncée par le catalogue.
+
+**Puis-je installer les modules dès l'installation du portail ?** Oui : dans l'assistant d'installation, section **Modules**, bouton **Voir les modules disponibles**. Les modules cochés sont téléchargés, vérifiés, installés et activés avec le portail. Si le serveur ne joint pas le catalogue, l'assistant le dit : installez le portail sans eux, puis décompressez leur archive dans `src/Modules/` par FTP.
