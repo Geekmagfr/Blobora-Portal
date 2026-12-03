@@ -58,7 +58,7 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - **Journal** : toute écriture métier produit sa ligne de journal **dans la même transaction**, via `JournalWriter`, jamais depuis un contrôleur. Le journal est en ajout seul.
 - **Disponibilité d'un objet** : calculée par `DisponibiliteCalculator`, jamais saisie ; `disponibilite_cache` n'est qu'un cache recalculé à chaque événement.
 - **Verrouillage optimiste** : colonne `version` sur toute table éditable par formulaire ; conflit → 409 et message clair.
-- **Migrations** : `migrations/core/` et `migrations/<module>/`, une séquence par composant. Jamais de modification directe d'une base. Jamais de `DROP` destructeur sans migration de rétention documentée.
+- **Migrations** : `migrations/core/` et `src/Modules/<Nom>/migrations/`, une séquence par composant. Jamais de modification directe d'une base. Jamais de `DROP` destructeur sans migration de rétention documentée.
 - **Fichiers** : stockés dans `var/uploads/` hors racine web, servis par un contrôleur qui applique les droits ; images ré-encodées (supprime l'EXIF, dont le GPS), nom aléatoire, type vérifié par `finfo`. Ne jamais supprimer un fichier sans vérifier `fichiers.nb_references`.
 - **Démo** : toute ligne de démonstration porte `is_demo = 1` ; la suppression de la démo n'agit que sur `is_demo = 1` ; interdiction d'activer la démo sur une base contenant des données réelles. Aucune opération de démo ne touche une donnée réelle.
 - **Corbeille** : suppression logique (`supprime_le`) ; restauration et suppression définitive réservées aux gestionnaires, confirmation explicite, journalisées ; la suppression définitive conserve le journal.

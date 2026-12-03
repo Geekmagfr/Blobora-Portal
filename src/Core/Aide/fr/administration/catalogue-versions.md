@@ -24,7 +24,7 @@ Quatre acteurs interviennent. Cette page les nomme toujours de la même façon :
 | Acteur | Ce que c'est | Ce qu'il fait |
 |---|---|---|
 | **Poste du mainteneur** | votre ordinateur personnel | garde la **clé privée** et **signe** le catalogue ; envoie les fichiers signés au serveur maître et à GitHub |
-| **GitHub** | le dépôt `Geekmagfr/Blobora-Portal` | sa **CI** produit `catalogue.json` à chaque version ; ses *Releases* gardent une **copie de secours** des fichiers signés |
+| **GitHub** | le dépôt `Geekmagfr/Blobora-Portal` | sa **CI** construit les archives et `catalogue.json` à chaque version ; ses *Releases* gardent les archives signées et une **copie de secours** du catalogue |
 | **Serveur maître** | `blobora.geekmag.fr`, sur votre VPS | sert le catalogue signé, en simples fichiers ; il ne contient **aucune clé privée** |
 | **Serveur client** | chaque Blobora installé, par exemple le portail de Léognan | demande le catalogue chaque jour, **vérifie la signature**, puis affiche les mises à jour |
 
@@ -35,10 +35,10 @@ Quatre acteurs interviennent. Cette page les nomme toujours de la même façon :
 | Étape | Qui demande | À qui | Protocole et port | Ce qui circule |
 |---|---|---|---|---|
 | **Publication** | *par vous, à chaque version et au moins une fois par mois* | | | |
-| 1 | poste du mainteneur | GitHub | HTTPS, port 443 | une requête : « donne-moi le `catalogue.json` de la version » |
-| 2 | GitHub répond | poste du mainteneur | HTTPS, port 443 | **téléchargement** (*download*) de `catalogue.json` vers le poste |
+| 1 | poste du mainteneur | GitHub | HTTPS, port 443 | une requête : « donne-moi les fichiers de la version » |
+| 2 | GitHub répond | poste du mainteneur | HTTPS, port 443 | **téléchargement** (*download*) vers le poste des archives et de `catalogue.json` produits par la CI |
 | 3 | poste du mainteneur | serveur maître | SFTP ou SSH (`scp`), port 22 | **envoi** (*upload*) de `catalogue.json` et `catalogue.json.sig` |
-| 4 | poste du mainteneur | GitHub | HTTPS, port 443 | **envoi** (*upload*) des mêmes fichiers dans la *Release* (copie de secours) |
+| 4 | poste du mainteneur | GitHub | HTTPS, port 443 | **envoi** (*upload*) dans la *Release* des archives signées, de `catalogue.json` et de `catalogue.json.sig` (copie de secours) |
 | **Vérification** | *automatique, une fois par jour* | | | |
 | 5 | serveur client | serveur maître | HTTPS, port 443 | une requête GET : « donne-moi `catalogue.json` et `catalogue.json.sig` » |
 | 6 | le serveur maître répond | serveur client | HTTPS, port 443 | **téléchargement** (*download*) des deux fichiers par le serveur client |
@@ -63,12 +63,18 @@ Le **rôle du poste** est donc d'être le seul endroit où l'on **signe**. Tout 
 
 ## Comment le catalogue est produit
 
-La commande `php bin/catalogue generer` lit le **code du dépôt** et en tire le catalogue. Elle ne consulte aucun serveur et ne demande aucune clé. La CI la lance à chaque version publiée ; vous pouvez aussi la lancer sur votre poste, dans une copie du dépôt à jour.
+À chaque version publiée, la CI construit **une archive par composant** (ADR 0041) :
+
+- `blobora-X.Y.Z.zip` : le portail (noyau) seul, sans aucun module ;
+- `blobora-<module>-X.Y.Z.zip` : chaque extension officielle, dans son propre dossier.
+
+Puis la commande `php bin/catalogue generer` lit le **code du dépôt** et ces archives, et en tire le catalogue. Elle ne consulte aucun serveur et ne demande aucune clé.
 
 | Partie du catalogue | Où la commande prend l'information |
 |---|---|
-| **Portail (le noyau)**, entrée `core` | `version` : le champ `version` de `src/Core/noyau.json`. `nouveautes` : les trois premiers titres `###` de la section de cette version dans `CHANGELOG.md` (ou de la section « Non publié »). `archive` : l'adresse de l'archive de cette version sur GitHub. |
-| **Extensions officielles**, une entrée par module de `src/Modules/` | `version` et `noyau` (versions du portail compatibles) : le `module.json` du module. `date` et `nouveautes` : la première entrée de son `versions.json`, si elle porte la même version. |
+| **Portail (le noyau)**, entrée `core` | `version` : le champ `version` de `src/Core/noyau.json`. `nouveautes` : les trois premiers titres `###` de la section de cette version dans `CHANGELOG.md` (ou de la section « Non publié »). `php` : la version de PHP exigée par `composer.json`. |
+| **Extensions officielles**, une entrée par module de `src/Modules/` | `version` et `noyau` (versions du portail compatibles) : le `module.json` du module. `nom` et `description` : ses traductions, en clair. `date` et `nouveautes` : la première entrée de son `versions.json`, si elle porte la même version. |
+| **Archive de chaque composant** | `archive` : son adresse dans la *Release* GitHub. `sha256` et `taille` : son empreinte et sa taille, recalculées par `publier` après la signature. Une entrée sans empreinte est annoncée, mais ne pourra pas être installée depuis l'interface. |
 | **Extensions tierces** (dossier `extensions/`) | **Jamais dans le catalogue officiel.** Chaque auteur publie son propre catalogue, à l'adresse indiquée dans le `module.json` de son module, signé avec **sa** clé. Le serveur client ne l'accepte que si vous avez approuvé cette clé dans **Auteurs de confiance**, et ce catalogue ne peut annoncer que ce module-là. |
 | **En-tête** | `sequence` : la date et l'heure de production (par exemple `202612051000`). `publie_le` : maintenant. `expire_le` : 30 jours plus tard. |
 
@@ -81,13 +87,16 @@ Le catalogue ressemble à ceci :
     "publie_le": "2026-12-05T10:00:00Z",
     "expire_le": "2027-01-04T10:00:00Z",
     "composants": {
-        "core": { "version": "1.17.0", "date": "2026-12-05", "nouveautes": "Versions disponibles ; Logo de Blobora", "archive": "https://github.com/…/blobora-1.17.0.zip" },
-        "stock": { "version": "1.10.0", "noyau": ">=1.17 <2", "date": "2026-12-05", "nouveautes": "…" }
+        "core": { "version": "1.18.0", "date": "2026-12-05", "nouveautes": "Modules autonomes ; …", "php": ">=8.2",
+                  "archive": "https://github.com/…/v1.18.0/blobora-1.18.0.zip", "sha256": "9f86d0…", "taille": 16255852 },
+        "stock": { "version": "1.10.0", "noyau": ">=1.18 <2", "date": "2026-12-05", "nouveautes": "…", "officiel": true,
+                   "nom": "Stock", "description": "Vélos, accessoires et pièces…",
+                   "archive": "https://github.com/…/v1.18.0/blobora-stock-1.10.0.zip", "sha256": "2c26b4…", "taille": 301822 }
     }
 }
 ```
 
-Le serveur client refuse un catalogue **expiré**, ou **plus ancien** (séquence plus petite) que le dernier qu'il a accepté. Ainsi, personne ne peut lui resservir un vieux catalogue signé pour lui cacher une mise à jour de sécurité. **Republiez donc le catalogue au moins une fois par mois**, même sans nouvelle version.
+Le serveur client refuse un catalogue **expiré**, ou **plus ancien** (séquence plus petite) que le dernier qu'il a accepté. Ainsi, personne ne peut lui resservir un vieux catalogue signé pour lui cacher une mise à jour de sécurité. **Renouvelez donc le catalogue au moins une fois par mois** (`bin/catalogue renouveler`), même sans nouvelle version.
 
 ## Les deux adresses lues par le serveur client
 
@@ -109,14 +118,16 @@ Le dossier du sous-domaine, sur le serveur maître, ne contient que des **fichie
 
 | Fichier | Contenu | D'où il vient |
 |---|---|---|
-| `catalogue.json` | le catalogue | produit par la CI (ou par `generer`), téléchargé sur votre poste, puis envoyé ici (étape 3) |
-| `catalogue.json.sig` | sa signature, une ligne en base64 | produite sur votre poste par `bin/catalogue signer`, puis envoyée ici (étape 3) |
+| `catalogue.json` | le catalogue | produit par la CI, téléchargé sur votre poste, complété par `bin/catalogue publier`, puis envoyé ici (étape 3) |
+| `catalogue.json.sig` | sa signature, une ligne en base64 | produite sur votre poste par `bin/catalogue publier` (ou `renouveler`), puis envoyée ici (étape 3) |
 | `robots.txt` | demande aux moteurs de recherche de ne rien indexer | créé une fois, à la préparation |
 | `.well-known/acme-challenge/` | dossier technique de Let's Encrypt | rempli et vidé par certbot, sur le serveur maître |
 
-*CI : intégration continue, les robots de GitHub qui produisent `catalogue.json` à chaque version publiée (voir « Qui parle à qui »).*
+*CI : intégration continue, les robots de GitHub qui construisent les archives et `catalogue.json` à chaque version publiée (voir « Qui parle à qui »).*
 
 Aucun PHP, aucune base de données, aucun secret. **La clé privée n'est jamais sur le serveur maître.**
+
+Les **archives** (portail et modules) ne sont pas déposées sur le serveur maître : elles restent dans les *Releases* GitHub, et le catalogue donne leur adresse et leur empreinte.
 
 ## Préparer le serveur maître : le sous-domaine `blobora.geekmag.fr`
 
@@ -322,41 +333,56 @@ La commande demande deux fois une **phrase secrète** d'au moins 12 caractères.
 
 Gardez une **sauvegarde hors ligne** du fichier de la clé privée (clé USB chiffrée, gestionnaire de mots de passe), et conservez la **phrase secrète séparément**.
 
-### Publier le catalogue, pas à pas
+### Publier une version, pas à pas
 
-À chaque version, et **au moins une fois par mois** pour repousser la date d'expiration. Toutes ces commandes se tapent **sur votre poste**, dans le dossier de votre copie du dépôt :
+Toutes ces commandes se tapent **sur votre poste**, dans le dossier de votre copie du dépôt. Remplacez `v1.18.0` par l'étiquette publiée : `vX.Y.Z` pour une version du portail, `<module>-vX.Y.Z` (par exemple `stock-v1.10.0`) pour une version d'un module seul. Dans les deux cas, la CI reconstruit toutes les archives.
 
 | Étape | Commande | Où ça se passe |
 |---|---|---|
-| A. Obtenir le catalogue | la version de la CI, ou celui que vous produisez | poste ← GitHub (étapes 1 et 2), ou sur le poste seul |
-| B. Le signer | `bin/catalogue signer` | **sur le poste seulement** (clé privée) |
+| A. Récupérer les fichiers de la CI | `gh release download` | poste ← GitHub (étapes 1 et 2) |
+| B. Signer archives et catalogue | `bin/catalogue publier` | **sur le poste seulement** (clé privée) |
 | C. Contrôler la signature | `bin/catalogue verifier` | sur le poste |
-| D. L'envoyer au serveur maître | `scp` | poste → serveur maître (étape 3) |
-| E. L'envoyer à GitHub | `gh release upload` | poste → GitHub (étape 4) |
+| D. Envoyer au serveur maître | `scp` | poste → serveur maître (étape 3) |
+| E. Envoyer à GitHub | `gh release upload` | poste → GitHub (étape 4) |
 
 ```bash
-# A. Obtenir catalogue.json, au choix :
-#    — celui que la CI a joint à la version (remplacez v1.17.0 par la version publiée) :
-gh release download v1.17.0 --pattern catalogue.json --clobber
-#    — ou le produire vous-même (renouvellement mensuel) : copie du dépôt à jour d'abord
-git pull && php bin/catalogue generer --sortie catalogue.json
+# A. Télécharger les archives et le catalogue non signé produits par la CI
+gh release download v1.18.0 --pattern 'blobora-*.zip' --pattern catalogue.json --dir publication --clobber
 
-# B. Le signer : demande la phrase secrète, écrit catalogue.json.sig
-php bin/catalogue signer catalogue.json
+# B. Signer : demande la phrase secrète une seule fois. Ajoute dans chaque archive son
+#    signature.json, reporte empreintes et tailles dans le catalogue, vérifie que chaque
+#    module est compatible avec le portail publié, puis écrit catalogue.json.sig
+php bin/catalogue publier publication
 
 # C. Contrôler la signature avec la clé publique de noyau.json
-php bin/catalogue verifier catalogue.json
+php bin/catalogue verifier publication/catalogue.json
 
-# D. Envoyer les deux fichiers au serveur maître (SFTP/SSH, port 22)
-scp catalogue.json catalogue.json.sig votre-compte@votre-vps:/var/www/blobora-catalogue/
+# D. Envoyer le catalogue et sa signature au serveur maître (SFTP/SSH, port 22)
+scp publication/catalogue.json publication/catalogue.json.sig votre-compte@votre-vps:/var/www/blobora-catalogue/
 
-# E. Les envoyer aussi dans la version GitHub (copie de secours, HTTPS)
-gh release upload v1.17.0 catalogue.json catalogue.json.sig --clobber
+# E. Remplacer, dans la version GitHub, les archives par les archives signées, et y ajouter catalogue et signature (HTTPS)
+gh release upload v1.18.0 publication/blobora-*.zip publication/catalogue.json publication/catalogue.json.sig --clobber
 ```
 
-- `gh` est l'outil en ligne de commande de GitHub, à installer une fois sur votre poste et à connecter avec `gh auth login`. Vous pouvez aussi passer par la page de la version sur GitHub : **Edit**, puis glisser les deux fichiers.
-- Ne modifiez plus `catalogue.json` après l'avoir signé : un seul octet changé (même une espace ou un retour à la ligne) rend la signature invalide.
-- Les deux copies, sur le serveur maître et sur GitHub, doivent être **identiques**. Envoyez toujours la paire `catalogue.json` et `catalogue.json.sig` ensemble.
+- `publier` refuse de continuer si un module demande une autre version du portail que celle publiée : publiez d'abord une nouvelle version de ce module.
+- `gh` est l'outil en ligne de commande de GitHub, à installer une fois sur votre poste et à connecter avec `gh auth login`. Vous pouvez aussi passer par la page de la version sur GitHub : **Edit**, puis glisser les fichiers.
+- Ne modifiez plus ni les archives ni `catalogue.json` après `publier` : un seul octet changé rend l'empreinte ou la signature invalide.
+- Les deux copies du catalogue, sur le serveur maître et sur GitHub, doivent être **identiques**. Envoyez toujours la paire `catalogue.json` et `catalogue.json.sig` ensemble.
+
+### Renouveler le catalogue chaque mois
+
+Sans nouvelle version, le catalogue expire au bout de 30 jours. Repoussez la date au moins une fois par mois, **sans rien changer d'autre** (archives et empreintes restent valables) :
+
+```bash
+# Récupérer le catalogue publié, le renouveler et le signer (phrase secrète demandée)
+curl -sO https://blobora.geekmag.fr/catalogue.json
+php bin/catalogue renouveler catalogue.json
+php bin/catalogue verifier catalogue.json
+
+# Envoyer au serveur maître et dans la dernière version GitHub
+scp catalogue.json catalogue.json.sig votre-compte@votre-vps:/var/www/blobora-catalogue/
+gh release upload v1.18.0 catalogue.json catalogue.json.sig --clobber
+```
 
 ### Clé perdue ou volée
 
@@ -373,7 +399,7 @@ gh release upload v1.17.0 catalogue.json catalogue.json.sig --clobber
 
 **Le serveur maître est éteint : que se passe-t-il ?** Les serveurs clients lisent la copie de secours sur GitHub (étapes 7 et 8). Rien d'autre ne change.
 
-**Pourquoi ne pas faire tourner la CI sur le serveur maître ?** Ce n'est pas utile : produire le catalogue ne demande aucun secret, et GitHub le fait déjà à chaque version. Le serveur maître reste ainsi un simple serveur de fichiers, le plus difficile possible à attaquer.
+**Pourquoi ne pas faire tourner la CI sur le serveur maître ?** Ce n'est pas utile : construire les archives et le catalogue ne demande aucun secret, et GitHub le fait déjà à chaque version. Le serveur maître reste ainsi un simple serveur de fichiers, le plus difficile possible à attaquer.
 
 **Faut-il ouvrir un port sur le serveur client ?** Non. Le serveur client ne fait que des requêtes **sortantes** en HTTPS (port 443) : personne ne vient le contacter.
 

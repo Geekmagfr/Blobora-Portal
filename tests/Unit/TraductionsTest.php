@@ -13,10 +13,15 @@ final class TraductionsTest extends TestCase
     public function testLesClesLitteralesExistent(): void
     {
         $racine = \dirname(__DIR__, 2);
-        $traducteur = new Traducteur($racine.'/translations');
+        $traducteur = new Traducteur($racine.'/translations', 'fr', Traducteur::dossiersModules($racine.'/src/Modules'));
         $manquantes = [];
 
-        $fichiers = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($racine.'/templates', \FilesystemIterator::SKIP_DOTS));
+        // Gabarits du noyau et de chaque module (src/Modules/<Nom>/templates, ADR 0041).
+        $fichiers = new \AppendIterator();
+        foreach ([$racine.'/templates', ...(glob($racine.'/src/Modules/*/templates', \GLOB_ONLYDIR) ?: [])] as $dossier) {
+            $fichiers->append(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dossier, \FilesystemIterator::SKIP_DOTS)));
+        }
+        self::assertGreaterThan(100, iterator_count($fichiers), 'gabarits des modules compris');
         foreach ($fichiers as $fichier) {
             /** @var \SplFileInfo $fichier */
             preg_match_all("/\\bt\\('([a-z_]+(?:\\.[a-z0-9_]+)+)'/", (string) file_get_contents($fichier->getPathname()), $m);

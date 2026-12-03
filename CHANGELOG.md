@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 49 — Modules autonomes (version 1.18.0)
+- **Chaque module officiel tient dans son dossier** `src/Modules/<Nom>/` (ADR 0041) : ses migrations (`migrations/`), gabarits (`templates/`) et traductions (`translations/`) y ont été déplacés depuis les dossiers communs du projet. Aucune table ni aucune donnée ne change.
+- **Chargement des modules sans Composer** : chargeur du noyau confiné à `src/Modules/` ; les modules ne sont plus dans la *classmap* de l'archive (seulement dans `autoload-dev`, pour les tests et l'analyse).
+- **Une archive par composant** : `blobora-X.Y.Z.zip` (noyau seul) et `blobora-<module>-X.Y.Z.zip` ; la CI les construit toutes à chaque étiquette `vX.Y.Z` ou `<module>-vX.Y.Z`.
+- **Catalogue** : adresse, empreinte SHA-256 et taille de chaque archive, nom et description lisibles des modules, version de PHP exigée ; le portail les lit (`installable()`) sans encore rien installer.
+- **`bin/catalogue publier`** : signe chaque archive (`signature.json`), complète et signe le catalogue, refuse un module incompatible avec le portail publié ; **`bin/catalogue renouveler`** pour le renouvellement mensuel.
+- **Extraction prudente des archives** (`ExtracteurArchive`) : un seul dossier racine, ni remontée, ni lien symbolique, taille et nombre de fichiers bornés.
+- Aide « Catalogue des versions » : publication pas à pas avec `publier`, renouvellement mensuel, schéma mis à jour.
+- CI : `actions/checkout@v5`.
+- Versions : noyau 1.18.0 ; Adhérents 1.6.0, Aide 1.5.0, Caisse 1.7.0, Messagerie 1.7.0, Stock 1.10.0 (tous exigent le portail ≥ 1.18).
+- **Mise à jour par archive depuis la 1.17** : remplacer le portail **et chaque module** (voir `INSTALLATION.md §7`).
+
 ### Phase 48 — Spécification des mises à jour depuis l'interface (documentation)
 - `docs/specifications/mises-a-jour.md` : mise à jour du portail et des modules d'un clic de l'administrateur (jamais automatique), archives authentifiées par le catalogue signé et `signature.json`, opération par étapes courtes, sauvegarde de la base et du code, retour arrière automatique et pendant 7 jours, fichier de secours autonome, plan combiné portail + modules, installation des modules officiels depuis l'interface et l'assistant, modules tiers mis à jour et téléversés (signés seulement).
 - ADR 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).

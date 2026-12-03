@@ -162,24 +162,24 @@ abstract class ModuleAbstrait implements ModuleInterface
     }
 
     /*
-     * Deux dispositions (docs/DEVELOPPER_UN_MODULE.md) :
-     * - module officiel : src/Modules/<Nom>/{module.json, Module.php, Aide/} ; migrations, gabarits
-     *   et traductions dans les dossiers communs du projet (migrations/<id>, templates/modules/<id>,
-     *   translations/) ;
+     * Un module regroupe tout dans son propre dossier (ADR 0041, docs/DEVELOPPER_UN_MODULE.md) :
+     * - module officiel : src/Modules/<Nom>/{module.json, Module.php, Aide/, migrations/, templates/,
+     *   translations/} ;
      * - module tiers (ADR 0037) : extensions/<id>/{module.json, src/Module.php, Aide/, migrations/,
-     *   templates/, translations/, public/}, tout dans son propre dossier.
+     *   templates/, translations/, public/}.
+     * Remplacer ce dossier suffit donc à installer ou mettre à jour le module.
      */
 
     public function dossierMigrations(): ?string
     {
-        $dossier = $this->estExtension() ? $this->dossierRacine().'/migrations' : $this->racineProjet().'/migrations/'.$this->id();
+        $dossier = $this->dossierRacine().'/migrations';
 
         return is_dir($dossier) ? $dossier : null;
     }
 
     public function dossierTemplates(): ?string
     {
-        $dossier = $this->estExtension() ? $this->dossierRacine().'/templates' : $this->racineProjet().'/templates/modules/'.$this->id();
+        $dossier = $this->dossierRacine().'/templates';
 
         return is_dir($dossier) ? $dossier : null;
     }
@@ -188,7 +188,7 @@ abstract class ModuleAbstrait implements ModuleInterface
     {
         $dossier = $this->dossierRacine().'/translations';
 
-        return $this->estExtension() && is_dir($dossier) ? $dossier : null;
+        return is_dir($dossier) ? $dossier : null;
     }
 
     public function dossierAide(): ?string

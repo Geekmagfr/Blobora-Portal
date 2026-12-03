@@ -1,6 +1,6 @@
 # ADR 0040 — Mises à jour depuis l'interface : archives authentifiées, opération par étapes, secours autonome
 
-- **Statut :** proposé (phase 48, à valider par Eric)
+- **Statut :** accepté (phase 48, validé par Eric le 03/12/2026, PR #59)
 - **Date :** 3 décembre 2026
 - **Spécification :** `docs/specifications/mises-a-jour.md`
 

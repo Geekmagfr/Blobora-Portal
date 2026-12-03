@@ -357,7 +357,9 @@ final class Console
     private function verifierModules(): int
     {
         $racine = $this->kernel->racine();
-        $resultat = (new VerificateurModules($racine, new Traducteur($racine.'/translations')))->verifier();
+        // Chaque module officiel porte ses traductions dans son dossier (ADR 0041).
+        $traducteur = new Traducteur($racine.'/translations', 'fr', Traducteur::dossiersModules($racine.'/src/Modules'));
+        $resultat = (new VerificateurModules($racine, $traducteur))->verifier();
         foreach ($resultat['erreurs'] as $erreur) {
             $this->echec('  ✗ '.$erreur);
         }

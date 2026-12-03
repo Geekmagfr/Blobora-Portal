@@ -85,7 +85,7 @@ final class ManifesteTest extends TestCase
         self::assertSame('stock', $stock->id());
         self::assertSame('stock.module.nom', $stock->libelle());
         self::assertSame($stock->manifeste()?->version, $stock->version());
-        self::assertSame('>=1.15 <2', $stock->dependances()['core']);
+        self::assertSame('>=1.18 <2', $stock->dependances()['core']);
         self::assertSame('bénévole', $stock->manifeste()?->vocabulaire['contributeur']['singulier'], 'vocabulaire proposé par le module (§17 bis)');
         self::assertArrayHasKey('caisse', (new ModuleAdherents())->dependances(), 'la dépendance à la Caisse vient du manifeste');
     }
@@ -98,7 +98,7 @@ final class ManifesteTest extends TestCase
         self::assertSame('https://blobora.geekmag.fr/catalogue.json', $noyau->catalogue[0], 'catalogue : serveur du projet d\'abord (décision du 28/11)');
         self::assertStringStartsWith('https://github.com/Geekmagfr/Blobora-Portal/releases/latest/download/', $noyau->catalogue[1], 'GitHub en secours, jamais l\'API');
 
-        $resultat = (new VerificateurModules($racine, new Traducteur($racine.'/translations')))->verifier();
+        $resultat = (new VerificateurModules($racine, new Traducteur($racine.'/translations', 'fr', Traducteur::dossiersModules($racine.'/src/Modules'))))->verifier();
         self::assertSame([], $resultat['erreurs']);
         self::assertSame(6, $resultat['controles'], 'noyau + 5 modules');
     }

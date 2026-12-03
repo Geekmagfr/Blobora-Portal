@@ -1,22 +1,31 @@
 #!/usr/bin/env bash
-# Vérifie une archive de distribution (ACCEPTANCE_TESTS 7.6) : vendor/ présent ;
-# ni tests/, ni .github/, ni dépôt Git, ni données de var/.
-# Usage : bin/verifier-archive blobora-X.Y.Z.zip
+# Vérifie une archive de distribution (ACCEPTANCE_TESTS 7.6, ADR 0041).
+#   - noyau (blobora-X.Y.Z.zip) : vendor/ présent ; aucun module dans src/Modules/ ;
+#     ni tests/, ni .github/, ni dépôt Git, ni données de var/, ni outil du mainteneur ;
+#   - module (blobora-<id>-X.Y.Z.zip) : un seul dossier <Nom>/ avec module.json, icone.svg
+#     et Module.php ; ni vendor/, ni dépôt Git.
+# Usage : bin/verifier-archive <archive.zip>
 set -euo pipefail
 archive="${1:?Usage : bin/verifier-archive <archive.zip>}"
 liste="$(unzip -Z1 "$archive")"
 echec=0
-grep -Eq '^blobora-[^/]+/vendor/autoload\.php$' <<<"$liste" || { echo "✗ vendor/autoload.php absent"; echec=1; }
-grep -Eq '^blobora-[^/]+/public/index\.php$' <<<"$liste" || { echo "✗ public/index.php absent"; echec=1; }
-grep -Eq '^blobora-[^/]+/src/Core/noyau\.json$' <<<"$liste" || { echo "✗ src/Core/noyau.json absent"; echec=1; }
-for module in $(grep -Eo '^blobora-[^/]+/src/Modules/[^/]+/Module\.php$' <<<"$liste" | sed -E 's#.*/src/Modules/([^/]+)/Module\.php#\1#'); do
-    grep -Eq "^blobora-[^/]+/src/Modules/$module/module\.json$" <<<"$liste" || { echo "✗ src/Modules/$module/module.json absent"; echec=1; }
-    grep -Eq "^blobora-[^/]+/src/Modules/$module/icone\.svg$" <<<"$liste" || { echo "✗ src/Modules/$module/icone.svg absent"; echec=1; }
-done
-if grep -Eq '^blobora-[^/]+/bin/catalogue$' <<<"$liste"; then echo "✗ bin/catalogue (outil du mainteneur) présent"; echec=1; fi
-if grep -Eq '^blobora-[^/]+/(tests|\.github)/' <<<"$liste"; then echo "✗ tests/ ou .github/ présent"; echec=1; fi
+racines="$(cut -d/ -f1 <<<"$liste" | sort -u)"
+[[ "$(wc -l <<<"$racines")" -eq 1 ]] || { echo "✗ plusieurs dossiers racine : $racines"; exit 1; }
+if [[ "$(basename "$archive")" =~ ^blobora-[0-9]+\.[0-9]+\.[0-9]+\.zip$ ]]; then
+    grep -Eq '^blobora-[^/]+/vendor/autoload\.php$' <<<"$liste" || { echo "✗ vendor/autoload.php absent"; echec=1; }
+    grep -Eq '^blobora-[^/]+/public/index\.php$' <<<"$liste" || { echo "✗ public/index.php absent"; echec=1; }
+    grep -Eq '^blobora-[^/]+/src/Core/noyau\.json$' <<<"$liste" || { echo "✗ src/Core/noyau.json absent"; echec=1; }
+    if grep -Eq '^blobora-[^/]+/src/Modules/[^/]+/' <<<"$liste"; then echo "✗ un module est inclus dans l'archive du noyau"; echec=1; fi
+    if grep -Eq '^blobora-[^/]+/bin/catalogue$' <<<"$liste"; then echo "✗ bin/catalogue (outil du mainteneur) présent"; echec=1; fi
+    if grep -Eq '^blobora-[^/]+/(tests|\.github)/' <<<"$liste"; then echo "✗ tests/ ou .github/ présent"; echec=1; fi
+    donnees="$(grep -E '^blobora-[^/]+/var/.+' <<<"$liste" | grep -Ev '/var/\.htaccess$' || true)"
+    if [[ -n "$donnees" ]]; then echo "✗ données dans var/ : $donnees"; echec=1; fi
+else
+    for fichier in module.json icone.svg Module.php; do
+        grep -Eq "^[^/]+/$fichier\$" <<<"$liste" || { echo "✗ $fichier absent"; echec=1; }
+    done
+    if grep -Eq '^[^/]+/vendor/' <<<"$liste"; then echo "✗ vendor/ dans un module"; echec=1; fi
+fi
 if grep -Eq '(^|/)\.git/' <<<"$liste"; then echo "✗ dépôt Git embarqué"; echec=1; fi
-donnees="$(grep -E '^blobora-[^/]+/var/.+' <<<"$liste" | grep -Ev '/var/\.htaccess$' || true)"
-if [[ -n "$donnees" ]]; then echo "✗ données dans var/ : $donnees"; echec=1; fi
-[[ $echec -eq 0 ]] && echo "✓ archive conforme ($(wc -l <<<"$liste") fichiers)"
+[[ $echec -eq 0 ]] && echo "✓ $(basename "$archive") conforme ($(wc -l <<<"$liste") fichiers)"
 exit $echec

@@ -15,7 +15,12 @@ final class GabaritsTest extends TestCase
     public function testAucunTexteEnDurDansLesGabarits(): void
     {
         $fautifs = [];
-        $fichiers = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(\dirname(__DIR__, 2).'/templates', \FilesystemIterator::SKIP_DOTS));
+        // Gabarits du noyau et de chaque module (src/Modules/<Nom>/templates, ADR 0041).
+        $racine = \dirname(__DIR__, 2);
+        $fichiers = new \AppendIterator();
+        foreach ([$racine.'/templates', ...(glob($racine.'/src/Modules/*/templates', \GLOB_ONLYDIR) ?: [])] as $dossier) {
+            $fichiers->append(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dossier, \FilesystemIterator::SKIP_DOTS)));
+        }
         foreach ($fichiers as $fichier) {
             /** @var \SplFileInfo $fichier */
             if (!str_ends_with($fichier->getFilename(), '.twig')) {

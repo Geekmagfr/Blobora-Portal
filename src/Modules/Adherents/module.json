@@ -1,6 +1,6 @@
 {
     "id": "adherents",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "nom": "adherents.module.nom",
     "description": "adherents.module.description",
     "icone": "icone.svg",
@@ -9,7 +9,7 @@
         "url": "https://geekmag.fr"
     },
     "licence": "AGPL-3.0-or-later",
-    "noyau": ">=1.15 <2",
+    "noyau": ">=1.18 <2",
     "contrat": 1,
     "dependances": {
         "caisse": ">=1.3"

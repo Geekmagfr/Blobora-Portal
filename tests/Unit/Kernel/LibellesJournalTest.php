@@ -19,7 +19,7 @@ final class LibellesJournalTest extends TestCase
 
     private function libelles(): LibellesJournal
     {
-        return new LibellesJournal(new Traducteur(\dirname(__DIR__, 3).'/translations'), static fn (): array => self::COMPOSANTS);
+        return new LibellesJournal(new Traducteur(\dirname(__DIR__, 3).'/translations', 'fr', Traducteur::dossiersModules(\dirname(__DIR__, 3).'/src/Modules')), static fn (): array => self::COMPOSANTS);
     }
 
     public function testOrdreDeRechercheModuleNoyauPuisAutres(): void
@@ -47,7 +47,7 @@ final class LibellesJournalTest extends TestCase
      */
     public function testChaqueOperationEcriteAUnLibelle(): void
     {
-        $traducteur = new Traducteur(\dirname(__DIR__, 3).'/translations');
+        $traducteur = new Traducteur(\dirname(__DIR__, 3).'/translations', 'fr', Traducteur::dossiersModules(\dirname(__DIR__, 3).'/src/Modules'));
         $manquants = [];
         $src = \dirname(__DIR__, 3).'/src';
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS)) as $fichier) {

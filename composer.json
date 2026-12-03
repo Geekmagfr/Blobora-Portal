@@ -30,13 +30,13 @@
     },
     "autoload": {
         "psr-4": {
-            "Blobora\\Core\\": "src/Core/",
-            "Blobora\\Modules\\": "src/Modules/"
+            "Blobora\\Core\\": "src/Core/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Blobora\\Tests\\": "tests/"
+            "Blobora\\Tests\\": "tests/",
+            "Blobora\\Modules\\": "src/Modules/"
         }
     },
     "config": {

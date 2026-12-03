@@ -13,11 +13,14 @@ src/Modules/<Nom>/
 ├── Http/               # contrôleurs du module
 ├── Domain/             # règles métier (ni HTTP, ni PDO, ni Twig)
 ├── Infrastructure/     # dépôts PDO du module
-└── Demo/               # jeu de démonstration du module
-migrations/<id>/        # migrations du module (NNNN_description.sql)
-templates/modules/<id>/ # gabarits, exposés sous l'espace de noms Twig "@<id>"
-translations/fr/<id>.php
+├── Demo/               # jeu de démonstration du module
+├── Aide/fr/            # aide en ligne du module
+├── migrations/         # migrations du module (NNNN_description.sql)
+├── templates/          # gabarits, exposés sous l'espace de noms Twig "@<id>"
+└── translations/fr/<id>.php
 ```
+
+Tout le module tient dans son dossier (ADR 0041) : il est publié dans sa propre archive (`blobora-<id>-X.Y.Z.zip`) et s'installe ou se met à jour en remplaçant ce seul dossier. Ses classes sont chargées par le chargeur du noyau (`ModuleRegistry::enregistrerChargeur`), pas par Composer.
 
 Règles (`CLAUDE.md §3`) : identifiant en minuscules ; tables préfixées `<id>_` ; permissions préfixées `<id>.` ; un module n'accède jamais aux tables d'un autre composant, il passe par les services du noyau.
 

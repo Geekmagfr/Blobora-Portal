@@ -1,18 +1,24 @@
 name: Publication
 
-# Un tag vX.Y.Z construit l'archive de distribution (avec vendor/, sans tests/,
-# .git ni données de var/) et la joint à une release GitHub.
+# Une étiquette construit les archives de distribution (ADR 0041) et les joint à une
+# version GitHub :
+#   - vX.Y.Z         : nouvelle version du noyau (Kernel::VERSION doit valoir X.Y.Z) ;
+#   - <id>-vX.Y.Z    : nouvelle version d'un module officiel (son module.json doit valoir X.Y.Z).
+# Dans les deux cas, toutes les archives sont reconstruites (noyau + chaque module à sa
+# version courante) et le catalogue non signé les décrit toutes : la version GitHub la plus
+# récente porte toujours un catalogue complet (adresse de secours …/releases/latest/download/).
+# Le mainteneur signe ensuite archives et catalogue sur son poste : php bin/catalogue publier.
 #
-# Le tag peut être poussé en ligne de commande, ou créé depuis le site GitHub en
-# publiant une release : dans ce cas la release existe déjà et l'archive y est
-# ajoutée. « Run workflow » (onglet Actions) reconstruit l'archive d'un tag existant.
+# L'étiquette peut être poussée en ligne de commande, ou créée depuis le site GitHub en
+# publiant une version : dans ce cas les archives y sont ajoutées. « Run workflow » (onglet
+# Actions) reconstruit les archives d'une étiquette existante.
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', '*-v*']
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag à (re)publier, par exemple v1.1.0'
+        description: 'Étiquette à (re)publier, par exemple v1.18.0 ou stock-v1.10.0'
         required: true
 
 permissions:
@@ -20,31 +26,47 @@ permissions:
 
 jobs:
   archive:
-    name: Archive Blobora
+    name: Archives Blobora
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - name: Vérifier le nom du tag
-        run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag invalide : $TAG (attendu vX.Y.Z)"; exit 1; }
-          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
-
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: refs/tags/${{ env.TAG }}
 
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: pdo_mysql, mbstring, intl, gd, fileinfo, zip, exif
+          extensions: pdo_mysql, mbstring, intl, gd, fileinfo, zip, exif, sodium
           tools: composer:v2
 
-      - name: Construire l'archive
-        run: bin/construire-archive "$VERSION" "$RUNNER_TEMP"
+      - name: Vérifier l'étiquette et les versions
+        run: |
+          VERSION=$(php -r 'echo json_decode(file_get_contents("src/Core/noyau.json"), true)["version"];')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            [[ "${BASH_REMATCH[1]}" == "$VERSION" ]] || { echo "noyau.json vaut $VERSION, pas ${BASH_REMATCH[1]}"; exit 1; }
+            echo "COMPOSANT=core" >> "$GITHUB_ENV"
+          elif [[ "$TAG" =~ ^([a-z][a-z0-9_]*)-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            id="${BASH_REMATCH[1]}"; attendu="${BASH_REMATCH[2]}"
+            manifeste=$(grep -l "\"id\": \"$id\"" src/Modules/*/module.json | head -n 1)
+            [[ -n "$manifeste" ]] || { echo "Module officiel inconnu : $id"; exit 1; }
+            version=$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["version"];' "$manifeste")
+            [[ "$version" == "$attendu" ]] || { echo "$manifeste vaut $version, pas $attendu"; exit 1; }
+            echo "COMPOSANT=$id" >> "$GITHUB_ENV"
+            echo "MANIFESTE=$manifeste" >> "$GITHUB_ENV"
+          else
+            echo "Étiquette invalide : $TAG (attendu vX.Y.Z ou <module>-vX.Y.Z)"; exit 1
+          fi
 
-      - name: Vérifier son contenu
-        run: bin/verifier-archive "$RUNNER_TEMP/blobora-$VERSION.zip"
+      - name: Construire les archives (noyau + un par module)
+        run: |
+          mkdir -p "$RUNNER_TEMP/archives"
+          bin/construire-archive "$VERSION" "$RUNNER_TEMP/archives"
+
+      - name: Vérifier leur contenu
+        run: for archive in "$RUNNER_TEMP"/archives/*.zip; do bin/verifier-archive "$archive"; done
 
       - name: Archive du plugin WordPress
         run: |
@@ -52,23 +74,30 @@ jobs:
           (cd wp-plugin && zip -qr "$RUNNER_TEMP/portail-asso-wp-$version.zip" portail-asso-wp)
           echo "PLUGIN_ZIP=$RUNNER_TEMP/portail-asso-wp-$version.zip" >> "$GITHUB_ENV"
 
-      - name: Catalogue des versions (à signer par le mainteneur, phase 47)
-        run: php bin/catalogue generer --sortie "$RUNNER_TEMP/catalogue.json"
+      - name: Catalogue des versions (non signé, à signer par le mainteneur)
+        run: php bin/catalogue generer --archives "$RUNNER_TEMP/archives" --etiquette "$TAG" --sortie "$RUNNER_TEMP/archives/catalogue.json"
 
-      - name: Notes de version (section du CHANGELOG)
+      - name: Notes de version
         run: |
-          awk -v v="## [$VERSION]" 'index($0, v) == 1 {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [[ "$COMPOSANT" == "core" ]]; then
+            awk -v v="## [$VERSION]" 'index($0, v) == 1 {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          else
+            php -r '$v = json_decode(file_get_contents(dirname($argv[1])."/versions.json"), true)[0] ?? []; echo ($v["notes"] ?? ""), "\n";' "$MANIFESTE" > "$RUNNER_TEMP/notes.md"
+          fi
           [ -s "$RUNNER_TEMP/notes.md" ] || echo "Voir CHANGELOG.md." > "$RUNNER_TEMP/notes.md"
+          printf '\nArchives et catalogue à signer : php bin/catalogue publier (aide « Catalogue des versions »).\n' >> "$RUNNER_TEMP/notes.md"
 
-      - name: Publier la release
+      - name: Publier la version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          archives=("$RUNNER_TEMP/blobora-$VERSION.zip" "$PLUGIN_ZIP" "$RUNNER_TEMP/catalogue.json")
+          titre="Blobora $VERSION"
+          [[ "$COMPOSANT" == "core" ]] || titre="Blobora — module $COMPOSANT ${TAG##*-v}"
+          fichiers=("$RUNNER_TEMP"/archives/*.zip "$RUNNER_TEMP/archives/catalogue.json" "$PLUGIN_ZIP")
           if gh release view "$TAG" >/dev/null 2>&1; then
-            # Release déjà créée (depuis le site GitHub) : on y joint les archives et les notes.
-            gh release upload "$TAG" "${archives[@]}" --clobber
-            gh release edit "$TAG" --title "Blobora $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+            # Version déjà créée (depuis le site GitHub) : on y joint les archives et les notes.
+            gh release upload "$TAG" "${fichiers[@]}" --clobber
+            gh release edit "$TAG" --title "$titre" --notes-file "$RUNNER_TEMP/notes.md"
           else
-            gh release create "$TAG" "${archives[@]}" --title "Blobora $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" "${fichiers[@]}" --title "$titre" --notes-file "$RUNNER_TEMP/notes.md"
           fi

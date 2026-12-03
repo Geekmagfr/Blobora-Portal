@@ -11,7 +11,7 @@ Merci de votre intérêt. Le projet est maintenu par Eric Fourchon (`Geekmagfr`)
 
 - Une branche par sujet, depuis `main` ; jamais de commit direct sur `main`.
 - Messages de commit en français, à l'impératif, courts et précis.
-- Tout changement de schéma SQL est accompagné de sa migration (`migrations/core/` ou `migrations/<module>/`) et de la mise à jour de `DATABASE.md`.
+- Tout changement de schéma SQL est accompagné de sa migration (`migrations/core/` ou `src/Modules/<Nom>/migrations/`) et de la mise à jour de `DATABASE.md`.
 - Tests (`composer test`) et analyse statique (`composer analyse`) verts.
 - Liste de contrôle sécurité (`SECURITY.md §14`) cochée dans la description de la PR.
 - Pas de nouvelle dépendance sans justification dans la PR.

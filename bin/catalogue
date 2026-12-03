@@ -8,7 +8,9 @@ declare(strict_types=1);
  * À lancer sur le POSTE DU MAINTENEUR, jamais sur le serveur : la clé privée ne le quitte pas.
  * Aide en ligne : Administration › Catalogue des versions : hébergement et signature.
  *
- *   php bin/catalogue generer [--sortie catalogue.json] [--nouveautes TEXTE]   (CI et renouvellement mensuel)
+ *   php bin/catalogue generer [--sortie catalogue.json] [--nouveautes TEXTE] [--archives DOSSIER --etiquette vX.Y.Z]   (CI)
+ *   php bin/catalogue publier DOSSIER [--fichier CHEMIN]   (à chaque version : signe archives et catalogue)
+ *   php bin/catalogue renouveler catalogue.json [--fichier CHEMIN]   (chaque mois : nouvelles dates, puis signature)
  *   php bin/catalogue cles [--fichier CHEMIN] [--remplacer]
  *   php bin/catalogue signer catalogue.json [--fichier CHEMIN]
  *   php bin/catalogue verifier catalogue.json [--cle-publique BASE64]
@@ -31,9 +33,11 @@ if (is_file($racine.'/vendor/autoload.php')) {
     require $racine.'/vendor/autoload.php';
 } else {
     // Utilisable depuis un simple clone du dépôt, sans « composer install ».
-    require $racine.'/src/Core/Infrastructure/Catalogue/SignatureCatalogue.php';
-    require $racine.'/src/Core/Infrastructure/Catalogue/SignatureModule.php';
-    require $racine.'/src/Core/Infrastructure/Catalogue/GenerateurCatalogue.php';
+    spl_autoload_register(static function (string $classe) use ($racine): void {
+        if (str_starts_with($classe, 'Blobora\\Core\\') && is_file($fichier = $racine.'/src/Core/'.str_replace('\\', '/', substr($classe, 13)).'.php')) {
+            require $fichier;
+        }
+    });
 }
 
 /** @return array{0: list<string>, 1: array<string, string|true>} */
@@ -47,7 +51,7 @@ function catalogue_arguments(array $argv): array
             if (str_contains($nom, '=')) {
                 [$nom, $valeur] = explode('=', $nom, 2);
                 $options[$nom] = $valeur;
-            } elseif (isset($argv[$i + 1]) && !str_starts_with($argv[$i + 1], '--') && in_array($nom, ['fichier', 'cle-publique', 'sortie', 'nouveautes'], true)) {
+            } elseif (isset($argv[$i + 1]) && !str_starts_with($argv[$i + 1], '--') && in_array($nom, ['fichier', 'cle-publique', 'sortie', 'nouveautes', 'archives', 'etiquette'], true)) {
                 $options[$nom] = $argv[++$i];
             } else {
                 $options[$nom] = true;
@@ -115,13 +119,62 @@ try {
     switch ($commande) {
         case 'generer':
             $nouveautes = is_string($options['nouveautes'] ?? null) ? $options['nouveautes'] : null;
-            $contenu = GenerateurCatalogue::generer($racine, new DateTimeImmutable('now', new DateTimeZone('UTC')), $nouveautes);
+            $archives = is_string($options['archives'] ?? null) ? $options['archives'] : null;
+            $etiquette = is_string($options['etiquette'] ?? null) ? $options['etiquette'] : null;
+            $contenu = GenerateurCatalogue::generer($racine, new DateTimeImmutable('now', new DateTimeZone('UTC')), $nouveautes, $archives, $etiquette);
             $sortie = is_string($options['sortie'] ?? null) ? $options['sortie'] : 'catalogue.json';
             if (false === file_put_contents($sortie, $contenu)) {
                 catalogue_echec('Impossible d\'écrire '.$sortie);
             }
             catalogue_dire('✓ Catalogue écrit : '.$sortie.' (valable '.GenerateurCatalogue::DUREE_JOURS.' jours).');
             catalogue_dire('  Signez-le sans le modifier : php bin/catalogue signer '.$sortie);
+            exit(0);
+
+        case 'publier':
+            $dossier = rtrim($arguments[1] ?? catalogue_echec('Indiquez le dossier des fichiers de la version : php bin/catalogue publier DOSSIER'), '/\\');
+            $catalogue = $dossier.'/catalogue.json';
+            $zips = glob($dossier.'/blobora-*.zip') ?: [];
+            if (!is_file($catalogue) || [] === $zips) {
+                catalogue_echec($dossier.' doit contenir catalogue.json et les archives blobora-*.zip de la version (gh release download vX.Y.Z --dir '.$dossier.').');
+            }
+            $fichierCle = @file_get_contents(catalogue_fichier_cle($options));
+            if (false === $fichierCle) {
+                catalogue_echec('Clé privée introuvable : '.catalogue_fichier_cle($options).' (php bin/catalogue cles pour la créer)');
+            }
+            $phrase = catalogue_phrase('Phrase secrète : ');
+            SignatureCatalogue::signer('controle', $fichierCle, $phrase); // phrase fausse : arrêt avant de toucher aux archives
+            $publication = new Blobora\Core\Infrastructure\Catalogue\PublicationArchives();
+            $infos = [];
+            sort($zips);
+            foreach ($zips as $zip) {
+                $infos[basename($zip)] = $publication->signerArchive($zip, $fichierCle, $phrase);
+                catalogue_dire(sprintf('✓ %s signée (%s %s)', basename($zip), $infos[basename($zip)]['id'], $infos[basename($zip)]['version']));
+            }
+            $contenu = $publication->completerCatalogue((string) file_get_contents($catalogue), $infos, new DateTimeImmutable('now', new DateTimeZone('UTC')));
+            file_put_contents($catalogue, $contenu);
+            file_put_contents($catalogue.'.sig', SignatureCatalogue::signer($contenu, $fichierCle, $phrase)."\n");
+            catalogue_dire('✓ catalogue.json complété (empreintes, tailles, dates) et signé : catalogue.json.sig');
+            catalogue_dire('');
+            catalogue_dire('Envoyez maintenant les fichiers (archives signées, catalogue et signature) :');
+            catalogue_dire('  gh release upload <étiquette> '.$dossier.'/blobora-*.zip '.$catalogue.' '.$catalogue.'.sig --clobber');
+            catalogue_dire('  scp '.$catalogue.' '.$catalogue.'.sig votre-compte@votre-vps:/var/www/blobora-catalogue/');
+            exit(0);
+
+        case 'renouveler':
+            $cible = $arguments[1] ?? catalogue_echec('Indiquez le catalogue : php bin/catalogue renouveler catalogue.json');
+            $contenu = @file_get_contents($cible);
+            if (false === $contenu) {
+                catalogue_echec('Fichier illisible : '.$cible.' (téléchargez le catalogue publié : curl -O https://blobora.geekmag.fr/catalogue.json)');
+            }
+            $fichierCle = @file_get_contents(catalogue_fichier_cle($options));
+            if (false === $fichierCle) {
+                catalogue_echec('Clé privée introuvable : '.catalogue_fichier_cle($options));
+            }
+            $nouveau = GenerateurCatalogue::renouveler($contenu, new DateTimeImmutable('now', new DateTimeZone('UTC')));
+            $signature = SignatureCatalogue::signer($nouveau, $fichierCle, catalogue_phrase('Phrase secrète : '));
+            file_put_contents($cible, $nouveau);
+            file_put_contents($cible.'.sig', $signature."\n");
+            catalogue_dire('✓ '.$cible.' renouvelé ('.GenerateurCatalogue::DUREE_JOURS.' jours) et signé : envoyez-le avec '.$cible.'.sig au serveur maître et sur GitHub.');
             exit(0);
 
         case 'cles':
@@ -227,8 +280,12 @@ try {
             catalogue_dire(<<<'TXT'
                 Clés et signature du catalogue des versions — à lancer sur le poste du mainteneur.
 
-                  php bin/catalogue generer [--sortie catalogue.json] [--nouveautes TEXTE]
-                                Produit le catalogue (versions du dépôt, valable 30 jours)
+                  php bin/catalogue generer [--sortie catalogue.json] [--nouveautes TEXTE] [--archives DOSSIER --etiquette vX.Y.Z]
+                                Produit le catalogue non signé (lancé par la CI)
+                  php bin/catalogue publier DOSSIER [--fichier CHEMIN]
+                                À chaque version : signe chaque archive (signature.json), complète et signe le catalogue
+                  php bin/catalogue renouveler catalogue.json [--fichier CHEMIN]
+                                Chaque mois : nouvelles dates, même contenu, nouvelle signature
                   php bin/catalogue cles [--fichier CHEMIN] [--remplacer]
                                 Crée la paire de clés ; la clé privée est chiffrée par une phrase secrète
                                 (par défaut ~/.blobora/catalogue-cle-privee.json)

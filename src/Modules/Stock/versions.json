@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.10.0",
+        "date": "2026-12-03",
+        "notes": "Tout le module tient dans son propre dossier et peut être publié dans sa propre archive, signée par le projet."
+    },
+    {
         "version": "1.9.0",
         "date": "2026-11-28",
         "notes": "Devient un module de Blobora ; avec lui, le portail parle de bénévoles et de membres."

@@ -38,7 +38,7 @@ jobs:
       PORTAIL_TEST_DB_OBLIGATOIRE: '1'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -94,7 +94,7 @@ jobs:
       PORTAIL_DB_UTILISATEUR: portail
       PORTAIL_DB_MOT_DE_PASSE: portail
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -112,7 +112,7 @@ jobs:
     name: Plugin WordPress (syntaxe PHP 7.4)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '7.4'
