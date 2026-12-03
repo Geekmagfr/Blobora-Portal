@@ -135,6 +135,97 @@ final class ClientHttp implements ClientHttpInterface
         return ['statut' => 0, 'corps' => ''];
     }
 
+    public function telechargerFichier(string $url, string $destination, int $octetsMax, int $delaiSecondes = 300): int
+    {
+        for ($sauts = 0; $sauts <= 3; ++$sauts) {
+            if ('https' !== strtolower((string) parse_url($url, PHP_URL_SCHEME))) {
+                break;
+            }
+            [$statut, $suivante] = $this->obtenirFichier($url, $destination, $octetsMax, $delaiSecondes);
+            if (null === $suivante) {
+                if (200 !== $statut) {
+                    @unlink($destination);
+                }
+
+                return $statut;
+            }
+            $url = str_starts_with($suivante, '/') ? 'https://'.parse_url($url, PHP_URL_HOST).$suivante : $suivante;
+        }
+        @unlink($destination);
+
+        return 0;
+    }
+
+    /** @return array{0: int, 1: ?string} statut, adresse de redirection éventuelle */
+    private function obtenirFichier(string $url, string $destination, int $octetsMax, int $delaiSecondes): array
+    {
+        $sortie = fopen($destination, 'wb');
+        if (false === $sortie) {
+            return [0, null];
+        }
+        $ecrits = 0;
+        try {
+            if (\function_exists('curl_init')) {
+                $curl = curl_init($url);
+                if (false === $curl) {
+                    return [0, null];
+                }
+                $location = null;
+                curl_setopt_array($curl, [
+                    CURLOPT_HTTPGET => true,
+                    CURLOPT_HTTPHEADER => ['User-Agent: Blobora', 'Accept: application/octet-stream'],
+                    CURLOPT_FOLLOWLOCATION => false,
+                    CURLOPT_CONNECTTIMEOUT => 15,
+                    CURLOPT_TIMEOUT => $delaiSecondes,
+                    CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+                    CURLOPT_HEADERFUNCTION => static function ($c, string $ligne) use (&$location): int {
+                        if (1 === preg_match('/^location:\s*(\S+)/i', $ligne, $m)) {
+                            $location = $m[1];
+                        }
+
+                        return \strlen($ligne);
+                    },
+                    // Écrit au fil de l'eau ; interrompt au-delà de la taille permise.
+                    CURLOPT_WRITEFUNCTION => static function ($c, string $morceau) use ($sortie, &$ecrits, $octetsMax): int {
+                        $ecrits += \strlen($morceau);
+                        if ($ecrits > $octetsMax) {
+                            return 0;
+                        }
+
+                        return (int) fwrite($sortie, $morceau);
+                    },
+                ]);
+                $ok = curl_exec($curl);
+                $statut = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+                if (\in_array($statut, [301, 302, 303, 307, 308], true) && \is_string($location)) {
+                    return [$statut, $location];
+                }
+
+                return [false === $ok || $ecrits > $octetsMax ? 0 : $statut, null];
+            }
+            $contexte = stream_context_create(['http' => ['method' => 'GET', 'header' => "User-Agent: Blobora\r\n", 'timeout' => $delaiSecondes, 'follow_location' => 0, 'ignore_errors' => true]]);
+            $entree = @fopen($url, 'rb', false, $contexte);
+            if (false === $entree) {
+                return [0, null];
+            }
+            $recues = \function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?? []) : $http_response_header;
+            $statut = 1 === preg_match('#^HTTP/\S+\s+(\d{3})#', (string) ($recues[0] ?? ''), $m) ? (int) $m[1] : 0;
+            foreach ($recues as $ligne) {
+                if (\in_array($statut, [301, 302, 303, 307, 308], true) && 1 === preg_match('/^location:\s*(\S+)/i', (string) $ligne, $l)) {
+                    fclose($entree);
+
+                    return [$statut, $l[1]];
+                }
+            }
+            $ecrits = (int) stream_copy_to_stream($entree, $sortie, $octetsMax + 1);
+            fclose($entree);
+
+            return [$ecrits > $octetsMax ? 0 : $statut, null];
+        } finally {
+            fclose($sortie);
+        }
+    }
+
     /** @return array{0: int, 1: string, 2: ?string} statut, corps, adresse de redirection éventuelle */
     private function obtenir(string $url, int $octetsMax, int $delaiSecondes): array
     {

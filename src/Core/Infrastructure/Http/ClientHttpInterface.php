@@ -50,4 +50,13 @@ interface ClientHttpInterface
      * @return array{statut: int, corps: string} statut 0 si injoignable, trop gros ou redirigé hors HTTPS
      */
     public function telecharger(string $url, int $octetsMax = 262144, int $delaiSecondes = 10): array;
+
+    /**
+     * Télécharge un gros fichier (archive d'une mise à jour) directement sur le disque : HTTPS
+     * seulement, trois redirections HTTPS au plus, taille bornée. Le fichier n'est gardé que si
+     * le statut final est 200 et la taille respectée.
+     *
+     * @return int statut HTTP final (0 si injoignable, trop gros ou redirigé hors HTTPS)
+     */
+    public function telechargerFichier(string $url, string $destination, int $octetsMax, int $delaiSecondes = 300): int;
 }

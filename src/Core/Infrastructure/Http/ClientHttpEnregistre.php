@@ -36,6 +36,28 @@ final class ClientHttpEnregistre implements ClientHttpInterface
         return ['statut' => $statut, 'corps' => $corps];
     }
 
+    /**
+     * Fichiers servis aux tests : adresse => chemin d'un fichier local, copié vers la destination.
+     *
+     * @var array<string, string>
+     */
+    public static array $fichiers = [];
+
+    public function telechargerFichier(string $url, string $destination, int $octetsMax, int $delaiSecondes = 300): int
+    {
+        file_put_contents($this->fichier, json_encode(['url' => $url, 'methode' => 'GET', 'fichier' => basename($destination)], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);
+        $source = self::$fichiers[$url] ?? null;
+        if ('https' !== strtolower((string) parse_url($url, PHP_URL_SCHEME)) || null === $source || !is_file($source)) {
+            return null === $source ? 404 : 0;
+        }
+        if ((int) filesize($source) > $octetsMax) {
+            return 0;
+        }
+        copy($source, $destination);
+
+        return 200;
+    }
+
     /** Téléchargement simulé par le même simulateur que requete() (GET) ; HTTPS exigé comme en vrai. */
     public function telecharger(string $url, int $octetsMax = 262144, int $delaiSecondes = 10): array
     {
