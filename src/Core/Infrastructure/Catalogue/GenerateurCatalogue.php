@@ -71,6 +71,7 @@ final class GenerateurCatalogue
                 'date' => \is_string($derniere['date'] ?? null) && ($derniere['version'] ?? null) === $module['version'] ? $derniere['date'] : null,
                 'nouveautes' => \is_string($derniere['notes'] ?? null) && ($derniere['version'] ?? null) === $module['version'] ? $derniere['notes'] : '',
                 'officiel' => true,
+                'dependances' => \is_array($module['dependances'] ?? null) && [] !== $module['dependances'] ? $module['dependances'] : null,
                 'nom' => self::libelle($dossier, $id, $module['nom'] ?? null),
                 'description' => self::libelle($dossier, $id, $module['description'] ?? null),
             ], static fn ($v): bool => null !== $v) + self::archive($dossierArchives, $etiquette, self::archiveModule($id, $module['version']));

@@ -43,7 +43,7 @@ final class PresentationModules
     /**
      * Versions annoncées par les catalogues lus (phase 47), mémorisées pour la requête.
      *
-     * @return array<string, array{composant: string, source: string, version: string, noyau: ?string, date_version: ?string, nouveautes: string, verifie_le: string}>
+     * @return array<string, array{composant: string, source: string, version: string, noyau: ?string, date_version: ?string, nouveautes: string, archive: ?string, sha256: ?string, taille: ?int, php: ?string, officiel: bool, nom: ?string, description: ?string, dependances: array<string, string>, verifie_le: string}>
      */
     public function versionsAnnoncees(): array
     {
