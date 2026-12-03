@@ -145,7 +145,7 @@ final class Secours
         $code = self::dossierSauvegarde($racine, $dossierOperation).'/code';
         foreach (array_reverse($entrees) as $entree) {
             $chemin = $entree['chemin'];
-            if (1 !== preg_match('#^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?$#', $chemin) || str_contains($chemin, '..')) {
+            if (1 !== preg_match('#^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+){0,2}$#', $chemin) || str_contains($chemin, '..')) {
                 continue;
             }
             $actuel = $racine.'/'.$chemin;
@@ -280,8 +280,8 @@ final class Secours
         $etat['termine_le'] = gmdate('Y-m-d\TH:i:s\Z');
         self::ecrireJson($dossierOperation.'/etat.json', $etat);
         self::liberer($racine);
-        @file_put_contents($racine.'/var/logs/mises-a-jour.log', sprintf("%s %s %s : retour à la version %s%s\n",
-            gmdate('Y-m-d\TH:i:s\Z'), (string) ($etat['uuid'] ?? '?'), (string) $etat['statut'], (string) ($etat['plan']['core']['avant'] ?? '?'),
+        @file_put_contents($racine.'/var/logs/mises-a-jour.log', sprintf("%s %s %s : retour à l'état d'avant (%s)%s\n",
+            gmdate('Y-m-d\TH:i:s\Z'), (string) ($etat['uuid'] ?? '?'), (string) $etat['statut'], self::plan($etat),
             \is_string($etat['erreur'] ?? null) ? ' ('.$etat['erreur'].')' : ''), \FILE_APPEND);
 
         return $etat;
@@ -333,7 +333,7 @@ final class Secours
 
                     return;
                 }
-                self::page('Le portail est revenu à l\'état d\'avant', '<p>Tout a été remis comme avant la mise à jour (version '.self::h((string) ($etat['plan']['core']['avant'] ?? '')).').</p>'
+                self::page('Le portail est revenu à l\'état d\'avant', '<p>Tout a été remis comme avant la mise à jour.</p>'
                     .self::resume($etat).'<p><a href="/">Retour au portail</a></p>');
 
                 return;
@@ -409,12 +409,23 @@ final class Secours
     /** @param array<string, mixed> $etat */
     private static function resume(array $etat): string
     {
-        $plan = \is_array($etat['plan']['core'] ?? null) ? $etat['plan']['core'] : [];
-
         return '<ul><li>Opération : <code>'.self::h((string) ($etat['uuid'] ?? '')).'</code></li>'
-            .'<li>Portail : '.self::h((string) ($plan['avant'] ?? '?')).' → '.self::h((string) ($plan['apres'] ?? '?')).'</li>'
+            .'<li>Composants : '.self::h(self::plan($etat)).'</li>'
             .'<li>Étape : '.self::h(self::ETAPES[(string) ($etat['etape'] ?? '')] ?? (string) ($etat['etape'] ?? '?')).'</li>'
             .(\is_string($etat['erreur'] ?? null) ? '<li>Motif : '.self::h($etat['erreur']).'</li>' : '').'</ul>';
+    }
+
+    /** @param array<string, mixed> $etat */
+    private static function plan(array $etat): string
+    {
+        $lignes = [];
+        foreach (\is_array($etat['plan'] ?? null) ? $etat['plan'] : [] as $id => $composant) {
+            if (\is_array($composant)) {
+                $lignes[] = ('core' === $id ? 'portail' : (string) $id).' '.(\is_string($composant['avant'] ?? null) ? $composant['avant'] : 'nouveau').' → '.(string) ($composant['apres'] ?? '?');
+            }
+        }
+
+        return [] === $lignes ? '?' : implode(', ', $lignes);
     }
 
     private static function page(string $titre, string $corps): void

@@ -49,9 +49,8 @@ final class MisesAJourDepot
         $auteur = null === $lanceePar ? null : $this->utilisateurs->parId($lanceePar);
         $termine = self::date($etat['termine_le'] ?? null) ?? gmdate('Y-m-d H:i:s');
         $plan = \is_array($etat['plan'] ?? null) ? $etat['plan'] : [];
-        $core = \is_array($plan['core'] ?? null) ? $plan['core'] : [];
 
-        return $this->connexion->transaction(function () use ($etat, $uuid, $statut, $auteur, $termine, $plan, $core, $sauvegarde): bool {
+        return $this->connexion->transaction(function () use ($etat, $uuid, $statut, $auteur, $termine, $plan, $sauvegarde): bool {
             $this->connexion->pdo()->prepare(
                 'INSERT INTO mises_a_jour (uuid, type, statut, plan, lancee_par, lancee_le, terminee_le, sauvegarde, retour_possible_jusqu_au, erreur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             )->execute([
@@ -72,13 +71,16 @@ final class MisesAJourDepot
                 'annulee' => 'mise_a_jour_annulee',
                 default => 'mise_a_jour_revenue',
             };
-            $this->journal->ecrire($auteur, self::TYPE_JOURNAL, $evenement, [
-                'entite_code' => $uuid,
-                'champ' => 'version',
-                'ancienne' => $core['avant'] ?? null,
-                'nouvelle' => $core['apres'] ?? null,
-                'commentaire' => \is_string($etat['erreur'] ?? null) ? mb_substr($etat['erreur'], 0, 500) : null,
-            ]);
+            // Une ligne par composant : « portail 1.19.0 → 1.20.0 », « stock (nouveau) → 1.10.0 »…
+            foreach ($plan as $composant => $versions) {
+                $this->journal->ecrire($auteur, self::TYPE_JOURNAL, $evenement, [
+                    'entite_code' => $uuid,
+                    'champ' => 'core' === $composant ? 'version' : 'version.'.$composant,
+                    'ancienne' => \is_array($versions) ? ($versions['avant'] ?? null) : null,
+                    'nouvelle' => \is_array($versions) ? ($versions['apres'] ?? null) : null,
+                    'commentaire' => \is_string($etat['erreur'] ?? null) ? mb_substr($etat['erreur'], 0, 500) : null,
+                ]);
+            }
 
             return true;
         });

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Blobora\Core\Service\MiseAJour;
 
 use Blobora\Core\Domain\Catalogue\CatalogueVersions;
+use Blobora\Core\Domain\MiseAJour\EchecMiseAJour;
+use Blobora\Core\Domain\MiseAJour\PlanMiseAJour;
 use Blobora\Core\Domain\Securite\Utilisateur;
-use Blobora\Core\Infrastructure\Archive\ArchiveRefusee;
-use Blobora\Core\Infrastructure\Archive\ExtracteurArchive;
-use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
+use Blobora\Core\Infrastructure\MiseAJour\PreparationComposant;
 use Blobora\Core\Infrastructure\MiseAJour\RemplacementNoyau;
 use Blobora\Core\Infrastructure\MiseAJour\SauvegardeBase;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
@@ -25,7 +25,8 @@ use Blobora\Core\Service\OperationRefusee;
 use Psr\Log\LoggerInterface;
 
 /**
- * Mise à jour du portail depuis l'interface (docs/specifications/mises-a-jour.md §6 à §8, ADR 0040).
+ * Mise à jour du portail et des modules officiels depuis l'interface (docs/specifications/mises-a-jour.md
+ * §6 à §11, ADR 0040, 0041) : un plan de composants (portail, modules à mettre à jour ou à installer).
  *
  * Une opération avance par étapes courtes, une par requête : préparer (télécharger, contrôler
  * l'empreinte, extraire, vérifier signature.json), mettre en maintenance, sauvegarder la base
@@ -36,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * remplacement, le code d'avant est remis aussitôt. Après (migrations, vérification), la base a pu
  * changer : l'opération passe en « retour » et la page de secours remet base puis code.
  */
-final class MiseAJourPortail
+final class MisesAJour
 {
     public const ETAPES = ['preparer', 'maintenance', 'sauvegarder', 'remplacer', 'migrer', 'verifier', 'terminer'];
     public const JOURS_CONSERVATION = 7;
@@ -98,13 +99,107 @@ final class MiseAJourPortail
     }
 
     /**
-     * Contrôles avant toute écriture (§6).
+     * Ce qui est installé : le portail et chaque module officiel (les modules tiers suivent leur
+     * propre catalogue, phase 53).
      *
-     * @param array{version: string, archive: ?string, sha256: ?string, taille: ?int, php: ?string}|null $annonce version du portail annoncée par le catalogue
+     * @return array<string, array{version: string, actif: bool, noyau: ?string, dossier: ?string}>
+     */
+    public function installes(): array
+    {
+        $installes = ['core' => ['version' => $this->versionInstallee(), 'actif' => true, 'noyau' => null, 'dossier' => null]];
+        foreach ($this->modules->disponibles() as $id => $module) {
+            if ($this->modules->estTiers($id)) {
+                continue;
+            }
+            $installes[$id] = [
+                'version' => $module->version(),
+                'actif' => $this->modules->estActif($id),
+                'noyau' => $module->manifeste()?->noyau,
+                'dossier' => basename(\dirname((string) (new \ReflectionClass($module))->getFileName())),
+            ];
+        }
+
+        return $installes;
+    }
+
+    /**
+     * Annonces du catalogue (relu à l'instant, ou mémorisé pour l'affichage), sous une forme commune.
+     *
+     * @param array<string, array<string, mixed>> $composants CatalogueVersions::$composants ou CatalogueDepot::versions()
+     *
+     * @return array<string, array{version: string, noyau: ?string, installable: bool, officiel: bool, dependances: array<string, string>,
+     *     archive: ?string, sha256: ?string, taille: ?int, php: ?string, nom: ?string, nouveautes: string}>
+     */
+    public static function annonces(array $composants): array
+    {
+        $annonces = [];
+        foreach ($composants as $id => $c) {
+            $archive = \is_string($c['archive'] ?? null) ? $c['archive'] : null;
+            $sha256 = \is_string($c['sha256'] ?? null) ? $c['sha256'] : null;
+            $taille = \is_int($c['taille'] ?? null) ? $c['taille'] : null;
+            $annonces[(string) $id] = [
+                'version' => (string) ($c['version'] ?? '0.0.0'),
+                'noyau' => \is_string($c['noyau'] ?? null) ? $c['noyau'] : null,
+                'installable' => null !== $archive && null !== $sha256 && null !== $taille,
+                'officiel' => 'core' === $id || true === ($c['officiel'] ?? false),
+                'dependances' => \is_array($c['dependances'] ?? null) ? array_map('strval', $c['dependances']) : [],
+                'archive' => $archive,
+                'sha256' => $sha256,
+                'taille' => $taille,
+                'php' => \is_string($c['php'] ?? null) ? $c['php'] : null,
+                'nom' => \is_string($c['nom'] ?? null) ? $c['nom'] : null,
+                'nouveautes' => (string) ($c['nouveautes'] ?? ''),
+            ];
+        }
+
+        return $annonces;
+    }
+
+    /**
+     * Plan d'une opération (§10).
+     *
+     * @param array<string, array{version: string, noyau: ?string, installable: bool, officiel: bool, dependances: array<string, string>}> $annonces
+     * @param list<string> $demandes
+     *
+     * @return array{composants: array<string, array{avant: ?string, apres: string, raison: string}>, bloquants: list<array{cle: string, parametres: array<string, string>}>, incompatibles: list<string>}
+     */
+    public function plan(array $annonces, array $demandes): array
+    {
+        $installes = array_map(static fn (array $i): array => ['version' => $i['version'], 'actif' => $i['actif'], 'noyau' => $i['noyau']], $this->installes());
+
+        return PlanMiseAJour::calculer($installes, $annonces, $demandes);
+    }
+
+    /**
+     * Composants pour lesquels le catalogue annonce une version installable plus récente
+     * (« Tout mettre à jour »).
+     *
+     * @param array<string, array{version: string, installable: bool}> $annonces
+     *
+     * @return list<string>
+     */
+    public function aMettreAJour(array $annonces): array
+    {
+        $ids = [];
+        foreach ($this->installes() as $id => $installe) {
+            $annonce = $annonces[$id] ?? null;
+            if (null !== $annonce && $annonce['installable'] && version_compare($annonce['version'], $installe['version'], '>')) {
+                $ids[] = $id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Contrôles avant toute écriture (§6), pour un plan donné.
+     *
+     * @param array<string, array{avant: ?string, apres: string, raison: string}> $plan
+     * @param array<string, array{taille: ?int, php: ?string}> $annonces
      *
      * @return list<array{code: string, ok: bool, bloquant: bool, parametres: array<string, string>}>
      */
-    public function controles(?array $annonce): array
+    public function controles(array $plan, array $annonces): array
     {
         $controles = [];
         $ajouter = static function (string $code, bool $ok, bool $bloquant = true, array $parametres = []) use (&$controles): void {
@@ -117,24 +212,35 @@ final class MiseAJourPortail
         $ajouter('desactivee', $this->installer);
         $enCours = $this->enCours();
         $ajouter('en_cours', null === $enCours, true, ['uuid' => (string) ($enCours['uuid'] ?? '')]);
-        $installable = null !== $annonce && null !== $annonce['archive'] && null !== $annonce['sha256'] && null !== $annonce['taille']
-            && version_compare($annonce['version'], $this->versionInstallee(), '>');
-        $ajouter('catalogue', $installable, true, ['version' => (string) ($annonce['version'] ?? '')]);
-        $php = $annonce['php'] ?? null;
+        $ajouter('catalogue', [] !== $plan);
+        $php = isset($plan['core']) ? ($annonces['core']['php'] ?? null) : null;
         $ajouter('php', null === $php || ModuleRegistry::satisfait(\PHP_VERSION, $php), true, ['exige' => $php ?? '—', 'actuelle' => \PHP_VERSION]);
         $ajouter('extensions', class_exists(\ZipArchive::class) && \function_exists('sodium_crypto_sign_verify_detached') && \function_exists('gzopen'));
         $remplacement = new RemplacementNoyau($this->racine);
-        $problemes = $remplacement->nonModifiables($remplacement->entrees($this->racine));
-        if (!is_writable($this->racine.'/var')) {
-            $problemes[] = 'var/';
+        $entrees = isset($plan['core']) ? $remplacement->entrees($this->racine) : [];
+        $installes = $this->installes();
+        foreach (array_keys($plan) as $id) {
+            if ('core' !== $id) {
+                $entrees[] = null !== ($installes[$id]['dossier'] ?? null) ? 'src/Modules/'.$installes[$id]['dossier'] : 'src/Modules';
+            }
         }
-        $ajouter('ecriture', [] === $problemes, true, ['chemins' => implode(', ', \array_slice($problemes, 0, 8))]);
+        $problemes = $remplacement->nonModifiables(array_values(array_unique($entrees)));
+        foreach (['var', 'src/Modules'] as $dossier) {
+            if (is_dir($this->racine.'/'.$dossier) && !is_writable($this->racine.'/'.$dossier)) {
+                $problemes[] = $dossier.'/';
+            }
+        }
+        $ajouter('ecriture', [] === $problemes, true, ['chemins' => implode(', ', \array_slice(array_unique($problemes), 0, 8))]);
         try {
             $base = (new SauvegardeBase($this->connexion->pdo()))->tailleEstimee();
         } catch (\Throwable) {
             $base = 0;
         }
-        $besoin = 3 * (int) ($annonce['taille'] ?? 0) + $base;
+        $archives = 0;
+        foreach (array_keys($plan) as $id) {
+            $archives += (int) ($annonces[$id]['taille'] ?? 0);
+        }
+        $besoin = 3 * $archives + $base;
         $libre = @disk_free_space($this->racine.'/var');
         $ajouter('espace', false === $libre || $libre >= $besoin, true, ['besoin' => self::mo($besoin), 'libre' => false === $libre ? '?' : self::mo((int) $libre)]);
         $ajouter('migrations', [] === $this->migrateur->enAttente());
@@ -159,19 +265,23 @@ final class MiseAJourPortail
     }
 
     /**
-     * Crée l'opération d'après le catalogue relu à l'instant (signature vérifiée).
+     * Crée l'opération d'après le catalogue relu à l'instant (signature vérifiée) : le plan est
+     * recalculé, jamais repris de l'écran de confirmation.
+     *
+     * @param list<string> $demandes composants à mettre à jour ou à installer
      *
      * @return array{uuid: string, jeton: string}
      *
      * @throws OperationRefusee
      */
-    public function lancer(Utilisateur $administrateur, CatalogueVersions $catalogue): array
+    public function lancer(Utilisateur $administrateur, CatalogueVersions $catalogue, array $demandes = ['core']): array
     {
-        $annonce = $catalogue->composants['core'] ?? null;
-        if (null === $annonce || !$catalogue->installable('core')) {
+        $annonces = self::annonces($catalogue->composants);
+        $plan = $this->plan($annonces, $demandes);
+        if ([] !== $plan['bloquants'] || [] === $plan['composants']) {
             throw new OperationRefusee('core.mises_a_jour.erreurs.catalogue');
         }
-        if (self::bloque($this->controles($annonce))) {
+        if (self::bloque($this->controles($plan['composants'], $annonces))) {
             throw new OperationRefusee('core.mises_a_jour.erreurs.controles');
         }
         if (!is_dir($this->zone()) && !mkdir($this->zone(), 0o750, true) && !is_dir($this->zone())) {
@@ -184,22 +294,33 @@ final class MiseAJourPortail
         }
         fclose($verrou);
 
+        $installes = $this->installes();
+        $composants = [];
+        foreach ($plan['composants'] as $id => $ligne) {
+            $annonce = $annonces[$id];
+            $composants[$id] = [
+                'avant' => $ligne['avant'],
+                'apres' => $ligne['apres'],
+                'raison' => $ligne['raison'],
+                'archive' => (string) $annonce['archive'],
+                'sha256' => (string) $annonce['sha256'],
+                'taille' => (int) $annonce['taille'],
+                'nom' => $annonce['nom'],
+                'dossier' => $installes[$id]['dossier'] ?? null,
+            ];
+        }
+        $installation = [] === array_filter($composants, static fn (array $c): bool => null !== $c['avant']);
         $uuid = self::uuid();
         $jeton = bin2hex(random_bytes(32));
         $etat = [
             'format' => Secours::FORMAT,
             'uuid' => $uuid,
-            'type' => 'mise_a_jour',
+            'type' => $installation ? 'installation' : 'mise_a_jour',
             'statut' => 'en_cours',
             'etape' => 'preparer',
             'faites' => [],
-            'plan' => ['core' => [
-                'avant' => $this->versionInstallee(),
-                'apres' => $annonce['version'],
-                'archive' => $annonce['archive'],
-                'sha256' => $annonce['sha256'],
-                'taille' => $annonce['taille'],
-            ]],
+            'plan' => $composants,
+            'prepares' => [],
             'lancee_par' => ['id' => $administrateur->id, 'nom' => $administrateur->nomAffiche],
             'lancee_le' => gmdate('Y-m-d\TH:i:s\Z'),
             'jeton' => hash('sha256', $jeton),
@@ -213,9 +334,20 @@ final class MiseAJourPortail
         ];
         Secours::ecrireJson($this->dossier($uuid).'/etat.json', $etat);
         Secours::ecrireJson($this->zone().'/en-cours.json', ['uuid' => $uuid]);
-        $this->logger->notice('Mise à jour {uuid} lancée : portail {avant} → {apres}.', ['uuid' => $uuid, 'avant' => $this->versionInstallee(), 'apres' => $annonce['version']]);
+        $this->logger->notice('Mise à jour {uuid} lancée : {plan}.', ['uuid' => $uuid, 'plan' => self::resume($composants)]);
 
         return ['uuid' => $uuid, 'jeton' => $jeton];
+    }
+
+    /** @param array<string, array{avant: ?string, apres: string}> $composants */
+    public static function resume(array $composants): string
+    {
+        $lignes = [];
+        foreach ($composants as $id => $c) {
+            $lignes[] = ('core' === $id ? 'portail' : $id).' '.($c['avant'] ?? 'nouveau').' → '.$c['apres'];
+        }
+
+        return implode(', ', $lignes);
     }
 
     /**
@@ -314,39 +446,20 @@ final class MiseAJourPortail
      */
     private function preparer(array $etat): array
     {
-        $plan = $etat['plan']['core'];
         $dossier = $this->dossier($etat['uuid']);
-        $archive = $dossier.'/archive.zip';
-        if (!is_file($archive) || filesize($archive) !== $plan['taille']) {
-            $statut = $this->client->telechargerFichier((string) $plan['archive'], $archive, (int) $plan['taille']);
-            if (200 !== $statut) {
-                throw new EchecMiseAJour(sprintf('Téléchargement de l\'archive impossible (réponse %d). Vérifiez que ce serveur peut joindre %s.', $statut, (string) parse_url((string) $plan['archive'], \PHP_URL_HOST)));
+        foreach ($etat['plan'] as $id => $composant) {
+            if (isset($etat['prepares'][$id])) {
+                continue;
+            }
+            $racine = (new PreparationComposant($this->client, $this->clePublique))->preparer((string) $id, $composant, $dossier.'/composants/'.$id);
+            $etat['prepares'][$id] = substr($racine, \strlen($dossier) + 1);
+            // Un composant par requête : la page de progression rappelle aussitôt.
+            if (\count($etat['prepares']) < \count($etat['plan'])) {
+                Secours::ecrireJson($dossier.'/etat.json', $etat);
+
+                return $etat;
             }
         }
-        if (filesize($archive) !== $plan['taille'] || !hash_equals((string) $plan['sha256'], (string) hash_file('sha256', $archive))) {
-            @unlink($archive);
-            throw new EchecMiseAJour('L\'archive téléchargée ne correspond pas à l\'empreinte du catalogue signé : elle a été refusée.');
-        }
-        $extrait = $dossier.'/extrait';
-        Secours::supprimer($extrait);
-        mkdir($extrait, 0o750, true);
-        try {
-            $nouveau = (new ExtracteurArchive())->extraire($archive, $extrait);
-        } catch (ArchiveRefusee $e) {
-            throw new EchecMiseAJour('Archive refusée : '.$e->getMessage());
-        }
-        if (basename($nouveau) !== 'blobora-'.$plan['apres'] || !is_file($nouveau.'/public/index.php') || !is_file($nouveau.'/src/Core/noyau.json')) {
-            throw new EchecMiseAJour('L\'archive ne contient pas le portail '.$plan['apres'].'.');
-        }
-        $verification = SignatureModule::verifier($nouveau, 'core', (string) $plan['apres']);
-        if ('valide' !== $verification['etat'] || null === $this->clePublique || $verification['cle_publique'] !== $this->clePublique) {
-            throw new EchecMiseAJour('La signature des fichiers de l\'archive n\'est pas celle du projet ('.($verification['raison'] ?? $verification['etat']).') : rien n\'a été installé.');
-        }
-        $noyau = Secours::lireJson($nouveau.'/src/Core/noyau.json');
-        if (($noyau['version'] ?? null) !== $plan['apres']) {
-            throw new EchecMiseAJour('L\'archive annonce une autre version que celle du catalogue.');
-        }
-        $etat['extrait'] = basename($nouveau);
 
         return $this->suivante($etat);
     }
@@ -404,15 +517,25 @@ final class MiseAJourPortail
             class_exists($classe);
         }
         $dossier = $this->dossier($etat['uuid']);
-        $nouveau = $dossier.'/extrait/'.$etat['extrait'];
         $remplacement = new RemplacementNoyau($this->racine);
-        $entrees = $remplacement->entrees($nouveau);
-        $problemes = $remplacement->nonModifiables($entrees);
+        $sources = [];
+        foreach ($etat['plan'] as $id => $composant) {
+            $extrait = $dossier.'/'.$etat['prepares'][$id];
+            if ('core' === $id) {
+                foreach ($remplacement->entrees($extrait) as $entree) {
+                    $sources[$entree] = $extrait.'/'.$entree;
+                }
+            } else {
+                // Un module se remplace en entier : son seul dossier src/Modules/<Nom>.
+                $sources['src/Modules/'.basename($extrait)] = $extrait;
+            }
+        }
+        $problemes = $remplacement->nonModifiables(array_keys($sources));
         if ([] !== $problemes) {
             throw new EchecMiseAJour('Le serveur web ne peut pas modifier : '.implode(', ', \array_slice($problemes, 0, 8)).'.');
         }
         $fichierEtat = $dossier.'/etat.json';
-        $remplacement->remplacer($nouveau, Secours::dossierSauvegarde($this->racine, $dossier).'/code', $entrees, static function (array $lignes) use (&$etat, $fichierEtat): void {
+        $remplacement->remplacerDepuis($sources, Secours::dossierSauvegarde($this->racine, $dossier).'/code', static function (array $lignes) use (&$etat, $fichierEtat): void {
             $etat['entrees'] = $lignes;
             Secours::ecrireJson($fichierEtat, $etat);
         });
@@ -454,9 +577,13 @@ final class MiseAJourPortail
      */
     private function verifier(array $etat): array
     {
-        $apres = (string) $etat['plan']['core']['apres'];
-        if ($this->versionInstallee() !== $apres) {
-            throw new EchecMiseAJour(sprintf('Après remplacement, le portail annonce la version %s au lieu de %s.', $this->versionInstallee(), $apres));
+        foreach ($etat['plan'] as $id => $composant) {
+            $installee = 'core' === $id
+                ? $this->versionInstallee()
+                : (Secours::lireJson($this->racine.'/src/Modules/'.basename((string) $etat['prepares'][$id]).'/module.json')['version'] ?? '?');
+            if ($installee !== $composant['apres']) {
+                throw new EchecMiseAJour(sprintf('Après remplacement, %s annonce la version %s au lieu de %s.', 'core' === $id ? 'le portail' : $id, (string) $installee, $composant['apres']));
+            }
         }
         if ([] !== $this->migrateur->enAttente()) {
             throw new EchecMiseAJour('Des migrations restent en attente après la mise à jour.');
@@ -482,10 +609,10 @@ final class MiseAJourPortail
         $etat['entrees'] = [];
         Secours::ecrireJson($dossier.'/etat.json', $etat);
         Secours::liberer($this->racine);
-        foreach (['archive.zip', 'extrait', 'secours.php'] as $inutile) {
+        foreach (['composants', 'secours.php'] as $inutile) {
             Secours::supprimer($dossier.'/'.$inutile);
         }
-        $this->logger->notice('Mise à jour {uuid} terminée : portail {version}.', ['uuid' => $etat['uuid'], 'version' => $this->versionInstallee()]);
+        $this->logger->notice('Mise à jour {uuid} terminée : {plan}.', ['uuid' => $etat['uuid'], 'plan' => self::resume($etat['plan'])]);
         $this->journaliser($etat);
         $this->entretenir(new \DateTimeImmutable());
 
@@ -517,9 +644,7 @@ final class MiseAJourPortail
             Secours::ecrireJson($dossier.'/etat.json', $etat);
             Secours::liberer($this->racine);
             Secours::supprimer(Secours::dossierSauvegarde($this->racine, $dossier));
-            foreach (['archive.zip', 'extrait'] as $inutile) {
-                Secours::supprimer($dossier.'/'.$inutile);
-            }
+            Secours::supprimer($dossier.'/composants');
             $this->journaliser($etat);
 
             return Secours::lireJson($dossier.'/etat.json') ?? $etat;

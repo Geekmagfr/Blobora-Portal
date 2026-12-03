@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Blobora\Core\Service\MiseAJour;
+namespace Blobora\Core\Domain\MiseAJour;
 
 /**
  * Étape de mise à jour qui échoue : le message est écrit pour l'administrateur (compréhensible,

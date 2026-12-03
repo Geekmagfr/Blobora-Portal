@@ -93,7 +93,8 @@ use Blobora\Core\Service\Maintenance\ControleFichiersAbsents;
 use Blobora\Core\Service\Maintenance\ControleReferencesFichiers;
 use Blobora\Core\Service\Maintenance\GestionMaintenance;
 use Blobora\Core\Service\Maintenance\GestionOrphelins;
-use Blobora\Core\Service\MiseAJour\MiseAJourPortail;
+use Blobora\Core\Service\MiseAJour\InstallationModules;
+use Blobora\Core\Service\MiseAJour\MisesAJour;
 use Blobora\Core\Service\Navigation;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Core\Service\Publications;
@@ -114,7 +115,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.19.0';
+    public const VERSION = '1.20.0';
 
     private readonly Container $conteneur;
 
@@ -357,11 +358,18 @@ final class Kernel
                 !\in_array($verifier, [false, 0, '0', 'false', 'non', 'no'], true),
             );
         });
+        // Modules téléchargés par l'assistant d'installation (mises-a-jour.md §11.2) : même catalogue
+        // que la vérification des versions ; rien si la vérification est coupée.
+        $c->definir(InstallationModules::class, static function (Container $c) use ($racine): InstallationModules {
+            $verification = $c->get(VerificationVersions::class);
+
+            return new InstallationModules($racine, $c->get(ClientHttpInterface::class), $verification->active() ? $verification->adresses() : [], $verification->clePublique());
+        });
         // Mise à jour depuis l'interface (mises-a-jour.md, ADR 0040) : désactivable par la configuration.
-        $c->definir(MiseAJourPortail::class, static function (Container $c) use ($config, $racine): MiseAJourPortail {
+        $c->definir(MisesAJour::class, static function (Container $c) use ($config, $racine): MisesAJour {
             $installer = $config->get('mises_a_jour.installer', true);
 
-            return new MiseAJourPortail(
+            return new MisesAJour(
                 $racine,
                 !\in_array($installer, [false, 0, '0', 'false', 'non', 'no'], true),
                 $c->get(ClientHttpInterface::class),
@@ -380,7 +388,7 @@ final class Kernel
             $c->get(Connexion::class),
             [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
                 new Maintenance($c->get(GestionMaintenance::class)), new EnvoiEvenements($c->get(EvenementsDiffuses::class)),
-                new VerificationVersionsTache($c->get(VerificationVersions::class)), new EntretienMisesAJour($c->get(MiseAJourPortail::class)), ...$registre->taches($c)],
+                new VerificationVersionsTache($c->get(VerificationVersions::class)), new EntretienMisesAJour($c->get(MisesAJour::class)), ...$registre->taches($c)],
             $c->get(LoggerInterface::class),
         ));
         $https = 'https' === parse_url($config->chaine('app.url'), PHP_URL_SCHEME);
