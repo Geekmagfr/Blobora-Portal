@@ -654,6 +654,19 @@ Demande : id, code CHAR(10) UNIQUE, demandeur_id FK, date_souhaitee, message, st
 
 ---
 
+## 21. Module Gestion du catalogue (préfixe `catalogue_blobora_`, prévu en phase 65, `docs/specifications/catalogue-blobora.md` §7)
+
+Module réservé aux environnements hors production et non distribué. **Aucun secret en base** : clés, phrases secrètes et accès vivent dans `var/cles/catalogue_blobora/`. Les réglages sans secret (hôte SFTP, utilisateur, dossier distant, empreinte de l'hôte, dépôt GitHub, choix de mémorisation faits) sont des `parametres` `catalogue_blobora.*`.
+
+#### `catalogue_blobora_operations` (`catalogue_blobora/0001`)
+id, uuid CHAR(36) UNIQUE (dossier `var/catalogue_blobora/<opération>/`), type ENUM('publication','renouvellement','retrait'), etiquette VARCHAR(60) NULL, sequence INT NULL, etape VARCHAR(30), etat JSON, statut ENUM('en_cours','terminee','echouee','abandonnee'), lancee_par NULL FK `utilisateurs` (`NULL` pour la tâche planifiée), lancee_le, terminee_le NULL, erreur TEXT NULL (sans secret), version.
+
+#### `catalogue_blobora_auteurs` (`catalogue_blobora/0001`)
+id, nom VARCHAR(120), cle_publique VARCHAR(64) UNIQUE, empreinte VARCHAR(64), premiere_revue_le, derniere_revue_le, version.
+
+#### `catalogue_blobora_revues` (`catalogue_blobora/0001`)
+id, auteur_id FK `catalogue_blobora_auteurs`, module_id VARCHAR(30), module_version VARCHAR(20), sha256_recue CHAR(64), sha256_contresignee CHAR(64) NULL, verdict ENUM('acceptee','refusee'), commentaire TEXT, rapport JSON, revu_par FK `utilisateurs`, revu_le. Index (module_id, module_version). Ligne jamais modifiée après sa création.
+
 ## 17. Module Messagerie (préfixe `messagerie_`)
 
 #### `messagerie_diffusions` (`messagerie/0001`, phase 26)

@@ -195,6 +195,19 @@ Spécification : `docs/specifications/mot-de-passe-oublie.md` (décisions d'Eric
 
 ---
 
+## Jalon 14 — Le catalogue se gère depuis le portail
+
+Spécification : `docs/specifications/catalogue-blobora.md` (décisions d'Eric du 04/12/2026, ADR 0045 à 0047). Un module peut se réserver à certains environnements (champ `environnements` du manifeste) ; hors de ceux-ci, le noyau le marque Indisponible et n'en charge rien. Premier usage : le module **Gestion du catalogue** (`catalogue_blobora`), non distribué et indisponible en production, qui publie et renouvelle le catalogue officiel depuis le Blobora local du mainteneur, et contresigne les modules d'autres auteurs avec une clé de revue (« Vérifié par Blobora »). Dépend du jalon 12.
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 63 ◐ | `phase-63-specification-catalogue` | Spécification, ADR 0045 à 0047, `ROADMAP.md`, `ARCHITECTURE.md §1`, `SPECIFICATION.md §22.7`, `DATABASE.md §21` | Validé par Eric |
+| 64 ☐ | `phase-64-environnements-et-revue-noyau` | Après fusion des phases 58 et 59 : champ `environnements` (registre, installation, Maintenance, Détails, `modules:verifier`), champ `distribue`, effet `PUBLICATION_CATALOGUE`, `cle_revue` et champ `revues` de `signature.json`, niveau « Vérifié par Blobora », `versions_retirees` du catalogue, service `planificateur` du `docker-compose.yml`, guide, aide | En production, un module réservé est Indisponible et ne charge rien ; archive contresignée acceptée par un portail ancien et marquée « Vérifié par Blobora » par le nouveau ; **version mineure suivante** |
+| 65 ☐ | `phase-65-module-catalogue` | Module `catalogue_blobora` 1.0.0 : Paramètres (clés, accès, mémorisation en option, message d'information), Tableau de bord, Publier une version (GitHub et SFTP, vérification, reprise), Renouveler et tâche quotidienne dès J-10, « À faire », Clés, journal, aide | Publication réelle et renouvellement automatique depuis le poste ; les deux adresses identiques et vérifiées |
+| 66 ☐ | `phase-66-revue-modules` | Revue de modules (rapport, différences, essai, contresignature, refus), Auteurs revus, Versions publiées et retrait, Compatibilité et simulation ; module 1.1.0 | Module d'un autre auteur contresigné puis installé « Vérifié par Blobora » sur le VPS ; version retirée signalée |
+
+---
+
 ## Jalons suivants — Nouveaux modules
 
 | Étape | Contenu |
