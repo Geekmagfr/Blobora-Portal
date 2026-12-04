@@ -170,6 +170,19 @@ Décision du 03/12/2026 : l'application **Garde-Robe** (gestion des vêtements d
 
 ---
 
+## Jalon 12 — Le portail connaît son environnement
+
+Spécification : `docs/specifications/environnements.md` (décisions d'Eric du 04/12/2026, ADR 0043). Chaque portail déclare dans `var/config.php` s'il est la **production** ou une copie d'essai (**pré-production, recette, qualification, développement**). Hors production, le noyau ne laisse partir aucun effet réel (courriels redirigés, Paheko et Talk retenus, documents « SPÉCIMEN ») et affiche un bandeau de couleur (orange, bleu, violet). Les portails existants déclarent leur environnement une fois, à l'écran de mise à jour.
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 57 ◐ | `phase-57-specification-environnements` | Spécification, ADR 0043, `ROADMAP.md`, `ARCHITECTURE.md §1`, `SPECIFICATION.md §22.6` | Validé par Eric |
+| 58 ☐ | `phase-58-environnements-noyau` | Mode d'exécution renommé `ModeExecution` ; clé `environnement`, `GardeEnvironnement` ; installateur, étape de l'écran Mettre à jour (message d'information), `environnement:declarer` ; bandeau et préfixes ; Paramètres, Maintenance, « À faire » ; courriels redirigés, boîte d'envoi `retenu`, `noindex` ; aide | VPS déclaré en recette : aucun courriel ni message Talk ne sort, bandeau bleu partout ; un portail en production se comporte comme avant ; **version mineure suivante** |
+| 59 ☐ | `phase-59-environnements-modules` | Champ `effets` des manifestes, panneau Détails, passerelle Paheko, filigrane SPÉCIMEN de la Caisse, données d'essai du Stock, guide `DEVELOPPER_UN_MODULE.md` | Encaissement en recette jamais transmis à Paheko ; pièce de caisse en filigrane ; **version mineure suivante** |
+| — ☐ | à placer | Détection d'une base copiée depuis la production (spécification §9) | Base de production restaurée sous une autre adresse : effets retenus jusqu'à confirmation |
+
+---
+
 ## Jalons suivants — Nouveaux modules
 
 | Étape | Contenu |

@@ -634,6 +634,10 @@ Phase 20 (décisions du 21/11/2026) :
 
 ---
 
+### 22.6. Environnement du portail (phase 57, décisions du 04/12/2026)
+
+Chaque portail déclare dans `var/config.php`, jamais dans la base, s'il est la **production** ou une copie d'essai : **pré-production**, **recette**, **qualification** ou **développement** (identifiants sans accent). Hors production, le noyau ne laisse partir aucun effet réel : courriels redirigés vers une adresse de contrôle, écritures vers Paheko et messages Talk retenus, documents officiels marqués « SPÉCIMEN », pages publiques non indexées ; un bandeau permanent rappelle l'environnement (orange en pré-production, bleu en recette et qualification, violet en développement). Les modules ne testent pas le nom de l'environnement : ils demandent au noyau si un type d'effet est permis. L'environnement ne se change pas depuis l'interface ; un portail installé avant cette fonction le déclare une seule fois à l'écran **Mettre à jour**, avec un message d'information, et reste considéré comme production si le fichier ne peut pas être écrit. Il est distinct du mode d'exécution technique (`app.env`). Détail : `docs/specifications/environnements.md` (ADR 0043).
+
 ## 23. Sécurité
 
 Mots de passe hachés ; sessions sécurisées (`HttpOnly`, `Secure`, `SameSite`), régénération à la connexion, expiration ; protection CSRF sur toute écriture ; échappement systématique en sortie (XSS) ; requêtes préparées exclusivement ; validation serveur de toutes les entrées ; contrôle des permissions côté serveur à chaque requête ; contrôle du contenu réel des fichiers téléversés et stockage hors racine web ; configuration et données hors racine web ou protégées par `.htaccess` ; limitation des tentatives de connexion ; en-têtes de sécurité (CSP, `X-Content-Type-Options`, `Referrer-Policy`) ; installateur verrouillé ; jeton de cron ; journalisation des opérations sensibles sans secret ; dépendances suivies pour les vulnérabilités. Détail dans `SECURITY.md`.
