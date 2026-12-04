@@ -183,6 +183,18 @@ Spécification : `docs/specifications/environnements.md` (décisions d'Eric du 0
 
 ---
 
+## Jalon 13 — Mot de passe oublié et invitations
+
+Spécification : `docs/specifications/mot-de-passe-oublie.md` (décisions d'Eric du 04/12/2026, ADR 0044). Quand les courriels sont actifs, chacun peut recevoir un lien pour choisir un nouveau mot de passe (identifiant ou adresse, lien valable 1 heure, connexion directe ensuite, administrateurs compris) ; une alerte part à chaque changement de mot de passe ; l'administrateur peut inviter une personne à choisir elle-même son premier mot de passe. Le mot de passe provisoire reste disponible.
+
+| Phase | Branche | Contenu | Critère de sortie |
+|---|---|---|---|
+| 60 ◐ | `phase-60-specification-mot-de-passe-oublie` | Spécification, ADR 0044, `SPECIFICATION.md §17`, `SECURITY.md §1`, `DATABASE.md`, `ARCHITECTURE.md §1` | Validé par Eric |
+| 61 ☐ | `phase-61-mot-de-passe-oublie` | Table `jetons_reinitialisation`, nature des tentatives, pages publiques, courriel du lien effacé après envoi, connexion directe, alertes à chaque changement, repère « sans adresse », purge, aide | Sur le VPS : lien reçu, mot de passe changé, connecté directement, autres appareils déconnectés, alerte reçue ; compte inconnu → même réponse ; **version mineure suivante** |
+| 62 ☐ | `phase-62-invitations` | Choix « invitation » ou « mot de passe provisoire » à la création d'un compte, courriel d'invitation (7 jours), état et **Renvoyer l'invitation** dans Comptes, aide | Une personne invitée choisit son mot de passe sans que l'administrateur le connaisse ; **version mineure suivante** |
+
+---
+
 ## Jalons suivants — Nouveaux modules
 
 | Étape | Contenu |

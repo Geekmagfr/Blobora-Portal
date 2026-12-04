@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 60 — Spécification du mot de passe oublié et des invitations (documentation)
+- `docs/specifications/mot-de-passe-oublie.md` : lien « Mot de passe oublié » par courriel (identifiant ou adresse, 1 heure, usage unique, connexion directe, administrateurs compris), alerte sans lien à chaque changement de mot de passe, invitation des nouveaux comptes (7 jours) ; le mot de passe provisoire reste disponible.
+- ADR 0044 (liens à usage unique envoyés par courriel).
+- `ROADMAP.md` : jalon 13, phases 60 à 62 ; `SPECIFICATION.md §17`, `SECURITY.md §1`, `DATABASE.md` (`jetons_reinitialisation`, `tentatives_connexion.nature`), `ARCHITECTURE.md §1`.
+
 ### Phase 53 — Modules d'autres auteurs et téléversement (version 1.23.0)
 - **Mise à jour d'un module d'un autre auteur** depuis le catalogue signé de son auteur (bouton **Mettre à jour** sur sa carte, une fois le module accepté et la clé approuvée dans Auteurs de confiance) : catalogue relu et vérifié avec la clé approuvée au lancement ; archive `extensions/<id>/` signée par **la même clé** ; case « Je comprends… » pour la nouvelle version, qui est acceptée pendant l'opération (le module reste chargé et actif). Toujours seul, et seulement si la nouvelle version accepte le portail installé ; « Tout mettre à jour » reste réservé au portail et aux modules officiels.
 - **Ajouter un module** (Paramètres → Modules, onglets Mises à jour et Disponibles) : téléversement d'une archive `.zip` de 20 Mo au plus, extraite et vérifiée sans rien exécuter, puis écran de confirmation (module, version, signataire, empreinte de la clé, contrôles). Forme officielle (`<Nom>/Module.php`) signée par la **clé du projet** → `src/Modules/` (installation sans accès au catalogue, y compris d'un module officiel plus récent que le portail) ; forme `<id>/src/Module.php` signée par un **auteur de confiance** → `extensions/`. Refus expliqués : non signée, signature invalide, clé inconnue (avec son empreinte et le lien vers Auteurs de confiance), identifiant réservé, portail trop ancien, version pas plus récente, modules d'autres auteurs interdits par la configuration.
