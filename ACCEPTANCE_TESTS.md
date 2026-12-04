@@ -423,6 +423,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 54.5 | Échec → nouvel essai plus tard ; jamais deux envois ; abandon après 24 h, visible et renvoyable ; purge après 30 jours | AUTO |
 | 54.6 | Courriel de test reçu dans la boîte de l'administrateur sur le VPS (SMTP réel) ; message d'erreur du serveur affiché en cas d'échec | VPS |
 | 54.7 | Réglages fournis par `var/config.php` : écran en lecture seule, mot de passe jamais affiché | AUTO |
+| 54.8 | Port 25 et expéditeur `noreply@` + domaine du portail proposés par défaut ; courriel de test vers un destinataire et avec un message libres (prérempli avec le nom du portail), validés côté serveur, saisie gardée en cas d'échec | AUTO |
 
 ### Phase 55 — Module Blobora: Vestiaire des enfants (module 1.0.0)
 

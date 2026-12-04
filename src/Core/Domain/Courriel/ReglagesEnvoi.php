@@ -15,6 +15,9 @@ final readonly class ReglagesEnvoi
 
     public const SECURITES = ['tls', 'ssl', 'aucune'];
 
+    /** Port SMTP proposé par défaut (demande d'Eric du 04/12/2026). */
+    public const PORT_DEFAUT = 25;
+
     public function __construct(
         public bool $actif,
         public string $mode,
@@ -29,7 +32,7 @@ final readonly class ReglagesEnvoi
 
     public static function inactif(): self
     {
-        return new self(false, 'smtp', '', 587, 'tls', '', '', '');
+        return new self(false, 'smtp', '', self::PORT_DEFAUT, 'tls', '', '', '');
     }
 
     /**
@@ -67,7 +70,7 @@ final readonly class ReglagesEnvoi
         }
         $port = 1 === preg_match('/^\d{1,5}$/', $portTexte) ? (int) $portTexte : 0;
         if ('' === $portTexte) {
-            $port = 'ssl' === $securite ? 465 : 587;
+            $port = self::PORT_DEFAUT;
         } elseif ($port < 1 || $port > 65535) {
             $erreurs['port'] = 'core.courriels.erreurs.port';
         }

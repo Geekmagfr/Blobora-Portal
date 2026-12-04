@@ -55,12 +55,12 @@
     <h2 id="titre-courriels-test">{{ t('core.courriels.test.titre') }}</h2>
     {% if not actif %}
         <p class="note">{{ t('core.courriels.test.inactif') }}</p>
-    {% elseif email_compte is empty %}
-        <p class="note">{{ t('core.courriels.test.sans_adresse') }}</p>
     {% else %}
-        <p>{{ t('core.courriels.test.texte_bouton', {adresse: email_compte}) }}</p>
+        <p class="note">{{ t('core.courriels.test.introduction') }}</p>
         <form method="post" action="/admin/parametres/courriels/test">
             <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% include 'composants/champ.html.twig' with {nom: 'destinataire', libelle: 'core.courriels.test.destinataire', aide: 'core.courriels.test.destinataire_aide', type: 'email', valeur: test.destinataire, erreur: test.erreurs.destinataire ?? null, autocomplete: 'email', attributs: {maxlength: 190}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'message', libelle: 'core.courriels.test.message', type: 'textarea', lignes: 6, valeur: test.message, erreur: test.erreurs.message ?? null, attributs: {maxlength: 2000}} only %}
             <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✉️</span> {{ t('core.courriels.test.bouton') }}</button>
         </form>
     {% endif %}
