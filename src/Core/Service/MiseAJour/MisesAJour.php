@@ -721,8 +721,9 @@ final class MisesAJour
             'uuid' => $uuid,
             'type' => (string) $derniere['type'],
             'plan' => $plan,
-            'termine_le' => (string) $derniere['terminee_le'],
-            'jusqu_au' => $jusquAu->format('Y-m-d H:i:s'),
+            // Dates en UTC explicite : l'affichage les met dans le fuseau du portail.
+            'termine_le' => (new \DateTimeImmutable((string) $derniere['terminee_le'], new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'),
+            'jusqu_au' => $jusquAu->format('Y-m-d\TH:i:s\Z'),
             'perte' => $perte,
             'total' => array_sum($perte),
         ];

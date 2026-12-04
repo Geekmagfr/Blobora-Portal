@@ -76,7 +76,8 @@ final class MisesAJourController extends ControleurAbstrait
             'bloque' => MisesAJour::bloque($controles) || [] !== $bloquants,
             'git' => $this->misesAJour->installationGit(),
             'en_cours' => $this->misesAJour->enCours(),
-            'historique' => array_map(static fn (array $h): array => ['plan' => json_decode((string) $h['plan'], true) ?: []] + $h, $this->historique->dernieres()),
+            // terminee_le est en UTC dans la base : marqué comme tel pour être affiché dans le fuseau du portail.
+            'historique' => array_map(static fn (array $h): array => ['plan' => json_decode((string) $h['plan'], true) ?: [], 'terminee_le' => str_replace(' ', 'T', (string) $h['terminee_le']).'Z'] + $h, $this->historique->dernieres()),
             'retour' => $this->misesAJour->retourPossible(self::maintenant()),
             'erreur' => $erreur,
         ], $requete, $statut);

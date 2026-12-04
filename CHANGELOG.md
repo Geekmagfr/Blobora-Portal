@@ -13,6 +13,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - **Maintenance → Sauvegardes de mise à jour** (administrateurs) : date, versions, taille ; **téléchargement de la base** avec mot de passe (journalisé `sauvegarde_telechargee`, envoi par morceaux) ; **suppression** confirmée (journalisée `sauvegarde_supprimee`, plus de retour possible). La purge quotidienne met aussi l'historique à jour.
 - Toute opération note désormais, dans son `etat.json`, les entrées de code remplacées (`remplacees`) et les repères du journal (`reperes`, `reperes_fin`) : le retour n'est proposé que pour les opérations faites à partir de la 1.22.0.
 - Aide **Mettre à jour le portail et les modules** (retour, sauvegardes) et aide Maintenance mises à jour. Aucune migration.
+- Correctifs trouvés par l'essai réel : un module dont le dossier contient un trait de soulignement (`Vestiaire_enfants`) ne pouvait pas être mis à jour depuis l'interface (« L'archive ne contient pas le module ») ; les heures de l'historique des mises à jour étaient affichées en UTC au lieu du fuseau du portail.
 - Version : noyau 1.22.0 ; aucun module ne change de version.
 
 ### Phase 51 — Mettre à jour et installer les modules depuis l'interface (version 1.21.0)
