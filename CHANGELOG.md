@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 63 — Spécification de la Gestion du catalogue (documentation)
+- `docs/specifications/catalogue-blobora.md` : modules réservés à certains environnements (champ `environnements` du manifeste, module Indisponible ailleurs) ; module officiel non distribué **Gestion du catalogue** (`catalogue_blobora`), indisponible en production : publication automatique sur GitHub et `blobora.geekmag.fr`, renouvellement automatique dès J-10 si les clés et accès sont mémorisés (option), « À faire » sinon ; contresignature des modules d'autres auteurs par une clé de revue (« Vérifié par Blobora »), la clé du projet ne signant jamais une archive d'un autre auteur ; effet `PUBLICATION_CATALOGUE` ; versions retirées du catalogue.
+- ADR 0045 (modules réservés à certains environnements), 0046 (contresignature par une clé de revue), 0047 (publication du catalogue depuis un portail hors production).
+- `ROADMAP.md` : jalon 14, phases 63 à 66 ; `SPECIFICATION.md §22.7`, `DATABASE.md §21`, `ARCHITECTURE.md §1`.
+
 ### Phase 59 — Environnement du portail, côté modules (version 1.25.0)
 - **Manifeste** : champ facultatif `effets` (`courriel`, `service_externe`, `document_officiel`, `indexation_publique`), validé par le lecteur de manifestes et `modules:verifier`. Le panneau **Détails** (section Confidentialité) indique ce que deviennent ces effets dans l'environnement courant.
 - **Gabarits** : fonction `effet_autorise('…')` et classes `specimen`, `carte--specimen` du thème, pour marquer un document officiel hors production.
