@@ -8,11 +8,16 @@ use Blobora\Core\Domain\Catalogue\CatalogueVersions;
 use Blobora\Core\Domain\MiseAJour\EchecMiseAJour;
 use Blobora\Core\Domain\MiseAJour\PlanMiseAJour;
 use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Archive\ArchiveRefusee;
+use Blobora\Core\Infrastructure\Archive\ExtracteurArchive;
+use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
 use Blobora\Core\Infrastructure\MiseAJour\PreparationComposant;
 use Blobora\Core\Infrastructure\MiseAJour\ReinsertionJournal;
 use Blobora\Core\Infrastructure\MiseAJour\RemplacementNoyau;
 use Blobora\Core\Infrastructure\MiseAJour\SauvegardeBase;
+use Blobora\Core\Infrastructure\Persistence\AuteursConfianceDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
 use Blobora\Core\Infrastructure\Persistence\Migrateur;
@@ -20,6 +25,8 @@ use Blobora\Core\Infrastructure\Persistence\MisesAJourDepot;
 use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\Manifeste;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\MiseAJour\Secours;
 use Blobora\Core\Service\OperationRefusee;
@@ -67,6 +74,8 @@ final class MisesAJour
         private readonly UtilisateurDepot $utilisateurs,
         private readonly ?string $clePublique,
         private readonly LoggerInterface $logger,
+        private readonly ?AuteursConfianceDepot $auteurs = null,
+        private readonly bool $tiersAutorises = true,
     ) {
     }
 
@@ -144,7 +153,7 @@ final class MisesAJour
      * @param array<string, array<string, mixed>> $composants CatalogueVersions::$composants ou CatalogueDepot::versions()
      *
      * @return array<string, array{version: string, noyau: ?string, installable: bool, officiel: bool, dependances: array<string, string>,
-     *     archive: ?string, sha256: ?string, taille: ?int, php: ?string, nom: ?string, nouveautes: string}>
+     *     archive: ?string, sha256: ?string, taille: ?int, php: ?string, nom: ?string, nouveautes: string, tiers: bool}>
      */
     public static function annonces(array $composants): array
     {
@@ -165,6 +174,7 @@ final class MisesAJour
                 'php' => \is_string($c['php'] ?? null) ? $c['php'] : null,
                 'nom' => \is_string($c['nom'] ?? null) ? $c['nom'] : null,
                 'nouveautes' => (string) ($c['nouveautes'] ?? ''),
+                'tiers' => true === ($c['tiers'] ?? false),
             ];
         }
 
@@ -235,13 +245,20 @@ final class MisesAJour
         $remplacement = new RemplacementNoyau($this->racine);
         $entrees = isset($plan['core']) ? $remplacement->entrees($this->racine) : [];
         $installes = $this->installes();
+        $parents = ['var', 'src/Modules'];
         foreach (array_keys($plan) as $id) {
-            if ('core' !== $id) {
+            if ('core' === $id) {
+                continue;
+            }
+            if (true === ($annonces[$id]['tiers'] ?? false)) {
+                $entrees[] = 'extensions/'.$id;
+                $parents[] = 'extensions';
+            } else {
                 $entrees[] = null !== ($installes[$id]['dossier'] ?? null) ? 'src/Modules/'.$installes[$id]['dossier'] : 'src/Modules';
             }
         }
         $problemes = $remplacement->nonModifiables(array_values(array_unique($entrees)));
-        foreach (['var', 'src/Modules'] as $dossier) {
+        foreach (array_unique($parents) as $dossier) {
             if (is_dir($this->racine.'/'.$dossier) && !is_writable($this->racine.'/'.$dossier)) {
                 $problemes[] = $dossier.'/';
             }
@@ -300,16 +317,6 @@ final class MisesAJour
         if (self::bloque($this->controles($plan['composants'], $annonces))) {
             throw new OperationRefusee('core.mises_a_jour.erreurs.controles');
         }
-        if (!is_dir($this->zone()) && !mkdir($this->zone(), 0o750, true) && !is_dir($this->zone())) {
-            throw new OperationRefusee('core.mises_a_jour.erreurs.ecriture');
-        }
-        // Une seule opération à la fois, pour tout le portail.
-        $verrou = @fopen($this->zone().'/verrou', 'x');
-        if (false === $verrou) {
-            throw new OperationRefusee('core.mises_a_jour.erreurs.en_cours');
-        }
-        fclose($verrou);
-
         $installes = $this->installes();
         $composants = [];
         foreach ($plan['composants'] as $id => $ligne) {
@@ -323,15 +330,40 @@ final class MisesAJour
                 'taille' => (int) $annonce['taille'],
                 'nom' => $annonce['nom'],
                 'dossier' => $installes[$id]['dossier'] ?? null,
+                'tiers' => false,
             ];
         }
         $installation = [] === array_filter($composants, static fn (array $c): bool => null !== $c['avant']);
+
+        return $this->creer($administrateur, $installation ? 'installation' : 'mise_a_jour', $composants);
+    }
+
+    /**
+     * Prend le verrou et écrit l'état d'une nouvelle opération.
+     *
+     * @param array<string, array<string, mixed>> $composants plan détaillé (archive, empreinte, taille, destination…)
+     *
+     * @return array{uuid: string, jeton: string}
+     *
+     * @throws OperationRefusee
+     */
+    private function creer(Utilisateur $administrateur, string $type, array $composants): array
+    {
+        if (!is_dir($this->zone()) && !mkdir($this->zone(), 0o750, true) && !is_dir($this->zone())) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.ecriture');
+        }
+        // Une seule opération à la fois, pour tout le portail.
+        $verrou = @fopen($this->zone().'/verrou', 'x');
+        if (false === $verrou) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.en_cours');
+        }
+        fclose($verrou);
         $uuid = self::uuid();
         $jeton = bin2hex(random_bytes(32));
         $etat = [
             'format' => Secours::FORMAT,
             'uuid' => $uuid,
-            'type' => $installation ? 'installation' : 'mise_a_jour',
+            'type' => $type,
             'statut' => 'en_cours',
             'etape' => 'preparer',
             'faites' => [],
@@ -454,8 +486,14 @@ final class MisesAJour
             }
         }
         foreach (glob($this->zone().'/*', \GLOB_ONLYDIR) ?: [] as $dossier) {
-            if (basename($dossier) !== $enCours && filemtime($dossier) < $limite) {
+            if (basename($dossier) !== $enCours && 'televersements' !== basename($dossier) && filemtime($dossier) < $limite) {
                 Secours::supprimer($dossier);
+            }
+        }
+        // Archives téléversées puis abandonnées avant la confirmation.
+        foreach (glob($this->zone().'/televersements/*') ?: [] as $fichier) {
+            if (filemtime($fichier) < $maintenant->modify('-1 day')->getTimestamp()) {
+                Secours::supprimer($fichier);
             }
         }
 
@@ -559,8 +597,8 @@ final class MisesAJour
                     $sources[$entree] = $extrait.'/'.$entree;
                 }
             } else {
-                // Un module se remplace en entier : son seul dossier src/Modules/<Nom>.
-                $sources['src/Modules/'.basename($extrait)] = $extrait;
+                // Un module se remplace en entier : son seul dossier src/Modules/<Nom> ou extensions/<id>.
+                $sources[self::destination((string) $id, $composant, $extrait)] = $extrait;
             }
         }
         $problemes = $remplacement->nonModifiables(array_keys($sources));
@@ -576,8 +614,30 @@ final class MisesAJour
         foreach (glob($this->racine.'/var/cache/*') ?: [] as $cache) {
             Secours::supprimer($cache);
         }
+        // Module d'un autre auteur : sa nouvelle version est acceptée (case cochée à la confirmation,
+        // mises-a-jour.md §12.1) avant la requête suivante, qui le chargera avec ses migrations.
+        $aAccepter = array_filter((array) $etat['plan'], static fn (array $c): bool => true === ($c['accepter'] ?? false));
+        $auteur = [] === $aAccepter ? null : $this->auteur($etat);
+        if (null !== $auteur) {
+            $etat['base_modifiee'] = true;
+            Secours::ecrireJson($fichierEtat, $etat);
+            foreach ($aAccepter as $id => $composant) {
+                $this->etats->accepterTiers((string) $id, (string) $composant['apres'], $auteur);
+            }
+        }
 
         return $this->suivante($etat);
+    }
+
+    /**
+     * Dossier d'un module, relatif à la racine : extensions/<id> pour un module d'un autre auteur,
+     * src/Modules/<Nom> pour un module officiel (nom du dossier de l'archive).
+     *
+     * @param array<string, mixed> $composant
+     */
+    private static function destination(string $id, array $composant, string $extrait): string
+    {
+        return true === ($composant['tiers'] ?? false) ? 'extensions/'.$id : 'src/Modules/'.basename($extrait);
     }
 
     /**
@@ -613,7 +673,7 @@ final class MisesAJour
         foreach ($etat['plan'] as $id => $composant) {
             $installee = 'core' === $id
                 ? $this->versionInstallee()
-                : (Secours::lireJson($this->racine.'/src/Modules/'.basename((string) $etat['prepares'][$id]).'/module.json')['version'] ?? '?');
+                : (Secours::lireJson($this->racine.'/'.self::destination((string) $id, $composant, (string) $etat['prepares'][$id]).'/module.json')['version'] ?? '?');
             if ($installee !== $composant['apres']) {
                 throw new EchecMiseAJour(sprintf('Après remplacement, %s annonce la version %s au lieu de %s.', 'core' === $id ? 'le portail' : $id, (string) $installee, $composant['apres']));
             }
@@ -663,6 +723,299 @@ final class MisesAJour
         return Secours::lireJson($dossier.'/etat.json') ?? $etat;
     }
 
+    // ------------------------------------------------------------------ Modules d'autres auteurs (§12.1)
+
+    /** Taille maximale d'une archive téléversée (§12.2). */
+    public const TELEVERSEMENT_MAX = 20 * 1024 * 1024;
+
+    /**
+     * Module d'un autre auteur installé et chargé (accepté), avec la clé qui signe ses versions.
+     *
+     * @return array{version: string, cle: ?string, auteur: ?string, nom: string, actif: bool}|null
+     */
+    public function tiersInstalle(string $id): ?array
+    {
+        $module = $this->modules->disponibles()[$id] ?? null;
+        if (null === $module || !$this->modules->estTiers($id) || !$module instanceof ModuleAbstrait || null === $module->manifeste()) {
+            return null;
+        }
+        $manifeste = $module->manifeste();
+        $cle = $manifeste->clePublique;
+
+        return [
+            'version' => $manifeste->version,
+            'cle' => $cle,
+            'auteur' => null === $cle ? null : $this->auteurs?->auteurDeCle($cle),
+            'nom' => $manifeste->nom,
+            'actif' => $this->modules->estActif($id),
+        ];
+    }
+
+    /**
+     * Plan de la mise à jour d'un module d'un autre auteur : toujours seul, et compatible avec le
+     * portail installé (sinon : mettre d'abord le portail à jour).
+     *
+     * @param array<string, array{version: string, noyau: ?string, installable: bool, dependances: array<string, string>}> $annonces catalogue de l'auteur
+     *
+     * @return array{composants: array<string, array{avant: ?string, apres: string, raison: string}>, bloquants: list<array{cle: string, parametres: array<string, string>}>, incompatibles: list<string>}
+     */
+    public function planTiers(string $id, array $annonces): array
+    {
+        $bloque = static fn (string $cle, array $parametres): array => ['composants' => [], 'bloquants' => [['cle' => $cle, 'parametres' => array_map('strval', $parametres)]], 'incompatibles' => []];
+        $installe = $this->tiersInstalle($id);
+        $annonce = $annonces[$id] ?? null;
+        if (null === $installe || null === $annonce) {
+            return $bloque('absent', ['composant' => $id]);
+        }
+        if (!version_compare($annonce['version'], $installe['version'], '>')) {
+            return $bloque('a_jour', ['composant' => $id, 'version' => $installe['version']]);
+        }
+        if (!$annonce['installable']) {
+            return $bloque('non_installable', ['composant' => $id, 'version' => $annonce['version']]);
+        }
+        if (null === $installe['auteur']) {
+            return $bloque('tiers_cle', ['module' => $id]);
+        }
+        if (null !== $annonce['noyau'] && !ModuleRegistry::satisfait($this->versionInstallee(), $annonce['noyau'])) {
+            return $bloque('tiers_exige_portail', ['module' => $id, 'version' => $annonce['version'], 'noyau' => $annonce['noyau']]);
+        }
+        foreach (array_keys($annonce['dependances']) as $dependance) {
+            if (!isset($this->modules->disponibles()[$dependance])) {
+                return $bloque('tiers_dependance', ['module' => $id, 'dependance' => $dependance]);
+            }
+        }
+
+        return ['composants' => [$id => ['avant' => $installe['version'], 'apres' => $annonce['version'], 'raison' => 'demande']], 'bloquants' => [], 'incompatibles' => []];
+    }
+
+    /**
+     * Met à jour un module d'un autre auteur d'après son catalogue, relu et vérifié à l'instant avec
+     * la clé approuvée de l'auteur. L'archive devra être signée par cette même clé.
+     *
+     * @return array{uuid: string, jeton: string}
+     *
+     * @throws OperationRefusee
+     */
+    public function lancerTiers(Utilisateur $administrateur, string $id, CatalogueVersions $catalogue): array
+    {
+        $annonces = self::annonces($catalogue->composants);
+        if (isset($annonces[$id])) {
+            $annonces[$id]['tiers'] = true;
+        }
+        $plan = $this->planTiers($id, $annonces);
+        if ([] !== $plan['bloquants'] || [] === $plan['composants']) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.catalogue');
+        }
+        if (self::bloque($this->controles($plan['composants'], $annonces))) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.controles');
+        }
+        $installe = (array) $this->tiersInstalle($id);
+        $annonce = $annonces[$id];
+
+        return $this->creer($administrateur, 'mise_a_jour', [$id => [
+            'avant' => $plan['composants'][$id]['avant'], 'apres' => $annonce['version'], 'raison' => 'demande',
+            'archive' => (string) $annonce['archive'], 'sha256' => (string) $annonce['sha256'], 'taille' => (int) $annonce['taille'],
+            'nom' => $installe['nom'] ?? null, 'dossier' => $id, 'tiers' => true, 'cle' => $installe['cle'] ?? null, 'accepter' => true,
+        ]]);
+    }
+
+    // ------------------------------------------------------------------ Ajouter un module (§11.3, §12.2)
+
+    /**
+     * Garde l'archive téléversée dans var/ le temps de la confirmation.
+     *
+     * @return string jeton de l'archive (ne désigne qu'elle, pour ce compte)
+     *
+     * @throws OperationRefusee
+     */
+    public function deposerTeleversement(Utilisateur $administrateur, string $temporaire, int $taille): string
+    {
+        if ($taille <= 0 || $taille > self::TELEVERSEMENT_MAX || !is_file($temporaire)) {
+            throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.taille', ['max' => (string) (self::TELEVERSEMENT_MAX / 1048576)]);
+        }
+        $type = (new \finfo(\FILEINFO_MIME_TYPE))->file($temporaire);
+        if (!\in_array($type, ['application/zip', 'application/x-zip-compressed'], true)) {
+            throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.type');
+        }
+        $dossier = $this->zone().'/televersements';
+        if (!is_dir($dossier) && !mkdir($dossier, 0o750, true) && !is_dir($dossier)) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.ecriture');
+        }
+        $jeton = bin2hex(random_bytes(16));
+        if (!copy($temporaire, $dossier.'/'.$jeton.'.zip')) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.ecriture');
+        }
+        @chmod($dossier.'/'.$jeton.'.zip', 0o600);
+        Secours::ecrireJson($dossier.'/'.$jeton.'.json', ['utilisateur' => $administrateur->id, 'le' => gmdate('Y-m-d\TH:i:s\Z')]);
+
+        return $jeton;
+    }
+
+    /**
+     * Ce que contient une archive téléversée, et si elle peut s'installer : signée par la clé du
+     * projet (module officiel, src/Modules/) ou par un auteur de confiance (extensions/). Rien
+     * n'est exécuté : l'archive est extraite dans var/ pour être vérifiée, puis effacée.
+     *
+     * @return array{jeton: string, id: string, version: string, nom: string, description: string, tiers: bool, cle: string, auteur: ?string,
+     *     empreinte: string, avant: ?string, accepte: bool, sha256: string, taille: int}
+     *
+     * @throws OperationRefusee
+     */
+    public function analyserTeleversement(Utilisateur $administrateur, string $jeton): array
+    {
+        $archive = $this->archiveTeleversee($administrateur, $jeton);
+        $analyse = $this->zone().'/televersements/'.$jeton.'-analyse';
+        Secours::supprimer($analyse);
+        mkdir($analyse, 0o750, true);
+        try {
+            try {
+                $racine = (new ExtracteurArchive())->extraire($archive, $analyse);
+            } catch (ArchiveRefusee $e) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.archive', ['raison' => $e->getMessage()]);
+            }
+            $manifeste = Secours::lireJson($racine.'/module.json');
+            $id = \is_string($manifeste['id'] ?? null) ? $manifeste['id'] : '';
+            $version = \is_string($manifeste['version'] ?? null) ? $manifeste['version'] : '';
+            $nom = basename($racine);
+            // Forme d'un module officiel (dossier <Nom>/, Module.php à la racine) : il devra être signé par le
+            // projet, même s'il est plus récent que cette version du portail et absent de sa liste.
+            $officiel = 'core' !== $id && is_file($racine.'/Module.php')
+                && 1 === preg_match('/^[A-Z][A-Za-z0-9_]{1,29}$/', $nom) && strtolower($nom) === $id;
+            $tiers = !$officiel && $nom === $id && 1 === preg_match('/^[a-z][a-z0-9_]{1,29}$/', $id) && is_file($racine.'/src/Module.php');
+            if ('' === $version || (!$officiel && !$tiers)) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.format');
+            }
+            if ($tiers && \in_array($id, Manifeste::IDENTIFIANTS_RESERVES, true)) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.reserve', ['module' => $id]);
+            }
+            if ($tiers && !$this->tiersAutorises) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.tiers_desactives');
+            }
+            $signature = SignatureModule::verifier($racine, $id, $version);
+            $cle = (string) $signature['cle_publique'];
+            $empreinte = '' === $cle ? '' : SignatureCatalogue::empreinte($cle);
+            if ('absente' === $signature['etat']) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.non_signee');
+            }
+            if ('valide' !== $signature['etat']) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.signature', ['raison' => (string) $signature['raison']]);
+            }
+            $auteur = null;
+            if ($officiel && $cle !== $this->clePublique) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.pas_projet', ['empreinte' => $empreinte]);
+            }
+            if ($tiers && null === ($auteur = $this->auteurs?->auteurDeCle($cle))) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.cle_inconnue', ['empreinte' => $empreinte]);
+            }
+            $noyau = \is_string($manifeste['noyau'] ?? null) ? $manifeste['noyau'] : null;
+            if (null !== $noyau && !ModuleRegistry::satisfait($this->versionInstallee(), $noyau)) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.portail', ['module' => $id, 'noyau' => $noyau]);
+            }
+            [$avant, $accepte] = $this->versionPresente($id, $tiers);
+            if (null !== $avant && !version_compare($version, $avant, '>')) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.pas_plus_recente', ['module' => $id, 'version' => $version, 'installee' => $avant]);
+            }
+
+            return [
+                'jeton' => $jeton, 'id' => $id, 'version' => $version,
+                'nom' => \is_string($manifeste['nom'] ?? null) ? $manifeste['nom'] : $id,
+                'description' => \is_string($manifeste['description'] ?? null) ? $manifeste['description'] : '',
+                'tiers' => $tiers, 'cle' => $cle, 'auteur' => $auteur, 'empreinte' => $empreinte, 'avant' => $avant, 'accepte' => $accepte,
+                'sha256' => (string) hash_file('sha256', $archive), 'taille' => (int) filesize($archive),
+            ];
+        } finally {
+            Secours::supprimer($analyse);
+        }
+    }
+
+    /**
+     * Contrôles avant l'ajout d'un module téléversé (§6).
+     *
+     * @param array{id: string, version: string, avant: ?string, tiers: bool, taille: int} $analyse
+     *
+     * @return list<array{code: string, ok: bool, bloquant: bool, parametres: array<string, string>}>
+     */
+    public function controlesTeleversement(array $analyse): array
+    {
+        return $this->controles(
+            [$analyse['id'] => ['avant' => $analyse['avant'], 'apres' => $analyse['version'], 'raison' => 'demande']],
+            [$analyse['id'] => ['taille' => $analyse['taille'], 'php' => null, 'tiers' => $analyse['tiers']]],
+        );
+    }
+
+    /**
+     * Installe ou met à jour le module d'une archive téléversée : l'archive est revérifiée, puis
+     * déposée là où l'opération l'attend (aucun téléchargement).
+     *
+     * @return array{uuid: string, jeton: string}
+     *
+     * @throws OperationRefusee
+     */
+    public function lancerTeleversement(Utilisateur $administrateur, string $jeton): array
+    {
+        $analyse = $this->analyserTeleversement($administrateur, $jeton);
+        if (self::bloque($this->controlesTeleversement($analyse))) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.controles');
+        }
+        $id = $analyse['id'];
+        $operation = $this->creer($administrateur, 'televersement', [$id => [
+            'avant' => $analyse['avant'], 'apres' => $analyse['version'], 'raison' => 'demande',
+            'archive' => 'televersement', 'sha256' => $analyse['sha256'], 'taille' => $analyse['taille'],
+            'nom' => $analyse['nom'], 'dossier' => null, 'tiers' => $analyse['tiers'], 'cle' => $analyse['tiers'] ? $analyse['cle'] : null,
+            // Un module d'un autre auteur déjà accepté le reste dans sa nouvelle version (case cochée) ; un nouveau s'accepte ensuite.
+            'accepter' => $analyse['tiers'] && $analyse['accepte'],
+        ]]);
+        $composant = $this->dossier($operation['uuid']).'/composants/'.$id;
+        mkdir($composant, 0o750, true);
+        Secours::deplacer($this->zone().'/televersements/'.$jeton.'.zip', $composant.'/archive.zip');
+        Secours::supprimer($this->zone().'/televersements/'.$jeton.'.json');
+
+        return $operation;
+    }
+
+    /** Abandonne une archive téléversée (confirmation non donnée). */
+    public function oublierTeleversement(string $jeton): void
+    {
+        if (1 === preg_match('/^[0-9a-f]{32}$/', $jeton)) {
+            foreach (['.zip', '.json', '-analyse'] as $suffixe) {
+                Secours::supprimer($this->zone().'/televersements/'.$jeton.$suffixe);
+            }
+        }
+    }
+
+    /** @throws OperationRefusee */
+    private function archiveTeleversee(Utilisateur $administrateur, string $jeton): string
+    {
+        $dossier = $this->zone().'/televersements';
+        $infos = 1 === preg_match('/^[0-9a-f]{32}$/', $jeton) ? Secours::lireJson($dossier.'/'.$jeton.'.json') : null;
+        if (null === $infos || ($infos['utilisateur'] ?? null) !== $administrateur->id || !is_file($dossier.'/'.$jeton.'.zip')) {
+            throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.perdue');
+        }
+
+        return $dossier.'/'.$jeton.'.zip';
+    }
+
+    /**
+     * Version installée d'un module, et s'il est accepté (module d'un autre auteur).
+     *
+     * @return array{0: ?string, 1: bool}
+     */
+    private function versionPresente(string $id, bool $tiers): array
+    {
+        if ($tiers) {
+            $installe = $this->tiersInstalle($id);
+            if (null !== $installe) {
+                return [$installe['version'], true];
+            }
+            $nonCharge = $this->modules->tiersNonCharges()[$id] ?? null;
+
+            return [null === $nonCharge ? null : $nonCharge['manifeste']->version, false];
+        }
+        $installe = $this->installes()[$id] ?? null;
+
+        return [null === $installe ? null : $installe['version'], false];
+    }
+
     // ------------------------------------------------------------------ Retour à la version précédente
 
     /**
@@ -686,7 +1039,7 @@ final class MisesAJour
                 break;
             }
         }
-        if (null === $derniere || 'terminee' !== $derniere['statut'] || !\in_array($derniere['type'], ['mise_a_jour', 'installation'], true)
+        if (null === $derniere || 'terminee' !== $derniere['statut'] || !\in_array($derniere['type'], ['mise_a_jour', 'installation', 'televersement'], true)
             || null === $derniere['retour_possible_jusqu_au'] || null === $derniere['sauvegarde']) {
             return null;
         }

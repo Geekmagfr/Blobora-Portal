@@ -9,6 +9,7 @@ use Blobora\Core\Infrastructure\Archive\ArchiveRefusee;
 use Blobora\Core\Infrastructure\Archive\ExtracteurArchive;
 use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
+use Blobora\Core\Kernel\Module\Manifeste;
 use Blobora\Core\MiseAJour\Secours;
 
 /**
@@ -26,7 +27,11 @@ final class PreparationComposant
     }
 
     /**
-     * @param array{archive: string, sha256: string, taille: int, apres: string} $composant
+     * Archive d'un module d'un autre auteur (`tiers`) : un dossier `<id>/` avec `src/Module.php`, signé
+     * par la clé attendue (`cle` : celle de l'auteur, approuvée) ; sinon portail ou module officiel,
+     * signés par la clé du projet. Une archive téléversée est déposée d'avance (pas de téléchargement).
+     *
+     * @param array{archive: string, sha256: string, taille: int, apres: string, tiers?: bool, cle?: ?string} $composant
      *
      * @return string dossier racine extrait (blobora-X.Y.Z pour le portail, <Nom> pour un module)
      *
@@ -57,7 +62,13 @@ final class PreparationComposant
             throw new EchecMiseAJour('Archive de '.$id.' refusée : '.$e->getMessage());
         }
         $nom = basename($racine);
-        if ('core' === $id) {
+        $tiers = true === ($composant['tiers'] ?? false);
+        if ($tiers) {
+            if ($nom !== $id || \in_array($id, Manifeste::IDENTIFIANTS_RESERVES, true) || !is_file($racine.'/src/Module.php') || !is_file($racine.'/module.json')) {
+                throw new EchecMiseAJour('L\'archive ne contient pas le module '.$id.' d\'un autre auteur (dossier '.$id.'/ avec module.json et src/Module.php).');
+            }
+            $manifeste = Secours::lireJson($racine.'/module.json');
+        } elseif ('core' === $id) {
             if ($nom !== 'blobora-'.$composant['apres'] || !is_file($racine.'/public/index.php') || !is_file($racine.'/src/Core/noyau.json')) {
                 throw new EchecMiseAJour('L\'archive ne contient pas le portail '.$composant['apres'].'.');
             }
@@ -72,8 +83,9 @@ final class PreparationComposant
             throw new EchecMiseAJour('L\'archive de '.$id.' annonce une autre version que celle du catalogue.');
         }
         $verification = SignatureModule::verifier($racine, $id, $composant['apres']);
-        if ('valide' !== $verification['etat'] || null === $this->clePublique || $verification['cle_publique'] !== $this->clePublique) {
-            throw new EchecMiseAJour('La signature des fichiers de '.$id.' n\'est pas celle du projet ('.($verification['raison'] ?? $verification['etat']).') : rien n\'a été installé.');
+        $attendue = $tiers ? ($composant['cle'] ?? null) : $this->clePublique;
+        if ('valide' !== $verification['etat'] || null === $attendue || $verification['cle_publique'] !== $attendue) {
+            throw new EchecMiseAJour('La signature des fichiers de '.$id.' n\'est pas celle '.($tiers ? 'de son auteur de confiance' : 'du projet').' ('.($verification['raison'] ?? ('valide' === $verification['etat'] ? 'autre clé' : $verification['etat'])).') : rien n\'a été installé.');
         }
 
         return $racine;
