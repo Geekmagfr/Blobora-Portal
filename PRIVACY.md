@@ -56,6 +56,10 @@ Pour chaque adhérent, le portail garde ses adhésions : dates, tarif, montant e
 
 Une personne n'y figure qu'avec **son accord**. Elle le donne elle-même depuis son compte, ou un gestionnaire le recueille, en notant la date et la manière (formulaire papier…). Cet accord couvre aussi sa photo. La personne choisit ce qu'elle montre : nom réduit à l'initiale, groupes, e-mail et téléphone, rien par défaut pour ces deux derniers. L'annuaire n'est visible que des comptes Bénévole et plus, **jamais en public**. **Retirer son accord** efface aussitôt la fiche et la photo. Une personne anonymisée disparaît de l'annuaire, et sa fiche est effacée dans l'heure. La photo d'annuaire est ré-encodée, sans EXIF ni GPS.
 
+### Garde-robe (module Blobora: vêtement)
+
+Le module concerne des **enfants** : il ne garde que leur **prénom** et, si on l'indique, leur **date de naissance** (pour afficher l'âge). Ces informations ne sont visibles que des comptes connectés du portail, **jamais en public** ; la consultation publique, désactivée par défaut, ne montre qu'une fiche minimale du vêtement (photo, nom ou catégorie, taille, couleur), sans enfant, foyer ni historique. Les photos sont ré-encodées sans métadonnées ; photographiez le vêtement seul, sans l'enfant. Archiver un enfant le retire des choix ; ses vêtements et leur historique restent tant qu'ils ne sont pas supprimés de la corbeille.
+
 ### Vérification des versions disponibles
 
 Une fois par jour, le portail télécharge le catalogue des versions du projet (`blobora.geekmag.fr`, puis GitHub en secours). Aucune donnée du portail n'est envoyée ; ces serveurs voient seulement l'adresse IP du serveur, comme pour toute page web. La vérification se coupe dans la configuration (`'mises_a_jour' => ['verifier' => false]`).

@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 55 — Module Blobora: vêtement (module 1.0.0, application officielle)
+- **Nouveau module `vetement`** (« Blobora: vêtement », version 1.0.0, auteur Eric Fourchon) : reprise à l'identique des fonctions de gestion des vêtements de la bêta Garde-Robe, sans le noyau qu'elle embarquait. Les **parents sont des comptes du portail** (connexion unique, rôles Blobora) déclarés comme **foyers** avec leur couleur ; les **enfants vivent dans le module**.
+- Vêtements (photo sans EXIF, listes administrées par lot, grilles de tailles et pointures, filtres, recherche, sélection multiple) ; **prêts groupés** et **retour en deux temps** (signalé par l'emprunteur, validé par le propriétaire, « Pas reçu ») ; **demandes entre foyers** (« Je l'apporte », « Impossible », « Apporté ») ; **ensembles** et **lots exclusifs** (prêter ou déplacer tout le lot) ; perte, archivage avec motif, **corbeille du portail** ; historique des déplacements.
+- **Liens courts et QR codes** (`/v/`, `/e/`, `/l/`), étiquettes à imprimer ; **consultation publique** facultative (fiche minimale, rien de publié par défaut) ; API en lecture `/api/v1/vetements|ensembles|lots`.
+- **Courriels** par le noyau (phase 54) : demandes et réponses, retour signalé ou refusé, rappel hebdomadaire des prêts en retard (tâche `vetement.rappels`).
+- Accueil : tuile, « À faire », action rapide, recherche ; **démonstration** (3 foyers, 3 enfants, 12 vêtements dessinés) supprimable sans toucher aux données réelles.
+- Migration `vetement/0001` ; aide en ligne (`src/Modules/Vetement/Aide/fr/`) ; `modules/vetement/SPECIFICATION.md`, `DATABASE.md §20`, `PRIVACY.md`.
+- Pas de reprise des données de la bêta (code seulement). Le noyau reste en 1.19.0.
+
 ### Phase 54 — Courriels du noyau (version 1.19.0)
 - **Le portail sait envoyer des courriels** pour le compte des modules (ADR 0042) : boîte d'envoi `courriels_sortants` (migration `core/0018`) écrite dans la transaction de l'écriture métier, envoi juste après la réponse, puis tâche planifiée **Courriels** toutes les 5 minutes, réessais pendant 24 h, abandon visible et renvoyable, purge après 30 jours. Rien n'est programmé quand l'envoi est désactivé, ni pour la démonstration.
 - **Paramètres généraux → Courriels** (administrateur) : activation, expéditeur, serveur SMTP (STARTTLS ou TLS, port, identifiant, mot de passe chiffré, jamais réaffiché ni journalisé) ou fonction d'envoi de l'hébergement ; **courriel de test** ; derniers envois avec adresse masquée en partie. Réglages possibles dans `var/config.php` ou par les variables `PORTAIL_COURRIEL_*` (écran en lecture seule).
