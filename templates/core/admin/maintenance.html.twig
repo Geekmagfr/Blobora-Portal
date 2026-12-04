@@ -19,8 +19,18 @@
     </dl>
 </section>
 
+{% if versions_retirees is not empty %}
+<section class="carte carte--alerte" id="versions-retirees" aria-labelledby="titre-versions-retirees">
+    <h2 id="titre-versions-retirees">{{ t('core.catalogue.retirees.titre') }}</h2>
+    <p>{{ t('core.catalogue.retirees.introduction') }}</p>
+    <ul>
+        {% for composant, r in versions_retirees %}<li>{{ t('core.catalogue.retirees.ligne', {composant: composant, version: r.version, motif: r.motif ?: t('core.catalogue.retirees.sans_motif')}) }}</li>{% endfor %}
+    </ul>
+</section>
+{% endif %}
+
 {% set env = environnement %}
-<section class="carte{{ not env.declare or env.traces_en_production ? ' carte--alerte' : '' }}" id="environnement" aria-labelledby="titre-environnement">
+<section class="carte{{ not env.declare or env.traces_en_production or env.hors_environnement is not empty ? ' carte--alerte' : '' }}" id="environnement" aria-labelledby="titre-environnement">
     <h2 id="titre-environnement">{{ t('core.environnement.maintenance.titre') }}</h2>
     <p>{{ t('core.environnement.maintenance.actuel', {environnement: t(env.environnement.libelle())}) }}
         {% if env.controle %} {{ t('core.environnement.maintenance.controle', {adresse: env.controle}) }}{% endif %}</p>
@@ -37,6 +47,12 @@
         </div>
     {% endif %}
     {% if env.traces_en_production %}<p class="alerte alerte--alerte" role="alert">{{ t('core.environnement.maintenance.traces') }}</p>{% endif %}
+    {% if env.hors_environnement is not empty %}
+        <div class="alerte alerte--alerte" role="alert">
+            <p>{{ t('core.environnement.maintenance.hors_environnement') }}</p>
+            <ul>{% for id, raison in env.hors_environnement %}<li><code>{{ id }}</code> : {{ raison }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
     <table class="tableau">
         <caption class="visuellement-cache">{{ t('core.environnement.maintenance.politique') }}</caption>
         <thead><tr><th scope="col">{{ t('core.environnement.maintenance.effet') }}</th><th scope="col">{{ t('core.environnement.maintenance.mode') }}</th></tr></thead>

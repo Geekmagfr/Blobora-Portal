@@ -6,6 +6,7 @@ namespace Blobora\Core\Service;
 
 use Blobora\Core\Domain\Aide\FournisseurAideInterface;
 use Blobora\Core\Domain\Environnement\Effet;
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Domain\Environnement\ModeEffet;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
@@ -322,6 +323,20 @@ final class PresentationModules
         return \is_array($ligne) ? ['le' => (string) $ligne['debut_le'], 'resultat' => (string) $ligne['resultat']] : null;
     }
 
+    /**
+     * Environnements où le module fonctionne (ADR 0045), en clés de traduction ; null : tous.
+     *
+     * @return list<string>|null
+     */
+    private static function environnements(?Manifeste $manifeste): ?array
+    {
+        if (null === $manifeste?->environnements) {
+            return null;
+        }
+
+        return array_map(static fn (EnvironnementPortail $e): string => $e->libelle(), $manifeste->environnements);
+    }
+
     /** @return array<string, mixed> */
     private static function carteVide(string $id): array
     {
@@ -330,6 +345,7 @@ final class PresentationModules
             'officiel' => false, 'confiance' => null, 'actif' => false, 'disponible' => false, 'charge' => false, 'a_accepter' => false,
             'version_acceptee' => null, 'raison' => null, 'acces' => [], 'ouvrir' => null, 'configurer' => null, 'documentation' => null,
             'desactivable' => false, 'dependances' => [], 'dependants' => [], 'etat' => null, 'mise_a_jour' => null, 'services_externes' => [], 'effets' => [],
+            'environnements' => null, 'hors_environnement' => false, 'retiree' => null,
         ];
     }
 
@@ -370,6 +386,8 @@ final class PresentationModules
             'etat' => $this->etats->etat($id), 'mise_a_jour' => null,
             'services_externes' => $m->servicesExternes,
             'effets' => $this->effets($m->effets),
+            'environnements' => self::environnements($m),
+            'hors_environnement' => null !== $registre->raisonEnvironnement($m),
             'texte_libre' => true,
         ] + self::carteVide($id);
     }
@@ -386,6 +404,8 @@ final class PresentationModules
         }
         $actif = $registre->estActif($id);
         $routes = $this->kernel->routes();
+        // Réservé à d'autres environnements (ADR 0045) : Indisponible, même s'il n'est pas demandé actif.
+        $refus ??= $registre->raisonEnvironnement($manifeste);
 
         // Configurer : route « <id>.reglages », sinon la première page de réglages déclarée en administration.
         $configurer = null;
@@ -444,6 +464,8 @@ final class PresentationModules
             'version_acceptee' => null,
             'services_externes' => $manifeste->servicesExternes ?? [],
             'effets' => $this->effets($manifeste->effets ?? []),
+            'environnements' => self::environnements($manifeste),
+            'hors_environnement' => null !== $registre->raisonEnvironnement($manifeste),
             'texte_libre' => false,
             'actif' => $actif,
             'disponible' => null === $refus || $actif,
@@ -457,6 +479,7 @@ final class PresentationModules
             'dependants' => $actif ? array_map(static fn (string $d): array => ['id' => $d, 'nom' => $registre->module($d)->libelle()], $this->dependantsActifs($id)) : [],
             'etat' => $this->etats->etat($id),
             'mise_a_jour' => VerificationVersions::miseAJour($this->versionsAnnoncees(), $id, $module->version()),
+            'retiree' => VerificationVersions::retirees($this->versionsAnnoncees(), [$id => $module->version()])[$id] ?? null,
         ];
     }
 

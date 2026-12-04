@@ -86,8 +86,10 @@
                         {% elseif m.disponible %}<span class="badge badge--inactif"><span aria-hidden="true">○</span> {{ t('core.modules.badges.inactif') }}</span>
                         {% else %}<span class="badge badge--erreur"><span aria-hidden="true">⚠</span> {{ t('core.modules.badges.indisponible') }}</span>{% endif %}
                         {% if m.officiel %}<span class="badge badge--officiel"><span aria-hidden="true">✔</span> {{ t('core.modules.badges.officiel') }}</span>
+                        {% elseif m.confiance and m.confiance.niveau == 'verifie_blobora' %}<span class="badge badge--verifie"><span aria-hidden="true">✔</span> {{ t('core.modules.badges.verifie_blobora') }}</span>
                         {% elseif m.confiance and m.confiance.niveau == 'verifie' %}<span class="badge badge--verifie"><span aria-hidden="true">✔</span> {{ t('core.modules.badges.verifie') }}</span>
                         {% elseif m.confiance %}<span class="badge badge--erreur"><span aria-hidden="true">⚠</span> {{ t('core.modules.badges.non_verifie') }}</span>{% endif %}
+                        {% if m.retiree %}<span class="badge badge--erreur"><span aria-hidden="true">⚠</span> {{ t('core.modules.badges.retiree') }}</span>{% endif %}
                         {% if m.mise_a_jour and m.mise_a_jour.compatible %}<span class="badge badge--maj"><span aria-hidden="true">⬆</span> {{ t('core.modules.badges.mise_a_jour', {version: m.mise_a_jour.version}) }}</span>
                         {% elseif m.mise_a_jour %}<span class="badge badge--alerte"><span aria-hidden="true">⚠</span> {{ t('core.modules.badges.incompatible', {version: m.mise_a_jour.version, noyau: m.mise_a_jour.noyau}) }}</span>{% endif %}
                     </h2>
@@ -109,6 +111,7 @@
                         <p class="alerte alerte--alerte module__raison">{{ m.version_acceptee ? t('core.modules.tiers.nouvelle_version', {version: m.version, acceptee: m.version_acceptee}) : t('core.modules.tiers.avertissement') }}</p>
                     {% endif %}
                     {% if m.raison %}<p class="alerte alerte--erreur module__raison">{{ m.raison }}</p>{% endif %}
+                    {% if m.retiree %}<p class="alerte alerte--alerte module__raison">{{ t('core.catalogue.retirees.ligne', {composant: t(m.nom), version: m.retiree.version, motif: m.retiree.motif ?: t('core.catalogue.retirees.sans_motif')}) }}</p>{% endif %}
                     {% if m.mise_a_jour %}
                         <p class="module__maj">{% if m.mise_a_jour.nouveautes %}<span class="module__nouveautes">{{ t('core.modules.maj.nouveautes', {version: m.mise_a_jour.version}) }} {{ m.mise_a_jour.nouveautes }}</span> {% endif %}
                             {% if peut_mettre_a_jour and m.mise_a_jour.installable and (m.officiel or (m.charge and m.mise_a_jour.compatible)) %}

@@ -11,12 +11,16 @@
         <dl class="consultation">
             {% if m.auteur %}<dt>{{ t('core.modules.details.auteur') }}</dt><dd>{% if m.auteur.url %}<a href="{{ m.auteur.url }}" rel="noopener">{{ m.auteur.nom }}</a>{% else %}{{ m.auteur.nom }}{% endif %}</dd>{% endif %}
             {% if m.licence %}<dt>{{ t('core.modules.details.licence') }}</dt><dd>{{ m.licence }}</dd>{% endif %}
+            <dt>{{ t('core.modules.details.environnements') }}</dt>
+            <dd>{% if m.environnements is null %}{{ t('core.modules.details.environnements_tous') }}{% else %}{% for e in m.environnements %}{{ t(e) }}{{ not loop.last ? ', ' }}{% endfor %}{% endif %}</dd>
             <dt>{{ t('core.modules.details.confiance') }}</dt>
             <dd>
                 {% if m.officiel %}<span class="badge badge--officiel">✔ {{ t('core.modules.badges.officiel') }}</span> {{ t('core.modules.confiance.officiel') }}
+                {% elseif m.confiance and m.confiance.niveau == 'verifie_blobora' %}<span class="badge badge--verifie">✔ {{ t('core.modules.badges.verifie_blobora') }}</span> {{ t('core.modules.confiance.verifie_blobora', {auteur: m.confiance.auteur, date: m.confiance.revu_le|date('d/m/Y')}) }}
                 {% elseif m.confiance and m.confiance.niveau == 'verifie' %}<span class="badge badge--verifie">✔ {{ t('core.modules.badges.verifie') }}</span> {{ t('core.modules.confiance.verifie', {auteur: m.confiance.auteur}) }}
                 {% else %}<span class="badge badge--erreur">⚠ {{ t('core.modules.badges.non_verifie') }}</span>{% if m.confiance and m.confiance.raison %} {{ t(m.confiance.raison) }}{% endif %}{% endif %}
                 {% if m.confiance and m.confiance.empreinte %}<br><span class="note">{{ t('core.modules.confiance.empreinte') }} <code>{{ m.confiance.empreinte }}</code></span>{% endif %}
+                {% if m.confiance and m.confiance.empreinte_revue is defined and m.confiance.empreinte_revue %}<br><span class="note">{{ t('core.modules.confiance.empreinte_revue') }} <code>{{ m.confiance.empreinte_revue }}</code></span>{% endif %}
             </dd>
             {% for nature, url in m.liens %}<dt>{{ t('core.modules.details.liens.' ~ nature) }}</dt><dd><a href="{{ url }}" rel="noopener">{{ url }}</a></dd>{% endfor %}
         </dl>
