@@ -5,6 +5,8 @@
 {% block contenu %}
 <div class="etroit">
     <h1>{{ t('core.mise_a_jour.titre') }}</h1>
+    {% if environnement_declare ?? null %}<p class="alerte alerte--succes" role="status">{{ t('core.environnement.etape.declare', {environnement: t(environnement_declare.libelle())}) }}</p>{% endif %}
+    {% if environnement_a_declarer ?? false %}<p class="alerte alerte--info">{{ t('core.environnement.etape.plus_tard') }}</p>{% endif %}
     {% if en_attente == 0 %}
         <p class="alerte alerte--succes" role="status">{{ t('core.mise_a_jour.a_jour') }}</p>
         <p><a class="bouton" href="/">{{ t('core.erreur.retour_accueil') }}</a></p>

@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Http\Controller;
 
+use Blobora\Core\Domain\Environnement\Effet;
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Domain\Securite\PermissionsNoyau;
 use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Domain\Temps\Ecoule;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\MisesAJourDepot;
 use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Install\FichierConfiguration;
+use Blobora\Core\Kernel\GardeEnvironnement;
 use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
@@ -17,6 +21,7 @@ use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Kernel\Traducteur;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\GestionEnvironnement;
 use Blobora\Core\Service\Maintenance\GestionMaintenance;
 use Blobora\Core\Service\Maintenance\GestionOrphelins;
 use Blobora\Core\Service\MiseAJour\MisesAJour;
@@ -47,6 +52,8 @@ final class MaintenanceController extends ControleurAbstrait
         private readonly MisesAJourDepot $historique,
         private readonly Policy $policy,
         private readonly Reauthentification $reauthentification,
+        private readonly GardeEnvironnement $garde,
+        private readonly GestionEnvironnement $environnement,
     ) {
     }
 
@@ -86,6 +93,7 @@ final class MaintenanceController extends ControleurAbstrait
             'sauvegardes_jours' => MisesAJour::JOURS_CONSERVATION,
             'sauvegardes_max' => MisesAJour::SAUVEGARDES_MAX,
             'erreur_sauvegarde' => $erreurSauvegarde,
+            'environnement' => $this->environnementAffiche(),
         ], $requete, $statut);
     }
 
@@ -167,6 +175,38 @@ final class MaintenanceController extends ControleurAbstrait
         $this->parametres->ecrire('cron.jeton_hash', hash('sha256', $jeton), $this->utilisateur($requete));
 
         return $this->afficher($requete, $jeton)->avecEntete('Cache-Control', 'no-store');
+    }
+
+    /** Abandonne les envois retenus hors production (environnements.md §6) : ils ne partiront jamais. */
+    public function abandonnerRetenus(Request $requete): Response
+    {
+        $nombre = $this->environnement->abandonnerRetenus($this->utilisateur($requete));
+
+        return $this->rediriger($requete, '/admin/maintenance#environnement', 'core.environnement.retenus.abandonnes', 'succes', ['nombre' => $nombre]);
+    }
+
+    /**
+     * Section « Environnement » (environnements.md §8) : politique effet par effet, surcharges,
+     * envois retenus, avertissements.
+     *
+     * @return array<string, mixed>
+     */
+    private function environnementAffiche(): array
+    {
+        $garde = $this->garde;
+
+        return [
+            'environnement' => $garde->environnement(),
+            'declare' => $garde->declare(),
+            'effets' => array_map(static fn (Effet $e): array => ['effet' => $e, 'mode' => $garde->mode($e)], Effet::cases()),
+            'surcharges' => $garde->surcharges(),
+            'controle' => $garde->courrielControle(),
+            'traces_en_production' => $garde->tracesEnProduction(),
+            'modifiable' => $this->environnement->modifiable(),
+            'exemple' => FichierConfiguration::ligne(EnvironnementPortail::Recette, null),
+            'commande' => 'bin/console environnement:declarer '.EnvironnementPortail::Recette->value,
+            'retenus' => $this->environnement->retenus(),
+        ];
     }
 
     public function reparer(Request $requete, string $code): Response

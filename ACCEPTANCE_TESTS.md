@@ -472,6 +472,23 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 53.5 | Refus : non signée, clé inconnue (empreinte donnée), module officiel signé par une autre clé, identifiant réservé, fichier qui n'est pas un zip, version pas plus récente, archive d'un autre administrateur | AUTO |
 | 53.6 | Essai réel sur le VPS : téléverser l'archive d'un module officiel (Messagerie) dans le portail d'essai, puis un module d'un autre auteur signé par une clé de test approuvée | VPS ☑ (04/12) |
 
+## Jalon 12 — Le portail connaît son environnement (`docs/specifications/environnements.md`)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 58.1 | Politique de chaque environnement × chaque effet ; surcharges ; nom inconnu ou accentué refusé au démarrage | AUTO (`GardeEnvironnementTest`) |
+| 58.2 | Recette : bandeau bleu, titre et application installée préfixés, `X-Robots-Tag` et `robots.txt` fermés ; production : rien | AUTO (`EnvironnementTest`) |
+| 58.3 | Recette : courriel redirigé vers l'adresse de contrôle, objet préfixé, destinataire d'origine jamais contacté ; sans adresse, retenu | AUTO |
+| 58.4 | Recette : événement en attente (Talk, Paheko) retenu, aucune requête sortante ; abandon depuis Maintenance, journalisé | AUTO |
+| 58.5 | Portail installé sans la clé : étape avec message d'information, aucun choix présélectionné, identification exigée, clé écrite en gardant le reste de `var/config.php`, question posée une seule fois ; repli avec la ligne à copier si le fichier n'est pas modifiable | AUTO |
+| 58.6 | `bin/console install --environnement` et `environnement:declarer` (refus sans `--forcer` si déjà déclaré) | AUTO (`ConsoleTest`) |
+| 59.1 | Champ `effets` des manifestes : effet inconnu refusé ; panneau Détails : effets et mode dans l'environnement courant | AUTO (`ManifesteTest`, `EnvironnementCaisseTest`) |
+| 59.2 | Recette : encaissement planifié mais jamais transmis à Paheko (boîte d'envoi, appel direct, rattrapage) ; pièce « à envoyer » | AUTO |
+| 59.3 | Recette : pièce et bordereau marqués « SPÉCIMEN », export `SPECIMEN-caisse-…` ; production inchangée | AUTO |
+| 59.4 | Objets de test du Stock refusés sur le portail réel, permis en recette même en mode « prod » | AUTO |
+| 59.5 | VPS en recette : encaisser, vérifier la mention « SPÉCIMEN » et le message des réglages de la Caisse ; aucune écriture dans Paheko | VPS |
+| 58.7 | VPS : `./deploy.sh` rappelle la déclaration ; `bin/console environnement:declarer recette --courriel-controle …` ; bandeau bleu partout, aucun courriel ni message Talk ne part | VPS |
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

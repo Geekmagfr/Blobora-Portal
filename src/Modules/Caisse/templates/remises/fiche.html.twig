@@ -7,7 +7,9 @@
 <h1><span class="code-objet">{{ r.numero }}</span> {{ total }}</h1>
 {% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
 {% if r.estAnnulee() %}<p class="alerte alerte--alerte">{{ t('caisse.remises.annulee', {date: r.annuleLe|date('d/m/Y H:i'), motif: r.motifAnnulation}) }}</p>{% endif %}
-<div class="carte">
+{% set specimen = not effet_autorise('document_officiel') %}
+{% if specimen %}<p class="specimen" role="note">{{ t('core.environnement.specimen') }}</p>{% endif %}
+<div class="carte{{ specimen ? ' carte--specimen' : '' }}"{% if specimen %} data-specimen="{{ t('core.environnement.specimen_court') }}"{% endif %}>
     <dl class="consultation">
         <dt>{{ t('caisse.remises.champs.date') }}</dt><dd>{{ r.date|date('d/m/Y') }}</dd>
         <dt>{{ t('caisse.champs.caisse') }}</dt><dd>{{ r.caisseLibelle }}</dd>

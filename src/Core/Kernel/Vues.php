@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Blobora\Core\Kernel;
 
 use Blobora\Core\Domain\Aide\FournisseurAideInterface;
+use Blobora\Core\Domain\Environnement\Effet;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Http\ContexteSession;
 use Blobora\Core\Http\Middleware\CsrfMiddleware;
@@ -121,6 +122,21 @@ final class Vues
 
             return '' !== $svg ? $svg : htmlspecialchars($repli, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }, ['is_safe' => ['html']]));
+        // environnement() → bandeau et préfixe hors production (environnements.md §7) ; null avant le démarrage.
+        $this->twig->addFunction(new TwigFunction('environnement', function (): ?array {
+            if (null === $this->environnementPortail) {
+                return null;
+            }
+            try {
+                return ($this->environnementPortail)();
+            } catch (\Throwable) {
+                return null;
+            }
+        }));
+        // effet_autorise('document_officiel') → faux hors production : un gabarit marque alors « SPÉCIMEN » (ADR 0043).
+        $this->twig->addFunction(new TwigFunction('effet_autorise', function (string $effet): bool {
+            return null === $this->garde || ($this->garde)()->autorise(Effet::from($effet));
+        }));
         $this->twig->addGlobal('app', [
             'version' => $this->version,
             'env' => $this->environnement->value,
@@ -137,6 +153,24 @@ final class Vues
 
     /** @var ?\Closure(): array{nom: ?string, logo: ?string, demo: bool} */
     private ?\Closure $portail = null;
+
+    /** @var ?\Closure(): array<string, mixed> */
+    private ?\Closure $environnementPortail = null;
+
+    /** @param \Closure(): array<string, mixed> $environnement bandeau et préfixes (ADR 0043) */
+    public function definirEnvironnement(\Closure $environnement): void
+    {
+        $this->environnementPortail = $environnement;
+    }
+
+    /** @var ?\Closure(): GardeEnvironnement */
+    private ?\Closure $garde = null;
+
+    /** @param \Closure(): GardeEnvironnement $garde garde des effets, pour effet_autorise() */
+    public function definirGarde(\Closure $garde): void
+    {
+        $this->garde = $garde;
+    }
 
     /** @param \Closure(): array{nom: ?string, logo: ?string, demo: bool} $portail */
     public function definirPortail(\Closure $portail): void

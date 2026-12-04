@@ -120,7 +120,7 @@ git fetch && git checkout phase-06-objets
 ./deploy.sh
 ```
 
-`deploy.sh` : `git pull` de la branche courante, `composer install --no-dev --optimize-autoloader`, `bin/console migrate` (si l'installation est faite), vidage du cache Twig, droits sur `var/`. Il refuse de s'exécuter si des modifications locales non commitées existent.
+`deploy.sh` : `git pull` de la branche courante, `composer install --no-dev --optimize-autoloader`, `bin/console migrate` (si l'installation est faite), vidage du cache Twig, droits sur `var/`. Il refuse de s'exécuter si des modifications locales non commitées existent. **Lancé en root**, il termine en rendant toute l'arborescence du portail (code, `.git`, `vendor/`, `var/`) au compte du serveur web : variables `UTILISATEUR_WEB` et `GROUPE_WEB` en tête du script (défaut `www-data`). Pour les commandes lancées à la main en root, préférez `sudo -u www-data php bin/console …` : sinon les fichiers qu'elles créent appartiennent à root jusqu'au prochain `deploy.sh`.
 
 ### 4.3. Revenir à la version stable
 
@@ -186,8 +186,10 @@ Les mots de passe de l'administrateur ne sont jamais réaffichés dans le formul
 ```bash
 PORTAIL_DB_DSN="mysql:host=localhost;port=3306;dbname=blobora;charset=utf8mb4" \
 PORTAIL_DB_UTILISATEUR=portail PORTAIL_DB_MOT_DE_PASSE='…' \
-php bin/console install --admin eric --association "Léognan en transition" [--modules stock] [--fuseau Europe/Paris]
+php bin/console install --admin eric --environnement production --association "Léognan en transition" [--modules stock] [--fuseau Europe/Paris]
 ```
+
+`--environnement` vaut `production`, `preproduction`, `recette`, `qualification` ou `developpement` (§ 7 ter). Sans cette option, la commande prend `PORTAIL_ENVIRONNEMENT`, ou `developpement` si `PORTAIL_APP_ENV=dev` ; sinon elle refuse d'installer.
 
 Le mot de passe de l'administrateur est lu dans la variable `PORTAIL_ADMIN_MOT_DE_PASSE` ou demandé sur l'entrée standard (jamais en argument, il serait visible dans la liste des processus). Mêmes étapes, même reprise que l'assistant.
 
@@ -269,6 +271,27 @@ La comptabilité elle-même se tiendra dans Paheko. En attendant la passerelle (
 ### Adhérents (phase 33)
 
 Le module **Adhérents** demande le module **Caisse** : activez la Caisse d'abord, puis `php bin/console modules:activer adherents` et `php bin/console migrate`, ou passez par *Paramètres → Modules*. Dans **Administration → Adhérents**, saisissez ensuite le **montant** du tarif « Adhésion individuelle ». Il est créé sans montant.
+
+## 7 ter. Environnement du portail : production ou copie d'essai (depuis la 1.24)
+
+Chaque portail déclare dans `var/config.php` s'il est le **portail réel** ou une **copie d'essai** (spécification `docs/specifications/environnements.md`, ADR 0043). Hors production, il ne joint jamais une vraie personne : courriels redirigés vers une adresse de contrôle, envois vers Paheko et Talk retenus, documents « SPÉCIMEN », pages non indexées, bandeau de couleur sur chaque page.
+
+```php
+'environnement' => [
+    'nom' => 'recette',                              // production | preproduction | recette | qualification | developpement
+    'courriel_controle' => 'essais@exemple.org',     // facultatif : reçoit tous les courriels hors production
+    // 'effets' => ['courriel' => 'reel'],           // facultatif : surcharge d'un effet (reel | simule | bloque)
+],
+```
+
+Variables équivalentes : `PORTAIL_ENVIRONNEMENT`, `PORTAIL_ENVIRONNEMENT_COURRIEL_CONTROLE`. Un nom inconnu (ou accentué) empêche le portail de démarrer, avec la raison dans `var/logs/`.
+
+- **Nouvelle installation** : l'assistant (ou `bin/console install --environnement …`) écrit la clé.
+- **Portail installé avant la 1.24** : l'écran **Mettre à jour le portail** pose la question une seule fois, puis réécrit `var/config.php` en gardant tout le reste (copie de l'original dans `var/config.php.avant-environnement`). Si le fichier n'est pas modifiable, le portail est considéré comme la production et la page Maintenance indique la ligne à ajouter.
+- **VPS mis à jour par `deploy.sh`** : `php bin/console environnement:declarer recette --courriel-controle essais@exemple.org` (ou `production`). `deploy.sh` le rappelle tant que la clé manque.
+- **Changer d'environnement** : modifier `var/config.php` (jamais depuis l'interface), ou `environnement:declarer <nom> --forcer`.
+
+Une recette montée en restaurant une sauvegarde de la production (§ 9.4) garde sa propre configuration : déclarez-la en `recette` **avant** de restaurer la base, pour qu'aucun courriel ni envoi ne parte.
 
 ## 7 bis. Modules d'autres auteurs (`extensions/`)
 

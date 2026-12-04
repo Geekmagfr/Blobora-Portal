@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Http\Controller;
 
+use Blobora\Core\Domain\Courriel\Courriel;
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
@@ -12,12 +14,15 @@ use Blobora\Core\Infrastructure\Persistence\MigrationException;
 use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Infrastructure\Persistence\TentativeDepot;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Install\FichierConfiguration;
+use Blobora\Core\Kernel\GardeEnvironnement;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\Authentification;
+use Blobora\Core\Service\GestionEnvironnement;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -40,16 +45,87 @@ final class MiseAJourController extends ControleurAbstrait
         private readonly LoggerInterface $logger,
         private readonly EtatModulesDepot $etats,
         private readonly ModuleRegistry $modules,
+        private readonly GestionEnvironnement $environnement,
+        private readonly GardeEnvironnement $garde,
     ) {
     }
 
     public function afficher(Request $requete): Response
     {
+        // Portail installé avant l'environnement (environnements.md §3.1) : la question est posée
+        // une fois, avant les migrations ; « plus tard » seulement après un échec d'écriture.
+        if ($this->environnement->aDeclarer() && 'plus-tard' !== $requete->query('environnement')) {
+            return $this->etapeEnvironnement($requete, [], ['environnement' => '', 'courriel_controle' => '', 'identifiant' => '']);
+        }
+
         return $this->vues->reponse('mise_a_jour/formulaire.html.twig', [
             'en_attente' => \count($this->migrateur->enAttente()),
             'erreur' => null,
             'identifiant' => '',
+            'environnement_declare' => 'declare' === $requete->query('environnement') && $this->garde->declare() ? $this->garde->environnement() : null,
+            'environnement_a_declarer' => $this->environnement->aDeclarer(),
         ], $requete);
+    }
+
+    /** Déclaration de l'environnement depuis l'écran de mise à jour (réauthentification d'un administrateur). */
+    public function declarerEnvironnement(Request $requete): Response
+    {
+        if (!$this->environnement->aDeclarer()) {
+            return Response::redirection('/mise-a-jour', 303);
+        }
+        $texte = static fn (string $cle, int $max): string => \is_string($requete->post($cle)) ? mb_substr(trim($requete->post($cle)), 0, $max) : '';
+        $saisie = ['environnement' => $texte('environnement', 20), 'courriel_controle' => $texte('courriel_controle', 190), 'identifiant' => $texte('identifiant', 50)];
+        $erreurs = [];
+        $choix = EnvironnementPortail::tryFrom($saisie['environnement']);
+        if (null === $choix) {
+            $erreurs['environnement'] = 'core.environnement.erreurs.choix';
+        }
+        $controle = null !== $choix && !$choix->estProduction() && '' !== $saisie['courriel_controle'] ? $saisie['courriel_controle'] : null;
+        if (null !== $controle && !Courriel::adresseValide($controle)) {
+            $erreurs['courriel_controle'] = 'core.environnement.erreurs.courriel_controle';
+        }
+        $motDePasse = \is_string($requete->post('mot_de_passe')) ? $requete->post('mot_de_passe') : '';
+        $administrateur = null;
+        if ([] === $erreurs) {
+            $administrateur = $this->administrateur($saisie['identifiant'], $motDePasse, (string) $requete->serveur('REMOTE_ADDR', '0.0.0.0'));
+            if (null === $administrateur) {
+                $erreurs['identification'] = 'core.mise_a_jour.erreurs.identification';
+            }
+        }
+        if (null === $administrateur || null === $choix) {
+            return $this->etapeEnvironnement($requete, $erreurs, $saisie, 422);
+        }
+
+        try {
+            $this->environnement->declarer($choix, $controle, $administrateur, 'mise_a_jour');
+        } catch (\RuntimeException $e) {
+            // Repli (§3.1) : le portail reste considéré comme la production ; la ligne exacte est donnée à copier.
+            $this->logger->warning('Déclaration de l\'environnement impossible : {message}', ['message' => $e->getMessage()]);
+
+            return $this->vues->reponse('mise_a_jour/environnement_repli.html.twig', [
+                'ligne' => FichierConfiguration::ligne($choix, $controle),
+                'commande' => 'bin/console environnement:declarer '.$choix->value,
+                'choix' => $choix,
+            ], $requete);
+        }
+        $this->logger->info('Environnement du portail déclaré depuis l\'écran de mise à jour par {identifiant} : {environnement}.', ['identifiant' => $saisie['identifiant'], 'environnement' => $choix->value]);
+
+        return Response::redirection('/mise-a-jour?environnement=declare', 303);
+    }
+
+    /**
+     * @param array<string, string> $erreurs
+     * @param array<string, string> $saisie
+     */
+    private function etapeEnvironnement(Request $requete, array $erreurs, array $saisie, int $statut = 200): Response
+    {
+        return $this->vues->reponse('mise_a_jour/environnement.html.twig', [
+            'erreurs' => $erreurs,
+            'saisie' => $saisie,
+            'environnements' => array_map(static fn (EnvironnementPortail $e): string => $e->value, EnvironnementPortail::cases()),
+            'en_attente' => \count($this->migrateur->enAttente()),
+            'modifiable' => $this->environnement->modifiable(),
+        ], $requete, $statut);
     }
 
     public function appliquer(Request $requete): Response

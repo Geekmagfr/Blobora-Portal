@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.11.0",
+        "date": "2026-12-04",
+        "notes": "Les objets de test ne sont refusés que sur le portail réel (environnement production) : une recette peut en recevoir."
+    },
+    {
         "version": "1.10.0",
         "date": "2026-12-03",
         "notes": "Tout le module tient dans son propre dossier et peut être publié dans sa propre archive, signée par le projet."

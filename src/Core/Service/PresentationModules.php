@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Blobora\Core\Service;
 
 use Blobora\Core\Domain\Aide\FournisseurAideInterface;
+use Blobora\Core\Domain\Environnement\Effet;
+use Blobora\Core\Domain\Environnement\ModeEffet;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
 use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Kernel\GardeEnvironnement;
 use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Module\LecteurVersions;
 use Blobora\Core\Kernel\Module\Manifeste;
@@ -34,7 +37,28 @@ final class PresentationModules
         private readonly EtatModulesDepot $etats,
         private readonly ConfianceModules $confiance,
         private readonly CatalogueDepot $catalogue,
+        private readonly GardeEnvironnement $garde,
     ) {
+    }
+
+    /**
+     * Effets déclarés par le module et ce qu'ils deviennent dans l'environnement courant (ADR 0043).
+     *
+     * @param list<string> $effets
+     *
+     * @return list<array{effet: Effet, mode: ModeEffet}>
+     */
+    private function effets(array $effets): array
+    {
+        $liste = [];
+        foreach ($effets as $code) {
+            $effet = Effet::tryFrom($code);
+            if (null !== $effet) {
+                $liste[] = ['effet' => $effet, 'mode' => $this->garde->mode($effet)];
+            }
+        }
+
+        return $liste;
     }
 
     /** @var array<string, array{composant: string, source: string, version: string, noyau: ?string, date_version: ?string, nouveautes: string, verifie_le: string}>|null */
@@ -305,7 +329,7 @@ final class PresentationModules
             'id' => $id, 'nom' => $id, 'description' => null, 'version' => null, 'auteur' => null, 'licence' => null, 'liens' => [],
             'officiel' => false, 'confiance' => null, 'actif' => false, 'disponible' => false, 'charge' => false, 'a_accepter' => false,
             'version_acceptee' => null, 'raison' => null, 'acces' => [], 'ouvrir' => null, 'configurer' => null, 'documentation' => null,
-            'desactivable' => false, 'dependances' => [], 'dependants' => [], 'etat' => null, 'mise_a_jour' => null, 'services_externes' => [],
+            'desactivable' => false, 'dependances' => [], 'dependants' => [], 'etat' => null, 'mise_a_jour' => null, 'services_externes' => [], 'effets' => [],
         ];
     }
 
@@ -345,6 +369,7 @@ final class PresentationModules
             'dependances' => $dependances,
             'etat' => $this->etats->etat($id), 'mise_a_jour' => null,
             'services_externes' => $m->servicesExternes,
+            'effets' => $this->effets($m->effets),
             'texte_libre' => true,
         ] + self::carteVide($id);
     }
@@ -418,6 +443,7 @@ final class PresentationModules
             'a_accepter' => false,
             'version_acceptee' => null,
             'services_externes' => $manifeste->servicesExternes ?? [],
+            'effets' => $this->effets($manifeste->effets ?? []),
             'texte_libre' => false,
             'actif' => $actif,
             'disponible' => null === $refus || $actif,

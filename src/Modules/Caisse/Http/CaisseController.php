@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Caisse\Http;
 
+use Blobora\Core\Domain\Environnement\Effet;
 use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Http\Controller\ControleurAbstrait;
 use Blobora\Core\Infrastructure\Export\Csv;
 use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Infrastructure\Persistence\TiersDepot;
+use Blobora\Core\Kernel\GardeEnvironnement;
 use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
@@ -47,6 +49,7 @@ final class CaisseController extends ControleurAbstrait
         private readonly ParametreDepot $parametres,
         private readonly Traducteur $traducteur,
         private readonly EnvoiDepot $envois,
+        private readonly GardeEnvironnement $garde,
     ) {
     }
 
@@ -150,7 +153,7 @@ final class CaisseController extends ControleurAbstrait
             ]);
         }
 
-        return self::fichierCsv($corps, 'encaissements');
+        return $this->fichierCsv($corps, 'encaissements');
     }
 
     public function exportComptable(Request $requete): Response
@@ -165,7 +168,7 @@ final class CaisseController extends ControleurAbstrait
                 null === $e->moyen ? null : $t('caisse.moyens.'.$e->moyen), $e->caisse, $e->referencePaiement]);
         }
 
-        return self::fichierCsv($corps, 'ecritures');
+        return $this->fichierCsv($corps, 'ecritures');
     }
 
     /**
@@ -263,11 +266,14 @@ final class CaisseController extends ControleurAbstrait
         return $saisie;
     }
 
-    private static function fichierCsv(string $corps, string $nom): Response
+    private function fichierCsv(string $corps, string $nom): Response
     {
+        // Hors production (ADR 0043) : le nom du fichier dit qu'il ne s'agit pas de vraies écritures.
+        $prefixe = $this->garde->autorise(Effet::DocumentOfficiel) ? '' : 'SPECIMEN-';
+
         return new Response($corps, 200, [
             'Content-Type' => 'text/csv; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="caisse-'.$nom.'-'.(new \DateTimeImmutable('today'))->format('Y-m-d').'.csv"',
+            'Content-Disposition' => 'attachment; filename="'.$prefixe.'caisse-'.$nom.'-'.(new \DateTimeImmutable('today'))->format('Y-m-d').'.csv"',
             'Cache-Control' => 'private, no-store',
         ]);
     }

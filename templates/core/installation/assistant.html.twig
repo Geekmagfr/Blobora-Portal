@@ -86,6 +86,7 @@
             <p class="champ__aide" id="champ-fuseau-aide">{{ t('core.installation.champs.fuseau.aide') }}</p>
             {% if erreurs.fuseau is defined %}<p class="champ__erreur">{{ t(erreurs.fuseau) }}</p>{% endif %}
         </div>
+        {% include 'composants/choix_environnement.html.twig' with {valeur: saisie.environnement ?? '', erreur: erreurs.environnement ?? null, environnements: environnements} only %}
     </fieldset>
 
     <fieldset class="carte">

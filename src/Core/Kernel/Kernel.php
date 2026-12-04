@@ -9,6 +9,8 @@ use Blobora\Core\Domain\Adhesion\AucuneAdhesion;
 use Blobora\Core\Domain\Aide\AucuneAide;
 use Blobora\Core\Domain\Aide\FournisseurAideInterface;
 use Blobora\Core\Domain\Aide\SourcesAide;
+use Blobora\Core\Domain\Environnement\Effet;
+use Blobora\Core\Domain\Environnement\Politique;
 use Blobora\Core\Domain\Paiement\AucunEncaissement;
 use Blobora\Core\Domain\Paiement\EncaissementsInterface;
 use Blobora\Core\Domain\Securite\PermissionsNoyau;
@@ -39,6 +41,7 @@ use Blobora\Core\Http\Controller\MotDePasseController;
 use Blobora\Core\Http\Controller\ParametresController;
 use Blobora\Core\Http\Controller\PwaController;
 use Blobora\Core\Http\Controller\RechercheController;
+use Blobora\Core\Http\Controller\RobotsController;
 use Blobora\Core\Http\Controller\SanteController;
 use Blobora\Core\Http\Controller\TiersController;
 use Blobora\Core\Http\Controller\UtilisateursController;
@@ -87,6 +90,7 @@ use Blobora\Core\Service\FichierService;
 use Blobora\Core\Service\GestionChamps;
 use Blobora\Core\Service\GestionCorbeille;
 use Blobora\Core\Service\GestionDemo;
+use Blobora\Core\Service\GestionEnvironnement;
 use Blobora\Core\Service\GestionListes;
 use Blobora\Core\Service\GestionTiers;
 use Blobora\Core\Service\GestionVues;
@@ -120,7 +124,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.23.0';
+    public const VERSION = '1.25.0';
 
     private readonly Container $conteneur;
 
@@ -207,6 +211,9 @@ final class Kernel
         $c->instance(Container::class, $c);
         $c->instance(Config::class, $config);
         $c->instance(Environnement::class, $env);
+        // Environnement du portail (ADR 0043) : une configuration invalide empêche le démarrage.
+        $garde = GardeEnvironnement::depuisConfig($config);
+        $c->instance(GardeEnvironnement::class, $garde);
 
         $logger = new FichierLogger(
             $racine.'/var/logs',
@@ -257,6 +264,8 @@ final class Kernel
             $vues->definirVuesEnregistrees(static fn (Utilisateur $u, string $cible): array => $c->get(GestionVues::class)->visibles($cible, $u));
             $vues->definirAutorisation(static fn (Utilisateur $u, string $permission): bool => $c->get(Policy::class)->autorise($u, $permission));
             $vues->definirPortail(static fn (): array => $kernel->portail());
+            $vues->definirEnvironnement(static fn (): array => $kernel->environnementAffiche());
+            $vues->definirGarde(static fn (): GardeEnvironnement => $c->get(GardeEnvironnement::class));
             $vues->definirAide(static fn (): FournisseurAideInterface => $c->get(FournisseurAideInterface::class));
             $vues->definirLibellesJournal(static fn (): LibellesJournal => $c->get(LibellesJournal::class));
             $vues->definirIcones(static fn (): IconesModules => $c->get(IconesModules::class));
@@ -510,6 +519,8 @@ final class Kernel
             $r->get('/a-propos', [AProposController::class, 'index'], ['nom' => 'core.a_propos']);
             $r->get('/a-propos/changelog', [AProposController::class, 'changelog'], ['nom' => 'core.a_propos.changelog']);
             $r->get('/sante', [SanteController::class, 'index'], ['nom' => 'core.sante', 'public' => true]);
+            // Hors production, les moteurs de recherche n'indexent rien (environnements.md §6).
+            $r->get('/robots.txt', [RobotsController::class, 'index'], ['nom' => 'core.robots', 'public' => true]);
             // Application installable (PWA) : demandées par le navigateur avant toute connexion.
             $r->get('/manifest.webmanifest', [PwaController::class, 'manifeste'], ['nom' => 'core.pwa.manifeste', 'public' => true]);
             $r->get('/pwa/icone-{taille:192|512}.png', [PwaController::class, 'icone'], ['nom' => 'core.pwa.icone', 'public' => true]);
@@ -527,6 +538,8 @@ final class Kernel
             // Réauthentification dans l'écran lui-même : fonctionne même si la mise à jour crée les tables de session.
             $r->get('/mise-a-jour', [MiseAJourController::class, 'afficher'], ['nom' => 'core.mise_a_jour', 'public' => true]);
             $r->post('/mise-a-jour', [MiseAJourController::class, 'appliquer'], ['nom' => 'core.mise_a_jour.appliquer', 'public' => true]);
+            // Déclaration de l'environnement d'un portail installé avant cette fonction (environnements.md §3.1).
+            $r->post('/mise-a-jour/environnement', [MiseAJourController::class, 'declarerEnvironnement'], ['nom' => 'core.mise_a_jour.environnement', 'public' => true]);
 
             $fiche = '/tiers/{id:\d+}';
             $r->get('/tiers', [TiersController::class, 'liste'], ['nom' => 'core.tiers', 'permission' => PermissionsNoyau::TIERS_CONSULTER]);
@@ -598,6 +611,7 @@ final class Kernel
             $r->post('/admin/maintenance/orphelins/supprimer', [MaintenanceController::class, 'purgerOrphelins'], ['nom' => 'core.entretien.orphelins.supprimer'] + $maintenance);
             $r->post('/admin/maintenance/taches', [MaintenanceController::class, 'lancerTaches'], ['nom' => 'core.entretien.taches'] + $maintenance);
             $r->post('/admin/maintenance/jeton-cron', [MaintenanceController::class, 'genererJetonCron'], ['nom' => 'core.entretien.jeton_cron'] + $maintenance);
+            $r->post('/admin/maintenance/envois-retenus/abandonner', [MaintenanceController::class, 'abandonnerRetenus'], ['nom' => 'core.entretien.envois_retenus.abandonner'] + $maintenance);
             // Sauvegardes de mise à jour (mises-a-jour.md §9.1) : réservées à qui peut mettre à jour (administrateur).
             $r->post('/admin/maintenance/sauvegardes/{uuid:[0-9a-f-]{36}}/telecharger', [MaintenanceController::class, 'telechargerSauvegarde'], ['nom' => 'core.entretien.sauvegardes.telecharger', 'permission' => PermissionsNoyau::MISES_A_JOUR_INSTALLER]);
             $r->post('/admin/maintenance/sauvegardes/{uuid:[0-9a-f-]{36}}/supprimer', [MaintenanceController::class, 'supprimerSauvegarde'], ['nom' => 'core.entretien.sauvegardes.supprimer', 'permission' => PermissionsNoyau::MISES_A_JOUR_INSTALLER]);
@@ -692,6 +706,15 @@ final class Kernel
             $this->conteneur->get(LoggerInterface::class)->error('Envoi des événements après la réponse : {message}', ['message' => $e->getMessage()]);
         }
         try {
+            // Environnement différent du dernier connu de la base : journalisé (ADR 0043). Seulement quand
+            // la requête a lu les paramètres : aucune requête de plus pour les autres.
+            if ($this->conteneur->estConstruit(ParametreDepot::class)) {
+                $this->conteneur->get(GestionEnvironnement::class)->constater();
+            }
+        } catch (\Throwable $e) {
+            $this->conteneur->get(LoggerInterface::class)->error('Suivi de l\'environnement : {message}', ['message' => $e->getMessage()]);
+        }
+        try {
             if ($this->conteneur->estConstruit(Courriels::class) && $this->conteneur->get(Courriels::class)->aEnvoyer()) {
                 $this->conteneur->get(Courriels::class)->envoyerEnAttente();
             }
@@ -710,7 +733,10 @@ final class Kernel
         $this->conteneur->get(Emetteur::class)->surRequete($requete);
 
         $pipeline = (new Pipeline())
-            ->ajouter(new SecurityHeadersMiddleware('https' === parse_url($this->config->chaine('app.url'), PHP_URL_SCHEME)));
+            ->ajouter(new SecurityHeadersMiddleware(
+                'https' === parse_url($this->config->chaine('app.url'), PHP_URL_SCHEME),
+                !$this->conteneur->get(GardeEnvironnement::class)->autorise(Effet::IndexationPublique),
+            ));
         $avecBase = $this->config->estInstallee() && '' !== $this->config->chaine('db.dsn');
         if ($avecBase) {
             $pipeline->ajouter(new MaintenanceMiddleware(
@@ -815,6 +841,34 @@ final class Kernel
         }
 
         return null;
+    }
+
+    /**
+     * Environnement pour la mise en page : bandeau, préfixe des titres et du nom de l'application
+     * (environnements.md §7). Rien n'est affiché en production.
+     *
+     * @return array{code: string, libelle: string, production: bool, declare: bool, couleur: string, prefixe: string, relachements: list<string>}
+     */
+    public function environnementAffiche(): array
+    {
+        $garde = $this->conteneur()->get(GardeEnvironnement::class);
+        $traducteur = $this->conteneur->get(Traducteur::class);
+        $environnement = $garde->environnement();
+        $libelle = $traducteur->t($environnement->libelle());
+
+        return [
+            'code' => $environnement->value,
+            'libelle' => $libelle,
+            'production' => $environnement->estProduction(),
+            'declare' => $garde->declare(),
+            'couleur' => match ($environnement->politique()) {
+                Politique::Preproduction => 'preproduction',
+                Politique::Developpement => 'developpement',
+                default => 'test',
+            },
+            'prefixe' => $garde->prefixe($libelle),
+            'relachements' => array_map(static fn (Effet $e): string => $traducteur->t('core.environnement.relachements.'.$e->value), $garde->relachements()),
+        ];
     }
 
     /**

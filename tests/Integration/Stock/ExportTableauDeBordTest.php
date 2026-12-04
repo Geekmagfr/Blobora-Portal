@@ -143,7 +143,7 @@ final class ExportTableauDeBordTest extends StockInstalle
         foreach (['Blobora '.Kernel::VERSION, 'Stock '.(new \Blobora\Modules\Stock\Module())->version(), 'Eric Fourchon', 'AGPL-3.0-or-later', 'https://github.com/Geekmagfr/Blobora-Portal', 'Léognan en transition', 'Un noyau. Des modules. Une infinité de formes.', 'Le seul blob qu\'il contient est libre.'] as $attendu) {
             self::assertStringContainsString($attendu, $texte);
         }
-        self::assertSame('1.23.0', Kernel::VERSION);
+        self::assertSame('1.25.0', Kernel::VERSION);
         $corps = $nav->get('/a-propos')->corps();
         self::assertMatchesRegularExpression('#<img src="/assets/img/blobora-logo\.svg\?v=[0-9a-f]+" alt="Blobora"#', $corps, 'logo de Blobora (phase 46)');
         self::assertStringContainsString('/blob/main/TRADEMARKS.md', $corps, 'lien vers la charte du nom et du logo');
@@ -156,7 +156,9 @@ final class ExportTableauDeBordTest extends StockInstalle
     {
         $sortie = fopen('php://memory', 'w+');
         self::assertIsResource($sortie);
-        $console = new Console($this->navigateur()->kernel(), $sortie, $sortie);
+        // Le portail de test est déclaré en production à l'installation : objets de test permis en développement.
+        $developpement = new Navigateur($this->racine->chemin, $this->modulesInstalles(), '192.0.2.139', ['PORTAIL_ENVIRONNEMENT' => 'developpement']);
+        $console = new Console($developpement->kernel(), $sortie, $sortie);
         self::assertSame(0, $console->executer(['stock:fixtures-objets', '5000']));
         self::assertSame(5000, $this->nombre('SELECT COUNT(*) FROM stock_objets'));
         self::assertSame(5000, $this->nombre('SELECT COUNT(DISTINCT code) FROM stock_objets'));
@@ -188,5 +190,10 @@ final class ExportTableauDeBordTest extends StockInstalle
         self::assertIsResource($sortie);
         self::assertSame(1, (new Console($prod->kernel(), $sortie, $sortie))->executer(['stock:fixtures-objets', '10']));
         self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM stock_objets'));
+
+        // Une recette tourne en mode « prod » : c'est l'environnement du portail qui compte (ADR 0043).
+        $recette = new Navigateur($this->racine->chemin, $this->modulesInstalles(), '192.0.2.151', ['PORTAIL_APP_ENV' => 'prod', 'PORTAIL_ENVIRONNEMENT' => 'recette']);
+        self::assertSame(0, (new Console($recette->kernel(), $sortie, $sortie))->executer(['stock:fixtures-objets', '10']));
+        self::assertSame(10, $this->nombre('SELECT COUNT(*) FROM stock_objets'));
     }
 }

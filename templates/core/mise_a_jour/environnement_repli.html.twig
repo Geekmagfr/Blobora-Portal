@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{#- Repli : var/config.php non modifiable (environnements.md §3.1) ; le portail reste considéré comme la production. -#}
+{% block titre %}{{ t('core.environnement.etape.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit">
+    <h1>{{ t('core.environnement.etape.titre') }}</h1>
+    <div class="alerte alerte--alerte" role="alert">
+        <p>{{ t('core.environnement.repli.texte') }}</p>
+    </div>
+    {% if not choix.estProduction() %}<p>{{ t('core.environnement.repli.copie', {environnement: t(choix.libelle())}) }}</p>{% endif %}
+    <p><code class="code-copiable">{{ ligne }}</code></p>
+    <p class="note">{{ t('core.environnement.repli.ou') }} <code>{{ commande }}</code></p>
+    <p><a class="bouton" href="/mise-a-jour?environnement=plus-tard">{{ t('core.environnement.repli.continuer') }}</a></p>
+</div>
+{% endblock %}

@@ -2,7 +2,7 @@
 
 État : **validée par Eric le 04/12/2026** (décisions §2 et précisions §12, PR #76). Composants : **noyau** (§3, §5, §6) et nouveau module officiel **non distribué** `catalogue_blobora`, affiché « Gestion du catalogue » (§4). ADR : **0045** (modules réservés à certains environnements), **0046** (contresignature des modules d'autres auteurs), **0047** (publication du catalogue depuis le portail).
 
-Dépend de l'environnement du portail (`docs/specifications/environnements.md`, phases 58 et 59, PR #73 et #74) et des mises à jour depuis l'interface (`docs/specifications/mises-a-jour.md`, jalon 9).
+Dépend de l'environnement du portail (`docs/specifications/environnements.md`, phases 58 et 59, fusionnées le 04/12/2026, version 1.25.0) et des mises à jour depuis l'interface (`docs/specifications/mises-a-jour.md`, jalon 9).
 
 ---
 
@@ -102,7 +102,7 @@ Champ facultatif `environnements` : la liste des environnements où le module fo
   "icone": "icone.svg",
   "auteur": { "nom": "Eric Fourchon", "url": "https://geekmag.fr" },
   "licence": "AGPL-3.0-or-later",
-  "noyau": ">=1.X <2",
+  "noyau": ">=1.26 <2",
   "contrat": 1,
   "environnements": ["preproduction", "recette", "qualification", "developpement"],
   "distribue": false,
@@ -111,7 +111,7 @@ Champ facultatif `environnements` : la liste des environnements où le module fo
 }
 ```
 
-- `noyau` : la version du noyau livrée par la phase 64 (`1.X` ci-dessus).
+- `noyau` : 1.26, version du noyau prévue pour la phase 64.
 - Emplacement : `src/Modules/CatalogueBlobora/`. Tables préfixées `catalogue_blobora_`, permissions `catalogue_blobora.*`.
 - `catalogue_blobora` rejoint `Manifeste::IDENTIFIANTS_RESERVES`.
 - **`distribue: false`** (nouveau champ du manifeste, réservé aux modules officiels) : `bin/construire-archive` ne construit pas son archive et `bin/catalogue publier` ne l'inscrit pas au catalogue. `modules:verifier` refuse ce champ sur un module d'un autre auteur.
@@ -352,7 +352,7 @@ Fichiers : `var/cles/catalogue_blobora/` (clés et secrets, `600`), `var/catalog
 | Phase | Branche | Contenu | Critère de sortie | Version |
 |---|---|---|---|---|
 | 63 | `phase-63-specification-catalogue` | Ce document, ADR 0045 à 0047, `ROADMAP.md`, `ARCHITECTURE.md §1`, `SPECIFICATION.md §22.7`, `DATABASE.md §21` | Validé par Eric | doc |
-| 64 | `phase-64-environnements-et-revue-noyau` | Après fusion des phases 58 et 59. Champ `environnements` (registre, installation, téléversement, Maintenance, Détails, `modules:verifier`), champ `distribue` (`construire-archive`, `publier`), effet `PUBLICATION_CATALOGUE` et mention du bandeau, `cle_revue`, champ `revues` de `signature.json`, niveau « Vérifié par Blobora », option `revue_blobora`, `versions_retirees`, service `planificateur` du `docker-compose.yml`, guide `DEVELOPPER_UN_MODULE.md`, aide | En production, un module réservé est Indisponible et ne charge rien ; archive contresignée acceptée par un portail ancien et marquée « Vérifié par Blobora » par le nouveau ; version retirée signalée | mineure suivante du noyau |
+| 64 | `phase-64-environnements-et-revue-noyau` | Champ `environnements` (registre, installation, téléversement, Maintenance, Détails, `modules:verifier`), champ `distribue` (`construire-archive`, `publier`), effet `PUBLICATION_CATALOGUE` et mention du bandeau, `cle_revue`, champ `revues` de `signature.json`, niveau « Vérifié par Blobora », option `revue_blobora`, `versions_retirees`, service `planificateur` du `docker-compose.yml`, guide `DEVELOPPER_UN_MODULE.md`, aide | En production, un module réservé est Indisponible et ne charge rien ; archive contresignée acceptée par un portail ancien et marquée « Vérifié par Blobora » par le nouveau ; version retirée signalée | mineure suivante du noyau |
 | 65 | `phase-65-module-catalogue` | Module `catalogue_blobora` 1.0.0 : Paramètres (clés, accès, mémorisation, message d'information), Tableau de bord, Publier une version (récupération, contrôles, signature, dépôt GitHub et SFTP, vérification, reprise), Renouveler et tâche quotidienne, « À faire », Clés, journal, aide ; services de signature et de publication extraits de `bin/catalogue` | Sur le poste : publication réelle d'une version et renouvellement automatique à J-10 ; `blobora.geekmag.fr` et GitHub identiques et vérifiés | module 1.0.0 |
 | 66 | `phase-66-revue-modules` | Revue de modules (rapport, différences, essai, contresignature, refus), Auteurs revus, Versions publiées et retrait, Compatibilité et simulation | Module d'un autre auteur revu, contresigné, installé « Vérifié par Blobora » sur le VPS ; version retirée signalée sur un portail qui l'a | module 1.1.0 |
 

@@ -208,13 +208,16 @@ final class Installateur
                 'mot_de_passe' => $d->dbMotDePasse,
             ],
         ];
-        $contenu = "<?php\n\n// Blobora — configuration écrite par l'assistant d'installation le "
-            .gmdate('Y-m-d H:i:s')." UTC.\n// Contient des secrets : ne jamais publier, ne jamais commiter.\n\nreturn "
-            .var_export($config, true).";\n";
+        // Environnement du portail (ADR 0043) : choisi dans l'assistant, jamais présélectionné.
+        $config['environnement'] = ['nom' => $d->environnement->value];
 
         // 0640 : lisible par le groupe du serveur web (et le compte qui lance deploy.sh /
         // bin/console s'il en fait partie), jamais par les autres utilisateurs.
-        $this->ecrireAtomique($this->dossierVar.'/'.Config::FICHIER, $contenu, 0o640);
+        try {
+            FichierConfiguration::ecrire($this->dossierVar.'/'.Config::FICHIER, $config, 'l\'assistant d\'installation', 0o640);
+        } catch (\RuntimeException $e) {
+            throw new InstallationException('core.installation.erreurs.ecriture', $e);
+        }
 
         return new ResultatEtape(Etape::Configuration, StatutEtape::Faite);
     }

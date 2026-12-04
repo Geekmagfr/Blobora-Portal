@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Caisse\Paheko;
 
+use Blobora\Core\Domain\Environnement\Effet;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
@@ -12,6 +13,7 @@ use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Infrastructure\Securite\Chiffreur;
 use Blobora\Core\Kernel\Config;
 use Blobora\Core\Kernel\Environnement;
+use Blobora\Core\Kernel\GardeEnvironnement;
 use Blobora\Core\Service\EvenementsDiffuses;
 use Blobora\Modules\Caisse\Domain\Ecriture;
 use Blobora\Modules\Caisse\Domain\GenerateurEcritures;
@@ -56,6 +58,7 @@ final class PasserellePaheko
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
         private readonly Config $config,
+        private readonly GardeEnvironnement $garde,
     ) {
     }
 
@@ -184,6 +187,11 @@ final class PasserellePaheko
         if ('envoye' === $envoi['statut']) {
             return null;
         }
+        // Hors production (ADR 0043) : jamais d'écriture dans Paheko ; la pièce reste « à envoyer ».
+        // La boîte d'envoi du noyau retient déjà l'événement : ceci protège un appel direct.
+        if (!$this->garde->autorise(Effet::ServiceExterne)) {
+            return 'retenu : environnement '.$this->garde->environnement()->value;
+        }
         $client = $this->client();
         if (null === $client || !$this->active()) {
             $this->envois->marquerErreur($piece, 'passerelle non configurée');
@@ -233,7 +241,8 @@ final class PasserellePaheko
     /** Réémet les pièces restées sans réponse (boîte d'envoi abandonnée après 24 h). @return int pièces réémises */
     public function rattraper(): int
     {
-        if (!$this->active()) {
+        // Hors production, rien ne part : réémettre créerait chaque jour de nouveaux envois retenus.
+        if (!$this->active() || !$this->garde->autorise(Effet::ServiceExterne)) {
             return 0;
         }
         $nombre = 0;

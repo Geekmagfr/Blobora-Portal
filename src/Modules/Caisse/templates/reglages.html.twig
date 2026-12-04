@@ -13,6 +13,7 @@
     {% if paheko_active %}<p class="alerte alerte--succes">{{ t('caisse.paheko.etat.active') }}</p>
     {% elseif paheko.adresse and paheko.identifiant and paheko.secret_defini and paheko.depuis %}<p class="alerte alerte--alerte">{{ t('caisse.paheko.etat.comptes') }}</p>
     {% else %}<p class="alerte alerte--info">{{ t('caisse.paheko.etat.inactive') }}</p>{% endif %}
+    {% if not effet_autorise('service_externe') %}<p class="alerte alerte--info">{{ t('caisse.paheko.etat.retenu', {environnement: environnement().libelle ?? ''}) }}</p>{% endif %}
     {% if verification %}
         <div class="alerte {{ verification.ok ? 'alerte--succes' : 'alerte--erreur' }}" role="status">
             <ul>{% for m in verification.messages %}<li>{{ t(m.cle, m.parametres) }}</li>{% endfor %}</ul>

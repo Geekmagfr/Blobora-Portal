@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Kernel\Module;
 
+use Blobora\Core\Domain\Environnement\Effet;
 use Blobora\Core\Kernel\Vocabulaire;
 
 /**
@@ -21,7 +22,7 @@ final class LecteurManifeste
     private const ESPACE_NOMS = '/^[A-Z][A-Za-z0-9]*(?:\\\\[A-Z][A-Za-z0-9]*)*\\\\$/';
     private const LIENS = ['site', 'depot', 'signaler', 'documentation'];
     private const CHAMPS = ['id', 'version', 'nom', 'description', 'description_longue', 'icone', 'auteur', 'licence', 'noyau', 'contrat',
-        'dependances', 'desactivable', 'aide', 'liens', 'catalogue', 'services_externes', 'espace_de_noms', 'cle_publique', 'vocabulaire'];
+        'dependances', 'desactivable', 'aide', 'liens', 'catalogue', 'services_externes', 'espace_de_noms', 'cle_publique', 'vocabulaire', 'effets'];
 
     /** @var array<string, Manifeste> */
     private static array $cache = [];
@@ -170,6 +171,13 @@ final class LecteurManifeste
             }
         }
         $services = self::listeChaines($donnees, 'services_externes', $erreurs);
+        // Effets hors du portail que produit le module (ADR 0043) : affichage seulement, la garde s'applique de toute façon.
+        $effets = self::listeChaines($donnees, 'effets', $erreurs);
+        foreach ($effets as $effet) {
+            if (null === Effet::tryFrom($effet)) {
+                $erreurs[] = sprintf('effets : « %s » inconnu (effets du noyau : %s)', $effet, implode(', ', array_map(static fn (Effet $e): string => $e->value, Effet::cases())));
+            }
+        }
 
         $espace = $donnees['espace_de_noms'] ?? null;
         if (null !== $espace && (!\is_string($espace) || 1 !== preg_match(self::ESPACE_NOMS, $espace) || str_starts_with($espace, 'Blobora\\'))) {
@@ -225,6 +233,7 @@ final class LecteurManifeste
             liens: $liens,
             catalogue: $catalogue,
             servicesExternes: $services,
+            effets: array_values(array_unique($effets)),
             espaceDeNoms: $espace,
             clePublique: $cle,
             dossier: $dossier,

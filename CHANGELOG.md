@@ -9,6 +9,28 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - ADR 0045 (modules réservés à certains environnements), 0046 (contresignature par une clé de revue), 0047 (publication du catalogue depuis un portail hors production).
 - `ROADMAP.md` : jalon 14, phases 63 à 66 ; `SPECIFICATION.md §22.7`, `DATABASE.md §21`, `ARCHITECTURE.md §1`.
 
+### Phase 59 — Environnement du portail, côté modules (version 1.25.0)
+- **Manifeste** : champ facultatif `effets` (`courriel`, `service_externe`, `document_officiel`, `indexation_publique`), validé par le lecteur de manifestes et `modules:verifier`. Le panneau **Détails** (section Confidentialité) indique ce que deviennent ces effets dans l'environnement courant.
+- **Gabarits** : fonction `effet_autorise('…')` et classes `specimen`, `carte--specimen` du thème, pour marquer un document officiel hors production.
+- **Caisse 1.8.0** : hors production, pièces et bordereaux de remise marqués « SPÉCIMEN » (mention et filigrane), exports CSV nommés `SPECIMEN-caisse-…` ; la passerelle Paheko n'écrit jamais dans Paheko (y compris par un appel direct), la pièce reste « à envoyer », le rattrapage quotidien ne réémet rien ; message dans les réglages de la Caisse. `effets` : `service_externe`, `document_officiel`.
+- **Messagerie 1.8.0** : `effets` : `service_externe`.
+- **Stock 1.11.0** : les objets de test (`stock:fixtures-objets`) ne sont refusés que sur le portail réel (environnement `production`), plus selon le mode d'exécution : une recette peut en recevoir.
+- Guide `docs/DEVELOPPER_UN_MODULE.md` : section « Environnements » et champ `effets`.
+- Version : noyau 1.25.0 ; Caisse 1.8.0, Messagerie 1.8.0 et Stock 1.11.0, qui demandent le noyau 1.25 (1.24 pour le Stock).
+
+### Phase 58 — Environnement du portail, côté noyau (version 1.24.0)
+- **Environnement du portail** déclaré dans `var/config.php` (clé `environnement`, ou `PORTAIL_ENVIRONNEMENT`) : `production`, `preproduction`, `recette`, `qualification`, `developpement` (ADR 0043). Un nom inconnu empêche le démarrage, avec la raison dans le journal technique.
+- **Garde des effets** (`GardeEnvironnement`) : courriels, envois vers d'autres applications, documents officiels, indexation ; modes réel, simulé ou bloqué ; 4 politiques par défaut, surcharges par installation (`environnement.effets`). Les modules demandent un type d'effet, jamais le nom de l'environnement.
+- **Courriels** hors production : redirigés vers l'adresse de contrôle (`environnement.courriel_controle`), objet préfixé (« [Recette] … »), destinataire d'origine en tête ; sans adresse, **retenus**. **Événements** vers Talk et Paheko : **retenus**, y compris ceux d'une base restaurée de la production. Nouvel état `retenu` des deux boîtes d'envoi (migration `core/0021`).
+- **Repère visuel** hors production : bandeau non masquable (orange en pré-production, bleu en recette et qualification, violet en développement), titre de l'onglet et nom de l'application installée préfixés ; rien en production. `X-Robots-Tag: noindex` et `/robots.txt` qui refuse tout hors production.
+- **Déclaration** : choix sans valeur présélectionnée dans l'assistant d'installation et `bin/console install --environnement` ; pour un portail installé avant, étape « Environnement de ce portail » de l'écran **Mettre à jour le portail**, avec un message d'information, qui réécrit `var/config.php` en gardant tout le reste (copie `var/config.php.avant-environnement`, relecture) ; repli avec la ligne à copier si le fichier n'est pas modifiable ; nouvelle commande `bin/console environnement:declarer` ; rappel dans `deploy.sh`.
+- **Écrans** : section **Environnement** de la page Maintenance (politique effet par effet, surcharges, envois retenus et **Abandonner les envois retenus**, avertissements « non déclaré » et « traces d'erreur en production ») ; ligne en lecture seule dans Paramètres généraux et À propos (administrateurs) ; « À faire » de l'administrateur tant que l'environnement n'est pas déclaré.
+- Journal : `environnement_declare`, `environnement_change` (constaté après la réponse), `envois_retenus_abandonnes`.
+- Le mode d'exécution technique (`app.env` : prod, dev, test) reste distinct et inchangé ; clé absente : `developpement` en mode `dev`, comportement de production en mode `test`.
+- Aide **Environnement du portail** (nouvelle). `docker-compose.yml` : `PORTAIL_ENVIRONNEMENT=developpement`.
+- `deploy.sh` lancé en root : toute l'arborescence est rendue au compte du serveur web à la fin (`UTILISATEUR_WEB`, `GROUPE_WEB` en tête du script) ; git autorisé pour root sur ce seul dossier. `environnement:declarer` réécrit `var/config.php` sur place (propriétaire et groupe conservés).
+- Version : noyau 1.24.0 ; Messagerie 1.7.1 (libellé « Retenue » des messages non publiés hors production).
+
 ### Phase 60 — Spécification du mot de passe oublié et des invitations (documentation)
 - `docs/specifications/mot-de-passe-oublie.md` : lien « Mot de passe oublié » par courriel (identifiant ou adresse, 1 heure, usage unique, connexion directe, administrateurs compris), alerte sans lien à chaque changement de mot de passe, invitation des nouveaux comptes (7 jours) ; le mot de passe provisoire reste disponible.
 - ADR 0044 (liens à usage unique envoyés par courriel).

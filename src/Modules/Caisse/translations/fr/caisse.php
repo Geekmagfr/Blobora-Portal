@@ -168,6 +168,7 @@ return [
         'titre' => 'Comptabilité (Paheko)',
         'aide' => 'Chaque encaissement, remise en banque ou annulation devient une écriture dans Paheko, avec la pièce du portail comme référence. Si Paheko est arrêté, les écritures partent plus tard, sans doublon.',
         'etat' => [
+            'retenu' => 'Environnement {environnement} : aucune écriture n\'est envoyée à Paheko. Les pièces restent « à envoyer » et ne partiront pas depuis cette copie d\'essai.',
             'active' => 'Envoi vers Paheko actif.',
             'comptes' => 'Réglages complets : il reste à faire valider la correspondance des comptes par la personne qui tient les comptes. Rien n\'est envoyé avant.',
             'inactive' => 'Passerelle non configurée : la caisse fonctionne seule, avec l\'export comptable CSV.',

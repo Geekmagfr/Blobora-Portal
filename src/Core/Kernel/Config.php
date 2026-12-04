@@ -100,6 +100,9 @@ final class Config
             'PORTAIL_COURRIEL_MOT_DE_PASSE' => 'courriel.mot_de_passe',
             'PORTAIL_COURRIEL_EXPEDITEUR' => 'courriel.expediteur',
             'PORTAIL_COURRIEL_EXPEDITEUR_NOM' => 'courriel.expediteur_nom',
+            // Environnement du portail (ADR 0043) : production, preproduction, recette, qualification, developpement.
+            'PORTAIL_ENVIRONNEMENT' => 'environnement.nom',
+            'PORTAIL_ENVIRONNEMENT_COURRIEL_CONTROLE' => 'environnement.courriel_controle',
         ];
         foreach ($correspondances as $variable => $chemin) {
             if (!isset($env[$variable]) || '' === $env[$variable]) {
@@ -160,6 +163,10 @@ final class Config
         return \is_scalar($valeur) ? (string) $valeur : $defaut;
     }
 
+    /**
+     * Mode d'exécution technique (`app.env` : prod, dev, test). Ce n'est pas l'environnement
+     * du portail (production, recette…), lu par {@see GardeEnvironnement}.
+     */
     public function environnement(): Environnement
     {
         return Environnement::depuis($this->chaine('app.env', 'prod'));

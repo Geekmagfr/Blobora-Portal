@@ -4,7 +4,12 @@
 #   ./deploy.sh              met à jour la branche courante et applique les migrations
 #   ./deploy.sh --sans-pull  n'interroge pas GitHub (code déjà à jour)
 #
-# Variables : GROUPE_WEB (défaut www-data), PHP (défaut php), COMPOSER (défaut composer).
+# Variables : UTILISATEUR_WEB et GROUPE_WEB (défaut www-data, voir ci-dessous), PHP (défaut php),
+# COMPOSER (défaut composer).
+#
+# Lancé en root, le script rend à la fin toute l'arborescence du portail (code, .git, vendor/,
+# var/) au compte du serveur web : les fichiers écrits par root (git pull, composer, migrations,
+# journaux) resteraient sinon illisibles ou non modifiables par Apache.
 # S'arrête au premier échec avec un code de retour non nul.
 #
 # Tout le script est dans la fonction principal(), appelée à la dernière ligne :
@@ -13,6 +18,10 @@
 # changé, sa nouvelle version est relancée.
 
 set -euo pipefail
+
+# Compte et groupe du serveur web : propriétaires de toute l'arborescence après le déploiement.
+UTILISATEUR_WEB="${UTILISATEUR_WEB:-www-data}"
+GROUPE_WEB="${GROUPE_WEB:-www-data}"
 
 etape() { printf '\n==> %s\n' "$1"; }
 echec() { printf '\n✗ %s\n' "$1" >&2; exit 1; }
@@ -97,7 +106,6 @@ verifier_outils() {
 principal() {
     local racine pull=1 argument
     racine="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    GROUPE_WEB="${GROUPE_WEB:-www-data}"
     PHP="${PHP:-php}"
     COMPOSER="${COMPOSER:-composer}"
 
@@ -110,6 +118,13 @@ principal() {
     done
 
     cd "$racine"
+
+    if [ "$(id -u)" -eq 0 ]; then
+        # L'arborescence appartient au serveur web (fin du script) : git refuserait alors de travailler
+        # pour root (« dubious ownership »). On l'autorise pour ce seul dossier, le temps du script.
+        export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$racine"
+        export COMPOSER_ALLOW_SUPERUSER=1
+    fi
 
     etape "Vérification de l'arbre de travail"
     command -v git >/dev/null 2>&1 || echec "Commande introuvable : git (sudo apt install git)."
@@ -157,8 +172,26 @@ principal() {
     etape "Migrations"
     if [ -f var/installed.lock ] || [ "${PORTAIL_INSTALLEE:-0}" = "1" ]; then
         "$PHP" bin/console migrate || echec "Les migrations ont échoué : consultez le message ci-dessus avant toute nouvelle tentative."
+        # Environnement du portail (ADR 0043) : à déclarer une fois sur un portail installé avant la 1.24.0.
+        if [ -z "${PORTAIL_ENVIRONNEMENT:-}" ] && ! grep -q "'environnement'" var/config.php 2>/dev/null; then
+            echo "À faire : l'environnement de ce portail n'est pas déclaré (il est considéré comme la production)."
+            echo "          Copie d'essai ?  $PHP bin/console environnement:declarer recette --courriel-controle adresse@exemple.org"
+            echo "          Portail réel ?   $PHP bin/console environnement:declarer production"
+        fi
     else
         echo "Portail non installé : ouvrez l'adresse du site dans un navigateur pour lancer l'assistant d'installation."
+    fi
+
+    etape "Propriétaire des fichiers"
+    if [ "$(id -u)" -eq 0 ]; then
+        if id "$UTILISATEUR_WEB" >/dev/null 2>&1 && getent group "$GROUPE_WEB" >/dev/null 2>&1; then
+            chown -R "$UTILISATEUR_WEB:$GROUPE_WEB" "$racine" || echec "chown -R $UTILISATEUR_WEB:$GROUPE_WEB a échoué sur $racine."
+            echo "Toute l'arborescence appartient à $UTILISATEUR_WEB:$GROUPE_WEB."
+        else
+            echo "Avertissement : compte $UTILISATEUR_WEB ou groupe $GROUPE_WEB introuvable, propriétaires inchangés."
+        fi
+    else
+        echo "Lancé sans root : propriétaires inchangés (seul le groupe de var/ est ajusté)."
     fi
 
     printf '\n✓ Déploiement terminé (%s, %s).\n' "$branche" "$(git rev-parse --short HEAD)"
