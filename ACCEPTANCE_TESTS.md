@@ -470,7 +470,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 53.3 | Ajouter un module officiel par téléversement (clé du projet) : installé sans téléchargement, opération `televersement` | AUTO |
 | 53.4 | Ajouter un module d'un autre auteur de confiance : installé dans `extensions/`, non accepté ; écran : signataire, empreinte, case et mot de passe obligatoires (422), réservé à l'administrateur (403) | AUTO |
 | 53.5 | Refus : non signée, clé inconnue (empreinte donnée), module officiel signé par une autre clé, identifiant réservé, fichier qui n'est pas un zip, version pas plus récente, archive d'un autre administrateur | AUTO |
-| 53.6 | Essai réel sur le VPS : téléverser l'archive d'un module officiel (Messagerie) dans le portail d'essai, puis un module d'un autre auteur signé par une clé de test approuvée | VPS |
+| 53.6 | Essai réel sur le VPS : téléverser l'archive d'un module officiel (Messagerie) dans le portail d'essai, puis un module d'un autre auteur signé par une clé de test approuvée | VPS ☑ (04/12) |
 
 ## Critères transversaux (toutes phases)
 
