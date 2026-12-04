@@ -6,7 +6,7 @@ namespace Blobora\Modules\Stock\Console;
 
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Kernel\Console\CommandeInterface;
-use Blobora\Core\Kernel\Environnement;
+use Blobora\Core\Kernel\GardeEnvironnement;
 use Blobora\Core\Kernel\Kernel;
 
 /**
@@ -44,7 +44,9 @@ final class FixturesObjets implements CommandeInterface
 
             return 2;
         }
-        if (Environnement::Production === $this->kernel->config()->environnement() && !\in_array('--forcer', $arguments, true)) {
+        // Le portail réel (environnement production, ADR 0043), pas le mode d'exécution : une recette
+        // tourne en mode « prod » et doit pouvoir recevoir des objets de test.
+        if ($this->kernel->conteneur()->get(GardeEnvironnement::class)->environnement()->estProduction() && !\in_array('--forcer', $arguments, true)) {
             $ecrire('Refusé en production : ces objets de test se mêleraient au vrai stock. Ajoutez --forcer si c\'est voulu.');
 
             return 1;
