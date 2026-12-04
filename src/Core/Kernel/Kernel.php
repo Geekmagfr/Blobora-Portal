@@ -124,7 +124,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.24.0';
+    public const VERSION = '1.25.0';
 
     private readonly Container $conteneur;
 
@@ -265,6 +265,7 @@ final class Kernel
             $vues->definirAutorisation(static fn (Utilisateur $u, string $permission): bool => $c->get(Policy::class)->autorise($u, $permission));
             $vues->definirPortail(static fn (): array => $kernel->portail());
             $vues->definirEnvironnement(static fn (): array => $kernel->environnementAffiche());
+            $vues->definirGarde(static fn (): GardeEnvironnement => $c->get(GardeEnvironnement::class));
             $vues->definirAide(static fn (): FournisseurAideInterface => $c->get(FournisseurAideInterface::class));
             $vues->definirLibellesJournal(static fn (): LibellesJournal => $c->get(LibellesJournal::class));
             $vues->definirIcones(static fn (): IconesModules => $c->get(IconesModules::class));

@@ -61,6 +61,19 @@ final class ManifesteTest extends TestCase
         }
     }
 
+    public function testEffetsDeclares(): void
+    {
+        $m = LecteurManifeste::lire((string) json_encode(self::VALIDE + ['effets' => ['service_externe', 'document_officiel', 'service_externe']]), 'essai');
+        self::assertSame(['service_externe', 'document_officiel'], $m->effets);
+
+        try {
+            LecteurManifeste::lire((string) json_encode(self::VALIDE + ['effets' => ['sms']]), 'essai');
+            self::fail('effet inconnu accepté');
+        } catch (ManifesteInvalide $e) {
+            self::assertStringContainsString('effets : « sms » inconnu', implode(' ', $e->erreurs));
+        }
+    }
+
     public function testJsonIllisible(): void
     {
         $this->expectException(ManifesteInvalide::class);
@@ -85,7 +98,7 @@ final class ManifesteTest extends TestCase
         self::assertSame('stock', $stock->id());
         self::assertSame('stock.module.nom', $stock->libelle());
         self::assertSame($stock->manifeste()?->version, $stock->version());
-        self::assertSame('>=1.18 <2', $stock->dependances()['core']);
+        self::assertSame('>=1.24 <2', $stock->dependances()['core']);
         self::assertSame('bénévole', $stock->manifeste()?->vocabulaire['contributeur']['singulier'], 'vocabulaire proposé par le module (§17 bis)');
         self::assertArrayHasKey('caisse', (new ModuleAdherents())->dependances(), 'la dépendance à la Caisse vient du manifeste');
     }

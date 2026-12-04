@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.8.0",
+        "date": "2026-12-04",
+        "notes": "Le panneau Détails indique que, dans une copie d'essai du portail, aucun message n'est publié dans Talk."
+    },
+    {
         "version": "1.7.1",
         "date": "2026-12-04",
         "notes": "Dans une copie d'essai du portail (recette, pré-production…), les messages non publiés dans Talk apparaissent comme « retenus »."

@@ -1,6 +1,6 @@
 {
     "id": "stock",
-    "version": "1.10.0",
+    "version": "1.11.0",
     "nom": "stock.module.nom",
     "description": "stock.module.description",
     "icone": "icone.svg",
@@ -9,7 +9,7 @@
         "url": "https://geekmag.fr"
     },
     "licence": "AGPL-3.0-or-later",
-    "noyau": ">=1.18 <2",
+    "noyau": ">=1.24 <2",
     "contrat": 1,
     "liens": {
         "depot": "https://github.com/Geekmagfr/Blobora-Portal",

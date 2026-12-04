@@ -24,6 +24,7 @@ final class Manifeste
      * @param list<string> $catalogue adresses du catalogue des versions, dans l'ordre
      * @param list<string> $servicesExternes services contactés (transparence, RGPD)
      * @param array<string, array{singulier: string, pluriel: string, un: string}> $vocabulaire termes du noyau que le module propose de remplacer (§17 bis)
+     * @param list<string> $effets effets hors du portail que produit le module (ADR 0043) : valeurs de {@see \Blobora\Core\Domain\Environnement\Effet}
      */
     public function __construct(
         public readonly string $id,
@@ -46,6 +47,7 @@ final class Manifeste
         public readonly ?string $dossier = null,
         public readonly ?string $descriptionLongue = null,
         public readonly array $vocabulaire = [],
+        public readonly array $effets = [],
     ) {
     }
 

@@ -179,7 +179,7 @@ final class ModulesTiersTest extends PortailInstalle
             'appliquée(s), 0 en attente', 'Services extérieurs contactés : Paheko', '<th scope="col">Bénévole</th>'] as $attendu) {
             self::assertStringContainsString($attendu, $page->corps(), $attendu);
         }
-        self::assertStringContainsString('Notes de version <span class="module-details__compte">(9)</span>', $page->corps(), 'notes de version propres au module (phase 44)');
+        self::assertStringContainsString('Notes de version <span class="module-details__compte">(10)</span>', $page->corps(), 'notes de version propres au module (phase 44)');
         self::assertMatchesRegularExpression('#<strong>Version 1\.6\.0</strong> <span class="notes-version__date">\(28/11/2026\)</span> — Devient un module de Blobora#u', $page->corps());
         self::assertStringContainsString('<strong>Version 1.0.0</strong> <span class="notes-version__date">(27/11/2026)</span> — Encaissements numérotés', $page->corps());
         $fragment = $admin->get('/admin/parametres/modules/caisse/details?fragment=1')->corps();

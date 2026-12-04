@@ -13,7 +13,9 @@
     <p class="alerte alerte--alerte">{{ t('caisse.fiche.annule', {date: e.annuleLe|date('d/m/Y H:i'), par: e.annuleParNom ?? '—', motif: e.motifAnnulation}) }}</p>
 {% endif %}
 
-<div class="carte">
+{% set specimen = not effet_autorise('document_officiel') %}
+{% if specimen %}<p class="specimen" role="note">{{ t('core.environnement.specimen') }}</p>{% endif %}
+<div class="carte{{ specimen ? ' carte--specimen' : '' }}"{% if specimen %} data-specimen="{{ t('core.environnement.specimen_court') }}"{% endif %}>
     <dl class="consultation">
         <dt>{{ t('caisse.champs.date') }}</dt><dd>{{ e.date|date('d/m/Y') }}</dd>
         <dt>{{ t('caisse.champs.nature') }}</dt><dd>{{ e.natureLibelle }}</dd>

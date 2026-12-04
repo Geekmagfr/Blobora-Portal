@@ -66,6 +66,7 @@ Le manifeste se lit **sans exécuter le code** du module. La page Modules, le ca
 | `liens` | non | `site`, `depot`, `signaler`, `documentation` ; adresses `https://` |
 | `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 47) |
 | `services_externes` | non | services contactés (`"Paheko"`, `"Nextcloud Talk"`), pour la transparence et `PRIVACY.md` |
+| `effets` | non | effets hors du portail que le module produit : `courriel`, `service_externe`, `document_officiel`, `indexation_publique` (§8). Affichés dans le panneau Détails ; ne donnent aucun droit. Exige `noyau` ≥ 1.25 |
 | `vocabulaire` | non | mots du noyau que votre module propose quand il est actif : `contributeur` et `personne`, chacun avec `singulier`, `pluriel` et `un` (ex. « bénévole », « bénévoles », « un bénévole »). L'administrateur garde le dernier mot (Paramètres › Vocabulaire) |
 | `espace_de_noms`, `cle_publique` | modules tiers | racine PSR-4 et clé de signature de l'auteur (phase 43) |
 
@@ -159,4 +160,28 @@ extensions/<id>/
 
   `signature.json` liste l'empreinte de chaque fichier et porte votre signature. Un fichier ajouté, retiré ou modifié rend le module « Non vérifié ». Donnez votre **clé publique** et son **empreinte** (`php bin/catalogue empreinte`) aux administrateurs, par votre site ou par courriel : en l'approuvant (onglet *Auteurs de confiance*), ils voient votre module « Vérifié ».
 - Exemple complet, utilisé par les tests : `tests/Fixtures/extensions/parrainage/`.
+
+## 8. Environnements : production ou copie d'essai
+
+Un portail déclare dans `var/config.php` s'il est le portail réel (`production`) ou une copie d'essai (`preproduction`, `recette`, `qualification`, `developpement`). Hors production, rien ne doit joindre une vraie personne ni une autre application (`docs/specifications/environnements.md`, ADR 0043).
+
+- **Passez par les services du noyau** : `Courriels::programmer()` (courriels redirigés ou retenus), `EvenementsDiffuses::emettre()` (envois vers d'autres applications retenus). Votre module hérite de la garde sans rien écrire.
+- **Pour un effet que vous produisez vous-même** (appel direct à une API, document officiel), demandez le mode à la garde avant d'agir :
+
+  ```php
+  use Blobora\Core\Domain\Environnement\Effet;
+  use Blobora\Core\Domain\Environnement\ModeEffet;
+  use Blobora\Core\Kernel\GardeEnvironnement;
+
+  match ($garde->mode(Effet::ServiceExterne)) {
+      ModeEffet::Reel => $client->envoyer($ecriture),
+      ModeEffet::Simule => $this->garderPourPlusTard($ecriture), // rien ne part, l'état le montre
+      ModeEffet::Bloque => null,
+  };
+  ```
+
+  Dans un gabarit : `{% if not effet_autorise('document_officiel') %}` pour afficher la mention « SPÉCIMEN » (classes `specimen` et `carte--specimen` du thème).
+- **Ne testez jamais le nom de l'environnement** (`EnvironnementPortail::Production`) ni le mode d'exécution (`app.env`) pour décider d'un effet : une installation peut surcharger chaque effet dans sa configuration. `environnement()->estProduction()` reste permis pour ce qui n'est pas un effet (refuser de créer des données de test sur le portail réel, par exemple).
+- **Déclarez vos effets** dans `module.json` (`effets`) : l'administrateur voit dans le panneau Détails ce qu'ils deviennent dans l'environnement courant.
+- Il n'existe pas d'effet propre à un module : s'il vous en faut un nouveau, il s'ajoute au noyau, avec sa politique.
 
