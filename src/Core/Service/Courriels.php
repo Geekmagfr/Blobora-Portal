@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Blobora\Core\Service;
 
 use Blobora\Core\Domain\Courriel\Courriel;
+use Blobora\Core\Domain\Environnement\Effet;
+use Blobora\Core\Domain\Environnement\ModeEffet;
 use Blobora\Core\Infrastructure\Courriel\TransportInterface;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Kernel\GardeEnvironnement;
+use Blobora\Core\Kernel\Traducteur;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -33,6 +37,8 @@ final class Courriels
         private readonly ReglagesCourriels $reglages,
         private readonly TransportInterface $transport,
         private readonly LoggerInterface $logger,
+        private readonly GardeEnvironnement $garde,
+        private readonly Traducteur $traducteur,
     ) {
     }
 
@@ -70,11 +76,23 @@ final class Courriels
         return $this->aEnvoyer;
     }
 
-    /** @return array{envoyes: int, echecs: int, abandons: int} */
+    /**
+     * Courriel redirigé vers l'adresse de contrôle (environnements.md §6) : objet préfixé
+     * (« [Recette] … »), destinataire d'origine en tête du texte. Le vrai destinataire n'est jamais contacté.
+     */
+    private function redirige(Courriel $courriel, string $controle): Courriel
+    {
+        $prefixe = $this->garde->prefixe($this->traducteur->t($this->garde->environnement()->libelle()));
+        $entete = $this->traducteur->t('core.environnement.courriel_redirige', ['destinataire' => $courriel->destinataire])."\n\n";
+
+        return new Courriel($controle, $prefixe.$courriel->sujet, mb_substr($entete.$courriel->texte, 0, Courriel::CORPS_MAX));
+    }
+
+    /** @return array{envoyes: int, echecs: int, abandons: int, retenus: int} */
     public function envoyerEnAttente(int $limite = 20): array
     {
         $this->aEnvoyer = false;
-        $bilan = ['envoyes' => 0, 'echecs' => 0, 'abandons' => 0];
+        $bilan = ['envoyes' => 0, 'echecs' => 0, 'abandons' => 0, 'retenus' => 0];
         $reglages = $this->reglages->reglages();
         if (!$reglages->actif) {
             return $bilan;
@@ -88,6 +106,9 @@ final class Courriels
             return $bilan;
         }
         $motDePasse = $this->reglages->motDePasse();
+        // Hors production (ADR 0043) : redirigé vers l'adresse de contrôle, ou retenu sans elle.
+        $mode = $this->garde->mode(Effet::Courriel);
+        $controle = $this->garde->courrielControle();
         foreach ($lignes as $ligne) {
             $id = (int) $ligne['id'];
             // Réservation : deux exécutions simultanées n'envoient pas deux fois.
@@ -96,8 +117,19 @@ final class Courriels
             if (1 !== $reserve->rowCount()) {
                 continue;
             }
+            if (ModeEffet::Bloque === $mode || (ModeEffet::Simule === $mode && null === $controle)) {
+                $this->connexion->pdo()->prepare("UPDATE courriels_sortants SET statut = 'retenu', derniere_erreur = :raison WHERE id = :id")
+                    ->execute(['id' => $id, 'raison' => 'retenu : environnement '.$this->garde->environnement()->value.(ModeEffet::Simule === $mode ? ' sans adresse de contrôle' : '')]);
+                ++$bilan['retenus'];
+                $this->logger->info('Courriel n° {id} ({origine}) retenu : environnement {environnement}.', ['id' => $id, 'origine' => $ligne['origine'], 'environnement' => $this->garde->environnement()->value]);
+                continue;
+            }
+            $courriel = new Courriel((string) $ligne['destinataire'], (string) $ligne['sujet'], (string) $ligne['corps']);
+            if (ModeEffet::Simule === $mode && null !== $controle) {
+                $courriel = $this->redirige($courriel, $controle);
+            }
             try {
-                $erreur = $this->transport->envoyer(new Courriel((string) $ligne['destinataire'], (string) $ligne['sujet'], (string) $ligne['corps']), $reglages, $motDePasse);
+                $erreur = $this->transport->envoyer($courriel, $reglages, $motDePasse);
             } catch (\Throwable $e) {
                 $erreur = mb_substr('erreur : '.$e->getMessage(), 0, 255);
             }

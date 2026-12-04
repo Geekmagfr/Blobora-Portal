@@ -25,6 +25,7 @@ final class DonneesInstallationTest extends TestCase
             'db_mot_de_passe' => 'secret',
             'nom_portail' => 'Léognan en transition',
             'fuseau' => 'Europe/Paris',
+            'environnement' => 'production',
             'admin_identifiant' => 'eric',
             'admin_nom' => '',
             'admin_mot_de_passe' => 'une phrase assez longue',

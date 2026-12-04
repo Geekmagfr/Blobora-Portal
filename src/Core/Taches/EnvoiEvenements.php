@@ -42,6 +42,7 @@ final class EnvoiEvenements implements TacheInterface
             RapportTache::nombre($bilan['envoyes'], '', '1 notification envoyée.', '%d notifications envoyées.'),
             RapportTache::nombre($bilan['echecs'], '', '1 envoi en échec, nouvel essai plus tard.', '%d envois en échec, nouvel essai plus tard.'),
             RapportTache::nombre($bilan['abandons'], '', '1 envoi abandonné après plusieurs essais.', '%d envois abandonnés après plusieurs essais.'),
+            RapportTache::nombre($bilan['retenus'], '', '1 envoi retenu (environnement hors production).', '%d envois retenus (environnement hors production).'),
             RapportTache::nombre($purges, '', '1 ancien envoi effacé.', '%d anciens envois effacés.'),
         ]);
 

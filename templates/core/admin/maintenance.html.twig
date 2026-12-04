@@ -19,6 +19,55 @@
     </dl>
 </section>
 
+{% set env = environnement %}
+<section class="carte{{ not env.declare or env.traces_en_production ? ' carte--alerte' : '' }}" id="environnement" aria-labelledby="titre-environnement">
+    <h2 id="titre-environnement">{{ t('core.environnement.maintenance.titre') }}</h2>
+    <p>{{ t('core.environnement.maintenance.actuel', {environnement: t(env.environnement.libelle())}) }}
+        {% if env.controle %} {{ t('core.environnement.maintenance.controle', {adresse: env.controle}) }}{% endif %}</p>
+    {% if not env.declare %}
+        <div class="alerte alerte--alerte" role="alert">
+            <p>{{ t('core.environnement.maintenance.non_declare') }}</p>
+            {% if env.modifiable %}
+                <p><a class="bouton" href="/mise-a-jour"><span aria-hidden="true">✔</span> {{ t('core.environnement.maintenance.declarer') }}</a></p>
+            {% else %}
+                <p>{{ t('core.environnement.maintenance.ligne') }}</p>
+                <p><code class="code-copiable">{{ env.exemple }}</code></p>
+            {% endif %}
+            <p class="note">{{ t('core.environnement.maintenance.console') }} <code>{{ env.commande }}</code></p>
+        </div>
+    {% endif %}
+    {% if env.traces_en_production %}<p class="alerte alerte--alerte" role="alert">{{ t('core.environnement.maintenance.traces') }}</p>{% endif %}
+    <table class="tableau">
+        <caption class="visuellement-cache">{{ t('core.environnement.maintenance.politique') }}</caption>
+        <thead><tr><th scope="col">{{ t('core.environnement.maintenance.effet') }}</th><th scope="col">{{ t('core.environnement.maintenance.mode') }}</th></tr></thead>
+        <tbody>
+            {% for ligne in env.effets %}
+                <tr>
+                    <th scope="row">{{ t(ligne.effet.libelle()) }}</th>
+                    <td>{{ t(ligne.mode.libelle()) }}
+                        {%- if env.surcharges[ligne.effet.value] is defined %}
+                            {%- set s = env.surcharges[ligne.effet.value] %}
+                            <br><span class="pastille{{ s.relache ? ' pastille--alerte' : '' }}">{{ t('core.environnement.maintenance.surcharge', {defaut: t(s.defaut.libelle())}) }}</span>
+                        {%- endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% set retenus = env.retenus %}
+    {% if retenus.courriels + retenus.evenements > 0 %}
+        <h3>{{ t('core.environnement.retenus.titre') }}</h3>
+        <p>{{ t('core.environnement.retenus.resume', {courriels: retenus.courriels, evenements: retenus.evenements}) }}</p>
+        <ul class="liste">
+            {% for r in retenus.liste %}<li>{{ t('core.environnement.retenus.types.' ~ r.type) }} — <code>{{ r.origine }}</code> — {{ r.cree_le|date('d/m/Y H:i') }}</li>{% endfor %}
+        </ul>
+        <form method="post" action="/admin/maintenance/envois-retenus/abandonner">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('core.environnement.retenus.abandonner') }}</button>
+        </form>
+    {% endif %}
+    <p class="note">{{ t('core.environnement.maintenance.aide') }}</p>
+</section>
+
 <section class="carte" id="controles" aria-labelledby="titre-controles">
     <h2 id="titre-controles">{{ t('core.entretien.controles.titre') }}</h2>
     <p class="note">{{ t('core.entretien.controles.explication') }}</p>

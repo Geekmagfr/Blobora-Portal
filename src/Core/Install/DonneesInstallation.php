@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Install;
 
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /**
@@ -30,6 +31,7 @@ final class DonneesInstallation
         public readonly string $adminMotDePasse,
         public readonly array $modules,
         public readonly bool $demo,
+        public readonly EnvironnementPortail $environnement,
     ) {
     }
 
@@ -58,6 +60,12 @@ final class DonneesInstallation
             $erreurs['fuseau'] = 'core.installation.erreurs.fuseau_inconnu';
         }
 
+        // Environnement du portail (ADR 0043) : choix explicite, jamais présélectionné.
+        $environnement = EnvironnementPortail::tryFrom($texte('environnement'));
+        if (null === $environnement) {
+            $erreurs['environnement'] = 'core.installation.erreurs.environnement';
+        }
+
         $identifiant = $texte('admin_identifiant');
         $nom = $texte('admin_nom');
         $motDePasse = \is_string($saisie['admin_mot_de_passe'] ?? null) ? $saisie['admin_mot_de_passe'] : '';
@@ -84,7 +92,7 @@ final class DonneesInstallation
             }
         }
 
-        if ([] !== $erreurs) {
+        if ([] !== $erreurs || null === $environnement) {
             return [null, $erreurs];
         }
 
@@ -101,6 +109,7 @@ final class DonneesInstallation
             $motDePasse,
             array_values(array_unique($modules)),
             \in_array($saisie['demo'] ?? null, ['1', 'on', true], true),
+            $environnement,
         ), []];
     }
 

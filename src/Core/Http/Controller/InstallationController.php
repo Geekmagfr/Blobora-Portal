@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Blobora\Core\Http\Controller;
 
 use Blobora\Core\Domain\Catalogue\CatalogueRefuse;
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Domain\MiseAJour\EchecMiseAJour;
 use Blobora\Core\Install\DemoApresInstallation;
 use Blobora\Core\Install\DonneesInstallation;
@@ -29,7 +30,7 @@ use Blobora\Core\Service\MiseAJour\InstallationModules;
 final class InstallationController
 {
     /** Champs réaffichés après un aller-retour (les mots de passe administrateur ne le sont jamais). */
-    private const CHAMPS_CONSERVES = ['db_hote', 'db_port', 'db_base', 'db_utilisateur', 'db_mot_de_passe', 'nom_portail', 'fuseau', 'admin_identifiant', 'admin_nom', 'modules', 'demo', 'telecharger'];
+    private const CHAMPS_CONSERVES = ['db_hote', 'db_port', 'db_base', 'db_utilisateur', 'db_mot_de_passe', 'nom_portail', 'fuseau', 'admin_identifiant', 'admin_nom', 'modules', 'demo', 'telecharger', 'environnement'];
 
     public function __construct(
         private readonly Vues $vues,
@@ -176,6 +177,7 @@ final class InstallationController
             ),
             'distants' => $distants,
             'fuseaux' => \DateTimeZone::listIdentifiers(\DateTimeZone::EUROPE),
+            'environnements' => array_map(static fn (EnvironnementPortail $e): string => $e->value, EnvironnementPortail::cases()),
             'jeton' => $jeton,
             'champ_jeton' => JetonFormulaire::CHAMP,
             'mot_de_passe_minimum' => DonneesInstallation::MOT_DE_PASSE_MINIMUM,

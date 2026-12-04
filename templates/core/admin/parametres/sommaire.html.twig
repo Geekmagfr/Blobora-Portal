@@ -15,6 +15,17 @@
     {% endfor %}
 </ul>
 
+{% set env = environnement() %}
+{% if env is not null %}
+    <section class="carte" aria-labelledby="titre-environnement">
+        <h2 id="titre-environnement">{{ t('core.environnement.parametres.titre') }}</h2>
+        <p>{{ t('core.environnement.parametres.valeur', {environnement: env.libelle}) }}{% if not env.declare %} {{ t('core.environnement.parametres.non_declare') }}{% endif %}</p>
+        <p class="note">{{ t('core.environnement.parametres.lecture_seule') }}
+            {%- set aide_environnement = aide_url('core.administration.environnement') %}
+            {%- if aide_environnement %} <a href="{{ aide_environnement }}">{{ t('core.environnement.parametres.aide') }}</a>{% endif %}</p>
+    </section>
+{% endif %}
+
 <section class="carte etat-taches" aria-labelledby="titre-etat-taches">
     <h2 id="titre-etat-taches">{{ t('core.parametres.taches_resume.titre') }}</h2>
     {% if taches.quand is null %}

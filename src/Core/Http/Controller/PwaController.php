@@ -36,7 +36,15 @@ final class PwaController
     {
         $nom = $this->kernel->portail()['nom'] ?? null;
         $nom = \is_string($nom) && '' !== $nom ? $nom : 'Blobora';
-        $court = mb_strlen($nom) <= 12 ? $nom : rtrim(mb_substr($nom, 0, 11)).'…';
+        // Hors production, l'application installée porte le nom de l'environnement (ADR 0043) :
+        // celle de la recette ne se confond pas avec celle du portail réel sur un téléphone.
+        $environnement = $this->kernel->environnementAffiche();
+        if (!$environnement['production']) {
+            $nom = $environnement['prefixe'].$nom;
+            $court = mb_strlen($environnement['libelle']) <= 12 ? $environnement['libelle'] : rtrim(mb_substr($environnement['libelle'], 0, 11)).'…';
+        } else {
+            $court = mb_strlen($nom) <= 12 ? $nom : rtrim(mb_substr($nom, 0, 11)).'…';
+        }
 
         return Response::json([
             'name' => $nom,

@@ -1,0 +1,9 @@
+{#- Bandeau de l'environnement hors production (docs/specifications/environnements.md §7) :
+    non masquable, au-dessus de l'en-tête ; rappelle les protections relâchées par la configuration. -#}
+{% if env is not null and not env.production %}
+    <p class="bandeau-environnement bandeau-environnement--{{ env.couleur }}" role="note">
+        <strong>{{ t('core.environnement.bandeau', {environnement: env.libelle}) }}</strong>
+        {{- ' ' }}{{ t('core.environnement.bandeau_aide') }}
+        {%- for relachement in env.relachements %} <span class="bandeau-environnement__relache">{{ relachement }}</span>{% endfor %}
+    </p>
+{% endif %}

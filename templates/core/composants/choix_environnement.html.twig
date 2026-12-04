@@ -1,0 +1,13 @@
+{#- Choix de l'environnement (docs/specifications/environnements.md §3.1) : assistant d'installation
+    et écran de mise à jour. Aucun choix présélectionné. Variables : valeur, erreur, environnements. -#}
+<fieldset class="champ choix-environnement{{ erreur ? ' champ--erreur' : '' }}" aria-describedby="choix-environnement-aide">
+    <legend>{{ t('core.environnement.choix.libelle') }}</legend>
+    <p class="champ__aide" id="choix-environnement-aide">{{ t('core.environnement.choix.aide') }}</p>
+    {% for code in environnements %}
+        <label class="case choix-environnement__option">
+            <input type="radio" name="environnement" value="{{ code }}" required{% if valeur == code %} checked{% endif %}>
+            <span><strong>{{ t('core.environnement.noms.' ~ code) }}</strong> — {{ t('core.environnement.descriptions.' ~ code) }}</span>
+        </label>
+    {% endfor %}
+    {% if erreur %}<p class="champ__erreur">{{ t(erreur) }}</p>{% endif %}
+</fieldset>

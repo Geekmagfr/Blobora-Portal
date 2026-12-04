@@ -1,6 +1,6 @@
 {
     "id": "messagerie",
-    "version": "1.7.0",
+    "version": "1.7.1",
     "nom": "messagerie.module.nom",
     "description": "messagerie.module.description",
     "icone": "icone.svg",

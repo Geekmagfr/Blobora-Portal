@@ -18,6 +18,8 @@
         <div><dt>{{ t('core.a_propos.licence') }}</dt><dd>{{ licence }} — {{ t('core.a_propos.licence_explication') }}</dd></div>
         {% if source %}<div><dt>{{ t('core.a_propos.source') }}</dt><dd><a href="{{ source }}">{{ source }}</a></dd></div>{% endif %}
         <div><dt>{{ t('core.a_propos.php') }}</dt><dd>{{ php }}</dd></div>
+        {%- set env = environnement() %}
+        {% if env is not null and utilisateur and peut('core.entretien.gerer') %}<div><dt>{{ t('core.environnement.parametres.titre') }}</dt><dd>{{ env.libelle }}</dd></div>{% endif %}
     </dl>
     <p><a class="bouton bouton--secondaire" href="/a-propos/changelog"><span aria-hidden="true">📜</span> {{ t('core.a_propos.changelog') }}</a></p>
 </section>

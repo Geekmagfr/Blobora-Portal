@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{#- Étape « Environnement de ce portail » de l'écran de mise à jour (docs/specifications/environnements.md §3.1). -#}
+{% block titre %}{{ t('core.environnement.etape.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit">
+    <h1>{{ t('core.environnement.etape.titre') }}</h1>
+    <section class="carte information-environnement" aria-labelledby="titre-nouveau">
+        <h2 id="titre-nouveau">{{ t('core.environnement.etape.nouveau') }}</h2>
+        <p>{{ t('core.environnement.etape.explication') }}</p>
+        <p>{{ t('core.environnement.etape.essai') }}</p>
+        <p><strong>{{ t('core.environnement.etape.production') }}</strong></p>
+        <p class="note">{{ t('core.environnement.etape.fichier') }}</p>
+    </section>
+    {% if not modifiable %}<p class="alerte alerte--info">{{ t('core.environnement.etape.non_modifiable') }}</p>{% endif %}
+    {% if erreurs.identification is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.identification) }}</p>{% endif %}
+    <form method="post" action="/mise-a-jour/environnement" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/choix_environnement.html.twig' with {valeur: saisie.environnement, erreur: erreurs.environnement ?? null, environnements: environnements} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'courriel_controle', libelle: 'core.environnement.controle.libelle', aide: 'core.environnement.controle.aide', type: 'email', requis: false, valeur: saisie.courriel_controle, erreur: erreurs.courriel_controle ?? null, autocomplete: 'email'} only %}
+        <p class="note">{{ t('core.mise_a_jour.identification') }}</p>
+        {% include 'composants/champ.html.twig' with {nom: 'identifiant', libelle: 'core.connexion.identifiant', valeur: saisie.identifiant, autocomplete: 'username'} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'core.connexion.mot_de_passe', type: 'password', autocomplete: 'current-password'} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">✔</span> {{ t(en_attente > 0 ? 'core.environnement.etape.continuer' : 'core.environnement.etape.enregistrer') }}</button>
+    </form>
+</div>
+{% endblock %}

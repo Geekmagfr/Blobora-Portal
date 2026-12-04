@@ -1,6 +1,6 @@
 # Environnement du portail — production, pré-production, recette, qualification, développement
 
-État : **décisions d'Eric du 04/12/2026 intégrées (§2) ; à valider dans la pull request de la phase 57**. Composant : **noyau**. ADR : **0043 « Environnement du portail déclaré par l'installation »**.
+État : **validée (phase 57) ; mise à jour à la réalisation de la phase 58 (§4, §4 bis, §5.3)**. Composant : **noyau**. ADR : **0043 « Environnement du portail déclaré par l'installation »**.
 
 ---
 
@@ -32,7 +32,7 @@
 | Détection d'une copie de la production | **Reportée** après la phase 59 (§9) | 04/12 (Eric) |
 | Mode démo | **Indépendant** : la démo concerne les données, l'environnement concerne l'installation. Leurs règles ne changent pas | 04/12 |
 | API publique | `/api/v1/public/sante` **n'expose pas** l'environnement | 04/12 |
-| Mode d'exécution `app.env` existant | **Conservé, séparé et renommé** `ModeExecution` dans le code (§4 bis). Détail technique sans effet visible, à valider dans la PR | proposé à la rédaction |
+| Mode d'exécution `app.env` existant | **Conservé tel quel et séparé** ; la nouvelle notion s'appelle `EnvironnementPortail` (§4 bis). Révisé à la phase 58 : renommer l'enum existante aurait cassé les versions déjà publiées des modules officiels qui l'utilisent | phase 58 |
 
 ---
 
@@ -98,7 +98,7 @@ Les portails installés avant cette fonction ont un `var/config.php` **sans la c
 **Écriture du fichier.**
 
 - `var/config.php` est réécrit par **le même générateur que l'installateur**, en conservant toutes les valeurs existantes (vérifié en relisant le fichier écrit et en comparant les valeurs avant de remplacer l'original).
-- Une copie de l'original est gardée dans `var/config.php.avant-environnement`. L'écriture est atomique : fichier temporaire, puis renommage. Les droits restent `600`.
+- Une copie de l'original est gardée dans `var/config.php.avant-environnement` (droits `600`). L'écriture est atomique : fichier temporaire, puis renommage ; le fichier garde ses droits.
 - Le choix est journalisé (`core.journal.types.environnement_declare`, avec l'auteur).
 
 **Repli si le fichier n'est pas modifiable** (droits de l'hébergement) :
@@ -112,14 +112,16 @@ Les portails installés avant cette fonction ont un `var/config.php` **sans la c
 - les migrations passent normalement ; le portail est considéré comme production, avec le même avertissement dans Maintenance et le même « À faire » ;
 - une commande `bin/console environnement:declarer <nom> [--courriel-controle=…]` écrit la clé avec les mêmes règles d'écriture ; elle refuse de remplacer une clé existante sans `--forcer` ; `deploy.sh` rappelle de la lancer si la clé manque.
 
+**Réalisation (phase 58)** : l'étape est servie par `/mise-a-jour` (formulaire posté vers `/mise-a-jour/environnement`, identifiant et mot de passe d'un administrateur, comme l'écran de mise à jour). Elle est proposée dès que la clé manque, avec ou sans migration en attente ; l'« À faire » et la page Maintenance y mènent. Après une mise à jour depuis l'interface (ADR 0040), c'est l'« À faire » de l'accueil qui amène l'administrateur à cette étape. Le repli ajoute un lien `/mise-a-jour?environnement=plus-tard`, qui passe l'étape pour cette fois.
+
 **Exception à « jamais depuis le web »** : elle se limite à cette déclaration initiale, quand la clé est absente. Une fois la clé présente, aucun écran ne permet de la modifier.
 
-## 4. L'enum `Environnement`
+## 4. L'enum `EnvironnementPortail`
 
-`src/Core/Kernel/Environnement.php` (le nom est libéré par le renommage du §4 bis) :
+`src/Core/Domain/Environnement/EnvironnementPortail.php`, avec `Effet`, `ModeEffet` et `Politique` dans le même dossier :
 
 ```php
-enum Environnement: string
+enum EnvironnementPortail: string
 {
     case Production    = 'production';
     case Preproduction = 'preproduction';
@@ -136,11 +138,11 @@ enum Environnement: string
 
 Libellés français : Production, Pré-production, Recette, Qualification, Développement.
 
-Disponible dans le conteneur, et dans Twig par la fonction `environnement()`.
+Dans Twig, la fonction `environnement()` donne un tableau pour la mise en page (code, libellé, `production`, `declare`, couleur, préfixe, protections relâchées) ; `null` si le portail n'a pas démarré.
 
 `estProduction()` et `estDeveloppement()` existent pour l'affichage et pour les rares cas sans effet externe. **Ne pas s'en servir pour décider d'un effet** : on passe par la garde (§5).
 
-`Config` expose aussi `environnementDeclare(): bool`, faux quand la clé manque (portail considéré comme production, §3.1), pour l'avertissement de Maintenance et l'« À faire ».
+`GardeEnvironnement::declare()` est faux quand la clé manque sur un portail réel (portail considéré comme production, §3.1) : avertissement de Maintenance, « À faire », étape de l'écran de mise à jour.
 
 ## 4 bis. Relation avec le mode d'exécution `app.env`
 
@@ -150,15 +152,15 @@ Le noyau a déjà une enum `Blobora\Core\Kernel\Environnement` (`prod`, `dev`, `
 - en `test` (PHPUnit) : les transports enregistrés `ClientHttpEnregistre` et `TransportEnregistre`, sans réseau, et le traitement des images ;
 - hors `prod` : les adresses de retour en HTTP du fournisseur d'identité (`Emetteur`) et un Paheko local en HTTP (`PasserellePaheko`), pour les essais sur un poste.
 
-Décision (technique, à valider dans la PR) :
+Décision (révisée à la phase 58) :
 
-- l'enum existante est **renommée `ModeExecution`** (`Production`, `Developpement`, `Test`) et `Config::environnement()` devient `Config::modeExecution()`. Les valeurs de `app.env` ne changent pas, aucune configuration n'est à modifier. Elle garde **tout** ce qu'elle commande aujourd'hui, y compris l'affichage des erreurs, qui n'est donc **pas** un effet de la garde ;
-- le nom `Environnement` est réutilisé pour la notion de cette spécification ;
+- l'enum existante **garde son nom et son code** (`Blobora\Core\Kernel\Environnement`, `Config::environnement()`) : les modules officiels déjà publiés l'utilisent, et une version installée d'un module ne doit pas casser avec un noyau plus récent. Elle est documentée comme « mode d'exécution » et garde **tout** ce qu'elle commande, y compris l'affichage des erreurs, qui n'est donc **pas** un effet de la garde ;
+- la notion de cette spécification s'appelle **`EnvironnementPortail`** (§4) ;
 - les deux notions restent **indépendantes**, avec trois règles de cohérence :
-  - clé `environnement` absente et `app.env` = `dev` : l'environnement vaut `developpement`, sans question ni avertissement (un poste de développement est déjà déclaré comme tel) ;
-  - clé absente et `app.env` = `test` : `developpement` ; les tests fixent l'environnement dont ils ont besoin ;
+  - clé `environnement` absente et `app.env` = `dev` : l'environnement vaut `developpement`, considéré comme déclaré (un poste de développement l'est déjà) ;
+  - clé absente et `app.env` = `test` : politique de **production**, considérée comme déclarée, pour que les tests existants gardent leur comportement ; les nouveaux tests fixent l'environnement dont ils ont besoin (`PORTAIL_ENVIRONNEMENT`) ;
   - environnement `production` avec `app.env` = `dev` : accepté, mais signalé en avertissement dans Maintenance (« traces d'erreur affichées en production ») ;
-- `bin/console` de chargement des données d'essai du Stock (`FixturesObjets`), qui refuse aujourd'hui de tourner en mode `prod`, refuse désormais en **environnement** `production` : c'est bien le portail réel qu'il faut protéger.
+- les données d'essai du Stock (`FixturesObjets`), qui refusent aujourd'hui de tourner en mode `prod`, refuseront en **environnement** `production` (phase 59).
 
 ## 5. La garde des effets
 
@@ -183,13 +185,18 @@ La liste n'est **pas fermée** : on ajoute un effet au noyau dès qu'un module e
 
 ### 5.3. Service `GardeEnvironnement`
 
+Classe finale `Blobora\Core\Kernel\GardeEnvironnement`, construite une fois au démarrage par `GardeEnvironnement::depuisConfig()` et injectée par le conteneur :
+
 ```php
-interface GardeEnvironnement
+final class GardeEnvironnement
 {
     public function environnement(): Environnement;
     public function mode(Effet $effet): ModeEffet;
     public function autorise(Effet $effet): bool;     // mode === REEL
     public function surcharges(): array;               // pour Maintenance et le bandeau
+    public function relachements(): array;             // protections relâchées hors production
+    public function courrielControle(): ?string;
+    public function declare(): bool;
 }
 ```
 
@@ -241,7 +248,7 @@ Hors production, **sur toutes les pages** (y compris connexion, installation, ma
 - **Maintenance**, nouvelle section « Environnement » :
   - environnement et politique appliquée, effet par effet ;
   - surcharges, signalées en avertissement quand elles relâchent une protection hors production ;
-  - envois externes retenus (§6), avec **Abandonner** ;
+  - envois externes retenus (§6), avec **Abandonner les envois retenus** (tous à la fois, journalisé) ;
   - avertissement « environnement non déclaré, considéré comme production », avec la ligne à ajouter (§3.1) ;
   - avertissement « traces d'erreur affichées en production » (§4 bis).
 - **Accueil** : « À faire » de l'administrateur tant que l'environnement n'est pas déclaré.
@@ -264,7 +271,7 @@ Hors production, **sur toutes les pages** (y compris connexion, installation, ma
 - Le guide `DEVELOPPER_UN_MODULE.md` gagne une section « Environnements » :
   - passer par les services du noyau (courriel, boîte d'envoi, PDF) pour hériter de la garde sans rien écrire ;
   - sinon, appeler `GardeEnvironnement::mode()` avant l'effet et traiter les trois modes ;
-  - ne jamais tester `Environnement::Production` (ni `ModeExecution`) pour décider d'un effet.
+  - ne jamais tester `EnvironnementPortail::Production` (ni le mode d'exécution `app.env`) pour décider d'un effet.
 - Pas de changement de `contrat` : `effets` est un champ facultatif du manifeste, et `GardeEnvironnement` un service de plus.
 
 ## 11. Mise à niveau des composants existants
@@ -274,9 +281,9 @@ Hors production, **sur toutes les pages** (y compris connexion, installation, ma
 | Noyau — courriels (phase 54) | `COURRIEL` | redirection et journalisation à l'envoi depuis `courriels_sortants` |
 | Noyau — événements diffusés | `SERVICE_EXTERNE` | état `retenu` dans la boîte d'envoi, liste dans Maintenance |
 | Noyau — pages publiques | `INDEXATION_PUBLIQUE` | `X-Robots-Tag`, `robots.txt` |
-| Noyau — mode d'exécution | — | renommage `Environnement` → `ModeExecution` (§4 bis), sans changement de comportement |
+| Noyau — mode d'exécution | — | aucun changement (§4 bis) |
 | Noyau — mise à jour, installateur, console | — | étape « Environnement de ce portail », générateur de `var/config.php` partagé, `environnement:declarer`, rappel dans `deploy.sh` |
-| Messagerie (Talk) | `SERVICE_EXTERNE` | aucun changement de code si elle passe par la boîte d'envoi ; `effets` dans le manifeste |
+| Messagerie (Talk) | `SERVICE_EXTERNE` | aucun changement de code (elle passe par la boîte d'envoi) ; libellé « Retenue » de la liste des envois (phase 58, module 1.7.1) ; `effets` dans le manifeste (phase 59) |
 | Caisse — passerelle Paheko | `SERVICE_EXTERNE` | appel à la garde avant chaque envoi ; un envoi retenu reste « à envoyer » dans `caisse_envois`, sans doublon une fois en production |
 | Caisse — pièces | `DOCUMENT_OFFICIEL` | filigrane SPÉCIMEN sur les pièces et exports |
 | Stock | — | `FixturesObjets` refuse en environnement `production` (§4 bis) |
@@ -287,7 +294,8 @@ Chaque composant modifié passe à sa version mineure suivante.
 ## 12. Journal et traçabilité
 
 - `core.journal.types.environnement_declare` : déclaration initiale depuis l'écran Mettre à jour ou par `environnement:declarer`, avec l'auteur.
-- `core.journal.types.environnement_change` : le noyau constate, au démarrage, que l'environnement déclaré diffère du dernier connu de la base.
+- `core.journal.types.environnement_change` : le noyau constate, après la réponse d'une requête qui a lu les paramètres, que l'environnement déclaré diffère du dernier connu de la base (`parametres.environnement.dernier`).
+- `core.journal.types.envois_retenus_abandonnes` : un administrateur abandonne les envois retenus (Maintenance).
 - Les courriels redirigés et les envois retenus vont au **journal technique** (`var/logs`), pas au journal métier.
 
 ## 13. Tests
@@ -302,14 +310,14 @@ Chaque composant modifié passe à sa version mineure suivante.
   - en recette, un objet confié produit un événement `retenu`, aucune requête vers Talk ;
   - le bandeau est présent, dans la bonne couleur, sur toutes les pages hors production et absent en production ;
   - `/api/v1/public/sante` ne contient pas l'environnement ;
-  - les tests existants passent sans modification de comportement après le renommage en `ModeExecution`.
+  - les tests existants passent sans modification de comportement (mode `test` sans clé : politique de production).
 
 ## 14. Découpage en phases
 
 | Phase | Branche | Contenu | Critère de sortie | Version |
 |---|---|---|---|---|
 | 57 | `phase-57-specification-environnements` | Ce document, ADR 0043, `ROADMAP.md`, `ARCHITECTURE.md §1`, `SPECIFICATION.md` (§22.6) | Validé par Eric | doc |
-| 58 | `phase-58-environnements-noyau` | Renommage `ModeExecution` ; clé `environnement` de `var/config.php` et variables `PORTAIL_ENVIRONNEMENT*` ; enum, `GardeEnvironnement` ; installateur, étape de l'écran Mettre à jour avec son message d'information, `environnement:declarer`, rappel dans `deploy.sh` ; bandeau et préfixes ; Paramètres, Maintenance, « À faire » ; courriels redirigés, boîte d'envoi `retenu`, `noindex` ; article d'aide | Mise à jour du VPS : l'environnement est déclaré en recette ; aucun courriel ni message Talk ne sort ; bandeau bleu visible partout. Un portail déclaré « Production » se comporte comme avant | mineure suivante du noyau |
+| 58 | `phase-58-environnements-noyau` | Clé `environnement` de `var/config.php` et variables `PORTAIL_ENVIRONNEMENT*` ; enum, `GardeEnvironnement` ; installateur, étape de l'écran Mettre à jour avec son message d'information, `environnement:declarer`, rappel dans `deploy.sh` ; bandeau et préfixes ; Paramètres, Maintenance, « À faire » ; courriels redirigés, boîte d'envoi `retenu`, `noindex` ; article d'aide | Mise à jour du VPS : l'environnement est déclaré en recette ; aucun courriel ni message Talk ne sort ; bandeau bleu visible partout. Un portail déclaré « Production » se comporte comme avant | mineure suivante du noyau |
 | 59 | `phase-59-environnements-modules` | Champ `effets` des manifestes et `modules:verifier`, panneau Détails, passerelle Paheko, filigrane SPÉCIMEN de la Caisse, `FixturesObjets`, section du guide `DEVELOPPER_UN_MODULE.md` | Encaissement en recette jamais transmis à Paheko ; pièce de caisse en filigrane ; Détails indique le comportement de chaque module | mineure suivante du noyau et des modules touchés |
 | plus tard | à placer | Détection d'une copie (§9) | Base de production restaurée sous une autre adresse : courriels et services externes retenus jusqu'à confirmation | — |
 
@@ -325,4 +333,4 @@ Chaque composant modifié passe à sa version mineure suivante.
 
 Aucune question fonctionnelle. Décisions d'Eric du 04/12/2026 : identifiants sans accent ; courriels redirigés en pré-production ; détection de copie reportée ; bandeaux orange, bleu et violet ; portail existant sans la clé → demande unique à l'écran Mettre à jour avec un message d'information explicatif, repli sur « production » si `var/config.php` n'est pas modifiable.
 
-Point technique à valider dans la PR : la séparation et le renommage du mode d'exécution `app.env` (§4 bis).
+Phase 58 : le mode d'exécution `app.env` garde son nom ; la nouvelle notion s'appelle `EnvironnementPortail` (§4 bis).

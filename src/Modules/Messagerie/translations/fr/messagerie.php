@@ -110,6 +110,7 @@ return [
             'attente' => 'En attente ({tentatives} essai(s))',
             'envoye' => 'Publiée',
             'abandonne' => 'Abandonnée après {tentatives} essai(s)',
+            'retenu' => 'Retenue (environnement hors production)',
         ],
     ],
     'actions' => [

@@ -45,6 +45,7 @@ final class EnvoiCourriels implements TacheReseauInterface
             RapportTache::nombre($bilan['envoyes'], '', '1 courriel envoyé.', '%d courriels envoyés.'),
             RapportTache::nombre($bilan['echecs'], '', '1 courriel en échec, nouvel essai plus tard.', '%d courriels en échec, nouvel essai plus tard.'),
             RapportTache::nombre($bilan['abandons'], '', '1 courriel abandonné après plusieurs essais.', '%d courriels abandonnés après plusieurs essais.'),
+            RapportTache::nombre($bilan['retenus'], '', '1 courriel retenu (environnement hors production).', '%d courriels retenus (environnement hors production).'),
             RapportTache::nombre($purges, '', '1 ancien courriel effacé.', '%d anciens courriels effacés.'),
         ]);
 

@@ -1,6 +1,6 @@
 # ADR 0043 — Environnement du portail déclaré par l'installation
 
-- **Statut :** proposé (phase 57, décisions d'Eric du 04/12/2026)
+- **Statut :** accepté (phase 57, décisions d'Eric du 04/12/2026) ; réalisé et précisé en phase 58
 - **Date :** 4 décembre 2026
 - **Spécification :** `docs/specifications/environnements.md`
 
@@ -28,7 +28,7 @@ Option 4, et (c) pour les portails existants.
 - Le noyau définit les types d'effet (`COURRIEL`, `SERVICE_EXTERNE`, `DOCUMENT_OFFICIEL`, `INDEXATION_PUBLIQUE`) et une politique par défaut pour 4 familles d'environnements (recette et qualification partagent la leur), en mode réel, simulé ou bloqué. Les courriels sont redirigés vers une adresse de contrôle en pré-production, recette et qualification.
 - Les services du noyau (courriel, boîte d'envoi, PDF) appliquent la garde eux-mêmes. Un module ne la consulte que pour un effet qu'il produit sans eux.
 - Hors production : bandeau permanent (orange en pré-production, bleu en recette et qualification, violet en développement) et préfixe du titre et du nom de la PWA.
-- Le mode d'exécution `app.env` reste séparé : l'enum existante devient `ModeExecution` et garde tout ce qu'elle commande (traces, Twig, transports de test, HTTP local). Clé absente et `app.env` = `dev` ou `test` : environnement `developpement`.
+- Le mode d'exécution `app.env` reste séparé et garde son nom (`Kernel\Environnement`) et tout ce qu'il commande (traces, Twig, transports de test, HTTP local) ; la nouvelle notion s'appelle `EnvironnementPortail`. Renommer l'enum existante aurait cassé les versions publiées des modules officiels qui l'utilisent. Clé absente : `developpement` en mode `dev`, politique de production en mode `test` (comportement des tests inchangé).
 - Détection d'une base copiée depuis la production : reportée à une phase ultérieure.
 
 ## Conséquences
@@ -38,5 +38,5 @@ Option 4, et (c) pour les portails existants.
 - Un nouveau module hérite de la protection en passant par les services du noyau. Le champ facultatif `effets` de `module.json` documente ce qu'il produit, sans changer le contrat de module.
 - Un nouveau type d'effet s'ajoute dans le noyau, avec sa ligne de politique. Les modules ne créent pas les leurs.
 - La boîte d'envoi des événements gagne l'état `retenu`. Le service de courriel gagne la redirection. L'installateur et l'écran de mise à jour partagent le générateur de `var/config.php`.
-- Le renommage `Environnement` → `ModeExecution` touche une quinzaine de fichiers, sans changement de comportement.
+- Deux enums voisines (`Kernel\Environnement`, mode d'exécution ; `EnvironnementPortail`) : leurs commentaires renvoient l'une à l'autre.
 - Changer d'environnement une fois déclaré demande un accès aux fichiers, ce qui est voulu.
