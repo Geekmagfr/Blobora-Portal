@@ -605,6 +605,47 @@ id, tiers_id FK, tarif_id FK, montant_centimes, paye_le (date de l'encaissement)
 
 ---
 
+## 20. Module Vêtement (préfixe `vetement_`, phase 55, `modules/vetement/SPECIFICATION.md`)
+
+Toutes les tables portent `is_demo`. Les foyers et les personnes sont des **comptes du noyau** (`utilisateurs.id`, clé étrangère) ; le module ne lit jamais les tables du noyau : il passe par `UtilisateurDepot`, `PhotoService`, `JournalWriter`, `Courriels`.
+
+#### `vetement_foyers` (`vetement/0001`)
+utilisateur_id PK FK, couleur CHAR(7) (palette fixe, contraste ≥ 4,5 avec le blanc), actif, version, cree_le, modifie_le. Un foyer désactivé reste lié à ses vêtements, il quitte seulement les listes de choix.
+
+#### `vetement_enfants` et `vetement_enfants_foyers` (`vetement/0001`)
+id, prenom (50), date_naissance NULL (jamais publique ; sert à l'âge affiché), actif, version. Liaison enfant ↔ foyers (FK des deux côtés, suppression en cascade côté enfant).
+
+#### `vetement_valeurs` (`vetement/0001`)
+Listes administrées : liste ENUM(categorie, taille, age, marque, couleur, etat), libelle (80), grille (catégorie : vetements, pointures, aucune ; taille : vetements, pointures), portee (la grille pour une taille, vide sinon), ordre, actif, version.
+- **UNIQUE(liste, portee, libelle)** (insensible à la casse par la collation) ; vides au départ.
+- Une valeur utilisée se masque (`actif = 0`), elle ne se supprime pas ; la grille d'une taille utilisée ne change plus.
+
+#### `vetement_vetements` (`vetement/0001`)
+id, code CHAR(10) UNIQUE (`[A-Za-z0-9]{10}`, lien court `/v/{code}`), nom NULL, enfant_id FK, proprietaire_id et localisation_id FK `utilisateurs` (NULL possible), categorie_id FK, taille/age/marque/couleur/etat_id FK NULL, description, statut ENUM(actif, perdu, archive), perdu_le, perdu_commentaire, archive_le, archive_motif (trop_petit, use, donne, revendu, hors_service, autre), archive_commentaire, supprime_le (corbeille), cree_par, version.
+- **Photo** : table `photos` du noyau, `entite_type = 'vetement.vetement'`, une seule.
+- **Localisation** pendant un prêt : celle de l'emprunteur, non modifiable par la fiche.
+- Un vêtement prêté ne s'archive pas et ne va pas à la corbeille.
+
+#### `vetement_prets` (`vetement/0001`)
+id, lot_pret CHAR(10) (les vêtements prêtés ensemble), vetement_id FK, proprietaire_id (au moment du prêt), preteur_id, emprunteur_id, prete_le, retour_prevu, rendu_le, statut ENUM(actif, rendu, perdu), commentaire, cree_par, rendu_par, rappele_le, retour_signale_le/par, retour_commentaire.
+- **Un seul prêt actif par vêtement** : colonne générée `vetement_actif_id` UNIQUE.
+- **Retour en deux temps** : l'emprunteur renseigne `retour_signale_*` ; le propriétaire (ou un superviseur) passe le prêt à `rendu` et le vêtement revient chez le prêteur ; « Pas reçu » efface `retour_signale_*`.
+- **En retard** (calculé) : actif, `retour_prevu < aujourd'hui`, retour non signalé. Rappel au plus tous les 7 jours (`rappele_le`).
+
+#### `vetement_mouvements` (`vetement/0001`)
+Historique des localisations, en ajout seul : vetement_id, type (creation, deplacement, pret, retour, demande, retrouve, lot), de_id, vers_id, commentaire, le, cree_par.
+
+#### `vetement_regroupements` et `vetement_regroupements_vetements` (`vetement/0001`)
+Regroupement : id, type ENUM(ensemble, lot), code CHAR(10) UNIQUE (`/e/{code}`, `/l/{code}`), nom, description, statut ENUM(actif, archive), archive_le, version. Liaison : regroupement_id, vetement_id, type (recopié), ajoute_le.
+- **Un vêtement dans un seul lot** : colonne générée `lot_vetement_id` UNIQUE ; le ranger ailleurs le sort de l'ancien lot (journal `lot_quitte`). Plusieurs ensembles possibles.
+- Pas de corbeille pour un regroupement : il s'archive.
+
+#### `vetement_demandes` et `vetement_demandes_vetements` (`vetement/0001`)
+Demande : id, code CHAR(10) UNIQUE, demandeur_id FK, date_souhaitee, message, statut ENUM(attente, acceptee, refusee, apportee, annulee), reponse, repondu_par, repondu_le, close_le. Lignes : demande_id, vetement_id, detenteur_id et proprietaire_id (au moment de la demande, destinataires), apporte_le.
+- « Apporté » note chez le demandeur les vêtements qui ne sont pas prêtés et clôt la demande.
+
+---
+
 ## 17. Module Messagerie (préfixe `messagerie_`)
 
 #### `messagerie_diffusions` (`messagerie/0001`, phase 26)
