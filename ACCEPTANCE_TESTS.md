@@ -448,7 +448,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 56.2 | Un enfant d'un autre foyer est introuvable pour ce parent (404), y compris pour la corbeille ; un contributeur sans foyer ne gère aucun enfant (403) ; un lecteur n'a pas accès (403) | AUTO |
 | 56.3 | Un enfant avec des vêtements ne va pas à la corbeille, il s'archive ; un enfant sans vêtement va à la corbeille, disparaît des listes et des fiches, et apparaît dans la Corbeille du portail | AUTO |
 | 56.4 | Le gestionnaire voit tous les enfants ; boutons Enfants et Réglages sur l'accueil du vestiaire | AUTO |
-| 56.5 | Parcours sur téléphone : ajout d'un enfant par un parent, archivage, corbeille puis restauration par un gestionnaire | VPS |
+| 56.5 | Parcours sur téléphone : ajout d'un enfant par un parent, archivage, corbeille puis restauration par un gestionnaire | VPS ☑ (04/12) |
 
 ## Critères transversaux (toutes phases)
 
