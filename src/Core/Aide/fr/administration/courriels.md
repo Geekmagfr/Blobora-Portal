@@ -18,7 +18,7 @@ Certains modules préviennent les personnes par courriel : un rappel de retour e
 3. Choisissez la **méthode d'envoi** :
    - **Serveur SMTP** (recommandé) : indiquez l'adresse du serveur, le chiffrement, et l'identifiant et le mot de passe fournis par votre hébergeur ou votre messagerie. Le port **25** est proposé par défaut ; votre fournisseur indique souvent 587 (STARTTLS) ou 465 (TLS) ;
    - **Fonction d'envoi de l'hébergement** : certains hébergements mutualisés envoient eux-mêmes les courriels du site, sans autre réglage.
-4. Touchez **Enregistrer**.
+4. Touchez **Enregistrer** : vous restez sur la page, prêt à faire un essai.
 
 Le mot de passe est **conservé chiffré** : il n'est jamais réaffiché ni noté dans le journal. Pour le garder, laissez le champ vide quand vous enregistrez une autre modification.
 
@@ -30,6 +30,8 @@ Une fois l'envoi activé, la rubrique **Envoyer un courriel de test** propose :
 - un **message** libre, prérempli avec un texte d'essai qui reprend le nom du portail.
 
 Touchez **Envoyer un courriel de test** : le message part tout de suite. Si l'envoi échoue, le message du serveur s'affiche : il indique souvent la cause (mot de passe refusé, port bloqué, expéditeur non autorisé…).
+
+> **« Peer certificate CN=… did not match expected CN=… »** : le certificat de sécurité du serveur porte un autre nom que celui indiqué dans **Adresse du serveur**. Le portail affiche alors le bon nom : indiquez-le à la place, en gardant le chiffrement. Si le serveur d'envoi est sur la même machine que le portail, « localhost » avec le chiffrement **Aucun** fonctionne aussi.
 
 ## Suivre les envois
 

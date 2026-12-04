@@ -60,6 +60,7 @@ final class CourrielsTest extends PortailInstalle
             'hote' => 'smtp.exemple.fr', 'securite' => 'tls', 'port' => '', 'identifiant' => 'portail@exemple.fr', 'mot_de_passe' => self::SECRET,
         ], true, '/admin/parametres/courriels');
         self::assertSame(303, $reponse->statut(), $reponse->corps());
+        self::assertSame('/admin/parametres/courriels', $reponse->entete('Location'), 'on reste sur la page des courriels');
     }
 
     public function testReglagesEnregistresSansJamaisMontrerNiJournaliserLeMotDePasse(): void
@@ -210,6 +211,11 @@ final class CourrielsTest extends PortailInstalle
         self::assertSame(200, $echec->statut());
         self::assertStringContainsString('SMTP Error: Could not authenticate.', $echec->corps());
         self::assertStringContainsString('value="prenom.nom@domaine.com"', $echec->corps(), 'la saisie est gardée');
+
+        // Certificat au nom d'une autre machine : la piste de correction est donnée.
+        TransportEnregistre::$erreur = "SMTP Error: Could not connect to SMTP host. Connection failed. stream_socket_enable_crypto(): Peer certificate CN=`vps623510.ovh.net' did not match expected CN=`lestransitionneurs.fr'";
+        $certificat = $admin->post('/admin/parametres/courriels/test', ['destinataire' => 'prenom.nom@domaine.com', 'message' => 'Bonjour'], true, '/admin/parametres/courriels');
+        self::assertStringContainsString('Indiquez « vps623510.ovh.net » dans « Adresse du serveur »', $certificat->corps());
     }
 
     public function testReglagesFournisParLaConfiguration(): void
