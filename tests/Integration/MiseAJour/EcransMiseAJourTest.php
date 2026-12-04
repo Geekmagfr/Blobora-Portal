@@ -5,6 +5,13 @@ declare(strict_types=1);
 namespace Blobora\Tests\Integration\MiseAJour;
 
 use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Infrastructure\Catalogue\PublicationArchives;
+use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
+use Blobora\Core\Infrastructure\Persistence\AuteursConfianceDepot;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 use Blobora\Core\MiseAJour\Secours;
 use Blobora\Tests\Support\BaseDeTest;
 use Blobora\Tests\Support\PortailInstalle;
@@ -206,5 +213,66 @@ final class EcransMiseAJourTest extends PortailInstalle
         self::assertDirectoryDoesNotExist($this->racine->chemin.'/var/sauvegardes/'.$uuid);
         self::assertNull($this->pdo->query("SELECT retour_possible_jusqu_au FROM mises_a_jour WHERE uuid = '{$uuid}'")->fetchColumn() ?: null);
         self::assertSame(404, $admin->post('/admin/maintenance/sauvegardes/'.$uuid.'/telecharger', ['mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/maintenance')->statut());
+    }
+
+    public function testAjouterUnModuleParTeleversement(): void
+    {
+        $this->creerCompte('gestion', Role::Gestionnaire);
+        $gestion = $this->navigateur();
+        $gestion->connecter('gestion', self::MOT_DE_PASSE);
+        self::assertSame(403, $gestion->get('/admin/parametres/modules/ajouter')->statut());
+
+        $admin = $this->navigateur();
+        $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
+        self::assertStringContainsString('/admin/parametres/modules/ajouter', $admin->get('/admin/parametres/modules?filtre=mises_a_jour')->corps());
+        $formulaire = $admin->get('/admin/parametres/modules/ajouter');
+        self::assertSame(200, $formulaire->statut());
+        self::assertStringContainsString('enctype="multipart/form-data"', $formulaire->corps());
+
+        $dossier = $this->racine->chemin.'/essai-televersement';
+        @mkdir($dossier, 0o777, true);
+        file_put_contents($dossier.'/texte.zip', 'pas une archive');
+        $refus = $admin->televerser('/admin/parametres/modules/ajouter', [], ['archive' => $dossier.'/texte.zip'], '/admin/parametres/modules/ajouter');
+        self::assertSame(422, $refus->statut());
+        self::assertStringContainsString('n&#039;est pas une archive .zip', $refus->corps());
+
+        // Archive d'un module d'un autre auteur, signée par une clé approuvée.
+        $cle = SignatureCatalogue::generer('phrase de test assez longue');
+        $connexion = new Connexion(BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse());
+        $eric = (new UtilisateurDepot($connexion))->parId($this->idDe(self::ADMIN));
+        self::assertNotNull($eric);
+        (new AuteursConfianceDepot($connexion, new JournalWriter($connexion)))->ajouter('La Rustine', $cle['cle_publique'], $eric);
+        $source = $dossier.'/construction/relais';
+        foreach ([
+            'module.json' => json_encode(['id' => 'relais', 'version' => '0.1.0', 'nom' => 'Relais', 'description' => 'Module d\'essai d\'un autre auteur.', 'icone' => 'icone.svg',
+                'auteur' => ['nom' => 'La Rustine'], 'licence' => 'AGPL-3.0-or-later', 'noyau' => '>=1.0 <99', 'contrat' => 1, 'espace_de_noms' => 'Rustine\\Relais\\']),
+            'src/Module.php' => '<?php namespace Rustine\Relais; final class Module extends \Blobora\Core\Kernel\Module\ModuleAbstrait {}',
+            'icone.svg' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/></svg>',
+        ] as $chemin => $contenu) {
+            @mkdir(\dirname($source.'/'.$chemin), 0o777, true);
+            file_put_contents($source.'/'.$chemin, (string) $contenu);
+        }
+        file_put_contents($source.'/'.SignatureModule::FICHIER, SignatureModule::signer($source, 'relais', '0.1.0', $cle['fichier'], 'phrase de test assez longue'));
+        PublicationArchives::compresser($source, $dossier.'/relais.zip');
+
+        $analyse = $admin->televerser('/admin/parametres/modules/ajouter', [], ['archive' => $dossier.'/relais.zip'], '/admin/parametres/modules/ajouter');
+        self::assertSame(200, $analyse->statut());
+        self::assertStringContainsString('Module de La Rustine, auteur de confiance', $analyse->corps());
+        self::assertStringContainsString(SignatureCatalogue::empreinte($cle['cle_publique']), $analyse->corps());
+        self::assertStringContainsString('name="comprends"', $analyse->corps());
+        self::assertSame(1, preg_match('/name="archive" value="([0-9a-f]{32})"/', $analyse->corps(), $m));
+
+        $sansCase = $admin->post('/admin/parametres/modules/ajouter/confirmer', ['archive' => $m[1], 'mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/parametres/modules/ajouter');
+        self::assertSame(422, $sansCase->statut());
+        $mauvais = $admin->post('/admin/parametres/modules/ajouter/confirmer', ['archive' => $m[1], 'comprends' => '1', 'mot_de_passe' => 'faux'], true, '/admin/parametres/modules/ajouter');
+        self::assertSame(422, $mauvais->statut());
+        $lance = $admin->post('/admin/parametres/modules/ajouter/confirmer', ['archive' => $m[1], 'comprends' => '1', 'mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/parametres/modules/ajouter');
+        self::assertSame(303, $lance->statut());
+        $operation = Secours::lireJson($this->racine->chemin.'/var/mises-a-jour/en-cours.json')['uuid'] ?? '';
+        $etat = Secours::lireJson($this->racine->chemin.'/var/mises-a-jour/'.$operation.'/etat.json') ?? [];
+        self::assertSame('televersement', $etat['type'] ?? null);
+        self::assertTrue($etat['plan']['relais']['tiers'] ?? false);
+        self::assertFileExists($this->racine->chemin.'/var/mises-a-jour/'.$operation.'/composants/relais/archive.zip');
+        Secours::liberer($this->racine->chemin);
     }
 }
