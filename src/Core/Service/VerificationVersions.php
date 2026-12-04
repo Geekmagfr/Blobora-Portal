@@ -43,6 +43,7 @@ final class VerificationVersions
         private readonly array $adresses,
         private readonly ?string $clePublique,
         private readonly bool $active,
+        private readonly ?RevueBlobora $revue = null,
     ) {
     }
 
@@ -116,6 +117,27 @@ final class VerificationVersions
     }
 
     /**
+     * Composants installés dont la version a été retirée par le catalogue (catalogue-blobora.md §6.4).
+     *
+     * @param array<string, array{retirees?: list<array{version: string, motif: string}>}> $versions catalogue mémorisé (CatalogueDepot::versions)
+     * @param array<string, string> $installes composant => version installée
+     *
+     * @return array<string, array{version: string, motif: string}>
+     */
+    public static function retirees(array $versions, array $installes): array
+    {
+        $liste = [];
+        foreach ($installes as $composant => $version) {
+            $motif = CatalogueVersions::motifRetrait($versions[$composant]['retirees'] ?? [], $version);
+            if (null !== $motif) {
+                $liste[$composant] = ['version' => $version, 'motif' => $motif];
+            }
+        }
+
+        return $liste;
+    }
+
+    /**
      * Mise à jour annoncée pour un composant installé, ou null s'il est à jour.
      *
      * @param array<string, array{version: string, noyau: ?string, nouveautes: string, date_version: ?string, archive?: ?string, sha256?: ?string, taille?: ?int}> $versions catalogue mémorisé (CatalogueDepot::versions)
@@ -127,6 +149,10 @@ final class VerificationVersions
     {
         $annonce = $versions[$composant] ?? null;
         if (null === $annonce || !version_compare($annonce['version'], $installee, '>')) {
+            return null;
+        }
+        // Une version retirée n'est jamais proposée (catalogue-blobora.md §6.4).
+        if (null !== CatalogueVersions::motifRetrait($annonce['retirees'] ?? [], $annonce['version'])) {
             return null;
         }
         $noyau = $annonce['noyau'] ?? null;
@@ -192,7 +218,9 @@ final class VerificationVersions
             if (null === $manifeste || [] === $manifeste->catalogue) {
                 continue;
             }
-            $cle = null !== $manifeste->clePublique && null !== $this->auteurs->auteurDeCle($manifeste->clePublique) ? $manifeste->clePublique : null;
+            // Clé approuvée par l'administrateur, ou reconnue par la revue Blobora de la version installée (ADR 0046).
+            $cle = null !== $manifeste->clePublique && null !== $this->auteurs->auteurDeCle($manifeste->clePublique) ? $manifeste->clePublique
+                : $this->revue?->cleAuteurReconnue($manifeste);
             $tiers[$id] = [$manifeste->catalogue, $cle];
         }
 

@@ -12,16 +12,19 @@ use Blobora\Core\Kernel\Module\Manifeste;
 /**
  * Niveau de confiance d'un module (docs/specifications/modules.md §4.1, ADR 0037) :
  * - **officiel** : livré dans src/Modules avec le portail ;
+ * - **verifie_blobora** : module tiers signé par son auteur et contresigné par la revue Blobora (ADR 0046) ;
  * - **verifie** : module tiers dont tous les fichiers sont signés par une clé d'auteur approuvée ;
  * - **non_verifie** : module tiers sans signature, signature invalide ou clé non approuvée.
  */
 final class ConfianceModules
 {
-    /** @var array<string, array{niveau: string, auteur: ?string, empreinte: ?string, raison: ?string}> */
+    /** @var array<string, array{niveau: string, auteur: ?string, empreinte: ?string, raison: ?string, revu_le?: string, empreinte_revue?: ?string}> */
     private array $cache = [];
 
-    public function __construct(private readonly AuteursConfianceDepot $auteurs)
-    {
+    public function __construct(
+        private readonly AuteursConfianceDepot $auteurs,
+        private readonly ?RevueBlobora $revue = null,
+    ) {
     }
 
     /** @return array{niveau: string, auteur: ?string, empreinte: ?string, raison: ?string} */
@@ -49,6 +52,12 @@ final class ConfianceModules
             return ['niveau' => 'non_verifie', 'auteur' => null, 'empreinte' => $empreinte, 'raison' => 'core.modules.confiance.raisons.invalide'];
         }
         $auteur = $this->auteurs->auteurDeCle((string) $signature['cle_publique']);
+        // Revue Blobora : prime sur l'approbation locale, qu'elle rend inutile pour installer (ADR 0046).
+        $revue = $this->revue?->revue($manifeste);
+        if (null !== $revue) {
+            return ['niveau' => 'verifie_blobora', 'auteur' => $auteur ?? $manifeste->auteur['nom'], 'empreinte' => $empreinte, 'raison' => null,
+                'revu_le' => $revue['revu_le'], 'empreinte_revue' => $this->revue?->empreinte()];
+        }
         if (null === $auteur) {
             return ['niveau' => 'non_verifie', 'auteur' => null, 'empreinte' => $empreinte, 'raison' => 'core.modules.confiance.raisons.cle_inconnue'];
         }
