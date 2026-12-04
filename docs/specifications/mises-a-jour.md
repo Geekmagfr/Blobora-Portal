@@ -1,6 +1,6 @@
 # Mises à jour depuis l'interface (jalon 9)
 
-Statut : **validée le 03/12/2026** (phase 48, PR #59). Réalisé : phase 49 (modules autonomes, §4) ; phase 50 (mise à jour du portail, §5 à §9.1, §13, §14, §16) ; phase 51 (modules, plan combiné, Disponibles, assistant, §10, §11) ; phase 52 (retour à la version précédente, sauvegardes dans Maintenance, §9) ; voir les précisions du §18. Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
+Statut : **validée le 03/12/2026** (phase 48, PR #59). Réalisé : phase 49 (modules autonomes, §4) ; phase 50 (mise à jour du portail, §5 à §9.1, §13, §14, §16) ; phase 51 (modules, plan combiné, Disponibles, assistant, §10, §11) ; phase 52 (retour à la version précédente, sauvegardes dans Maintenance, §9) ; phase 53 (modules d'autres auteurs, Ajouter un module, §11.3, §12) : jalon complet ; voir les précisions du §18. Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
 
 Ce document complète `docs/specifications/modules.md` (§8 : détection des versions, phase 47) et remplace, pour la mise à jour, le texte de `SPECIFICATION.md §22.2`.
 
@@ -365,6 +365,14 @@ La ligne est écrite à la fin de l'opération (étape 7) ou du retour arrière.
 - Une ligne réinsérée dont l'auteur a été créé après la sauvegarde (compte absent de la base restaurée) perd son auteur ; l'identifiant est gardé dans `contexte.utilisateur_absent`.
 - La sauvegarde de la mise à jour défaite est supprimée à la fin du retour (son code est revenu en place) ; celle du retour (état d'avant le retour) reste 7 jours dans Maintenance.
 - Événements du journal : `retour_version_precedente`, `retour_version_precedente_echoue`, `sauvegarde_telechargee`, `sauvegarde_supprimee` (type `mise_a_jour`) ; l'opération défaite passe en statut `revenue`.
+
+**Précisions de la phase 53** (réalisation) :
+
+- Un module d'un autre auteur se met à jour **seul** (une opération pour lui), seulement s'il est chargé (accepté) et si sa nouvelle version accepte le portail installé ; sinon l'écran demande de mettre d'abord le portail à jour. « Tout mettre à jour » ne couvre que le portail et les modules officiels.
+- Sa nouvelle version est **acceptée à la fin de l'étape de remplacement** (après la sauvegarde, la base est alors marquée modifiée) : la requête suivante charge le module dans sa nouvelle version, avec ses migrations. Un retour arrière ou un retour à la version précédente remet l'acceptation d'avant avec la base.
+- **Ajouter un module** : l'archive est gardée dans `var/mises-a-jour/televersements/` (liée au compte qui l'a envoyée, effacée après un jour), extraite dans un dossier d'analyse puis effacée, et revérifiée au lancement. La **forme** de l'archive dit sa nature : `<Nom>/Module.php` (officiel, clé du projet exigée, même pour un module plus récent que le portail) ou `<id>/src/Module.php` (autre auteur, clé approuvée exigée, identifiant réservé refusé).
+- L'archive téléversée est **déposée dans l'opération** (`composants/<id>/archive.zip`) : l'étape de préparation la vérifie comme une archive téléchargée (empreinte, extraction prudente, `signature.json`, clé attendue), sans requête réseau. Type d'opération : `televersement`.
+- Un nouveau module d'un autre auteur arrive **non accepté** (flux d'acceptation de la phase 43) ; un module déjà accepté le reste dans sa nouvelle version (case cochée à la confirmation).
 
 ## 19. Hors périmètre
 

@@ -11,6 +11,7 @@ use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
 use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
 use Blobora\Core\Infrastructure\Http\ClientHttpEnregistre;
 use Blobora\Core\Infrastructure\MiseAJour\SauvegardeBase;
+use Blobora\Core\Infrastructure\Persistence\AuteursConfianceDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
@@ -18,6 +19,7 @@ use Blobora\Core\Infrastructure\Persistence\Migrateur;
 use Blobora\Core\Infrastructure\Persistence\MisesAJourDepot;
 use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Module\Extensions;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\MiseAJour\Secours;
 use Blobora\Core\Service\MiseAJour\MisesAJour;
@@ -184,6 +186,7 @@ final class MisesAJourTest extends PortailInstalle
             $utilisateurs,
             $this->cle['cle_publique'],
             new NullLogger(),
+            new AuteursConfianceDepot($connexion, $journal),
         );
     }
 
@@ -624,5 +627,220 @@ final class MisesAJourTest extends PortailInstalle
         self::assertDirectoryDoesNotExist($this->site.'/src/Modules/'.$nom, 'module installé par l\'opération retiré');
         self::assertFileExists($this->site.'/var/sauvegardes/'.$operationRetour['uuid'].'/code/src/Modules/'.$nom.'/Module.php');
         self::assertSame('<?php // ancien', file_get_contents($this->site.'/public/index.php'), 'portail pas touché');
+    }
+
+    // ------------------------------------------------------------------ Phase 53 : modules d'autres auteurs, téléversement
+
+    /**
+     * Clé de l'auteur d'essai, approuvée dans Auteurs de confiance.
+     *
+     * @return array{fichier: string, cle_publique: string}
+     */
+    private function auteurApprouve(): array
+    {
+        $cle = SignatureCatalogue::generer(self::PHRASE);
+        $connexion = new Connexion(BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse());
+        (new AuteursConfianceDepot($connexion, new JournalWriter($connexion)))->ajouter('La Rustine', $cle['cle_publique'], $this->administrateur());
+
+        return $cle;
+    }
+
+    /** Dossier d'un module d'un autre auteur : extensions/<id>/ avec module.json et src/Module.php. */
+    private function ecrireTiers(string $dossier, string $id, string $version, string $clePublique, string $noyau = '>=1.19 <2'): void
+    {
+        $espace = 'EssaiTiers\\'.ucfirst($id).'\\';
+        $this->ecrire($dossier, [
+            'module.json' => json_encode(['id' => $id, 'version' => $version, 'nom' => 'Module '.$id, 'description' => 'Module d\'un autre auteur', 'icone' => 'icone.svg',
+                'auteur' => ['nom' => 'La Rustine'], 'licence' => 'AGPL-3.0-or-later', 'noyau' => $noyau, 'contrat' => 1, 'espace_de_noms' => $espace, 'cle_publique' => $clePublique]),
+            'src/Module.php' => '<?php namespace '.rtrim($espace, '\\').'; final class Module extends \\Blobora\\Core\\Kernel\\Module\\ModuleAbstrait {}',
+            'icone.svg' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#1f6b45"/></svg>',
+            'Aide/'.$version.'.txt' => 'version '.$version,
+        ]);
+    }
+
+    /**
+     * @param array{fichier: string, cle_publique: string} $cle clé qui signe l'archive
+     * @param array{fichier: string, cle_publique: string}|null $cleManifeste clé annoncée par le manifeste (par défaut, la même)
+     *
+     * @return string archive signée (dossier racine <id>/)
+     */
+    private function archiveTiers(string $id, string $version, array $cle, ?array $cleManifeste = null): string
+    {
+        $source = $this->dossier.'/construction-'.$id.'-'.$version.'-'.bin2hex(random_bytes(3)).'/'.$id;
+        $this->ecrireTiers($source, $id, $version, ($cleManifeste ?? $cle)['cle_publique']);
+        file_put_contents($source.'/'.SignatureModule::FICHIER, SignatureModule::signer($source, $id, $version, $cle['fichier'], self::PHRASE));
+        $archive = $this->dossier.'/'.$id.'-'.$version.'-'.bin2hex(random_bytes(3)).'.zip';
+        PublicationArchives::compresser($source, $archive);
+
+        return $archive;
+    }
+
+    /** @return array<string, mixed> entrée du catalogue de l'auteur */
+    private function entreeCatalogue(string $archive, string $version): array
+    {
+        $adresse = 'https://auteur.example/'.basename($archive);
+        ClientHttpEnregistre::$fichiers[$adresse] = $archive;
+
+        return ['version' => $version, 'noyau' => '>=1.19 <2', 'archive' => $adresse, 'sha256' => hash_file('sha256', $archive), 'taille' => filesize($archive)];
+    }
+
+    /** Registre avec le module de l'autre auteur installé et accepté dans sa version. */
+    private function registreTiers(string $id, string $version): ModuleRegistry
+    {
+        $registre = new ModuleRegistry();
+        $registre->ajouterExtensions(new Extensions($this->site.'/extensions'), [$id => $version], true);
+        $connexion = new Connexion(BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse());
+        (new EtatModulesDepot($connexion, new JournalWriter($connexion)))->accepterTiers($id, $version, $this->administrateur());
+
+        return $registre;
+    }
+
+    public function testMettreAJourUnModuleDUnAutreAuteur(): void
+    {
+        $auteur = $this->auteurApprouve();
+        $id = 'tiers'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $this->ecrireTiers($this->site.'/extensions/'.$id, $id, '1.0.0', $auteur['cle_publique']);
+        $service = $this->service($this->registreTiers($id, '1.0.0'));
+        self::assertSame('La Rustine', $service->tiersInstalle($id)['auteur'] ?? null);
+        $catalogue = $this->catalogueDe([$id => $this->entreeCatalogue($this->archiveTiers($id, '1.1.0', $auteur), '1.1.0')]);
+        $annonces = MisesAJour::annonces($catalogue->composants);
+        self::assertSame([], $service->planTiers($id, $annonces)['bloquants']);
+
+        $operation = $service->lancerTiers($this->administrateur(), $id, $catalogue);
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
+        self::assertSame('1.1.0', json_decode((string) file_get_contents($this->site.'/extensions/'.$id.'/module.json'), true)['version']);
+        self::assertFileDoesNotExist($this->site.'/extensions/'.$id.'/Aide/1.0.0.txt', 'module remplacé en entier');
+        self::assertFileExists($this->site.'/extensions/tiers/module.json', 'les autres modules d\'autres auteurs ne bougent pas');
+        self::assertSame('1.1.0', $this->pdo->query("SELECT tiers_accepte_version FROM modules WHERE id = '{$id}'")->fetchColumn(), 'nouvelle version acceptée : le module reste chargé');
+        self::assertSame('<?php // ancien', file_get_contents($this->site.'/public/index.php'), 'portail pas touché');
+
+        // Et le retour à la version précédente remet aussi l'acceptation d'avant.
+        $retour = $service->lancerRetour($this->administrateur(), $operation['uuid'], new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        self::assertSame('terminee', $this->conduire($service, $retour['uuid'], $retour['jeton'])['statut']);
+        self::assertSame('1.0.0', json_decode((string) file_get_contents($this->site.'/extensions/'.$id.'/module.json'), true)['version']);
+        self::assertSame('1.0.0', $this->pdo->query("SELECT tiers_accepte_version FROM modules WHERE id = '{$id}'")->fetchColumn());
+    }
+
+    public function testModuleDUnAutreAuteurRefuseSansLaBonneCle(): void
+    {
+        $auteur = $this->auteurApprouve();
+        $id = 'tiers'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $this->ecrireTiers($this->site.'/extensions/'.$id, $id, '1.0.0', $auteur['cle_publique']);
+        $service = $this->service($this->registreTiers($id, '1.0.0'));
+        // Archive signée par une autre clé que celle de l'auteur : refusée avant toute écriture.
+        $intrus = SignatureCatalogue::generer(self::PHRASE);
+        $catalogue = $this->catalogueDe([$id => $this->entreeCatalogue($this->archiveTiers($id, '1.1.0', $intrus, $auteur), '1.1.0')]);
+        $operation = $service->lancerTiers($this->administrateur(), $id, $catalogue);
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('echec', $reponse['statut']);
+        self::assertStringContainsString('auteur de confiance', (string) $reponse['erreur']);
+        self::assertSame('1.0.0', json_decode((string) file_get_contents($this->site.'/extensions/'.$id.'/module.json'), true)['version']);
+
+        // Une version qui demande un portail plus récent n'est pas proposée seule.
+        $annonces = MisesAJour::annonces($this->catalogueDe([$id => ['noyau' => '>=99'] + $this->entreeCatalogue($this->archiveTiers($id, '1.2.0', $auteur), '1.2.0')])->composants);
+        self::assertSame('tiers_exige_portail', $service->planTiers($id, $annonces)['bloquants'][0]['cle'] ?? null);
+    }
+
+    public function testAjouterUnModuleOfficielParTeleversement(): void
+    {
+        $nom = 'Televerse'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $id = strtolower($nom);
+        $service = $this->service();
+        $this->archiveModule($nom, '1.0.0', '>=1.19 <2');
+        $archive = $this->dossier.'/blobora-'.$id.'-1.0.0.zip';
+        $jeton = $service->deposerTeleversement($this->administrateur(), $archive, (int) filesize($archive));
+        $analyse = $service->analyserTeleversement($this->administrateur(), $jeton);
+        self::assertSame([$id, '1.0.0', false, null], [$analyse['id'], $analyse['version'], $analyse['tiers'], $analyse['avant']]);
+        self::assertFalse(MisesAJour::bloque($service->controlesTeleversement($analyse)));
+
+        $operation = $service->lancerTeleversement($this->administrateur(), $jeton);
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
+        self::assertSame('valide', SignatureModule::verifier($this->site.'/src/Modules/'.$nom, $id, '1.0.0')['etat']);
+        self::assertSame('televersement', $this->pdo->query("SELECT type FROM mises_a_jour WHERE uuid = '{$operation['uuid']}'")->fetchColumn());
+        self::assertFileDoesNotExist($this->site.'/var/mises-a-jour/televersements/'.$jeton.'.zip', 'archive rangée dans l\'opération');
+        self::assertSame('', is_file($this->dossier.'/http.jsonl') ? trim((string) file_get_contents($this->dossier.'/http.jsonl')) : '', 'aucun téléchargement');
+    }
+
+    public function testAjouterUnModuleDUnAutreAuteurParTeleversement(): void
+    {
+        $auteur = $this->auteurApprouve();
+        $id = 'tiers'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $service = $this->service();
+        $archive = $this->archiveTiers($id, '0.1.0', $auteur);
+        $jeton = $service->deposerTeleversement($this->administrateur(), $archive, (int) filesize($archive));
+        $analyse = $service->analyserTeleversement($this->administrateur(), $jeton);
+        self::assertTrue($analyse['tiers']);
+        self::assertSame('La Rustine', $analyse['auteur']);
+        self::assertSame(SignatureCatalogue::empreinte($auteur['cle_publique']), $analyse['empreinte']);
+
+        $operation = $service->lancerTeleversement($this->administrateur(), $jeton);
+        self::assertSame('terminee', $this->conduire($service, $operation['uuid'], $operation['jeton'])['statut']);
+        self::assertFileExists($this->site.'/extensions/'.$id.'/src/Module.php');
+        self::assertFalse($this->pdo->query("SELECT tiers_accepte_version FROM modules WHERE id = '{$id}'")->fetchColumn(), 'un nouveau module d\'un autre auteur s\'accepte ensuite');
+    }
+
+    public function testTeleversementsRefuses(): void
+    {
+        $service = $this->service();
+        $admin = $this->administrateur();
+        $refus = function (string $archive) use ($service, $admin): OperationRefusee {
+            try {
+                $service->analyserTeleversement($admin, $service->deposerTeleversement($admin, $archive, (int) filesize($archive)));
+            } catch (OperationRefusee $e) {
+                return $e;
+            }
+            self::fail('archive acceptée : '.$archive);
+        };
+
+        // Non signée.
+        $source = $this->dossier.'/nonsigne/nonsigne';
+        $this->ecrireTiers($source, 'nonsigne', '1.0.0', 'x');
+        PublicationArchives::compresser($source, $this->dossier.'/nonsigne.zip');
+        self::assertSame('core.mises_a_jour.ajouter.erreurs.non_signee', $refus($this->dossier.'/nonsigne.zip')->cleMessage);
+        // Clé inconnue : l'empreinte est donnée, pour pouvoir approuver l'auteur.
+        $inconnue = SignatureCatalogue::generer(self::PHRASE);
+        $e = $refus($this->archiveTiers('inconnu', '1.0.0', $inconnue));
+        self::assertSame('core.mises_a_jour.ajouter.erreurs.cle_inconnue', $e->cleMessage);
+        self::assertSame(SignatureCatalogue::empreinte($inconnue['cle_publique']), $e->parametres['empreinte']);
+        // Module officiel signé par une autre clé que celle du projet.
+        $nom = 'Faux'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 6);
+        $source = $this->dossier.'/faux/'.$nom;
+        $this->ecrireModule($source, $nom, '1.0.0', '>=1.19 <2');
+        file_put_contents($source.'/'.SignatureModule::FICHIER, SignatureModule::signer($source, strtolower($nom), '1.0.0', $inconnue['fichier'], self::PHRASE));
+        PublicationArchives::compresser($source, $this->dossier.'/faux.zip');
+        $e = $refus($this->dossier.'/faux.zip');
+        self::assertSame('core.mises_a_jour.ajouter.erreurs.pas_projet', $e->cleMessage);
+        self::assertSame(SignatureCatalogue::empreinte($inconnue['cle_publique']), $e->parametres['empreinte']);
+        // Identifiant réservé dans une archive d'un autre auteur.
+        $auteur = $this->auteurApprouve();
+        self::assertSame('core.mises_a_jour.ajouter.erreurs.reserve', $refus($this->archiveTiers('stock', '9.0.0', $auteur))->cleMessage);
+        // Pas une archive.
+        file_put_contents($this->dossier.'/texte.zip', 'ceci n\'est pas un zip');
+        try {
+            $service->deposerTeleversement($admin, $this->dossier.'/texte.zip', (int) filesize($this->dossier.'/texte.zip'));
+            self::fail('fichier texte accepté');
+        } catch (OperationRefusee $e) {
+            self::assertSame('core.mises_a_jour.ajouter.erreurs.type', $e->cleMessage);
+        }
+        // Version pas plus récente que celle installée.
+        $this->ecrireTiers($this->site.'/extensions/deja', 'deja', '2.0.0', $auteur['cle_publique']);
+        $service = $this->service($this->registreTiers('deja', '2.0.0'));
+        $archive = $this->archiveTiers('deja', '1.5.0', $auteur);
+        try {
+            $service->analyserTeleversement($admin, $service->deposerTeleversement($admin, $archive, (int) filesize($archive)));
+            self::fail('version plus ancienne acceptée');
+        } catch (OperationRefusee $e) {
+            self::assertSame('core.mises_a_jour.ajouter.erreurs.pas_plus_recente', $e->cleMessage);
+        }
+        // L'archive d'un autre administrateur n'est pas accessible.
+        $jeton = $service->deposerTeleversement($admin, $archive, (int) filesize($archive));
+        $autre = (new UtilisateurDepot(new Connexion(BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse())))->parId($this->creerCompte('autre-admin', Role::Admin));
+        $this->expectException(OperationRefusee::class);
+        $service->analyserTeleversement($autre ?? $admin, $jeton);
     }
 }

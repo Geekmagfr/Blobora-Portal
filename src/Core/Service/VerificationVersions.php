@@ -86,6 +86,23 @@ final class VerificationVersions
         return $catalogue ?? throw new CatalogueRefuse($raison);
     }
 
+    /**
+     * Relit à l'instant le catalogue d'un module d'un autre auteur, signé par sa clé approuvée
+     * (mise à jour depuis l'interface, mises-a-jour.md §12.1). Il n'annonce que ce module.
+     *
+     * @throws CatalogueRefuse
+     */
+    public function catalogueTiers(string $id, \DateTimeImmutable $maintenant): CatalogueVersions
+    {
+        $source = $this->tiersAvecCatalogue()[$id] ?? null;
+        if (!$this->active || null === $source) {
+            throw new CatalogueRefuse(CatalogueRefuse::INJOIGNABLE, 'pas de catalogue pour ce module');
+        }
+        [$raison, $catalogue] = $this->lireSource($id, $source[0], $source[1], ['seul' => $id], $maintenant);
+
+        return $catalogue ?? throw new CatalogueRefuse($raison);
+    }
+
     /** @return list<string> adresses du catalogue officiel, dans l'ordre */
     public function adresses(): array
     {

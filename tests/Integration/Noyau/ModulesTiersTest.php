@@ -13,6 +13,7 @@ use Blobora\Modules\Caisse\Module as ModuleCaisse;
 use Blobora\Modules\Stock\Module as ModuleStock;
 use Blobora\Tests\Support\Navigateur;
 use Blobora\Tests\Support\PortailInstalle;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * Phase 43 — modules d'autres auteurs (ADR 0037, docs/specifications/modules.md §4), panneau Détails (§6)
@@ -200,5 +201,32 @@ final class ModulesTiersTest extends PortailInstalle
         $admin->get('/admin/parametres/modules/lot?action=activer&ids[]=caisse&ids[]=stock');
         $admin->post('/admin/parametres/modules/lot', ['action' => 'activer', 'ids' => ['caisse', 'stock']], true, '/admin/parametres/modules/lot?action=activer&ids[]=caisse&ids[]=stock');
         self::assertEqualsCanonicalizing(['aide', 'caisse', 'stock'], json_decode((string) $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'modules.actifs'")->fetchColumn(), true));
+    }
+
+    /** Processus à part : la classe du module d'exemple, déjà chargée par un autre test, pointerait vers son dossier temporaire. */
+    #[RunInSeparateProcess]
+    public function testMiseAJourDepuisLeCatalogueDeLAuteur(): void
+    {
+        $admin = $this->admin();
+        $this->accepter($admin);
+        // Catalogue de l'auteur mémorisé par la tâche quotidienne (source = le module).
+        $this->pdo->prepare('INSERT INTO catalogue_versions (composant, source, version, noyau, nouveautes, archive, sha256, taille, officiel, verifie_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, UTC_TIMESTAMP())')
+            ->execute(['parrainage', 'parrainage', '0.4.0', '>=1.13 <2', 'Relances des parrains.', 'https://larustine.example/parrainage-0.4.0.zip', str_repeat('c', 64), 2000]);
+
+        $carte = $this->carte($admin, 'parrainage');
+        self::assertStringContainsString('/admin/parametres/modules/mise-a-jour?composants=parrainage', $carte, 'bouton Mettre à jour sur la carte du module accepté');
+
+        $page = $admin->get('/admin/parametres/modules/mise-a-jour?composants=parrainage');
+        self::assertSame(200, $page->statut());
+        self::assertStringContainsString('en dehors du projet Blobora', $page->corps());
+        // La clé du module n'est pas approuvée (manifeste sans clé) : la mise à jour est bloquée et expliquée.
+        self::assertStringContainsString('n&#039;est plus approuvée', $page->corps());
+        self::assertStringNotContainsString('name="comprends"', $page->corps());
+
+        // Lancer sans la case : refusé, rien n'est lancé.
+        $refus = $admin->post('/admin/parametres/modules/mise-a-jour', ['composants' => 'parrainage', 'mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/parametres/modules/mise-a-jour?composants=parrainage');
+        self::assertSame(422, $refus->statut());
+        self::assertStringContainsString('Cochez la case', $refus->corps());
+        self::assertFileDoesNotExist($this->racine->chemin.'/var/mises-a-jour/en-cours.json');
     }
 }

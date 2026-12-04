@@ -120,7 +120,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.22.1';
+    public const VERSION = '1.23.0';
 
     private readonly Container $conteneur;
 
@@ -389,6 +389,8 @@ final class Kernel
                 $c->get(UtilisateurDepot::class),
                 $c->get(VerificationVersions::class)->clePublique(),
                 $c->get(LoggerInterface::class),
+                $c->get(AuteursConfianceDepot::class),
+                false !== $config->get('modules.tiers', true),
             );
         });
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
@@ -569,6 +571,10 @@ final class Kernel
             $installer = ['permission' => PermissionsNoyau::MISES_A_JOUR_INSTALLER];
             $r->get(MisesAJourController::PAGE, [MisesAJourController::class, 'confirmation'], ['nom' => 'core.mises_a_jour'] + $installer);
             $r->post(MisesAJourController::PAGE, [MisesAJourController::class, 'lancer'], ['nom' => 'core.mises_a_jour.lancer'] + $installer);
+            // Ajouter un module par téléversement d'une archive signée (mises-a-jour.md §12.2).
+            $r->get(MisesAJourController::AJOUTER, [MisesAJourController::class, 'ajouter'], ['nom' => 'core.mises_a_jour.ajouter'] + $installer);
+            $r->post(MisesAJourController::AJOUTER, [MisesAJourController::class, 'televerser'], ['nom' => 'core.mises_a_jour.ajouter.televerser'] + $installer);
+            $r->post(MisesAJourController::AJOUTER.'/confirmer', [MisesAJourController::class, 'confirmerAjout'], ['nom' => 'core.mises_a_jour.ajouter.confirmer'] + $installer);
             $r->get(MisesAJourController::RETOUR, [MisesAJourController::class, 'confirmationRetour'], ['nom' => 'core.mises_a_jour.retour'] + $installer);
             $r->post(MisesAJourController::RETOUR, [MisesAJourController::class, 'lancerRetour'], ['nom' => 'core.mises_a_jour.retour.lancer'] + $installer);
             $r->get(MisesAJourController::PAGE.'/{uuid:[0-9a-f-]{36}}', [MisesAJourController::class, 'progression'], ['nom' => 'core.mises_a_jour.progression'] + $installer);
