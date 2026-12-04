@@ -18,7 +18,7 @@
 
     {% include 'admin/mises_a_jour/_revenir.html.twig' %}
 
-    <p>{{ t(installation ? 'core.mises_a_jour.introduction_installation' : 'core.mises_a_jour.introduction') }}</p>
+    <p>{{ t(installation ? 'core.mises_a_jour.introduction_installation' : (tiers ? 'core.mises_a_jour.tiers.introduction' : 'core.mises_a_jour.introduction'), {auteur: tiers.auteur ?? ''}) }}</p>
     <p class="note">{{ t('core.mises_a_jour.actuelle', {version: version}) }}</p>
 
     {% if lignes is not empty %}
@@ -69,6 +69,9 @@
         <form method="post" action="/admin/parametres/modules/mise-a-jour" class="formulaire">
             <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
             <input type="hidden" name="composants" value="{{ demandes }}">
+            {% if tiers %}
+                <p><label class="case"><input type="checkbox" name="comprends" value="1" required> {{ t('core.mises_a_jour.tiers.case', {module: t(tiers.nom), version: lignes[0].apres}) }}</label></p>
+            {% endif %}
             <div class="champ">
                 <label for="mot_de_passe">{{ t('core.mises_a_jour.mot_de_passe') }}</label>
                 <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>

@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+
+{# Ajouter un module par téléversement d'une archive signée (docs/specifications/mises-a-jour.md §11.3, §12.2) :
+   1. formulaire ; 2. ce que contient l'archive, contrôles, confirmation. Rien n'est installé avant la confirmation. #}
+{% set fil_suite = ['core.parametres.pages.modules.titre'] %}
+{% set titre = t('core.mises_a_jour.ajouter.titre') %}
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="confirmation-module mise-a-jour">
+    <h1><span class="pastille-icone pastille-icone--petite">{{ icone_module('core', 34) }}</span> {{ titre }}</h1>
+    {% if erreur %}
+        <div class="alerte alerte--erreur" role="alert"><p>{{ t(erreur, erreur_parametres) }}</p>
+            {% if erreur ends with 'cle_inconnue' %}<p><a href="/admin/parametres/modules/auteurs">{{ t('core.mises_a_jour.ajouter.auteurs_lien') }}</a></p>{% endif %}</div>
+    {% endif %}
+
+    {% if not possible %}
+        <div class="alerte alerte--info"><p>{{ t('core.mises_a_jour.ajouter.impossible') }}</p></div>
+        <p><a class="bouton bouton--secondaire" href="/admin/parametres/modules"><span aria-hidden="true">←</span> {{ t('core.mises_a_jour.retour') }}</a></p>
+    {% elseif analyse is null %}
+        <p>{{ t('core.mises_a_jour.ajouter.introduction') }}</p>
+        <ul>
+            <li>{{ t('core.mises_a_jour.ajouter.officiel') }}</li>
+            <li>{{ t('core.mises_a_jour.ajouter.tiers') }}</li>
+            <li>{{ t('core.mises_a_jour.ajouter.refuse') }}</li>
+        </ul>
+        <form method="post" action="/admin/parametres/modules/ajouter" enctype="multipart/form-data" class="formulaire">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <div class="champ">
+                <label for="archive">{{ t('core.mises_a_jour.ajouter.fichier') }}</label>
+                <input type="file" id="archive" name="archive" accept=".zip,application/zip" required>
+                <p class="note">{{ t('core.mises_a_jour.ajouter.fichier_aide', {max: max, limite: limite_php}) }}</p>
+            </div>
+            <div class="actions">
+                <a class="bouton bouton--secondaire" href="/admin/parametres/modules">{{ t('core.mises_a_jour.retour') }}</a>
+                <button type="submit" class="bouton"><span aria-hidden="true">🔍</span> {{ t('core.mises_a_jour.ajouter.verifier') }}</button>
+            </div>
+        </form>
+    {% else %}
+        <h2>{{ t('core.mises_a_jour.ajouter.contenu') }}</h2>
+        <ul class="plan-maj">
+            <li class="plan-maj__ligne">
+                <span class="pastille-icone pastille-icone--petite"><span class="icone-module" aria-hidden="true">🧩</span></span>
+                <div>
+                    <strong>{{ t(analyse.nom) }}</strong> ({{ analyse.id }}) :
+                    {% if analyse.avant %}{{ analyse.avant }} → <strong>{{ analyse.version }}</strong>{% else %}{{ t('core.mises_a_jour.nouveau', {version: analyse.version}) }}{% endif %}
+                    {% if analyse.description %}<br><span class="note">{{ analyse.description }}</span>{% endif %}
+                    <br><span class="badge {{ analyse.tiers ? 'badge--verifie' : 'badge--officiel' }}">{{ t(analyse.tiers ? 'core.mises_a_jour.ajouter.signe_auteur' : 'core.mises_a_jour.ajouter.signe_projet', {auteur: analyse.auteur ?? ''}) }}</span>
+                    <span class="note">{{ t('core.mises_a_jour.ajouter.empreinte', {empreinte: analyse.empreinte}) }}</span>
+                </div>
+            </li>
+        </ul>
+        <p>{{ t(analyse.avant ? 'core.mises_a_jour.ajouter.sera_mis_a_jour' : (analyse.tiers ? 'core.mises_a_jour.ajouter.sera_installe_tiers' : 'core.mises_a_jour.ajouter.sera_installe')) }}</p>
+
+        <h2>{{ t('core.mises_a_jour.controles_titre') }}</h2>
+        <ul class="controles-maj">
+            {% for c in controles %}
+                <li class="controles-maj__ligne controles-maj__ligne--{{ c.ok ? 'ok' : (c.bloquant ? 'bloquant' : 'avertissement') }}">
+                    <span aria-hidden="true">{{ c.ok ? '✔' : (c.bloquant ? '✖' : '⚠') }}</span>
+                    <span class="visuellement-cache">{{ t(c.ok ? 'core.mises_a_jour.controle_ok' : (c.bloquant ? 'core.mises_a_jour.controle_bloquant' : 'core.mises_a_jour.controle_avertissement')) }} :</span>
+                    {{ t('core.mises_a_jour.controles.' ~ c.code, c.parametres) }}
+                    {% if c.code == 'ecriture' and not c.ok %}<br><span class="note">{{ t('core.mises_a_jour.controles.ecriture_detail', c.parametres) }}</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if not bloque %}
+            <div class="alerte alerte--alerte"><p><strong>{{ t('core.mises_a_jour.avertissement') }}</strong></p><p>{{ t('core.mises_a_jour.sauvegarde') }}</p></div>
+            <form method="post" action="/admin/parametres/modules/ajouter/confirmer" class="formulaire">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <input type="hidden" name="archive" value="{{ analyse.jeton }}">
+                {% if analyse.tiers %}
+                    <p><label class="case"><input type="checkbox" name="comprends" value="1" required> {{ t('core.mises_a_jour.tiers.case', {module: t(analyse.nom), version: analyse.version}) }}</label></p>
+                {% endif %}
+                <div class="champ">
+                    <label for="mot_de_passe">{{ t('core.mises_a_jour.mot_de_passe') }}</label>
+                    <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
+                </div>
+                <div class="actions">
+                    <a class="bouton bouton--secondaire" href="/admin/parametres/modules">{{ t('core.mises_a_jour.retour') }}</a>
+                    <button type="submit" class="bouton"><span aria-hidden="true">{{ analyse.avant ? '⬆' : '⬇' }}</span> {{ t(analyse.avant ? 'core.mises_a_jour.lancer' : 'core.mises_a_jour.lancer_installation') }}</button>
+                </div>
+            </form>
+        {% else %}
+            <p><a class="bouton bouton--secondaire" href="/admin/parametres/modules"><span aria-hidden="true">←</span> {{ t('core.mises_a_jour.retour') }}</a></p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

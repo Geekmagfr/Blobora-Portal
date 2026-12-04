@@ -24,10 +24,12 @@
 
 {% if filtre == 'mises_a_jour' %}{% include 'admin/mises_a_jour/_revenir.html.twig' %}<p class="note">{{ t('core.modules.maj.introduction') }}</p>
     {% if tout_mettre_a_jour and peut_mettre_a_jour %}<p><a class="bouton" href="/admin/parametres/modules/mise-a-jour?composants=tout"><span aria-hidden="true">⬆</span> {{ t('core.modules.maj.tout') }}</a></p>{% endif %}
+    {% if peut_mettre_a_jour %}<p><a class="bouton bouton--secondaire" href="/admin/parametres/modules/ajouter"><span aria-hidden="true">📦</span> {{ t('core.modules.maj.ajouter') }}</a></p>{% endif %}
 {% endif %}
 {% if filtre == 'disponibles' %}
     {# Modules officiels pas encore installés (mises-a-jour.md §11.1). #}
     <p class="note">{{ t('core.modules.maj.disponibles_introduction') }}</p>
+    {% if peut_mettre_a_jour %}<p><a class="bouton bouton--secondaire" href="/admin/parametres/modules/ajouter"><span aria-hidden="true">📦</span> {{ t('core.modules.maj.ajouter') }}</a></p>{% endif %}
     {% if disponibles is empty %}
         <p class="note">{{ t('core.modules.maj.disponibles_aucun') }}</p>
     {% else %}
@@ -109,7 +111,7 @@
                     {% if m.raison %}<p class="alerte alerte--erreur module__raison">{{ m.raison }}</p>{% endif %}
                     {% if m.mise_a_jour %}
                         <p class="module__maj">{% if m.mise_a_jour.nouveautes %}<span class="module__nouveautes">{{ t('core.modules.maj.nouveautes', {version: m.mise_a_jour.version}) }} {{ m.mise_a_jour.nouveautes }}</span> {% endif %}
-                            {% if peut_mettre_a_jour and m.officiel and m.mise_a_jour.installable %}
+                            {% if peut_mettre_a_jour and m.mise_a_jour.installable and (m.officiel or (m.charge and m.mise_a_jour.compatible)) %}
                                 {% if not m.mise_a_jour.compatible %}{{ t('core.modules.maj.avec_portail') }} {% endif %}
                                 <a class="bouton bouton--petit" href="/admin/parametres/modules/mise-a-jour?composants={{ m.id }}"><span aria-hidden="true">⬆</span> {{ t('core.modules.maj.mettre_a_jour_module') }}<span class="visuellement-cache"> {{ t(m.nom) }}</span></a>
                             {% else %}

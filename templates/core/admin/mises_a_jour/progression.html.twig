@@ -3,7 +3,7 @@
 {# Progression d'une mise à jour (docs/specifications/mises-a-jour.md §7, §15.3). Le script appelle
    l'avancement étape par étape ; chaque réponse est un JSON, jamais une page. #}
 {% set fil_suite = ['core.parametres.pages.modules.titre'] %}
-{% set titre = t(etat.type == 'installation' ? 'core.mises_a_jour.progression.titre_installation' : (etat.type == 'retour' ? 'core.mises_a_jour.progression.titre_retour' : 'core.mises_a_jour.progression.titre')) %}
+{% set titre = t(etat.type == 'installation' ? 'core.mises_a_jour.progression.titre_installation' : (etat.type == 'retour' ? 'core.mises_a_jour.progression.titre_retour' : (etat.type == 'televersement' ? 'core.mises_a_jour.progression.titre_televersement' : 'core.mises_a_jour.progression.titre'))) %}
 {% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
 
 {% block contenu %}
@@ -31,7 +31,7 @@
     </ol>
 
     <div aria-live="polite" data-mise-a-jour-resultat>
-        <div class="alerte alerte--succes" hidden data-resultat="terminee"><p>{{ t(etat.type == 'installation' ? 'core.mises_a_jour.progression.terminee_installation' : (etat.type == 'retour' ? 'core.mises_a_jour.progression.terminee_retour' : 'core.mises_a_jour.progression.terminee')) }}</p>
+        <div class="alerte alerte--succes" hidden data-resultat="terminee"><p>{{ t(etat.type == 'installation' ? 'core.mises_a_jour.progression.terminee_installation' : (etat.type == 'retour' ? 'core.mises_a_jour.progression.terminee_retour' : (etat.type == 'televersement' ? 'core.mises_a_jour.progression.terminee_televersement' : 'core.mises_a_jour.progression.terminee'))) }}</p>
             <p><a class="bouton" href="/admin/parametres/modules"><span aria-hidden="true">🧩</span> {{ t('core.mises_a_jour.retour') }}</a></p></div>
         <div class="alerte alerte--erreur" hidden data-resultat="echec"><p>{{ t('core.mises_a_jour.progression.echouee') }}</p><p data-mise-a-jour-motif></p>
             <p><a class="bouton bouton--secondaire" href="/admin/parametres/modules/mise-a-jour">{{ t('core.mises_a_jour.retour') }}</a></p></div>
