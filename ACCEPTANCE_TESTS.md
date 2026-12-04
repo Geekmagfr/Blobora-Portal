@@ -461,6 +461,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 52.5 | Maintenance → Sauvegardes de mise à jour : liste, téléchargement de la base avec mot de passe (journalisé), suppression avec confirmation (journalisée, plus de retour possible) | AUTO |
 | 52.6 | Essai réel sur le VPS : mise à jour 1.22.0 → 1.22.1 par le script d'essai, quelques saisies, puis **Revenir à la version précédente** : portail en 1.22.0, saisies défaites, journal intact | VPS ☑ (04/12) |
 
+### Phase 53 — Modules d'autres auteurs et téléversement (version 1.23.0)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 53.1 | Module d'un autre auteur mis à jour depuis son catalogue : archive signée par la clé approuvée installée dans `extensions/<id>/`, nouvelle version acceptée, autres modules et portail intacts ; retour à la version précédente : version et acceptation d'avant | AUTO |
+| 53.2 | Archive signée par une autre clé que celle de l'auteur : refusée avant toute écriture ; version qui demande un portail plus récent : bloquée et expliquée | AUTO |
+| 53.3 | Ajouter un module officiel par téléversement (clé du projet) : installé sans téléchargement, opération `televersement` | AUTO |
+| 53.4 | Ajouter un module d'un autre auteur de confiance : installé dans `extensions/`, non accepté ; écran : signataire, empreinte, case et mot de passe obligatoires (422), réservé à l'administrateur (403) | AUTO |
+| 53.5 | Refus : non signée, clé inconnue (empreinte donnée), module officiel signé par une autre clé, identifiant réservé, fichier qui n'est pas un zip, version pas plus récente, archive d'un autre administrateur | AUTO |
+| 53.6 | Essai réel sur le VPS : téléverser l'archive d'un module officiel (Messagerie) dans le portail d'essai, puis un module d'un autre auteur signé par une clé de test approuvée | VPS |
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

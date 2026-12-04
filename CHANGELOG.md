@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 53 — Modules d'autres auteurs et téléversement (version 1.23.0)
+- **Mise à jour d'un module d'un autre auteur** depuis le catalogue signé de son auteur (bouton **Mettre à jour** sur sa carte, une fois le module accepté et la clé approuvée dans Auteurs de confiance) : catalogue relu et vérifié avec la clé approuvée au lancement ; archive `extensions/<id>/` signée par **la même clé** ; case « Je comprends… » pour la nouvelle version, qui est acceptée pendant l'opération (le module reste chargé et actif). Toujours seul, et seulement si la nouvelle version accepte le portail installé ; « Tout mettre à jour » reste réservé au portail et aux modules officiels.
+- **Ajouter un module** (Paramètres → Modules, onglets Mises à jour et Disponibles) : téléversement d'une archive `.zip` de 20 Mo au plus, extraite et vérifiée sans rien exécuter, puis écran de confirmation (module, version, signataire, empreinte de la clé, contrôles). Forme officielle (`<Nom>/Module.php`) signée par la **clé du projet** → `src/Modules/` (installation sans accès au catalogue, y compris d'un module officiel plus récent que le portail) ; forme `<id>/src/Module.php` signée par un **auteur de confiance** → `extensions/`. Refus expliqués : non signée, signature invalide, clé inconnue (avec son empreinte et le lien vers Auteurs de confiance), identifiant réservé, portail trop ancien, version pas plus récente, modules d'autres auteurs interdits par la configuration.
+- Déjà installé : mise à jour (version plus récente exigée) par le même moteur (opération de type `televersement`, sauvegarde, retour arrière, **Revenir à la version précédente**) ; sinon le module arrive désactivé (à accepter d'abord pour un autre auteur). L'archive n'est jamais téléchargée : elle est déposée dans l'opération. Archive non confirmée effacée après un jour.
+- Le retour à la version précédente d'un module d'un autre auteur remet aussi l'acceptation de sa version d'avant (base restaurée).
+- Aide **Ajouter un module** (nouvelle) ; aides Modules d'autres auteurs et Mettre à jour mises à jour ; `INSTALLATION.md §7 bis`. Aucune migration.
+- Version : noyau 1.23.0 ; aucun module ne change de version. Le jalon 9 (mises à jour depuis l'interface) est complet.
+
 ### Phase 52 — Revenir à la version précédente (version 1.22.0)
 - **Bouton « Revenir à la version précédente »** (onglet **Mises à jour** de Paramètres généraux → Modules, et page de mise à jour), pendant **7 jours** après une mise à jour ou une installation réussie, tant que sa sauvegarde existe et qu'aucune autre opération n'a eu lieu : un seul niveau de retour. Réservé aux administrateurs (`core.mises_a_jour.installer`).
 - **Confirmation** : ce qui revient en arrière (versions, module retiré), **ce qui sera perdu** avec un décompte par type tiré du journal, case à cocher et mot de passe.

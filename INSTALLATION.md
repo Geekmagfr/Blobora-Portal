@@ -274,6 +274,8 @@ Le module **Adhérents** demande le module **Caisse** : activez la Caisse d'abor
 
 Depuis la 1.13, un module qui n'est pas livré avec le portail se dépose dans **`extensions/<id>/`**, à la racine du portail, par FTP ou avec Git. Ce dossier est hors de la racine web, n'est jamais remplacé par une mise à jour et n'est pas suivi par Git.
 
+Depuis la 1.23, une installation par archive peut aussi **téléverser** l'archive `.zip` d'un module : **Paramètres généraux → Modules → Ajouter un module**. L'archive doit être signée par un auteur approuvé dans **Auteurs de confiance** (ou par le projet, pour un module officiel : c'est la façon d'installer un module officiel quand le serveur ne joint pas le catalogue). Un module dont l'auteur publie un catalogue signé se met ensuite à jour d'un clic, depuis sa carte.
+
 1. Déposez le dossier du module, par exemple `extensions/parrainage/`.
 2. Dans **Administration → Paramètres généraux → Modules**, le module apparaît inactif. **Aucun de ses fichiers PHP n'est lu** tant qu'il n'est pas **accepté**.
 3. **Accepter…** demande votre mot de passe, puis l'activation suit comme pour tout module.

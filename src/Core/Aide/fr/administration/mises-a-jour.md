@@ -5,7 +5,7 @@ ordre: 45
 role_min: admin
 routes: [core.mises_a_jour, core.mises_a_jour.progression, core.mises_a_jour.retour]
 mots_cles: [mise à jour, mettre à jour, nouvelle version, installer un module, disponibles, tout mettre à jour, sauvegarde, retour arrière, revenir à la version précédente, annuler une mise à jour, secours, maintenance, archive, signature]
-voir_aussi: [core.administration.modules, core.administration.catalogue-versions, core.administration.maintenance-demo]
+voir_aussi: [core.administration.modules, core.administration.ajouter-module, core.administration.catalogue-versions, core.administration.maintenance-demo]
 ---
 ::: astuce
 **Qui est concerné ?** Les **administrateurs** d'un portail installé **à partir de l'archive** (hébergement mutualisé, par FTP). Un portail installé avec **Git** se met à jour sur le serveur, avec `git pull && ./deploy.sh` : le bouton ne lui est pas proposé.
@@ -18,9 +18,10 @@ Quand le catalogue signé annonce une version plus récente, **Paramètres gén�
 - **Mettre à jour le portail**, sur la carte du portail ;
 - **Mettre à jour**, sur la carte d'un module officiel (Stock, Caisse…) ;
 - **Tout mettre à jour**, en tête de l'onglet **Mises à jour**, quand plusieurs versions attendent ;
-- **Installer**, dans l'onglet **Disponibles**, pour un module officiel pas encore installé.
+- **Installer**, dans l'onglet **Disponibles**, pour un module officiel pas encore installé ;
+- **Ajouter un module**, pour téléverser l'archive `.zip` signée d'un module (voir l'aide **Ajouter un module**).
 
-Rien ne s'installe tout seul : c'est vous qui lancez l'opération. Les modules d'autres auteurs (`extensions/`) se mettent encore à jour en remplaçant leurs fichiers.
+Rien ne s'installe tout seul : c'est vous qui lancez l'opération. Un module d'un autre auteur (`extensions/`) se met à jour **seul**, depuis le catalogue signé de son auteur, avec le même déroulé (voir l'aide **Modules d'autres auteurs**).
 
 ## Ce qui sera installé : le plan
 
