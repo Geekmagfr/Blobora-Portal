@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 59 — Environnement du portail, côté modules (version 1.25.0)
+- **Manifeste** : champ facultatif `effets` (`courriel`, `service_externe`, `document_officiel`, `indexation_publique`), validé par le lecteur de manifestes et `modules:verifier`. Le panneau **Détails** (section Confidentialité) indique ce que deviennent ces effets dans l'environnement courant.
+- **Gabarits** : fonction `effet_autorise('…')` et classes `specimen`, `carte--specimen` du thème, pour marquer un document officiel hors production.
+- **Caisse 1.8.0** : hors production, pièces et bordereaux de remise marqués « SPÉCIMEN » (mention et filigrane), exports CSV nommés `SPECIMEN-caisse-…` ; la passerelle Paheko n'écrit jamais dans Paheko (y compris par un appel direct), la pièce reste « à envoyer », le rattrapage quotidien ne réémet rien ; message dans les réglages de la Caisse. `effets` : `service_externe`, `document_officiel`.
+- **Messagerie 1.8.0** : `effets` : `service_externe`.
+- **Stock 1.11.0** : les objets de test (`stock:fixtures-objets`) ne sont refusés que sur le portail réel (environnement `production`), plus selon le mode d'exécution : une recette peut en recevoir.
+- Guide `docs/DEVELOPPER_UN_MODULE.md` : section « Environnements » et champ `effets`.
+- Version : noyau 1.25.0 ; Caisse 1.8.0, Messagerie 1.8.0 et Stock 1.11.0, qui demandent le noyau 1.25 (1.24 pour le Stock).
+
 ### Phase 58 — Environnement du portail, côté noyau (version 1.24.0)
 - **Environnement du portail** déclaré dans `var/config.php` (clé `environnement`, ou `PORTAIL_ENVIRONNEMENT`) : `production`, `preproduction`, `recette`, `qualification`, `developpement` (ADR 0043). Un nom inconnu empêche le démarrage, avec la raison dans le journal technique.
 - **Garde des effets** (`GardeEnvironnement`) : courriels, envois vers d'autres applications, documents officiels, indexation ; modes réel, simulé ou bloqué ; 4 politiques par défaut, surcharges par installation (`environnement.effets`). Les modules demandent un type d'effet, jamais le nom de l'environnement.

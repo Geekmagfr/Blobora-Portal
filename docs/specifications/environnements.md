@@ -284,8 +284,8 @@ Hors production, **sur toutes les pages** (y compris connexion, installation, ma
 | Noyau — mode d'exécution | — | aucun changement (§4 bis) |
 | Noyau — mise à jour, installateur, console | — | étape « Environnement de ce portail », générateur de `var/config.php` partagé, `environnement:declarer`, rappel dans `deploy.sh` |
 | Messagerie (Talk) | `SERVICE_EXTERNE` | aucun changement de code (elle passe par la boîte d'envoi) ; libellé « Retenue » de la liste des envois (phase 58, module 1.7.1) ; `effets` dans le manifeste (phase 59) |
-| Caisse — passerelle Paheko | `SERVICE_EXTERNE` | appel à la garde avant chaque envoi ; un envoi retenu reste « à envoyer » dans `caisse_envois`, sans doublon une fois en production |
-| Caisse — pièces | `DOCUMENT_OFFICIEL` | filigrane SPÉCIMEN sur les pièces et exports |
+| Caisse — passerelle Paheko | `SERVICE_EXTERNE` | appel à la garde avant chaque envoi ; un envoi retenu reste « à envoyer » dans `caisse_envois`, sans doublon une fois en production ; le rattrapage quotidien ne réémet rien hors production (il créerait chaque jour de nouveaux envois retenus) |
+| Caisse — pièces | `DOCUMENT_OFFICIEL` | mention et filigrane « SPÉCIMEN » sur les pièces et les bordereaux de remise (fonction de gabarit `effet_autorise()`), exports CSV nommés `SPECIMEN-caisse-…` (contenu inchangé, pour rester importable) |
 | Stock | — | `FixturesObjets` refuse en environnement `production` (§4 bis) |
 | Adhérents, Aide, Vestiaire des enfants | — | rien (courriels du Vestiaire déjà couverts par le service du noyau) |
 

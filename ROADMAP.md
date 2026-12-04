@@ -178,7 +178,7 @@ Spécification : `docs/specifications/environnements.md` (décisions d'Eric du 0
 |---|---|---|---|
 | 57 ☑ | `phase-57-specification-environnements` | Spécification, ADR 0043, `ROADMAP.md`, `ARCHITECTURE.md §1`, `SPECIFICATION.md §22.6` | Validé par Eric |
 | 58 ◐ | `phase-58-environnements-noyau` | Mode d'exécution `app.env` conservé tel quel, nouvelle notion `EnvironnementPortail` ; clé `environnement`, `GardeEnvironnement` ; installateur, étape de l'écran Mettre à jour (message d'information), `environnement:declarer` ; bandeau et préfixes ; Paramètres, Maintenance, « À faire » ; courriels redirigés, boîte d'envoi `retenu`, `noindex` ; aide | VPS déclaré en recette : aucun courriel ni message Talk ne sort, bandeau bleu partout ; un portail en production se comporte comme avant ; **version 1.24.0** |
-| 59 ☐ | `phase-59-environnements-modules` | Champ `effets` des manifestes, panneau Détails, passerelle Paheko, filigrane SPÉCIMEN de la Caisse, données d'essai du Stock, guide `DEVELOPPER_UN_MODULE.md` | Encaissement en recette jamais transmis à Paheko ; pièce de caisse en filigrane ; **version mineure suivante** |
+| 59 ◐ | `phase-59-environnements-modules` | Champ `effets` des manifestes, panneau Détails, passerelle Paheko, filigrane SPÉCIMEN de la Caisse, données d'essai du Stock, guide `DEVELOPPER_UN_MODULE.md` | Encaissement en recette jamais transmis à Paheko ; pièce de caisse en filigrane ; **version 1.25.0** |
 | — ☐ | à placer | Détection d'une base copiée depuis la production (spécification §9) | Base de production restaurée sous une autre adresse : effets retenus jusqu'à confirmation |
 
 ---
