@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 52 — Revenir à la version précédente (version 1.22.0)
+- **Bouton « Revenir à la version précédente »** (onglet **Mises à jour** de Paramètres généraux → Modules, et page de mise à jour), pendant **7 jours** après une mise à jour ou une installation réussie, tant que sa sauvegarde existe et qu'aucune autre opération n'a eu lieu : un seul niveau de retour. Réservé aux administrateurs (`core.mises_a_jour.installer`).
+- **Confirmation** : ce qui revient en arrière (versions, module retiré), **ce qui sera perdu** avec un décompte par type tiré du journal, case à cocher et mot de passe.
+- **Déroulé** par le même moteur d'étapes et la même page de progression : vérification de la sauvegarde, maintenance, **sauvegarde de la base actuelle**, restauration de la base d'avant, **réinsertion du journal**, remise du code d'avant (ce que la mise à jour avait ajouté est retiré), fin. Toutes les écritures en base ont lieu **avant** la remise du code, qui termine l'opération dans la même requête : l'ancienne version n'a rien à connaître du retour.
+- **Journal conservé** : les lignes de `journal` et de `mises_a_jour` écrites depuis la sauvegarde sont réinsérées avec leurs identifiants ; une ligne dont l'auteur a été créé depuis est réinsérée sans auteur (identifiant gardé dans `contexte.utilisateur_absent`). L'opération défaite passe en « revenue », le retour est enregistré (`retour_version_precedente`).
+- **Retour qui échoue** : la base actuelle, sauvegardée au début, revient (page de secours) ; le retour échoué est reporté dans l'historique et un nouvel essai reste possible.
+- **Maintenance → Sauvegardes de mise à jour** (administrateurs) : date, versions, taille ; **téléchargement de la base** avec mot de passe (journalisé `sauvegarde_telechargee`, envoi par morceaux) ; **suppression** confirmée (journalisée `sauvegarde_supprimee`, plus de retour possible). La purge quotidienne met aussi l'historique à jour.
+- Toute opération note désormais, dans son `etat.json`, les entrées de code remplacées (`remplacees`) et les repères du journal (`reperes`, `reperes_fin`) : le retour n'est proposé que pour les opérations faites à partir de la 1.22.0.
+- Aide **Mettre à jour le portail et les modules** (retour, sauvegardes) et aide Maintenance mises à jour. Aucune migration.
+- Version : noyau 1.22.0 ; aucun module ne change de version.
+
 ### Phase 51 — Mettre à jour et installer les modules depuis l'interface (version 1.21.0)
 - **Modules officiels mis à jour d'un clic** (bouton **Mettre à jour** sur leur carte), **Tout mettre à jour** (onglet Mises à jour), **installation** d'un module officiel (nouvel onglet **Disponibles**) ; un module installé arrive désactivé.
 - **Plan combiné** (`PlanMiseAJour`, spécification §10) : un module qui demande un portail plus récent entraîne le portail ; un nouveau portail entraîne les modules actifs qui ne l'accepteraient plus ; installer un module installe ses dépendances ; blocage expliqué si un module actif n'a pas de version compatible ; modules inactifs incompatibles signalés. Une seule opération, une sauvegarde, un retour arrière.

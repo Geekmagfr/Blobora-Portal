@@ -450,6 +450,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 56.4 | Le gestionnaire voit tous les enfants ; boutons Enfants et Réglages sur l'accueil du vestiaire | AUTO |
 | 56.5 | Parcours sur téléphone : ajout d'un enfant par un parent, archivage, corbeille puis restauration par un gestionnaire | VPS ☑ (04/12) |
 
+### Phase 52 — Revenir à la version précédente (version 1.22.0)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 52.1 | Après une mise à jour réussie, des saisies puis un retour : code et base d'avant (fichiers ajoutés par la mise à jour retirés, compte créé depuis disparu), lignes du journal écrites depuis réinsérées avec leurs identifiants (auteur disparu noté dans le contexte), historique « revenue » + ligne « retour » | AUTO |
+| 52.2 | Un retour qui échoue après la restauration de la base remet l'état d'avant le retour (base et code) ; il est reporté dans l'historique et un nouvel essai reste possible | AUTO |
+| 52.3 | Retour refusé après 7 jours, sans sauvegarde, après une autre opération, ou une seconde fois (un seul niveau) ; module installé par l'opération retiré | AUTO |
+| 52.4 | Confirmation : décompte des saisies perdues tiré du journal, case à cocher et mot de passe obligatoires (422 sinon), réservée à l'administrateur (403) | AUTO |
+| 52.5 | Maintenance → Sauvegardes de mise à jour : liste, téléchargement de la base avec mot de passe (journalisé), suppression avec confirmation (journalisée, plus de retour possible) | AUTO |
+| 52.6 | Essai réel sur le VPS : mise à jour 1.22.0 → 1.22.1 par le script d'essai, quelques saisies, puis **Revenir à la version précédente** : portail en 1.22.0, saisies défaites, journal intact | VPS |
+
 ## Critères transversaux (toutes phases)
 
 | # | Critère | Vérif. |

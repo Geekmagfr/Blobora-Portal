@@ -1,10 +1,10 @@
 ---
 titre: Mettre à jour le portail et les modules
-resume: Mettre à jour d'un clic le portail et les modules officiels, en installer de nouveaux, ce qui est vérifié et sauvegardé, ce qui se passe en cas d'échec, et la page de secours.
+resume: Mettre à jour d'un clic le portail et les modules officiels, en installer de nouveaux, ce qui est vérifié et sauvegardé, ce qui se passe en cas d'échec, la page de secours et le retour à la version précédente.
 ordre: 45
 role_min: admin
-routes: [core.mises_a_jour, core.mises_a_jour.progression]
-mots_cles: [mise à jour, mettre à jour, nouvelle version, installer un module, disponibles, tout mettre à jour, sauvegarde, retour arrière, secours, maintenance, archive, signature]
+routes: [core.mises_a_jour, core.mises_a_jour.progression, core.mises_a_jour.retour]
+mots_cles: [mise à jour, mettre à jour, nouvelle version, installer un module, disponibles, tout mettre à jour, sauvegarde, retour arrière, revenir à la version précédente, annuler une mise à jour, secours, maintenance, archive, signature]
 voir_aussi: [core.administration.modules, core.administration.catalogue-versions, core.administration.maintenance-demo]
 ---
 ::: astuce
@@ -92,11 +92,24 @@ Si la page de progression a été fermée, ou si le serveur a été coupé penda
 - Elle permet d'**annuler la mise à jour** : base et code reviennent comme avant.
 - Pour **reprendre** au lieu d'annuler, rouvrez la page de progression depuis le navigateur qui a lancé la mise à jour (même adresse) : elle continue là où elle s'était arrêtée.
 
+## Revenir à la version précédente
+
+Une mise à jour s'est bien passée, mais la nouvelle version ne vous convient pas ? Pendant **7 jours**, l'onglet **Mises à jour** de **Paramètres généraux → Modules** affiche « Mise à jour vers … terminée le … » et le bouton **Revenir à la version précédente**.
+
+- Le code **et** la base de données reviennent exactement à leur état d'avant la mise à jour. Un module installé par l'opération est retiré.
+- **Tout ce qui a été saisi depuis la mise à jour est perdu** : prêts, fiches, paiements, comptes créés… L'écran de confirmation le dit avec un décompte tiré du journal (« 37 opérations enregistrées depuis le 03/12 à 16 h 40 »). Cochez la case et saisissez votre mot de passe pour confirmer.
+- Le **journal**, lui, ne perd rien : les lignes écrites depuis la mise à jour sont remises après le retour, avec la mention de leur auteur quand son compte existe encore. Le journal garde ainsi la trace de ce qui a été défait.
+- Les photos téléversées depuis restent sur le disque : devenues orphelines, elles sont proposées à la suppression par la **Maintenance**, après le délai habituel.
+- Le retour se déroule comme une mise à jour : portail en maintenance, page de progression à ne pas fermer. La base actuelle est d'abord sauvegardée : si le retour échoue, tout revient comme juste avant lui, et vous pouvez réessayer.
+
+Le bouton disparaît après 7 jours, si la sauvegarde a été supprimée, ou dès qu'une autre opération (mise à jour, installation) a eu lieu : on ne revient que d'**un seul cran**. Il n'est proposé que pour les mises à jour faites à partir de la version 1.22.0 du portail. Après un retour, vous serez peut-être déconnecté : reconnectez-vous.
+
 ## La sauvegarde automatique
 
 - Elle contient la **base de données entière** et le **code remplacé**. Les photos et la configuration ne sont pas copiées : une mise à jour ne les modifie jamais.
 - Elle est gardée **7 jours**, et au plus 3 à la fois, puis supprimée par la tâche quotidienne.
-- Elle sert au retour arrière automatique. Elle **ne remplace pas** votre sauvegarde régulière hors du serveur (voir l'aide **Maintenance**).
+- Elle est listée dans **Maintenance → Sauvegardes de mise à jour** : date, versions, taille. Vous pouvez y **télécharger la base** (votre mot de passe est redemandé, et le téléchargement est noté dans le journal) ou **supprimer** une sauvegarde (le retour à la version précédente n'est alors plus possible).
+- Elle sert au retour arrière automatique et au retour à la version précédente. Elle **ne remplace pas** votre sauvegarde régulière hors du serveur (voir l'aide **Maintenance**).
 
 ## Dernier recours : tout remettre à la main
 
@@ -110,7 +123,7 @@ Si même la page de secours ne répond pas, tout se trouve dans `var/sauvegardes
 
 **Combien de temps cela prend-il ?** Quelques minutes en général : le téléchargement (une quinzaine de Mo) et la sauvegarde de la base sont les étapes les plus longues.
 
-**Puis-je revenir à la version d'avant après une mise à jour réussie ?** Pas encore depuis l'interface : ce bouton arrive avec une prochaine version. En attendant, la sauvegarde des 7 derniers jours permet une restauration à la main (dernier recours ci-dessus).
+**Puis-je revenir à la version d'avant après une mise à jour réussie ?** Oui, pendant 7 jours, avec le bouton **Revenir à la version précédente** (voir plus haut). Tout ce qui a été saisi depuis est perdu, sauf le journal.
 
 **Pourquoi le bouton n'apparaît-il pas ?** Il faut le rôle Administrateur, une installation par archive, des mises à jour permises par la configuration, et une version installable annoncée par le catalogue.
 

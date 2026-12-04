@@ -1,6 +1,6 @@
 # Mises à jour depuis l'interface (jalon 9)
 
-Statut : **validée le 03/12/2026** (phase 48, PR #59). Réalisé : phase 49 (modules autonomes, §4) ; phase 50 (mise à jour du portail, §5 à §9.1, §13, §14, §16) ; phase 51 (modules, plan combiné, Disponibles, assistant, §10, §11) ; voir les précisions du §18. Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
+Statut : **validée le 03/12/2026** (phase 48, PR #59). Réalisé : phase 49 (modules autonomes, §4) ; phase 50 (mise à jour du portail, §5 à §9.1, §13, §14, §16) ; phase 51 (modules, plan combiné, Disponibles, assistant, §10, §11) ; phase 52 (retour à la version précédente, sauvegardes dans Maintenance, §9) ; voir les précisions du §18. Décisions fonctionnelles prises le 03/12/2026 (§2). ADR associées : 0040 (moteur de mise à jour) et 0041 (modules officiels publiés séparément).
 
 Ce document complète `docs/specifications/modules.md` (§8 : détection des versions, phase 47) et remplace, pour la mise à jour, le texte de `SPECIFICATION.md §22.2`.
 
@@ -356,6 +356,15 @@ La ligne est écrite à la fin de l'opération (étape 7) ou du retour arrière.
 - La préparation traite **un composant par requête** (portail d'abord).
 - L'assistant ne lit le catalogue que lorsque la personne touche **Voir les modules disponibles** (pas à chaque affichage : sans accès sortant, l'attente serait à chaque fois). Les modules cochés sont activés avec le portail ; leurs données de démonstration suivent l'option habituelle.
 - Sans catalogue (§11.3), le téléversement d'une archive viendra en phase 53 ; d'ici là, l'archive se décompresse dans `src/Modules/` par FTP.
+
+**Précisions de la phase 52** (réalisation) :
+
+- Le retour est une opération de type `retour` du même moteur, dont les étapes sont dans un autre ordre : vérifier la sauvegarde, maintenance, **sauvegarder la base actuelle**, **restaurer** la base d'avant (par tranches), **réinsérer** le journal, **remettre le code**. Toutes les écritures en base ont lieu avant la remise du code, qui termine l'opération dans la même requête : après elle, aucune requête ne passe plus par le code qui conduit le retour, et l'ancienne version n'a rien à en connaître.
+- La remise du code met de côté, dans la sauvegarde du retour, le code actuel **et** ce que la mise à jour avait ajouté (fichier ou module installé) : en cas d'échec, la page de secours remet la base sauvegardée au début du retour, puis ce code. Un retour échoué n'empêche pas d'en relancer un tant que la sauvegarde de la mise à jour est intacte.
+- Pour cela, chaque opération note dans `etat.json` les entrées remplacées (`remplacees`), les repères du journal au moment de la sauvegarde (`reperes` : lignes à réinsérer) et à la fin (`reperes_fin` : début des saisies, pour le décompte de ce qui sera perdu). Le retour n'est donc proposé que pour les opérations faites à partir de la 1.22.0.
+- Une ligne réinsérée dont l'auteur a été créé après la sauvegarde (compte absent de la base restaurée) perd son auteur ; l'identifiant est gardé dans `contexte.utilisateur_absent`.
+- La sauvegarde de la mise à jour défaite est supprimée à la fin du retour (son code est revenu en place) ; celle du retour (état d'avant le retour) reste 7 jours dans Maintenance.
+- Événements du journal : `retour_version_precedente`, `retour_version_precedente_echoue`, `sauvegarde_telechargee`, `sauvegarde_supprimee` (type `mise_a_jour`) ; l'opération défaite passe en statut `revenue`.
 
 ## 19. Hors périmètre
 
