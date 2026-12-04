@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 58 — Environnement du portail, côté noyau (version 1.24.0)
+- **Environnement du portail** déclaré dans `var/config.php` (clé `environnement`, ou `PORTAIL_ENVIRONNEMENT`) : `production`, `preproduction`, `recette`, `qualification`, `developpement` (ADR 0043). Un nom inconnu empêche le démarrage, avec la raison dans le journal technique.
+- **Garde des effets** (`GardeEnvironnement`) : courriels, envois vers d'autres applications, documents officiels, indexation ; modes réel, simulé ou bloqué ; 4 politiques par défaut, surcharges par installation (`environnement.effets`). Les modules demandent un type d'effet, jamais le nom de l'environnement.
+- **Courriels** hors production : redirigés vers l'adresse de contrôle (`environnement.courriel_controle`), objet préfixé (« [Recette] … »), destinataire d'origine en tête ; sans adresse, **retenus**. **Événements** vers Talk et Paheko : **retenus**, y compris ceux d'une base restaurée de la production. Nouvel état `retenu` des deux boîtes d'envoi (migration `core/0021`).
+- **Repère visuel** hors production : bandeau non masquable (orange en pré-production, bleu en recette et qualification, violet en développement), titre de l'onglet et nom de l'application installée préfixés ; rien en production. `X-Robots-Tag: noindex` et `/robots.txt` qui refuse tout hors production.
+- **Déclaration** : choix sans valeur présélectionnée dans l'assistant d'installation et `bin/console install --environnement` ; pour un portail installé avant, étape « Environnement de ce portail » de l'écran **Mettre à jour le portail**, avec un message d'information, qui réécrit `var/config.php` en gardant tout le reste (copie `var/config.php.avant-environnement`, relecture) ; repli avec la ligne à copier si le fichier n'est pas modifiable ; nouvelle commande `bin/console environnement:declarer` ; rappel dans `deploy.sh`.
+- **Écrans** : section **Environnement** de la page Maintenance (politique effet par effet, surcharges, envois retenus et **Abandonner les envois retenus**, avertissements « non déclaré » et « traces d'erreur en production ») ; ligne en lecture seule dans Paramètres généraux et À propos (administrateurs) ; « À faire » de l'administrateur tant que l'environnement n'est pas déclaré.
+- Journal : `environnement_declare`, `environnement_change` (constaté après la réponse), `envois_retenus_abandonnes`.
+- Le mode d'exécution technique (`app.env` : prod, dev, test) reste distinct et inchangé ; clé absente : `developpement` en mode `dev`, comportement de production en mode `test`.
+- Aide **Environnement du portail** (nouvelle). `docker-compose.yml` : `PORTAIL_ENVIRONNEMENT=developpement`.
+- Version : noyau 1.24.0 ; Messagerie 1.7.1 (libellé « Retenue » des messages non publiés hors production).
+
 ### Phase 60 — Spécification du mot de passe oublié et des invitations (documentation)
 - `docs/specifications/mot-de-passe-oublie.md` : lien « Mot de passe oublié » par courriel (identifiant ou adresse, 1 heure, usage unique, connexion directe, administrateurs compris), alerte sans lien à chaque changement de mot de passe, invitation des nouveaux comptes (7 jours) ; le mot de passe provisoire reste disponible.
 - ADR 0044 (liens à usage unique envoyés par courriel).
