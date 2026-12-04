@@ -166,6 +166,7 @@ Décision du 03/12/2026 : l'application **Garde-Robe** (gestion des vêtements d
 |---|---|---|---|
 | 54 ☑ | `phase-54-courriels` | **Courriels du noyau** (ADR 0042) : boîte d'envoi dans la transaction métier, envoi après la réponse puis tâche planifiée, Paramètres généraux → Courriels (SMTP ou fonction de l'hébergement, mot de passe chiffré, test, derniers envois), configuration par `var/config.php` | Courriel de test reçu sur le VPS ; écriture annulée → rien ne part ; mot de passe jamais lisible ; **version 1.19.0** |
 | 55 ☑ | `phase-55-module-vetement` | **Module Blobora: Vestiaire des enfants 1.0.0** : reprise à l'identique des fonctions de Garde-Robe (enfants, vêtements, listes, prêts groupés, retour signalé et validé, rappels, perte, archivage, corbeille, ensembles et lots, liens courts et QR codes, étiquettes, demandes entre foyers, consultation publique, démonstration) aux standards Blobora | Scénario de garde alternée complet sur téléphone ; un Lecteur ne modifie rien ; la démo se supprime sans toucher aux données réelles |
+| 56 ◐ | `phase-56-vestiaire-enfants-gestion-enfants` | Enfants gérés depuis le vestiaire : chaque parent gère ceux de son foyer, les gestionnaires tous ; corbeille pour un enfant sans vêtement ; raccourcis Enfants et Réglages | Un parent ajoute et archive les enfants de son foyer sans voir ceux des autres ; **module 1.1.0** |
 
 ---
 
