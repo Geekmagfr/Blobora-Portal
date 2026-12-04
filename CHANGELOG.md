@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 54 — Courriels du noyau (version 1.19.0)
+- **Le portail sait envoyer des courriels** pour le compte des modules (ADR 0042) : boîte d'envoi `courriels_sortants` (migration `core/0020` ; les numéros 0018 et 0019 sont pris par les phases 50 et 51, encore en attente) écrite dans la transaction de l'écriture métier, envoi juste après la réponse, puis tâche planifiée **Courriels** toutes les 5 minutes, réessais pendant 24 h, abandon visible et renvoyable, purge après 30 jours. Rien n'est programmé quand l'envoi est désactivé, ni pour la démonstration.
+- **Paramètres généraux → Courriels** (administrateur) : activation, expéditeur, serveur SMTP (STARTTLS ou TLS, port, identifiant, mot de passe chiffré, jamais réaffiché ni journalisé) ou fonction d'envoi de l'hébergement ; port SMTP **25** et expéditeur `noreply@<domaine du portail>` proposés par défaut ; **courriel de test** vers le destinataire de votre choix, avec un message libre prérempli ; derniers envois avec adresse masquée en partie. Réglages possibles dans `var/config.php` ou par les variables `PORTAIL_COURRIEL_*` (écran en lecture seule).
+- Nouvelle dépendance : `phpmailer/phpmailer` ^6.12 (LGPL-2.1, sans dépendance).
+- Aide « Envoyer des courriels depuis le portail » ; `SPECIFICATION.md §17.4`, `DATABASE.md`, `PRIVACY.md`, `INSTALLATION.md §8 bis bis`.
+- Version : noyau 1.19.0. Les phases 50 à 53 du jalon 9 décalent leur version d'un cran (1.20.0 à 1.23.0).
+
 ### Phase 49 — Modules autonomes (version 1.18.0)
 - **Chaque module officiel tient dans son dossier** `src/Modules/<Nom>/` (ADR 0041) : ses migrations (`migrations/`), gabarits (`templates/`) et traductions (`translations/`) y ont été déplacés depuis les dossiers communs du projet. Aucune table ni aucune donnée ne change.
 - **Chargement des modules sans Composer** : chargeur du noyau confiné à `src/Modules/` ; les modules ne sont plus dans la *classmap* de l'archive (seulement dans `autoload-dev`, pour les tests et l'analyse).
