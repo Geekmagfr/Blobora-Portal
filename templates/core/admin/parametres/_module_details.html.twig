@@ -99,6 +99,13 @@
     <details>
         <summary>{{ t('core.modules.details.sections.confidentialite') }}</summary>
         <p>{{ m.services_externes is empty ? t('core.modules.details.aucun_service') : t('core.modules.details.services', {liste: m.services_externes|join(', ')}) }}</p>
+        {% if m.effets ?? [] is not empty %}
+            {%- set env = environnement() %}
+            <p>{{ t('core.modules.details.effets.intro', {environnement: env.libelle ?? ''}) }}</p>
+            <ul class="liste">
+                {% for e in m.effets %}<li>{{ t(e.effet.libelle()) }} : {{ t('core.modules.details.effets.modes.' ~ e.mode.value) }}</li>{% endfor %}
+            </ul>
+        {% endif %}
         <p class="note">{{ t('core.modules.details.privacy') }}</p>
     </details>
 
