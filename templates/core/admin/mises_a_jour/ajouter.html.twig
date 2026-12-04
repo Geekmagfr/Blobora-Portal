@@ -37,14 +37,18 @@
             </div>
         </form>
     {% else %}
+        {# Le nom d'un module officiel est une clé de ses traductions, illisibles tant qu'il n'est pas installé
+           (rien de l'archive n'est exécuté) : on montre alors son identifiant. #}
+        {% set cle_de_traduction = '/^[a-z][a-z0-9_]*\\.[a-z0-9_.]+$/' %}
+        {% set nom_affiche = analyse.nom matches cle_de_traduction and t(analyse.nom) == analyse.nom ? analyse.id|capitalize : t(analyse.nom) %}
         <h2>{{ t('core.mises_a_jour.ajouter.contenu') }}</h2>
         <ul class="plan-maj">
             <li class="plan-maj__ligne">
                 <span class="pastille-icone pastille-icone--petite"><span class="icone-module" aria-hidden="true">🧩</span></span>
                 <div>
-                    <strong>{{ t(analyse.nom) }}</strong> ({{ analyse.id }}) :
+                    <strong>{{ nom_affiche }}</strong> ({{ analyse.id }}) :
                     {% if analyse.avant %}{{ analyse.avant }} → <strong>{{ analyse.version }}</strong>{% else %}{{ t('core.mises_a_jour.nouveau', {version: analyse.version}) }}{% endif %}
-                    {% if analyse.description %}<br><span class="note">{{ analyse.description }}</span>{% endif %}
+                    {% if analyse.description and not (analyse.description matches cle_de_traduction) %}<br><span class="note">{{ analyse.description }}</span>{% endif %}
                     <br><span class="badge {{ analyse.tiers ? 'badge--verifie' : 'badge--officiel' }}">{{ t(analyse.tiers ? 'core.mises_a_jour.ajouter.signe_auteur' : 'core.mises_a_jour.ajouter.signe_projet', {auteur: analyse.auteur ?? ''}) }}</span>
                     <span class="note">{{ t('core.mises_a_jour.ajouter.empreinte', {empreinte: analyse.empreinte}) }}</span>
                 </div>
@@ -70,7 +74,7 @@
                 <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
                 <input type="hidden" name="archive" value="{{ analyse.jeton }}">
                 {% if analyse.tiers %}
-                    <p><label class="case"><input type="checkbox" name="comprends" value="1" required> {{ t('core.mises_a_jour.tiers.case', {module: t(analyse.nom), version: analyse.version}) }}</label></p>
+                    <p><label class="case"><input type="checkbox" name="comprends" value="1" required> {{ t('core.mises_a_jour.tiers.case', {module: nom_affiche, version: analyse.version}) }}</label></p>
                 {% endif %}
                 <div class="champ">
                     <label for="mot_de_passe">{{ t('core.mises_a_jour.mot_de_passe') }}</label>
