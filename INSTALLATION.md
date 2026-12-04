@@ -120,7 +120,7 @@ git fetch && git checkout phase-06-objets
 ./deploy.sh
 ```
 
-`deploy.sh` : `git pull` de la branche courante, `composer install --no-dev --optimize-autoloader`, `bin/console migrate` (si l'installation est faite), vidage du cache Twig, droits sur `var/`. Il refuse de s'exécuter si des modifications locales non commitées existent.
+`deploy.sh` : `git pull` de la branche courante, `composer install --no-dev --optimize-autoloader`, `bin/console migrate` (si l'installation est faite), vidage du cache Twig, droits sur `var/`. Il refuse de s'exécuter si des modifications locales non commitées existent. **Lancé en root**, il termine en rendant toute l'arborescence du portail (code, `.git`, `vendor/`, `var/`) au compte du serveur web : variables `UTILISATEUR_WEB` et `GROUPE_WEB` en tête du script (défaut `www-data`). Pour les commandes lancées à la main en root, préférez `sudo -u www-data php bin/console …` : sinon les fichiers qu'elles créent appartiennent à root jusqu'au prochain `deploy.sh`.
 
 ### 4.3. Revenir à la version stable
 

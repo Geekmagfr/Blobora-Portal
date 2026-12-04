@@ -14,6 +14,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Journal : `environnement_declare`, `environnement_change` (constaté après la réponse), `envois_retenus_abandonnes`.
 - Le mode d'exécution technique (`app.env` : prod, dev, test) reste distinct et inchangé ; clé absente : `developpement` en mode `dev`, comportement de production en mode `test`.
 - Aide **Environnement du portail** (nouvelle). `docker-compose.yml` : `PORTAIL_ENVIRONNEMENT=developpement`.
+- `deploy.sh` lancé en root : toute l'arborescence est rendue au compte du serveur web à la fin (`UTILISATEUR_WEB`, `GROUPE_WEB` en tête du script) ; git autorisé pour root sur ce seul dossier. `environnement:declarer` réécrit `var/config.php` sur place (propriétaire et groupe conservés).
 - Version : noyau 1.24.0 ; Messagerie 1.7.1 (libellé « Retenue » des messages non publiés hors production).
 
 ### Phase 60 — Spécification du mot de passe oublié et des invitations (documentation)
