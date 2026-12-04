@@ -5,6 +5,10 @@
     --couleur-attenue: #4d5c55;
     --couleur-primaire: #1f6b45;
     --couleur-primaire-texte: #ffffff;
+    /* Bandeau de l'environnement hors production (ADR 0043) : texte blanc, contraste ≥ 4,5:1. */
+    --environnement-preproduction: #a14a00;
+    --environnement-test: #1b4f9c;
+    --environnement-developpement: #5b2a86;
     --couleur-bordure: #cfd8d3;
     --couleur-surface: #f3f6f4;
     --rayon: 6px;
@@ -340,6 +344,13 @@ form.en-ligne { display: inline-block; margin-left: .5rem; }
 .catalogue__detail { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; font-size: .9rem; }
 .public-prix { font-size: 1.25rem; font-weight: 700; }
 .public-contact { margin-top: 2rem; }
+
+/* Environnement hors production (ADR 0043) : orange, bleu, violet ; le texte porte l'information. */
+.bandeau-environnement { margin: 0; padding: .5rem 1rem; text-align: center; color: #fff; font-size: .95rem; }
+.bandeau-environnement--preproduction { background: var(--environnement-preproduction); }
+.bandeau-environnement--test { background: var(--environnement-test); }
+.bandeau-environnement--developpement { background: var(--environnement-developpement); }
+.bandeau-environnement__relache { display: inline-block; margin-left: .4rem; padding: 0 .45rem; border: 1px solid #fff; border-radius: 999px; font-weight: 600; }
 
 /* Mode démonstration (phase 20) */
 .bandeau-demo { margin: 0; padding: .6rem 1rem; text-align: center; background: #fff4cc; color: #5c4400; border-bottom: 1px solid #e6cf7a; font-weight: 600; }

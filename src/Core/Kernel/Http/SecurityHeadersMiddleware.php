@@ -27,7 +27,8 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
 
     private const ORIGINE = '#^https?://[a-z0-9.-]+(:\d{1,5})?$#';
 
-    public function __construct(private readonly bool $https = false)
+    /** @param bool $noindex hors production : rien n'est indexé par les moteurs de recherche (ADR 0043) */
+    public function __construct(private readonly bool $https = false, private readonly bool $noindex = false)
     {
     }
 
@@ -63,6 +64,9 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
                 : sprintf('camera=(self "%1$s"), microphone=("%1$s"), display-capture=("%1$s"), fullscreen=(self "%1$s"), autoplay=(self "%1$s"), geolocation=()', $cadre))
             ->avecEntete('Cross-Origin-Opener-Policy', 'same-origin');
 
+        if ($this->noindex) {
+            $reponse->avecEntete('X-Robots-Tag', 'noindex, nofollow');
+        }
         if (!$reponse->aEntete('X-Frame-Options')) {
             $reponse->avecEntete('X-Frame-Options', 'DENY');
         }

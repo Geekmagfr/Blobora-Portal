@@ -1,17 +1,19 @@
 {#- Mise en page des pages publiques (SPECIFICATION.md §18) : identique pour tous les
     visiteurs (aucun compte, aucun jeton, aucun script en ligne), donc mise en cache. -#}
+{%- set env = environnement() -%}
 <!DOCTYPE html>
 <html lang="{{ app.langue }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {% if not public.indexation or public.apercu %}<meta name="robots" content="noindex, nofollow">{% endif %}
-    <title>{% block titre %}{{ instance.nom ?? t('core.portail.nom') }}{% endblock %}</title>
+    {% if not public.indexation or public.apercu or not (env.production ?? true) %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    <title>{{ env.prefixe ?? '' }}{% block titre %}{{ instance.nom ?? t('core.portail.nom') }}{% endblock %}</title>
     <link rel="icon" href="/pwa/icone-192.png" type="image/png">
     <link rel="stylesheet" href="{{ ressource('/assets/css/portail.css') }}">
 </head>
 <body class="public">
     <a class="lien-evitement" href="#contenu">{{ t('core.portail.aller_au_contenu') }}</a>
+    {% include 'composants/bandeau_environnement.html.twig' %}
     <header class="entete">
         <span class="entete__marque">
             {%- if instance.logo %}<img class="entete__logo" src="/media/{{ instance.logo }}/miniature" alt="" width="40" height="40">{% endif -%}

@@ -1,20 +1,22 @@
+{%- set env = environnement() -%}
 <!DOCTYPE html>
 <html lang="{{ app.langue }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block titre %}{{ t('core.portail.nom') }}{% endblock %}</title>
+    <title>{{ env.prefixe ?? '' }}{% block titre %}{{ t('core.portail.nom') }}{% endblock %}</title>
     <link rel="icon" href="/pwa/icone-192.png" type="image/png">
     <link rel="apple-touch-icon" href="/pwa/icone-192.png">
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#1f6b45">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="{{ instance.nom ?? t('core.portail.nom') }}">
+    <meta name="apple-mobile-web-app-title" content="{{ env.prefixe ?? '' }}{{ instance.nom ?? t('core.portail.nom') }}">
     <link rel="stylesheet" href="{{ ressource('/assets/css/portail.css') }}">
     <script src="{{ ressource('/assets/js/pwa.js') }}" defer></script>
 </head>
 <body>
     <a class="lien-evitement" href="#contenu">{{ t('core.portail.aller_au_contenu') }}</a>
+    {% include 'composants/bandeau_environnement.html.twig' %}
     {% set chemin = requete.chemin ?? '' %}
     {% set avec_navigation = navigation.espaces is defined and (navigation.espaces is not empty or navigation.administration) %}
     <header class="entete">
