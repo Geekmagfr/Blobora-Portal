@@ -58,7 +58,8 @@ final class GenerateurCatalogue
         sort($manifestes);
         foreach ($manifestes as $fichier) {
             $module = self::json($fichier);
-            if (!\is_string($module['id'] ?? null) || !\is_string($module['version'] ?? null)) {
+            // Module non distribué (outil du mainteneur, ADR 0047) : jamais au catalogue.
+            if (!\is_string($module['id'] ?? null) || !\is_string($module['version'] ?? null) || false === ($module['distribue'] ?? true)) {
                 continue;
             }
             $id = $module['id'];

@@ -31,6 +31,10 @@ final class PublicationArchives
         try {
             $dossier = $this->extracteur->extraire($archive, $travail);
             [$id, $version] = self::identite($dossier);
+            $manifeste = json_decode((string) @file_get_contents($dossier.'/module.json'), true);
+            if (\is_array($manifeste) && false === ($manifeste['distribue'] ?? true)) {
+                throw new \RuntimeException(basename($archive).' : le module '.$id.' n\'est pas distribué (« distribue »: false) ; il ne se publie pas.');
+            }
             file_put_contents($dossier.'/'.SignatureModule::FICHIER, SignatureModule::signer($dossier, $id, $version, $fichierCle, $phrase));
             $verification = SignatureModule::verifier($dossier, $id, $version);
             if ('valide' !== $verification['etat']) {

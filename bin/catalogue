@@ -16,6 +16,7 @@ declare(strict_types=1);
  *   php bin/catalogue verifier catalogue.json [--cle-publique BASE64]
  *   php bin/catalogue empreinte [--cle-publique BASE64]
  *   php bin/catalogue signer-module extensions/<id> [--fichier CHEMIN]   (auteurs de modules tiers)
+ *   php bin/catalogue contresigner-module DOSSIER --fichier CLE_DE_REVUE   (revue Blobora, ADR 0046)
  *
  * Phrase secrète : demandée au clavier (sans écho), ou variable PORTAIL_CATALOGUE_PHRASE.
  */
@@ -264,6 +265,38 @@ try {
             catalogue_dire('  Donnez votre clé publique et son empreinte aux administrateurs : php bin/catalogue empreinte');
             exit(0);
 
+        case 'contresigner-module':
+            // Revue Blobora (ADR 0046) : jamais avec la clé du projet, qui ne signe pas un module d'un autre auteur.
+            $dossier = rtrim($arguments[1] ?? catalogue_echec('Indiquez le dossier du module revu : php bin/catalogue contresigner-module <dossier> --fichier <clé de revue>'), '/\\');
+            if (!is_string($options['fichier'] ?? null)) {
+                catalogue_echec('Indiquez la clé de revue avec --fichier : la clé du projet ne contresigne jamais un module d\'un autre auteur.');
+            }
+            $manifeste = json_decode((string) @file_get_contents($dossier.'/module.json'), true);
+            if (!is_array($manifeste) || !is_string($manifeste['id'] ?? null) || !is_string($manifeste['version'] ?? null)) {
+                catalogue_echec($dossier.'/module.json absent ou sans id ni version.');
+            }
+            if (!is_file($dossier.'/src/Module.php')) {
+                catalogue_echec('La revue ne s\'applique qu\'aux modules d\'autres auteurs (dossier <id>/ avec src/Module.php).');
+            }
+            $fichierCle = @file_get_contents(catalogue_fichier_cle($options));
+            if (false === $fichierCle) {
+                catalogue_echec('Clé de revue introuvable : '.catalogue_fichier_cle($options));
+            }
+            $cleProjet = catalogue_cle_publique_du_noyau($racine);
+            if (null !== $cleProjet && SignatureCatalogue::clePubliqueDuFichier($fichierCle) === $cleProjet) {
+                catalogue_echec('Cette clé est celle du projet : utilisez la clé de revue.');
+            }
+            try {
+                $contenu = SignatureModule::contresigner($dossier, $manifeste['id'], $manifeste['version'], $fichierCle, catalogue_phrase('Phrase secrète de la clé de revue : '), gmdate('Y-m-d'));
+            } catch (RuntimeException $e) {
+                catalogue_echec($e->getMessage());
+            }
+            file_put_contents($dossier.'/'.SignatureModule::FICHIER, $contenu);
+            catalogue_dire(sprintf('✓ %s/%s : revue ajoutée pour %s %s (clé %s).', $dossier, SignatureModule::FICHIER, $manifeste['id'], $manifeste['version'],
+                SignatureCatalogue::empreinte(SignatureCatalogue::clePubliqueDuFichier($fichierCle))));
+            catalogue_dire('  La signature de l\'auteur est conservée. Renvoyez l\'archive à l\'auteur : il en recalcule l\'empreinte dans son catalogue.');
+            exit(0);
+
         case 'empreinte':
             $cle = is_string($options['cle-publique'] ?? null) ? $options['cle-publique'] : catalogue_cle_publique_du_noyau($racine);
             if (null === $cle && is_file(catalogue_fichier_cle($options))) {
@@ -297,6 +330,8 @@ try {
                                 Affiche la clé publique et son empreinte
                   php bin/catalogue signer-module extensions/<id> [--fichier CHEMIN]
                                 Auteur d'un module tiers : signe tous ses fichiers (signature.json)
+                  php bin/catalogue contresigner-module DOSSIER --fichier CLE_DE_REVUE
+                                Revue Blobora : ajoute la signature de revue, garde celle de l'auteur
                 TXT);
             exit('aide' === $commande ? 0 : 1);
     }

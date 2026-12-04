@@ -35,6 +35,12 @@ git -C "$racine" archive --format=tar --prefix="${nom}/" HEAD | tar -x -C "$trav
     # Modules officiels : chacun son archive (ADR 0041). src/Modules/ ne garde que son README.
     mkdir -p ../modules
     for module in src/Modules/*/; do
+        # Module non distribué (« distribue »: false, ADR 0047) : outil du mainteneur, sans archive.
+        if [[ "$(php -r 'echo var_export(json_decode(file_get_contents($argv[1]), true)["distribue"] ?? true, true);' "$module/module.json")" == "false" ]]; then
+            echo "• $(basename "$module") non distribué : pas d'archive."
+            rm -rf "$module"
+            continue
+        fi
         mv "$module" ../modules/
     done
     for interdit in tests .git .github var/config.php var/installed.lock; do
