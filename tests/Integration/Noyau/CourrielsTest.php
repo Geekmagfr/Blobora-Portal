@@ -148,7 +148,7 @@ final class CourrielsTest extends PortailInstalle
         self::assertTrue($courriels->programmer('core.essai', new Courriel('marie@exemple.fr', "Sujet\r\nBcc: pirate@exemple.fr", 'Bonjour Marie')));
         self::assertTrue($courriels->aEnvoyer());
         TransportEnregistre::$erreur = 'SMTP Error: Could not connect to SMTP host.';
-        self::assertSame(['envoyes' => 0, 'echecs' => 1, 'abandons' => 0], $courriels->envoyerEnAttente());
+        self::assertSame(['envoyes' => 0, 'echecs' => 1, 'abandons' => 0, 'retenus' => 0], $courriels->envoyerEnAttente());
         self::assertSame([], $this->envoyes());
         $ligne = $this->pdo->query('SELECT statut, tentatives, derniere_erreur, sujet FROM courriels_sortants')->fetch();
         self::assertSame(['attente', 1, 'SMTP Error: Could not connect to SMTP host.', 'Sujet Bcc: pirate@exemple.fr'], [$ligne['statut'], (int) $ligne['tentatives'], $ligne['derniere_erreur'], $ligne['sujet']], 'pas d\'injection d\'en-tête');
@@ -156,17 +156,17 @@ final class CourrielsTest extends PortailInstalle
         // Réessai à l'échéance : envoyé.
         TransportEnregistre::$erreur = null;
         $this->pdo->exec('UPDATE courriels_sortants SET prochain_essai = UTC_TIMESTAMP()');
-        self::assertSame(['envoyes' => 1, 'echecs' => 0, 'abandons' => 0], $courriels->envoyerEnAttente());
+        self::assertSame(['envoyes' => 1, 'echecs' => 0, 'abandons' => 0, 'retenus' => 0], $courriels->envoyerEnAttente());
         $envoyes = $this->envoyes();
         self::assertCount(1, $envoyes);
         self::assertSame(['marie@exemple.fr', 'portail@exemple.fr', 'Bonjour Marie', '***'], [$envoyes[0]['a'], $envoyes[0]['de'], $envoyes[0]['texte'], $envoyes[0]['mot_de_passe']]);
-        self::assertSame(['envoyes' => 0, 'echecs' => 0, 'abandons' => 0], $courriels->envoyerEnAttente(), 'jamais deux fois');
+        self::assertSame(['envoyes' => 0, 'echecs' => 0, 'abandons' => 0, 'retenus' => 0], $courriels->envoyerEnAttente(), 'jamais deux fois');
 
         // Après 24 h d'échecs : abandonné, signalé dans la tâche ; « Renvoyer » le remet en file.
         $courriels->programmer('core.essai', new Courriel('paul@exemple.fr', 'Rappel', 'Texte'));
         $this->pdo->exec("UPDATE courriels_sortants SET cree_le = UTC_TIMESTAMP() - INTERVAL 25 HOUR WHERE destinataire = 'paul@exemple.fr'");
         TransportEnregistre::$erreur = '535 Authentication failed';
-        self::assertSame(['envoyes' => 0, 'echecs' => 0, 'abandons' => 1], $courriels->envoyerEnAttente());
+        self::assertSame(['envoyes' => 0, 'echecs' => 0, 'abandons' => 1, 'retenus' => 0], $courriels->envoyerEnAttente());
         $id = (int) $this->pdo->query("SELECT id FROM courriels_sortants WHERE statut = 'abandonne'")->fetchColumn();
         $page = $this->admin()->get('/admin/parametres/courriels')->corps();
         self::assertStringContainsString('p***@exemple.fr', $page, 'adresse masquée en partie');

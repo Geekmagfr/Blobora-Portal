@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Service;
 
+use Blobora\Core\Domain\Environnement\Effet;
 use Blobora\Core\Domain\Evenements\DestinationInterface;
 use Blobora\Core\Domain\Evenements\EvenementDiffuse;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\GardeEnvironnement;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Kernel\Traducteur;
 use Blobora\Core\Service\Identite\Emetteur;
@@ -40,6 +42,7 @@ final class EvenementsDiffuses
         private readonly Traducteur $traducteur,
         private readonly Emetteur $emetteur,
         private readonly LoggerInterface $logger,
+        private readonly GardeEnvironnement $garde,
     ) {
     }
 
@@ -83,11 +86,23 @@ final class EvenementsDiffuses
         return $this->aEnvoyer;
     }
 
-    /** @return array{envoyes: int, echecs: int, abandons: int} */
+    /** @return array{envoyes: int, echecs: int, abandons: int, retenus: int} */
     public function envoyerEnAttente(int $limite = 20): array
     {
         $this->aEnvoyer = false;
-        $bilan = ['envoyes' => 0, 'echecs' => 0, 'abandons' => 0];
+        $bilan = ['envoyes' => 0, 'echecs' => 0, 'abandons' => 0, 'retenus' => 0];
+        // Hors production (ADR 0043) : rien ne part vers Talk, Paheko… ; toutes les lignes en attente
+        // (y compris celles d'une base restaurée de la production) sont retenues, jamais envoyées d'ici.
+        if (!$this->garde->autorise(Effet::ServiceExterne)) {
+            $retenus = $this->connexion->pdo()->prepare("UPDATE evenements_sortants SET statut = 'retenu', derniere_erreur = :raison WHERE statut = 'attente'");
+            $retenus->execute(['raison' => 'retenu : environnement '.$this->garde->environnement()->value]);
+            $bilan['retenus'] = $retenus->rowCount();
+            if ($bilan['retenus'] > 0) {
+                $this->logger->info('{nombre} événement(s) retenu(s) : environnement {environnement}.', ['nombre' => $bilan['retenus'], 'environnement' => $this->garde->environnement()->value]);
+            }
+
+            return $bilan;
+        }
         $selection = $this->connexion->pdo()->prepare(
             "SELECT id, evenement, destination, cible, donnees, tentatives, cree_le < UTC_TIMESTAMP() - INTERVAL :heures HOUR AS perime FROM evenements_sortants WHERE statut = 'attente' AND prochain_essai <= UTC_TIMESTAMP() ORDER BY id LIMIT ".max(1, $limite),
         );

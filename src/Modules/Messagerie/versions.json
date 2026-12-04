@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.7.1",
+        "date": "2026-12-04",
+        "notes": "Dans une copie d'essai du portail (recette, pré-production…), les messages non publiés dans Talk apparaissent comme « retenus »."
+    },
+    {
         "version": "1.7.0",
         "date": "2026-12-03",
         "notes": "Tout le module tient dans son propre dossier et peut être publié dans sa propre archive, signée par le projet."

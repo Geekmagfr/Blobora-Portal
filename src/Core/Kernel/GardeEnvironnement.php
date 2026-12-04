@@ -62,7 +62,7 @@ final class GardeEnvironnement
             if (null === $effet || null === $modeEffet) {
                 throw new \RuntimeException(sprintf(
                     'Surcharge d\'effet invalide dans var/config.php (environnement.effets) : « %s » => « %s ». Effets : %s ; modes : reel, simule, bloque.',
-                    \is_scalar($cle) ? (string) $cle : '?',
+                    (string) $cle,
                     \is_scalar($valeur) ? (string) $valeur : '?',
                     implode(', ', array_map(static fn (Effet $e): string => $e->value, Effet::cases())),
                 ));
