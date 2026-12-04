@@ -100,8 +100,10 @@ final class RemplacementNoyau
     /**
      * Remplace chaque entrée (chemin relatif à la racine) par le fichier ou dossier source donné :
      * entrées du portail et dossiers des modules (src/Modules/<Nom>) dans une même opération.
+     * Une source nulle retire seulement l'entrée (retour à la version précédente : ce que la mise à
+     * jour avait ajouté), mise de côté comme les autres pour pouvoir revenir en arrière.
      *
-     * @param array<string, string> $sources chemin relatif => source absolue
+     * @param array<string, ?string> $sources chemin relatif => source absolue, ou null pour retirer
      * @param callable(list<array{chemin: string, remplace: bool, installe: bool}>): void $noter
      *
      * @return list<array{chemin: string, remplace: bool, installe: bool}>
@@ -117,8 +119,10 @@ final class RemplacementNoyau
                 $ligne['remplace'] = true;
                 $noter([...$etat, $ligne]);
             }
-            Secours::deplacer($source, $actuel);
-            $ligne['installe'] = true;
+            if (null !== $source) {
+                Secours::deplacer($source, $actuel);
+                $ligne['installe'] = true;
+            }
             $etat[] = $ligne;
             $noter($etat);
         }

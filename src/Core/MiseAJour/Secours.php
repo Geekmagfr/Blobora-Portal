@@ -33,6 +33,7 @@ final class Secours
     private const ETAPES = [
         'preparer' => 'télécharger et vérifier l\'archive', 'maintenance' => 'mettre le portail en maintenance', 'sauvegarder' => 'sauvegarder la base',
         'remplacer' => 'remplacer le code', 'migrer' => 'mettre à jour la base', 'verifier' => 'vérifier le nouveau portail', 'terminer' => 'terminer',
+        'restaurer' => 'remettre la base d\'avant la mise à jour', 'reinserer' => 'réinsérer le journal',
     ];
 
     /** Première ligne d'une sauvegarde : les tables présentes au moment de la sauvegarde. */
