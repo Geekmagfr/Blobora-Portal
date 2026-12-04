@@ -22,7 +22,7 @@
 
 {% include 'admin/parametres/_modules_onglets.html.twig' with {courant: filtre} %}
 
-{% if filtre == 'mises_a_jour' %}<p class="note">{{ t('core.modules.maj.introduction') }}</p>
+{% if filtre == 'mises_a_jour' %}{% include 'admin/mises_a_jour/_revenir.html.twig' %}<p class="note">{{ t('core.modules.maj.introduction') }}</p>
     {% if tout_mettre_a_jour and peut_mettre_a_jour %}<p><a class="bouton" href="/admin/parametres/modules/mise-a-jour?composants=tout"><span aria-hidden="true">⬆</span> {{ t('core.modules.maj.tout') }}</a></p>{% endif %}
 {% endif %}
 {% if filtre == 'disponibles' %}

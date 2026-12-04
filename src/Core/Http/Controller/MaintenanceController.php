@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Http\Controller;
 
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
+use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Domain\Temps\Ecoule;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\MisesAJourDepot;
 use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
@@ -16,12 +19,17 @@ use Blobora\Core\Kernel\Traducteur;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\Maintenance\GestionMaintenance;
 use Blobora\Core\Service\Maintenance\GestionOrphelins;
+use Blobora\Core\Service\MiseAJour\MisesAJour;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Core\Service\Reauthentification;
 use Blobora\Core\Taches\Planificateur;
 
 /**
  * Écran Maintenance (/admin/maintenance, administrateur) : informations,
  * contrôles de cohérence et réparations, fichiers orphelins, tâches automatiques
- * (une carte par tâche, lancement à la main, adresse secrète de déclenchement).
+ * (une carte par tâche, lancement à la main, adresse secrète de déclenchement), sauvegardes de
+ * mise à jour (docs/specifications/mises-a-jour.md §9.1 : liste, téléchargement de la base,
+ * suppression ; réservées aux administrateurs qui peuvent mettre à jour).
  */
 final class MaintenanceController extends ControleurAbstrait
 {
@@ -35,6 +43,10 @@ final class MaintenanceController extends ControleurAbstrait
         private readonly ParametreDepot $parametres,
         private readonly Kernel $kernel,
         private readonly Traducteur $traducteur,
+        private readonly MisesAJour $misesAJour,
+        private readonly MisesAJourDepot $historique,
+        private readonly Policy $policy,
+        private readonly Reauthentification $reauthentification,
     ) {
     }
 
@@ -43,7 +55,7 @@ final class MaintenanceController extends ControleurAbstrait
         return $this->afficher($requete);
     }
 
-    private function afficher(Request $requete, ?string $jetonCron = null): Response
+    private function afficher(Request $requete, ?string $jetonCron = null, ?string $erreurSauvegarde = null, int $statut = 200): Response
     {
         $maintenant = self::maintenant();
         $orphelins = $this->orphelins->liste($maintenant);
@@ -70,7 +82,44 @@ final class MaintenanceController extends ControleurAbstrait
             'jeton_cron_existe' => \is_string($this->parametres->lire('cron.jeton_hash')),
             'url_cron' => null === $jetonCron ? null : rtrim($requete->origine(), '/').'/cron/'.$jetonCron,
             'commande_cron' => null === $jetonCron ? null : '0 * * * * curl -fsS '.rtrim($requete->origine(), '/').'/cron/'.$jetonCron.' >/dev/null',
-        ], $requete);
+            'sauvegardes' => $this->peutGererSauvegardes($requete) ? $this->misesAJour->sauvegardes() : null,
+            'sauvegardes_jours' => MisesAJour::JOURS_CONSERVATION,
+            'sauvegardes_max' => MisesAJour::SAUVEGARDES_MAX,
+            'erreur_sauvegarde' => $erreurSauvegarde,
+        ], $requete, $statut);
+    }
+
+    private function peutGererSauvegardes(Request $requete): bool
+    {
+        return $this->policy->autorise($this->utilisateur($requete), PermissionsNoyau::MISES_A_JOUR_INSTALLER);
+    }
+
+    /** Base d'une sauvegarde de mise à jour : mot de passe redemandé, téléchargement journalisé (§9.1, §14). */
+    public function telechargerSauvegarde(Request $requete, string $uuid): Response
+    {
+        $utilisateur = $this->utilisateur($requete);
+        $fichier = $this->misesAJour->baseSauvegardee($uuid) ?? throw HttpException::introuvable();
+        $motDePasse = \is_string($requete->post('mot_de_passe')) ? $requete->post('mot_de_passe') : '';
+        if (!$this->reauthentification->verifier($utilisateur, $motDePasse, (string) $requete->serveur('REMOTE_ADDR', '0.0.0.0'))) {
+            return $this->afficher($requete, null, 'core.entretien.sauvegardes.mot_de_passe', 422);
+        }
+        $this->historique->sauvegardeTelechargee($uuid, $utilisateur);
+
+        return Response::fichier($fichier, 'application/gzip', 'blobora-base-'.$uuid.'.sql.gz');
+    }
+
+    public function supprimerSauvegarde(Request $requete, string $uuid): Response
+    {
+        if ('1' !== $requete->post('confirmer')) {
+            return $this->rediriger($requete, '/admin/maintenance#sauvegardes', 'core.entretien.sauvegardes.confirmer', 'erreur');
+        }
+        try {
+            $this->misesAJour->supprimerSauvegarde($this->utilisateur($requete), $uuid);
+        } catch (OperationRefusee $e) {
+            return $this->rediriger($requete, '/admin/maintenance#sauvegardes', $e->cleMessage, 'erreur');
+        }
+
+        return $this->rediriger($requete, '/admin/maintenance#sauvegardes', 'core.entretien.sauvegardes.supprimee', 'succes');
     }
 
     /**

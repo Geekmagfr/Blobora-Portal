@@ -63,7 +63,7 @@ final class PreparationComposant
             }
             $manifeste = Secours::lireJson($racine.'/src/Core/noyau.json');
         } else {
-            if (1 !== preg_match('/^[A-Z][A-Za-z0-9]{1,29}$/', $nom) || strtolower($nom) !== $id || !is_file($racine.'/Module.php')) {
+            if (1 !== preg_match('/^[A-Z][A-Za-z0-9_]{1,29}$/', $nom) || strtolower($nom) !== $id || !is_file($racine.'/Module.php')) {
                 throw new EchecMiseAJour('L\'archive ne contient pas le module '.$id.'.');
             }
             $manifeste = Secours::lireJson($racine.'/module.json');

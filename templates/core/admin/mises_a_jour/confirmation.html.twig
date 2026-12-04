@@ -16,6 +16,8 @@
             <a href="/mise-a-jour/secours">{{ t('core.mises_a_jour.en_cours_lien') }}</a></p></div>
     {% endif %}
 
+    {% include 'admin/mises_a_jour/_revenir.html.twig' %}
+
     <p>{{ t(installation ? 'core.mises_a_jour.introduction_installation' : 'core.mises_a_jour.introduction') }}</p>
     <p class="note">{{ t('core.mises_a_jour.actuelle', {version: version}) }}</p>
 
@@ -85,7 +87,7 @@
         <ul class="historique-maj">
             {% for h in historique %}
                 <li><time datetime="{{ h.terminee_le }}">{{ h.terminee_le|date('d/m/Y H:i') }}</time> —
-                    {% for id, c in h.plan %}{{ id == 'core' ? t('core.mises_a_jour.portail') : id }} {{ c.avant ?? t('core.mises_a_jour.nouveau_court') }} → {{ c.apres ?? '?' }}{{ loop.last ? '' : ', ' }}{% endfor %} : {{ t('core.mises_a_jour.statuts.' ~ h.statut) }}
+                    {% for id, c in h.plan %}{{ id == 'core' ? t('core.mises_a_jour.portail') : id }} {{ c.avant ?? t('core.mises_a_jour.nouveau_court') }} → {{ c.apres ?? t('core.mises_a_jour.revenir.retire_court') }}{{ loop.last ? '' : ', ' }}{% endfor %} : {{ t(h.type == 'retour' ? 'core.mises_a_jour.statuts_retour.' ~ h.statut : 'core.mises_a_jour.statuts.' ~ h.statut) }}
                     {% if h.erreur %}<br><span class="note">{{ h.erreur }}</span>{% endif %}</li>
             {% endfor %}
         </ul>

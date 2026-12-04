@@ -10,6 +10,7 @@ use Blobora\Core\Domain\MiseAJour\PlanMiseAJour;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
 use Blobora\Core\Infrastructure\MiseAJour\PreparationComposant;
+use Blobora\Core\Infrastructure\MiseAJour\ReinsertionJournal;
 use Blobora\Core\Infrastructure\MiseAJour\RemplacementNoyau;
 use Blobora\Core\Infrastructure\MiseAJour\SauvegardeBase;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
@@ -36,10 +37,19 @@ use Psr\Log\LoggerInterface;
  * En cas d'échec avant le remplacement du code, rien n'a changé : on nettoie. Pendant le
  * remplacement, le code d'avant est remis aussitôt. Après (migrations, vérification), la base a pu
  * changer : l'opération passe en « retour » et la page de secours remet base puis code.
+ *
+ * Revenir à la version précédente (§9.2, phase 52) est une opération du même moteur, de type
+ * « retour », dont les étapes sont dans un autre ordre : tout ce qui touche à la base (sauvegarde de
+ * l'état actuel, restauration de la base d'avant, réinsertion du journal) se fait AVANT de remettre
+ * l'ancien code, et la remise du code termine l'opération dans la même requête. Après elle, plus
+ * aucune requête ne passe par ce code : l'ancienne version ne connaît pas le retour.
  */
 final class MisesAJour
 {
     public const ETAPES = ['preparer', 'maintenance', 'sauvegarder', 'remplacer', 'migrer', 'verifier', 'terminer'];
+    public const ETAPES_RETOUR = ['preparer', 'maintenance', 'sauvegarder', 'restaurer', 'reinserer', 'remplacer', 'terminer'];
+    /** Les lignes de l'historique écrites par les opérations elles-mêmes (exclues du décompte de ce qui sera perdu). */
+    public const TYPE_JOURNAL = MisesAJourDepot::TYPE_JOURNAL;
     public const JOURS_CONSERVATION = 7;
     public const SAUVEGARDES_MAX = 3;
     private const AVANT_CODE = ['preparer', 'maintenance', 'sauvegarder'];
@@ -58,6 +68,12 @@ final class MisesAJour
         private readonly ?string $clePublique,
         private readonly LoggerInterface $logger,
     ) {
+    }
+
+    /** @return list<string> étapes d'une opération, selon son type */
+    public static function etapes(string $type): array
+    {
+        return 'retour' === $type ? self::ETAPES_RETOUR : self::ETAPES;
     }
 
     public function zone(): string
@@ -378,7 +394,15 @@ final class MisesAJour
         }
         $etape = (string) $etat['etape'];
         try {
-            $etat = match ($etape) {
+            $etat = 'retour' === $etat['type'] ? match ($etape) {
+                'preparer' => $this->preparerRetour($etat),
+                'maintenance' => $this->mettreEnMaintenance($etat),
+                'sauvegarder' => $this->sauvegarder($etat),
+                'restaurer' => $this->restaurer($etat),
+                'reinserer' => $this->reinserer($etat),
+                'remplacer' => $this->remettreCode($etat),
+                default => throw new EchecMiseAJour('Étape inconnue : '.$etape),
+            } : match ($etape) {
                 'preparer' => $this->preparer($etat),
                 'maintenance' => $this->mettreEnMaintenance($etat),
                 'sauvegarder' => $this->sauvegarder($etat),
@@ -425,6 +449,7 @@ final class MisesAJour
         foreach ($sauvegardes as $rang => $dossier) {
             if (basename($dossier) !== $enCours && ($rang >= self::SAUVEGARDES_MAX || filemtime($dossier) < $limite)) {
                 Secours::supprimer($dossier);
+                $this->historique->sauvegardeSupprimee(basename($dossier), null, false);
                 ++$supprimees;
             }
         }
@@ -500,6 +525,14 @@ final class MisesAJour
             Secours::ecrireJson($this->dossier($etat['uuid']).'/etat.json', $etat);
 
             return $etat;
+        }
+        // Repères du journal au moment de la sauvegarde : un retour à la version précédente saura
+        // quelles lignes réinsérer après avoir remis cette base (§9.2).
+        $reinsertion = new ReinsertionJournal($this->connexion->pdo());
+        $etat['reperes'] = $reinsertion->reperes();
+        if ('retour' === $etat['type']) {
+            $origine = $this->etatOrigine($etat);
+            Secours::ecrireJson($this->dossier($etat['uuid']).'/reinsertion.json', $reinsertion->exporter((array) $origine['reperes']));
         }
 
         return $this->suivante($etat);
@@ -606,6 +639,8 @@ final class MisesAJour
         $etat['faites'][] = 'terminer';
         $etat['statut'] = 'terminee';
         $etat['termine_le'] = gmdate('Y-m-d\TH:i:s\Z');
+        // Ce qui a été remplacé, ajouté ou mis de côté : le retour à la version précédente le défera.
+        $etat['remplacees'] = $etat['entrees'];
         $etat['entrees'] = [];
         Secours::ecrireJson($dossier.'/etat.json', $etat);
         Secours::liberer($this->racine);
@@ -614,9 +649,401 @@ final class MisesAJour
         }
         $this->logger->notice('Mise à jour {uuid} terminée : {plan}.', ['uuid' => $etat['uuid'], 'plan' => self::resume($etat['plan'])]);
         $this->journaliser($etat);
+        // Ce que l'opération a écrit elle-même (versions, historique) s'arrête ici : au-delà, ce sont
+        // des saisies, que le retour à la version précédente annoncera comme perdues.
+        $etat = Secours::lireJson($dossier.'/etat.json') ?? $etat;
+        try {
+            $etat['reperes_fin'] = (new ReinsertionJournal($this->connexion->pdo()))->reperes();
+            Secours::ecrireJson($dossier.'/etat.json', $etat);
+        } catch (\Throwable) {
+            // Sans ce repère, le décompte partira de la sauvegarde : il comptera aussi les lignes de l'opération.
+        }
         $this->entretenir(new \DateTimeImmutable());
 
         return Secours::lireJson($dossier.'/etat.json') ?? $etat;
+    }
+
+    // ------------------------------------------------------------------ Retour à la version précédente
+
+    /**
+     * La dernière opération, si on peut encore revenir sur elle (§9.2) : réussie, il y a moins de
+     * 7 jours, sauvegarde complète, aucune autre opération depuis, et faite par une version qui a
+     * noté ce qu'il faut pour revenir (1.22.0 et suivantes).
+     *
+     * @return array{uuid: string, type: string, plan: array<string, array{avant: ?string, apres: string, nom: ?string}>, termine_le: string,
+     *     jusqu_au: string, perte: array<string, int>, total: int}|null
+     */
+    public function retourPossible(\DateTimeImmutable $maintenant): ?array
+    {
+        if (!$this->possible() || null !== $this->enCours() || !$this->historique->disponible()) {
+            return null;
+        }
+        // Un retour qui a échoué (et a tout remis comme avant) n'empêche pas de réessayer : on regarde l'opération d'avant lui.
+        $derniere = null;
+        foreach ($this->historique->dernieres(10) as $ligne) {
+            if ('retour' !== $ligne['type'] || 'terminee' === $ligne['statut']) {
+                $derniere = $ligne;
+                break;
+            }
+        }
+        if (null === $derniere || 'terminee' !== $derniere['statut'] || !\in_array($derniere['type'], ['mise_a_jour', 'installation'], true)
+            || null === $derniere['retour_possible_jusqu_au'] || null === $derniere['sauvegarde']) {
+            return null;
+        }
+        $jusquAu = new \DateTimeImmutable((string) $derniere['retour_possible_jusqu_au'], new \DateTimeZone('UTC'));
+        if ($jusquAu <= $maintenant) {
+            return null;
+        }
+        $uuid = (string) $derniere['uuid'];
+        $etat = Secours::lireJson($this->dossier($uuid).'/etat.json');
+        if (null === $etat || 'terminee' !== ($etat['statut'] ?? null) || isset($etat['revenue_par'])
+            || !\is_array($etat['remplacees'] ?? null) || [] === $etat['remplacees'] || !\is_array($etat['reperes'] ?? null)) {
+            return null;
+        }
+        // Une opération plus récente, même échouée et pas encore reportée dans l'historique, ferme le retour.
+        foreach (glob($this->zone().'/*/etat.json') ?: [] as $fichier) {
+            $autre = Secours::lireJson($fichier);
+            $retourEchoue = 'retour' === ($autre['type'] ?? null) && ($autre['origine'] ?? null) === $uuid && \in_array($autre['statut'] ?? null, ['echouee', 'annulee'], true);
+            if (null !== $autre && !$retourEchoue && ($autre['uuid'] ?? null) !== $uuid && (string) ($autre['lancee_le'] ?? '') > (string) ($etat['lancee_le'] ?? '')) {
+                return null;
+            }
+        }
+        if (!$this->sauvegardeComplete($uuid, $etat['remplacees'])) {
+            return null;
+        }
+        $perte = (new ReinsertionJournal($this->connexion->pdo()))->decompte(\is_array($etat['reperes_fin'] ?? null) ? $etat['reperes_fin'] : $etat['reperes'], self::TYPE_JOURNAL);
+        $plan = [];
+        foreach ((array) $etat['plan'] as $id => $c) {
+            $plan[(string) $id] = ['avant' => $c['avant'] ?? null, 'apres' => (string) ($c['apres'] ?? '?'), 'nom' => $c['nom'] ?? null];
+        }
+
+        return [
+            'uuid' => $uuid,
+            'type' => (string) $derniere['type'],
+            'plan' => $plan,
+            // Dates en UTC explicite : l'affichage les met dans le fuseau du portail.
+            'termine_le' => (new \DateTimeImmutable((string) $derniere['terminee_le'], new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'),
+            'jusqu_au' => $jusquAu->format('Y-m-d\TH:i:s\Z'),
+            'perte' => $perte,
+            'total' => array_sum($perte),
+        ];
+    }
+
+    /**
+     * Contrôles avant un retour (§6, appliqués au retour).
+     *
+     * @param array{uuid: string} $retour
+     *
+     * @return list<array{code: string, ok: bool, bloquant: bool, parametres: array<string, string>}>
+     */
+    public function controlesRetour(array $retour): array
+    {
+        $controles = [];
+        $ajouter = static function (string $code, bool $ok, array $parametres = []) use (&$controles): void {
+            $controles[] = ['code' => $code, 'ok' => $ok, 'bloquant' => true, 'parametres' => array_map('strval', $parametres)];
+        };
+        $ajouter('git', !$this->installationGit());
+        $ajouter('desactivee', $this->installer);
+        $enCours = $this->enCours();
+        $ajouter('en_cours', null === $enCours, ['uuid' => (string) ($enCours['uuid'] ?? '')]);
+        $ajouter('extensions', \function_exists('gzopen'));
+        $etat = Secours::lireJson($this->dossier($retour['uuid']).'/etat.json') ?? [];
+        $chemins = array_map(static fn (array $e): string => (string) $e['chemin'], (array) ($etat['remplacees'] ?? []));
+        $problemes = (new RemplacementNoyau($this->racine))->nonModifiables($chemins);
+        if (!is_writable($this->racine.'/var')) {
+            $problemes[] = 'var/';
+        }
+        $ajouter('ecriture', [] === $problemes, ['chemins' => implode(', ', \array_slice(array_unique($problemes), 0, 8))]);
+        try {
+            $base = (new SauvegardeBase($this->connexion->pdo()))->tailleEstimee();
+        } catch (\Throwable) {
+            $base = 0;
+        }
+        $libre = @disk_free_space($this->racine.'/var');
+        // La base actuelle est sauvegardée avant d'être remplacée ; le code, lui, ne fait que changer de dossier.
+        $ajouter('espace', false === $libre || $libre >= 2 * $base, ['besoin' => self::mo(2 * $base), 'libre' => false === $libre ? '?' : self::mo((int) $libre)]);
+
+        return $controles;
+    }
+
+    /**
+     * Crée l'opération de retour sur l'opération $uuid (la dernière, encore réversible).
+     *
+     * @return array{uuid: string, jeton: string}
+     *
+     * @throws OperationRefusee
+     */
+    public function lancerRetour(Utilisateur $administrateur, string $uuid, \DateTimeImmutable $maintenant): array
+    {
+        $retour = $this->retourPossible($maintenant);
+        if (null === $retour || $retour['uuid'] !== $uuid) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.retour_impossible');
+        }
+        if (self::bloque($this->controlesRetour($retour))) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.controles');
+        }
+        $verrou = @fopen($this->zone().'/verrou', 'x');
+        if (false === $verrou) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.en_cours');
+        }
+        fclose($verrou);
+
+        // Le plan à l'envers : de la version installée vers celle d'avant (null : module retiré).
+        $plan = [];
+        foreach ($retour['plan'] as $id => $c) {
+            $plan[$id] = ['avant' => $c['apres'], 'apres' => $c['avant'], 'raison' => 'retour', 'nom' => $c['nom']];
+        }
+        $operation = self::uuid();
+        $jeton = bin2hex(random_bytes(32));
+        Secours::ecrireJson($this->dossier($operation).'/etat.json', [
+            'format' => Secours::FORMAT,
+            'uuid' => $operation,
+            'type' => 'retour',
+            'origine' => $uuid,
+            'statut' => 'en_cours',
+            'etape' => 'preparer',
+            'faites' => [],
+            'plan' => $plan,
+            'lancee_par' => ['id' => $administrateur->id, 'nom' => $administrateur->nomAffiche],
+            'lancee_le' => gmdate('Y-m-d\TH:i:s\Z'),
+            'jeton' => hash('sha256', $jeton),
+            'formulaire' => bin2hex(random_bytes(16)),
+            'sauvegarde' => [],
+            'entrees' => [],
+            'base_modifiee' => false,
+            'restauration' => null,
+            'restauration_origine' => 0,
+            'erreur' => null,
+            'journalise' => false,
+        ]);
+        Secours::ecrireJson($this->zone().'/en-cours.json', ['uuid' => $operation]);
+        $this->logger->notice('Retour à la version précédente {uuid} lancé, sur l\'opération {origine}.', ['uuid' => $operation, 'origine' => $uuid]);
+
+        return ['uuid' => $operation, 'jeton' => $jeton];
+    }
+
+    /**
+     * @param list<array{chemin: string, remplace: bool, installe: bool}> $remplacees
+     */
+    private function sauvegardeComplete(string $uuid, array $remplacees): bool
+    {
+        $sauvegarde = $this->racine.'/var/sauvegardes/'.$uuid;
+        if (!is_file($sauvegarde.'/base.sql.gz')) {
+            return false;
+        }
+        foreach ($remplacees as $entree) {
+            if (($entree['remplace'] ?? false) && !file_exists($sauvegarde.'/code/'.$entree['chemin'])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @param array<string, mixed> $etat
+     *
+     * @return array<string, mixed>
+     */
+    private function etatOrigine(array $etat): array
+    {
+        $origine = \is_string($etat['origine'] ?? null) && 1 === preg_match('/^[0-9a-f-]{36}$/', $etat['origine'])
+            ? Secours::lireJson($this->dossier($etat['origine']).'/etat.json') : null;
+        if (null === $origine || !\is_array($origine['remplacees'] ?? null) || !\is_array($origine['reperes'] ?? null)) {
+            throw new EchecMiseAJour('L\'opération à défaire est introuvable dans var/mises-a-jour/.');
+        }
+
+        return $origine;
+    }
+
+    /**
+     * @param array<string, mixed> $etat
+     *
+     * @return array<string, mixed>
+     */
+    private function preparerRetour(array $etat): array
+    {
+        $origine = $this->etatOrigine($etat);
+        if (!$this->sauvegardeComplete((string) $origine['uuid'], $origine['remplacees'])) {
+            throw new EchecMiseAJour('La sauvegarde de la mise à jour à défaire est incomplète (var/sauvegardes/'.$origine['uuid'].').');
+        }
+
+        return $this->suivante($etat);
+    }
+
+    /**
+     * La base d'avant la mise à jour remplace la base actuelle, par tranches. La base actuelle a été
+     * sauvegardée à l'étape précédente : en cas d'échec, c'est elle qui revient (page de secours).
+     *
+     * @param array<string, mixed> $etat
+     *
+     * @return array<string, mixed>
+     */
+    private function restaurer(array $etat): array
+    {
+        $origine = $this->etatOrigine($etat);
+        if (!$etat['base_modifiee']) {
+            $etat['base_modifiee'] = true;
+            Secours::ecrireJson($this->dossier($etat['uuid']).'/etat.json', $etat);
+        }
+        $suite = Secours::restaurerTranche($this->connexion->pdo(), $this->racine.'/var/sauvegardes/'.$origine['uuid'].'/base.sql.gz', (int) $etat['restauration_origine']);
+        if (null !== $suite) {
+            $etat['restauration_origine'] = $suite;
+            Secours::ecrireJson($this->dossier($etat['uuid']).'/etat.json', $etat);
+
+            return $etat;
+        }
+        $etat['restauration_origine'] = -1;
+
+        return $this->suivante($etat);
+    }
+
+    /**
+     * Le journal et l'historique écrits depuis la mise à jour reviennent, puis le retour lui-même est
+     * enregistré : une seule transaction.
+     *
+     * @param array<string, mixed> $etat
+     *
+     * @return array<string, mixed>
+     */
+    private function reinserer(array $etat): array
+    {
+        $origine = $this->etatOrigine($etat);
+        $lignes = Secours::lireJson($this->dossier($etat['uuid']).'/reinsertion.json')
+            ?? throw new EchecMiseAJour('Les lignes du journal à réinsérer sont introuvables.');
+        $etat['termine_le'] = gmdate('Y-m-d\TH:i:s\Z');
+        $etat['reinserees'] = $this->connexion->transaction(function () use ($etat, $origine, $lignes): int {
+            $nombre = (new ReinsertionJournal($this->connexion->pdo()))->reinserer($lignes);
+            $this->historique->marquerRevenue((string) $origine['uuid']);
+            $this->historique->enregistrer(['statut' => 'terminee'] + $etat, 'var/sauvegardes/'.$etat['uuid']);
+
+            return $nombre;
+        });
+
+        return $this->suivante($etat);
+    }
+
+    /**
+     * Dernière étape : le code d'avant reprend sa place (ce que la mise à jour avait ajouté est mis de
+     * côté), puis l'opération se termine dans la même requête.
+     *
+     * @param array<string, mixed> $etat
+     *
+     * @return array<string, mixed>
+     */
+    private function remettreCode(array $etat): array
+    {
+        // Rien de ce qui sert jusqu'à la fin de cette requête ne doit être chargé depuis l'ancien code.
+        foreach ([RemplacementNoyau::class, Secours::class, EchecMiseAJour::class] as $classe) {
+            class_exists($classe);
+        }
+        $origine = $this->etatOrigine($etat);
+        $dossier = $this->dossier($etat['uuid']);
+        $ancien = $this->racine.'/var/sauvegardes/'.$origine['uuid'].'/code';
+        $sources = [];
+        foreach (array_reverse($origine['remplacees']) as $entree) {
+            $sources[(string) $entree['chemin']] = ($entree['remplace'] ?? false) ? $ancien.'/'.$entree['chemin'] : null;
+        }
+        $remplacement = new RemplacementNoyau($this->racine);
+        $problemes = $remplacement->nonModifiables(array_keys($sources));
+        if ([] !== $problemes) {
+            throw new EchecMiseAJour('Le serveur web ne peut pas modifier : '.implode(', ', \array_slice($problemes, 0, 8)).'.');
+        }
+        $fichierEtat = $dossier.'/etat.json';
+        $remplacement->remplacerDepuis($sources, Secours::dossierSauvegarde($this->racine, $dossier).'/code', static function (array $lignes) use (&$etat, $fichierEtat): void {
+            $etat['entrees'] = $lignes;
+            Secours::ecrireJson($fichierEtat, $etat);
+        });
+        foreach (glob($this->racine.'/var/cache/*') ?: [] as $cache) {
+            Secours::supprimer($cache);
+        }
+
+        $etat['faites'][] = 'remplacer';
+        $etat['faites'][] = 'terminer';
+        $etat['etape'] = 'terminer';
+        $etat['statut'] = 'terminee';
+        $etat['entrees'] = [];
+        $etat['journalise'] = true; // historique et journal écrits à l'étape « reinserer », dans la base finale
+        Secours::ecrireJson($fichierEtat, $etat);
+        $origine['revenue_par'] = $etat['uuid'];
+        Secours::ecrireJson($this->dossier((string) $origine['uuid']).'/etat.json', $origine);
+        Secours::liberer($this->racine);
+        // La sauvegarde défaite a servi : son code est revenu en place et sa base aussi.
+        Secours::supprimer($this->racine.'/var/sauvegardes/'.$origine['uuid']);
+        Secours::supprimer($dossier.'/secours.php');
+        Secours::supprimer($dossier.'/reinsertion.json');
+        $this->logger->notice('Retour à la version précédente {uuid} terminé : {plan}.', ['uuid' => $etat['uuid'], 'plan' => self::resume($etat['plan'])]);
+
+        return $etat;
+    }
+
+    // ------------------------------------------------------------------ Sauvegardes (Maintenance, §9.1)
+
+    /**
+     * Sauvegardes de mise à jour présentes sur le disque, de la plus récente à la plus ancienne.
+     *
+     * @return list<array{uuid: string, le: string, type: string, plan: array<string, array{avant: ?string, apres: ?string}>, octets: int, base: bool}>
+     */
+    public function sauvegardes(): array
+    {
+        $liste = [];
+        foreach (glob($this->racine.'/var/sauvegardes/*', \GLOB_ONLYDIR) ?: [] as $dossier) {
+            $uuid = basename($dossier);
+            if (1 !== preg_match('/^[0-9a-f-]{36}$/', $uuid)) {
+                continue;
+            }
+            $etat = Secours::lireJson($this->dossier($uuid).'/etat.json') ?? [];
+            $plan = [];
+            foreach (\is_array($etat['plan'] ?? null) ? $etat['plan'] : [] as $id => $c) {
+                $plan[(string) $id] = ['avant' => \is_array($c) ? ($c['avant'] ?? null) : null, 'apres' => \is_array($c) ? ($c['apres'] ?? null) : null];
+            }
+            $liste[] = [
+                'uuid' => $uuid,
+                'le' => \is_string($etat['lancee_le'] ?? null) ? $etat['lancee_le'] : gmdate('Y-m-d\TH:i:s\Z', (int) filemtime($dossier)),
+                'type' => (string) ($etat['type'] ?? 'mise_a_jour'),
+                'plan' => $plan,
+                'octets' => self::taille($dossier),
+                'base' => is_file($dossier.'/base.sql.gz'),
+            ];
+        }
+        usort($liste, static fn (array $a, array $b): int => strcmp($b['le'], $a['le']));
+
+        return $liste;
+    }
+
+    /** Fichier de la base d'une sauvegarde, s'il existe. */
+    public function baseSauvegardee(string $uuid): ?string
+    {
+        $fichier = $this->racine.'/var/sauvegardes/'.$uuid.'/base.sql.gz';
+
+        return 1 === preg_match('/^[0-9a-f-]{36}$/', $uuid) && is_file($fichier) ? $fichier : null;
+    }
+
+    /** @throws OperationRefusee */
+    public function supprimerSauvegarde(Utilisateur $administrateur, string $uuid): void
+    {
+        $dossier = $this->racine.'/var/sauvegardes/'.$uuid;
+        if (1 !== preg_match('/^[0-9a-f-]{36}$/', $uuid) || !is_dir($dossier)) {
+            throw new OperationRefusee('core.entretien.sauvegardes.introuvable');
+        }
+        if (($this->enCours()['uuid'] ?? null) === $uuid) {
+            throw new OperationRefusee('core.mises_a_jour.erreurs.en_cours');
+        }
+        Secours::supprimer($dossier);
+        $this->historique->sauvegardeSupprimee($uuid, $administrateur, true);
+    }
+
+    private static function taille(string $dossier): int
+    {
+        $octets = 0;
+        $iterateur = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dossier, \FilesystemIterator::SKIP_DOTS));
+        foreach ($iterateur as $fichier) {
+            if ($fichier instanceof \SplFileInfo && $fichier->isFile() && !$fichier->isLink()) {
+                $octets += (int) $fichier->getSize();
+            }
+        }
+
+        return $octets;
     }
 
     // ------------------------------------------------------------------ Échec
@@ -668,8 +1095,9 @@ final class MisesAJour
     private function suivante(array $etat): array
     {
         $etat['faites'][] = $etat['etape'];
-        $indice = array_search($etat['etape'], self::ETAPES, true);
-        $etat['etape'] = self::ETAPES[(int) $indice + 1] ?? 'terminer';
+        $etapes = self::etapes((string) $etat['type']);
+        $indice = array_search($etat['etape'], $etapes, true);
+        $etat['etape'] = $etapes[(int) $indice + 1] ?? 'terminer';
         Secours::ecrireJson($this->dossier($etat['uuid']).'/etat.json', $etat);
 
         return $etat;

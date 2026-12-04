@@ -30,6 +30,7 @@ final class MisesAJourController extends ControleurAbstrait
 {
     public const PAGE = '/admin/parametres/modules/mise-a-jour';
     public const ETAPE = '/mise-a-jour/operation';
+    public const RETOUR = '/admin/parametres/modules/mise-a-jour/retour';
 
     public function __construct(
         private readonly Vues $vues,
@@ -75,9 +76,62 @@ final class MisesAJourController extends ControleurAbstrait
             'bloque' => MisesAJour::bloque($controles) || [] !== $bloquants,
             'git' => $this->misesAJour->installationGit(),
             'en_cours' => $this->misesAJour->enCours(),
-            'historique' => array_map(static fn (array $h): array => ['plan' => json_decode((string) $h['plan'], true) ?: []] + $h, $this->historique->dernieres()),
+            // terminee_le est en UTC dans la base : marqué comme tel pour être affiché dans le fuseau du portail.
+            'historique' => array_map(static fn (array $h): array => ['plan' => json_decode((string) $h['plan'], true) ?: [], 'terminee_le' => str_replace(' ', 'T', (string) $h['terminee_le']).'Z'] + $h, $this->historique->dernieres()),
+            'retour' => $this->misesAJour->retourPossible(self::maintenant()),
             'erreur' => $erreur,
         ], $requete, $statut);
+    }
+
+    /**
+     * Revenir à la version précédente (mises-a-jour.md §9.2, §15.1) : ce qui sera perdu, contrôles,
+     * mot de passe et case à cocher.
+     */
+    public function confirmationRetour(Request $requete, ?string $erreur = null, int $statut = 200): Response
+    {
+        $retour = $this->misesAJour->retourPossible(self::maintenant());
+        if (null === $retour) {
+            return $this->rediriger($requete, '/admin/parametres/modules?filtre=mises_a_jour', 'core.mises_a_jour.erreurs.retour_impossible', 'erreur');
+        }
+        $controles = $this->misesAJour->controlesRetour($retour);
+        $lignes = [];
+        foreach ($retour['plan'] as $id => $c) {
+            $lignes[] = ['id' => $id, 'nom' => 'core' === $id ? 'core.module.nom' : $this->nom($id, $c['nom']), 'actuelle' => $c['apres'], 'precedente' => $c['avant']];
+        }
+
+        return $this->vues->reponse('admin/mises_a_jour/retour.html.twig', [
+            'retour' => $retour,
+            'lignes' => $lignes,
+            'controles' => $controles,
+            'bloque' => MisesAJour::bloque($controles),
+            'erreur' => $erreur,
+        ], $requete, $statut);
+    }
+
+    public function lancerRetour(Request $requete): Response
+    {
+        $utilisateur = $this->utilisateur($requete);
+        if ('1' !== $requete->post('confirmer')) {
+            return $this->confirmationRetour($requete, 'core.mises_a_jour.revenir.confirmer_case', 422);
+        }
+        $motDePasse = \is_string($requete->post('mot_de_passe')) ? $requete->post('mot_de_passe') : '';
+        if (!$this->reauthentification->verifier($utilisateur, $motDePasse, (string) $requete->serveur('REMOTE_ADDR', '0.0.0.0'))) {
+            return $this->confirmationRetour($requete, 'core.mises_a_jour.erreurs.mot_de_passe', 422);
+        }
+        $uuid = \is_string($requete->post('operation')) ? $requete->post('operation') : '';
+        try {
+            $operation = $this->misesAJour->lancerRetour($utilisateur, $uuid, self::maintenant());
+        } catch (OperationRefusee $e) {
+            return $this->confirmationRetour($requete, $e->cleMessage, 422);
+        }
+
+        return Response::redirection(self::PAGE.'/'.$operation['uuid'], 303)
+            ->avecCookie(Secours::COOKIE_OPERATION, $operation['jeton'], ['sameSite' => 'Strict', 'secure' => self::https($requete)]);
+    }
+
+    private static function maintenant(): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
     }
 
     public function lancer(Request $requete): Response
@@ -131,7 +185,7 @@ final class MisesAJourController extends ControleurAbstrait
 
         return $this->vues->reponse('admin/mises_a_jour/progression.html.twig', [
             'etat' => $etat,
-            'etapes' => MisesAJour::ETAPES,
+            'etapes' => MisesAJour::etapes((string) ($etat['type'] ?? 'mise_a_jour')),
             'adresse_etape' => self::ETAPE,
         ], $requete)->avecEntete('Cache-Control', 'no-store');
     }

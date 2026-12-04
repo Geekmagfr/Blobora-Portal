@@ -88,6 +88,9 @@ final class ModulesController extends ControleurAbstrait
             'peut_mettre_a_jour' => $this->policy->autorise($this->utilisateur($requete), PermissionsNoyau::MISES_A_JOUR_INSTALLER) && $this->misesAJour->possible(),
             'disponibles' => $disponibles,
             'tout_mettre_a_jour' => \count($this->misesAJour->aMettreAJour($annonces)) > 1,
+            // Revenir à la version précédente (mises-a-jour.md §9.2, §15.1) : sur l'onglet Mises à jour.
+            'retour' => 'mises_a_jour' === $filtre && $this->policy->autorise($this->utilisateur($requete), PermissionsNoyau::MISES_A_JOUR_INSTALLER)
+                ? $this->misesAJour->retourPossible(new \DateTimeImmutable('now', new \DateTimeZone('UTC'))) : null,
         ], $requete);
     }
 

@@ -137,6 +137,51 @@
     </details>
 </section>
 
+{% if sauvegardes is not null %}
+{# Sauvegardes de mise à jour (docs/specifications/mises-a-jour.md §9.1) : administrateurs seulement. #}
+<section class="carte" id="sauvegardes" aria-labelledby="titre-sauvegardes">
+    <h2 id="titre-sauvegardes">{{ t('core.entretien.sauvegardes.titre') }}</h2>
+    <p class="note">{{ t('core.entretien.sauvegardes.explication', {jours: sauvegardes_jours, nombre: sauvegardes_max}) }}</p>
+    {% if erreur_sauvegarde %}<div class="alerte alerte--erreur" role="alert"><p>{{ t(erreur_sauvegarde) }}</p></div>{% endif %}
+    {% if sauvegardes is empty %}
+        <p>{{ t('core.entretien.sauvegardes.aucune') }}</p>
+    {% else %}
+        <ul class="liste-controles">
+            {% for s in sauvegardes %}
+                <li class="controle">
+                    <h3 class="controle__titre"><time datetime="{{ s.le }}">{{ s.le|date('d/m/Y H:i') }}</time> —
+                        {{ t('core.entretien.sauvegardes.types.' ~ s.type) }}</h3>
+                    <p>{% for id, c in s.plan %}{{ id == 'core' ? t('core.mises_a_jour.portail') : id }} {{ c.avant ?? t('core.mises_a_jour.nouveau_court') }} → {{ c.apres ?? t('core.mises_a_jour.revenir.retire_court') }}{{ loop.last ? '' : ', ' }}{% endfor %}
+                        <span class="note"> — {{ t('core.entretien.sauvegardes.taille', {taille: (s.octets / 1048576)|number_format(1, ',', ' ')}) }}</span></p>
+                    {% if s.base %}
+                        <details>
+                            <summary>{{ t('core.entretien.sauvegardes.telecharger') }}</summary>
+                            <form method="post" action="/admin/maintenance/sauvegardes/{{ s.uuid }}/telecharger" class="formulaire">
+                                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                <p class="note">{{ t('core.entretien.sauvegardes.telecharger_aide') }}</p>
+                                <div class="champ">
+                                    <label for="mot_de_passe_{{ loop.index }}">{{ t('core.mises_a_jour.mot_de_passe') }}</label>
+                                    <input type="password" id="mot_de_passe_{{ loop.index }}" name="mot_de_passe" autocomplete="current-password" required>
+                                </div>
+                                <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⬇</span> {{ t('core.entretien.sauvegardes.telecharger_bouton') }}</button>
+                            </form>
+                        </details>
+                    {% endif %}
+                    <details>
+                        <summary>{{ t('core.entretien.sauvegardes.supprimer') }}</summary>
+                        <form method="post" action="/admin/maintenance/sauvegardes/{{ s.uuid }}/supprimer">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <label class="case"><input type="checkbox" name="confirmer" value="1" required> {{ t('core.entretien.sauvegardes.confirmation') }}</label>
+                            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('core.entretien.sauvegardes.supprimer_bouton') }}</button>
+                        </form>
+                    </details>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+{% endif %}
+
 <section class="carte" aria-labelledby="titre-sauvegarde">
     <h2 id="titre-sauvegarde">{{ t('core.entretien.sauvegarde.titre') }}</h2>
     <p>{{ t('core.entretien.sauvegarde.texte') }}</p>

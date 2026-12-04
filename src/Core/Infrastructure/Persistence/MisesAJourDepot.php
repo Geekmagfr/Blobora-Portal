@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Infrastructure\Persistence;
 
+use Blobora\Core\Domain\Securite\Utilisateur;
+
 /**
  * Historique des opérations de mise à jour (table `mises_a_jour`, DATABASE.md, ADR 0040).
  * Une ligne et sa ligne de journal par opération terminée, écrites ensemble ; l'opération en cours
@@ -62,14 +64,21 @@ final class MisesAJourDepot
                 self::date($etat['lancee_le'] ?? null) ?? $termine,
                 $termine,
                 $sauvegarde,
-                'terminee' === $statut && null !== $sauvegarde ? gmdate('Y-m-d H:i:s', strtotime($termine.' UTC') + 7 * 86400) : null,
+                // Un retour à la version précédente ne se défait pas : un seul niveau (mises-a-jour.md §9.2).
+                'terminee' === $statut && null !== $sauvegarde && 'retour' !== ($etat['type'] ?? null) ? gmdate('Y-m-d H:i:s', strtotime($termine.' UTC') + 7 * 86400) : null,
                 \is_string($etat['erreur'] ?? null) ? mb_substr($etat['erreur'], 0, 2000) : null,
             ]);
-            $evenement = match ($statut) {
-                'terminee' => 'mise_a_jour_terminee',
-                'echouee' => 'mise_a_jour_echouee',
-                'annulee' => 'mise_a_jour_annulee',
-                default => 'mise_a_jour_revenue',
+            $evenement = match (true) {
+                'retour' === ($etat['type'] ?? null) => match ($statut) {
+                    'terminee' => 'retour_version_precedente',
+                    default => 'retour_version_precedente_echoue',
+                },
+                default => match ($statut) {
+                    'terminee' => 'mise_a_jour_terminee',
+                    'echouee' => 'mise_a_jour_echouee',
+                    'annulee' => 'mise_a_jour_annulee',
+                    default => 'mise_a_jour_revenue',
+                },
             };
             // Une ligne par composant : « portail 1.19.0 → 1.20.0 », « stock (nouveau) → 1.10.0 »…
             foreach ($plan as $composant => $versions) {
@@ -97,7 +106,54 @@ final class MisesAJourDepot
             return [];
         }
 
-        return $this->connexion->pdo()->query('SELECT uuid, type, statut, plan, lancee_le, terminee_le, erreur FROM mises_a_jour ORDER BY terminee_le DESC, id DESC LIMIT '.max(1, $nombre))->fetchAll(\PDO::FETCH_ASSOC);
+        return $this->connexion->pdo()->query('SELECT id, uuid, type, statut, plan, lancee_le, terminee_le, sauvegarde, retour_possible_jusqu_au, erreur FROM mises_a_jour ORDER BY terminee_le DESC, id DESC LIMIT '.max(1, $nombre))->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /** @return array<string, mixed>|null */
+    public function parUuid(string $uuid): ?array
+    {
+        if (!$this->disponible()) {
+            return null;
+        }
+        $requete = $this->connexion->pdo()->prepare('SELECT id, uuid, type, statut, plan, lancee_le, terminee_le, sauvegarde, retour_possible_jusqu_au, erreur FROM mises_a_jour WHERE uuid = ?');
+        $requete->execute([$uuid]);
+        $ligne = $requete->fetch(\PDO::FETCH_ASSOC);
+
+        return false === $ligne ? null : $ligne;
+    }
+
+    /**
+     * Après un retour à la version précédente (mises-a-jour.md §9.2) : l'opération défaite passe en
+     * « revenue », sans sauvegarde ni nouveau retour possible. Dans la transaction de l'appelant.
+     */
+    public function marquerRevenue(string $uuid): void
+    {
+        $this->connexion->pdo()->prepare("UPDATE mises_a_jour SET statut = 'revenue', sauvegarde = NULL, retour_possible_jusqu_au = NULL WHERE uuid = ?")->execute([$uuid]);
+    }
+
+    /**
+     * Sauvegarde de mise à jour supprimée (à la main, ou par l'entretien quotidien sans auteur) : plus de
+     * retour possible pour cette opération. Journalisé quand un administrateur l'a demandé.
+     */
+    public function sauvegardeSupprimee(string $uuid, ?Utilisateur $auteur, bool $journaliser): void
+    {
+        if (!$this->disponible()) {
+            return;
+        }
+        $this->connexion->transaction(function () use ($uuid, $auteur, $journaliser): void {
+            $this->connexion->pdo()->prepare('UPDATE mises_a_jour SET sauvegarde = NULL, retour_possible_jusqu_au = NULL WHERE uuid = ?')->execute([$uuid]);
+            if ($journaliser) {
+                $this->journal->ecrire($auteur, self::TYPE_JOURNAL, 'sauvegarde_supprimee', ['entite_code' => $uuid]);
+            }
+        });
+    }
+
+    /** Base d'une sauvegarde de mise à jour téléchargée (mises-a-jour.md §9.1, §14). */
+    public function sauvegardeTelechargee(string $uuid, Utilisateur $auteur): void
+    {
+        $this->connexion->transaction(function () use ($uuid, $auteur): void {
+            $this->journal->ecrire($auteur, self::TYPE_JOURNAL, 'sauvegarde_telechargee', ['entite_code' => $uuid]);
+        });
     }
 
     private static function date(mixed $iso): ?string

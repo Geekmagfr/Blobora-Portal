@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Blobora\Tests\Integration\MiseAJour;
 
 use Blobora\Core\Domain\Catalogue\CatalogueVersions;
+use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Infrastructure\Catalogue\PublicationArchives;
 use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
 use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
@@ -28,7 +29,8 @@ use Psr\Log\NullLogger;
 
 /**
  * Mise à jour du portail de bout en bout, sur un portail factice (docs/specifications/mises-a-jour.md
- * §7, §8, §17) : réussite, archive refusée, échec après le remplacement du code avec retour complet.
+ * §7, §8, §17) : réussite, archive refusée, échec après le remplacement du code avec retour complet,
+ * retour à la version précédente avec réinsertion du journal (§9.2), sauvegardes (§9.1).
  */
 #[RequiresPhpExtension('zip')]
 #[RequiresPhpExtension('sodium')]
@@ -382,6 +384,20 @@ final class MisesAJourTest extends PortailInstalle
         self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE type_evenement = 'mise_a_jour_terminee' AND champ = 'version.{$id}' AND nouvelle_valeur = '1.1.0'")->fetchColumn());
     }
 
+    public function testMettreAJourUnModuleDontLeDossierAUnTraitDeSoulignement(): void
+    {
+        // Comme Vestiaire_enfants (identifiant vestiaire_enfants) : le dossier suit l'identifiant.
+        $nom = 'Essai_'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $id = strtolower($nom);
+        $this->ecrireModule($this->site.'/src/Modules/'.$nom, $nom, '1.0.0', '>=1.19 <2');
+        $service = $this->service($this->registre($id));
+        $operation = $service->lancer($this->administrateur(), $this->catalogueDe([$id => $this->archiveModule($nom, '1.1.0', '>=1.19 <2')]), [$id]);
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
+        self::assertSame('1.1.0', json_decode((string) file_get_contents($this->site.'/src/Modules/'.$nom.'/module.json'), true)['version']);
+    }
+
     public function testInstallerUnModuleOfficiel(): void
     {
         $nom = 'Nouveau'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
@@ -452,5 +468,161 @@ final class MisesAJourTest extends PortailInstalle
         self::assertFileExists($this->site.'/src/Modules/'.$haut.'/Module.php');
         self::assertFileExists($this->site.'/src/Modules/'.$base.'/Module.php');
         self::assertSame([], glob($this->site.'/var/mises-a-jour/installation-*') ?: [], 'dossier de travail nettoyé');
+    }
+
+    /** Mise à jour 1.19.0 → 9.0.0 réussie, puis des saisies : retourne l'uuid de l'opération. */
+    private function miseAJourPuisSaisies(MisesAJour $service): string
+    {
+        $this->pdo->exec("INSERT INTO parametres (cle, valeur) VALUES ('essai.marque', '\"avant\"')");
+        $archive = $this->archive();
+        $operation = $service->lancer($this->administrateur(), $this->catalogue($archive));
+        self::assertSame('terminee', $this->conduire($service, $operation['uuid'], $operation['jeton'])['statut']);
+
+        // Des saisies après la mise à jour, dont un compte créé depuis.
+        $connexion = new Connexion(BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse());
+        $nouveau = $this->creerCompte('arrive-apres', Role::Contributeur);
+        $auteurNouveau = (new UtilisateurDepot($connexion))->parId($nouveau);
+        $connexion->transaction(function () use ($connexion, $auteurNouveau): void {
+            $connexion->pdo()->exec("UPDATE parametres SET valeur = '\"apres\"' WHERE cle = 'essai.marque'");
+            $journal = new JournalWriter($connexion);
+            $journal->ecrire($this->administrateur(), 'parametre', 'modification', ['entite_code' => 'essai.marque', 'ancienne' => 'avant', 'nouvelle' => 'apres']);
+            $journal->ecrire($auteurNouveau, 'tiers', 'creation', ['entite_code' => 'T-essai']);
+        });
+
+        return $operation['uuid'];
+    }
+
+    public function testRevenirALaVersionPrecedente(): void
+    {
+        $service = $this->service();
+        $origine = $this->miseAJourPuisSaisies($service);
+        $maintenant = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $idModification = (int) $this->pdo->query("SELECT id FROM journal WHERE entite_type = 'parametre' AND entite_code = 'essai.marque'")->fetchColumn();
+        $nouveau = $this->idDe('arrive-apres');
+
+        $retour = $service->retourPossible($maintenant);
+        self::assertNotNull($retour);
+        self::assertSame($origine, $retour['uuid']);
+        self::assertSame(['avant' => '1.19.0', 'apres' => self::NOUVELLE, 'nom' => null], $retour['plan']['core']);
+        self::assertSame(1, $retour['perte']['parametre'] ?? null, 'ce qui sera perdu, tiré du journal');
+        self::assertSame(1, $retour['perte']['tiers'] ?? null);
+        self::assertArrayNotHasKey(MisesAJour::TYPE_JOURNAL, $retour['perte'], 'les lignes de la mise à jour elle-même ne comptent pas');
+        self::assertFalse(MisesAJour::bloque($service->controlesRetour($retour)));
+
+        $operation = $service->lancerRetour($this->administrateur(), $origine, $maintenant);
+        $etapes = [];
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton'], static function (string $etape) use (&$etapes): void {
+            $etapes[] = $etape;
+        });
+
+        self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
+        self::assertSame(\array_slice(MisesAJour::ETAPES_RETOUR, 0, -1), array_values(array_unique($etapes)));
+        self::assertSame(MisesAJour::ETAPES_RETOUR, $reponse['faites']);
+        // Le code d'avant, en entier : ce que la mise à jour avait ajouté est retiré.
+        self::assertSame('1.19.0', $service->versionInstallee());
+        self::assertSame('<?php // ancien', file_get_contents($this->site.'/public/index.php'));
+        self::assertSame('a{}', file_get_contents($this->site.'/public/assets/ancien.css'));
+        self::assertFileExists($this->site.'/src/Core/Ancien.php');
+        self::assertFileDoesNotExist($this->site.'/src/Core/Nouveau.php');
+        self::assertFileDoesNotExist($this->site.'/LICENSE', 'entrée ajoutée par la mise à jour retirée');
+        self::assertSame('photo', file_get_contents($this->site.'/var/uploads/photo.webp'), 'var/ jamais touché');
+        self::assertSame('{"id":"stock"}', file_get_contents($this->site.'/src/Modules/Stock/module.json'));
+        self::assertFileDoesNotExist($this->site.'/var/maintenance.json');
+        self::assertFileDoesNotExist($this->site.'/var/mises-a-jour/verrou');
+        // La base d'avant : les données métier reviennent, le compte créé depuis disparaît.
+        self::assertSame('"avant"', $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'essai.marque'")->fetchColumn());
+        self::assertSame(0, $this->idDe('arrive-apres'));
+        // Le journal, lui, ne perd rien : mêmes lignes, mêmes identifiants, auteur disparu noté.
+        self::assertSame($idModification, (int) $this->pdo->query("SELECT id FROM journal WHERE entite_type = 'parametre' AND entite_code = 'essai.marque'")->fetchColumn());
+        $ligne = $this->pdo->query("SELECT utilisateur_id, contexte FROM journal WHERE entite_type = 'tiers' AND entite_code = 'T-essai'")->fetch(\PDO::FETCH_ASSOC);
+        self::assertNull($ligne['utilisateur_id']);
+        self::assertSame($nouveau, json_decode((string) $ligne['contexte'], true)['utilisateur_absent'] ?? null);
+        self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE type_evenement = 'mise_a_jour_terminee' AND nouvelle_valeur = '9.0.0'")->fetchColumn());
+        self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE type_evenement = 'retour_version_precedente' AND ancienne_valeur = '9.0.0' AND nouvelle_valeur = '1.19.0'")->fetchColumn());
+        // Historique : la mise à jour est « revenue », le retour est enregistré, et un seul niveau de retour.
+        self::assertSame('revenue', $this->pdo->query("SELECT statut FROM mises_a_jour WHERE uuid = '{$origine}'")->fetchColumn());
+        self::assertSame(['retour', 'terminee'], $this->pdo->query("SELECT type, statut FROM mises_a_jour WHERE uuid = '{$operation['uuid']}'")->fetch(\PDO::FETCH_NUM));
+        self::assertNull($service->retourPossible($maintenant));
+        self::assertDirectoryDoesNotExist($this->site.'/var/sauvegardes/'.$origine, 'sauvegarde défaite utilisée');
+        self::assertFileExists($this->site.'/var/sauvegardes/'.$operation['uuid'].'/code/src/Core/Nouveau.php', 'état d\'avant le retour gardé');
+        $this->expectException(OperationRefusee::class);
+        $service->lancerRetour($this->administrateur(), $origine, $maintenant);
+    }
+
+    public function testUnRetourQuiEchoueRemetTout(): void
+    {
+        $service = $this->service();
+        $origine = $this->miseAJourPuisSaisies($service);
+        $maintenant = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $operation = $service->lancerRetour($this->administrateur(), $origine, $maintenant);
+
+        // Les lignes à réinsérer disparaissent : la base a déjà été remplacée, le retour doit tout défaire.
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton'], function (string $etape) use ($service, $operation): void {
+            if ('reinserer' === $etape) {
+                @unlink($service->dossier($operation['uuid']).'/reinsertion.json');
+            }
+        });
+        self::assertSame('retour', $reponse['statut']);
+        $dossier = $service->dossier($operation['uuid']);
+        $etat = Secours::lireJson($dossier.'/etat.json') ?? [];
+        for ($i = 0; $i < 50 && 'retour' === $etat['statut']; ++$i) {
+            $etat = Secours::avancerRetour($this->site, $dossier, $etat, $this->pdo);
+        }
+        self::assertSame('echouee', $etat['statut']);
+        self::assertSame(self::NOUVELLE, $service->versionInstallee(), 'code jamais touché');
+        self::assertSame('"apres"', $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'essai.marque'")->fetchColumn(), 'saisies d\'après la mise à jour revenues');
+        self::assertNotSame(0, $this->idDe('arrive-apres'));
+        self::assertFileDoesNotExist($this->site.'/var/maintenance.json');
+
+        // Le retour échoué est reporté ; on peut réessayer, la sauvegarde de la mise à jour est intacte.
+        self::assertSame(1, $service->entretenir($maintenant)['rattrapees']);
+        self::assertSame('echouee', $this->pdo->query("SELECT statut FROM mises_a_jour WHERE uuid = '{$operation['uuid']}'")->fetchColumn());
+        self::assertSame($origine, $service->retourPossible($maintenant)['uuid'] ?? null);
+        $nouvel = $service->lancerRetour($this->administrateur(), $origine, $maintenant);
+        self::assertSame('terminee', $this->conduire($service, $nouvel['uuid'], $nouvel['jeton'])['statut']);
+        self::assertSame('1.19.0', $service->versionInstallee());
+    }
+
+    public function testRetourImpossibleApresUneAutreOperationOuSansSauvegarde(): void
+    {
+        $service = $this->service();
+        $origine = $this->miseAJourPuisSaisies($service);
+        $maintenant = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        self::assertNotNull($service->retourPossible($maintenant));
+        self::assertNull($service->retourPossible($maintenant->modify('+8 days')), 'plus de 7 jours');
+
+        // La sauvegarde supprimée depuis Maintenance : plus de retour, et c'est journalisé.
+        $sauvegardes = $service->sauvegardes();
+        self::assertSame($origine, $sauvegardes[0]['uuid']);
+        self::assertTrue($sauvegardes[0]['base']);
+        self::assertGreaterThan(0, $sauvegardes[0]['octets']);
+        self::assertNotNull($service->baseSauvegardee($origine));
+        $service->supprimerSauvegarde($this->administrateur(), $origine);
+        self::assertDirectoryDoesNotExist($this->site.'/var/sauvegardes/'.$origine);
+        self::assertNull($service->retourPossible($maintenant));
+        self::assertNull($this->pdo->query("SELECT sauvegarde FROM mises_a_jour WHERE uuid = '{$origine}'")->fetchColumn() ?: null);
+        self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE type_evenement = 'sauvegarde_supprimee' AND entite_code = '{$origine}'")->fetchColumn());
+        self::assertNull($service->baseSauvegardee($origine));
+    }
+
+    public function testRevenirSurLInstallationDUnModule(): void
+    {
+        $nom = 'Retire'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $id = strtolower($nom);
+        $service = $this->service();
+        $operation = $service->lancer($this->administrateur(), $this->catalogueDe([$id => $this->archiveModule($nom, '1.0.0', '>=1.19 <2')]), [$id]);
+        self::assertSame('terminee', $this->conduire($service, $operation['uuid'], $operation['jeton'])['statut']);
+        self::assertFileExists($this->site.'/src/Modules/'.$nom.'/Module.php');
+
+        $maintenant = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $retour = $service->retourPossible($maintenant);
+        self::assertSame('installation', $retour['type'] ?? null);
+        self::assertNull($retour['plan'][$id]['avant']);
+        $operationRetour = $service->lancerRetour($this->administrateur(), $operation['uuid'], $maintenant);
+        self::assertSame('terminee', $this->conduire($service, $operationRetour['uuid'], $operationRetour['jeton'])['statut']);
+
+        self::assertDirectoryDoesNotExist($this->site.'/src/Modules/'.$nom, 'module installé par l\'opération retiré');
+        self::assertFileExists($this->site.'/var/sauvegardes/'.$operationRetour['uuid'].'/code/src/Modules/'.$nom.'/Module.php');
+        self::assertSame('<?php // ancien', file_get_contents($this->site.'/public/index.php'), 'portail pas touché');
     }
 }

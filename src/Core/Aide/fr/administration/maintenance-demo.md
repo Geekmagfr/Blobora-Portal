@@ -14,6 +14,8 @@ Désactivée par défaut. Une fois activée, le catalogue public montre les obje
 
 Versions, espace disque, **contrôles de cohérence** (photos introuvables, disponibilités, quantités) avec un bouton **Réparer**, et **fichiers orphelins** à supprimer après 7 jours. Pensez aussi à la sauvegarde régulière décrite dans la documentation d'installation.
 
+Les administrateurs y trouvent aussi les **sauvegardes de mise à jour** : celles que le portail fait avant chaque mise à jour depuis l'interface, gardées 7 jours. Vous pouvez télécharger la base de données de chacune (mot de passe redemandé, téléchargement journalisé) ou la supprimer. Voir l'aide **Mettre à jour le portail et les modules**.
+
 ## Tâches automatiques
 
 Le portail fait seul un peu de ménage : sessions et tentatives de connexion anciennes, corbeille, vérifications quotidiennes, notifications, et les tâches des modules actifs. Chaque tâche a sa carte, avec son dernier compte rendu :
