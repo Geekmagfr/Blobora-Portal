@@ -613,7 +613,7 @@ Toutes les tables portent `is_demo`. Les foyers et les personnes sont des **comp
 utilisateur_id PK FK, couleur CHAR(7) (palette fixe, contraste ≥ 4,5 avec le blanc), actif, version, cree_le, modifie_le. Un foyer désactivé reste lié à ses vêtements, il quitte seulement les listes de choix.
 
 #### `vestiaire_enfants_enfants` et `vestiaire_enfants_enfants_foyers` (`vestiaire_enfants/0001`)
-id, prenom (50), date_naissance NULL (jamais publique ; sert à l'âge affiché), actif, version. Liaison enfant ↔ foyers (FK des deux côtés, suppression en cascade côté enfant).
+id, prenom (50), date_naissance NULL (jamais publique ; sert à l'âge affiché), actif, supprime_le (corbeille, `vestiaire_enfants/0002`, phase 56 : seulement sans aucun vêtement), version. Liaison enfant ↔ foyers (FK des deux côtés, suppression en cascade côté enfant).
 
 #### `vestiaire_enfants_valeurs` (`vestiaire_enfants/0001`)
 Listes administrées : liste ENUM(categorie, taille, age, marque, couleur, etat), libelle (80), grille (catégorie : vetements, pointures, aucune ; taille : vetements, pointures), portee (la grille pour une taille, vide sinon), ordre, actif, version.

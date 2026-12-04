@@ -10,7 +10,11 @@ use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\EnfantDepot;
 
-/** Enfants : prénom, date de naissance (jamais publique), foyers liés, actif ou archivé. */
+/**
+ * Enfants : prénom, date de naissance (jamais publique), foyers liés, actif ou
+ * archivé, corbeille. Un gestionnaire gère tous les enfants ; un parent
+ * (permission « enfants ») gère ceux de son foyer, qui reste toujours coché.
+ */
 final class GestionEnfants
 {
     public const TYPE = 'vestiaire_enfants.enfant';
@@ -25,10 +29,11 @@ final class GestionEnfants
 
     /**
      * @param array<string, mixed> $saisie prenom, date_naissance, foyers[], actif, version
+     * @param ?int $foyerDuParent foyer du parent qui enregistre ; null pour un gestionnaire
      *
      * @return array<string, string> erreurs
      */
-    public function enregistrer(?int $id, array $saisie, Utilisateur $auteur): array
+    public function enregistrer(?int $id, array $saisie, Utilisateur $auteur, ?int $foyerDuParent = null): array
     {
         $prenom = trim(preg_replace('/\s+/u', ' ', \is_string($saisie['prenom'] ?? null) ? $saisie['prenom'] : '') ?? '');
         $naissance = \is_string($saisie['date_naissance'] ?? null) ? trim($saisie['date_naissance']) : '';
@@ -47,6 +52,9 @@ final class GestionEnfants
             if (!isset($this->foyers->tous()[$f])) {
                 $erreurs['foyers'] = 'vestiaire_enfants.enfants.erreurs.foyers';
             }
+        }
+        if (null !== $foyerDuParent && !\in_array($foyerDuParent, $foyers, true)) {
+            $erreurs['foyers'] = 'vestiaire_enfants.enfants.erreurs.son_foyer';
         }
         if ([] !== $erreurs) {
             return $erreurs;
@@ -70,5 +78,35 @@ final class GestionEnfants
         });
 
         return [];
+    }
+
+    /**
+     * Un parent ne gère que les enfants liés à son foyer ; un gestionnaire les gère tous.
+     *
+     * @param array{foyers: list<int>} $enfant
+     */
+    public static function peutGerer(array $enfant, ?int $foyerDuParent, bool $gestionnaire): bool
+    {
+        return $gestionnaire || (null !== $foyerDuParent && \in_array($foyerDuParent, $enfant['foyers'], true));
+    }
+
+    /**
+     * Corbeille : seulement pour un enfant qui n'a aucun vêtement, corbeille comprise ;
+     * sinon on l'archive (« Enfant actif » décoché).
+     */
+    public function mettreALaCorbeille(int $id, int $version, Utilisateur $auteur): string
+    {
+        return $this->connexion->transaction(function () use ($id, $version, $auteur): string {
+            $enfant = $this->enfants->parId($id) ?? throw new OperationRefusee('vestiaire_enfants.enfants.erreurs.introuvable');
+            if ($this->enfants->nombreVetements($id) > 0) {
+                throw new OperationRefusee('vestiaire_enfants.enfants.erreurs.vetements', ['prenom' => $enfant['prenom']]);
+            }
+            if (!$this->enfants->mettreALaCorbeille($id, $version)) {
+                throw new OperationRefusee('vestiaire_enfants.erreurs.conflit');
+            }
+            $this->journal->ecrire($auteur, self::TYPE, 'corbeille', ['entite_id' => $id]);
+
+            return $enfant['prenom'];
+        });
     }
 }

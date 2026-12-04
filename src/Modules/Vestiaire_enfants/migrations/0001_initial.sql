@@ -1,7 +1,7 @@
--- vestiaire_enfants/0001 — Module Vêtement (phase 55, modules/vestiaire_enfants/SPECIFICATION.md §3).
+-- vestiaire_enfants/0001 — Module Vestiaire des enfants (phase 55, modules/vestiaire_enfants/SPECIFICATION.md §3).
 -- Reprise de l'application Garde-Robe. Les parents sont des comptes du portail
 -- (`utilisateurs`) : le module ne garde que leur inscription comme foyer et leur couleur.
--- Tables préfixées « vetement_ » ; références vers le noyau par clé étrangère.
+-- Tables préfixées « vestiaire_enfants_ » ; références vers le noyau par clé étrangère.
 
 CREATE TABLE `vestiaire_enfants_foyers` (
     `utilisateur_id` BIGINT UNSIGNED NOT NULL,
