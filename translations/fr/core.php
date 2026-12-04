@@ -1048,6 +1048,14 @@ return [
                 'demo' => 'fournit des données de démonstration.',
             ],
             'aucun_service' => 'Ce module ne contacte aucun service extérieur.',
+            'effets' => [
+                'intro' => 'Effets hors du portail, dans cet environnement ({environnement}) :',
+                'modes' => [
+                    'reel' => 'réels',
+                    'simule' => 'simulés (redirigés, retenus ou marqués « SPÉCIMEN »)',
+                    'bloque' => 'bloqués',
+                ],
+            ],
             'services' => 'Services extérieurs contactés : {liste}.',
             'privacy' => 'Le détail des données personnelles traitées figure dans PRIVACY.md, section du module.',
             'non_charge' => 'Ce module n\'a pas encore été accepté : seul son fichier de description a été lu. Le reste de ses détails apparaîtra une fois accepté.',
@@ -2101,6 +2109,8 @@ return [
         'bandeau' => 'Environnement : {environnement}.',
         'bandeau_aide' => 'Copie d\'essai : aucun courriel, aucun envoi vers une autre application ne joint de vraie personne.',
         'courriel_redirige' => 'Destinataire d\'origine : {destinataire}',
+        'specimen' => 'SPÉCIMEN — document d\'une copie d\'essai, sans valeur comptable',
+        'specimen_court' => 'SPÉCIMEN',
         'a_faire' => 'Indiquez si ce portail est la production ou une copie d\'essai.',
         'choix' => [
             'libelle' => 'Environnement de ce portail',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Blobora\Core\Kernel;
 
 use Blobora\Core\Domain\Aide\FournisseurAideInterface;
+use Blobora\Core\Domain\Environnement\Effet;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Http\ContexteSession;
 use Blobora\Core\Http\Middleware\CsrfMiddleware;
@@ -132,6 +133,10 @@ final class Vues
                 return null;
             }
         }));
+        // effet_autorise('document_officiel') → faux hors production : un gabarit marque alors « SPÉCIMEN » (ADR 0043).
+        $this->twig->addFunction(new TwigFunction('effet_autorise', function (string $effet): bool {
+            return null === $this->garde || ($this->garde)()->autorise(Effet::from($effet));
+        }));
         $this->twig->addGlobal('app', [
             'version' => $this->version,
             'env' => $this->environnement->value,
@@ -156,6 +161,15 @@ final class Vues
     public function definirEnvironnement(\Closure $environnement): void
     {
         $this->environnementPortail = $environnement;
+    }
+
+    /** @var ?\Closure(): GardeEnvironnement */
+    private ?\Closure $garde = null;
+
+    /** @param \Closure(): GardeEnvironnement $garde garde des effets, pour effet_autorise() */
+    public function definirGarde(\Closure $garde): void
+    {
+        $this->garde = $garde;
     }
 
     /** @param \Closure(): array{nom: ?string, logo: ?string, demo: bool} $portail */
