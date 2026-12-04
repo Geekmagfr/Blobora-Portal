@@ -11,6 +11,7 @@ Le noyau emploie un vocabulaire neutre ; les modules d'un milieu apportent le le
 - **Noyau** : utilisateurs et rôles, tiers (personnes et organisations), journal, photos, champs personnalisés, installation par assistant web, mise à jour intégrée.
 - **Module Stock** (premier module) : vélos, accessoires et pièces ; prêts, interventions, atelier participatif (vélos confiés par les adhérents), ventes et sorties, consultation publique embarquable dans WordPress.
 - **Modules à venir** : Adhérents (cotisations), Dons (reçus fiscaux).
+- **Module Blobora: Vestiaire des enfants** (application officielle, 1.0.0) : la garde-robe des enfants partagée entre leurs foyers en garde alternée — où est chaque vêtement, prêts avec retour validé, demandes entre parents, ensembles et lots, QR codes, rappels par courriel.
 
 Pensé d'abord pour le smartphone, installable sur un hébergement mutualisé (Apache, PHP 8.4, MySQL/MariaDB).
 

@@ -1,0 +1,39 @@
+{% extends 'public/base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.public.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('vestiaire_enfants.public.titre') }}</h1>
+{% include '@vestiaire_enfants/public/_navigation.html.twig' with {contenus: contenus, courant: 'vetements'} only %}
+{% if contenus.vetements %}
+    <form method="get" action="/public/vestiaire-enfants" class="filtres carte" role="search" aria-label="{{ t('vestiaire_enfants.public.filtrer') }}">
+        <div class="champ">
+            <label for="public-q">{{ t('vestiaire_enfants.public.rechercher') }}</label>
+            <input id="public-q" name="q" type="search" value="{{ filtres.q }}">
+        </div>
+        {% for nom in ['categorie', 'taille', 'couleur'] %}
+            <div class="champ">
+                <label for="public-{{ nom }}">{{ t('vestiaire_enfants.vetements.champs.' ~ nom ~ '_id') }}</label>
+                <select id="public-{{ nom }}" name="{{ nom }}"><option value="">{{ t('vestiaire_enfants.vetements.filtres.tous') }}</option>{% for x in listes[nom] %}<option value="{{ x.id }}"{% if filtres[nom] == x.id ~ '' %} selected{% endif %}>{{ x.libelle }}</option>{% endfor %}</select>
+            </div>
+        {% endfor %}
+        <div class="actions">
+            <button type="submit" class="bouton"><span aria-hidden="true">🔍</span> {{ t('vestiaire_enfants.public.filtrer') }}</button>
+            {% if requete_filtres %}<a class="bouton bouton--secondaire" href="/public/vestiaire-enfants"><span aria-hidden="true">✕</span> {{ t('vestiaire_enfants.public.tout_voir') }}</a>{% endif %}
+        </div>
+    </form>
+    <p role="status">{{ t('vestiaire_enfants.vetements.total', {nombre: total}) }}</p>
+    {% if fiches is empty %}
+        <p class="note">{{ t('vestiaire_enfants.vetements.aucun_resultat') }}</p>
+    {% else %}
+        <ul class="catalogue">{% for f in fiches %}{% include '@vestiaire_enfants/public/_carte.html.twig' with {f: f} only %}{% endfor %}</ul>
+        {% if pages > 1 %}
+            <nav class="pagination" aria-label="{{ t('vestiaire_enfants.vetements.pagination') }}">
+                {% if page > 1 %}<a class="bouton bouton--secondaire" href="/public/vestiaire-enfants?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+                <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+                {% if page < pages %}<a class="bouton bouton--secondaire" href="/public/vestiaire-enfants?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endif %}
+{% endblock %}

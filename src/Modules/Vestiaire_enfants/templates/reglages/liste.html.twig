@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.listes.types.' ~ liste ~ '.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/vestiaire-enfants#listes">← {{ t('vestiaire_enfants.reglages.titre') }}</a></p>
+<h1>{{ t('vestiaire_enfants.listes.types.' ~ liste ~ '.titre') }}</h1>
+
+<form method="post" action="/admin/vestiaire-enfants/listes/{{ liste }}" class="carte formulaire-fiche">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% include 'composants/champ.html.twig' with {nom: 'valeurs', libelle: 'vestiaire_enfants.listes.ajouter', aide: 'vestiaire_enfants.listes.ajouter_aide', parametres: {exemple: t('vestiaire_enfants.listes.types.' ~ liste ~ '.exemple'), max: max}, attributs: {maxlength: 8000}} only %}
+    {% if grilles is not empty %}
+        {% set options = [] %}
+        {% for g in grilles %}{% set options = options|merge([{valeur: g, libelle: 'vestiaire_enfants.listes.grilles.' ~ g}]) %}{% endfor %}
+        {% include 'composants/champ.html.twig' with {nom: 'grille', libelle: liste == 'taille' ? 'vestiaire_enfants.listes.grille_taille' : 'vestiaire_enfants.listes.grille_categorie', type: 'select', options: options} only %}
+    {% endif %}
+    <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('vestiaire_enfants.listes.ajouter_bouton') }}</button>
+</form>
+
+{% if valeurs is empty %}
+    <p class="note">{{ t('vestiaire_enfants.listes.vide') }}</p>
+{% else %}
+    <ul class="liste-valeurs">
+        {% for x in valeurs %}
+            <li id="valeur-{{ x.id }}" class="carte{{ x.actif ? '' : ' carte--attenuee' }}">
+                <form method="post" action="/admin/vestiaire-enfants/valeurs/{{ x.id }}" class="formulaire-ligne">
+                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                    <input type="hidden" name="version" value="{{ x.version }}">
+                    {% include 'composants/champ.html.twig' with {nom: 'libelle', identifiant: 'libelle-' ~ x.id, libelle: 'vestiaire_enfants.listes.libelle', valeur: x.libelle, attributs: {maxlength: 80}} only %}
+                    {% if grilles is not empty %}
+                        <div class="champ">
+                            <label for="grille-{{ x.id }}">{{ t(liste == 'taille' ? 'vestiaire_enfants.listes.grille_taille' : 'vestiaire_enfants.listes.grille_categorie') }}</label>
+                            <select id="grille-{{ x.id }}" name="grille">{% for g in grilles %}<option value="{{ g }}"{% if g == x.grille %} selected{% endif %}>{{ t('vestiaire_enfants.listes.grilles.' ~ g) }}</option>{% endfor %}</select>
+                        </div>
+                    {% endif %}
+                    <label class="case"><input type="checkbox" name="actif" value="1"{% if x.actif %} checked{% endif %}> {{ t('vestiaire_enfants.listes.visible') }}</label>
+                    <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}<span class="visuellement-cache"> {{ x.libelle }}</span></button>
+                </form>
+                <div class="actions">
+                    <span class="note">{{ t('vestiaire_enfants.listes.utilisations', {nombre: x.utilisations}) }}</span>
+                    {% for action, symbole in {monter: '↑', descendre: '↓'} %}
+                        <form method="post" action="/admin/vestiaire-enfants/valeurs/{{ x.id }}/{{ action }}">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">{{ symbole }}</span> {{ t('vestiaire_enfants.listes.' ~ action) }}<span class="visuellement-cache"> {{ x.libelle }}</span></button>
+                        </form>
+                    {% endfor %}
+                    {% if x.utilisations == 0 %}
+                        <form method="post" action="/admin/vestiaire-enfants/valeurs/{{ x.id }}/supprimer">
+                            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                            <button type="submit" class="bouton bouton--danger bouton--petit"><span aria-hidden="true">✕</span> {{ t('vestiaire_enfants.listes.supprimer') }}<span class="visuellement-cache"> {{ x.libelle }}</span></button>
+                        </form>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

@@ -421,9 +421,24 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 54.3 | Saisie invalide refusée (adresse, serveur, port, chiffrement) ; retours à la ligne refusés (injection d'en-têtes) | AUTO |
 | 54.4 | Écriture métier annulée → aucun courriel ; envoi désactivé ou démo → rien de programmé | AUTO |
 | 54.5 | Échec → nouvel essai plus tard ; jamais deux envois ; abandon après 24 h, visible et renvoyable ; purge après 30 jours | AUTO |
-| 54.6 | Courriel de test reçu dans la boîte de l'administrateur sur le VPS (SMTP réel) ; message d'erreur du serveur affiché en cas d'échec | VPS |
+| 54.6 | Courriel de test reçu dans la boîte de l'administrateur sur le VPS (SMTP réel) ; message d'erreur du serveur affiché en cas d'échec | VPS ☑ (04/12) |
 | 54.7 | Réglages fournis par `var/config.php` : écran en lecture seule, mot de passe jamais affiché | AUTO |
 | 54.8 | Port 25 et expéditeur `noreply@` + domaine du portail proposés par défaut ; courriel de test vers un destinataire et avec un message libres (prérempli avec le nom du portail), validés côté serveur, saisie gardée en cas d'échec | AUTO |
+
+### Phase 55 — Module Blobora: Vestiaire des enfants (module 1.0.0)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| 55.1 | Un gestionnaire déclare des comptes comme foyers (couleur de la palette, contraste ≥ 4,5) et ajoute enfants et listes par lot (doublons ignorés) ; un Lecteur reçoit 403 sur l'administration | AUTO |
+| 55.2 | Un Lecteur consulte le vestiaire mais ne crée, ne prête ni ne demande rien (403, vérifié côté serveur) | AUTO |
+| 55.3 | Prêt : localisation chez l'emprunteur ; un vêtement déjà prêté est refusé (409) ; l'emprunteur signale, le propriétaire valide ou répond « Pas reçu » ; le vêtement revient chez le prêteur ; journal et déplacements tracés | AUTO |
+| 55.4 | Demande : envoyée au détenteur et au propriétaire ; « Je l'apporte » puis « Apporté » range le vêtement chez le demandeur | AUTO |
+| 55.5 | Un vêtement n'est que dans un seul lot (le ranger ailleurs l'en sort) mais dans plusieurs ensembles ; « Déplacer tout le lot » | AUTO |
+| 55.6 | Corbeille : le vêtement sort des listes et apparaît dans la Corbeille du portail ; rien n'est publié par défaut ; un lien court sans session mène à la connexion | AUTO |
+| 55.7 | Démonstration chargée (12 vêtements) sur une base sans vêtement réel, puis supprimée en entier | AUTO |
+| 55.8 | Chaque écran a son article d'aide ; aucune chaîne en dur ; chaque opération journalisée a son libellé | AUTO |
+| 55.9 | Scénario de garde alternée sur téléphone, avec photo prise à l'appareil et courriels reçus (demande, retour signalé, rappel) | VPS ☑ (04/12) |
+| 55.10 | Identifiant `vestiaire_enfants` partout (tables, permissions, journal, tâche, publication, archive) ; adresses `/vestiaire-enfants/…`, liens courts `/ve/v/`, `/ve/e/`, `/ve/l/` ; « vetement » reste libre pour d'autres modules | AUTO |
 
 ## Critères transversaux (toutes phases)
 

@@ -1,0 +1,21 @@
+{% extends 'public/base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.regroupements.titres.' ~ type) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('vestiaire_enfants.regroupements.titres.' ~ type) }}</h1>
+{% if regroupements is empty %}
+    <p class="note">{{ t('vestiaire_enfants.regroupements.aucun.' ~ type) }}</p>
+{% else %}
+    <ul class="catalogue">
+        {% for g in regroupements %}
+            <li class="catalogue__carte">
+                <a class="catalogue__lien" href="/public/vestiaire-enfants/{{ type }}s/{{ g.code }}">
+                    {% if miniatures[g.id] is defined %}<img class="catalogue__photo" src="/public/vestiaire-enfants/{{ type }}s/{{ g.code }}/miniature" alt="" loading="lazy" width="320" height="240">{% else %}<span class="catalogue__photo catalogue__photo--absente" aria-hidden="true">{{ type == 'lot' ? '🎒' : '🧩' }}</span>{% endif %}
+                    <span class="catalogue__titre">{{ g.nom }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

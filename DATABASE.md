@@ -431,7 +431,7 @@ application_id FK, utilisateur_id FK (PK commune), premiere_connexion, derniere_
 Boîte d'envoi des événements diffusés : id, evenement VARCHAR(100) (code déclaré par un module, `stock.objet.confie`), destination VARCHAR(100) (`messagerie.talk`), cible VARCHAR(255) (conversation), donnees TEXT (JSON : code, désignation, lien — **jamais de donnée personnelle**), statut ENUM(`attente`, `envoye`, `abandonne`), tentatives, prochain_essai, derniere_erreur VARCHAR(255) NULL (sans secret), cree_le, envoye_le NULL. Écrite dans la transaction de l'écriture métier, une ligne par cible ; réessais à intervalle croissant pendant 24 h ; purge des lignes envoyées ou abandonnées après 30 jours. Rien pour une donnée de démonstration.
 
 #### `courriels_sortants` (`core/0020`, SPECIFICATION.md §17.4, ADR 0042)
-Boîte d'envoi des courriels : id, origine VARCHAR(100) (code préfixé du composant, `vetement.demande.nouvelle`), destinataire VARCHAR(190), sujet VARCHAR(200) (sans retour à la ligne), corps TEXT (texte brut, **jamais de secret**), statut ENUM(`attente`, `envoye`, `abandonne`), tentatives, prochain_essai, derniere_erreur VARCHAR(255) NULL (sans secret), cree_le, envoye_le NULL. Écrite dans la transaction de l'écriture métier ; rien quand l'envoi est désactivé ni pour une donnée de démonstration ; réessais à intervalle croissant pendant 24 h ; purge des lignes envoyées ou abandonnées après 30 jours (données personnelles, PRIVACY.md). Réglages dans `parametres` : `courriel.reglages` (JSON sans mot de passe) et `courriel.smtp_secret` (mot de passe **chiffré** par le Chiffreur, masqué dans le journal).
+Boîte d'envoi des courriels : id, origine VARCHAR(100) (code préfixé du composant, `vestiaire_enfants.demande.nouvelle`), destinataire VARCHAR(190), sujet VARCHAR(200) (sans retour à la ligne), corps TEXT (texte brut, **jamais de secret**), statut ENUM(`attente`, `envoye`, `abandonne`), tentatives, prochain_essai, derniere_erreur VARCHAR(255) NULL (sans secret), cree_le, envoye_le NULL. Écrite dans la transaction de l'écriture métier ; rien quand l'envoi est désactivé ni pour une donnée de démonstration ; réessais à intervalle croissant pendant 24 h ; purge des lignes envoyées ou abandonnées après 30 jours (données personnelles, PRIVACY.md). Réglages dans `parametres` : `courriel.reglages` (JSON sans mot de passe) et `courriel.smtp_secret` (mot de passe **chiffré** par le Chiffreur, masqué dans le journal).
 
 #### `oidc_cles`
 kid CHAR(16) PK, cle_publique TEXT (PEM, publiée dans le JWKS), cle_privee TEXT (PEM **chiffré** en AES-256-GCM avec une clé dérivée de `app.cle` : une sauvegarde de la base seule ne permet pas de signer), cree_le, retiree_le NULL. Une seule clé active (retiree_le NULL) ; une clé retirée reste publiée 24 h.
@@ -602,6 +602,47 @@ id, tiers_id FK, tarif_id FK, montant_centimes, paye_le (date de l'encaissement)
 - **Fiche visible** : ligne présente, tiers non anonymisé, et adhésion non annulée en cours (`fin ≥ aujourd'hui`) ou compte actif lié (`tiers.utilisateur_id`).
 - **Retrait** : supprime la ligne, la photo et le fichier.
 - **Anonymisation** : la fiche est aussitôt exclue, puis la tâche `adherents.nettoyage_annuaire` l'efface (toutes les heures).
+
+---
+
+## 20. Module Vestiaire des enfants (préfixe `vestiaire_enfants_`, phase 55, `modules/vestiaire_enfants/SPECIFICATION.md`)
+
+Toutes les tables portent `is_demo`. Les foyers et les personnes sont des **comptes du noyau** (`utilisateurs.id`, clé étrangère) ; le module ne lit jamais les tables du noyau : il passe par `UtilisateurDepot`, `PhotoService`, `JournalWriter`, `Courriels`.
+
+#### `vestiaire_enfants_foyers` (`vestiaire_enfants/0001`)
+utilisateur_id PK FK, couleur CHAR(7) (palette fixe, contraste ≥ 4,5 avec le blanc), actif, version, cree_le, modifie_le. Un foyer désactivé reste lié à ses vêtements, il quitte seulement les listes de choix.
+
+#### `vestiaire_enfants_enfants` et `vestiaire_enfants_enfants_foyers` (`vestiaire_enfants/0001`)
+id, prenom (50), date_naissance NULL (jamais publique ; sert à l'âge affiché), actif, version. Liaison enfant ↔ foyers (FK des deux côtés, suppression en cascade côté enfant).
+
+#### `vestiaire_enfants_valeurs` (`vestiaire_enfants/0001`)
+Listes administrées : liste ENUM(categorie, taille, age, marque, couleur, etat), libelle (80), grille (catégorie : vetements, pointures, aucune ; taille : vetements, pointures), portee (la grille pour une taille, vide sinon), ordre, actif, version.
+- **UNIQUE(liste, portee, libelle)** (insensible à la casse par la collation) ; vides au départ.
+- Une valeur utilisée se masque (`actif = 0`), elle ne se supprime pas ; la grille d'une taille utilisée ne change plus.
+
+#### `vestiaire_enfants_vetements` (`vestiaire_enfants/0001`)
+id, code CHAR(10) UNIQUE (`[A-Za-z0-9]{10}`, lien court `/ve/v/{code}`), nom NULL, enfant_id FK, proprietaire_id et localisation_id FK `utilisateurs` (NULL possible), categorie_id FK, taille/age/marque/couleur/etat_id FK NULL, description, statut ENUM(actif, perdu, archive), perdu_le, perdu_commentaire, archive_le, archive_motif (trop_petit, use, donne, revendu, hors_service, autre), archive_commentaire, supprime_le (corbeille), cree_par, version.
+- **Photo** : table `photos` du noyau, `entite_type = 'vestiaire_enfants.vetement'`, une seule.
+- **Localisation** pendant un prêt : celle de l'emprunteur, non modifiable par la fiche.
+- Un vêtement prêté ne s'archive pas et ne va pas à la corbeille.
+
+#### `vestiaire_enfants_prets` (`vestiaire_enfants/0001`)
+id, lot_pret CHAR(10) (les vêtements prêtés ensemble), vetement_id FK, proprietaire_id (au moment du prêt), preteur_id, emprunteur_id, prete_le, retour_prevu, rendu_le, statut ENUM(actif, rendu, perdu), commentaire, cree_par, rendu_par, rappele_le, retour_signale_le/par, retour_commentaire.
+- **Un seul prêt actif par vêtement** : colonne générée `vetement_actif_id` UNIQUE.
+- **Retour en deux temps** : l'emprunteur renseigne `retour_signale_*` ; le propriétaire (ou un superviseur) passe le prêt à `rendu` et le vêtement revient chez le prêteur ; « Pas reçu » efface `retour_signale_*`.
+- **En retard** (calculé) : actif, `retour_prevu < aujourd'hui`, retour non signalé. Rappel au plus tous les 7 jours (`rappele_le`).
+
+#### `vestiaire_enfants_mouvements` (`vestiaire_enfants/0001`)
+Historique des localisations, en ajout seul : vetement_id, type (creation, deplacement, pret, retour, demande, retrouve, lot), de_id, vers_id, commentaire, le, cree_par.
+
+#### `vestiaire_enfants_regroupements` et `vestiaire_enfants_regroupements_vetements` (`vestiaire_enfants/0001`)
+Regroupement : id, type ENUM(ensemble, lot), code CHAR(10) UNIQUE (`/ve/e/{code}`, `/ve/l/{code}`), nom, description, statut ENUM(actif, archive), archive_le, version. Liaison : regroupement_id, vetement_id, type (recopié), ajoute_le.
+- **Un vêtement dans un seul lot** : colonne générée `lot_vetement_id` UNIQUE ; le ranger ailleurs le sort de l'ancien lot (journal `lot_quitte`). Plusieurs ensembles possibles.
+- Pas de corbeille pour un regroupement : il s'archive.
+
+#### `vestiaire_enfants_demandes` et `vestiaire_enfants_demandes_vetements` (`vestiaire_enfants/0001`)
+Demande : id, code CHAR(10) UNIQUE, demandeur_id FK, date_souhaitee, message, statut ENUM(attente, acceptee, refusee, apportee, annulee), reponse, repondu_par, repondu_le, close_le. Lignes : demande_id, vetement_id, detenteur_id et proprietaire_id (au moment de la demande, destinataires), apporte_le.
+- « Apporté » note chez le demandeur les vêtements qui ne sont pas prêtés et clôt la demande.
 
 ---
 
