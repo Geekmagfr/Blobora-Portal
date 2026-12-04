@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Correctif de sécurité — PHPMailer 7.4 (version 1.22.1)
+- **`phpmailer/phpmailer` passe de ^6.12 à ^7.4** (7.4.1) : 8 avis de sécurité publiés le 04/12/2026 touchent toutes les versions avant 7.4.0, sans correctif dans la branche 6 (injections d'en-têtes par `Priority`, `type` ou les champs DKIM, données lues après STARTTLS, adresses IDN mal encodées, injection d'adresse avec SMTPUTF8 et `mail()`, ReDoS dans `html2text()`, noms de pièces jointes). Le portail n'utilisait aucune des fonctions exposées les plus directement (pas de `Priority`, de DKIM ni de pièce jointe), mais la STARTTLS et l'envoi par `mail()` le concernent. Aucun changement de code : les propriétés et méthodes utilisées par `TransportPhpMailer` sont inchangées en 7.4.
+- La CI (« Audit de sécurité des dépendances ») échouait sur toutes les branches depuis la publication des avis.
+- Version : noyau 1.22.1.
+
 ### Phase 57 — Spécification de l'environnement du portail (documentation)
 - `docs/specifications/environnements.md` : chaque portail déclare dans `var/config.php` s'il est la production ou une copie d'essai (pré-production, recette, qualification, développement) ; garde des effets dans le noyau (courriels redirigés, Paheko et Talk retenus, documents « SPÉCIMEN », pages non indexées) ; bandeau de couleur hors production ; déclaration unique à l'écran de mise à jour pour les portails existants, avec un message d'information ; mode d'exécution `app.env` conservé et renommé `ModeExecution`.
 - ADR 0043 (environnement du portail).
