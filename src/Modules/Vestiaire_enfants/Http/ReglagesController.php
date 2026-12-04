@@ -16,10 +16,9 @@ use Blobora\Modules\Vestiaire_enfants\Domain\Palette;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\EnfantDepot;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\ValeurDepot;
 use Blobora\Modules\Vestiaire_enfants\Service\Foyers;
-use Blobora\Modules\Vestiaire_enfants\Service\GestionEnfants;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionListes;
 
-/** Administration → Garde-robe : foyers, enfants et listes (SPECIFICATION §4.1). */
+/** Administration → Vestiaire des enfants : foyers, listes, et vue d'ensemble des enfants (SPECIFICATION §4.1). */
 final class ReglagesController extends ControleurVestiaire
 {
     public function __construct(
@@ -29,7 +28,6 @@ final class ReglagesController extends ControleurVestiaire
         private readonly Vues $vues,
         private readonly EnfantDepot $enfants,
         private readonly ValeurDepot $valeurs,
-        private readonly GestionEnfants $gestionEnfants,
         private readonly GestionListes $gestionListes,
     ) {
         parent::__construct($foyers, $policy, $photos);
@@ -77,44 +75,6 @@ final class ReglagesController extends ControleurVestiaire
         }
 
         return $this->rediriger($requete, '/admin/vestiaire-enfants#foyers', 'vestiaire_enfants.foyers.messages.enregistre');
-    }
-
-    public function nouvelEnfant(Request $requete): Response
-    {
-        return $this->formulaireEnfant($requete, null, ['actif' => '1'], []);
-    }
-
-    public function creerEnfant(Request $requete): Response
-    {
-        $erreurs = $this->gestionEnfants->enregistrer(null, $requete->toutPost(), $this->utilisateur($requete));
-        if ([] !== $erreurs) {
-            return $this->formulaireEnfant($requete, null, $requete->toutPost(), $erreurs, 422);
-        }
-
-        return $this->rediriger($requete, '/admin/vestiaire-enfants#enfants', 'vestiaire_enfants.enfants.messages.cree');
-    }
-
-    public function enfant(Request $requete, string $id): Response
-    {
-        $e = $this->enfants->parId((int) $id) ?? throw self::introuvable();
-
-        return $this->formulaireEnfant($requete, $e, ['prenom' => $e['prenom'], 'date_naissance' => (string) $e['date_naissance'], 'actif' => $e['actif'] ? '1' : '',
-            'version' => (string) $e['version'], 'foyers' => array_map('strval', $e['foyers'])], []);
-    }
-
-    public function enregistrerEnfant(Request $requete, string $id): Response
-    {
-        $e = $this->enfants->parId((int) $id) ?? throw self::introuvable();
-        try {
-            $erreurs = $this->gestionEnfants->enregistrer($e['id'], $requete->toutPost(), $this->utilisateur($requete));
-        } catch (OperationRefusee $x) {
-            $erreurs = ['general' => $x->cleMessage];
-        }
-        if ([] !== $erreurs) {
-            return $this->formulaireEnfant($requete, $e, $requete->toutPost(), $erreurs, isset($erreurs['general']) ? 409 : 422);
-        }
-
-        return $this->rediriger($requete, '/admin/vestiaire-enfants#enfants', 'vestiaire_enfants.enfants.messages.enregistre');
     }
 
     public function liste(Request $requete, string $liste): Response
@@ -187,25 +147,5 @@ final class ReglagesController extends ControleurVestiaire
         $this->gestionListes->deplacer($id, $sens);
 
         return $this->rediriger($requete, '/admin/vestiaire-enfants/listes/'.$valeur['liste'].'#valeur-'.$id);
-    }
-
-    /**
-     * @param array<string, mixed>|null $enfant
-     * @param array<string, mixed> $valeurs
-     * @param array<string, string> $erreurs
-     */
-    private function formulaireEnfant(Request $requete, ?array $enfant, array $valeurs, array $erreurs, int $statut = 200): Response
-    {
-        $foyers = \is_array($valeurs['foyers'] ?? null) ? array_map('strval', $valeurs['foyers']) : [];
-        unset($valeurs['foyers'], $valeurs['_csrf']);
-
-        return $this->vues->reponse('@vestiaire_enfants/reglages/enfant.html.twig', [
-            'enfant' => $enfant,
-            'valeurs' => array_map(static fn (mixed $x): string => \is_scalar($x) ? (string) $x : '', $valeurs),
-            'foyers_coches' => $foyers,
-            'erreurs' => $erreurs,
-            'foyers' => $this->annuaire(),
-            'aujourdhui' => (new \DateTimeImmutable('today'))->format('Y-m-d'),
-        ], $requete, $statut);
     }
 }

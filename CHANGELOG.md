@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 56 — Vestiaire des enfants : gestion des enfants (module 1.1.0)
+- **Enfants dans l'espace du module** (`/vestiaire-enfants/enfants`) : un parent (nouvelle permission `vestiaire_enfants.enfants`, rôle Contributeur) ajoute, modifie et archive les enfants **de son foyer**, qui reste coché ; un enfant d'un autre foyer lui est introuvable. Les gestionnaires gèrent tous les enfants. Les anciens écrans `/admin/vestiaire-enfants/enfants…` sont retirés ; la page des réglages garde la vue d'ensemble.
+- **Corbeille** pour un enfant sans aucun vêtement (migration `vestiaire_enfants/0002`, colonne `supprime_le`) : restauration et suppression définitive par les gestionnaires depuis la Corbeille du portail, journalisées sans le prénom. Un enfant avec des vêtements s'archive.
+- Boutons **Enfants** et **Réglages** sur l'accueil du vestiaire et dans son menu ; lien vers les enfants depuis le formulaire d'un vêtement quand il en manque.
+- Aide « Ajouter, modifier ou retirer un enfant » ; aide des réglages et nouveautés mises à jour. Icône du module intitulée « Vestiaire des enfants ».
+- Version : module Vestiaire des enfants 1.1.0 ; le noyau ne change pas (1.19.0).
+
 ### Phase 55 — Module Blobora: Vestiaire des enfants (module 1.0.0, application officielle)
 - **Nouveau module `vestiaire_enfants`** (« Blobora: Vestiaire des enfants », version 1.0.0, auteur Eric Fourchon) : la garde-robe des enfants partagée entre deux foyers en garde alternée. Reprise à l'identique des fonctions de gestion des vêtements de la bêta Garde-Robe, sans le noyau qu'elle embarquait. Nom et identifiant propres à cette fonction : d'autres modules vestimentaires suivront (garde-robe adulte…). Les **parents sont des comptes du portail** (connexion unique, rôles Blobora) déclarés comme **foyers** avec leur couleur ; les **enfants vivent dans le module**.
 - Vêtements (photo sans EXIF, listes administrées par lot, grilles de tailles et pointures, filtres, recherche, sélection multiple) ; **prêts groupés** et **retour en deux temps** (signalé par l'emprunteur, validé par le propriétaire, « Pas reçu ») ; **demandes entre foyers** (« Je l'apporte », « Impossible », « Apporté ») ; **ensembles** et **lots exclusifs** (prêter ou déplacer tout le lot) ; perte, archivage avec motif, **corbeille du portail** ; historique des déplacements.
