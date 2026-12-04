@@ -384,6 +384,20 @@ final class MisesAJourTest extends PortailInstalle
         self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE type_evenement = 'mise_a_jour_terminee' AND champ = 'version.{$id}' AND nouvelle_valeur = '1.1.0'")->fetchColumn());
     }
 
+    public function testMettreAJourUnModuleDontLeDossierAUnTraitDeSoulignement(): void
+    {
+        // Comme Vestiaire_enfants (identifiant vestiaire_enfants) : le dossier suit l'identifiant.
+        $nom = 'Essai_'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
+        $id = strtolower($nom);
+        $this->ecrireModule($this->site.'/src/Modules/'.$nom, $nom, '1.0.0', '>=1.19 <2');
+        $service = $this->service($this->registre($id));
+        $operation = $service->lancer($this->administrateur(), $this->catalogueDe([$id => $this->archiveModule($nom, '1.1.0', '>=1.19 <2')]), [$id]);
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
+        self::assertSame('1.1.0', json_decode((string) file_get_contents($this->site.'/src/Modules/'.$nom.'/module.json'), true)['version']);
+    }
+
     public function testInstallerUnModuleOfficiel(): void
     {
         $nom = 'Nouveau'.substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 8);
