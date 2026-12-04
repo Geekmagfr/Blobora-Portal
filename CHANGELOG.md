@@ -9,6 +9,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - La CI (« Audit de sécurité des dépendances ») échouait sur toutes les branches depuis la publication des avis.
 - Version : noyau 1.22.1.
 
+### Phase 57 — Spécification de l'environnement du portail (documentation)
+- `docs/specifications/environnements.md` : chaque portail déclare dans `var/config.php` s'il est la production ou une copie d'essai (pré-production, recette, qualification, développement) ; garde des effets dans le noyau (courriels redirigés, Paheko et Talk retenus, documents « SPÉCIMEN », pages non indexées) ; bandeau de couleur hors production ; déclaration unique à l'écran de mise à jour pour les portails existants, avec un message d'information ; mode d'exécution `app.env` conservé et renommé `ModeExecution`.
+- ADR 0043 (environnement du portail).
+- `ROADMAP.md` : jalon 12, phases 57 à 59 ; `SPECIFICATION.md §22.6` ; `ARCHITECTURE.md §1`.
+
 ### Phase 52 — Revenir à la version précédente (version 1.22.0)
 - **Bouton « Revenir à la version précédente »** (onglet **Mises à jour** de Paramètres généraux → Modules, et page de mise à jour), pendant **7 jours** après une mise à jour ou une installation réussie, tant que sa sauvegarde existe et qu'aucune autre opération n'a eu lieu : un seul niveau de retour. Réservé aux administrateurs (`core.mises_a_jour.installer`).
 - **Confirmation** : ce qui revient en arrière (versions, module retiré), **ce qui sera perdu** avec un décompte par type tiré du journal, case à cocher et mot de passe.
