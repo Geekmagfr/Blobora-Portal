@@ -107,8 +107,14 @@ final class FichierConfiguration
             throw new \RuntimeException('Copie de sauvegarde impossible : '.$copie);
         }
         @chmod($copie, 0o600);
-        $droits = @fileperms($fichier);
-        self::ecrire($fichier, $apres, 'la déclaration de l\'environnement', false === $droits ? 0o640 : $droits & 0o777);
+        // Réécriture sur place (pas de renommage) : le fichier garde son propriétaire, son groupe et ses
+        // droits. Un fichier recréé par bin/console appartiendrait au compte du déploiement et deviendrait
+        // illisible pour le serveur web.
+        $contenu = self::contenu($apres, 'la déclaration de l\'environnement');
+        if (\strlen($contenu) !== @file_put_contents($fichier, $contenu, LOCK_EX)) {
+            @copy($copie, $fichier);
+            throw new \RuntimeException('Écriture de var/config.php impossible : l\'original a été remis.');
+        }
 
         if (self::lire($fichier) !== $apres) {
             @copy($copie, $fichier);

@@ -40,7 +40,14 @@ final class FichierConfigurationTest extends TestCase
 
         self::assertTrue(FichierConfiguration::modifiable($dossier));
         self::assertFalse(FichierConfiguration::environnementEcrit($dossier));
+        chmod($dossier.'/config.php', 0o640);
+        $inode = fileinode($dossier.'/config.php');
         FichierConfiguration::declarerEnvironnement($dossier, EnvironnementPortail::Qualification, 'essais@exemple.org');
+        clearstatcache();
+        // Même fichier, réécrit sur place : il garde son propriétaire et son groupe (lisible par le serveur web
+        // même quand bin/console est lancé avec un autre compte).
+        self::assertSame($inode, fileinode($dossier.'/config.php'));
+        self::assertSame(0o640, fileperms($dossier.'/config.php') & 0o777);
 
         $lu = require $dossier.'/config.php';
         self::assertSame(['nom' => 'qualification', 'courriel_controle' => 'essais@exemple.org'], $lu['environnement']);
