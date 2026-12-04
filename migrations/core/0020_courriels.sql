@@ -1,4 +1,4 @@
--- core/0018 — Boîte d'envoi des courriels (phase 54, SPECIFICATION.md §17.4, ADR 0042).
+-- core/0020 — Boîte d'envoi des courriels (phase 54, SPECIFICATION.md §17.4, ADR 0042).
 -- Un module programme un courriel dans la transaction de son écriture métier ; le
 -- noyau l'envoie juste après la réponse, puis la tâche planifiée réessaie pendant
 -- 24 heures. Les lignes envoyées ou abandonnées sont effacées après 30 jours :
