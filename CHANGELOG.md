@@ -11,6 +11,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Le retour à la version précédente d'un module d'un autre auteur remet aussi l'acceptation de sa version d'avant (base restaurée).
 - Aide **Ajouter un module** (nouvelle) ; aides Modules d'autres auteurs et Mettre à jour mises à jour ; `INSTALLATION.md §7 bis`. Aucune migration.
 - Version : noyau 1.23.0 ; aucun module ne change de version. Le jalon 9 (mises à jour depuis l'interface) est complet.
+
 ### Correctif de sécurité — PHPMailer 7.4 (version 1.22.1)
 - **`phpmailer/phpmailer` passe de ^6.12 à ^7.4** (7.4.1) : 8 avis de sécurité publiés le 04/12/2026 touchent toutes les versions avant 7.4.0, sans correctif dans la branche 6 (injections d'en-têtes par `Priority`, `type` ou les champs DKIM, données lues après STARTTLS, adresses IDN mal encodées, injection d'adresse avec SMTPUTF8 et `mail()`, ReDoS dans `html2text()`, noms de pièces jointes). Le portail n'utilisait aucune des fonctions exposées les plus directement (pas de `Priority`, de DKIM ni de pièce jointe), mais la STARTTLS et l'envoi par `mail()` le concernent. Aucun changement de code : les propriétés et méthodes utilisées par `TransportPhpMailer` sont inchangées en 7.4.
 - La CI (« Audit de sécurité des dépendances ») échouait sur toutes les branches depuis la publication des avis.
