@@ -27,8 +27,10 @@ final class CatalogueVersions
 
     /**
      * @param array<string, array{version: string, noyau: ?string, date: ?string, nouveautes: string, archive: ?string,
-     *     sha256: ?string, taille: ?int, php: ?string, officiel: bool, nom: ?string, description: ?string, dependances: array<string, string>}> $composants
-     *     sha256, taille, officiel, nom et description : ajoutés en 1.18 (docs/specifications/mises-a-jour.md §4.4)
+     *     sha256: ?string, taille: ?int, php: ?string, officiel: bool, nom: ?string, description: ?string, dependances: array<string, string>,
+     *     retirees: list<array{version: string, motif: string}>}> $composants
+     *     sha256, taille, officiel, nom et description : ajoutés en 1.18 (docs/specifications/mises-a-jour.md §4.4) ;
+     *     retirees (`versions_retirees`) : ajouté en 1.26 (docs/specifications/catalogue-blobora.md §6.4)
      */
     private function __construct(
         public readonly int $sequence,
@@ -106,6 +108,19 @@ final class CatalogueVersions
                 || (null !== $description && !\is_string($description))) {
                 throw new CatalogueRefuse(CatalogueRefuse::FORMAT, 'composant '.$id.' : champs sha256, taille, officiel, nom ou description invalides');
             }
+            $retirees = [];
+            $brut = $entree['versions_retirees'] ?? [];
+            if (!\is_array($brut) || !array_is_list($brut)) {
+                throw new CatalogueRefuse(CatalogueRefuse::FORMAT, 'composant '.$id.' : versions_retirees invalides');
+            }
+            foreach ($brut as $retiree) {
+                $versionRetiree = \is_array($retiree) ? ($retiree['version'] ?? null) : null;
+                $motif = \is_array($retiree) ? ($retiree['motif'] ?? '') : null;
+                if (!\is_string($versionRetiree) || 1 !== preg_match('/^\d+\.\d+\.\d+$/', $versionRetiree) || !\is_string($motif)) {
+                    throw new CatalogueRefuse(CatalogueRefuse::FORMAT, 'composant '.$id.' : version retirée invalide');
+                }
+                $retirees[] = ['version' => $versionRetiree, 'motif' => mb_substr(trim(preg_replace('/\s+/u', ' ', $motif) ?? ''), 0, self::TEXTE_MAX)];
+            }
             if ((null !== $noyau && (!\is_string($noyau) || 1 !== preg_match('/^(\*|(?:(?:>=|<=|>|<|=)?\d+(?:\.\d+){0,2} ?)+)$/', trim($noyau))))
                 || (null !== $date && (!\is_string($date) || false === \DateTimeImmutable::createFromFormat('!Y-m-d', $date)))
                 || !\is_string($nouveautes)
@@ -125,10 +140,27 @@ final class CatalogueVersions
                 'nom' => null === $nom ? null : mb_substr(trim($nom), 0, self::TEXTE_MAX),
                 'description' => null === $description ? null : mb_substr(trim($description), 0, self::TEXTE_MAX),
                 'dependances' => array_map('trim', $dependances),
+                'retirees' => $retirees,
             ];
         }
 
         return new self($sequence, $publie, $expire, $composants);
+    }
+
+    /**
+     * Motif du retrait d'une version d'un composant, ou null si elle n'est pas retirée (catalogue-blobora.md §6.4).
+     *
+     * @param list<array{version: string, motif: string}> $retirees
+     */
+    public static function motifRetrait(array $retirees, string $version): ?string
+    {
+        foreach ($retirees as $retiree) {
+            if ($retiree['version'] === $version) {
+                return $retiree['motif'];
+            }
+        }
+
+        return null;
     }
 
     /** Vrai si le composant peut être installé depuis l'interface : adresse, empreinte et taille connues (§4.4). */
