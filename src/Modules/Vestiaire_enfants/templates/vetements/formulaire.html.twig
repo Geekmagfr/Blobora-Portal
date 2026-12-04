@@ -7,7 +7,7 @@
 <h1>{{ v ? t('vestiaire_enfants.vetements.modifier', {titre: titre}) : t('vestiaire_enfants.vetements.nouveau') }}</h1>
 {% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
 {% if enfants is empty or listes.categorie is empty %}
-    <p class="alerte alerte--alerte">{{ t('vestiaire_enfants.vetements.prerequis') }}{% if peut('vestiaire_enfants.gerer') %} <a href="/admin/vestiaire-enfants">{{ t('vestiaire_enfants.navigation.reglages') }}</a>{% endif %}</p>
+    <p class="alerte alerte--alerte">{{ t('vestiaire_enfants.vetements.prerequis') }}{% if peut('vestiaire_enfants.enfants') %} <a href="/vestiaire-enfants/enfants">{{ t('vestiaire_enfants.navigation.enfants') }}</a>{% endif %}{% if peut('vestiaire_enfants.gerer') %} · <a href="/admin/vestiaire-enfants">{{ t('vestiaire_enfants.navigation.reglages') }}</a>{% endif %}</p>
 {% endif %}
 
 {% set options_enfants = [{valeur: '', libelle: 'vestiaire_enfants.vetements.choisir_enfant'}] %}

@@ -5,7 +5,11 @@
 {% block contenu %}
 <div class="titre-actions">
     <h1>{{ t('vestiaire_enfants.espace.libelle') }}</h1>
-    {% if peut('vestiaire_enfants.creer') %}<a class="bouton" href="/vestiaire-enfants/vetements/nouveau"><span aria-hidden="true">＋</span> {{ t('vestiaire_enfants.vetements.nouveau') }}</a>{% endif %}
+    <div class="actions">
+        {% if peut('vestiaire_enfants.creer') %}<a class="bouton" href="/vestiaire-enfants/vetements/nouveau"><span aria-hidden="true">＋</span> {{ t('vestiaire_enfants.vetements.nouveau') }}</a>{% endif %}
+        {% if peut('vestiaire_enfants.enfants') %}<a class="bouton bouton--secondaire" href="/vestiaire-enfants/enfants"><span aria-hidden="true">🧒</span> {{ t('vestiaire_enfants.accueil.enfants') }}</a>{% endif %}
+        {% if peut('vestiaire_enfants.gerer') %}<a class="bouton bouton--secondaire" href="/admin/vestiaire-enfants"><span aria-hidden="true">⚙️</span> {{ t('vestiaire_enfants.accueil.reglages') }}</a>{% endif %}
+    </div>
 </div>
 
 <form method="get" action="/vestiaire-enfants/vetements" class="recherche" role="search">

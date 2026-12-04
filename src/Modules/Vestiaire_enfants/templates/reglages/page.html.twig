@@ -53,14 +53,14 @@
 <section class="carte" id="enfants" aria-labelledby="titre-enfants">
     <div class="titre-actions">
         <h2 id="titre-enfants">{{ t('vestiaire_enfants.enfants.titre') }}</h2>
-        <a class="bouton" href="/admin/vestiaire-enfants/enfants/nouveau"><span aria-hidden="true">＋</span> {{ t('vestiaire_enfants.enfants.nouveau') }}</a>
+        <a class="bouton" href="/vestiaire-enfants/enfants/nouveau"><span aria-hidden="true">＋</span> {{ t('vestiaire_enfants.enfants.nouveau') }}</a>
     </div>
     {% if enfants is empty %}
         <p class="note">{{ t('vestiaire_enfants.enfants.vide') }}</p>
     {% else %}
         <ul class="liste-simple">
             {% for e in enfants %}
-                <li><a href="/admin/vestiaire-enfants/enfants/{{ e.id }}">{{ e.prenom }}</a>
+                <li><a href="/vestiaire-enfants/enfants/{{ e.id }}">{{ e.prenom }}</a>
                     {% if e.age %}<span class="note">{{ t(e.age[0], {nombre: e.age[1]}) }}</span>{% endif %}
                     <span class="note">{{ t('vestiaire_enfants.regroupements.nombre', {nombre: e.vetements}) }}</span>
                     {% if not e.actif %}<span class="pastille pastille--neutre">{{ t('vestiaire_enfants.enfants.archive') }}</span>{% endif %}

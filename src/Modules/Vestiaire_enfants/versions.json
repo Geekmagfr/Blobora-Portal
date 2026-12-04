@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.1.0",
+        "date": "2026-12-04",
+        "notes": "Gestion des enfants depuis le vestiaire : chaque parent gère les enfants de son foyer, les gestionnaires tous ; corbeille pour un enfant sans vêtement ; boutons Enfants et Réglages sur l'accueil et dans le menu."
+    },
+    {
         "version": "1.0.0",
         "date": "2026-12-03",
         "notes": "Première version : l'application Garde-Robe devient le module Vestiaire des enfants. Garde-robe des enfants partagée entre leurs foyers, prêts, demandes, ensembles et lots, liens et QR codes, rappels par courriel."

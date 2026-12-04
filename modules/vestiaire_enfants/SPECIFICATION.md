@@ -69,6 +69,8 @@ Toutes les tables ont `is_demo` ; celles éditées par formulaire ont `version` 
 - **Enfants** : prénom, date de naissance complète (âge exact affiché : « 8 mois », « 2 ans »), foyers liés (0 à n), actif / archivé.
 - **Listes** : catégories (grille : tailles vêtements, pointures, sans taille), tailles (par grille), âges indicatifs, marques, couleurs, états d'usure. Vides à l'installation. **Ajout par lot** : plusieurs valeurs séparées par des virgules (espaces normalisés, doublons ignorés sans tenir compte de la casse ni des accents, 100 au plus, 80 caractères chacune, rien n'est ajouté si une valeur est trop longue). Renommer, monter / descendre, masquer / réafficher, supprimer si inutilisée.
 
+
+**Évolution 1.1.0 (phase 56, décision d'Eric du 04/12/2026)** : les enfants se gèrent depuis l'espace du module (`/vestiaire-enfants/enfants`). Permission `vestiaire_enfants.enfants` (Contributeur et plus) : un parent ajoute, modifie, archive ou met à la corbeille les enfants **liés à son foyer**, qui reste toujours coché ; les autres enfants lui sont introuvables. `vestiaire_enfants.gerer` (Gestionnaire) donne accès à tous les enfants. **Corbeille** seulement pour un enfant sans aucun vêtement (corbeille comprise) ; restauration et suppression définitive par la Corbeille du portail. Raccourcis **Enfants** et **Réglages** sur l'accueil et dans le menu du vestiaire.
 ### 4.2. Vêtements
 
 - **Fiche** : nom court facultatif (titre = nom, sinon catégorie), enfant et catégorie obligatoires, propriétaire, localisation (par défaut le propriétaire), taille (de la grille de la catégorie, contrôlé côté serveur), âge, marque, couleur, état d'usure, description, photo (JPEG, PNG ou WebP).
@@ -124,9 +126,10 @@ Toutes les tables ont `is_demo` ; celles éditées par formulaire ont `version` 
 | `vestiaire_enfants.perte` | [[Contributeur]] et plus | droit « perte » |
 | `vestiaire_enfants.archiver` | [[Contributeur]] et plus | droit « archivage » |
 | `vestiaire_enfants.corbeille` | [[Contributeur]] et plus | droit « corbeille » (mettre à la corbeille) |
+| `vestiaire_enfants.enfants` | [[Contributeur]] et plus | enfants de son foyer : ajouter, modifier, archiver, corbeille (phase 56) |
 | `vestiaire_enfants.demander` | [[Contributeur]] et plus | demandes (si le compte est un foyer) |
 | `vestiaire_enfants.superviser` | Gestionnaire et plus | ce que l'administrateur de Garde-Robe pouvait toujours : valider tout retour, répondre à toute demande ou l'annuler, voir toutes les demandes |
-| `vestiaire_enfants.gerer` | Gestionnaire et plus | foyers, enfants, listes |
+| `vestiaire_enfants.gerer` | Gestionnaire et plus | foyers, listes, tous les enfants |
 
 Restaurer et supprimer définitivement : permissions de la corbeille du noyau (gestionnaires). Vocabulaire proposé : « parent » pour [[contributeur]].
 
