@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Kernel\Console;
 
+use Blobora\Core\Domain\Courriel\Courriel;
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
 use Blobora\Core\Infrastructure\Persistence\Migrateur;
@@ -11,12 +13,15 @@ use Blobora\Core\Infrastructure\Persistence\MigrationException;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 use Blobora\Core\Install\DemoApresInstallation;
 use Blobora\Core\Install\DonneesInstallation;
+use Blobora\Core\Install\FichierConfiguration;
 use Blobora\Core\Install\Installateur;
 use Blobora\Core\Install\ResultatEtape;
+use Blobora\Core\Kernel\Environnement;
 use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Module\VerificateurModules;
 use Blobora\Core\Kernel\Traducteur;
 use Blobora\Core\Service\GestionDemo;
+use Blobora\Core\Service\GestionEnvironnement;
 use Blobora\Core\Service\GestionModules;
 use Blobora\Core\Service\OperationRefusee;
 
@@ -57,6 +62,7 @@ final class Console
             'install' => $this->installer(self::options(\array_slice($arguments, 1))),
             'migrate', 'migrations:appliquer' => $this->migrer(),
             'migrations:etat' => $this->etatMigrations(),
+            'environnement:declarer' => $this->declarerEnvironnement(\array_slice($arguments, 1)),
             'taches' => $this->taches(self::options(\array_slice($arguments, 1))),
             'modules' => $this->listerModules(),
             'modules:verifier' => $this->verifierModules(),
@@ -123,7 +129,7 @@ final class Console
         }
         $admin = $options['admin'] ?? null;
         if (!\is_string($admin)) {
-            return $this->echec('Usage : bin/console install --admin <identifiant> [--nom "Nom du portail"] [--modules stock,…] [--fuseau Europe/Paris] [--demo]');
+            return $this->echec('Usage : bin/console install --admin <identifiant> --environnement <production|preproduction|recette|qualification|developpement> [--nom "Nom du portail"] [--modules stock,…] [--fuseau Europe/Paris] [--demo]');
         }
         $config = $this->kernel->config();
         if ('' === $config->chaine('db.dsn')) {
@@ -147,6 +153,11 @@ final class Console
             'admin_confirmation' => $motDePasse,
             'modules' => $modules,
             'demo' => isset($options['demo']) ? '1' : '0',
+            // Environnement du portail (ADR 0043) : --environnement, sinon PORTAIL_ENVIRONNEMENT,
+            // sinon « developpement » pour une installation en mode dev (docker compose).
+            'environnement' => \is_string($options['environnement'] ?? null) ? $options['environnement']
+                : ('' !== $config->chaine('environnement.nom') ? $config->chaine('environnement.nom')
+                    : (Environnement::Developpement === $config->environnement() ? 'developpement' : '')),
         ];
         $registre = $this->kernel->modules();
         [$donnees, $erreurs] = DonneesInstallation::valider($saisie, array_keys($registre->disponibles()));
@@ -322,6 +333,52 @@ final class Console
         return $erreurs > 0 ? 1 : 0;
     }
 
+    /**
+     * Déclare l'environnement du portail dans var/config.php (environnements.md §3.1, ADR 0043).
+     *
+     * @param list<string> $arguments
+     */
+    private function declarerEnvironnement(array $arguments): int
+    {
+        $usage = 'Usage : bin/console environnement:declarer <production|preproduction|recette|qualification|developpement> [--courriel-controle adresse] [--forcer]';
+        if (!$this->kernel->config()->estInstallee()) {
+            return $this->echec('Portail non installé : var/config.php absent.');
+        }
+        $nom = $arguments[0] ?? '';
+        $environnement = EnvironnementPortail::tryFrom($nom);
+        if (null === $environnement) {
+            return $this->echec('' === $nom ? $usage : sprintf('Environnement inconnu : « %s ». %s', $nom, $usage));
+        }
+        $options = self::options(\array_slice($arguments, 1));
+        $controle = \is_string($options['courriel-controle'] ?? null) ? trim($options['courriel-controle']) : null;
+        if (null !== $controle && !Courriel::adresseValide($controle)) {
+            return $this->echec('Adresse de contrôle invalide : '.$controle);
+        }
+        if ($environnement->estProduction()) {
+            $controle = null;
+        }
+        $forcer = isset($options['forcer']);
+        $dossierVar = $this->kernel->racine().'/var';
+        if (!$forcer && FichierConfiguration::environnementEcrit($dossierVar)) {
+            return $this->echec('L\'environnement est déjà déclaré dans var/config.php. Ajoutez --forcer pour le remplacer.');
+        }
+        try {
+            $this->kernel->conteneur()->get(GestionEnvironnement::class)->declarer($environnement, $controle, null, 'console', $forcer);
+        } catch (\RuntimeException $e) {
+            $this->echec($e->getMessage());
+
+            return $this->echec('Ajoutez vous-même cette ligne dans var/config.php : '.FichierConfiguration::ligne($environnement, $controle));
+        }
+        $traducteur = $this->kernel->conteneur()->get(Traducteur::class);
+
+        return $this->ecrire(sprintf(
+            'Environnement déclaré : %s.%s Copie de l\'ancienne configuration : var/%s',
+            $traducteur->t($environnement->libelle()),
+            null === $controle ? '' : ' Courriels redirigés vers '.$controle.'.',
+            FichierConfiguration::COPIE_AVANT_ENVIRONNEMENT,
+        ));
+    }
+
     private function etatMigrations(): int
     {
         if (!$this->kernel->config()->estInstallee()) {
@@ -397,9 +454,12 @@ final class Console
         $this->ecrire(<<<'TXT'
             Usage : bin/console <commande>
 
-              install --admin <identifiant> [--nom "Nom du portail"] [--modules a,b] [--fuseau Zone] [--demo]
+              install --admin <identifiant> --environnement <nom> [--nom "Nom du portail"] [--modules a,b] [--fuseau Zone] [--demo]
                                  Installe le portail sur la base configurée (PORTAIL_DB_*)
                                  Mot de passe : PORTAIL_ADMIN_MOT_DE_PASSE ou entrée standard
+                                 Environnement : production, preproduction, recette, qualification, developpement
+              environnement:declarer <nom> [--courriel-controle adresse] [--forcer]
+                                 Déclare l'environnement du portail dans var/config.php
               modules:activer <id> | modules:desactiver <id>
                                  Active ou désactive un module (puis : migrate)
               migrate            Applique les migrations en attente (noyau puis modules actifs)

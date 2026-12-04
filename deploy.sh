@@ -157,6 +157,12 @@ principal() {
     etape "Migrations"
     if [ -f var/installed.lock ] || [ "${PORTAIL_INSTALLEE:-0}" = "1" ]; then
         "$PHP" bin/console migrate || echec "Les migrations ont échoué : consultez le message ci-dessus avant toute nouvelle tentative."
+        # Environnement du portail (ADR 0043) : à déclarer une fois sur un portail installé avant la 1.24.0.
+        if [ -z "${PORTAIL_ENVIRONNEMENT:-}" ] && ! grep -q "'environnement'" var/config.php 2>/dev/null; then
+            echo "À faire : l'environnement de ce portail n'est pas déclaré (il est considéré comme la production)."
+            echo "          Copie d'essai ?  $PHP bin/console environnement:declarer recette --courriel-controle adresse@exemple.org"
+            echo "          Portail réel ?   $PHP bin/console environnement:declarer production"
+        fi
     else
         echo "Portail non installé : ouvrez l'adresse du site dans un navigateur pour lancer l'assistant d'installation."
     fi

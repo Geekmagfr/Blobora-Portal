@@ -49,6 +49,7 @@ final class InstallateurTest extends TestCase
             'db_mot_de_passe' => BaseDeTest::motDePasse(),
             'nom_portail' => 'Léognan en transition',
             'fuseau' => 'Europe/Paris',
+            'environnement' => 'production',
             'admin_identifiant' => $admin,
             'admin_nom' => 'Eric F.',
             'admin_mot_de_passe' => self::MOT_DE_PASSE,

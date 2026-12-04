@@ -71,6 +71,7 @@ final class AssistantHttpTest extends TestCase
             'db_mot_de_passe' => BaseDeTest::motDePasse(),
             'nom_portail' => 'Léognan en transition',
             'fuseau' => 'Europe/Paris',
+            'environnement' => 'production',
             'admin_identifiant' => 'eric',
             'admin_nom' => 'Eric',
             'admin_mot_de_passe' => 'une phrase de passe solide',

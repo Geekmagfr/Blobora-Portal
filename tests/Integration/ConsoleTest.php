@@ -107,7 +107,7 @@ final class ConsoleTest extends TestCase
     public function testInstallEnLigneDeCommande(): void
     {
         $kernel = $this->kernelNonInstalle();
-        [$code, $sortie, $erreur] = $this->executer($kernel, 'install', '--admin', 'eric', '--association=Léognan en transition', "une phrase de passe solide\n");
+        [$code, $sortie, $erreur] = $this->executer($kernel, 'install', '--admin', 'eric', '--environnement', 'production', '--association=Léognan en transition', "une phrase de passe solide\n");
 
         self::assertSame(0, $code, $erreur);
         self::assertStringContainsString('[Fait] Création du compte administrateur', $sortie);
@@ -116,6 +116,7 @@ final class ConsoleTest extends TestCase
         $hash = (string) $this->pdo->query("SELECT mot_de_passe_hash FROM utilisateurs WHERE identifiant = 'eric'")->fetchColumn();
         self::assertTrue(password_verify('une phrase de passe solide', $hash));
         self::assertSame('"Léognan en transition"', $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'portail.nom'")->fetchColumn());
+        self::assertSame(['nom' => 'production'], (require $this->racine->chemin.'/var/config.php')['environnement'], 'environnement écrit par l\'installation (ADR 0043)');
 
         [$code, , $erreur] = $this->executer($this->kernelNonInstalle(), 'install', '--admin', 'eric', "une phrase de passe solide\n");
         self::assertSame(1, $code);
@@ -129,6 +130,42 @@ final class ConsoleTest extends TestCase
         self::assertSame(1, $code);
         self::assertStringContainsString('au moins 12 caractères', $erreur);
         self::assertFileDoesNotExist($this->racine->chemin.'/var/installed.lock');
+    }
+
+    public function testInstallExigeLEnvironnement(): void
+    {
+        [$code, , $erreur] = $this->executer($this->kernelNonInstalle(), 'install', '--admin', 'eric', "une phrase de passe solide\n");
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('environnement', $erreur);
+        self::assertFileDoesNotExist($this->racine->chemin.'/var/installed.lock');
+    }
+
+    /** environnements.md §3.1 — déclaration par la console (VPS mis à jour par deploy.sh). */
+    public function testDeclarerLEnvironnement(): void
+    {
+        $this->executer($this->kernel(), 'migrate');
+        $this->racine->ecrireConfig(['app' => ['env' => 'prod', 'cle' => 'cle-secrete'], 'db' => ['dsn' => 'mysql:host=x']]);
+
+        [$code, , $erreur] = $this->executer($this->kernel(), 'environnement:declarer', 'développement');
+        self::assertSame(1, $code);
+        self::assertStringContainsString('Environnement inconnu', $erreur);
+
+        [$code, $sortie, $erreur] = $this->executer($this->kernel(), 'environnement:declarer', 'recette', '--courriel-controle', 'essais@exemple.org');
+        self::assertSame(0, $code, $erreur);
+        self::assertStringContainsString('Environnement déclaré : Recette.', $sortie);
+        $config = require $this->racine->chemin.'/var/config.php';
+        self::assertSame(['nom' => 'recette', 'courriel_controle' => 'essais@exemple.org'], $config['environnement']);
+        self::assertSame('cle-secrete', $config['app']['cle'], 'le reste de la configuration est conservé');
+        self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE type_evenement = 'environnement_declare'")->fetchColumn());
+
+        [$code, , $erreur] = $this->executer($this->kernel(), 'environnement:declarer', 'production');
+        self::assertSame(1, $code, 'déjà déclaré');
+        self::assertStringContainsString('--forcer', $erreur);
+
+        [$code] = $this->executer($this->kernel(), 'environnement:declarer', 'production', '--forcer');
+        self::assertSame(0, $code);
+        self::assertSame(['nom' => 'production'], (require $this->racine->chemin.'/var/config.php')['environnement']);
     }
 
     public function testInstallExigeLAdministrateur(): void

@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
 final class MaintenanceMiddleware implements MiddlewareInterface
 {
     /** Chemins toujours servis : supervision du déploiement, écran de mise à jour. */
-    private const EXCEPTIONS = ['/sante', '/mise-a-jour'];
+    private const EXCEPTIONS = ['/sante', '/mise-a-jour', '/mise-a-jour/environnement'];
     private const OPERATION = '/mise-a-jour/operation';
     private const PROGRESSION = '/admin/parametres/modules/mise-a-jour/';
 
