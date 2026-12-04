@@ -24,6 +24,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Aide **Mettre à jour le portail** ; aide Modules mise à jour.
 - Modules : la mise à jour depuis l'interface viendra en phase 51 ; aucun module ne change de version.
 
+### Phase 56 — Vestiaire des enfants : gestion des enfants (module 1.1.0)
+- **Enfants dans l'espace du module** (`/vestiaire-enfants/enfants`) : un parent (nouvelle permission `vestiaire_enfants.enfants`, rôle Contributeur) ajoute, modifie et archive les enfants **de son foyer**, qui reste coché ; un enfant d'un autre foyer lui est introuvable. Les gestionnaires gèrent tous les enfants. Les anciens écrans `/admin/vestiaire-enfants/enfants…` sont retirés ; la page des réglages garde la vue d'ensemble.
+- **Corbeille** pour un enfant sans aucun vêtement (migration `vestiaire_enfants/0002`, colonne `supprime_le`) : restauration et suppression définitive par les gestionnaires depuis la Corbeille du portail, journalisées sans le prénom. Un enfant avec des vêtements s'archive.
+- Boutons **Enfants** et **Réglages** sur l'accueil du vestiaire et dans son menu ; lien vers les enfants depuis le formulaire d'un vêtement quand il en manque.
+- Aide « Ajouter, modifier ou retirer un enfant » ; aide des réglages et nouveautés mises à jour. Icône du module intitulée « Vestiaire des enfants ».
+- Version : module Vestiaire des enfants 1.1.0 ; le noyau ne change pas (1.19.0).
+
 ## [1.19.0] — 2026-12-04 — Courriels du noyau et module Vestiaire des enfants 1.0.0
 
 ### Phase 55 — Module Blobora: Vestiaire des enfants (module 1.0.0, application officielle)

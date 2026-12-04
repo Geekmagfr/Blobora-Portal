@@ -3,11 +3,11 @@ titre: Préparer le vestiaire : foyers, enfants, listes
 resume: Ajouter les foyers et leurs couleurs, les enfants, les catégories, tailles et autres listes.
 ordre: 80
 role_min: gestionnaire
-routes: [vestiaire_enfants.reglages, vestiaire_enfants.reglages.enfants.nouveau, vestiaire_enfants.reglages.enfants.fiche, vestiaire_enfants.reglages.liste]
+routes: [vestiaire_enfants.reglages, vestiaire_enfants.reglages.liste]
 mots_cles: [foyer, parent, couleur, enfant, catégorie, taille, pointure, marque, couleur, liste, réglages]
-voir_aussi: [vestiaire_enfants.presentation]
+voir_aussi: [vestiaire_enfants.enfants, vestiaire_enfants.presentation]
 ---
-**Administration → Vestiaire des enfants**
+**Administration → Vestiaire des enfants**, ou le bouton **Réglages** de l'accueil du vestiaire.
 
 ## Foyers
 
@@ -15,7 +15,7 @@ Un foyer est un **compte du portail** chez qui les vêtements peuvent se trouver
 
 ## Enfants
 
-Prénom, date de naissance (pour afficher l'âge, jamais publique) et foyers de l'enfant. Décochez **Enfant actif** pour l'archiver.
+La page des réglages montre tous les enfants. On les ajoute et on les modifie depuis l'espace **Vestiaire des enfants → Enfants** : voir l'article sur les enfants.
 
 ## Listes
 

@@ -3,20 +3,40 @@
 {% block titre %}{{ enfant ? enfant.prenom : t('vestiaire_enfants.enfants.nouveau') }} — {{ parent() }}{% endblock %}
 
 {% block contenu %}
-<p><a href="/admin/vestiaire-enfants#enfants">← {{ t('vestiaire_enfants.reglages.titre') }}</a></p>
+<p><a href="/vestiaire-enfants/enfants">← {{ t('vestiaire_enfants.enfants.titre') }}</a></p>
 <h1>{{ enfant ? enfant.prenom : t('vestiaire_enfants.enfants.nouveau') }}</h1>
 {% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
-<form method="post" action="/admin/vestiaire-enfants/enfants{{ enfant ? '/' ~ enfant.id : '' }}" class="carte formulaire-fiche">
+<form method="post" action="/vestiaire-enfants/enfants{{ enfant ? '/' ~ enfant.id : '' }}" class="carte formulaire-fiche">
     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
     {% if enfant %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
     {% include 'composants/champ.html.twig' with {nom: 'prenom', libelle: 'vestiaire_enfants.enfants.prenom', valeur: valeurs.prenom ?? '', erreur: erreurs.prenom ?? null, attributs: {maxlength: 50}} only %}
     {% include 'composants/champ.html.twig' with {nom: 'date_naissance', libelle: 'vestiaire_enfants.enfants.naissance', aide: 'vestiaire_enfants.enfants.naissance_aide', type: 'date', valeur: valeurs.date_naissance ?? '', erreur: erreurs.date_naissance ?? null, requis: false, attributs: {max: aujourdhui}} only %}
     <fieldset class="champs-groupe{{ erreurs.foyers is defined ? ' champ--erreur' : '' }}">
         <legend>{{ t('vestiaire_enfants.enfants.foyers') }}</legend>
+        {% if mon_foyer %}<p class="note">{{ t('vestiaire_enfants.enfants.foyers_aide_parent') }}</p>{% endif %}
         {% for id, f in foyers %}<label class="case"><input type="checkbox" name="foyers[]" value="{{ id }}"{% if id ~ '' in foyers_coches %} checked{% endif %}> {{ f.nom }}</label>{% else %}<p class="note">{{ t('vestiaire_enfants.foyers.vide') }}</p>{% endfor %}
         {% if erreurs.foyers is defined %}<p class="champ__erreur">{{ t(erreurs.foyers) }}</p>{% endif %}
     </fieldset>
-    {% if enfant %}<label class="case"><input type="checkbox" name="actif" value="1"{% if valeurs.actif ?? '' %} checked{% endif %}> {{ t('vestiaire_enfants.enfants.actif') }}</label>{% endif %}
+    {% if enfant %}
+        <label class="case"><input type="checkbox" name="actif" value="1"{% if valeurs.actif ?? '' %} checked{% endif %}> {{ t('vestiaire_enfants.enfants.actif') }}</label>
+        <p class="note">{{ t('vestiaire_enfants.enfants.actif_aide') }}</p>
+    {% endif %}
     <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
 </form>
+
+{% if enfant %}
+    <section class="carte" aria-labelledby="titre-enfant-corbeille">
+        <h2 id="titre-enfant-corbeille">{{ t('vestiaire_enfants.enfants.retirer_titre') }}</h2>
+        {% if sans_vetement %}
+            <p class="note">{{ t('vestiaire_enfants.enfants.corbeille_aide') }}</p>
+            <form method="post" action="/vestiaire-enfants/enfants/{{ enfant.id }}/corbeille">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <input type="hidden" name="version" value="{{ enfant.version }}">
+                <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('vestiaire_enfants.enfants.mettre_corbeille') }}</button>
+            </form>
+        {% else %}
+            <p class="note">{{ t('vestiaire_enfants.enfants.archiver_plutot', {nombre: enfant.vetements}) }}</p>
+        {% endif %}
+    </section>
+{% endif %}
 {% endblock %}
