@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Blobora\Core\Kernel\Module;
 
 use Blobora\Core\Domain\Environnement\Effet;
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Kernel\Vocabulaire;
 
 /**
@@ -22,7 +23,8 @@ final class LecteurManifeste
     private const ESPACE_NOMS = '/^[A-Z][A-Za-z0-9]*(?:\\\\[A-Z][A-Za-z0-9]*)*\\\\$/';
     private const LIENS = ['site', 'depot', 'signaler', 'documentation'];
     private const CHAMPS = ['id', 'version', 'nom', 'description', 'description_longue', 'icone', 'auteur', 'licence', 'noyau', 'contrat',
-        'dependances', 'desactivable', 'aide', 'liens', 'catalogue', 'services_externes', 'espace_de_noms', 'cle_publique', 'vocabulaire', 'effets'];
+        'dependances', 'desactivable', 'aide', 'liens', 'catalogue', 'services_externes', 'espace_de_noms', 'cle_publique', 'vocabulaire', 'effets',
+        'environnements', 'distribue', 'cle_revue'];
 
     /** @var array<string, Manifeste> */
     private static array $cache = [];
@@ -179,6 +181,29 @@ final class LecteurManifeste
             }
         }
 
+        // Environnements où le module a le droit d'exister (ADR 0045) : absent = tous.
+        $environnements = null;
+        if (\array_key_exists('environnements', $donnees)) {
+            $noms = self::listeChaines($donnees, 'environnements', $erreurs);
+            $environnements = [];
+            foreach ($noms as $nom) {
+                $environnement = EnvironnementPortail::depuisConfiguration($nom);
+                if (null === $environnement) {
+                    $erreurs[] = sprintf('environnements : « %s » inconnu (valeurs sans accent : %s)', $nom, implode(', ', array_map(static fn (EnvironnementPortail $e): string => $e->value, EnvironnementPortail::cases())));
+                } elseif (!\in_array($environnement, $environnements, true)) {
+                    $environnements[] = $environnement;
+                }
+            }
+            if ([] === $noms) {
+                $erreurs[] = 'environnements : liste non vide attendue (champ absent : tous les environnements)';
+            }
+        }
+        $distribue = $donnees['distribue'] ?? true;
+        if (!\is_bool($distribue)) {
+            $erreurs[] = 'distribue : true ou false';
+            $distribue = true;
+        }
+
         $espace = $donnees['espace_de_noms'] ?? null;
         if (null !== $espace && (!\is_string($espace) || 1 !== preg_match(self::ESPACE_NOMS, $espace) || str_starts_with($espace, 'Blobora\\'))) {
             $erreurs[] = 'espace_de_noms : racine PSR-4 propre à l\'auteur, terminée par \\ (ex. "Rustine\\\\Parrainage\\\\")';
@@ -188,6 +213,11 @@ final class LecteurManifeste
         if (null !== $cle && (!\is_string($cle) || 32 !== \strlen((string) base64_decode($cle, true)))) {
             $erreurs[] = 'cle_publique : clé publique Ed25519 en base64 (32 octets) attendue';
             $cle = null;
+        }
+        $cleRevue = $donnees['cle_revue'] ?? null;
+        if (null !== $cleRevue && (!\is_string($cleRevue) || 32 !== \strlen((string) base64_decode($cleRevue, true)))) {
+            $erreurs[] = 'cle_revue : clé publique Ed25519 en base64 (32 octets) attendue';
+            $cleRevue = null;
         }
         if (isset($donnees['description_longue']) && !\is_string($donnees['description_longue'])) {
             $erreurs[] = 'description_longue : texte attendu';
@@ -238,6 +268,9 @@ final class LecteurManifeste
             clePublique: $cle,
             dossier: $dossier,
             vocabulaire: $vocabulaire,
+            environnements: $environnements,
+            distribue: $distribue,
+            cleRevue: $cleRevue,
             descriptionLongue: isset($donnees['description_longue']) && \is_string($donnees['description_longue']) ? trim($donnees['description_longue']) : null,
         );
     }

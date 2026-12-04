@@ -112,6 +112,12 @@ final class Extensions
         if (null === $manifeste->espaceDeNoms) {
             $erreurs[] = 'espace_de_noms obligatoire pour un module tiers (ex. "Rustine\\\\Parrainage\\\\")';
         }
+        if (!$manifeste->distribue) {
+            $erreurs[] = 'distribue : réservé aux modules officiels';
+        }
+        if (null !== $manifeste->cleRevue) {
+            $erreurs[] = 'cle_revue : réservé au noyau (noyau.json)';
+        }
         if (!is_file($chemin.'/src/Module.php')) {
             $erreurs[] = 'src/Module.php absent';
         }
