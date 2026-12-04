@@ -73,7 +73,7 @@ final class CourrielsTest extends PortailInstalle
 
         $this->activer($admin);
         $reglages = json_decode((string) $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'courriel.reglages'")->fetchColumn(), true);
-        self::assertSame(['actif' => true, 'mode' => 'smtp', 'hote' => 'smtp.exemple.fr', 'port' => 587, 'securite' => 'tls',
+        self::assertSame(['actif' => true, 'mode' => 'smtp', 'hote' => 'smtp.exemple.fr', 'port' => 25, 'securite' => 'tls',
             'identifiant' => 'portail@exemple.fr', 'expediteur' => 'portail@exemple.fr', 'expediteur_nom' => 'Le portail'], $reglages);
         $chiffre = (string) $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'courriel.smtp_secret'")->fetchColumn();
         self::assertStringStartsWith('"v1:', $chiffre, 'mot de passe chiffré');
@@ -89,9 +89,9 @@ final class CourrielsTest extends PortailInstalle
         self::assertStringContainsString('Actif · smtp.exemple.fr · portail@exemple.fr', $admin->get('/admin/parametres')->corps());
 
         // Enregistrer sans retaper le mot de passe le garde ; « Effacer » le retire.
-        $admin->post('/admin/parametres/courriels', ['actif' => '1', 'expediteur' => 'portail@exemple.fr', 'mode' => 'smtp', 'hote' => 'smtp2.exemple.fr', 'securite' => 'ssl', 'port' => '', 'identifiant' => 'x', 'mot_de_passe' => ''], true, '/admin/parametres/courriels');
+        $admin->post('/admin/parametres/courriels', ['actif' => '1', 'expediteur' => 'portail@exemple.fr', 'mode' => 'smtp', 'hote' => 'smtp2.exemple.fr', 'securite' => 'ssl', 'port' => '465', 'identifiant' => 'x', 'mot_de_passe' => ''], true, '/admin/parametres/courriels');
         self::assertSame(self::SECRET, $this->kernel()->conteneur()->get(ReglagesCourriels::class)->motDePasse());
-        self::assertSame(465, $this->kernel()->conteneur()->get(ReglagesCourriels::class)->reglages()->port, 'port par défaut du TLS implicite');
+        self::assertSame(465, $this->kernel()->conteneur()->get(ReglagesCourriels::class)->reglages()->port, 'port saisi conservé');
         $admin->post('/admin/parametres/courriels', ['actif' => '1', 'expediteur' => 'portail@exemple.fr', 'mode' => 'php', 'oublier_mot_de_passe' => '1'], true, '/admin/parametres/courriels');
         self::assertNull($this->kernel()->conteneur()->get(ReglagesCourriels::class)->motDePasse());
     }
@@ -182,19 +182,34 @@ final class CourrielsTest extends PortailInstalle
     public function testCourrielDeTest(): void
     {
         $admin = $this->admin();
-        self::assertStringContainsString('Activez et enregistrez l&#039;envoi', $admin->get('/admin/parametres/courriels')->corps());
+        $page = $admin->get('/admin/parametres/courriels')->corps();
+        self::assertStringContainsString('Activez et enregistrez l&#039;envoi', $page);
+        self::assertMatchesRegularExpression('/name="port"[^>]*value="25"/', $page, 'port 25 proposé par défaut');
+        self::assertMatchesRegularExpression('/name="expediteur"[^>]*value="noreply@[a-z0-9.-]+"/', $page, 'expéditeur noreply@ le domaine du portail');
         $this->activer($admin);
-        $reponse = $admin->post('/admin/parametres/courriels/test', [], true, '/admin/parametres/courriels');
+        $page = $admin->get('/admin/parametres/courriels')->corps();
+        self::assertStringContainsString('prenom.nom@domaine.com', $page);
+        self::assertStringContainsString('Ceci est un test d&#039;envoi de mail depuis « Léognan en transition »', $page, 'message prérempli avec le nom du portail');
+
+        // Destinataire et message libres, validés côté serveur.
+        self::assertSame(422, $admin->post('/admin/parametres/courriels/test', ['destinataire' => 'pas une adresse', 'message' => 'Bonjour'], true, '/admin/parametres/courriels')->statut());
+        self::assertSame(422, $admin->post('/admin/parametres/courriels/test', ['destinataire' => 'prenom.nom@domaine.com', 'message' => '  '], true, '/admin/parametres/courriels')->statut());
+        self::assertSame(422, $admin->post('/admin/parametres/courriels/test', ['destinataire' => "a@b.fr\r\nBcc: x@y.fr", 'message' => 'Bonjour'], true, '/admin/parametres/courriels')->statut(), 'pas d\'injection d\'en-têtes');
+        self::assertSame([], $this->envoyes());
+
+        $reponse = $admin->post('/admin/parametres/courriels/test', ['destinataire' => 'prenom.nom@domaine.com', 'message' => "Bonjour,\r\nMessage libre."], true, '/admin/parametres/courriels');
         self::assertSame(303, $reponse->statut());
         $envoyes = $this->envoyes();
         self::assertCount(1, $envoyes);
-        self::assertSame('eric@exemple.fr', $envoyes[0]['a']);
+        self::assertSame('prenom.nom@domaine.com', $envoyes[0]['a']);
         self::assertSame('Léognan en transition : courriel de test', $envoyes[0]['sujet']);
+        self::assertSame("Bonjour,\nMessage libre.", $envoyes[0]['texte']);
 
         TransportEnregistre::$erreur = 'SMTP Error: Could not authenticate.';
-        $echec = $admin->post('/admin/parametres/courriels/test', [], true, '/admin/parametres/courriels');
+        $echec = $admin->post('/admin/parametres/courriels/test', ['destinataire' => 'prenom.nom@domaine.com', 'message' => 'Bonjour'], true, '/admin/parametres/courriels');
         self::assertSame(200, $echec->statut());
         self::assertStringContainsString('SMTP Error: Could not authenticate.', $echec->corps());
+        self::assertStringContainsString('value="prenom.nom@domaine.com"', $echec->corps(), 'la saisie est gardée');
     }
 
     public function testReglagesFournisParLaConfiguration(): void

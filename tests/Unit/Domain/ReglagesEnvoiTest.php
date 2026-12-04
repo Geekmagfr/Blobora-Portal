@@ -12,12 +12,15 @@ use PHPUnit\Framework\TestCase;
 /** Phase 54 — règles des courriels et de leurs réglages (ADR 0042). */
 final class ReglagesEnvoiTest extends TestCase
 {
-    public function testPortsParDefautSelonLeChiffrement(): void
+    public function testPort25ParDefautEtPortSaisiConserve(): void
     {
-        [$starttls] = ReglagesEnvoi::depuisSaisie(['actif' => '1', 'mode' => 'smtp', 'hote' => 'smtp.exemple.fr', 'securite' => 'tls', 'expediteur' => 'a@exemple.fr']);
-        [$tls] = ReglagesEnvoi::depuisSaisie(['actif' => '1', 'mode' => 'smtp', 'hote' => 'smtp.exemple.fr', 'securite' => 'ssl', 'expediteur' => 'a@exemple.fr']);
-        self::assertSame(587, $starttls?->port);
-        self::assertSame(465, $tls?->port);
+        [$vide] = ReglagesEnvoi::depuisSaisie(['actif' => '1', 'mode' => 'smtp', 'hote' => 'smtp.exemple.fr', 'securite' => 'ssl', 'expediteur' => 'a@exemple.fr']);
+        [$saisi] = ReglagesEnvoi::depuisSaisie(['actif' => '1', 'mode' => 'smtp', 'hote' => 'smtp.exemple.fr', 'port' => '587', 'expediteur' => 'a@exemple.fr']);
+        [, $erreurs] = ReglagesEnvoi::depuisSaisie(['actif' => '1', 'mode' => 'smtp', 'hote' => 'smtp.exemple.fr', 'port' => '70000', 'expediteur' => 'a@exemple.fr']);
+        self::assertSame(25, $vide?->port);
+        self::assertSame(25, ReglagesEnvoi::inactif()->port, 'prérempli dans le formulaire');
+        self::assertSame(587, $saisi?->port);
+        self::assertArrayHasKey('port', $erreurs);
     }
 
     public function testSmtpActifExigeUnServeurEtUnExpediteur(): void

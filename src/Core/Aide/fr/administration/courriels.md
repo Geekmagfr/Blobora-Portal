@@ -14,9 +14,9 @@ Certains modules préviennent les personnes par courriel : un rappel de retour e
 **Administration → Paramètres généraux → Courriels**
 
 1. Cochez **Activer l'envoi des courriels**.
-2. Indiquez l'**adresse de l'expéditeur** et, si vous le souhaitez, son **nom** (par exemple le nom du portail). Choisissez une adresse de votre domaine : beaucoup de serveurs refusent d'envoyer au nom d'une autre adresse.
+2. Indiquez l'**adresse de l'expéditeur** et, si vous le souhaitez, son **nom** (par exemple le nom du portail). Le portail propose `noreply@` suivi de son domaine ; gardez une adresse de votre domaine : beaucoup de serveurs refusent d'envoyer au nom d'une autre adresse.
 3. Choisissez la **méthode d'envoi** :
-   - **Serveur SMTP** (recommandé) : indiquez l'adresse du serveur, le chiffrement, et l'identifiant et le mot de passe fournis par votre hébergeur ou votre messagerie. Laissez le port vide pour la valeur habituelle ;
+   - **Serveur SMTP** (recommandé) : indiquez l'adresse du serveur, le chiffrement, et l'identifiant et le mot de passe fournis par votre hébergeur ou votre messagerie. Le port **25** est proposé par défaut ; votre fournisseur indique souvent 587 (STARTTLS) ou 465 (TLS) ;
    - **Fonction d'envoi de l'hébergement** : certains hébergements mutualisés envoient eux-mêmes les courriels du site, sans autre réglage.
 4. Touchez **Enregistrer**.
 
@@ -24,9 +24,12 @@ Le mot de passe est **conservé chiffré** : il n'est jamais réaffiché ni not�
 
 ## Faire un essai
 
-Une fois l'envoi activé, **Envoyer un courriel de test** expédie tout de suite un message à l'adresse de votre compte. Si l'envoi échoue, le message du serveur s'affiche : il indique souvent la cause (mot de passe refusé, port bloqué, expéditeur non autorisé…).
+Une fois l'envoi activé, la rubrique **Envoyer un courriel de test** propose :
 
-> Votre compte doit avoir une adresse de courriel : ajoutez-la dans **Administration → Utilisateurs** si besoin.
+- un **destinataire** de votre choix (par exemple `prenom.nom@domaine.com`), prérempli avec l'adresse de votre compte quand elle existe ;
+- un **message** libre, prérempli avec un texte d'essai qui reprend le nom du portail.
+
+Touchez **Envoyer un courriel de test** : le message part tout de suite. Si l'envoi échoue, le message du serveur s'affiche : il indique souvent la cause (mot de passe refusé, port bloqué, expéditeur non autorisé…).
 
 ## Suivre les envois
 
