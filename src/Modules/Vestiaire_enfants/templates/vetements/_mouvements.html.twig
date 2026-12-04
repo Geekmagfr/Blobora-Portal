@@ -1,0 +1,17 @@
+{# Déplacements d'un vêtement. Paramètres : mouvements, foyers. #}
+{% if mouvements is empty %}
+    <p class="note">{{ t('vestiaire_enfants.mouvements.aucun') }}</p>
+{% else %}
+    <ol class="journal">
+        {% for m in mouvements %}
+            <li class="journal__ligne">
+                <time class="journal__date" datetime="{{ (m.le ~ ' UTC')|date('c') }}">{{ (m.le ~ ' UTC')|date('d/m/Y H:i') }}</time>
+                <span class="journal__texte">
+                    <strong>{{ t('vestiaire_enfants.mouvements.types.' ~ m.type) }}</strong>
+                    {%- if m.de_id or m.vers_id %} · {{ foyers[m.de_id].nom ?? '∅' }} → {{ foyers[m.vers_id].nom ?? '∅' }}{% endif %}
+                    {%- if m.commentaire %} <span class="note">— {{ m.commentaire }}</span>{% endif %}
+                </span>
+            </li>
+        {% endfor %}
+    </ol>
+{% endif %}

@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.demandes.fiche_titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/vestiaire-enfants/demandes">← {{ t('vestiaire_enfants.demandes.titre') }}</a></p>
+<header class="fiche-entete">
+    <h1>{{ t('vestiaire_enfants.demandes.resume', {demandeur: foyers[d.demandeur_id].nom ?? '', nombre: d.vetements|length}) }}</h1>
+    <p class="fiche-entete__pastilles">
+        <span class="pastille pastille--{{ statut.ouverte ? 'alerte' : 'neutre' }}">{{ t('vestiaire_enfants.demandes.statuts.' ~ d.statut) }}</span>
+        {% if d.date_souhaitee %}<span class="pastille pastille--info">{{ t('vestiaire_enfants.demandes.pour_le', {date: d.date_souhaitee|date('d/m/Y')}) }}</span>{% endif %}
+        {% if en_retard %}<span class="pastille pastille--alerte">{{ t('vestiaire_enfants.demandes.date_depassee') }}</span>{% endif %}
+    </p>
+    <p class="note">{{ t('vestiaire_enfants.demandes.envoyee_le', {date: (d.cree_le ~ ' UTC')|date('d/m/Y H:i')}) }} · {{ t('vestiaire_enfants.demandes.destinataires') }}
+        {% for id in d.destinataires %}{% include '@vestiaire_enfants/_foyer.html.twig' with {id: id, foyers: foyers} only %} {% endfor %}</p>
+</header>
+{% if d.message %}<section class="carte"><h2>{{ t('vestiaire_enfants.demandes.champs.message') }}</h2><p class="texte-libre">{{ d.message|nl2br }}</p></section>{% endif %}
+{% if d.reponse %}<section class="carte"><h2>{{ t('vestiaire_enfants.demandes.reponse') }}</h2><p class="texte-libre">{{ d.reponse|nl2br }}</p></section>{% endif %}
+
+<section class="carte" aria-labelledby="titre-vetements-demandes">
+    <h2 id="titre-vetements-demandes">{{ t('vestiaire_enfants.demandes.vetements_demandes') }}</h2>
+    <ul class="liste-objets">
+        {% for x in d.vetements %}
+            <li class="objet-ligne">
+                <a class="objet-ligne__lien" href="/vestiaire-enfants/vetements/{{ x.vetement_code }}">
+                    {% if miniatures[x.vetement_id] is defined %}<img class="objet-ligne__miniature" src="/media/{{ miniatures[x.vetement_id] }}/miniature" alt="" width="64" height="64" loading="lazy">{% else %}<span class="objet-ligne__miniature objet-ligne__miniature--vide" aria-hidden="true">👕</span>{% endif %}
+                    <span class="objet-ligne__corps">
+                        <span class="objet-ligne__titre">{{ x.vetement_nom ?: x.categorie }}</span>
+                        <span class="objet-ligne__detail">
+                            <span class="note">{{ x.enfant_prenom }}{% if x.taille %} · {{ x.taille }}{% endif %}</span>
+                            {{ t('vestiaire_enfants.demandes.chez') }} {% include '@vestiaire_enfants/_foyer.html.twig' with {id: x.detenteur_id, foyers: foyers} only %}
+                            {% if x.prete > 0 %}<span class="pastille pastille--info">{{ t('vestiaire_enfants.prets.prete') }}</span>{% endif %}
+                            {% if x.apporte_le %}<span class="pastille pastille--succes">{{ t('vestiaire_enfants.demandes.apporte') }}</span>{% endif %}
+                        </span>
+                    </span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+
+{% if peut_repondre %}
+    <section class="carte" aria-labelledby="titre-repondre">
+        <h2 id="titre-repondre">{{ t('vestiaire_enfants.demandes.repondre') }}</h2>
+        <form method="post">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% include 'composants/champ.html.twig' with {nom: 'reponse', libelle: 'vestiaire_enfants.demandes.champs.reponse', requis: false, attributs: {maxlength: 500}} only %}
+            <div class="actions">
+                {% if d.statut == 'attente' %}<button type="submit" class="bouton" formaction="/vestiaire-enfants/demandes/{{ d.code }}/accepter"><span aria-hidden="true">👍</span> {{ t('vestiaire_enfants.demandes.actions.accepter') }}</button>{% endif %}
+                <button type="submit" class="bouton bouton--secondaire" formaction="/vestiaire-enfants/demandes/{{ d.code }}/apporter"><span aria-hidden="true">📦</span> {{ t('vestiaire_enfants.demandes.actions.apporter') }}</button>
+                <button type="submit" class="bouton bouton--secondaire" formaction="/vestiaire-enfants/demandes/{{ d.code }}/refuser"><span aria-hidden="true">✕</span> {{ t('vestiaire_enfants.demandes.actions.refuser') }}</button>
+            </div>
+            <p class="note">{{ t('vestiaire_enfants.demandes.aide.apporter') }}{% if courriels %} {{ t('vestiaire_enfants.demandes.aide.courriel') }}{% endif %}</p>
+        </form>
+    </section>
+{% endif %}
+{% if peut_annuler %}
+    <form method="post" action="/vestiaire-enfants/demandes/{{ d.code }}/annuler">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🚫</span> {{ t('vestiaire_enfants.demandes.actions.annuler') }}</button>
+    </form>
+{% endif %}
+{% endblock %}

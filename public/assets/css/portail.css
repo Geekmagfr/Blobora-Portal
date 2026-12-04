@@ -830,3 +830,8 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 .etapes-maj__ligne--echec .etapes-maj__icone { color: var(--couleur-erreur); }
 .mise-a-jour__barre { width: 100%; height: 1rem; margin: .5rem 0; }
 .historique-maj li { padding: .3rem 0; }
+
+/* Module Vêtement (phase 55) : photo et caractéristiques côte à côte sur grand écran. */
+.fiche-colonnes { display: grid; gap: 1rem; align-items: start; }
+.photo-fiche { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--couleur-bordure); }
+@media (min-width: 48rem) { .fiche-colonnes { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }

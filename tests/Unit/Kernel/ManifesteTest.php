@@ -100,7 +100,7 @@ final class ManifesteTest extends TestCase
 
         $resultat = (new VerificateurModules($racine, new Traducteur($racine.'/translations', 'fr', Traducteur::dossiersModules($racine.'/src/Modules'))))->verifier();
         self::assertSame([], $resultat['erreurs']);
-        self::assertSame(6, $resultat['controles'], 'noyau + 5 modules');
+        self::assertSame(7, $resultat['controles'], 'noyau + 6 modules');
     }
 
     public function testLeVerificateurSignaleLesErreurs(): void

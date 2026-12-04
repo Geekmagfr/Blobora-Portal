@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.regroupements.composer.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/vestiaire-enfants/vetements">← {{ t('vestiaire_enfants.vetements.titre') }}</a></p>
+<h1>{{ t('vestiaire_enfants.regroupements.composer.titre') }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general, parametres_erreur) }}</p>{% endif %}
+{% if vetements is empty %}
+    <p class="note">{{ t('vestiaire_enfants.regroupements.composer.choisir_d_abord') }}</p>
+    <p><a class="bouton" href="/vestiaire-enfants/vetements"><span aria-hidden="true">👕</span> {{ t('vestiaire_enfants.vetements.titre') }}</a></p>
+{% else %}
+    <form method="post" action="/vestiaire-enfants/regrouper" class="carte formulaire-fiche">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <fieldset>
+            <legend>{{ t('vestiaire_enfants.regroupements.composer.vetements', {nombre: vetements|length}) }}</legend>
+            <ul class="liste-simple">{% for v in vetements %}<li><input type="hidden" name="v[]" value="{{ v.code }}">{{ v.nom ?: v.categorie }} <span class="note">{{ v.enfant_prenom }}</span></li>{% endfor %}</ul>
+        </fieldset>
+        {% set choisi = saisie.regroupement ?? preselection %}
+        <fieldset>
+            <legend>{{ t('vestiaire_enfants.regroupements.composer.ou') }}</legend>
+            {% for type, liste in {ensemble: ensembles, lot: lots} %}
+                {% for g in liste %}<label class="case"><input type="radio" name="regroupement" value="{{ g.code }}"{% if choisi == g.code %} checked{% endif %} required> {{ t('vestiaire_enfants.regroupements.types.' ~ type) }} : {{ g.nom }}</label>{% endfor %}
+                <label class="case"><input type="radio" name="regroupement" value="nouveau:{{ type }}"{% if choisi == 'nouveau:' ~ type %} checked{% endif %} required> {{ t('vestiaire_enfants.regroupements.nouveau.' ~ type) }}</label>
+            {% endfor %}
+        </fieldset>
+        {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'vestiaire_enfants.regroupements.composer.nom_nouveau', valeur: saisie.nom ?? '', erreur: erreurs.nom ?? null, requis: false, attributs: {maxlength: 80}} only %}
+        <p class="note">{{ t('vestiaire_enfants.regroupements.composer.aide_lot') }}</p>
+        <button type="submit" class="bouton"><span aria-hidden="true">🧩</span> {{ t('vestiaire_enfants.regroupements.composer.ranger') }}</button>
+    </form>
+{% endif %}
+{% endblock %}

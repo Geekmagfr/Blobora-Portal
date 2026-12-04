@@ -73,7 +73,9 @@ final class LibellesJournalTest extends TestCase
         // Opérations choisies par une variable (match, enum) : listées ici.
         $variables = ['stock' => ['restitution', 'depot_confie', 'changement_etape', 'reservation_annulee', 'consommation_retiree',
             ...array_map(static fn (\Blobora\Modules\Stock\Domain\Article\TypeMouvementArticle $t): string => $t->value, \Blobora\Modules\Stock\Domain\Article\TypeMouvementArticle::cases())],
-            'adherents' => ['retrait', 'retrait_anonymisation']];
+            'adherents' => ['retrait', 'retrait_anonymisation'],
+            'vestiaire_enfants' => [...array_map(static fn (\Blobora\Modules\Vestiaire_enfants\Domain\TypeRegroupement $t): string => $t->operationAjout(), \Blobora\Modules\Vestiaire_enfants\Domain\TypeRegroupement::cases()),
+                ...array_map(static fn (\Blobora\Modules\Vestiaire_enfants\Domain\TypeRegroupement $t): string => $t->operationRetrait(), \Blobora\Modules\Vestiaire_enfants\Domain\TypeRegroupement::cases())]];
         foreach ($variables as $composant => $liste) {
             foreach ($liste as $type) {
                 if (!$traducteur->existe($composant.'.journal.types.'.$type)) {

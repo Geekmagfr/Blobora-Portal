@@ -36,6 +36,10 @@ Quand un membre se connecte à une application connectée avec son compte du por
 
 Les notifications publiées dans Talk (objets confiés) ne contiennent ni nom ni coordonnées : le code de l'objet, sa désignation et le lien vers sa fiche, consultable seulement avec un compte du portail. Évitez donc de mettre un nom de personne dans la désignation d'un objet. La boîte d'envoi du portail est purgée après 30 jours ; les messages publiés vivent ensuite dans Nextcloud, sous sa propre politique de conservation.
 
+### Courriels
+
+Quand l'administrateur active l'envoi des courriels (Paramètres généraux → Courriels), certains modules préviennent les personnes par courriel (demande de vêtements, retour à valider, prêt en retard). Le message part vers l'adresse du compte de la personne, par le serveur choisi par l'administrateur (son hébergeur ou sa messagerie, qui le traite sous sa propre politique). Le portail garde le destinataire, le sujet et le texte dans sa boîte d'envoi **30 jours au plus** ; l'écran d'administration ne montre l'adresse qu'en partie. Le mot de passe du serveur est conservé chiffré.
+
 ### Encaissements (module Caisse)
 
 Un encaissement garde le nom de la personne qui paie, sauf pour un don anonyme. C'est une **pièce comptable** : elle ne se supprime pas, et elle se conserve 10 ans. L'**anonymisation** d'un tiers garde le montant et la date, mais remplace le nom. Seuls la personne qui a saisi l'encaissement et les gestionnaires voient les encaissements. Les exports CSV sont réservés aux gestionnaires.
@@ -51,6 +55,10 @@ Pour chaque adhérent, le portail garde ses adhésions : dates, tarif, montant e
 ### Annuaire des membres
 
 Une personne n'y figure qu'avec **son accord**. Elle le donne elle-même depuis son compte, ou un gestionnaire le recueille, en notant la date et la manière (formulaire papier…). Cet accord couvre aussi sa photo. La personne choisit ce qu'elle montre : nom réduit à l'initiale, groupes, e-mail et téléphone, rien par défaut pour ces deux derniers. L'annuaire n'est visible que des comptes Bénévole et plus, **jamais en public**. **Retirer son accord** efface aussitôt la fiche et la photo. Une personne anonymisée disparaît de l'annuaire, et sa fiche est effacée dans l'heure. La photo d'annuaire est ré-encodée, sans EXIF ni GPS.
+
+### Vestiaire des enfants (module Blobora: Vestiaire des enfants)
+
+Le module concerne des **enfants** : il ne garde que leur **prénom** et, si on l'indique, leur **date de naissance** (pour afficher l'âge). Ces informations ne sont visibles que des comptes connectés du portail, **jamais en public** ; la consultation publique, désactivée par défaut, ne montre qu'une fiche minimale du vêtement (photo, nom ou catégorie, taille, couleur), sans enfant, foyer ni historique. Les photos sont ré-encodées sans métadonnées ; photographiez le vêtement seul, sans l'enfant. Archiver un enfant le retire des choix ; ses vêtements et leur historique restent tant qu'ils ne sont pas supprimés de la corbeille.
 
 ### Vérification des versions disponibles
 

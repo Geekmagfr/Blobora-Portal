@@ -1,0 +1,26 @@
+{
+    "id": "vestiaire_enfants",
+    "version": "1.0.0",
+    "nom": "vestiaire_enfants.module.nom",
+    "description": "vestiaire_enfants.module.description",
+    "description_longue": "vestiaire_enfants.module.description_longue",
+    "icone": "icone.svg",
+    "auteur": {
+        "nom": "Eric Fourchon",
+        "url": "https://geekmag.fr"
+    },
+    "licence": "AGPL-3.0-or-later",
+    "noyau": ">=1.19 <2",
+    "contrat": 1,
+    "liens": {
+        "depot": "https://github.com/Geekmagfr/Blobora-Portal",
+        "signaler": "https://github.com/Geekmagfr/Blobora-Portal/issues"
+    },
+    "vocabulaire": {
+        "contributeur": {
+            "singulier": "parent",
+            "pluriel": "parents",
+            "un": "un parent"
+        }
+    }
+}

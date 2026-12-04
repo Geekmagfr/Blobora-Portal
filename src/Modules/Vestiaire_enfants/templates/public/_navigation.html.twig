@@ -1,0 +1,6 @@
+{# Liens entre les pages publiques du vestiaire. Paramètre : contenus, courant. #}
+<nav class="onglets" aria-label="{{ t('vestiaire_enfants.public.titre') }}">
+    {% if contenus.vetements %}<a href="/public/vestiaire-enfants"{% if courant == 'vetements' %} aria-current="page"{% endif %}>{{ t('vestiaire_enfants.public.choix.vetements') }}</a>{% endif %}
+    {% if contenus.ensembles %}<a href="/public/vestiaire-enfants/ensembles"{% if courant == 'ensembles' %} aria-current="page"{% endif %}>{{ t('vestiaire_enfants.public.choix.ensembles') }}</a>{% endif %}
+    {% if contenus.lots %}<a href="/public/vestiaire-enfants/lots"{% if courant == 'lots' %} aria-current="page"{% endif %}>{{ t('vestiaire_enfants.public.choix.lots') }}</a>{% endif %}
+</nav>

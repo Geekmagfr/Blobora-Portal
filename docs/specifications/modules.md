@@ -126,7 +126,7 @@ Règles :
 - Les modules tiers vivent dans **`extensions/<id>/`**, à la racine, hors de `src/`. Une mise à jour du noyau (remplacement de `src/`) ne les efface donc jamais. Les fichiers `.htaccess` fournis interdisent l'accès web à `extensions/`, comme pour `src/`.
 - Pas de Composer sur l'hébergement cible : le noyau enregistre un **chargeur PSR-4 minimal** pour chaque module tiers actif, à partir de `espace_de_noms` → `extensions/<id>/src/`. Un module tiers ne peut pas apporter de dépendance Composer dans ce jalon (à reconsidérer au jalon 9).
 - Ses migrations, gabarits, traductions et aide sont rangés dans son propre dossier (`extensions/<id>/migrations`, `templates`, `translations`, `Aide`). La copie de ses ressources publiques vers `public/assets/modules/<id>/` est **reportée au jalon 9**, avec l'installation d'archives.
-- **Identifiants réservés** : les identifiants des modules officiels existants et annoncés (`stock`, `caisse`, `adherents`, `messagerie`, `aide`, `dons`, `core`) sont refusés pour un module tiers, ce qui évite les collisions de tables et de permissions. La liste vit dans le noyau et le catalogue officiel peut l'étendre.
+- **Identifiants réservés** : les identifiants des modules officiels existants et annoncés (`stock`, `caisse`, `adherents`, `messagerie`, `aide`, `dons`, `vestiaire_enfants`, `core`) sont refusés pour un module tiers, ce qui évite les collisions de tables et de permissions. La liste vit dans le noyau et le catalogue officiel peut l'étendre.
 
 ---
 

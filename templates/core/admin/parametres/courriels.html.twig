@@ -1,0 +1,101 @@
+{% extends 'admin/parametres/_page.html.twig' %}
+
+{% block page %}
+<p class="note">{{ t('core.courriels.introduction') }}</p>
+
+{% if test.echec is defined %}
+    <div class="alerte alerte--erreur" role="alert">
+        <p>{{ t('core.courriels.messages.test_echec') }}</p>
+        <p class="note">{{ test.echec }}</p>
+        {% if test.conseil ?? '' %}<p>{{ test.conseil }}</p>{% endif %}
+    </div>
+{% endif %}
+
+{% if par_configuration %}
+    <section class="carte" aria-labelledby="titre-courriels-config">
+        <h2 id="titre-courriels-config">{{ t('core.courriels.configuration.titre') }}</h2>
+        <p>{{ t('core.courriels.configuration.texte') }}</p>
+        <dl class="consultation">
+            <dt>{{ t('core.courriels.mode') }}</dt><dd>{{ t('core.courriels.modes.' ~ (valeurs.mode ?? 'smtp')) }}</dd>
+            {% if valeurs.mode == 'smtp' %}
+                <dt>{{ t('core.courriels.hote') }}</dt><dd>{{ valeurs.hote }} : {{ valeurs.port }} ({{ t('core.courriels.securites.' ~ valeurs.securite) }})</dd>
+            {% endif %}
+            <dt>{{ t('core.courriels.expediteur') }}</dt><dd>{{ valeurs.expediteur_nom }} &lt;{{ valeurs.expediteur }}&gt;</dd>
+        </dl>
+    </section>
+{% else %}
+    {% set options_modes = [{valeur: 'smtp', libelle: 'core.courriels.modes.smtp'}, {valeur: 'php', libelle: 'core.courriels.modes.php'}] %}
+    {% set options_securites = [{valeur: 'tls', libelle: 'core.courriels.securites.tls'}, {valeur: 'ssl', libelle: 'core.courriels.securites.ssl'}, {valeur: 'aucune', libelle: 'core.courriels.securites.aucune'}] %}
+    <form method="post" action="/admin/parametres/courriels" class="carte" autocomplete="off">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% if erreurs.general is defined %}<p class="champ__erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+        <label class="case"><input type="checkbox" name="actif" value="1"{% if valeurs.actif ?? '' %} checked{% endif %}> {{ t('core.courriels.actif') }}</label>
+        <p class="note">{{ t('core.courriels.actif_aide') }}</p>
+
+        {% include 'composants/champ.html.twig' with {nom: 'expediteur', libelle: 'core.courriels.expediteur', aide: 'core.courriels.expediteur_aide', type: 'email', valeur: valeurs.expediteur ?? '', erreur: erreurs.expediteur ?? null, requis: false, attributs: {maxlength: 190}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'expediteur_nom', libelle: 'core.courriels.expediteur_nom', aide: 'core.courriels.expediteur_nom_aide', valeur: valeurs.expediteur_nom ?? '', erreur: erreurs.expediteur_nom ?? null, requis: false, attributs: {maxlength: 100}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'mode', libelle: 'core.courriels.mode', aide: 'core.courriels.mode_aide', type: 'select', options: options_modes, valeur: valeurs.mode ?? 'smtp', erreur: erreurs.mode ?? null} only %}
+
+        <fieldset class="champs-groupe">
+            <legend>{{ t('core.courriels.smtp_titre') }}</legend>
+            <p class="note">{{ t('core.courriels.smtp_aide') }}</p>
+            {% include 'composants/champ.html.twig' with {nom: 'hote', libelle: 'core.courriels.hote', aide: 'core.courriels.hote_aide', valeur: valeurs.hote ?? '', erreur: erreurs.hote ?? null, requis: false, attributs: {maxlength: 253, spellcheck: 'false'}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'securite', libelle: 'core.courriels.securite', type: 'select', options: options_securites, valeur: valeurs.securite ?? 'tls', erreur: erreurs.securite ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'port', libelle: 'core.courriels.port', aide: 'core.courriels.port_aide', valeur: valeurs.port ?? '', erreur: erreurs.port ?? null, requis: false, attributs: {inputmode: 'numeric', maxlength: 5}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'identifiant', libelle: 'core.courriels.identifiant', aide: 'core.courriels.identifiant_aide', valeur: valeurs.identifiant ?? '', erreur: erreurs.identifiant ?? null, requis: false, autocomplete: 'off', attributs: {maxlength: 190}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'core.courriels.mot_de_passe', aide: mot_de_passe_defini ? 'core.courriels.mot_de_passe_garde' : 'core.courriels.mot_de_passe_aide', type: 'password', erreur: erreurs.mot_de_passe ?? null, requis: false, autocomplete: 'new-password', attributs: {maxlength: 255}} only %}
+            {% if mot_de_passe_defini %}
+                <label class="case"><input type="checkbox" name="oublier_mot_de_passe" value="1"> {{ t('core.courriels.oublier_mot_de_passe') }}</label>
+            {% endif %}
+        </fieldset>
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+    </form>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-courriels-test">
+    <h2 id="titre-courriels-test">{{ t('core.courriels.test.titre') }}</h2>
+    {% if not actif %}
+        <p class="note">{{ t('core.courriels.test.inactif') }}</p>
+    {% else %}
+        <p class="note">{{ t('core.courriels.test.introduction') }}</p>
+        <form method="post" action="/admin/parametres/courriels/test">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% include 'composants/champ.html.twig' with {nom: 'destinataire', libelle: 'core.courriels.test.destinataire', aide: 'core.courriels.test.destinataire_aide', type: 'email', valeur: test.destinataire, erreur: test.erreurs.destinataire ?? null, autocomplete: 'email', attributs: {maxlength: 190}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'message', libelle: 'core.courriels.test.message', type: 'textarea', lignes: 6, valeur: test.message, erreur: test.erreurs.message ?? null, attributs: {maxlength: 2000}} only %}
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✉️</span> {{ t('core.courriels.test.bouton') }}</button>
+        </form>
+    {% endif %}
+</section>
+
+<section class="carte" aria-labelledby="titre-courriels-envois">
+    <h2 id="titre-courriels-envois">{{ t('core.courriels.envois.titre') }}</h2>
+    {% if recents is empty %}
+        <p class="note">{{ t('core.courriels.envois.aucun') }}</p>
+    {% else %}
+        <div class="tableau-defilant">
+            <table class="tableau">
+                <caption class="visuellement-cache">{{ t('core.courriels.envois.titre') }}</caption>
+                <thead><tr><th scope="col">{{ t('core.courriels.envois.date') }}</th><th scope="col">{{ t('core.courriels.envois.destinataire') }}</th><th scope="col">{{ t('core.courriels.envois.sujet') }}</th><th scope="col">{{ t('core.courriels.envois.etat') }}</th><th scope="col"><span class="visuellement-cache">{{ t('core.courriels.envois.actions') }}</span></th></tr></thead>
+                <tbody>
+                    {% for envoi in recents %}
+                        <tr>
+                            <td>{{ envoi.cree_le|date('d/m/Y H:i') }}</td>
+                            <td>{{ envoi.destinataire }}</td>
+                            <td>{{ envoi.sujet }}</td>
+                            <td>{{ t('core.courriels.envois.etats.' ~ envoi.statut, {tentatives: envoi.tentatives}) }}{% if envoi.derniere_erreur and envoi.statut != 'envoye' %}<br><span class="note">{{ envoi.derniere_erreur }}</span>{% endif %}</td>
+                            <td>
+                                {% if envoi.statut != 'envoye' %}
+                                    <form method="post" action="/admin/parametres/courriels/{{ envoi.id }}/renvoyer">
+                                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                                        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">↻</span> {{ t('core.courriels.envois.renvoyer') }}</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

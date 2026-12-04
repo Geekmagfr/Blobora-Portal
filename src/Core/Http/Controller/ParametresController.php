@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Http\Controller;
 
+use Blobora\Core\Domain\Courriel\Courriel;
 use Blobora\Core\Domain\Fichier\FichierRefuse;
 use Blobora\Core\Domain\Securite\DureeSession;
 use Blobora\Core\Domain\Securite\Utilisateur;
@@ -20,11 +21,13 @@ use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Traducteur;
 use Blobora\Core\Kernel\Vocabulaire;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\Courriels;
 use Blobora\Core\Service\FichierService;
 use Blobora\Core\Service\GestionCorbeille;
 use Blobora\Core\Service\GestionModules;
 use Blobora\Core\Service\GestionTiers;
 use Blobora\Core\Service\OperationRefusee;
+use Blobora\Core\Service\ReglagesCourriels;
 use Blobora\Core\Taches\Planificateur;
 use Psr\Log\LoggerInterface;
 
@@ -36,7 +39,7 @@ use Psr\Log\LoggerInterface;
  */
 final class ParametresController extends ControleurAbstrait
 {
-    public const PAGES = ['portail', 'donnees', 'connexion', 'vocabulaire', 'exports', 'modules'];
+    public const PAGES = ['portail', 'donnees', 'connexion', 'vocabulaire', 'courriels', 'exports', 'modules'];
 
     public function __construct(
         private readonly Vues $vues,
@@ -49,6 +52,8 @@ final class ParametresController extends ControleurAbstrait
         private readonly GestionModules $gestionModules,
         private readonly ListeDepot $listes,
         private readonly Traducteur $traducteur,
+        private readonly ReglagesCourriels $reglagesCourriels,
+        private readonly Courriels $courriels,
     ) {
     }
 
@@ -77,6 +82,7 @@ final class ParametresController extends ControleurAbstrait
                     'contributeur' => $this->kernel->vocabulaire()->forme('contributeur'),
                     'personne' => $this->kernel->vocabulaire()->forme('personne'),
                 ]),
+                'courriels' => $this->resumeCourriels(),
                 'exports' => $this->traducteur->t('core.parametres.separateurs.'.$this->parametres->lire(Csv::PARAMETRE, 'point_virgule')),
                 'modules' => $this->traducteur->t('core.parametres.valeurs.modules', ['actifs' => \count(array_filter($modules, static fn (array $m): bool => $m['actif'])), 'total' => \count($modules)]),
             ],
@@ -242,6 +248,123 @@ final class ParametresController extends ControleurAbstrait
         $this->parametres->ecrire('session.duree', $duree->value, $auteur);
 
         return $this->enregistre($requete, $auteur, 'connexion');
+    }
+
+    /** Envoi des courriels (ADR 0042) : serveur SMTP ou fonction mail() de l'hébergement, test, derniers envois. */
+    public function courriels(Request $requete): Response
+    {
+        return $this->afficherCourriels($requete, $this->reglagesCourriels->reglages()->enTableau(), []);
+    }
+
+    public function enregistrerCourriels(Request $requete): Response
+    {
+        $auteur = $this->utilisateur($requete);
+        $erreurs = $this->reglagesCourriels->enregistrer($requete->toutPost(), $auteur);
+        if ([] !== $erreurs) {
+            $saisie = $requete->toutPost();
+            unset($saisie['mot_de_passe']);
+
+            return $this->afficherCourriels($requete, $saisie, $erreurs, 422);
+        }
+        $this->logger->info('Paramètres ({page}) modifiés par {auteur}.', ['page' => 'courriels', 'auteur' => $auteur->identifiant]);
+
+        // On reste sur la page : l'étape suivante est souvent le courriel de test.
+        return $this->rediriger($requete, '/admin/parametres/courriels', 'core.parametres.enregistres');
+    }
+
+    /** Longueur maximale du message libre d'un courriel de test. */
+    private const MESSAGE_TEST_MAX = 2000;
+
+    /** Envoie tout de suite un courriel de test au destinataire et avec le message saisis. */
+    public function testerCourriels(Request $requete): Response
+    {
+        $auteur = $this->utilisateur($requete);
+        $adresse = \is_string($requete->post('destinataire')) ? trim($requete->post('destinataire')) : '';
+        $message = \is_string($requete->post('message')) ? trim(str_replace("\r\n", "\n", $requete->post('message'))) : '';
+        $erreurs = [];
+        if (!Courriel::adresseValide($adresse)) {
+            $erreurs['destinataire'] = 'core.courriels.test.erreurs.destinataire';
+        }
+        if ('' === $message || mb_strlen($message) > self::MESSAGE_TEST_MAX) {
+            $erreurs['message'] = 'core.courriels.test.erreurs.message';
+        }
+        $saisieTest = ['destinataire' => $adresse, 'message' => $message];
+        if ([] !== $erreurs) {
+            return $this->afficherCourriels($requete, $this->reglagesCourriels->reglages()->enTableau(), [], 422, ['erreurs' => $erreurs] + $saisieTest);
+        }
+        $erreur = $this->courriels->envoyerTest(new Courriel($adresse, $this->traducteur->t('core.courriels.test.sujet', ['portail' => $this->nomPortail()]), $message));
+        $this->logger->info('Courriel de test demandé par {auteur} vers {destinataire} : {resultat}.',
+            ['auteur' => $auteur->identifiant, 'destinataire' => Courriels::masquer($adresse), 'resultat' => null === $erreur ? 'envoyé' : 'échec']);
+        if (null !== $erreur) {
+            return $this->afficherCourriels($requete, $this->reglagesCourriels->reglages()->enTableau(), [], 200, ['echec' => $erreur, 'conseil' => self::conseilEchec($erreur)] + $saisieTest);
+        }
+
+        return $this->rediriger($requete, '/admin/parametres/courriels', 'core.courriels.messages.test_envoye');
+    }
+
+    public function renvoyerCourriel(Request $requete, string $id): Response
+    {
+        $remis = $this->courriels->renvoyer((int) $id);
+
+        return $this->rediriger($requete, '/admin/parametres/courriels', $remis ? 'core.courriels.messages.renvoye' : 'core.courriels.messages.deja_envoye', $remis ? 'succes' : 'erreur');
+    }
+
+    /**
+     * Piste de correction pour une erreur fréquente : le certificat du serveur SMTP
+     * est au nom d'une autre machine (« Peer certificate CN=`a' did not match expected CN=`b' »).
+     */
+    private function conseilEchec(string $erreur): string
+    {
+        if (1 === preg_match("/certificate CN=`([A-Za-z0-9.*-]{1,253})' did not match expected CN=`([A-Za-z0-9.-]{1,253})'/", $erreur, $m)) {
+            return $this->traducteur->t('core.courriels.test.conseils.certificat', ['certificat' => $m[1], 'hote' => $m[2]]);
+        }
+
+        return '';
+    }
+
+    private function nomPortail(): string
+    {
+        $nom = $this->parametres->lire('portail.nom', 'Blobora');
+
+        return \is_string($nom) && '' !== $nom ? $nom : 'Blobora';
+    }
+
+    private function resumeCourriels(): string
+    {
+        $reglages = $this->reglagesCourriels->reglages();
+        if (!$reglages->actif) {
+            return $this->traducteur->t('core.courriels.valeurs.inactif');
+        }
+
+        return $this->traducteur->t('smtp' === $reglages->mode ? 'core.courriels.valeurs.smtp' : 'core.courriels.valeurs.php', ['hote' => $reglages->hote, 'expediteur' => $reglages->expediteur]);
+    }
+
+    /**
+     * @param array<string, mixed> $valeurs
+     * @param array<string, string> $erreurs
+     * @param array<string, string|array<string, string>> $test destinataire, message, erreurs du test, echec
+     */
+    private function afficherCourriels(Request $requete, array $valeurs, array $erreurs, int $statut = 200, array $test = []): Response
+    {
+        $valeurs = array_map(static fn (mixed $v): string => \is_bool($v) ? ($v ? '1' : '') : (\is_scalar($v) ? (string) $v : ''), $valeurs);
+        // Expéditeur proposé tant qu'aucun n'est enregistré : noreply@ le domaine du portail.
+        $domaine = preg_replace('/^www\./', '', (string) parse_url($requete->origine(), PHP_URL_HOST));
+        if ('' === ($valeurs['expediteur'] ?? '') && \is_string($domaine) && '' !== $domaine && Courriel::adresseValide('noreply@'.$domaine)) {
+            $valeurs['expediteur'] = 'noreply@'.$domaine;
+        }
+        $test += [
+            'destinataire' => $this->utilisateur($requete)->email ?? '',
+            'message' => $this->traducteur->t('core.courriels.test.texte', ['portail' => $this->nomPortail()]),
+            'erreurs' => [],
+        ];
+
+        return $this->afficher($requete, 'courriels', $valeurs, $erreurs, $statut, [], [
+            'par_configuration' => $this->reglagesCourriels->parLaConfiguration(),
+            'mot_de_passe_defini' => $this->reglagesCourriels->motDePasseDefini(),
+            'actif' => $this->reglagesCourriels->reglages()->actif,
+            'recents' => $this->courriels->recents(),
+            'test' => $test,
+        ]);
     }
 
     public function enregistrerExports(Request $requete): Response

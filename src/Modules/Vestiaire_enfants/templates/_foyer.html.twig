@@ -1,0 +1,3 @@
+{# Pastille d'un foyer, avec sa couleur. Paramètres : id, foyers. #}
+{% set f = foyers[id] ?? null %}
+{% if f %}<span class="pastille pastille--etat"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5" fill="{{ f.couleur }}"/></svg> {{ f.nom }}</span>{% else %}<span class="pastille pastille--neutre">{{ t('vestiaire_enfants.foyers.aucun') }}</span>{% endif %}

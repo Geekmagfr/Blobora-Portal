@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### Phase 50 — Mettre à jour le portail depuis l'interface (version 1.19.0)
+### Phase 50 — Mettre à jour le portail depuis l'interface (version 1.20.0)
 - **Bouton « Mettre à jour le portail »** (Paramètres généraux → Modules), réservé aux administrateurs (permission `core.mises_a_jour.installer`), pour une installation par archive (jamais par Git) ; désactivable par `'mises_a_jour' => ['installer' => false]` ou `PORTAIL_MISES_A_JOUR_INSTALLER=false`.
 - **Contrôles avant toute écriture** : installation par archive servie depuis `public/`, configuration, opération déjà en cours, version installable (adresse, empreinte, taille), PHP et extensions, droits d'écriture, espace disque, migrations en attente, temps d'exécution.
 - **Opération par étapes courtes** conduite par la page de progression (JSON, sans gabarit) : télécharger et vérifier l'archive (empreinte du catalogue signé **et** `signature.json` de la clé du projet), maintenance, sauvegarde de la base par tranches, remplacement du code par renommage de dossiers entiers (jamais `var/`, `extensions/`, `src/Modules/`), migrations par le nouveau code, vérification, fin. Le catalogue est relu et vérifié au lancement, jamais pris dans le cache.
@@ -14,6 +14,24 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - `bin/essai-mise-a-jour` : prépare un essai réel sur le VPS (installation par archive à côté, fausse version suivante signée par une clé de test, catalogue de test).
 - Aide **Mettre à jour le portail** ; aide Modules mise à jour.
 - Modules : la mise à jour depuis l'interface viendra en phase 51 ; aucun module ne change de version.
+
+## [1.19.0] — 2026-12-04 — Courriels du noyau et module Vestiaire des enfants 1.0.0
+
+### Phase 55 — Module Blobora: Vestiaire des enfants (module 1.0.0, application officielle)
+- **Nouveau module `vestiaire_enfants`** (« Blobora: Vestiaire des enfants », version 1.0.0, auteur Eric Fourchon) : la garde-robe des enfants partagée entre deux foyers en garde alternée. Reprise à l'identique des fonctions de gestion des vêtements de la bêta Garde-Robe, sans le noyau qu'elle embarquait. Nom et identifiant propres à cette fonction : d'autres modules vestimentaires suivront (garde-robe adulte…). Les **parents sont des comptes du portail** (connexion unique, rôles Blobora) déclarés comme **foyers** avec leur couleur ; les **enfants vivent dans le module**.
+- Vêtements (photo sans EXIF, listes administrées par lot, grilles de tailles et pointures, filtres, recherche, sélection multiple) ; **prêts groupés** et **retour en deux temps** (signalé par l'emprunteur, validé par le propriétaire, « Pas reçu ») ; **demandes entre foyers** (« Je l'apporte », « Impossible », « Apporté ») ; **ensembles** et **lots exclusifs** (prêter ou déplacer tout le lot) ; perte, archivage avec motif, **corbeille du portail** ; historique des déplacements.
+- **Liens courts et QR codes** (`/ve/v/`, `/ve/e/`, `/ve/l/`), étiquettes à imprimer ; **consultation publique** facultative (fiche minimale, rien de publié par défaut) ; API en lecture `/api/v1/vestiaire-enfants/vetements|ensembles|lots`.
+- **Courriels** par le noyau (phase 54) : demandes et réponses, retour signalé ou refusé, rappel hebdomadaire des prêts en retard (tâche `vestiaire_enfants.rappels`).
+- Accueil : tuile, « À faire », action rapide, recherche ; **démonstration** (3 foyers, 3 enfants, 12 vêtements dessinés) supprimable sans toucher aux données réelles.
+- Migration `vestiaire_enfants/0001` ; aide en ligne (`src/Modules/Vestiaire_enfants/Aide/fr/`) ; `modules/vestiaire_enfants/SPECIFICATION.md`, `DATABASE.md §20`, `PRIVACY.md`.
+- Pas de reprise des données de la bêta (code seulement). Le noyau reste en 1.19.0.
+
+### Phase 54 — Courriels du noyau (version 1.19.0)
+- **Le portail sait envoyer des courriels** pour le compte des modules (ADR 0042) : boîte d'envoi `courriels_sortants` (migration `core/0020` ; les numéros 0018 et 0019 sont pris par les phases 50 et 51, encore en attente) écrite dans la transaction de l'écriture métier, envoi juste après la réponse, puis tâche planifiée **Courriels** toutes les 5 minutes, réessais pendant 24 h, abandon visible et renvoyable, purge après 30 jours. Rien n'est programmé quand l'envoi est désactivé, ni pour la démonstration.
+- **Paramètres généraux → Courriels** (administrateur) : activation, expéditeur, serveur SMTP (STARTTLS ou TLS, port, identifiant, mot de passe chiffré, jamais réaffiché ni journalisé) ou fonction d'envoi de l'hébergement ; port SMTP **25** et expéditeur `noreply@<domaine du portail>` proposés par défaut ; **courriel de test** vers le destinataire de votre choix, avec un message libre prérempli ; derniers envois avec adresse masquée en partie. Réglages possibles dans `var/config.php` ou par les variables `PORTAIL_COURRIEL_*` (écran en lecture seule).
+- Nouvelle dépendance : `phpmailer/phpmailer` ^6.12 (LGPL-2.1, sans dépendance).
+- Aide « Envoyer des courriels depuis le portail » ; `SPECIFICATION.md §17.4`, `DATABASE.md`, `PRIVACY.md`, `INSTALLATION.md §8 bis bis`.
+- Version : noyau 1.19.0. Les phases 50 à 53 du jalon 9 décalent leur version d'un cran (1.20.0 à 1.23.0).
 
 ### Phase 49 — Modules autonomes (version 1.18.0)
 - **Chaque module officiel tient dans son dossier** `src/Modules/<Nom>/` (ADR 0041) : ses migrations (`migrations/`), gabarits (`templates/`) et traductions (`translations/`) y ont été déplacés depuis les dossiers communs du projet. Aucune table ni aucune donnée ne change.
