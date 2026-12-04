@@ -1793,6 +1793,9 @@ return [
             'inactif' => 'Activez et enregistrez l\'envoi des courriels pour pouvoir l\'essayer.',
             'sujet' => '{portail} : courriel de test',
             'texte' => "Bonjour,\n\nCeci est un test d'envoi de mail depuis « {portail} ».\nSi tu le reçois, bien joué : tes applications peuvent envoyer un mail.",
+            'conseils' => [
+                'certificat' => 'Le certificat de sécurité du serveur est au nom de « {certificat} », pas de « {hote} ». Indiquez « {certificat} » dans « Adresse du serveur » et gardez le chiffrement. Si le serveur d\'envoi est sur la même machine que le portail, vous pouvez aussi indiquer « localhost » avec le chiffrement « Aucun ».',
+            ],
             'erreurs' => [
                 'destinataire' => 'Indiquez une adresse de courriel valide, par exemple prenom.nom@domaine.com.',
                 'message' => 'Écrivez un message (2 000 caractères au plus).',

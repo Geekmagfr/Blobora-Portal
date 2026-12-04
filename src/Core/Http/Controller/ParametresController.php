@@ -266,8 +266,10 @@ final class ParametresController extends ControleurAbstrait
 
             return $this->afficherCourriels($requete, $saisie, $erreurs, 422);
         }
+        $this->logger->info('Paramètres ({page}) modifiés par {auteur}.', ['page' => 'courriels', 'auteur' => $auteur->identifiant]);
 
-        return $this->enregistre($requete, $auteur, 'courriels');
+        // On reste sur la page : l'étape suivante est souvent le courriel de test.
+        return $this->rediriger($requete, '/admin/parametres/courriels', 'core.parametres.enregistres');
     }
 
     /** Longueur maximale du message libre d'un courriel de test. */
@@ -294,7 +296,7 @@ final class ParametresController extends ControleurAbstrait
         $this->logger->info('Courriel de test demandé par {auteur} vers {destinataire} : {resultat}.',
             ['auteur' => $auteur->identifiant, 'destinataire' => Courriels::masquer($adresse), 'resultat' => null === $erreur ? 'envoyé' : 'échec']);
         if (null !== $erreur) {
-            return $this->afficherCourriels($requete, $this->reglagesCourriels->reglages()->enTableau(), [], 200, ['echec' => $erreur] + $saisieTest);
+            return $this->afficherCourriels($requete, $this->reglagesCourriels->reglages()->enTableau(), [], 200, ['echec' => $erreur, 'conseil' => self::conseilEchec($erreur)] + $saisieTest);
         }
 
         return $this->rediriger($requete, '/admin/parametres/courriels', 'core.courriels.messages.test_envoye');
@@ -305,6 +307,19 @@ final class ParametresController extends ControleurAbstrait
         $remis = $this->courriels->renvoyer((int) $id);
 
         return $this->rediriger($requete, '/admin/parametres/courriels', $remis ? 'core.courriels.messages.renvoye' : 'core.courriels.messages.deja_envoye', $remis ? 'succes' : 'erreur');
+    }
+
+    /**
+     * Piste de correction pour une erreur fréquente : le certificat du serveur SMTP
+     * est au nom d'une autre machine (« Peer certificate CN=`a' did not match expected CN=`b' »).
+     */
+    private function conseilEchec(string $erreur): string
+    {
+        if (1 === preg_match("/certificate CN=`([A-Za-z0-9.*-]{1,253})' did not match expected CN=`([A-Za-z0-9.-]{1,253})'/", $erreur, $m)) {
+            return $this->traducteur->t('core.courriels.test.conseils.certificat', ['certificat' => $m[1], 'hote' => $m[2]]);
+        }
+
+        return '';
     }
 
     private function nomPortail(): string
