@@ -53,6 +53,8 @@ final class PermissionsNoyau
 
     /** Activer et désactiver les modules, voir leur détail (administrateur, docs/specifications/modules.md §5). */
     public const MODULES_GERER = 'core.module.gerer';
+    /** Mettre à jour le portail depuis l'interface (mises-a-jour.md §14). */
+    public const MISES_A_JOUR_INSTALLER = 'core.mises_a_jour.installer';
 
     /** Page Administration (ADR 0026) : à partir de Gestionnaire ; chaque carte garde sa propre permission. */
     public const ADMINISTRATION_ACCEDER = 'core.administration.acceder';
@@ -79,6 +81,7 @@ final class PermissionsNoyau
             self::APPLICATIONS_GERER => 'core.permissions.application_gerer',
             self::GROUPES_GERER => 'core.permissions.groupe_gerer',
             self::MODULES_GERER => 'core.permissions.module_gerer',
+            self::MISES_A_JOUR_INSTALLER => 'core.permissions.mises_a_jour_installer',
             self::ADMINISTRATION_ACCEDER => 'core.permissions.administration_acceder',
         ];
     }
@@ -95,7 +98,7 @@ final class PermissionsNoyau
             Role::Lecteur->value => [self::COMPTE_PERSONNEL],
             Role::Contributeur->value => [self::TIERS_CONSULTER, self::TIERS_CREER, self::TIERS_MODIFIER],
             Role::Gestionnaire->value => [self::ADMINISTRATION_ACCEDER, self::LISTES_GERER, self::TIERS_ANONYMISER, self::TIERS_EXPORTER, self::CORBEILLE_GERER, self::VUES_PARTAGEES_GERER],
-            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER, self::CHAMPS_GERER, self::DEMO_GERER, self::MAINTENANCE_GERER, self::APPLICATIONS_GERER, self::GROUPES_GERER, self::MODULES_GERER],
+            Role::Admin->value => [self::UTILISATEURS_GERER, self::PARAMETRES_GERER, self::JOURNAL_CONSULTER, self::CHAMPS_GERER, self::DEMO_GERER, self::MAINTENANCE_GERER, self::APPLICATIONS_GERER, self::GROUPES_GERER, self::MODULES_GERER, self::MISES_A_JOUR_INSTALLER],
         ];
     }
 }

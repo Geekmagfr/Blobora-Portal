@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Prépare un essai réel de mise à jour depuis l'interface (phase 50, docs/specifications/mises-a-jour.md §17),
+# sur un serveur où le portail est déployé par Git (VPS) :
+#   1. installe, À PARTIR DE L'ARCHIVE, le portail de la version courante dans un dossier séparé
+#      (sans .git : c'est la condition pour que le bouton « Mettre à jour » soit proposé) ;
+#   2. construit une fausse version suivante (X.Y.Z+1) et la signe avec une CLÉ DE TEST ;
+#   3. publie ses archives et un catalogue de test dans un dossier servi en HTTPS.
+# Le portail de production et le catalogue officiel ne sont jamais touchés.
+#
+# Usage, depuis la copie Git du dépôt (branche à tester) :
+#   bin/essai-mise-a-jour <dossier d'installation> <dossier de publication> <adresse de publication>
+# Exemple :
+#   bin/essai-mise-a-jour /var/www/blobora-essai /var/www/blobora-catalogue/essai https://blobora.geekmag.fr/essai
+set -euo pipefail
+
+if [[ $# -ne 3 ]]; then
+    echo "Usage : bin/essai-mise-a-jour <dossier d'installation> <dossier de publication> <adresse de publication>" >&2
+    exit 1
+fi
+installation="$1"
+publication="$2"
+adresse="$3"
+adresse="${adresse%/}"
+racine="$(cd "$(dirname "$0")/.." && pwd)"
+cle="${HOME}/.blobora/essai-cle.json"
+export PORTAIL_CATALOGUE_PHRASE='essai-de-mise-a-jour-blobora'   # clé de TEST uniquement
+
+etape() { printf '\n==> %s\n' "$1"; }
+echec() { printf '\n✗ %s\n' "$1" >&2; exit 1; }
+
+[[ "$adresse" == https://* ]] || echec "L'adresse de publication doit commencer par https:// (le portail refuse tout le reste)."
+for outil in git php composer zip unzip; do
+    command -v "$outil" >/dev/null 2>&1 || echec "Commande introuvable : $outil"
+done
+if [[ -e "$installation" && -n "$(ls -A "$installation" 2>/dev/null)" ]]; then
+    echec "$installation existe et n'est pas vide : choisissez un dossier neuf (ou videz-le)."
+fi
+[[ -z "$(git -C "$racine" status --porcelain)" ]] || echec "La copie du dépôt a des modifications non validées : l'archive est construite depuis le dernier commit."
+
+version="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["version"];' "$racine/src/Core/noyau.json")"
+IFS=. read -r majeure mineure correctif <<<"$version"
+suivante="$majeure.$mineure.$((correctif + 1))"
+travail="$(mktemp -d)"
+trap 'rm -rf "$travail"' EXIT
+
+etape "Portail $version, installé à partir de l'archive dans $installation"
+mkdir -p "$travail/actuelle"
+"$racine/bin/construire-archive" "$version" "$travail/actuelle" >/dev/null
+mkdir -p "$installation"
+unzip -q "$travail/actuelle/blobora-$version.zip" -d "$travail/actuelle/extrait"
+cp -a "$travail/actuelle/extrait/blobora-$version/." "$installation/"
+for module in "$travail"/actuelle/blobora-*-*.zip; do
+    unzip -q "$module" -d "$installation/src/Modules/"
+done
+echo "✓ portail $version et ses modules : $(ls "$installation/src/Modules" | grep -v README | tr '\n' ' ')"
+
+etape "Fausse version $suivante, construite depuis le même code"
+git clone -q --no-hardlinks "$racine" "$travail/clone"
+(
+    cd "$travail/clone"
+    sed -i "s/public const VERSION = '$version';/public const VERSION = '$suivante';/" src/Core/Kernel/Kernel.php
+    sed -i "s/\"version\": \"$version\"/\"version\": \"$suivante\"/" src/Core/noyau.json
+    git -c user.name=essai -c user.email=essai@example.org commit -qam "Version d'essai $suivante"
+    mkdir -p "$travail/suivante"
+    bin/construire-archive "$suivante" "$travail/suivante" >/dev/null
+    php bin/catalogue generer --archives "$travail/suivante" --etiquette "v$suivante" --nouveautes "Version d'essai de la mise à jour depuis l'interface." --sortie "$travail/suivante/catalogue.json" >/dev/null
+)
+# Les archives sont servies par le dossier de publication, pas par GitHub.
+php -r '$f = $argv[1]; $c = json_decode(file_get_contents($f), true);
+    foreach ($c["composants"] as &$e) { if (isset($e["archive"])) { $e["archive"] = $argv[2]."/".basename($e["archive"]); } }
+    file_put_contents($f, json_encode($c, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n");' "$travail/suivante/catalogue.json" "$adresse"
+
+etape "Signature avec la clé de TEST ($cle)"
+if [[ ! -f "$cle" ]]; then
+    php "$racine/bin/catalogue" cles --fichier "$cle" >/dev/null
+fi
+cle_publique="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["cle_publique"];' "$cle")"
+php "$racine/bin/catalogue" publier "$travail/suivante" --fichier "$cle" | grep '✓'
+
+etape "Publication dans $publication"
+mkdir -p "$publication"
+cp "$travail"/suivante/blobora-*.zip "$travail/suivante/catalogue.json" "$travail/suivante/catalogue.json.sig" "$publication/"
+chmod 644 "$publication"/*
+echo "✓ $adresse/catalogue.json"
+
+cat <<TXT
+
+Essai prêt. Il reste à faire, une fois :
+
+1. Le serveur web doit pouvoir modifier TOUT le portail d'essai (c'est lui qui remplacera le code) :
+     sudo chown -R \$USER:www-data $installation && sudo chmod -R g+w $installation
+2. Un site Apache (par exemple essai.blobora.geekmag.fr) dont la racine est $installation/public,
+   avec AllowOverride All, et son certificat (certbot) ; une base de données vide pour l'essai.
+3. Ouvrir le site : l'assistant installe le portail $version.
+4. Ajouter dans $installation/var/config.php, avant la dernière ligne « ); » :
+     'mises_a_jour' => [
+       'catalogue' => ['$adresse/catalogue.json'],
+       'cle_publique' => '$cle_publique',
+     ],
+5. Dans le portail d'essai : Maintenance → « Lancer toutes les tâches maintenant » (lecture du catalogue),
+   puis Paramètres généraux → Modules → « Mettre à jour le portail » : $version → $suivante.
+
+Pour recommencer : videz $installation et la base d'essai, puis relancez ce script.
+TXT

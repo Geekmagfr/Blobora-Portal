@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{# Progression d'une mise à jour (docs/specifications/mises-a-jour.md §7, §15.3). Le script appelle
+   l'avancement étape par étape ; chaque réponse est un JSON, jamais une page. #}
+{% set fil_suite = ['core.parametres.pages.modules.titre'] %}
+{% set titre = t('core.mises_a_jour.progression.titre', {version: etat.plan.core.apres}) %}
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="confirmation-module mise-a-jour" data-mise-a-jour
+     data-adresse="{{ adresse_etape }}" data-operation="{{ etat.uuid }}" data-secours="/mise-a-jour/secours"
+     data-texte-en-cours="{{ t('core.mises_a_jour.progression.en_cours') }}" data-texte-faite="{{ t('core.mises_a_jour.progression.faite') }}"
+     data-texte-echec="{{ t('core.mises_a_jour.progression.echec') }}" data-texte-reseau="{{ t('core.mises_a_jour.progression.reseau') }}"
+     data-texte-motif="{{ t('core.mises_a_jour.progression.motif') }}">
+    <h1><span class="pastille-icone pastille-icone--petite">{{ icone_module('core', 34) }}</span> {{ titre }}</h1>
+    <div class="alerte alerte--alerte" data-mise-a-jour-consigne><p><strong>{{ t('core.mises_a_jour.progression.ne_pas_fermer') }}</strong></p></div>
+
+    <progress class="mise-a-jour__barre" max="{{ etapes|length }}" value="{{ etat.faites|length }}" data-mise-a-jour-barre>{{ etat.faites|length }} / {{ etapes|length }}</progress>
+    <ol class="etapes-maj">
+        {% for e in etapes %}
+            {% set faite = e in etat.faites %}
+            <li class="etapes-maj__ligne{{ faite ? ' etapes-maj__ligne--faite' : '' }}" data-etape="{{ e }}">
+                <span class="etapes-maj__icone" aria-hidden="true">{{ faite ? '✔' : '○' }}</span>
+                <span>{{ t('core.mises_a_jour.etapes.' ~ e) }}</span>
+                <span class="etapes-maj__etat note">{{ t(faite ? 'core.mises_a_jour.progression.faite' : 'core.mises_a_jour.progression.a_venir') }}</span>
+            </li>
+        {% endfor %}
+    </ol>
+
+    <div aria-live="polite" data-mise-a-jour-resultat>
+        <div class="alerte alerte--succes" hidden data-resultat="terminee"><p>{{ t('core.mises_a_jour.progression.terminee', {version: etat.plan.core.apres}) }}</p>
+            <p><a class="bouton" href="/admin/parametres/modules"><span aria-hidden="true">🧩</span> {{ t('core.mises_a_jour.retour') }}</a></p></div>
+        <div class="alerte alerte--erreur" hidden data-resultat="echec"><p>{{ t('core.mises_a_jour.progression.echouee') }}</p><p data-mise-a-jour-motif></p>
+            <p><a class="bouton bouton--secondaire" href="/admin/parametres/modules/mise-a-jour">{{ t('core.mises_a_jour.retour') }}</a></p></div>
+        <div class="alerte alerte--alerte" hidden data-resultat="retour"><p>{{ t('core.mises_a_jour.progression.retour') }}</p></div>
+        <div class="alerte alerte--alerte" hidden data-resultat="reseau"><p>{{ t('core.mises_a_jour.progression.reseau') }}</p>
+            <p><button type="button" class="bouton bouton--secondaire" data-mise-a-jour-reprendre><span aria-hidden="true">↻</span> {{ t('core.mises_a_jour.progression.reprendre') }}</button>
+               <a href="/mise-a-jour/secours">{{ t('core.mises_a_jour.en_cours_lien') }}</a></p></div>
+    </div>
+</div>
+<script src="{{ ressource('/assets/js/mise-a-jour.js') }}" defer></script>
+{% endblock %}

@@ -4,12 +4,25 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 50 — Mettre à jour le portail depuis l'interface (version 1.20.0)
+- **Bouton « Mettre à jour le portail »** (Paramètres généraux → Modules), réservé aux administrateurs (permission `core.mises_a_jour.installer`), pour une installation par archive (jamais par Git) ; désactivable par `'mises_a_jour' => ['installer' => false]` ou `PORTAIL_MISES_A_JOUR_INSTALLER=false`.
+- **Contrôles avant toute écriture** : installation par archive servie depuis `public/`, configuration, opération déjà en cours, version installable (adresse, empreinte, taille), PHP et extensions, droits d'écriture, espace disque, migrations en attente, temps d'exécution.
+- **Opération par étapes courtes** conduite par la page de progression (JSON, sans gabarit) : télécharger et vérifier l'archive (empreinte du catalogue signé **et** `signature.json` de la clé du projet), maintenance, sauvegarde de la base par tranches, remplacement du code par renommage de dossiers entiers (jamais `var/`, `extensions/`, `src/Modules/`), migrations par le nouveau code, vérification, fin. Le catalogue est relu et vérifié au lancement, jamais pris dans le cache.
+- **Retour arrière** : échec avant le remplacement → rien n'a changé ; pendant → ancien code remis aussitôt ; après → **page de secours** autonome (`/mise-a-jour/secours`, garde en tête de `public/index.php`) qui remet la base puis le code, même si le nouveau code ne démarre plus. Annulation possible depuis la page de secours (navigateur de l'opération ou identifiants d'un administrateur).
+- **Sauvegarde de mise à jour** (`var/sauvegardes/<opération>/` : base et code remplacé), gardée 7 jours, 3 au plus ; **historique** (table `mises_a_jour`, migration `core/0018`) et journal ; tâche quotidienne `core.mises_a_jour.historique`.
+- Catalogue : `sha256`, `taille` et `php` mémorisés (`catalogue_versions`).
+- `bin/essai-mise-a-jour` : prépare un essai réel sur le VPS (installation par archive à côté, fausse version suivante signée par une clé de test, catalogue de test).
+- Aide **Mettre à jour le portail** ; aide Modules mise à jour.
+- Modules : la mise à jour depuis l'interface viendra en phase 51 ; aucun module ne change de version.
+
 ### Phase 56 — Vestiaire des enfants : gestion des enfants (module 1.1.0)
 - **Enfants dans l'espace du module** (`/vestiaire-enfants/enfants`) : un parent (nouvelle permission `vestiaire_enfants.enfants`, rôle Contributeur) ajoute, modifie et archive les enfants **de son foyer**, qui reste coché ; un enfant d'un autre foyer lui est introuvable. Les gestionnaires gèrent tous les enfants. Les anciens écrans `/admin/vestiaire-enfants/enfants…` sont retirés ; la page des réglages garde la vue d'ensemble.
 - **Corbeille** pour un enfant sans aucun vêtement (migration `vestiaire_enfants/0002`, colonne `supprime_le`) : restauration et suppression définitive par les gestionnaires depuis la Corbeille du portail, journalisées sans le prénom. Un enfant avec des vêtements s'archive.
 - Boutons **Enfants** et **Réglages** sur l'accueil du vestiaire et dans son menu ; lien vers les enfants depuis le formulaire d'un vêtement quand il en manque.
 - Aide « Ajouter, modifier ou retirer un enfant » ; aide des réglages et nouveautés mises à jour. Icône du module intitulée « Vestiaire des enfants ».
 - Version : module Vestiaire des enfants 1.1.0 ; le noyau ne change pas (1.19.0).
+
+## [1.19.0] — 2026-12-04 — Courriels du noyau et module Vestiaire des enfants 1.0.0
 
 ### Phase 55 — Module Blobora: Vestiaire des enfants (module 1.0.0, application officielle)
 - **Nouveau module `vestiaire_enfants`** (« Blobora: Vestiaire des enfants », version 1.0.0, auteur Eric Fourchon) : la garde-robe des enfants partagée entre deux foyers en garde alternée. Reprise à l'identique des fonctions de gestion des vêtements de la bêta Garde-Robe, sans le noyau qu'elle embarquait. Nom et identifiant propres à cette fonction : d'autres modules vestimentaires suivront (garde-robe adulte…). Les **parents sont des comptes du portail** (connexion unique, rôles Blobora) déclarés comme **foyers** avec leur couleur ; les **enfants vivent dans le module**.

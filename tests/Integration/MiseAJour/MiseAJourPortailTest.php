@@ -1,0 +1,309 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blobora\Tests\Integration\MiseAJour;
+
+use Blobora\Core\Domain\Catalogue\CatalogueVersions;
+use Blobora\Core\Infrastructure\Catalogue\PublicationArchives;
+use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
+use Blobora\Core\Infrastructure\Http\ClientHttpEnregistre;
+use Blobora\Core\Infrastructure\MiseAJour\SauvegardeBase;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Infrastructure\Persistence\Migrateur;
+use Blobora\Core\Infrastructure\Persistence\MisesAJourDepot;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\MiseAJour\Secours;
+use Blobora\Core\Service\MiseAJour\MiseAJourPortail;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Tests\Support\BaseDeTest;
+use Blobora\Tests\Support\PortailInstalle;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Psr\Log\NullLogger;
+
+/**
+ * Mise à jour du portail de bout en bout, sur un portail factice (docs/specifications/mises-a-jour.md
+ * §7, §8, §17) : réussite, archive refusée, échec après le remplacement du code avec retour complet.
+ */
+#[RequiresPhpExtension('zip')]
+#[RequiresPhpExtension('sodium')]
+final class MiseAJourPortailTest extends PortailInstalle
+{
+    private const PHRASE = 'phrase de test assez longue';
+    private const NOUVELLE = '9.0.0';
+    private const ADRESSE = 'https://exemple.org/v9.0.0/blobora-9.0.0.zip';
+
+    private string $dossier;
+
+    private string $site;
+
+    private string $migrations;
+
+    /** @var array{fichier: string, cle_publique: string} */
+    private array $cle;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->dossier = sys_get_temp_dir().'/maj-'.bin2hex(random_bytes(4));
+        $this->site = $this->dossier.'/site';
+        $this->migrations = $this->dossier.'/migrations';
+        mkdir($this->migrations, 0o777, true);
+        foreach (glob(\dirname(__DIR__, 3).'/migrations/core/*.sql') ?: [] as $migration) {
+            copy($migration, $this->migrations.'/'.basename($migration));
+        }
+        $this->ecrire($this->site, [
+            'public/index.php' => '<?php // ancien', 'public/assets/ancien.css' => 'a{}', 'src/Core/noyau.json' => json_encode(['id' => 'core', 'version' => '1.19.0']),
+            'src/Core/Ancien.php' => '<?php', 'src/Modules/Stock/module.json' => '{"id":"stock"}', 'templates/core/page.twig' => 'ancienne page',
+            'vendor/autoload.php' => '<?php', 'var/config.php' => '<?php return [];', 'var/uploads/photo.webp' => 'photo', 'extensions/tiers/module.json' => '{}',
+        ]);
+        $this->cle = SignatureCatalogue::generer(self::PHRASE);
+        ClientHttpEnregistre::$fichiers = [];
+    }
+
+    protected function tearDown(): void
+    {
+        ClientHttpEnregistre::$fichiers = [];
+        Secours::supprimer($this->dossier);
+        parent::tearDown();
+    }
+
+    /** @param array<string, string|false> $fichiers */
+    private function ecrire(string $racine, array $fichiers): void
+    {
+        foreach ($fichiers as $chemin => $contenu) {
+            @mkdir(\dirname($racine.'/'.$chemin), 0o777, true);
+            file_put_contents($racine.'/'.$chemin, (string) $contenu);
+        }
+    }
+
+    /** Archive du portail 9.0.0, signée par la clé donnée (celle du projet par défaut). */
+    private function archive(?string $fichierCle = null): string
+    {
+        $source = $this->dossier.'/construction/blobora-'.self::NOUVELLE;
+        Secours::supprimer(\dirname($source));
+        $this->ecrire($source, [
+            'public/index.php' => '<?php // nouveau', 'src/Core/noyau.json' => json_encode(['id' => 'core', 'version' => self::NOUVELLE]),
+            'src/Core/Nouveau.php' => '<?php', 'src/Modules/README.md' => 'modules à part', 'templates/core/page.twig' => 'nouvelle page',
+            'vendor/autoload.php' => '<?php // nouveau', 'var/.htaccess' => 'Require all denied', 'extensions/.htaccess' => 'Require all denied', 'LICENSE' => 'AGPL',
+        ]);
+        file_put_contents($source.'/'.SignatureModule::FICHIER, SignatureModule::signer($source, 'core', self::NOUVELLE, $fichierCle ?? $this->cle['fichier'], self::PHRASE));
+        $archive = $this->dossier.'/blobora-'.self::NOUVELLE.'.zip';
+        PublicationArchives::compresser($source, $archive);
+        ClientHttpEnregistre::$fichiers[self::ADRESSE] = $archive;
+
+        return $archive;
+    }
+
+    private function catalogue(string $archive, ?string $empreinte = null): CatalogueVersions
+    {
+        $maintenant = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+
+        return CatalogueVersions::lire((string) json_encode([
+            'format' => 1, 'sequence' => 1, 'publie_le' => $maintenant->format('Y-m-d\TH:i:s\Z'), 'expire_le' => $maintenant->modify('+30 days')->format('Y-m-d\TH:i:s\Z'),
+            'composants' => ['core' => ['version' => self::NOUVELLE, 'archive' => self::ADRESSE, 'sha256' => $empreinte ?? hash_file('sha256', $archive), 'taille' => filesize($archive)]],
+        ]), $maintenant, null);
+    }
+
+    private function service(): MiseAJourPortail
+    {
+        $connexion = new Connexion(BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse());
+        $journal = new JournalWriter($connexion);
+        $utilisateurs = new UtilisateurDepot($connexion);
+
+        return new MiseAJourPortail(
+            $this->site,
+            true,
+            new ClientHttpEnregistre($this->dossier.'/http.jsonl'),
+            $connexion,
+            new Migrateur($connexion, ['core' => $this->migrations]),
+            new EtatModulesDepot($connexion, $journal),
+            new ModuleRegistry(),
+            new ParametreDepot($connexion, $journal),
+            new MisesAJourDepot($connexion, $journal, $utilisateurs),
+            $utilisateurs,
+            $this->cle['cle_publique'],
+            new NullLogger(),
+        );
+    }
+
+    /** @return array{statut: string, etape: string, faites: list<string>, erreur: ?string, secours: ?string} */
+    private function conduire(MiseAJourPortail $service, string $uuid, string $jeton, ?\Closure $avant = null): array
+    {
+        for ($i = 0; $i < 100; ++$i) {
+            $etat = Secours::lireJson($service->dossier($uuid).'/etat.json');
+            if (null !== $avant && null !== $etat) {
+                $avant((string) $etat['etape']);
+            }
+            $reponse = $service->avancer($uuid, $jeton);
+            if ('continuer' !== $reponse['statut']) {
+                return $reponse;
+            }
+        }
+        self::fail('l\'opération ne se termine pas');
+    }
+
+    private function administrateur(): \Blobora\Core\Domain\Securite\Utilisateur
+    {
+        return (new UtilisateurDepot(new Connexion(BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse())))->parId($this->idDe(self::ADMIN))
+            ?? throw new \LogicException('administrateur absent');
+    }
+
+    public function testMiseAJourReussie(): void
+    {
+        $service = $this->service();
+        $archive = $this->archive();
+        self::assertFalse(MiseAJourPortail::bloque($service->controles($this->catalogue($archive)->composants['core'])));
+        $operation = $service->lancer($this->administrateur(), $this->catalogue($archive));
+
+        $etapes = [];
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton'], static function (string $etape) use (&$etapes): void {
+            $etapes[] = $etape;
+        });
+
+        self::assertSame('terminee', $reponse['statut'], (string) $reponse['erreur']);
+        self::assertSame(MiseAJourPortail::ETAPES, array_values(array_unique($etapes)));
+        self::assertSame(self::NOUVELLE, $service->versionInstallee());
+        self::assertSame('<?php // nouveau', file_get_contents($this->site.'/public/index.php'));
+        self::assertFileDoesNotExist($this->site.'/public/assets/ancien.css', 'remplacement complet');
+        self::assertFileExists($this->site.'/src/Core/Nouveau.php');
+        self::assertFileDoesNotExist($this->site.'/src/Core/Ancien.php');
+        self::assertSame('{"id":"stock"}', file_get_contents($this->site.'/src/Modules/Stock/module.json'), 'modules gardés');
+        self::assertSame('photo', file_get_contents($this->site.'/var/uploads/photo.webp'), 'var/ jamais touché');
+        self::assertFileExists($this->site.'/extensions/tiers/module.json');
+        self::assertFileDoesNotExist($this->site.'/var/maintenance.json', 'sorti de maintenance');
+        self::assertFileDoesNotExist($this->site.'/var/mises-a-jour/en-cours.json');
+        self::assertFileDoesNotExist($this->site.'/var/mises-a-jour/verrou');
+        $sauvegarde = $this->site.'/var/sauvegardes/'.$operation['uuid'];
+        self::assertFileExists($sauvegarde.'/base.sql.gz');
+        self::assertStringContainsString('1.19.0', (string) file_get_contents($sauvegarde.'/code/src/Core/noyau.json'));
+        self::assertNull($service->enCours());
+
+        $ligne = $this->pdo->query("SELECT statut, retour_possible_jusqu_au, JSON_UNQUOTE(JSON_EXTRACT(plan, '$.core.apres')) AS apres FROM mises_a_jour")->fetch(\PDO::FETCH_ASSOC);
+        self::assertSame('terminee', $ligne['statut']);
+        self::assertSame(self::NOUVELLE, $ligne['apres']);
+        self::assertNotNull($ligne['retour_possible_jusqu_au']);
+        self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE entite_type = 'mise_a_jour' AND type_evenement = 'mise_a_jour_terminee' AND nouvelle_valeur = '9.0.0'")->fetchColumn());
+
+        // Une seconde opération ne rejoue rien : le jeton ne sert plus qu'à lire le résultat.
+        self::assertSame('terminee', $service->avancer($operation['uuid'], $operation['jeton'])['statut']);
+    }
+
+    public function testArchiveRefuseeSansRienChanger(): void
+    {
+        $service = $this->service();
+        $archive = $this->archive();
+        $operation = $service->lancer($this->administrateur(), $this->catalogue($archive, str_repeat('0', 64)));
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('echec', $reponse['statut']);
+        self::assertStringContainsString('empreinte', (string) $reponse['erreur']);
+        self::assertSame('1.19.0', $service->versionInstallee());
+        self::assertFileDoesNotExist($this->site.'/var/maintenance.json');
+        self::assertFileDoesNotExist($this->site.'/var/mises-a-jour/verrou', 'une nouvelle opération est possible');
+        self::assertSame('echouee', $this->pdo->query('SELECT statut FROM mises_a_jour')->fetchColumn());
+    }
+
+    public function testSignatureDUneAutreCleRefusee(): void
+    {
+        $service = $this->service();
+        $autre = SignatureCatalogue::generer(self::PHRASE);
+        $archive = $this->archive($autre['fichier']);
+        $operation = $service->lancer($this->administrateur(), $this->catalogue($archive));
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton']);
+
+        self::assertSame('echec', $reponse['statut']);
+        self::assertStringContainsString('signature', (string) $reponse['erreur']);
+        self::assertSame('<?php // ancien', file_get_contents($this->site.'/public/index.php'));
+    }
+
+    public function testEchecApresLeRemplacementRemetBaseEtCode(): void
+    {
+        $service = $this->service();
+        $archive = $this->archive();
+        $this->pdo->exec("INSERT INTO parametres (cle, valeur) VALUES ('essai.marque', '\"avant\"')");
+        $operation = $service->lancer($this->administrateur(), $this->catalogue($archive));
+
+        // La nouvelle version apporte une migration qui casse à mi-chemin.
+        $reponse = $this->conduire($service, $operation['uuid'], $operation['jeton'], function (string $etape): void {
+            if ('migrer' === $etape && !is_file($this->migrations.'/9999_casse.sql')) {
+                file_put_contents($this->migrations.'/9999_casse.sql', "CREATE TABLE essai_casse (id INT);\nUPDATE parametres SET valeur = '\"apres\"' WHERE cle = 'essai.marque';\nCECI N'EST PAS DU SQL;\n");
+            }
+        });
+        self::assertSame('retour', $reponse['statut']);
+        self::assertSame(Secours::CHEMIN, $reponse['secours']);
+        self::assertSame('<?php // nouveau', file_get_contents($this->site.'/public/index.php'), 'le secours remettra le code');
+
+        // La page de secours conduit le retour : base d'abord, code ensuite.
+        $dossier = $service->dossier($operation['uuid']);
+        $etat = Secours::lireJson($dossier.'/etat.json') ?? [];
+        for ($i = 0; $i < 50 && 'retour' === $etat['statut']; ++$i) {
+            $etat = Secours::avancerRetour($this->site, $dossier, $etat, $this->pdo);
+        }
+        self::assertSame('echouee', $etat['statut']);
+        self::assertSame('<?php // ancien', file_get_contents($this->site.'/public/index.php'));
+        self::assertFileExists($this->site.'/src/Core/Ancien.php');
+        self::assertSame('1.19.0', $service->versionInstallee());
+        self::assertSame('"avant"', $this->pdo->query("SELECT valeur FROM parametres WHERE cle = 'essai.marque'")->fetchColumn(), 'base restaurée');
+        self::assertSame(0, (int) $this->pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'essai_casse'")->fetchColumn(), 'table créée par la mise à jour supprimée');
+        self::assertFileDoesNotExist($this->site.'/var/maintenance.json');
+
+        // L'opération terminée par le secours est reportée dans l'historique par la tâche quotidienne.
+        unlink($this->migrations.'/9999_casse.sql');
+        self::assertSame(1, $service->entretenir(new \DateTimeImmutable())['rattrapees']);
+        self::assertSame('echouee', $this->pdo->query('SELECT statut FROM mises_a_jour')->fetchColumn());
+    }
+
+    public function testLesControlesBloquent(): void
+    {
+        $service = $this->service();
+        $archive = $this->archive();
+        mkdir($this->site.'/.git');
+        $controles = $service->controles($this->catalogue($archive)->composants['core']);
+        self::assertTrue(MiseAJourPortail::bloque($controles));
+        self::assertFalse($controles[0]['ok'], 'installation par Git');
+        $this->expectException(OperationRefusee::class);
+        $service->lancer($this->administrateur(), $this->catalogue($archive));
+    }
+
+    public function testLaSauvegardeSeRejoueALIdentique(): void
+    {
+        $this->pdo->exec('CREATE TABLE essai_texte (id INT PRIMARY KEY, t TEXT NULL, b BLOB NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $texte = "ligne 1\nligne 2 ;\r\navec « guillemets », ' apostrophe, \\ antislash et \0 nul;";
+        $binaire = random_bytes(512);
+        $insertion = $this->pdo->prepare('INSERT INTO essai_texte (id, t, b) VALUES (?, ?, ?)');
+        $insertion->execute([1, $texte, $binaire]);
+        $insertion->execute([2, null, null]);
+        for ($i = 3; $i < 450; ++$i) {
+            $insertion->execute([$i, 'ligne '.$i, null]); // plusieurs instructions INSERT
+        }
+        $fichier = $this->dossier.'/base.sql.gz';
+        $sauvegarde = new SauvegardeBase($this->pdo);
+        $curseur = [];
+        $tranches = 0;
+        do {
+            $curseur = $sauvegarde->exporterTranche($fichier, $curseur, 0.0);
+            ++$tranches;
+        } while (!$curseur['fini']);
+        self::assertGreaterThan(1, $tranches, 'sauvegarde découpée en tranches');
+
+        $this->pdo->exec("UPDATE essai_texte SET t = 'modifié' WHERE id = 1");
+        $this->pdo->exec('DELETE FROM essai_texte WHERE id > 100');
+        $this->pdo->exec('CREATE TABLE essai_apres (id INT)');
+        $position = 0;
+        while (null !== ($position = Secours::restaurerTranche($this->pdo, $fichier, $position, 0.0))) {
+        }
+        $ligne = $this->pdo->query('SELECT t, b FROM essai_texte WHERE id = 1')->fetch(\PDO::FETCH_ASSOC);
+        self::assertSame($texte, $ligne['t']);
+        self::assertSame($binaire, $ligne['b']);
+        self::assertNull($this->pdo->query('SELECT t FROM essai_texte WHERE id = 2')->fetchColumn() ?: null);
+        self::assertSame(449, (int) $this->pdo->query('SELECT COUNT(*) FROM essai_texte')->fetchColumn());
+        self::assertSame(0, (int) $this->pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'essai_apres'")->fetchColumn());
+        $this->pdo->exec('DROP TABLE essai_texte');
+    }
+}

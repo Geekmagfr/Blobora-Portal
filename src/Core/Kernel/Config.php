@@ -90,6 +90,7 @@ final class Config
             'PORTAIL_DB_MOT_DE_PASSE' => 'db.mot_de_passe',
             'PORTAIL_MODULES_DEFAUT' => 'modules.defaut',
             'PORTAIL_MISES_A_JOUR_VERIFIER' => 'mises_a_jour.verifier',
+            'PORTAIL_MISES_A_JOUR_INSTALLER' => 'mises_a_jour.installer',
             // Envoi des courriels (ADR 0042) : Mailpit en développement, SMTP de l'hébergeur ailleurs.
             'PORTAIL_COURRIEL_MODE' => 'courriel.mode',
             'PORTAIL_COURRIEL_HOTE' => 'courriel.hote',

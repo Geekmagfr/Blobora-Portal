@@ -63,12 +63,35 @@ final class VerificationVersions
         }
         $tiers = $this->tiersAvecCatalogue();
         $officiels = array_values(array_diff(['core', ...array_keys($this->modules->disponibles())], array_keys($tiers)));
-        $resultats = [self::SOURCE_OFFICIELLE => $this->lireSource(self::SOURCE_OFFICIELLE, $this->adresses, $this->clePublique, $officiels, $maintenant)];
+        $resultats = [self::SOURCE_OFFICIELLE => $this->lireSource(self::SOURCE_OFFICIELLE, $this->adresses, $this->clePublique, $officiels, $maintenant)[0]];
         foreach ($tiers as $id => [$adresses, $cle]) {
-            $resultats[$id] = $this->lireSource($id, $adresses, $cle, [$id], $maintenant);
+            $resultats[$id] = $this->lireSource($id, $adresses, $cle, [$id], $maintenant)[0];
         }
 
         return $resultats;
+    }
+
+    /**
+     * Relit le catalogue officiel à l'instant, signature vérifiée (lancement d'une mise à jour,
+     * docs/specifications/mises-a-jour.md §7) : on n'installe jamais d'après le cache seul.
+     *
+     * @throws CatalogueRefuse
+     */
+    public function catalogueOfficiel(\DateTimeImmutable $maintenant): CatalogueVersions
+    {
+        if (!$this->active) {
+            throw new CatalogueRefuse(CatalogueRefuse::INJOIGNABLE, 'vérification des versions désactivée');
+        }
+        $officiels = array_values(array_diff(['core', ...array_keys($this->modules->disponibles())], array_keys($this->tiersAvecCatalogue())));
+        [$raison, $catalogue] = $this->lireSource(self::SOURCE_OFFICIELLE, $this->adresses, $this->clePublique, $officiels, $maintenant);
+
+        return $catalogue ?? throw new CatalogueRefuse($raison);
+    }
+
+    /** Clé publique du projet (vérification des archives officielles). */
+    public function clePublique(): ?string
+    {
+        return $this->clePublique;
     }
 
     /**
@@ -98,13 +121,15 @@ final class VerificationVersions
     /**
      * @param list<string> $adresses
      * @param list<string> $composants composants que cette source peut annoncer
+     *
+     * @return array{0: string, 1: ?CatalogueVersions} statut (« ok » ou code de refus), catalogue accepté
      */
-    private function lireSource(string $source, array $adresses, ?string $cle, array $composants, \DateTimeImmutable $maintenant): string
+    private function lireSource(string $source, array $adresses, ?string $cle, array $composants, \DateTimeImmutable $maintenant): array
     {
         if (null === $cle || '' === $cle) {
             $this->depot->noterEchec($source, CatalogueRefuse::CLE_ABSENTE, $maintenant);
 
-            return CatalogueRefuse::CLE_ABSENTE;
+            return [CatalogueRefuse::CLE_ABSENTE, null];
         }
         $derniere = $this->depot->source($source)['sequence'] ?? null;
         $raison = CatalogueRefuse::INJOIGNABLE;
@@ -129,11 +154,11 @@ final class VerificationVersions
             }
             $this->depot->noterSucces($source, $adresse, $lu, $composants, $maintenant);
 
-            return 'ok';
+            return ['ok', $lu];
         }
         $this->depot->noterEchec($source, $raison, $maintenant);
 
-        return $raison;
+        return [$raison, null];
     }
 
     /** @return array<string, array{0: list<string>, 1: ?string}> module tiers => [adresses, clé approuvée] */

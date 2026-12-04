@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{# Mettre à jour le portail : contrôles et confirmation (docs/specifications/mises-a-jour.md §6, §15.2). #}
+{% set fil_suite = ['core.parametres.pages.modules.titre'] %}
+{% set titre = t('core.mises_a_jour.titre') %}
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="confirmation-module mise-a-jour">
+    <h1><span class="pastille-icone pastille-icone--petite">{{ icone_module('core', 34) }}</span> {{ titre }}</h1>
+    {% if erreur %}<div class="alerte alerte--erreur" role="alert"><p>{{ t(erreur) }}</p></div>{% endif %}
+
+    {% if en_cours %}
+        <div class="alerte alerte--alerte" role="status"><p>{{ t('core.mises_a_jour.en_cours', {uuid: en_cours.uuid}) }}
+            <a href="/mise-a-jour/secours">{{ t('core.mises_a_jour.en_cours_lien') }}</a></p></div>
+    {% endif %}
+
+    <p>{{ t('core.mises_a_jour.introduction') }}</p>
+    <dl class="consultation">
+        <dt>{{ t('core.mises_a_jour.actuelle', {version: version}) }}</dt>
+        {% if annonce %}
+            <dd><strong>{{ t('core.mises_a_jour.disponible', {version: annonce.version}) }}</strong>
+                {% if annonce.taille %} — {{ t('core.mises_a_jour.taille', {taille: (annonce.taille / 1048576)|number_format(1, ',', ' ') ~ ' Mo'}) }}{% endif %}
+                {% if annonce.nouveautes %}<br><span class="note">{{ t('core.mises_a_jour.nouveautes') }} {{ annonce.nouveautes }}</span>{% endif %}</dd>
+        {% else %}
+            <dd>{{ t('core.mises_a_jour.aucune') }}</dd>
+        {% endif %}
+    </dl>
+
+    {% if git %}
+        <div class="alerte alerte--info"><p>{{ t('core.mises_a_jour.git') }}</p></div>
+    {% endif %}
+
+    <h2>{{ t('core.mises_a_jour.controles_titre') }}</h2>
+    <ul class="controles-maj">
+        {% for c in controles %}
+            <li class="controles-maj__ligne controles-maj__ligne--{{ c.ok ? 'ok' : (c.bloquant ? 'bloquant' : 'avertissement') }}">
+                <span aria-hidden="true">{{ c.ok ? '✔' : (c.bloquant ? '✖' : '⚠') }}</span>
+                <span class="visuellement-cache">{{ t(c.ok ? 'core.mises_a_jour.controle_ok' : (c.bloquant ? 'core.mises_a_jour.controle_bloquant' : 'core.mises_a_jour.controle_avertissement')) }} :</span>
+                {{ t('core.mises_a_jour.controles.' ~ c.code, c.parametres) }}
+                {% if c.code == 'ecriture' and not c.ok %}<br><span class="note">{{ t('core.mises_a_jour.controles.ecriture_detail', c.parametres) }}</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if annonce and not bloque %}
+        <div class="alerte alerte--alerte"><p><strong>{{ t('core.mises_a_jour.avertissement') }}</strong></p><p>{{ t('core.mises_a_jour.sauvegarde') }}</p></div>
+        <form method="post" action="/admin/parametres/modules/mise-a-jour" class="formulaire">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <div class="champ">
+                <label for="mot_de_passe">{{ t('core.mises_a_jour.mot_de_passe') }}</label>
+                <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
+            </div>
+            <div class="actions">
+                <a class="bouton bouton--secondaire" href="/admin/parametres/modules?filtre=mises_a_jour">{{ t('core.mises_a_jour.retour') }}</a>
+                <button type="submit" class="bouton"><span aria-hidden="true">⬆</span> {{ t('core.mises_a_jour.lancer') }}</button>
+            </div>
+        </form>
+    {% else %}
+        <p><a class="bouton bouton--secondaire" href="/admin/parametres/modules?filtre=mises_a_jour"><span aria-hidden="true">←</span> {{ t('core.mises_a_jour.retour') }}</a></p>
+    {% endif %}
+
+    {% if historique is not empty %}
+        <h2>{{ t('core.mises_a_jour.historique') }}</h2>
+        <ul class="historique-maj">
+            {% for h in historique %}
+                <li><time datetime="{{ h.terminee_le }}">{{ h.terminee_le|date('d/m/Y H:i') }}</time> —
+                    {{ h.plan.core.avant ?? '?' }} → {{ h.plan.core.apres ?? '?' }} : {{ t('core.mises_a_jour.statuts.' ~ h.statut) }}
+                    {% if h.erreur %}<br><span class="note">{{ h.erreur }}</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

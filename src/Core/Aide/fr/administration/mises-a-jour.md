@@ -1,0 +1,98 @@
+---
+titre: Mettre à jour le portail
+resume: Installer d'un clic une nouvelle version du portail, ce qui est vérifié et sauvegardé, ce qui se passe en cas d'échec, et la page de secours.
+ordre: 45
+role_min: admin
+routes: [core.mises_a_jour, core.mises_a_jour.progression]
+mots_cles: [mise à jour, mettre à jour, nouvelle version, sauvegarde, retour arrière, secours, maintenance, archive, signature]
+voir_aussi: [core.administration.modules, core.administration.catalogue-versions, core.administration.maintenance-demo]
+---
+::: astuce
+**Qui est concerné ?** Les **administrateurs** d'un portail installé **à partir de l'archive** (hébergement mutualisé, par FTP). Un portail installé avec **Git** se met à jour sur le serveur, avec `git pull && ./deploy.sh` : le bouton ne lui est pas proposé.
+:::
+
+## Ce que fait la mise à jour
+
+Quand le catalogue signé annonce une version plus récente du portail, **Paramètres généraux → Modules** affiche le badge **Mise à jour disponible** et le bouton **Mettre à jour le portail**. Rien ne s'installe tout seul : c'est vous qui lancez la mise à jour.
+
+Cette page met à jour le **portail** (le noyau). Les **modules** (Stock, Caisse…) se mettent encore à jour en remplaçant leurs fichiers ; leur mise à jour depuis l'interface viendra avec une prochaine version.
+
+## Avant de commencer : les contrôles
+
+L'écran de confirmation vérifie, **avant de toucher à quoi que ce soit** :
+
+| Contrôle | S'il n'est pas bon |
+|---|---|
+| Installation par archive, site servi depuis `public/` | Mettez à jour par Git (`./deploy.sh`) ou par FTP. |
+| Mises à jour permises par la configuration du serveur | Votre hébergeur ou votre informaticien les a coupées (`'mises_a_jour' => ['installer' => false]` dans `var/config.php`). |
+| Aucune autre mise à jour en cours | Terminez-la ou annulez-la (page de secours). |
+| Version installable annoncée par le catalogue | Attendez la prochaine vérification quotidienne, ou lancez-la depuis **Maintenance**. |
+| Version de PHP et extensions (zip, sodium, zlib) | Demandez à votre hébergeur une version de PHP plus récente. |
+| Le serveur web peut remplacer les fichiers | Donnez-lui le droit d'écrire dans les dossiers cités, ou faites la mise à jour par FTP. |
+| Espace disque suffisant | Libérez de la place (trois fois la taille de l'archive, plus la taille de la base). |
+| Aucune migration de la base en attente | Appliquez-les d'abord (écran **Mise à jour de la base**). |
+
+Un contrôle rouge empêche de lancer la mise à jour et dit quoi faire. Une ligne orange (temps d'exécution court, par exemple) prévient seulement.
+
+## Lancer la mise à jour
+
+1. Lisez les nouveautés affichées sous la version disponible.
+2. Vérifiez que vous avez une **sauvegarde récente hors du serveur** : la sauvegarde automatique (ci-dessous) ne la remplace pas.
+3. Saisissez votre **mot de passe**, puis touchez **Lancer la mise à jour**.
+
+Le portail **relit le catalogue à l'instant** et vérifie sa signature : il n'installe jamais d'après une ancienne lecture.
+
+::: attention
+Pendant la mise à jour, le portail est **indisponible pour tout le monde**, quelques minutes en général. **Ne fermez pas la page de progression** : c'est elle qui conduit l'opération, étape par étape.
+:::
+
+## Les étapes
+
+| Étape | Ce qui se passe |
+|---|---|
+| Télécharger et vérifier l'archive | L'archive est téléchargée depuis l'adresse du catalogue. Son **empreinte** doit être celle du catalogue signé, et **chaque fichier** doit porter la signature du projet. Sinon, elle est refusée et rien ne change. |
+| Mettre le portail en maintenance | Les autres personnes voient « Mise à jour en cours ». |
+| Sauvegarder la base de données | Toute la base est copiée dans `var/sauvegardes/<opération>/`, par petites tranches. |
+| Remplacer le code du portail | Les dossiers du portail sont remplacés en entier ; l'ancien code est gardé à côté de la sauvegarde. `var/` (configuration, photos), les modules et `extensions/` ne sont jamais touchés. |
+| Mettre à jour la base de données | Le nouveau portail applique ses migrations. |
+| Vérifier le nouveau portail | Version annoncée, base à jour, modules chargés. |
+| Terminer | Le portail sort de maintenance. La mise à jour est notée dans le journal. |
+
+## Si quelque chose échoue
+
+- **Avant le remplacement du code** (téléchargement, empreinte, signature, sauvegarde) : rien n'a changé. Le portail sort de maintenance et l'écran affiche le motif.
+- **Pendant le remplacement du code** : l'ancien code est remis aussitôt.
+- **Après** (migration, vérification) : la base a pu changer. La page de progression vous emmène sur la **page de secours**, qui remet **la base, puis le code**, comme avant. Ne la fermez pas : elle se recharge toute seule jusqu'à la fin.
+
+Dans tous les cas, le motif est noté dans le journal et dans l'historique des mises à jour, en bas de l'écran de confirmation.
+
+## La page de secours
+
+Si la page de progression a été fermée, ou si le serveur a été coupé pendant l'opération, le portail **reste en maintenance**. La page de maintenance propose alors la **page de secours** (`/mise-a-jour/secours`).
+
+- Elle fonctionne **même si le nouveau code ne démarre pas** : elle vient de la version d'avant.
+- Elle reconnaît le navigateur qui a lancé la mise à jour. Depuis un autre navigateur, identifiez-vous avec l'identifiant et le mot de passe d'un **administrateur**.
+- Elle permet d'**annuler la mise à jour** : base et code reviennent comme avant.
+- Pour **reprendre** au lieu d'annuler, rouvrez la page de progression depuis le navigateur qui a lancé la mise à jour (même adresse) : elle continue là où elle s'était arrêtée.
+
+## La sauvegarde automatique
+
+- Elle contient la **base de données entière** et le **code remplacé**. Les photos et la configuration ne sont pas copiées : une mise à jour ne les modifie jamais.
+- Elle est gardée **7 jours**, et au plus 3 à la fois, puis supprimée par la tâche quotidienne.
+- Elle sert au retour arrière automatique. Elle **ne remplace pas** votre sauvegarde régulière hors du serveur (voir l'aide **Maintenance**).
+
+## Dernier recours : tout remettre à la main
+
+Si même la page de secours ne répond pas, tout se trouve dans `var/sauvegardes/<opération>/` (le numéro d'opération est affiché sur la page de maintenance) :
+
+1. Par FTP, pour chaque dossier ou fichier de `var/sauvegardes/<opération>/code/` : supprimez celui du même nom à la racine du portail, puis remettez celui de la sauvegarde à sa place (`src/Core` va dans `src/`).
+2. Dans phpMyAdmin : videz la base (supprimez toutes ses tables), puis **Importer** le fichier `base.sql.gz`.
+3. Supprimez `var/maintenance.json`, `var/mises-a-jour/en-cours.json` et `var/mises-a-jour/verrou`.
+
+## Questions fréquentes
+
+**Combien de temps cela prend-il ?** Quelques minutes en général : le téléchargement (une quinzaine de Mo) et la sauvegarde de la base sont les étapes les plus longues.
+
+**Puis-je revenir à la version d'avant après une mise à jour réussie ?** Pas encore depuis l'interface : ce bouton arrive avec une prochaine version. En attendant, la sauvegarde des 7 derniers jours permet une restauration à la main (dernier recours ci-dessus).
+
+**Pourquoi le bouton n'apparaît-il pas ?** Il faut le rôle Administrateur, une installation par archive, des mises à jour permises par la configuration, et une version installable annoncée par le catalogue.

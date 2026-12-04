@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blobora\Core\Infrastructure\Persistence;
+
+/**
+ * Historique des opérations de mise à jour (table `mises_a_jour`, DATABASE.md, ADR 0040).
+ * Une ligne et sa ligne de journal par opération terminée, écrites ensemble ; l'opération en cours
+ * vit dans var/mises-a-jour/<uuid>/etat.json.
+ */
+final class MisesAJourDepot
+{
+    public const TYPE_JOURNAL = 'mise_a_jour';
+
+    public function __construct(
+        private readonly Connexion $connexion,
+        private readonly JournalWriter $journal,
+        private readonly UtilisateurDepot $utilisateurs,
+    ) {
+    }
+
+    public function disponible(): bool
+    {
+        return $this->connexion->tableExiste('mises_a_jour');
+    }
+
+    public function existe(string $uuid): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT 1 FROM mises_a_jour WHERE uuid = ?');
+        $requete->execute([$uuid]);
+
+        return false !== $requete->fetchColumn();
+    }
+
+    /**
+     * Enregistre une opération terminée (une seule fois par uuid).
+     *
+     * @param array<string, mixed> $etat contenu de etat.json, statut final
+     */
+    public function enregistrer(array $etat, ?string $sauvegarde): bool
+    {
+        $uuid = (string) ($etat['uuid'] ?? '');
+        $statut = (string) ($etat['statut'] ?? '');
+        if (!\in_array($statut, ['terminee', 'echouee', 'annulee', 'revenue'], true) || $this->existe($uuid)) {
+            return false;
+        }
+        $lanceePar = \is_int($etat['lancee_par']['id'] ?? null) ? $etat['lancee_par']['id'] : null;
+        $auteur = null === $lanceePar ? null : $this->utilisateurs->parId($lanceePar);
+        $termine = self::date($etat['termine_le'] ?? null) ?? gmdate('Y-m-d H:i:s');
+        $plan = \is_array($etat['plan'] ?? null) ? $etat['plan'] : [];
+        $core = \is_array($plan['core'] ?? null) ? $plan['core'] : [];
+
+        return $this->connexion->transaction(function () use ($etat, $uuid, $statut, $auteur, $termine, $plan, $core, $sauvegarde): bool {
+            $this->connexion->pdo()->prepare(
+                'INSERT INTO mises_a_jour (uuid, type, statut, plan, lancee_par, lancee_le, terminee_le, sauvegarde, retour_possible_jusqu_au, erreur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            )->execute([
+                $uuid,
+                (string) ($etat['type'] ?? 'mise_a_jour'),
+                $statut,
+                json_encode($plan, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                $auteur?->id,
+                self::date($etat['lancee_le'] ?? null) ?? $termine,
+                $termine,
+                $sauvegarde,
+                'terminee' === $statut && null !== $sauvegarde ? gmdate('Y-m-d H:i:s', strtotime($termine.' UTC') + 7 * 86400) : null,
+                \is_string($etat['erreur'] ?? null) ? mb_substr($etat['erreur'], 0, 2000) : null,
+            ]);
+            $evenement = match ($statut) {
+                'terminee' => 'mise_a_jour_terminee',
+                'echouee' => 'mise_a_jour_echouee',
+                'annulee' => 'mise_a_jour_annulee',
+                default => 'mise_a_jour_revenue',
+            };
+            $this->journal->ecrire($auteur, self::TYPE_JOURNAL, $evenement, [
+                'entite_code' => $uuid,
+                'champ' => 'version',
+                'ancienne' => $core['avant'] ?? null,
+                'nouvelle' => $core['apres'] ?? null,
+                'commentaire' => \is_string($etat['erreur'] ?? null) ? mb_substr($etat['erreur'], 0, 500) : null,
+            ]);
+
+            return true;
+        });
+    }
+
+    /**
+     * Dernières opérations, de la plus récente à la plus ancienne.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function dernieres(int $nombre = 5): array
+    {
+        if (!$this->disponible()) {
+            return [];
+        }
+
+        return $this->connexion->pdo()->query('SELECT uuid, type, statut, plan, lancee_le, terminee_le, erreur FROM mises_a_jour ORDER BY terminee_le DESC, id DESC LIMIT '.max(1, $nombre))->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    private static function date(mixed $iso): ?string
+    {
+        if (!\is_string($iso)) {
+            return null;
+        }
+        $date = date_create_immutable($iso);
+
+        return false === $date ? null : $date->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    }
+}
