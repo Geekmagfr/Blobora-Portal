@@ -62,29 +62,34 @@ final class CatalogueDepot
             )->execute([$source, mb_substr($adresse, 0, 255), $catalogue->sequence, $catalogue->publieLe->format('Y-m-d H:i:s'), $quand, $quand]);
             $pdo->prepare('DELETE FROM catalogue_versions WHERE source = ?')->execute([$source]);
             $insertion = $pdo->prepare(
-                'REPLACE INTO catalogue_versions (composant, source, version, noyau, date_version, nouveautes, archive, sha256, taille, php, verifie_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                'REPLACE INTO catalogue_versions (composant, source, version, noyau, date_version, nouveautes, archive, sha256, taille, php, officiel, nom, description, dependances, verifie_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             );
             $module = $pdo->prepare('UPDATE modules SET version_disponible = ?, verifie_le = ? WHERE id = ?');
             foreach ($catalogue->composants as $id => $c) {
                 if (!\in_array($id, $composants, true)) {
                     continue;
                 }
-                $insertion->execute([$id, $source, $c['version'], $c['noyau'], $c['date'], $c['nouveautes'], $c['archive'], $c['sha256'], $c['taille'], $c['php'], $quand]);
+                $insertion->execute([$id, $source, $c['version'], $c['noyau'], $c['date'], $c['nouveautes'], $c['archive'], $c['sha256'], $c['taille'], $c['php'],
+                    $c['officiel'] ? 1 : 0, null === $c['nom'] ? null : mb_substr($c['nom'], 0, 100), $c['description'],
+                    [] === $c['dependances'] ? null : json_encode($c['dependances'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), $quand]);
                 $module->execute([$c['version'], $quand, $id]);
             }
         });
     }
 
-    /** @return array<string, array{composant: string, source: string, version: string, noyau: ?string, date_version: ?string, nouveautes: string, archive: ?string, sha256: ?string, taille: ?int, php: ?string, verifie_le: string}> */
+    /** @return array<string, array{composant: string, source: string, version: string, noyau: ?string, date_version: ?string, nouveautes: string, archive: ?string, sha256: ?string, taille: ?int, php: ?string, officiel: bool, nom: ?string, description: ?string, dependances: array<string, string>, verifie_le: string}> */
     public function versions(): array
     {
         if (!$this->disponible()) {
             return [];
         }
         $versions = [];
-        foreach ($this->connexion->pdo()->query('SELECT composant, source, version, noyau, date_version, nouveautes, archive, sha256, taille, php, verifie_le FROM catalogue_versions')->fetchAll(\PDO::FETCH_ASSOC) as $ligne) {
+        foreach ($this->connexion->pdo()->query('SELECT composant, source, version, noyau, date_version, nouveautes, archive, sha256, taille, php, officiel, nom, description, dependances, verifie_le FROM catalogue_versions')->fetchAll(\PDO::FETCH_ASSOC) as $ligne) {
             $ligne['taille'] = null === $ligne['taille'] ? null : (int) $ligne['taille'];
-            /** @var array{composant: string, source: string, version: string, noyau: ?string, date_version: ?string, nouveautes: string, archive: ?string, sha256: ?string, taille: ?int, php: ?string, verifie_le: string} $ligne */
+            $ligne['officiel'] = 1 === (int) $ligne['officiel'];
+            $dependances = null === $ligne['dependances'] ? [] : json_decode((string) $ligne['dependances'], true);
+            $ligne['dependances'] = \is_array($dependances) ? array_map('strval', $dependances) : [];
+            /** @var array{composant: string, source: string, version: string, noyau: ?string, date_version: ?string, nouveautes: string, archive: ?string, sha256: ?string, taille: ?int, php: ?string, officiel: bool, nom: ?string, description: ?string, dependances: array<string, string>, verifie_le: string} $ligne */
             $versions[$ligne['composant']] = $ligne;
         }
 

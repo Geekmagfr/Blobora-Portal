@@ -9,17 +9,18 @@ use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\MisesAJourDepot;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
-use Blobora\Core\Kernel\Kernel;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Kernel\Traducteur;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\MiseAJour\Secours;
-use Blobora\Core\Service\MiseAJour\MiseAJourPortail;
+use Blobora\Core\Service\MiseAJour\MisesAJour;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\Reauthentification;
 use Blobora\Core\Service\VerificationVersions;
 
 /**
- * Mettre à jour le portail depuis l'interface (docs/specifications/mises-a-jour.md §15, ADR 0040) :
+ * Mettre à jour le portail et les modules officiels, ou installer un module officiel, depuis
+ * l'interface (docs/specifications/mises-a-jour.md §10, §11.1, §15, ADR 0040) :
  * confirmation (contrôles, réauthentification), page de progression, et avancement étape par étape.
  *
  * L'avancement répond toujours en JSON, sans gabarit : après le remplacement du code, la même
@@ -32,25 +33,46 @@ final class MisesAJourController extends ControleurAbstrait
 
     public function __construct(
         private readonly Vues $vues,
-        private readonly MiseAJourPortail $misesAJour,
+        private readonly MisesAJour $misesAJour,
         private readonly VerificationVersions $verification,
         private readonly CatalogueDepot $catalogue,
         private readonly MisesAJourDepot $historique,
         private readonly Reauthentification $reauthentification,
         private readonly Traducteur $traducteur,
+        private readonly ModuleRegistry $modules,
     ) {
     }
 
     public function confirmation(Request $requete, ?string $erreur = null, int $statut = 200): Response
     {
-        $annonce = $this->catalogue->versions()['core'] ?? null;
-        $controles = $this->misesAJour->controles($annonce);
+        $annonces = MisesAJour::annonces($this->catalogue->versions());
+        $demandes = $this->demandes($requete, $annonces);
+        $plan = $this->misesAJour->plan($annonces, $demandes);
+        $controles = $this->misesAJour->controles($plan['composants'], $annonces);
+        $installes = $this->misesAJour->installes();
+        $lignes = [];
+        foreach ($plan['composants'] as $id => $ligne) {
+            $lignes[] = $ligne + [
+                'id' => $id,
+                'nom' => 'core' === $id ? 'core.module.nom' : $this->nom($id, $annonces[$id]['nom'] ?? null),
+                'nouveautes' => $annonces[$id]['nouveautes'] ?? '',
+                'taille' => $annonces[$id]['taille'] ?? null,
+            ];
+        }
+        $installation = [] !== $lignes && [] === array_filter($lignes, static fn (array $l): bool => null !== $l['avant']);
+        // Rien d'annoncé ou déjà à jour : « aucune nouvelle version », pas une erreur.
+        $bloquants = [] === $lignes && [] === array_filter($plan['bloquants'], static fn (array $b): bool => !\in_array($b['cle'], ['absent', 'a_jour'], true))
+            ? [] : $plan['bloquants'];
 
         return $this->vues->reponse('admin/mises_a_jour/confirmation.html.twig', [
-            'version' => Kernel::VERSION,
-            'annonce' => null !== $annonce && version_compare($annonce['version'], Kernel::VERSION, '>') ? $annonce : null,
+            'version' => $installes['core']['version'],
+            'demandes' => implode(',', $demandes),
+            'lignes' => $lignes,
+            'installation' => $installation,
+            'bloquants' => $bloquants,
+            'incompatibles' => $plan['incompatibles'],
             'controles' => $controles,
-            'bloque' => MiseAJourPortail::bloque($controles),
+            'bloque' => MisesAJour::bloque($controles) || [] !== $bloquants,
             'git' => $this->misesAJour->installationGit(),
             'en_cours' => $this->misesAJour->enCours(),
             'historique' => array_map(static fn (array $h): array => ['plan' => json_decode((string) $h['plan'], true) ?: []] + $h, $this->historique->dernieres()),
@@ -66,9 +88,11 @@ final class MisesAJourController extends ControleurAbstrait
             return $this->confirmation($requete, 'core.mises_a_jour.erreurs.mot_de_passe', 422);
         }
         try {
-            // Jamais d'après le cache seul : le catalogue est relu et sa signature vérifiée à l'instant.
+            // Jamais d'après le cache seul : le catalogue est relu et sa signature vérifiée à l'instant,
+            // et le plan est recalculé à partir de lui.
             $catalogue = $this->verification->catalogueOfficiel(new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
-            $operation = $this->misesAJour->lancer($utilisateur, $catalogue);
+            $demandes = $this->demandes($requete, MisesAJour::annonces($catalogue->composants));
+            $operation = $this->misesAJour->lancer($utilisateur, $catalogue, $demandes);
         } catch (CatalogueRefuse) {
             return $this->confirmation($requete, 'core.mises_a_jour.erreurs.catalogue_illisible', 422);
         } catch (OperationRefusee $e) {
@@ -77,6 +101,25 @@ final class MisesAJourController extends ControleurAbstrait
 
         return Response::redirection(self::PAGE.'/'.$operation['uuid'], 303)
             ->avecCookie(Secours::COOKIE_OPERATION, $operation['jeton'], ['sameSite' => 'Strict', 'secure' => self::https($requete)]);
+    }
+
+    /**
+     * Composants demandés : « tout » (toutes les mises à jour installables), une liste
+     * (« composants=core,stock »), ou le portail par défaut.
+     *
+     * @param array<string, array{version: string, installable: bool}> $annonces
+     *
+     * @return list<string>
+     */
+    private function demandes(Request $requete, array $annonces): array
+    {
+        $valeur = $requete->post('composants') ?? $requete->query('composants');
+        if ('tout' === $valeur) {
+            return $this->misesAJour->aMettreAJour($annonces);
+        }
+        $ids = array_values(array_unique(array_filter(explode(',', \is_string($valeur) ? $valeur : 'core'), static fn (string $id): bool => 1 === preg_match('/^[a-z][a-z0-9_]{1,29}$/', $id))));
+
+        return \array_slice($ids, 0, 20);
     }
 
     public function progression(Request $requete, string $uuid): Response
@@ -88,7 +131,7 @@ final class MisesAJourController extends ControleurAbstrait
 
         return $this->vues->reponse('admin/mises_a_jour/progression.html.twig', [
             'etat' => $etat,
-            'etapes' => MiseAJourPortail::ETAPES,
+            'etapes' => MisesAJour::ETAPES,
             'adresse_etape' => self::ETAPE,
         ], $requete)->avecEntete('Cache-Control', 'no-store');
     }
@@ -108,6 +151,14 @@ final class MisesAJourController extends ControleurAbstrait
         }
 
         return Response::json($reponse)->avecEntete('Cache-Control', 'no-store');
+    }
+
+    /** Nom d'un module : clé de traduction de son manifeste s'il est installé, sinon nom du catalogue. */
+    private function nom(string $id, ?string $catalogue): string
+    {
+        $module = $this->modules->disponibles()[$id] ?? null;
+
+        return $module?->manifeste()->nom ?? $catalogue ?? $id;
     }
 
     private static function https(Request $requete): bool

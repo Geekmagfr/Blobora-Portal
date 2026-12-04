@@ -27,7 +27,7 @@ final class CatalogueVersions
 
     /**
      * @param array<string, array{version: string, noyau: ?string, date: ?string, nouveautes: string, archive: ?string,
-     *     sha256: ?string, taille: ?int, php: ?string, officiel: bool, nom: ?string, description: ?string}> $composants
+     *     sha256: ?string, taille: ?int, php: ?string, officiel: bool, nom: ?string, description: ?string, dependances: array<string, string>}> $composants
      *     sha256, taille, officiel, nom et description : ajoutés en 1.18 (docs/specifications/mises-a-jour.md §4.4)
      */
     private function __construct(
@@ -89,6 +89,15 @@ final class CatalogueVersions
             $nom = $entree['nom'] ?? null;
             $description = $entree['description'] ?? null;
             $php = $entree['php'] ?? null;
+            $dependances = $entree['dependances'] ?? [];
+            if (!\is_array($dependances) || array_is_list($dependances) && [] !== $dependances) {
+                throw new CatalogueRefuse(CatalogueRefuse::FORMAT, 'composant '.$id.' : dépendances invalides');
+            }
+            foreach ($dependances as $dependance => $contrainte) {
+                if (1 !== preg_match(self::COMPOSANT, (string) $dependance) || !\is_string($contrainte) || 1 !== preg_match('/^(\*|(?:(?:>=|<=|>|<|=)?\d+(?:\.\d+){0,2} ?)+)$/', trim($contrainte))) {
+                    throw new CatalogueRefuse(CatalogueRefuse::FORMAT, 'composant '.$id.' : dépendance '.$dependance.' invalide');
+                }
+            }
             if ((null !== $php && (!\is_string($php) || 1 !== preg_match('/^(\*|(?:(?:>=|<=|>|<|=)?\d+(?:\.\d+){0,2} ?)+)$/', trim($php))))
                 || (null !== $sha256 && (!\is_string($sha256) || 1 !== preg_match('/^[0-9a-f]{64}$/', $sha256)))
                 || (null !== $taille && (!\is_int($taille) || $taille < 1))
@@ -115,6 +124,7 @@ final class CatalogueVersions
                 'officiel' => $officiel,
                 'nom' => null === $nom ? null : mb_substr(trim($nom), 0, self::TEXTE_MAX),
                 'description' => null === $description ? null : mb_substr(trim($description), 0, self::TEXTE_MAX),
+                'dependances' => array_map('trim', $dependances),
             ];
         }
 

@@ -89,8 +89,27 @@ final class RemplacementNoyau
      */
     public function remplacer(string $nouveau, string $dossierCode, array $entrees, callable $noter): array
     {
-        $etat = [];
+        $sources = [];
         foreach ($entrees as $entree) {
+            $sources[$entree] = $nouveau.'/'.$entree;
+        }
+
+        return $this->remplacerDepuis($sources, $dossierCode, $noter);
+    }
+
+    /**
+     * Remplace chaque entrée (chemin relatif à la racine) par le fichier ou dossier source donné :
+     * entrées du portail et dossiers des modules (src/Modules/<Nom>) dans une même opération.
+     *
+     * @param array<string, string> $sources chemin relatif => source absolue
+     * @param callable(list<array{chemin: string, remplace: bool, installe: bool}>): void $noter
+     *
+     * @return list<array{chemin: string, remplace: bool, installe: bool}>
+     */
+    public function remplacerDepuis(array $sources, string $dossierCode, callable $noter): array
+    {
+        $etat = [];
+        foreach ($sources as $entree => $source) {
             $ligne = ['chemin' => $entree, 'remplace' => false, 'installe' => false];
             $actuel = $this->racine.'/'.$entree;
             if (file_exists($actuel) || is_link($actuel)) {
@@ -98,7 +117,7 @@ final class RemplacementNoyau
                 $ligne['remplace'] = true;
                 $noter([...$etat, $ligne]);
             }
-            Secours::deplacer($nouveau.'/'.$entree, $actuel);
+            Secours::deplacer($source, $actuel);
             $ligne['installe'] = true;
             $etat[] = $ligne;
             $noter($etat);

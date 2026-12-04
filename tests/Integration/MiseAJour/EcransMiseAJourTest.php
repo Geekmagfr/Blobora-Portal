@@ -33,6 +33,27 @@ final class EcransMiseAJourTest extends PortailInstalle
         self::assertSame(0, (int) $this->pdo->query('SELECT COUNT(*) FROM mises_a_jour')->fetchColumn());
     }
 
+    public function testOngletDisponiblesEtPlanDInstallation(): void
+    {
+        $annonce = $this->pdo->prepare('INSERT INTO catalogue_versions (composant, source, version, noyau, nouveautes, archive, sha256, taille, officiel, nom, description, dependances, verifie_le) VALUES (?, \'officiel\', ?, ?, \'\', ?, ?, ?, 1, ?, ?, ?, UTC_TIMESTAMP())');
+        $annonce->execute(['dons', '1.0.0', '>=1.0 <99', 'https://exemple.org/blobora-dons-1.0.0.zip', str_repeat('a', 64), 1000, 'Dons', 'Dons et reçus fiscaux.', '{"caisse": ">=1.0"}']);
+        $annonce->execute(['caisse', '9.9.9', '>=1.0 <99', 'https://exemple.org/blobora-caisse-9.9.9.zip', str_repeat('b', 64), 1000, 'Caisse', 'Encaissements.', null]);
+        $admin = $this->navigateur();
+        $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
+
+        $onglet = $admin->get('/admin/parametres/modules?filtre=disponibles');
+        self::assertSame(200, $onglet->statut());
+        self::assertStringContainsString('Dons et reçus fiscaux.', $onglet->corps());
+        self::assertStringContainsString('/admin/parametres/modules/mise-a-jour?composants=dons', $onglet->corps());
+
+        $plan = $admin->get('/admin/parametres/modules/mise-a-jour?composants=dons');
+        self::assertSame(200, $plan->statut());
+        self::assertStringContainsString('Installer un module', $plan->corps());
+        self::assertStringContainsString('nouveau, version 1.0.0', $plan->corps());
+        self::assertStringContainsString('nécessaire au module demandé', $plan->corps(), 'Caisse ajoutée comme dépendance');
+        self::assertStringContainsString('name="composants" value="dons"', $plan->corps());
+    }
+
     public function testLAvancementExigeLeJetonDeLOperation(): void
     {
         $navigateur = $this->navigateur();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Taches;
 
-use Blobora\Core\Service\MiseAJour\MiseAJourPortail;
+use Blobora\Core\Service\MiseAJour\MisesAJour;
 
 /**
  * Tâche quotidienne « core.mises_a_jour.historique » (docs/specifications/mises-a-jour.md §9.1, §16) :
@@ -13,7 +13,7 @@ use Blobora\Core\Service\MiseAJour\MiseAJourPortail;
  */
 final class EntretienMisesAJour implements TacheInterface
 {
-    public function __construct(private readonly MiseAJourPortail $misesAJour)
+    public function __construct(private readonly MisesAJour $misesAJour)
     {
     }
 

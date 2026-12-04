@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 51 — Mettre à jour et installer les modules depuis l'interface (version 1.21.0)
+- **Modules officiels mis à jour d'un clic** (bouton **Mettre à jour** sur leur carte), **Tout mettre à jour** (onglet Mises à jour), **installation** d'un module officiel (nouvel onglet **Disponibles**) ; un module installé arrive désactivé.
+- **Plan combiné** (`PlanMiseAJour`, spécification §10) : un module qui demande un portail plus récent entraîne le portail ; un nouveau portail entraîne les modules actifs qui ne l'accepteraient plus ; installer un module installe ses dépendances ; blocage expliqué si un module actif n'a pas de version compatible ; modules inactifs incompatibles signalés. Une seule opération, une sauvegarde, un retour arrière.
+- Le plan est **recalculé** au lancement à partir du catalogue relu et vérifié ; une étape de préparation par composant ; un module se remplace toujours en entier (`src/Modules/<Nom>`).
+- **Assistant d'installation** : bouton **Voir les modules disponibles** ; les modules cochés (et leurs dépendances) sont téléchargés, vérifiés, rangés dans `src/Modules/` et activés avec le portail. Sans accès au catalogue, l'assistant le dit et continue (§11.3).
+- Catalogue : `dependances` des modules ; le cache mémorise aussi les modules officiels non installés (`officiel`, `nom`, `description`, `dependances` : migration `core/0019`).
+- Historique et journal : une ligne de journal par composant de l'opération ; type `installation` pour une installation.
+- Code : `LecteurCatalogue` (lecture signée sans base), `PreparationComposant` (téléchargement, empreinte, extraction, signature), `InstallationModules` ; `MiseAJourPortail` devient `MisesAJour`.
+
 ### Phase 50 — Mettre à jour le portail depuis l'interface (version 1.20.0)
 - **Bouton « Mettre à jour le portail »** (Paramètres généraux → Modules), réservé aux administrateurs (permission `core.mises_a_jour.installer`), pour une installation par archive (jamais par Git) ; désactivable par `'mises_a_jour' => ['installer' => false]` ou `PORTAIL_MISES_A_JOUR_INSTALLER=false`.
 - **Contrôles avant toute écriture** : installation par archive servie depuis `public/`, configuration, opération déjà en cours, version installable (adresse, empreinte, taille), PHP et extensions, droits d'écriture, espace disque, migrations en attente, temps d'exécution.

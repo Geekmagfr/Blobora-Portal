@@ -47,7 +47,8 @@ final class AssistantHttpTest extends TestCase
      */
     private function requete(string $methode, string $uri, array $post = []): Response
     {
-        $kernel = new Kernel($this->racine->chemin, Config::charger($this->racine->chemin.'/var', []), new ModuleRegistry());
+        // Jamais de réseau en test : l'assistant ne lit pas le vrai catalogue des versions.
+        $kernel = new Kernel($this->racine->chemin, Config::charger($this->racine->chemin.'/var', ['PORTAIL_MISES_A_JOUR_VERIFIER' => 'false']), new ModuleRegistry());
         if ([] !== $post) {
             $post['_jeton'] = self::JETON;
         }
@@ -97,6 +98,16 @@ final class AssistantHttpTest extends TestCase
         $bon = $this->requete('POST', '/install', $this->formulaire(['action' => 'tester']));
         self::assertStringContainsString('Connexion réussie.', $bon->corps());
         self::assertFileDoesNotExist($this->racine->chemin.'/var/config.php', 'un test n\'écrit rien');
+    }
+
+    public function testChercherLesModulesSansAccesAuCatalogue(): void
+    {
+        $page = $this->requete('GET', '/install');
+        self::assertStringContainsString('Voir les modules disponibles', $page->corps());
+        $reponse = $this->requete('POST', '/install', $this->formulaire(['action' => 'chercher_modules', '_jeton' => self::JETON]));
+        self::assertSame(200, $reponse->statut());
+        self::assertStringContainsString('ne joint pas le catalogue officiel', $reponse->corps(), 'sans réseau (ou vérification coupée), l\'assistant le dit et continue');
+        self::assertFileDoesNotExist($this->racine->chemin.'/var/installed.lock');
     }
 
     public function testLesMotsDePasseAdministrateurNeSontJamaisReaffiches(): void

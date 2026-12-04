@@ -6,7 +6,7 @@ namespace Blobora\Core\Service;
 
 use Blobora\Core\Domain\Catalogue\CatalogueRefuse;
 use Blobora\Core\Domain\Catalogue\CatalogueVersions;
-use Blobora\Core\Infrastructure\Catalogue\SignatureCatalogue;
+use Blobora\Core\Infrastructure\Catalogue\LecteurCatalogue;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
 use Blobora\Core\Infrastructure\Persistence\AuteursConfianceDepot;
 use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
@@ -28,8 +28,8 @@ use Blobora\Core\Kernel\Module\ModuleRegistry;
 final class VerificationVersions
 {
     public const SOURCE_OFFICIELLE = 'officiel';
-    public const OCTETS_MAX = 262144;
-    public const DELAI = 10;
+    public const OCTETS_MAX = LecteurCatalogue::OCTETS_MAX;
+    public const DELAI = LecteurCatalogue::DELAI;
 
     /**
      * @param list<string> $adresses adresses du catalogue officiel, dans l'ordre
@@ -62,10 +62,9 @@ final class VerificationVersions
             return [];
         }
         $tiers = $this->tiersAvecCatalogue();
-        $officiels = array_values(array_diff(['core', ...array_keys($this->modules->disponibles())], array_keys($tiers)));
-        $resultats = [self::SOURCE_OFFICIELLE => $this->lireSource(self::SOURCE_OFFICIELLE, $this->adresses, $this->clePublique, $officiels, $maintenant)[0]];
+        $resultats = [self::SOURCE_OFFICIELLE => $this->lireSource(self::SOURCE_OFFICIELLE, $this->adresses, $this->clePublique, $this->exclusOfficiel(), $maintenant)[0]];
         foreach ($tiers as $id => [$adresses, $cle]) {
-            $resultats[$id] = $this->lireSource($id, $adresses, $cle, [$id], $maintenant)[0];
+            $resultats[$id] = $this->lireSource($id, $adresses, $cle, ['seul' => $id], $maintenant)[0];
         }
 
         return $resultats;
@@ -82,10 +81,15 @@ final class VerificationVersions
         if (!$this->active) {
             throw new CatalogueRefuse(CatalogueRefuse::INJOIGNABLE, 'vérification des versions désactivée');
         }
-        $officiels = array_values(array_diff(['core', ...array_keys($this->modules->disponibles())], array_keys($this->tiersAvecCatalogue())));
-        [$raison, $catalogue] = $this->lireSource(self::SOURCE_OFFICIELLE, $this->adresses, $this->clePublique, $officiels, $maintenant);
+        [$raison, $catalogue] = $this->lireSource(self::SOURCE_OFFICIELLE, $this->adresses, $this->clePublique, $this->exclusOfficiel(), $maintenant);
 
         return $catalogue ?? throw new CatalogueRefuse($raison);
+    }
+
+    /** @return list<string> adresses du catalogue officiel, dans l'ordre */
+    public function adresses(): array
+    {
+        return $this->adresses;
     }
 
     /** Clé publique du projet (vérification des archives officielles). */
@@ -97,9 +101,10 @@ final class VerificationVersions
     /**
      * Mise à jour annoncée pour un composant installé, ou null s'il est à jour.
      *
-     * @param array<string, array{version: string, noyau: ?string, nouveautes: string, date_version: ?string}> $versions catalogue mémorisé (CatalogueDepot::versions)
+     * @param array<string, array{version: string, noyau: ?string, nouveautes: string, date_version: ?string, archive?: ?string, sha256?: ?string, taille?: ?int}> $versions catalogue mémorisé (CatalogueDepot::versions)
      *
-     * @return array{version: string, compatible: bool, noyau: ?string, nouveautes: string, date: ?string}|null
+     * @return array{version: string, compatible: bool, noyau: ?string, nouveautes: string, date: ?string, installable: bool}|null
+     *                                                                                                                             installable : adresse, empreinte et taille connues (mise à jour depuis l'interface, mises-a-jour.md §4.4)
      */
     public static function miseAJour(array $versions, string $composant, string $installee): ?array
     {
@@ -115,16 +120,17 @@ final class VerificationVersions
             'noyau' => $noyau,
             'nouveautes' => $annonce['nouveautes'],
             'date' => $annonce['date_version'] ?? null,
+            'installable' => null !== ($annonce['archive'] ?? null) && null !== ($annonce['sha256'] ?? null) && null !== ($annonce['taille'] ?? null),
         ];
     }
 
     /**
      * @param list<string> $adresses
-     * @param list<string> $composants composants que cette source peut annoncer
+     * @param array{seul?: string, sauf?: list<string>} $portee catalogue tiers : son seul module ; officiel : tout sauf les modules tiers installés
      *
      * @return array{0: string, 1: ?CatalogueVersions} statut (« ok » ou code de refus), catalogue accepté
      */
-    private function lireSource(string $source, array $adresses, ?string $cle, array $composants, \DateTimeImmutable $maintenant): array
+    private function lireSource(string $source, array $adresses, ?string $cle, array $portee, \DateTimeImmutable $maintenant): array
     {
         if (null === $cle || '' === $cle) {
             $this->depot->noterEchec($source, CatalogueRefuse::CLE_ABSENTE, $maintenant);
@@ -132,26 +138,9 @@ final class VerificationVersions
             return [CatalogueRefuse::CLE_ABSENTE, null];
         }
         $derniere = $this->depot->source($source)['sequence'] ?? null;
-        $raison = CatalogueRefuse::INJOIGNABLE;
-        foreach ($adresses as $adresse) {
-            $catalogue = $this->client->telecharger($adresse, self::OCTETS_MAX, self::DELAI);
-            if (200 !== $catalogue['statut'] || '' === $catalogue['corps']) {
-                continue;
-            }
-            $signature = $this->client->telecharger($adresse.'.sig', 1024, self::DELAI);
-            try {
-                if (200 !== $signature['statut'] || !SignatureCatalogue::verifier($catalogue['corps'], trim($signature['corps']), $cle)) {
-                    throw new CatalogueRefuse(CatalogueRefuse::SIGNATURE);
-                }
-                $lu = CatalogueVersions::lire($catalogue['corps'], $maintenant, $derniere);
-            } catch (CatalogueRefuse $e) {
-                // Une autre adresse peut servir un catalogue valable : on essaie la suivante.
-                $raison = $e->raison;
-                continue;
-            } catch (\Throwable) {
-                $raison = CatalogueRefuse::SIGNATURE;
-                continue;
-            }
+        [$raison, $lu, $adresse] = (new LecteurCatalogue($this->client))->lire($adresses, $cle, $maintenant, $derniere);
+        if (null !== $lu && null !== $adresse) {
+            $composants = isset($portee['seul']) ? [$portee['seul']] : array_values(array_diff(array_keys($lu->composants), $portee['sauf'] ?? []));
             $this->depot->noterSucces($source, $adresse, $lu, $composants, $maintenant);
 
             return ['ok', $lu];
@@ -159,6 +148,19 @@ final class VerificationVersions
         $this->depot->noterEchec($source, $raison, $maintenant);
 
         return [$raison, null];
+    }
+
+    /**
+     * Le catalogue officiel annonce le noyau et tous les modules officiels, installés ou non (onglet
+     * Disponibles) ; jamais un module tiers installé, qui a son propre catalogue.
+     *
+     * @return array{sauf: list<string>}
+     */
+    private function exclusOfficiel(): array
+    {
+        $tiers = array_values(array_filter(array_keys($this->modules->disponibles()), fn (string $id): bool => $this->modules->estTiers($id)));
+
+        return ['sauf' => $tiers];
     }
 
     /** @return array<string, array{0: list<string>, 1: ?string}> module tiers => [adresses, clé approuvée] */

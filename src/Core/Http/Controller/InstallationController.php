@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Http\Controller;
 
+use Blobora\Core\Domain\Catalogue\CatalogueRefuse;
+use Blobora\Core\Domain\MiseAJour\EchecMiseAJour;
 use Blobora\Core\Install\DemoApresInstallation;
 use Blobora\Core\Install\DonneesInstallation;
 use Blobora\Core\Install\Installateur;
@@ -15,6 +17,7 @@ use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\MiseAJour\InstallationModules;
 
 /**
  * Assistant d'installation (INSTALLATION.md §6). Ces routes n'existent que tant
@@ -26,12 +29,13 @@ use Blobora\Core\Kernel\Vues;
 final class InstallationController
 {
     /** Champs réaffichés après un aller-retour (les mots de passe administrateur ne le sont jamais). */
-    private const CHAMPS_CONSERVES = ['db_hote', 'db_port', 'db_base', 'db_utilisateur', 'db_mot_de_passe', 'nom_portail', 'fuseau', 'admin_identifiant', 'admin_nom', 'modules', 'demo'];
+    private const CHAMPS_CONSERVES = ['db_hote', 'db_port', 'db_base', 'db_utilisateur', 'db_mot_de_passe', 'nom_portail', 'fuseau', 'admin_identifiant', 'admin_nom', 'modules', 'demo', 'telecharger'];
 
     public function __construct(
         private readonly Vues $vues,
-        private readonly ModuleRegistry $modules,
+        private ModuleRegistry $modules,
         private readonly Kernel $kernel,
+        private readonly InstallationModules $distants,
     ) {
     }
 
@@ -62,10 +66,28 @@ final class InstallationController
         if ('tester' === $requete->post('action')) {
             return $this->tester($requete, $saisie);
         }
+        if ('chercher_modules' === $requete->post('action')) {
+            return $this->chercherModules($requete, $saisie);
+        }
 
         $prerequis = $this->prerequis($requete)->verifier();
         if (Prerequis::bloque($prerequis)) {
             return $this->formulaire($requete, $saisie, ['general' => 'core.installation.erreurs.prerequis'], null, 422);
+        }
+
+        // Modules officiels à télécharger (mises-a-jour.md §11.2) : rangés dans src/Modules/, puis activés.
+        $telecharger = array_values(array_filter((array) ($saisie['telecharger'] ?? []), static fn ($id): bool => \is_string($id) && 1 === preg_match('/^[a-z][a-z0-9_]{1,29}$/', $id)));
+        if ([] !== $telecharger) {
+            try {
+                $installes = $this->distants->installer($this->distants->catalogue(), $telecharger, array_keys($this->modules->disponibles()));
+            } catch (CatalogueRefuse) {
+                return $this->formulaire($requete, $saisie, ['telecharger' => 'core.installation.modules.catalogue_injoignable'], null, 422);
+            } catch (EchecMiseAJour $e) {
+                return $this->formulaire($requete, $saisie, ['telecharger_detail' => $e->getMessage()], null, 422);
+            }
+            $this->modules = ModuleRegistry::decouvrir($this->kernel->racine().'/src/Modules');
+            $saisie['modules'] = array_values(array_unique([...array_filter((array) ($saisie['modules'] ?? []), 'is_string'), ...$installes]));
+            unset($saisie['telecharger']);
         }
 
         [$donnees, $erreurs] = DonneesInstallation::valider($saisie, array_keys($this->modules->disponibles()));
@@ -100,6 +122,23 @@ final class InstallationController
         return JetonFormulaire::poser($reponse, JetonFormulaire::lireOuCreer($requete), $requete->estSecurisee());
     }
 
+    /**
+     * Lit le catalogue officiel, à la demande de la personne qui installe (jamais en arrivant sur la
+     * page : sans accès sortant, l'attente serait à chaque affichage).
+     *
+     * @param array<string, mixed> $saisie
+     */
+    private function chercherModules(Request $requete, array $saisie): Response
+    {
+        try {
+            $proposes = InstallationModules::proposes($this->distants->catalogue(), array_keys($this->modules->disponibles()));
+        } catch (CatalogueRefuse) {
+            return $this->formulaire($requete, $saisie, ['telecharger' => 'core.installation.modules.catalogue_injoignable']);
+        }
+
+        return $this->formulaire($requete, $saisie, [], null, 200, $proposes);
+    }
+
     /** @param array<string, mixed> $saisie */
     private function tester(Request $requete, array $saisie): Response
     {
@@ -119,8 +158,9 @@ final class InstallationController
     /**
      * @param array<string, mixed> $saisie
      * @param array<string, string> $erreurs
+     * @param list<array{id: string, nom: string, description: ?string, version: string, dependances: list<string>}>|null $distants modules proposés au téléchargement
      */
-    private function formulaire(Request $requete, array $saisie, array $erreurs = [], ?string $succesConnexion = null, int $statut = 200): Response
+    private function formulaire(Request $requete, array $saisie, array $erreurs = [], ?string $succesConnexion = null, int $statut = 200, ?array $distants = null): Response
     {
         $jeton = JetonFormulaire::lireOuCreer($requete);
         $prerequis = $this->prerequis($requete)->verifier();
@@ -134,6 +174,7 @@ final class InstallationController
                 static fn ($m): array => ['id' => $m->id(), 'libelle' => $m->libelle(), 'version' => $m->version()],
                 array_values($this->modules->disponibles()),
             ),
+            'distants' => $distants,
             'fuseaux' => \DateTimeZone::listIdentifiers(\DateTimeZone::EUROPE),
             'jeton' => $jeton,
             'champ_jeton' => JetonFormulaire::CHAMP,
@@ -152,6 +193,7 @@ final class InstallationController
     {
         $affichable = array_intersect_key($saisie, array_flip(self::CHAMPS_CONSERVES));
         $affichable['modules'] = array_values(array_filter((array) ($saisie['modules'] ?? []), 'is_string'));
+        $affichable['telecharger'] = array_values(array_filter((array) ($saisie['telecharger'] ?? []), 'is_string'));
 
         return $affichable;
     }
