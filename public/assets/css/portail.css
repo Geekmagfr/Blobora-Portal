@@ -836,3 +836,8 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 .plan-maj--court li { padding: .15rem 0; }
 .installation-distants { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--couleur-bordure); }
 .installation-distants h3 { font-size: 1rem; margin: 0 0 .5rem; }
+
+/* Module Vêtement (phase 55) : photo et caractéristiques côte à côte sur grand écran. */
+.fiche-colonnes { display: grid; gap: 1rem; align-items: start; }
+.photo-fiche { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--couleur-bordure); }
+@media (min-width: 48rem) { .fiche-colonnes { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }

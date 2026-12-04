@@ -142,6 +142,15 @@ docker compose exec app composer verifier   # style + analyse statique + tests
 
 Tant que l'assistant d'installation (phase 2) n'existe pas, l'instance Docker est déclarée installée par la variable `PORTAIL_INSTALLEE=1` et configurée par les variables `PORTAIL_DB_*` de `docker-compose.yml`. À partir de la phase 2 : ouvrir http://localhost:8080 pour l'assistant, ou `bin/console install --admin <nom> [--demo]`.
 
+**Courriels en développement** : ajoutez à `environment` du service `app` les variables suivantes pour que les courriels arrivent dans Mailpit (http://localhost:8025) au lieu de partir :
+
+```yaml
+      PORTAIL_COURRIEL_HOTE: mail
+      PORTAIL_COURRIEL_PORT: "1025"
+      PORTAIL_COURRIEL_SECURITE: aucune
+      PORTAIL_COURRIEL_EXPEDITEUR: portail@exemple.test
+```
+
 Commandes utiles :
 
 ```bash
@@ -330,6 +339,27 @@ sudo -u www-data php occ user_oidc:provider portail \
 
 Le bouton « Se connecter avec portail » apparaît sur la page de connexion de Nextcloud ; la connexion locale et les autres comptes restent inchangés (instance partagée : ne pas imposer la redirection automatique). 
 Si Nextcloud et le portail sont sur le **même serveur** et que Nextcloud refuse d'appeler le portail (adresse locale), ajouter `'allow_local_remote_servers' => true` dans `config/config.php` de Nextcloud. La recette automatisée (`tests/e2e/nextcloud.sh`) rejoue tout ce parcours contre un vrai Nextcloud.
+
+## 8 bis bis. Courriels (phase 54)
+
+Depuis la version 1.19, le portail peut envoyer des courriels pour le compte des modules (ADR 0042). Réglage dans **Administration → Paramètres généraux → Courriels** : adresse de l'expéditeur, serveur SMTP (adresse, chiffrement STARTTLS ou TLS, port, identifiant, mot de passe) ou fonction d'envoi de l'hébergement, puis **Envoyer un courriel de test**. Les courriels partent juste après l'action qui les déclenche ; ceux qui échouent sont réessayés par la tâche planifiée « Courriels » (section 8) pendant 24 h.
+
+Sur un VPS, vous pouvez fixer ces réglages dans `var/config.php` plutôt que dans l'interface (l'écran passe alors en lecture seule) :
+
+```php
+'courriel' => [
+    'hote' => 'smtp.exemple.fr',
+    'port' => 587,
+    'securite' => 'tls',          // tls (STARTTLS), ssl (TLS implicite) ou aucune
+    'identifiant' => 'portail@exemple.fr',
+    'mot_de_passe' => '…',
+    'expediteur' => 'portail@exemple.fr',
+    'expediteur_nom' => 'Portail',
+    // 'mode' => 'php',           // fonction mail() de l'hébergement au lieu de SMTP
+],
+```
+
+Les mêmes valeurs peuvent venir des variables d'environnement `PORTAIL_COURRIEL_HOTE`, `_PORT`, `_SECURITE`, `_IDENTIFIANT`, `_MOT_DE_PASSE`, `_EXPEDITEUR`, `_EXPEDITEUR_NOM` et `_MODE`.
 
 ## 8 quater. Messagerie (Nextcloud Talk)
 

@@ -47,6 +47,9 @@ use Blobora\Core\Http\Middleware\ConsultationPubliqueMiddleware;
 use Blobora\Core\Http\Middleware\ContexteAnonymeMiddleware;
 use Blobora\Core\Http\Middleware\CsrfMiddleware;
 use Blobora\Core\Http\Middleware\SessionMiddleware;
+use Blobora\Core\Infrastructure\Courriel\TransportEnregistre;
+use Blobora\Core\Infrastructure\Courriel\TransportInterface;
+use Blobora\Core\Infrastructure\Courriel\TransportPhpMailer;
 use Blobora\Core\Infrastructure\Http\ClientHttp;
 use Blobora\Core\Infrastructure\Http\ClientHttpEnregistre;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
@@ -78,6 +81,7 @@ use Blobora\Core\Kernel\Module\LecteurManifeste;
 use Blobora\Core\Kernel\Module\ModuleAbstrait;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Service\ConservationDonnees;
+use Blobora\Core\Service\Courriels;
 use Blobora\Core\Service\EvenementsDiffuses;
 use Blobora\Core\Service\FichierService;
 use Blobora\Core\Service\GestionChamps;
@@ -100,6 +104,7 @@ use Blobora\Core\Service\PhotoService;
 use Blobora\Core\Service\Publications;
 use Blobora\Core\Service\VerificationVersions;
 use Blobora\Core\Taches\EntretienMisesAJour;
+use Blobora\Core\Taches\EnvoiCourriels;
 use Blobora\Core\Taches\EnvoiEvenements;
 use Blobora\Core\Taches\Maintenance;
 use Blobora\Core\Taches\Planificateur;
@@ -115,7 +120,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.20.0';
+    public const VERSION = '1.21.0';
 
     private readonly Container $conteneur;
 
@@ -234,6 +239,8 @@ final class Kernel
         $c->definir(FournisseurAideInterface::class, static fn (): FournisseurAideInterface => new AucuneAide());
         // Requêtes sortantes : jamais de réseau pendant les tests (fichier var/http-sortant.jsonl).
         $c->definir(ClientHttpInterface::class, static fn (): ClientHttpInterface => Environnement::Test === $env ? new ClientHttpEnregistre($racine.'/var/http-sortant.jsonl') : new ClientHttp());
+        // Courriels (ADR 0042) : jamais d'envoi réel pendant les tests (fichier var/courriels-sortants.jsonl).
+        $c->definir(TransportInterface::class, static fn (): TransportInterface => Environnement::Test === $env ? new TransportEnregistre($racine.'/var/courriels-sortants.jsonl') : new TransportPhpMailer());
         $kernel = $this;
         // Libellés des opérations du journal : chaque composant nomme les siennes.
         $c->definir(LibellesJournal::class, static fn (Container $c): LibellesJournal => new LibellesJournal($c->get(Traducteur::class), static fn (): array => $c->get(ModuleRegistry::class)->idsActifs()));
@@ -387,7 +394,7 @@ final class Kernel
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
             [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
-                new Maintenance($c->get(GestionMaintenance::class)), new EnvoiEvenements($c->get(EvenementsDiffuses::class)),
+                new Maintenance($c->get(GestionMaintenance::class)), new EnvoiEvenements($c->get(EvenementsDiffuses::class)), new EnvoiCourriels($c->get(Courriels::class)),
                 new VerificationVersionsTache($c->get(VerificationVersions::class)), new EntretienMisesAJour($c->get(MisesAJour::class)), ...$registre->taches($c)],
             $c->get(LoggerInterface::class),
         ));
@@ -552,6 +559,8 @@ final class Kernel
                 $r->get('/admin/parametres/'.$page, 'modules' === $page ? [ModulesController::class, 'liste'] : [ParametresController::class, $page], ['nom' => 'core.parametres.'.$page] + $droit);
                 $r->post('/admin/parametres/'.$page, [ParametresController::class, 'enregistrer'.$methode], ['nom' => 'core.parametres.'.$page.'.enregistrer'] + $droit);
             }
+            $r->post('/admin/parametres/courriels/test', [ParametresController::class, 'testerCourriels'], ['nom' => 'core.parametres.courriels.test'] + $parametres);
+            $r->post('/admin/parametres/courriels/{id:\d+}/renvoyer', [ParametresController::class, 'renvoyerCourriel'], ['nom' => 'core.parametres.courriels.renvoyer'] + $parametres);
             // Page Modules (docs/specifications/modules.md §5 à §7) : activer ou désactiver un module, après confirmation.
             $modules = ['permission' => PermissionsNoyau::MODULES_GERER];
             $r->get('/admin/parametres/modules/lot', [ModulesController::class, 'confirmerLot'], ['nom' => 'core.modules.lot'] + $modules);
@@ -670,6 +679,13 @@ final class Kernel
             }
         } catch (\Throwable $e) {
             $this->conteneur->get(LoggerInterface::class)->error('Envoi des événements après la réponse : {message}', ['message' => $e->getMessage()]);
+        }
+        try {
+            if ($this->conteneur->estConstruit(Courriels::class) && $this->conteneur->get(Courriels::class)->aEnvoyer()) {
+                $this->conteneur->get(Courriels::class)->envoyerEnAttente();
+            }
+        } catch (\Throwable $e) {
+            $this->conteneur->get(LoggerInterface::class)->error('Envoi des courriels après la réponse : {message}', ['message' => $e->getMessage()]);
         }
     }
 

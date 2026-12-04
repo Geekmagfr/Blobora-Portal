@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.prets.lot_titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/vestiaire-enfants/prets">← {{ t('vestiaire_enfants.prets.titre') }}</a></p>
+<h1>{{ t('vestiaire_enfants.prets.lot_titre') }}</h1>
+{% if lignes is empty %}
+    <p class="note">{{ t('vestiaire_enfants.prets.lot_clos') }}</p>
+{% else %}
+    {% set l = lignes|first %}
+    <p>{{ t('vestiaire_enfants.prets.de_a', {de: foyers[l.preteur_id].nom ?? '—', a: foyers[l.emprunteur_id].nom ?? '—', date: (l.prete_le ~ ' UTC')|date('d/m/Y')}) }}
+        {% if l.retour_prevu %}· {{ t('vestiaire_enfants.prets.retour_le', {date: l.retour_prevu|date('d/m/Y')}) }}{% endif %}</p>
+    {% if l.commentaire %}<p class="note">{{ l.commentaire }}</p>{% endif %}
+
+    <form method="post" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <fieldset>
+            <legend>{{ t('vestiaire_enfants.prets.encore_pretes') }}</legend>
+            <ul class="liste-objets">
+                {% for p in lignes %}
+                    <li class="objet-ligne">
+                        {% if peut('vestiaire_enfants.preter') and (p.peut_valider or p.peut_signaler) %}<label class="case"><input type="checkbox" name="pret[]" value="{{ p.id }}" checked><span class="visuellement-cache"> {{ p.vetement_nom ?: p.categorie }}</span></label>{% endif %}
+                        <a class="objet-ligne__lien" href="/vestiaire-enfants/vetements/{{ p.vetement_code }}">
+                            {% if miniatures[p.vetement_id] is defined %}<img class="objet-ligne__miniature" src="/media/{{ miniatures[p.vetement_id] }}/miniature" alt="" width="64" height="64" loading="lazy">{% else %}<span class="objet-ligne__miniature objet-ligne__miniature--vide" aria-hidden="true">👕</span>{% endif %}
+                            <span class="objet-ligne__corps">
+                                <span class="objet-ligne__titre">{{ p.vetement_nom ?: p.categorie }}</span>
+                                <span class="objet-ligne__detail">
+                                    <span class="note">{{ p.enfant_prenom }}</span>
+                                    {% if p.retour_signale_le %}<span class="pastille pastille--info">{{ t('vestiaire_enfants.prets.retour_signale') }}</span>{% if p.retour_commentaire %} <span class="note">{{ p.retour_commentaire }}</span>{% endif %}
+                                    {% elseif p.en_retard %}<span class="pastille pastille--alerte">{{ t('vestiaire_enfants.prets.en_retard') }}</span>{% endif %}
+                                    {% include '@vestiaire_enfants/_foyer.html.twig' with {id: p.proprietaire_id, foyers: foyers} only %}
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </fieldset>
+        {% if peut('vestiaire_enfants.preter') and (peut_valider or peut_signaler) %}
+            {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'vestiaire_enfants.prets.champs.commentaire', requis: false, attributs: {maxlength: 500}} only %}
+            <div class="actions">
+                {% if peut_valider %}
+                    <button type="submit" class="bouton" formaction="/vestiaire-enfants/prets/{{ code }}/rendre"><span aria-hidden="true">✔</span> {{ t(signales ? 'vestiaire_enfants.prets.actions.valider' : 'vestiaire_enfants.prets.actions.rendre') }}</button>
+                    {% if signales %}<button type="submit" class="bouton bouton--secondaire" formaction="/vestiaire-enfants/prets/{{ code }}/refuser"><span aria-hidden="true">✕</span> {{ t('vestiaire_enfants.prets.actions.pas_recu') }}</button>{% endif %}
+                {% endif %}
+                {% if peut_signaler %}<button type="submit" class="bouton" formaction="/vestiaire-enfants/prets/{{ code }}/signaler"><span aria-hidden="true">↩</span> {{ t('vestiaire_enfants.prets.actions.signaler') }}</button>{% endif %}
+            </div>
+            <p class="note">{{ t(peut_valider ? 'vestiaire_enfants.prets.aide.valider' : 'vestiaire_enfants.prets.aide.signaler') }}{% if courriels %} {{ t('vestiaire_enfants.prets.aide.courriel') }}{% endif %}</p>
+        {% elseif peut('vestiaire_enfants.preter') %}
+            <p class="note">{{ t('vestiaire_enfants.prets.aide.ni_l_un_ni_l_autre') }}</p>
+        {% endif %}
+    </form>
+{% endif %}
+{% endblock %}

@@ -91,6 +91,15 @@ final class Config
             'PORTAIL_MODULES_DEFAUT' => 'modules.defaut',
             'PORTAIL_MISES_A_JOUR_VERIFIER' => 'mises_a_jour.verifier',
             'PORTAIL_MISES_A_JOUR_INSTALLER' => 'mises_a_jour.installer',
+            // Envoi des courriels (ADR 0042) : Mailpit en développement, SMTP de l'hébergeur ailleurs.
+            'PORTAIL_COURRIEL_MODE' => 'courriel.mode',
+            'PORTAIL_COURRIEL_HOTE' => 'courriel.hote',
+            'PORTAIL_COURRIEL_PORT' => 'courriel.port',
+            'PORTAIL_COURRIEL_SECURITE' => 'courriel.securite',
+            'PORTAIL_COURRIEL_IDENTIFIANT' => 'courriel.identifiant',
+            'PORTAIL_COURRIEL_MOT_DE_PASSE' => 'courriel.mot_de_passe',
+            'PORTAIL_COURRIEL_EXPEDITEUR' => 'courriel.expediteur',
+            'PORTAIL_COURRIEL_EXPEDITEUR_NOM' => 'courriel.expediteur_nom',
         ];
         foreach ($correspondances as $variable => $chemin) {
             if (!isset($env[$variable]) || '' === $env[$variable]) {
@@ -174,7 +183,7 @@ final class Config
     public function secrets(): array
     {
         $secrets = [];
-        foreach (['db.mot_de_passe', 'app.cle', 'cron.jeton'] as $chemin) {
+        foreach (['db.mot_de_passe', 'app.cle', 'cron.jeton', 'courriel.mot_de_passe'] as $chemin) {
             $valeur = $this->chaine($chemin);
             if ('' !== $valeur) {
                 $secrets[] = $valeur;

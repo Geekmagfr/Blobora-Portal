@@ -491,6 +491,12 @@ Le portail peut servir de **fournisseur d'identité OpenID Connect** à des appl
 
 Un module peut **déclarer des événements** (« Objet confié », plus tard « Prêt en retard »…) et un autre module peut **les diffuser** (au départ, Messagerie vers Talk). Le noyau enregistre chaque événement dans une **boîte d'envoi**, dans la même transaction que l'écriture métier ; l'envoi est tenté juste après, puis réessayé par la tâche planifiée (au plus 24 h, puis abandon signalé à l'administrateur). Aucun événement n'est émis pour une ligne de démonstration. Un événement ne porte pas de donnée personnelle : un code, un libellé, un lien vers la fiche. Les lignes de la boîte d'envoi sont purgées après 30 jours.
 
+### 17.4. Courriels (phase 54, décision du 03/12/2026)
+
+Le noyau sait **envoyer des courriels** pour le compte des modules (rappels, demandes, retours à valider ; ADR 0042). L'administrateur règle l'envoi dans **Paramètres généraux → Courriels** : activation, expéditeur, serveur SMTP (STARTTLS ou TLS, identifiant, mot de passe conservé chiffré et jamais réaffiché) ou fonction d'envoi de l'hébergement, et un **courriel de test** envoyé tout de suite à sa propre adresse. Si la configuration du serveur (`var/config.php`, variables `PORTAIL_COURRIEL_*`) fixe ces réglages, l'écran les montre en lecture seule.
+
+Comme les événements diffusés (§17.3), un courriel passe par une **boîte d'envoi** écrite dans la transaction de l'écriture métier ; il part juste après la réponse, puis la tâche planifiée réessaie pendant 24 h avant de l'abandonner (visible, renvoyable). Rien n'est programmé quand l'envoi est désactivé, ni pour une donnée de démonstration. Texte brut, un destinataire par courriel. Les envois sont effacés après 30 jours. La réinitialisation du mot de passe par courriel reste hors périmètre (décision à prendre).
+
 ---
 
 ## 17 bis. Noyau neutre et vocabulaire du portail (phase 45, décisions du 28/11/2026)

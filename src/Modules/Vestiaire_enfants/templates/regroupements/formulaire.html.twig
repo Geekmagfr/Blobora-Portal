@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ g ? g.nom : t('vestiaire_enfants.regroupements.nouveau.' ~ type) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/vestiaire-enfants/{{ type }}s{{ g ? '/' ~ g.code : '' }}">← {{ g ? g.nom : t('vestiaire_enfants.regroupements.titres.' ~ type) }}</a></p>
+<h1>{{ g ? t('vestiaire_enfants.regroupements.modifier', {nom: g.nom}) : t('vestiaire_enfants.regroupements.nouveau.' ~ type) }}</h1>
+<p class="note">{{ t('vestiaire_enfants.regroupements.definition.' ~ type) }}</p>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+<form method="post" action="/vestiaire-enfants/{{ type }}s{{ g ? '/' ~ g.code : '' }}" enctype="multipart/form-data" class="carte formulaire-fiche">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if g %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'vestiaire_enfants.regroupements.champs.nom', aide: 'vestiaire_enfants.regroupements.exemples.' ~ type, valeur: valeurs.nom ?? '', erreur: erreurs.nom ?? null, attributs: {maxlength: 80}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'description', libelle: 'vestiaire_enfants.regroupements.champs.description', type: 'textarea', valeur: valeurs.description ?? '', erreur: erreurs.description ?? null, requis: false, attributs: {maxlength: 2000}} only %}
+    <div class="champ">
+        <label for="champ-photo">{{ t('vestiaire_enfants.vetements.champs.photo') }}</label>
+        {% if photo %}<p><img src="/media/{{ photo }}/miniature" alt="{{ t('vestiaire_enfants.vetements.photo_actuelle') }}" width="120" height="120"></p>{% endif %}
+        <input id="champ-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="champ-photo-aide">
+        <p class="champ__aide" id="champ-photo-aide">{{ t(photo ? 'vestiaire_enfants.vetements.aide.photo_remplacer' : 'vestiaire_enfants.vetements.aide.photo', {maximum: taille_max_mo}) }}</p>
+    </div>
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}
