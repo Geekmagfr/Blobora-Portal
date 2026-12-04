@@ -330,6 +330,12 @@ Le portail fait régulièrement du ménage (sessions fermées et tentatives de c
 
 Chaque exécution est tracée (date, tâche, déclencheur, résultat) dans *Paramètres → Tâches automatiques* ; le bouton *Exécuter toutes les tâches maintenant* les lance immédiatement.
 
+**Poste de développement (`docker compose`)** : le service facultatif `planificateur` lance `bin/console taches` toutes les heures, comme le cron d'un serveur. Il est nécessaire pour les tâches qui contactent un serveur extérieur, jamais lancées à la connexion (par exemple le renouvellement du catalogue par le module Gestion du catalogue) :
+
+```bash
+docker compose --profile planificateur up -d
+```
+
 ## 8 bis. Plugin WordPress (catalogue sur le site de l'association)
 
 1. Sur le portail : **Paramètres → Consultation publique** → cocher « Activer », choisir les destinations publiées, Enregistrer.

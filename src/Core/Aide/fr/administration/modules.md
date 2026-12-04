@@ -4,7 +4,7 @@ resume: La page Modules : une carte par module, son rôle, son auteur, qui y a a
 ordre: 35
 role_min: admin
 routes: [core.parametres.modules, core.modules.activer, core.modules.desactiver, core.modules.details, core.modules.lot]
-mots_cles: [modules, extensions, activer, désactiver, dépendance, version, mise à jour, auteur, configurer, documentation]
+mots_cles: [modules, extensions, activer, désactiver, dépendance, version, mise à jour, auteur, configurer, documentation, indisponible, environnement, version retirée]
 voir_aussi: [core.administration.modules-tiers, core.administration.parametres-modules, core.administration.catalogue-versions]
 ---
 **Administration → Paramètres généraux → Modules** présente une **carte par module**, à la manière de la page Extensions de Paheko.
@@ -14,8 +14,9 @@ voir_aussi: [core.administration.modules-tiers, core.administration.parametres-m
 - **L'icône, le nom et une phrase** qui dit à quoi sert le module.
 - **Les pastilles** :
   - **Actif** ou **Inactif** ;
-  - **Officiel** pour un module livré avec le portail. Un module d'un autre auteur porte **Vérifié** ou **Non vérifié** : voir l'article sur les modules d'autres auteurs ;
-  - **Indisponible** quand le module ne peut pas être activé, avec la raison écrite sur la carte : fichier de description invalide, portail trop ancien…
+  - **Officiel** pour un module livré avec le portail. Un module d'un autre auteur porte **Vérifié par Blobora**, **Vérifié** ou **Non vérifié** : voir l'article sur les modules d'autres auteurs ;
+  - **Indisponible** quand le module ne peut pas être activé, avec la raison écrite sur la carte : fichier de description invalide, portail trop ancien, ou module **réservé à d'autres environnements** (voir plus bas) ;
+  - **Version retirée** quand le projet a retiré la version installée (version vulnérable ou défectueuse) : mettez-la à jour dès qu'une version plus récente est disponible.
 - **Par…** : l'auteur du module, avec un lien vers son site.
 - **La version** installée.
 - **L'accès**, calculé à partir des droits du module :
@@ -70,13 +71,23 @@ Rien n'est installé tout seul. Le **portail** et les **modules officiels** se m
 
 Chaque activation et chaque désactivation est notée dans le **journal**, avec votre nom.
 
+## Modules réservés à certains environnements
+
+Un module peut n'être prévu que pour certains **environnements** du portail (voir l'article « Environnement du portail ») : un outil réservé aux copies d'essai, par exemple, n'a rien à faire sur le portail réel. Ailleurs, il est **Indisponible**, et la carte dit pourquoi : « réservé aux environnements Pré-production, Recette… ; ce portail est en Production ».
+
+- Il n'est **jamais chargé** : aucune page, aucun menu, aucune tâche automatique.
+- Il ne peut être ni activé, ni installé depuis **Ajouter un module**.
+- S'il était déjà actif (une base de recette restaurée sur le portail réel, par exemple), il le reste, mais n'est pas chargé : **Administration → Maintenance**, section **Environnement**, le signale. Ses données sont conservées, et il revient seul dans un environnement prévu.
+
+La fiche **Détails** indique, dans **Présentation**, les environnements où le module fonctionne (« tous » pour la plupart des modules).
+
 ## Les détails d'un module
 
 **Détails** ouvre une fiche en sections, dans une fenêtre au-dessus de la page. Sans JavaScript, la fiche s'ouvre comme une page ordinaire.
 
 Chaque section est un **volet** : touchez son titre pour l'ouvrir ou le replier. Le petit triangle à droite du titre pointe **vers le bas** quand le volet est replié, **vers le haut** quand il est ouvert.
 
-- **Présentation** : description, auteur, licence, niveau de confiance, liens (code source, signaler un problème…).
+- **Présentation** : description, auteur, licence, environnements où le module fonctionne, niveau de confiance, liens (code source, signaler un problème…).
 - **Version** : version installée, dates d'installation, d'activation ou de désactivation, et d'acceptation pour un module d'un autre auteur.
 - **Dépendances** : ce dont le module a besoin, et qui a besoin de lui.
 - **Ce que le module ajoute** :

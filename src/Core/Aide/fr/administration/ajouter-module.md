@@ -19,9 +19,9 @@ C'est utile :
 | Archive | Signée par | Installée dans |
 |---|---|---|
 | Module officiel (`Stock/`, `Caisse/`…) | la **clé du projet** | `src/Modules/` |
-| Module d'un autre auteur (`parrainage/`…) | une clé approuvée dans **Auteurs de confiance** | `extensions/` |
+| Module d'un autre auteur (`parrainage/`…) | une clé approuvée dans **Auteurs de confiance**, ou son auteur **et** la revue Blobora (« Vérifié par Blobora ») | `extensions/` |
 
-Toute autre archive est **refusée** avant l'installation : archive non signée, fichier modifié depuis la signature, clé inconnue, module officiel signé par une autre clé que celle du projet, ou identifiant réservé aux modules officiels utilisé par un autre auteur. Rien n'est exécuté pendant la vérification.
+Toute autre archive est **refusée** avant l'installation : archive non signée, fichier modifié depuis la signature, clé inconnue, module officiel signé par une autre clé que celle du projet, identifiant réservé aux modules officiels utilisé par un autre auteur, ou module **réservé à d'autres environnements** que celui de ce portail. Rien n'est exécuté pendant la vérification.
 
 ::: astuce
 **Clé inconnue ?** Le message affiche l'**empreinte** de la clé qui a signé l'archive. Si vous faites confiance à l'auteur, comparez-la avec celle qu'il publie (site, courriel), puis approuvez sa clé dans **Auteurs de confiance** et téléversez de nouveau l'archive.
