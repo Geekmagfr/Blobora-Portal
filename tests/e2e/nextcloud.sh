@@ -59,7 +59,7 @@ php -r '
     $pdo->exec("SET FOREIGN_KEY_CHECKS = 0");
     foreach ($pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN) as $t) { $pdo->exec("DROP TABLE `$t`"); }
 '
-PORTAIL_ADMIN_MOT_DE_PASSE="$mot_de_passe" php "$portail/bin/console" install --admin eric --association 'Essai OIDC' --modules stock,messagerie >/dev/null
+PORTAIL_ADMIN_MOT_DE_PASSE="$mot_de_passe" php "$portail/bin/console" install --admin eric --environnement production --association 'Essai OIDC' --modules stock,messagerie >/dev/null
 php -r '
     $pdo = new PDO(getenv("PORTAIL_DB_DSN"), getenv("PORTAIL_DB_UTILISATEUR"), getenv("PORTAIL_DB_MOT_DE_PASSE"));
     $h = password_hash($argv[1], PASSWORD_DEFAULT);
