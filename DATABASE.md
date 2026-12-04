@@ -400,12 +400,12 @@ id, identifiant VARCHAR(50) UNIQUE, email VARCHAR(255) NULL UNIQUE, nom_affiche 
 *Créée par `core/0003_sessions_connexions` (phase 3, ADR 0015).*
 id, jeton_hash CHAR(64) UNIQUE (SHA-256 du jeton du cookie, jamais le jeton lui-même), utilisateur_id FK `ON DELETE CASCADE`, jeton_csrf CHAR(64), donnees JSON NULL (messages flash), cree_le, derniere_activite_le (réécrite au plus toutes les 5 minutes), revoquee_le NULL, agent VARCHAR(255) NULL.
 
-### `jetons_reinitialisation` *(évolution, quand le SMTP sera configuré)*
-id, utilisateur_id FK, jeton_hash CHAR(64), expire_le, utilise_le NULL. Non créée : en phase 3, l'oubli de mot de passe passe par un mot de passe provisoire attribué par l'administrateur.
+### `jetons_reinitialisation` *(prévue en phase 61, `docs/specifications/mot-de-passe-oublie.md` §7)*
+id, utilisateur_id FK `ON DELETE CASCADE`, nature ENUM('reinitialisation','invitation'), jeton_hash CHAR(64) UNIQUE (SHA-256, jamais le jeton), cree_le, expire_le (1 heure ; 7 jours pour une invitation), utilise_le NULL, annule_le NULL, ip VARBINARY(16) NULL. Index (utilisateur_id, nature, cree_le). Un seul jeton actif par compte et par nature. Purge > 30 jours (tâche `core.jetons.purger`) ; l'anonymisation d'un compte annule ses jetons.
 
 ### `tentatives_connexion`
 *Créée par `core/0003_sessions_connexions` (phase 3).*
-id, identifiant VARCHAR(50) (minuscules), ip VARBINARY(16), reussie TINYINT(1), le DATETIME. Index (identifiant, le) et (ip, le). Purge > 30 jours (tâche planifiée, phase 4).
+id, identifiant VARCHAR(50) (minuscules), ip VARBINARY(16), reussie TINYINT(1), le DATETIME. Index (identifiant, le) et (ip, le). Purge > 30 jours (tâche planifiée, phase 4). Phase 61 (prévue) : colonne `nature` ENUM('connexion','reinitialisation') DEFAULT 'connexion', pour compter à part les demandes de lien.
 
 ### `jetons_api` *(évolution)*
 id, utilisateur_id FK, libelle, jeton_hash CHAR(64), dernier_usage_le, expire_le NULL, revoque_le NULL.

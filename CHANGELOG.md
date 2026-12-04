@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 60 — Spécification du mot de passe oublié et des invitations (documentation)
+- `docs/specifications/mot-de-passe-oublie.md` : lien « Mot de passe oublié » par courriel (identifiant ou adresse, 1 heure, usage unique, connexion directe, administrateurs compris), alerte sans lien à chaque changement de mot de passe, invitation des nouveaux comptes (7 jours) ; le mot de passe provisoire reste disponible.
+- ADR 0044 (liens à usage unique envoyés par courriel).
+- `ROADMAP.md` : jalon 13, phases 60 à 62 ; `SPECIFICATION.md §17`, `SECURITY.md §1`, `DATABASE.md` (`jetons_reinitialisation`, `tentatives_connexion.nature`), `ARCHITECTURE.md §1`.
+
 ### Phase 57 — Spécification de l'environnement du portail (documentation)
 - `docs/specifications/environnements.md` : chaque portail déclare dans `var/config.php` s'il est la production ou une copie d'essai (pré-production, recette, qualification, développement) ; garde des effets dans le noyau (courriels redirigés, Paheko et Talk retenus, documents « SPÉCIMEN », pages non indexées) ; bandeau de couleur hors production ; déclaration unique à l'écran de mise à jour pour les portails existants, avec un message d'information ; mode d'exécution `app.env` conservé et renommé `ModeExecution`.
 - ADR 0043 (environnement du portail).
