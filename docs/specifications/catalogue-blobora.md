@@ -1,6 +1,6 @@
 # Gestion du catalogue — modules réservés à certains environnements, publication et revue
 
-État : **décisions d'Eric du 04/12/2026 intégrées (§2) ; à valider dans la pull request de la phase 63**. Composants : **noyau** (§3, §5, §6) et nouveau module officiel **non distribué** `catalogue_blobora`, affiché « Gestion du catalogue » (§4). ADR : **0045** (modules réservés à certains environnements), **0046** (contresignature des modules d'autres auteurs), **0047** (publication du catalogue depuis le portail).
+État : **validée par Eric le 04/12/2026** (décisions §2 et précisions §12, PR #76). Composants : **noyau** (§3, §5, §6) et nouveau module officiel **non distribué** `catalogue_blobora`, affiché « Gestion du catalogue » (§4). ADR : **0045** (modules réservés à certains environnements), **0046** (contresignature des modules d'autres auteurs), **0047** (publication du catalogue depuis le portail).
 
 Dépend de l'environnement du portail (`docs/specifications/environnements.md`, phases 58 et 59, PR #73 et #74) et des mises à jour depuis l'interface (`docs/specifications/mises-a-jour.md`, jalon 9).
 
@@ -32,7 +32,7 @@ Dépend de l'environnement du portail (`docs/specifications/environnements.md`, 
 | Usage automatique | Une phrase secrète mémorisée ne sert **automatiquement** qu'au **renouvellement** et à sa publication. Publier une version, contresigner ou retirer une version demandent toujours le mot de passe du portail | 04/12 |
 | Renouvellement | Tâche quotidienne, à partir de **10 jours** avant l'expiration (§4.5) | 04/12 |
 | Rappel | **« À faire » sur l'accueil** seulement, pas de courriel | 04/12 (Eric) |
-| Accès SFTP et GitHub | Clé SSH dédiée (plutôt qu'un mot de passe), empreinte de l'hôte vérifiée ; jeton GitHub limité au dépôt `Blobora-Portal` | choix technique, à valider dans la PR |
+| Accès SFTP et GitHub | Clé SSH dédiée (plutôt qu'un mot de passe), empreinte de l'hôte vérifiée ; jeton GitHub limité au dépôt `Blobora-Portal` | 04/12 (Eric) |
 
 ---
 
@@ -370,8 +370,8 @@ Fichiers : `var/cles/catalogue_blobora/` (clés et secrets, `600`), `var/catalog
 
 Aucune question fonctionnelle. Décisions d'Eric du 04/12/2026 : clé du projet jamais sur une archive tierce, clé de revue livrée dans `noyau.json`, deux signatures, publication automatique dès la V1, effet `PUBLICATION_CATALOGUE`, clés et accès saisis par défaut et mémorisés en option, module disponible partout sauf en production, rappel par « À faire » seulement.
 
-Points à valider dans la PR :
+Précisions validées par Eric le 04/12/2026 dans la PR #76 :
 
-- **Interprétation de « la clé n'est pas enregistrée par défaut »** : le fichier de clé **chiffré** est gardé une fois importé, et c'est sa **phrase secrète** qui est demandée à chaque fois tant que l'option n'est pas cochée (§4.2). L'autre lecture (réimporter le fichier à chaque usage) est possible mais plus lourde.
-- **Format de la double signature** : champ `revues` ajouté au format 1 plutôt qu'un format 2 (§6.2), pour que les portails déjà installés acceptent les archives contresignées.
-- **Accès SFTP par clé SSH** dédiée et **jeton GitHub** limité au dépôt (§4.2).
+- le fichier de clé **chiffré** est gardé une fois importé ; c'est sa **phrase secrète** qui est demandée à chaque usage tant que l'option « Mémoriser » n'est pas cochée (§4.2) ;
+- la double signature passe par un champ `revues` ajouté au format 1 de `signature.json`, lisible par les portails déjà installés (§6.2) ;
+- accès SFTP par clé SSH dédiée avec empreinte d'hôte vérifiée, jeton GitHub limité au dépôt (§4.2).
