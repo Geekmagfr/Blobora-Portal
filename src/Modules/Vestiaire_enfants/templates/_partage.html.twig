@@ -1,0 +1,12 @@
+{# Bloc « Partager » : QR code, lien court, copie, étiquette. Paramètres : lien, titre, etiquette (adresse de l'étiquette). #}
+<section class="carte" aria-labelledby="titre-partager" id="partager">
+    <h2 id="titre-partager">{{ t('vestiaire_enfants.partage.titre') }}</h2>
+    <figure class="qr-fiche">
+        {{ qr(lien, 160, t('vestiaire_enfants.partage.qr_de', {titre: titre})) }}
+        <figcaption class="note">{{ t('vestiaire_enfants.partage.legende') }}</figcaption>
+    </figure>
+    <p class="code-copiable"><code>{{ lien }}</code></p>
+    <div class="actions">
+        <a class="bouton bouton--secondaire" href="{{ etiquette }}"><span aria-hidden="true">▣</span> {{ t('vestiaire_enfants.partage.etiquette') }}</a>
+    </div>
+</section>

@@ -15,7 +15,7 @@ final class Manifeste
     public const CONTRATS_ACCEPTES = [1];
 
     /** Identifiants des modules officiels existants et annoncés : refusés pour un module tiers (ADR 0037). */
-    public const IDENTIFIANTS_RESERVES = ['core', 'stock', 'caisse', 'adherents', 'messagerie', 'aide', 'dons', 'vetement'];
+    public const IDENTIFIANTS_RESERVES = ['core', 'stock', 'caisse', 'adherents', 'messagerie', 'aide', 'dons', 'vestiaire_enfants'];
 
     /**
      * @param array<string, string> $dependances autres modules requis : id => contrainte

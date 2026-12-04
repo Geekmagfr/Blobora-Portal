@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ v ? t('vestiaire_enfants.vetements.modifier', {titre: titre}) : t('vestiaire_enfants.vetements.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ v ? '/vestiaire-enfants/vetements/' ~ v.code : '/vestiaire-enfants/vetements' }}">← {{ v ? titre : t('vestiaire_enfants.vetements.titre') }}</a></p>
+<h1>{{ v ? t('vestiaire_enfants.vetements.modifier', {titre: titre}) : t('vestiaire_enfants.vetements.nouveau') }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+{% if enfants is empty or listes.categorie is empty %}
+    <p class="alerte alerte--alerte">{{ t('vestiaire_enfants.vetements.prerequis') }}{% if peut('vestiaire_enfants.gerer') %} <a href="/admin/vestiaire-enfants">{{ t('vestiaire_enfants.navigation.reglages') }}</a>{% endif %}</p>
+{% endif %}
+
+{% set options_enfants = [{valeur: '', libelle: 'vestiaire_enfants.vetements.choisir_enfant'}] %}
+{% for e in enfants %}{% set options_enfants = options_enfants|merge([{valeur: e.id ~ '', libelle: e.prenom}]) %}{% endfor %}
+{% set options_foyers = [{valeur: '', libelle: 'vestiaire_enfants.foyers.aucun'}] %}
+{% for id, f in foyers %}{% if f.actif or valeurs.proprietaire_id == id ~ '' or valeurs.localisation_id == id ~ '' %}{% set options_foyers = options_foyers|merge([{valeur: id ~ '', libelle: f.nom}]) %}{% endif %}{% endfor %}
+
+<form method="post" action="{{ v ? '/vestiaire-enfants/vetements/' ~ v.code : '/vestiaire-enfants/vetements' }}" enctype="multipart/form-data" class="carte formulaire-fiche">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if v %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'vestiaire_enfants.vetements.champs.nom', aide: 'vestiaire_enfants.vetements.aide.nom', valeur: valeurs.nom ?? '', erreur: erreurs.nom ?? null, requis: false, attributs: {maxlength: 80}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'enfant_id', libelle: 'vestiaire_enfants.vetements.champs.enfant_id', type: 'select', options: options_enfants, valeur: valeurs.enfant_id ?? '', erreur: erreurs.enfant_id ?? null} only %}
+    <div class="champ{{ erreurs.categorie_id is defined ? ' champ--erreur' : '' }}">
+        <label for="champ-categorie_id">{{ t('vestiaire_enfants.vetements.champs.categorie_id') }} <span aria-hidden="true">*</span></label>
+        <select id="champ-categorie_id" name="categorie_id" required{% if erreurs.categorie_id is defined %} aria-invalid="true" aria-describedby="champ-categorie_id-erreur"{% endif %}>
+            <option value="">{{ t('vestiaire_enfants.vetements.choisir_valeur') }}</option>
+            {% for x in listes.categorie %}<option value="{{ x.id }}"{% if valeurs.categorie_id == x.id ~ '' %} selected{% endif %}>{{ x.libelle }} — {{ t('vestiaire_enfants.listes.grilles.' ~ x.grille) }}</option>{% endfor %}
+        </select>
+        {% if erreurs.categorie_id is defined %}<p class="champ__erreur" id="champ-categorie_id-erreur">{{ t(erreurs.categorie_id) }}</p>{% endif %}
+    </div>
+    <div class="champ{{ erreurs.taille_id is defined ? ' champ--erreur' : '' }}">
+        <label for="champ-taille_id">{{ t('vestiaire_enfants.vetements.champs.taille_id') }}</label>
+        <select id="champ-taille_id" name="taille_id" aria-describedby="champ-taille_id-aide{{ erreurs.taille_id is defined ? ' champ-taille_id-erreur' : '' }}">
+            <option value="">{{ t('vestiaire_enfants.vetements.sans_taille') }}</option>
+            {% for grille in ['vetements', 'pointures'] %}
+                <optgroup label="{{ t('vestiaire_enfants.listes.grilles.' ~ grille) }}">
+                    {% for x in listes.taille %}{% if x.grille == grille %}<option value="{{ x.id }}"{% if valeurs.taille_id == x.id ~ '' %} selected{% endif %}>{{ x.libelle }}</option>{% endif %}{% endfor %}
+                </optgroup>
+            {% endfor %}
+        </select>
+        <p class="champ__aide" id="champ-taille_id-aide">{{ t('vestiaire_enfants.vetements.aide.taille') }}</p>
+        {% if erreurs.taille_id is defined %}<p class="champ__erreur" id="champ-taille_id-erreur">{{ t(erreurs.taille_id) }}</p>{% endif %}
+    </div>
+    {% for nom in ['age', 'marque', 'couleur', 'etat'] %}
+        {% set options = [{valeur: '', libelle: 'vestiaire_enfants.vetements.non_renseigne'}] %}
+        {% for x in listes[nom] %}{% set options = options|merge([{valeur: x.id ~ '', libelle: x.libelle}]) %}{% endfor %}
+        {% include 'composants/champ.html.twig' with {nom: nom ~ '_id', libelle: 'vestiaire_enfants.vetements.champs.' ~ nom ~ '_id', type: 'select', options: options, valeur: valeurs[nom ~ '_id'] ?? '', erreur: erreurs[nom ~ '_id'] ?? null, requis: false} only %}
+    {% endfor %}
+    {% include 'composants/champ.html.twig' with {nom: 'proprietaire_id', libelle: 'vestiaire_enfants.vetements.champs.proprietaire_id', type: 'select', options: options_foyers, valeur: valeurs.proprietaire_id ?? '', erreur: erreurs.proprietaire_id ?? null, requis: false} only %}
+    {% if prete %}
+        <p class="note">{{ t('vestiaire_enfants.vetements.aide.localisation_pret') }}</p>
+    {% else %}
+        {% include 'composants/champ.html.twig' with {nom: 'localisation_id', libelle: 'vestiaire_enfants.vetements.champs.localisation_id', aide: 'vestiaire_enfants.vetements.aide.localisation', type: 'select', options: options_foyers, valeur: valeurs.localisation_id ?? '', erreur: erreurs.localisation_id ?? null, requis: false} only %}
+    {% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'description', libelle: 'vestiaire_enfants.vetements.champs.description', type: 'textarea', valeur: valeurs.description ?? '', erreur: erreurs.description ?? null, requis: false, attributs: {maxlength: 2000}} only %}
+    <div class="champ">
+        <label for="champ-photo">{{ t('vestiaire_enfants.vetements.champs.photo') }}</label>
+        {% if photo %}<p><img src="/media/{{ photo }}/miniature" alt="{{ t('vestiaire_enfants.vetements.photo_actuelle') }}" width="120" height="120"></p>{% endif %}
+        <input id="champ-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-describedby="champ-photo-aide">
+        <p class="champ__aide" id="champ-photo-aide">{{ t(photo ? 'vestiaire_enfants.vetements.aide.photo_remplacer' : 'vestiaire_enfants.vetements.aide.photo', {maximum: taille_max_mo}) }}</p>
+    </div>
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+        {% if not v %}<button type="submit" class="bouton bouton--secondaire" name="encore" value="1"><span aria-hidden="true">＋</span> {{ t('vestiaire_enfants.vetements.enregistrer_encore') }}</button>{% endif %}
+    </div>
+</form>
+{% if v and photo %}
+    <form method="post" action="/vestiaire-enfants/vetements/{{ v.code }}/photo/retirer">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✕</span> {{ t('vestiaire_enfants.vetements.retirer_photo') }}</button>
+    </form>
+{% endif %}
+{% endblock %}

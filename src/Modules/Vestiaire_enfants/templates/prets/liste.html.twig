@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.prets.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('vestiaire_enfants.prets.titre') }}</h1>
+    {% if peut('vestiaire_enfants.preter') %}<a class="bouton" href="/vestiaire-enfants/vetements"><span aria-hidden="true">🤝</span> {{ t('vestiaire_enfants.prets.nouveau') }}</a>{% endif %}
+</div>
+<nav class="onglets" aria-label="{{ t('vestiaire_enfants.prets.titre') }}">
+    {% for f in ['tous', 'en_retard', 'a_valider'] %}
+        <a href="/vestiaire-enfants/prets{{ f != 'tous' ? '?filtre=' ~ f : '' }}"{% if filtre == f %} aria-current="page"{% endif %}>{{ t('vestiaire_enfants.prets.onglets.' ~ f, {nombre: compteurs[f]}) }}</a>
+    {% endfor %}
+</nav>
+{% if lots is empty %}
+    <p class="note">{{ t('vestiaire_enfants.prets.aucun') }}</p>
+{% else %}
+    <ul class="liste-fiches">
+        {% for l in lots %}
+            <li class="carte">
+                <p><a href="/vestiaire-enfants/prets/{{ l.lot }}"><strong>{{ t('vestiaire_enfants.prets.resume', {nombre: l.prets|length}) }}</strong></a>
+                    {{ t('vestiaire_enfants.prets.vers') }} {% include '@vestiaire_enfants/_foyer.html.twig' with {id: l.emprunteur_id, foyers: foyers} only %}
+                    {% if l.preteur_id %}{{ t('vestiaire_enfants.prets.depuis') }} {% include '@vestiaire_enfants/_foyer.html.twig' with {id: l.preteur_id, foyers: foyers} only %}{% endif %}</p>
+                <p class="note">{{ t('vestiaire_enfants.prets.prete_le', {date: (l.prete_le ~ ' UTC')|date('d/m/Y')}) }}{% if l.retour_prevu %} · {{ t('vestiaire_enfants.prets.retour_le', {date: l.retour_prevu|date('d/m/Y')}) }}{% endif %}
+                    {% if l.en_retard %}<span class="pastille pastille--alerte">{{ t('vestiaire_enfants.prets.en_retard') }}</span>{% endif %}
+                    {% if l.signales > 0 %}<span class="pastille pastille--info">{{ t('vestiaire_enfants.prets.signales', {nombre: l.signales}) }}</span>{% endif %}</p>
+                <ul class="liste-simple">{% for p in l.prets %}<li><a href="/vestiaire-enfants/vetements/{{ p.vetement_code }}">{{ p.vetement_nom ?: p.categorie }}</a> <span class="note">{{ p.enfant_prenom }}</span></li>{% endfor %}</ul>
+                {% if l.commentaire %}<p class="note">{{ l.commentaire }}</p>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

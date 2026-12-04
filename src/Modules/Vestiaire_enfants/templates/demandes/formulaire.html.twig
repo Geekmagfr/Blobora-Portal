@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.demandes.nouvelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/vestiaire-enfants/vetements">← {{ t('vestiaire_enfants.vetements.titre') }}</a></p>
+<h1>{{ t('vestiaire_enfants.demandes.nouvelle') }}</h1>
+{% if erreur %}<p class="alerte alerte--erreur" role="alert">{{ t(erreur.cleMessage, erreur.parametres) }}</p>{% endif %}
+{% if not foyer %}
+    <p class="alerte alerte--alerte">{{ t('vestiaire_enfants.demandes.erreurs.sans_foyer') }}</p>
+{% elseif vetements is empty %}
+    <p class="note">{{ t('vestiaire_enfants.demandes.choisir_d_abord') }}</p>
+    <p><a class="bouton" href="/vestiaire-enfants/vetements"><span aria-hidden="true">👕</span> {{ t('vestiaire_enfants.vetements.titre') }}</a></p>
+{% else %}
+    <form method="post" action="/vestiaire-enfants/demandes" class="carte formulaire-fiche">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <fieldset>
+            <legend>{{ t('vestiaire_enfants.demandes.vetements_demandes') }}</legend>
+            <ul class="liste-objets">
+                {% for v in vetements %}{% include '@vestiaire_enfants/_vetement_ligne.html.twig' with {v: v, miniatures: miniatures, foyers: foyers, aujourdhui: aujourdhui, case: 'v[]', coche: v.code in coches} only %}{% endfor %}
+            </ul>
+        </fieldset>
+        {% include 'composants/champ.html.twig' with {nom: 'date_souhaitee', libelle: 'vestiaire_enfants.demandes.champs.date_souhaitee', type: 'date', valeur: saisie.date_souhaitee ?? '', requis: false, attributs: {min: aujourdhui}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'message', libelle: 'vestiaire_enfants.demandes.champs.message', aide: 'vestiaire_enfants.demandes.aide.message', type: 'textarea', lignes: 3, valeur: saisie.message ?? '', requis: false, attributs: {maxlength: 500}} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">🙋</span> {{ t('vestiaire_enfants.demandes.envoyer') }}</button>
+        <p class="note">{{ t('vestiaire_enfants.demandes.aide.destinataires') }}</p>
+    </form>
+{% endif %}
+{% endblock %}

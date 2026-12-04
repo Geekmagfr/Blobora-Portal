@@ -1,0 +1,8 @@
+<p>{{ t('vestiaire_enfants.tuile.vetements', {nombre: donnees.actifs}) }}</p>
+<ul class="widget-liste">
+    {% if donnees.chez_moi is not null %}<li><a href="/vestiaire-enfants/vetements?ou=chez_moi">{{ t('vestiaire_enfants.tuile.chez_moi', {nombre: donnees.chez_moi}) }}</a></li>
+    <li><a href="/vestiaire-enfants/vetements?ou=ailleurs">{{ t('vestiaire_enfants.tuile.ailleurs', {nombre: donnees.actifs - donnees.chez_moi}) }}</a></li>{% endif %}
+    {% if donnees.prets > 0 %}<li><a href="/vestiaire-enfants/prets">{{ t('vestiaire_enfants.tuile.prets', {nombre: donnees.prets}) }}</a></li>{% endif %}
+    {% if donnees.retards > 0 %}<li><a href="/vestiaire-enfants/prets?filtre=en_retard">{{ t('vestiaire_enfants.tuile.retards', {nombre: donnees.retards}) }}</a></li>{% endif %}
+</ul>
+{% if peut('vestiaire_enfants.creer') %}<p><a class="bouton bouton--secondaire" href="/vestiaire-enfants/vetements/nouveau"><span aria-hidden="true">＋</span> {{ t('vestiaire_enfants.actions_rapides.vetement') }}</a></p>{% endif %}

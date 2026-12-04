@@ -1,0 +1,11 @@
+{% extends 'public/base.html.twig' %}
+
+{% block titre %}{{ g.nom }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/public/vestiaire-enfants/{{ type }}s"><span aria-hidden="true">←</span> {{ t('vestiaire_enfants.regroupements.titres.' ~ type) }}</a></p>
+<h1>{{ g.nom }}</h1>
+{% if photo %}<p><img class="photo-fiche" src="/public/vestiaire-enfants/{{ type }}s/{{ g.code }}/photo" alt="{{ t('vestiaire_enfants.vetements.photo_de', {titre: g.nom}) }}" width="400" height="300"></p>{% endif %}
+{% if g.description %}<p class="texte-libre">{{ g.description|nl2br }}</p>{% endif %}
+{% if fiches is not empty %}<ul class="catalogue">{% for f in fiches %}{% include '@vestiaire_enfants/public/_carte.html.twig' with {f: f} only %}{% endfor %}</ul>{% endif %}
+{% endblock %}

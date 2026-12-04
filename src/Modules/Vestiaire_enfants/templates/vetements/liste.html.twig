@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.vetements.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('vestiaire_enfants.vetements.titre') }}</h1>
+    {% if peut('vestiaire_enfants.creer') %}<a class="bouton" href="/vestiaire-enfants/vetements/nouveau"><span aria-hidden="true">＋</span> {{ t('vestiaire_enfants.vetements.nouveau') }}</a>{% endif %}
+</div>
+
+<nav class="onglets" aria-label="{{ t('vestiaire_enfants.vetements.statut') }}">
+    {% for s in ['actif', 'perdu', 'archive', 'tous'] %}
+        <a href="/vestiaire-enfants/vetements?statut={{ s }}{{ filtres.q ? '&q=' ~ filtres.q|url_encode : '' }}"{% if (filtres.statut ?: 'actif') == s %} aria-current="page"{% endif %}>{{ t('vestiaire_enfants.vetements.onglets.' ~ s) }}</a>
+    {% endfor %}
+</nav>
+
+<form method="get" action="/vestiaire-enfants/vetements" class="recherche" role="search">
+    <label for="recherche-q" class="visuellement-cache">{{ t('vestiaire_enfants.vetements.recherche.libelle') }}</label>
+    <input id="recherche-q" name="q" type="search" value="{{ filtres.q }}" placeholder="{{ t('vestiaire_enfants.vetements.recherche.exemple') }}" autocomplete="off">
+    {% for nom in ['enfant', 'categorie', 'taille', 'proprietaire', 'localisation', 'couleur', 'pret', 'ensemble', 'lot', 'statut', 'ou'] %}{% if filtres[nom] %}<input type="hidden" name="{{ nom }}" value="{{ filtres[nom] }}">{% endif %}{% endfor %}
+    <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('vestiaire_enfants.vetements.recherche.chercher') }}</button>
+</form>
+
+<details class="carte filtres-objets"{% if filtres_actifs > 0 %} open{% endif %}>
+    <summary>{{ t('vestiaire_enfants.vetements.filtres.titre') }}{% if filtres_actifs > 0 %} ({{ filtres_actifs }}){% endif %}</summary>
+    <form method="get" action="/vestiaire-enfants/vetements" class="filtres">
+        {% if filtres.q %}<input type="hidden" name="q" value="{{ filtres.q }}">{% endif %}
+        {% if filtres.statut %}<input type="hidden" name="statut" value="{{ filtres.statut }}">{% endif %}
+        {% if foyer %}
+            <div class="champ">
+                <label for="filtre-ou">{{ t('vestiaire_enfants.vetements.filtres.ou') }}</label>
+                <select id="filtre-ou" name="ou"><option value="">{{ t('vestiaire_enfants.vetements.filtres.partout') }}</option>
+                    {% for o in ['chez_moi', 'ailleurs'] %}<option value="{{ o }}"{% if filtres.ou == o %} selected{% endif %}>{{ t('vestiaire_enfants.vetements.filtres.' ~ o) }}</option>{% endfor %}</select>
+            </div>
+        {% endif %}
+        <div class="champ">
+            <label for="filtre-enfant">{{ t('vestiaire_enfants.vetements.champs.enfant_id') }}</label>
+            <select id="filtre-enfant" name="enfant"><option value="">{{ t('vestiaire_enfants.vetements.filtres.tous') }}</option>{% for e in enfants %}<option value="{{ e.id }}"{% if filtres.enfant == e.id ~ '' %} selected{% endif %}>{{ e.prenom }}</option>{% endfor %}</select>
+        </div>
+        {% for nom in ['categorie', 'taille', 'couleur'] %}
+            <div class="champ">
+                <label for="filtre-{{ nom }}">{{ t('vestiaire_enfants.vetements.champs.' ~ nom ~ '_id') }}</label>
+                <select id="filtre-{{ nom }}" name="{{ nom }}"><option value="">{{ t('vestiaire_enfants.vetements.filtres.tous') }}</option>{% for x in listes[nom] %}<option value="{{ x.id }}"{% if filtres[nom] == x.id ~ '' %} selected{% endif %}>{{ x.libelle }}{% if nom == 'taille' %} ({{ t('vestiaire_enfants.listes.grilles.' ~ x.grille) }}){% endif %}</option>{% endfor %}</select>
+            </div>
+        {% endfor %}
+        {% for nom in ['proprietaire', 'localisation'] %}
+            <div class="champ">
+                <label for="filtre-{{ nom }}">{{ t('vestiaire_enfants.vetements.champs.' ~ nom ~ '_id') }}</label>
+                <select id="filtre-{{ nom }}" name="{{ nom }}"><option value="">{{ t('vestiaire_enfants.vetements.filtres.tous') }}</option>{% for id, f in foyers %}<option value="{{ id }}"{% if filtres[nom] == id ~ '' %} selected{% endif %}>{{ f.nom }}</option>{% endfor %}</select>
+            </div>
+        {% endfor %}
+        <div class="champ">
+            <label for="filtre-pret">{{ t('vestiaire_enfants.vetements.filtres.pret') }}</label>
+            <select id="filtre-pret" name="pret"><option value="">{{ t('vestiaire_enfants.vetements.filtres.tous') }}</option>{% for p in ['en_cours', 'en_retard'] %}<option value="{{ p }}"{% if filtres.pret == p %} selected{% endif %}>{{ t('vestiaire_enfants.vetements.filtres.prets.' ~ p) }}</option>{% endfor %}</select>
+        </div>
+        {% for nom, liste in {ensemble: ensembles, lot: lots} %}
+            <div class="champ">
+                <label for="filtre-{{ nom }}">{{ t('vestiaire_enfants.regroupements.types.' ~ nom) }}</label>
+                <select id="filtre-{{ nom }}" name="{{ nom }}"><option value="">{{ t('vestiaire_enfants.vetements.filtres.tous') }}</option>{% for g in liste %}<option value="{{ g.id }}"{% if filtres[nom] == g.id ~ '' %} selected{% endif %}>{{ g.nom }}</option>{% endfor %}</select>
+            </div>
+        {% endfor %}
+        <div class="actions">
+            <button type="submit" class="bouton"><span aria-hidden="true">⚲</span> {{ t('vestiaire_enfants.vetements.filtres.appliquer') }}</button>
+            <a class="bouton bouton--secondaire" href="/vestiaire-enfants/vetements">{{ t('vestiaire_enfants.vetements.filtres.effacer') }}</a>
+        </div>
+    </form>
+</details>
+
+<p class="note" role="status">{{ t('vestiaire_enfants.vetements.total', {nombre: total}) }}</p>
+{% if lignes is empty %}
+    <p class="note">{{ filtres_actifs > 0 or filtres.q ? t('vestiaire_enfants.vetements.aucun_resultat') : t('vestiaire_enfants.vetements.aucun') }}</p>
+{% else %}
+    <form method="get" action="/vestiaire-enfants/prets/nouveau" id="selection">
+        <ul class="liste-objets">
+            {% for v in lignes %}{% include '@vestiaire_enfants/_vetement_ligne.html.twig' with {v: v, miniatures: miniatures, foyers: foyers, aujourdhui: aujourdhui, case: (peut('vestiaire_enfants.preter') or peut('vestiaire_enfants.demander') or peut('vestiaire_enfants.modifier')) and v.statut == 'actif' ? 'v[]' : false} only %}{% endfor %}
+        </ul>
+        {% if peut('vestiaire_enfants.preter') or peut('vestiaire_enfants.demander') or peut('vestiaire_enfants.modifier') %}
+            <div class="actions actions--collantes">
+                <span class="note">{{ t('vestiaire_enfants.vetements.selection') }}</span>
+                {% if peut('vestiaire_enfants.preter') %}<button type="submit" class="bouton" formaction="/vestiaire-enfants/prets/nouveau"><span aria-hidden="true">🤝</span> {{ t('vestiaire_enfants.vetements.actions.preter_selection') }}</button>{% endif %}
+                {% if peut('vestiaire_enfants.demander') and foyer %}<button type="submit" class="bouton bouton--secondaire" formaction="/vestiaire-enfants/demandes/nouvelle"><span aria-hidden="true">🙋</span> {{ t('vestiaire_enfants.vetements.actions.demander') }}</button>{% endif %}
+                {% if peut('vestiaire_enfants.modifier') %}<button type="submit" class="bouton bouton--secondaire" formaction="/vestiaire-enfants/regrouper"><span aria-hidden="true">🧩</span> {{ t('vestiaire_enfants.vetements.actions.regrouper') }}</button>{% endif %}
+            </div>
+        {% endif %}
+    </form>
+    {% if pages > 1 %}
+        <nav class="pagination" aria-label="{{ t('vestiaire_enfants.vetements.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="/vestiaire-enfants/vetements?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="/vestiaire-enfants/vetements?{{ requete_filtres }}{{ requete_filtres ? '&amp;' : '' }}page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% if corbeille > 0 and peut('core.corbeille.gerer') %}<p><a href="/corbeille">{{ t('vestiaire_enfants.accueil.corbeille', {nombre: corbeille}) }}</a></p>{% endif %}
+{% endblock %}

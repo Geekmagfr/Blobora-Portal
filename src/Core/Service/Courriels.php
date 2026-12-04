@@ -43,7 +43,7 @@ final class Courriels
     }
 
     /**
-     * @param string $origine code préfixé par le composant (« vetement.pret.retard »)
+     * @param string $origine code préfixé par le composant (« vestiaire_enfants.pret.retard »)
      *
      * @return bool vrai si le courriel est programmé
      */

@@ -1,0 +1,13 @@
+{% extends 'public/base.html.twig' %}
+
+{% block titre %}{{ fiche.titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/public/vestiaire-enfants"><span aria-hidden="true">←</span> {{ t('vestiaire_enfants.public.retour') }}</a></p>
+<h1>{{ fiche.titre }}</h1>
+{% if fiche.photo %}<p><img class="photo-fiche" src="/public/vestiaire-enfants/vetements/{{ fiche.code }}/photo" alt="{{ t('vestiaire_enfants.vetements.photo_de', {titre: fiche.titre}) }}" width="400" height="400"></p>{% endif %}
+<dl class="consultation">
+    {% if fiche.taille %}<div><dt>{{ t('vestiaire_enfants.vetements.champs.taille_id') }}</dt><dd>{{ fiche.taille }}</dd></div>{% endif %}
+    {% if fiche.couleur %}<div><dt>{{ t('vestiaire_enfants.vetements.champs.couleur_id') }}</dt><dd>{{ fiche.couleur }}</dd></div>{% endif %}
+</dl>
+{% endblock %}

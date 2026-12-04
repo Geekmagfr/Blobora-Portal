@@ -1,6 +1,0 @@
-{# En-tête commun à la fiche et à l'historique. Paramètres : v, titre, onglet. #}
-<p><a href="/garde-robe/vetements">← {{ t('vetement.vetements.titre') }}</a></p>
-<nav class="onglets" aria-label="{{ t('vetement.vetements.onglets.titre') }}">
-    <a href="/garde-robe/vetements/{{ v.code }}"{% if onglet == 'fiche' %} aria-current="page"{% endif %}>{{ t('vetement.vetements.onglets.fiche') }}</a>
-    <a href="/garde-robe/vetements/{{ v.code }}/historique"{% if onglet == 'historique' %} aria-current="page"{% endif %}>{{ t('vetement.vetements.onglets.historique') }}</a>
-</nav>

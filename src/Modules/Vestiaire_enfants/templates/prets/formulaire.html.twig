@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vestiaire_enfants.prets.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ depuis ? '/vestiaire-enfants/' ~ depuis.type ~ 's/' ~ depuis.code : '/vestiaire-enfants/vetements' }}">← {{ depuis ? depuis.nom : t('vestiaire_enfants.vetements.titre') }}</a></p>
+<h1>{{ depuis ? t('vestiaire_enfants.prets.preter_regroupement', {nom: depuis.nom}) : t('vestiaire_enfants.prets.nouveau') }}</h1>
+{% if erreur %}<p class="alerte alerte--erreur" role="alert">{{ t(erreur.cleMessage, erreur.parametres) }}</p>{% endif %}
+{% if vetements is empty %}
+    <p class="note">{{ t('vestiaire_enfants.prets.choisir_d_abord') }}</p>
+    <p><a class="bouton" href="/vestiaire-enfants/vetements"><span aria-hidden="true">👕</span> {{ t('vestiaire_enfants.vetements.titre') }}</a></p>
+{% else %}
+    {% set options = [{valeur: '', libelle: 'vestiaire_enfants.prets.choisir_emprunteur'}] %}
+    {% for id, f in foyers %}{% if f.actif %}{% set options = options|merge([{valeur: id ~ '', libelle: f.nom}]) %}{% endif %}{% endfor %}
+    <form method="post" action="/vestiaire-enfants/prets" class="carte formulaire-fiche">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <fieldset>
+            <legend>{{ t('vestiaire_enfants.prets.vetements_a_preter') }}</legend>
+            <ul class="liste-objets">
+                {% for v in vetements %}{% include '@vestiaire_enfants/_vetement_ligne.html.twig' with {v: v, miniatures: miniatures, foyers: foyers, aujourdhui: aujourdhui, case: 'v[]', coche: v.code in coches} only %}{% endfor %}
+            </ul>
+        </fieldset>
+        {% include 'composants/champ.html.twig' with {nom: 'emprunteur', libelle: 'vestiaire_enfants.prets.champs.emprunteur', aide: 'vestiaire_enfants.prets.aide.emprunteur', type: 'select', options: options, valeur: saisie.emprunteur ?? ''} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'retour_prevu', libelle: 'vestiaire_enfants.prets.champs.retour_prevu', type: 'date', valeur: saisie.retour_prevu ?? '', requis: false} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'vestiaire_enfants.prets.champs.commentaire', type: 'textarea', lignes: 2, valeur: saisie.commentaire ?? '', requis: false, attributs: {maxlength: 500}} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">🤝</span> {{ t('vestiaire_enfants.prets.actions.preter') }}</button>
+    </form>
+{% endif %}
+{% endblock %}
