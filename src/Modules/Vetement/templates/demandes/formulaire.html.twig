@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vetement.demandes.nouvelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/garde-robe/vetements">← {{ t('vetement.vetements.titre') }}</a></p>
+<h1>{{ t('vetement.demandes.nouvelle') }}</h1>
+{% if erreur %}<p class="alerte alerte--erreur" role="alert">{{ t(erreur.cleMessage, erreur.parametres) }}</p>{% endif %}
+{% if not foyer %}
+    <p class="alerte alerte--alerte">{{ t('vetement.demandes.erreurs.sans_foyer') }}</p>
+{% elseif vetements is empty %}
+    <p class="note">{{ t('vetement.demandes.choisir_d_abord') }}</p>
+    <p><a class="bouton" href="/garde-robe/vetements"><span aria-hidden="true">👕</span> {{ t('vetement.vetements.titre') }}</a></p>
+{% else %}
+    <form method="post" action="/garde-robe/demandes" class="carte formulaire-fiche">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <fieldset>
+            <legend>{{ t('vetement.demandes.vetements_demandes') }}</legend>
+            <ul class="liste-objets">
+                {% for v in vetements %}{% include '@vetement/_vetement_ligne.html.twig' with {v: v, miniatures: miniatures, foyers: foyers, aujourdhui: aujourdhui, case: 'v[]', coche: v.code in coches} only %}{% endfor %}
+            </ul>
+        </fieldset>
+        {% include 'composants/champ.html.twig' with {nom: 'date_souhaitee', libelle: 'vetement.demandes.champs.date_souhaitee', type: 'date', valeur: saisie.date_souhaitee ?? '', requis: false, attributs: {min: aujourdhui}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'message', libelle: 'vetement.demandes.champs.message', aide: 'vetement.demandes.aide.message', type: 'textarea', lignes: 3, valeur: saisie.message ?? '', requis: false, attributs: {maxlength: 500}} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">🙋</span> {{ t('vetement.demandes.envoyer') }}</button>
+        <p class="note">{{ t('vetement.demandes.aide.destinataires') }}</p>
+    </form>
+{% endif %}
+{% endblock %}

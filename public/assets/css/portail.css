@@ -815,3 +815,8 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 .pied__produit img { width: 20px; height: 20px; }
 .connexion__logo--blobora img, .installation__logo img { display: block; margin: 0 auto; max-width: 70%; height: auto; }
 .a-propos__logo img { display: block; max-width: 280px; width: 100%; height: auto; }
+
+/* Module Vêtement (phase 55) : photo et caractéristiques côte à côte sur grand écran. */
+.fiche-colonnes { display: grid; gap: 1rem; align-items: start; }
+.photo-fiche { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--couleur-bordure); }
+@media (min-width: 48rem) { .fiche-colonnes { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }

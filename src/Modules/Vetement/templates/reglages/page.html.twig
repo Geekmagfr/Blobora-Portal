@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vetement.reglages.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('vetement.reglages.titre') }}</h1>
+<p class="note">{{ t('vetement.reglages.introduction') }}</p>
+
+<section class="carte" id="foyers" aria-labelledby="titre-foyers">
+    <h2 id="titre-foyers">{{ t('vetement.foyers.titre') }}</h2>
+    <p class="note">{{ t('vetement.foyers.explication') }}</p>
+    {% if foyers is empty %}
+        <p class="note">{{ t('vetement.foyers.vide') }}</p>
+    {% else %}
+        <ul class="liste-fiches">
+            {% for id, f in foyers %}
+                <li>
+                    <form method="post" action="/admin/garde-robe/foyers/{{ id }}" class="formulaire-ligne">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <input type="hidden" name="version" value="{{ f.version }}">
+                        <p><svg width="16" height="16" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5" fill="{{ f.couleur }}"/></svg> <strong>{{ f.nom }}</strong>
+                            {% if not f.compte_actif %}<span class="pastille pastille--neutre">{{ t('vetement.foyers.compte_desactive') }}</span>{% endif %}
+                            {% if not f.email %}<span class="note">{{ t('vetement.foyers.sans_adresse') }}</span>{% endif %}</p>
+                        <div class="champ">
+                            <label for="couleur-{{ id }}">{{ t('vetement.foyers.couleur') }}</label>
+                            <select id="couleur-{{ id }}" name="couleur">{% for c in palette %}<option value="{{ c }}"{% if c == f.couleur %} selected{% endif %}>{{ t('vetement.palette.' ~ c|slice(1)) }}</option>{% endfor %}</select>
+                        </div>
+                        <label class="case"><input type="checkbox" name="actif" value="1"{% if f.actif %} checked{% endif %}> {{ t('vetement.foyers.actif') }}</label>
+                        <button type="submit" class="bouton bouton--secondaire bouton--petit"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}<span class="visuellement-cache"> {{ f.nom }}</span></button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if comptes_disponibles is not empty %}
+        <h3>{{ t('vetement.foyers.inscrire') }}</h3>
+        <form method="post" action="/admin/garde-robe/foyers" class="formulaire-ligne">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <div class="champ">
+                <label for="champ-utilisateur">{{ t('vetement.foyers.compte') }}</label>
+                <select id="champ-utilisateur" name="utilisateur" required>{% for u in comptes_disponibles %}<option value="{{ u.id }}">{{ u.nomAffiche }} ({{ u.identifiant }})</option>{% endfor %}</select>
+            </div>
+            <div class="champ">
+                <label for="champ-couleur">{{ t('vetement.foyers.couleur') }}</label>
+                <select id="champ-couleur" name="couleur">{% for c in palette %}<option value="{{ c }}"{% if c == couleur_suggeree %} selected{% endif %}>{{ t('vetement.palette.' ~ c|slice(1)) }}</option>{% endfor %}</select>
+            </div>
+            <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('vetement.foyers.inscrire') }}</button>
+        </form>
+    {% endif %}
+    <p class="note">{{ t('vetement.foyers.creer_compte') }}{% if peut('core.utilisateur.gerer') %} <a href="/admin/utilisateurs/nouveau">{{ t('vetement.foyers.nouveau_compte') }}</a>{% endif %}</p>
+</section>
+
+<section class="carte" id="enfants" aria-labelledby="titre-enfants">
+    <div class="titre-actions">
+        <h2 id="titre-enfants">{{ t('vetement.enfants.titre') }}</h2>
+        <a class="bouton" href="/admin/garde-robe/enfants/nouveau"><span aria-hidden="true">＋</span> {{ t('vetement.enfants.nouveau') }}</a>
+    </div>
+    {% if enfants is empty %}
+        <p class="note">{{ t('vetement.enfants.vide') }}</p>
+    {% else %}
+        <ul class="liste-simple">
+            {% for e in enfants %}
+                <li><a href="/admin/garde-robe/enfants/{{ e.id }}">{{ e.prenom }}</a>
+                    {% if e.age %}<span class="note">{{ t(e.age[0], {nombre: e.age[1]}) }}</span>{% endif %}
+                    <span class="note">{{ t('vetement.regroupements.nombre', {nombre: e.vetements}) }}</span>
+                    {% if not e.actif %}<span class="pastille pastille--neutre">{{ t('vetement.enfants.archive') }}</span>{% endif %}
+                    {% for id in e.foyers %}{% include '@vetement/_foyer.html.twig' with {id: id, foyers: foyers} only %} {% endfor %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
+<section class="carte" id="listes" aria-labelledby="titre-listes">
+    <h2 id="titre-listes">{{ t('vetement.listes.titre') }}</h2>
+    <p class="note">{{ t('vetement.listes.explication') }}</p>
+    <ul class="cartes-liens cartes-liens--une-colonne">
+        {% for liste, n in listes %}
+            <li><a class="carte carte-lien" href="/admin/garde-robe/listes/{{ liste }}">
+                <span class="carte-lien__titre">{{ t('vetement.listes.types.' ~ liste ~ '.titre') }}</span>
+                <span class="carte-lien__valeur">{{ t('vetement.listes.nombre', {nombre: n}) }}</span>
+            </a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ g.nom }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set actif = g.statut == 'actif' %}
+<p><a href="/garde-robe/{{ type }}s">← {{ t('vetement.regroupements.titres.' ~ type) }}</a></p>
+<header class="fiche-entete">
+    <p class="fiche-entete__code">{{ t('vetement.regroupements.types.' ~ type) }}</p>
+    <h1>{{ g.nom }}</h1>
+    <p class="fiche-entete__pastilles">
+        <span class="pastille pastille--{{ actif ? 'succes' : 'neutre' }}">{{ t('vetement.regroupements.statuts.' ~ g.statut) }}</span>
+        <span class="pastille pastille--info">{{ t('vetement.regroupements.nombre', {nombre: contenu|length}) }}</span>
+        {% if contenu is not empty %}<span class="pastille pastille--{{ disponibles == contenu|length ? 'succes' : 'alerte' }}">{{ t('vetement.regroupements.disponibles', {nombre: disponibles, total: contenu|length}) }}</span>{% endif %}
+    </p>
+    <div class="actions actions--fiche">
+        {% if actif and disponibles > 0 and peut('vetement.preter') %}<a class="bouton" href="/garde-robe/prets/nouveau?{{ type }}={{ g.code }}"><span aria-hidden="true">🤝</span> {{ t('vetement.regroupements.actions.preter.' ~ type) }}</a>{% endif %}
+        {% if actif and peut('vetement.modifier') %}
+            <a class="bouton bouton--secondaire" href="/garde-robe/vetements"><span aria-hidden="true">＋</span> {{ t('vetement.regroupements.actions.ajouter') }}</a>
+            <a class="bouton bouton--secondaire" href="/garde-robe/{{ type }}s/{{ g.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('vetement.regroupements.actions.modifier') }}</a>
+        {% endif %}
+    </div>
+</header>
+<div class="fiche-colonnes">
+    {% if photo %}<p><img class="photo-fiche" src="/media/{{ photo }}" alt="{{ t('vetement.vetements.photo_de', {titre: g.nom}) }}" width="400" height="300"></p>{% endif %}
+    {% if g.description %}<section class="carte"><p class="texte-libre">{{ g.description|nl2br }}</p></section>{% endif %}
+</div>
+
+{% if type == 'lot' and actif and peut('vetement.modifier') and contenu is not empty %}
+    <section class="carte" aria-labelledby="titre-deplacer">
+        <h2 id="titre-deplacer">{{ t('vetement.regroupements.deplacer.titre') }}</h2>
+        <form method="post" action="/garde-robe/lots/{{ g.code }}/deplacer" class="formulaire-ligne">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% set options = [] %}
+            {% for id, f in foyers %}{% if f.actif %}{% set options = options|merge([{valeur: id ~ '', libelle: f.nom}]) %}{% endif %}{% endfor %}
+            {% include 'composants/champ.html.twig' with {nom: 'foyer', libelle: 'vetement.regroupements.deplacer.chez', type: 'select', options: options} only %}
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🚚</span> {{ t('vetement.regroupements.deplacer.bouton') }}</button>
+        </form>
+        <p class="note">{{ t('vetement.regroupements.deplacer.aide') }}</p>
+    </section>
+{% endif %}
+
+<section class="carte" aria-labelledby="titre-contenu" id="contenu">
+    <h2 id="titre-contenu">{{ t('vetement.regroupements.contenu') }}</h2>
+    {% if contenu is empty %}
+        <p class="note">{{ t('vetement.regroupements.vide') }}</p>
+    {% else %}
+        <form method="post" action="/garde-robe/{{ type }}s/{{ g.code }}/retirer">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <ul class="liste-objets">
+                {% for v in contenu %}{% include '@vetement/_vetement_ligne.html.twig' with {v: v, miniatures: miniatures, foyers: foyers, aujourdhui: aujourdhui, case: actif and peut('vetement.modifier') ? 'v[]' : false} only %}{% endfor %}
+            </ul>
+            {% if actif and peut('vetement.modifier') %}<button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✕</span> {{ t('vetement.regroupements.actions.retirer') }}</button>{% endif %}
+        </form>
+    {% endif %}
+</section>
+
+{% include '@vetement/_partage.html.twig' with {lien: lien, titre: g.nom, etiquette: '/garde-robe/' ~ type ~ 's/' ~ g.code ~ '/etiquette'} only %}
+
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: evenements} only %}
+</section>
+
+{% if peut('vetement.archiver') %}
+    <form method="post" action="/garde-robe/{{ type }}s/{{ g.code }}/{{ actif ? 'archiver' : 'desarchiver' }}">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">{{ actif ? '🗄' : '↺' }}</span> {{ t(actif ? 'vetement.regroupements.actions.archiver' : 'vetement.regroupements.actions.desarchiver') }}</button>
+    </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{# Liens entre les pages publiques de la garde-robe. Paramètre : contenus, courant. #}
+<nav class="onglets" aria-label="{{ t('vetement.public.titre') }}">
+    {% if contenus.vetements %}<a href="/public/garde-robe"{% if courant == 'vetements' %} aria-current="page"{% endif %}>{{ t('vetement.public.choix.vetements') }}</a>{% endif %}
+    {% if contenus.ensembles %}<a href="/public/garde-robe/ensembles"{% if courant == 'ensembles' %} aria-current="page"{% endif %}>{{ t('vetement.public.choix.ensembles') }}</a>{% endif %}
+    {% if contenus.lots %}<a href="/public/garde-robe/lots"{% if courant == 'lots' %} aria-current="page"{% endif %}>{{ t('vetement.public.choix.lots') }}</a>{% endif %}
+</nav>

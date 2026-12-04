@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.journal.historique') }} — {{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@vetement/vetements/_entete.html.twig' with {v: v, titre: titre, onglet: 'historique'} only %}
+<h1>{{ titre }}</h1>
+<section class="carte" aria-labelledby="titre-mouvements">
+    <h2 id="titre-mouvements">{{ t('vetement.mouvements.titre') }}</h2>
+    {% include '@vetement/vetements/_mouvements.html.twig' with {mouvements: mouvements, foyers: foyers} only %}
+</section>
+<section class="carte" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('core.journal.historique') }}</h2>
+    {% include 'journal/_evenements.html.twig' with {evenements: evenements} only %}
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+<p>{{ t('vetement.tuile.vetements', {nombre: donnees.actifs}) }}</p>
+<ul class="widget-liste">
+    {% if donnees.chez_moi is not null %}<li><a href="/garde-robe/vetements?ou=chez_moi">{{ t('vetement.tuile.chez_moi', {nombre: donnees.chez_moi}) }}</a></li>
+    <li><a href="/garde-robe/vetements?ou=ailleurs">{{ t('vetement.tuile.ailleurs', {nombre: donnees.actifs - donnees.chez_moi}) }}</a></li>{% endif %}
+    {% if donnees.prets > 0 %}<li><a href="/garde-robe/prets">{{ t('vetement.tuile.prets', {nombre: donnees.prets}) }}</a></li>{% endif %}
+    {% if donnees.retards > 0 %}<li><a href="/garde-robe/prets?filtre=en_retard">{{ t('vetement.tuile.retards', {nombre: donnees.retards}) }}</a></li>{% endif %}
+</ul>
+{% if peut('vetement.creer') %}<p><a class="bouton bouton--secondaire" href="/garde-robe/vetements/nouveau"><span aria-hidden="true">＋</span> {{ t('vetement.actions_rapides.vetement') }}</a></p>{% endif %}

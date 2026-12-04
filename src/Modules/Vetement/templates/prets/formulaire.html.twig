@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('vetement.prets.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ depuis ? '/garde-robe/' ~ depuis.type ~ 's/' ~ depuis.code : '/garde-robe/vetements' }}">← {{ depuis ? depuis.nom : t('vetement.vetements.titre') }}</a></p>
+<h1>{{ depuis ? t('vetement.prets.preter_regroupement', {nom: depuis.nom}) : t('vetement.prets.nouveau') }}</h1>
+{% if erreur %}<p class="alerte alerte--erreur" role="alert">{{ t(erreur.cleMessage, erreur.parametres) }}</p>{% endif %}
+{% if vetements is empty %}
+    <p class="note">{{ t('vetement.prets.choisir_d_abord') }}</p>
+    <p><a class="bouton" href="/garde-robe/vetements"><span aria-hidden="true">👕</span> {{ t('vetement.vetements.titre') }}</a></p>
+{% else %}
+    {% set options = [{valeur: '', libelle: 'vetement.prets.choisir_emprunteur'}] %}
+    {% for id, f in foyers %}{% if f.actif %}{% set options = options|merge([{valeur: id ~ '', libelle: f.nom}]) %}{% endif %}{% endfor %}
+    <form method="post" action="/garde-robe/prets" class="carte formulaire-fiche">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <fieldset>
+            <legend>{{ t('vetement.prets.vetements_a_preter') }}</legend>
+            <ul class="liste-objets">
+                {% for v in vetements %}{% include '@vetement/_vetement_ligne.html.twig' with {v: v, miniatures: miniatures, foyers: foyers, aujourdhui: aujourdhui, case: 'v[]', coche: v.code in coches} only %}{% endfor %}
+            </ul>
+        </fieldset>
+        {% include 'composants/champ.html.twig' with {nom: 'emprunteur', libelle: 'vetement.prets.champs.emprunteur', aide: 'vetement.prets.aide.emprunteur', type: 'select', options: options, valeur: saisie.emprunteur ?? ''} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'retour_prevu', libelle: 'vetement.prets.champs.retour_prevu', type: 'date', valeur: saisie.retour_prevu ?? '', requis: false} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'vetement.prets.champs.commentaire', type: 'textarea', lignes: 2, valeur: saisie.commentaire ?? '', requis: false, attributs: {maxlength: 500}} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">🤝</span> {{ t('vetement.prets.actions.preter') }}</button>
+    </form>
+{% endif %}
+{% endblock %}

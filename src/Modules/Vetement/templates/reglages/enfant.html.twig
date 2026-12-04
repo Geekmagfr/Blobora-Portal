@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ enfant ? enfant.prenom : t('vetement.enfants.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/garde-robe#enfants">← {{ t('vetement.reglages.titre') }}</a></p>
+<h1>{{ enfant ? enfant.prenom : t('vetement.enfants.nouveau') }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+<form method="post" action="/admin/garde-robe/enfants{{ enfant ? '/' ~ enfant.id : '' }}" class="carte formulaire-fiche">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if enfant %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'prenom', libelle: 'vetement.enfants.prenom', valeur: valeurs.prenom ?? '', erreur: erreurs.prenom ?? null, attributs: {maxlength: 50}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'date_naissance', libelle: 'vetement.enfants.naissance', aide: 'vetement.enfants.naissance_aide', type: 'date', valeur: valeurs.date_naissance ?? '', erreur: erreurs.date_naissance ?? null, requis: false, attributs: {max: aujourdhui}} only %}
+    <fieldset class="champs-groupe{{ erreurs.foyers is defined ? ' champ--erreur' : '' }}">
+        <legend>{{ t('vetement.enfants.foyers') }}</legend>
+        {% for id, f in foyers %}<label class="case"><input type="checkbox" name="foyers[]" value="{{ id }}"{% if id ~ '' in foyers_coches %} checked{% endif %}> {{ f.nom }}</label>{% else %}<p class="note">{{ t('vetement.foyers.vide') }}</p>{% endfor %}
+        {% if erreurs.foyers is defined %}<p class="champ__erreur">{{ t(erreurs.foyers) }}</p>{% endif %}
+    </fieldset>
+    {% if enfant %}<label class="case"><input type="checkbox" name="actif" value="1"{% if valeurs.actif ?? '' %} checked{% endif %}> {{ t('vetement.enfants.actif') }}</label>{% endif %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

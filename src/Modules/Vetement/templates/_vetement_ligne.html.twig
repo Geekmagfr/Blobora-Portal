@@ -1,0 +1,20 @@
+{# Ligne d'un vêtement dans une liste. Paramètres : v, miniatures, foyers, aujourdhui, case (nom du champ à cocher, facultatif), coche (bool). #}
+<li class="objet-ligne">
+    {% if case ?? false %}<label class="case"><input type="checkbox" name="{{ case }}" value="{{ v.code }}"{% if coche ?? false %} checked{% endif %}><span class="visuellement-cache"> {{ t('vetement.vetements.choisir', {titre: v.nom ?: v.categorie}) }}</span></label>{% endif %}
+    <a class="objet-ligne__lien" href="/garde-robe/vetements/{{ v.code }}">
+        {% if miniatures[v.id] is defined %}<img class="objet-ligne__miniature" src="/media/{{ miniatures[v.id] }}/miniature" alt="" width="64" height="64" loading="lazy">{% else %}<span class="objet-ligne__miniature objet-ligne__miniature--vide" aria-hidden="true">👕</span>{% endif %}
+        <span class="objet-ligne__corps">
+            <span class="objet-ligne__titre">{{ v.nom ?: v.categorie }}</span>
+            <span class="objet-ligne__detail">
+                {% include '@vetement/_foyer.html.twig' with {id: v.localisation_id, foyers: foyers} only %}
+                {% if v.statut != 'actif' %}<span class="pastille pastille--neutre">{{ t('vetement.statuts.' ~ v.statut) }}</span>{% endif %}
+                {% if v.pret_id %}
+                    {% if v.pret_signale_le %}<span class="pastille pastille--info">{{ t('vetement.prets.retour_signale') }}</span>
+                    {% elseif v.pret_retour_prevu and v.pret_retour_prevu < aujourdhui %}<span class="pastille pastille--alerte">{{ t('vetement.prets.en_retard') }}</span>
+                    {% else %}<span class="pastille pastille--info">{{ t('vetement.prets.prete') }}</span>{% endif %}
+                {% endif %}
+                <span class="note">{{ v.enfant_prenom }}{% if v.nom %} · {{ v.categorie }}{% endif %}{% if v.taille %} · {{ v.taille }}{% endif %}{% if v.couleur %} · {{ v.couleur }}{% endif %}</span>
+            </span>
+        </span>
+    </a>
+</li>
