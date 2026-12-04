@@ -10,7 +10,7 @@ Eric a décidé le 28/11 d'ouvrir le portail aux modules d'autres auteurs. Un mo
 ## Décision
 
 - **Emplacement** : modules officiels dans `src/Modules/`, modules tiers dans `extensions/<id>/`, hors de `src/` (une mise à jour du noyau ne les écrase pas), protégés du web par `.htaccess`. Le noyau leur enregistre un chargeur PSR-4 minimal (pas de Composer sur l'hébergement cible).
-- **Identifiants réservés** pour les modules officiels existants et annoncés (`core`, `stock`, `caisse`, `adherents`, `messagerie`, `aide`, `dons`, `vetement`), refusés pour un module tiers.
+- **Identifiants réservés** pour les modules officiels existants et annoncés (`core`, `stock`, `caisse`, `adherents`, `messagerie`, `aide`, `dons`, `vestiaire_enfants`), refusés pour un module tiers.
 - **Trois niveaux** : Officiel, Tiers vérifié (signé par une clé d'auteur approuvée par l'administrateur), Tiers non signé. Activer un module tiers demande une réauthentification et une acceptation explicite, journalisées. `MODULES_TIERS = false` les interdit.
 - **Signatures Ed25519** vérifiées par l'extension native `sodium` (aucune dépendance ajoutée). La clé privée du projet reste sur le poste du mainteneur, jamais dans GitHub.
 - **Catalogue des versions en hébergement mixte** : publié par la CI sur GitHub Releases ; `noyau.json` liste des URL essayées dans l'ordre (d'abord `https://portail-asso.geekmag.fr/catalogue.json`, puis l'URL de téléchargement direct de GitHub, jamais l'API GitHub, limitée en requêtes par adresse IP). Le catalogue porte une date d'expiration et un numéro de séquence ; un catalogue expiré ou plus ancien que le dernier accepté est refusé (anti-rejeu).

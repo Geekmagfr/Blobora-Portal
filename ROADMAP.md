@@ -160,12 +160,12 @@ Spécification : `docs/specifications/modules.md` (proposée le 28/11/2026). Ce 
 
 ## Jalon 11 — Le portail de la famille
 
-Décision du 03/12/2026 : l'application **Garde-Robe** (gestion des vêtements des enfants entre plusieurs foyers, version bêta indépendante) devient le module officiel **Blobora: vêtement**, version 1.0.0. Les parents sont des comptes du portail (connexion unique, tous les rôles possibles) ; les enfants vivent dans le module ; les droits suivent les rôles de Blobora ; le noyau apprend à envoyer des courriels. Spécification : `modules/vetement/SPECIFICATION.md`.
+Décision du 03/12/2026 : l'application **Garde-Robe** (gestion des vêtements des enfants entre plusieurs foyers, version bêta indépendante) devient le module officiel **Blobora: Vestiaire des enfants** (identifiant `vestiaire_enfants` ; décision du 04/12 : « vêtement » est trop générique, d'autres modules vestimentaires suivront, dont une garde-robe adulte), version 1.0.0. Les parents sont des comptes du portail (connexion unique, tous les rôles possibles) ; les enfants vivent dans le module ; les droits suivent les rôles de Blobora ; le noyau apprend à envoyer des courriels. Spécification : `modules/vestiaire_enfants/SPECIFICATION.md`.
 
 | Phase | Branche | Contenu | Critère de sortie |
 |---|---|---|---|
 | 54 ◐ | `phase-54-courriels` | **Courriels du noyau** (ADR 0042) : boîte d'envoi dans la transaction métier, envoi après la réponse puis tâche planifiée, Paramètres généraux → Courriels (SMTP ou fonction de l'hébergement, mot de passe chiffré, test, derniers envois), configuration par `var/config.php` | Courriel de test reçu sur le VPS ; écriture annulée → rien ne part ; mot de passe jamais lisible ; **version 1.19.0** |
-| 55 ◐ | `phase-55-module-vetement` | **Module Blobora: vêtement 1.0.0** : reprise à l'identique des fonctions de Garde-Robe (enfants, vêtements, listes, prêts groupés, retour signalé et validé, rappels, perte, archivage, corbeille, ensembles et lots, liens courts et QR codes, étiquettes, demandes entre foyers, consultation publique, démonstration) aux standards Blobora | Scénario de garde alternée complet sur téléphone ; un Lecteur ne modifie rien ; la démo se supprime sans toucher aux données réelles |
+| 55 ◐ | `phase-55-module-vetement` | **Module Blobora: Vestiaire des enfants 1.0.0** : reprise à l'identique des fonctions de Garde-Robe (enfants, vêtements, listes, prêts groupés, retour signalé et validé, rappels, perte, archivage, corbeille, ensembles et lots, liens courts et QR codes, étiquettes, demandes entre foyers, consultation publique, démonstration) aux standards Blobora | Scénario de garde alternée complet sur téléphone ; un Lecteur ne modifie rien ; la démo se supprime sans toucher aux données réelles |
 
 ---
 

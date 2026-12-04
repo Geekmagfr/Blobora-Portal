@@ -4,13 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### Phase 55 — Module Blobora: vêtement (module 1.0.0, application officielle)
-- **Nouveau module `vetement`** (« Blobora: vêtement », version 1.0.0, auteur Eric Fourchon) : reprise à l'identique des fonctions de gestion des vêtements de la bêta Garde-Robe, sans le noyau qu'elle embarquait. Les **parents sont des comptes du portail** (connexion unique, rôles Blobora) déclarés comme **foyers** avec leur couleur ; les **enfants vivent dans le module**.
+### Phase 55 — Module Blobora: Vestiaire des enfants (module 1.0.0, application officielle)
+- **Nouveau module `vestiaire_enfants`** (« Blobora: Vestiaire des enfants », version 1.0.0, auteur Eric Fourchon) : la garde-robe des enfants partagée entre deux foyers en garde alternée. Reprise à l'identique des fonctions de gestion des vêtements de la bêta Garde-Robe, sans le noyau qu'elle embarquait. Nom et identifiant propres à cette fonction : d'autres modules vestimentaires suivront (garde-robe adulte…). Les **parents sont des comptes du portail** (connexion unique, rôles Blobora) déclarés comme **foyers** avec leur couleur ; les **enfants vivent dans le module**.
 - Vêtements (photo sans EXIF, listes administrées par lot, grilles de tailles et pointures, filtres, recherche, sélection multiple) ; **prêts groupés** et **retour en deux temps** (signalé par l'emprunteur, validé par le propriétaire, « Pas reçu ») ; **demandes entre foyers** (« Je l'apporte », « Impossible », « Apporté ») ; **ensembles** et **lots exclusifs** (prêter ou déplacer tout le lot) ; perte, archivage avec motif, **corbeille du portail** ; historique des déplacements.
-- **Liens courts et QR codes** (`/v/`, `/e/`, `/l/`), étiquettes à imprimer ; **consultation publique** facultative (fiche minimale, rien de publié par défaut) ; API en lecture `/api/v1/vetements|ensembles|lots`.
-- **Courriels** par le noyau (phase 54) : demandes et réponses, retour signalé ou refusé, rappel hebdomadaire des prêts en retard (tâche `vetement.rappels`).
+- **Liens courts et QR codes** (`/ve/v/`, `/ve/e/`, `/ve/l/`), étiquettes à imprimer ; **consultation publique** facultative (fiche minimale, rien de publié par défaut) ; API en lecture `/api/v1/vestiaire-enfants/vetements|ensembles|lots`.
+- **Courriels** par le noyau (phase 54) : demandes et réponses, retour signalé ou refusé, rappel hebdomadaire des prêts en retard (tâche `vestiaire_enfants.rappels`).
 - Accueil : tuile, « À faire », action rapide, recherche ; **démonstration** (3 foyers, 3 enfants, 12 vêtements dessinés) supprimable sans toucher aux données réelles.
-- Migration `vetement/0001` ; aide en ligne (`src/Modules/Vetement/Aide/fr/`) ; `modules/vetement/SPECIFICATION.md`, `DATABASE.md §20`, `PRIVACY.md`.
+- Migration `vestiaire_enfants/0001` ; aide en ligne (`src/Modules/Vestiaire_enfants/Aide/fr/`) ; `modules/vestiaire_enfants/SPECIFICATION.md`, `DATABASE.md §20`, `PRIVACY.md`.
 - Pas de reprise des données de la bêta (code seulement). Le noyau reste en 1.19.0.
 
 ### Phase 54 — Courriels du noyau (version 1.19.0)

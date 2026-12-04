@@ -5,7 +5,7 @@
 
 ## Contexte
 
-Le module Vêtement (reprise de l'application Garde-Robe) prévient les parents par courriel : demande de vêtements, retour signalé à valider, prêts en retard. Jusqu'ici le portail n'envoyait aucun courriel (décision du 19/11/2026 pour les mots de passe : pas de dépendance à un serveur d'e-mail). Le besoin est transverse : la feuille de route prévoit aussi des rappels de retour et de cotisation pour les autres modules. Contraintes :
+Le module Vestiaire des enfants (reprise de l'application Garde-Robe) prévient les parents par courriel : demande de vêtements, retour signalé à valider, prêts en retard. Jusqu'ici le portail n'envoyait aucun courriel (décision du 19/11/2026 pour les mots de passe : pas de dépendance à un serveur d'e-mail). Le besoin est transverse : la feuille de route prévoit aussi des rappels de retour et de cotisation pour les autres modules. Contraintes :
 
 - un module ne doit pas embarquer sa propre bibliothèque (ADR 0041 : `vendor/` appartient au noyau) ;
 - un serveur SMTP lent ou en panne ne doit ni ralentir ni faire échouer l'écriture métier ; rien ne doit partir pour une écriture annulée ;
