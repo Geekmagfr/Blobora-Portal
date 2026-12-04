@@ -9,7 +9,7 @@ use Blobora\Core\MiseAJour\Secours;
 use Blobora\Tests\Support\BaseDeTest;
 use Blobora\Tests\Support\PortailInstalle;
 
-/** Écrans, droits et page de secours de la mise à jour (docs/specifications/mises-a-jour.md §8, §14, §15). */
+/** Écrans, droits et page de secours de la mise à jour (docs/specifications/mises-a-jour.md §8, §9, §14, §15). */
 final class EcransMiseAJourTest extends PortailInstalle
 {
     public function testConfirmationReserveeALAdministrateur(): void
@@ -119,5 +119,92 @@ final class EcransMiseAJourTest extends PortailInstalle
         Secours::executer($racine);
 
         return (string) ob_get_clean();
+    }
+
+    /** Une mise à jour réussie, encore réversible, telle que la laisse le moteur (etat.json, sauvegarde, historique). */
+    private function operationReversible(): string
+    {
+        $racine = $this->racine->chemin;
+        $uuid = '22222222-3333-4444-8555-666666666666';
+        $max = fn (string $table): int => (int) $this->pdo->query('SELECT COALESCE(MAX(id), 0) FROM '.$table)->fetchColumn();
+        Secours::ecrireJson($racine.'/var/mises-a-jour/'.$uuid.'/etat.json', [
+            'format' => 1, 'uuid' => $uuid, 'type' => 'mise_a_jour', 'statut' => 'terminee', 'etape' => 'terminer', 'lancee_le' => gmdate('Y-m-d\TH:i:s\Z'),
+            'plan' => ['core' => ['avant' => '1.21.0', 'apres' => '1.22.0']], 'remplacees' => [['chemin' => 'LICENSE-ESSAI', 'remplace' => true, 'installe' => true]],
+            'reperes' => ['journal' => $max('journal'), 'mises_a_jour' => $max('mises_a_jour')],
+        ]);
+        @mkdir($racine.'/var/sauvegardes/'.$uuid.'/code', 0o777, true);
+        file_put_contents($racine.'/var/sauvegardes/'.$uuid.'/code/LICENSE-ESSAI', 'ancienne licence');
+        file_put_contents($racine.'/var/sauvegardes/'.$uuid.'/base.sql.gz', (string) gzencode("-- tables: \n"));
+        $this->pdo->prepare("INSERT INTO mises_a_jour (uuid, type, statut, plan, lancee_le, terminee_le, sauvegarde, retour_possible_jusqu_au) VALUES (?, 'mise_a_jour', 'terminee', ?, UTC_TIMESTAMP(), UTC_TIMESTAMP(), ?, UTC_TIMESTAMP() + INTERVAL 7 DAY)")
+            ->execute([$uuid, '{"core":{"avant":"1.21.0","apres":"1.22.0"}}', 'var/sauvegardes/'.$uuid]);
+
+        return $uuid;
+    }
+
+    public function testRevenirALaVersionPrecedenteConfirmation(): void
+    {
+        $admin = $this->navigateur();
+        $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
+        $sansOperation = $admin->get('/admin/parametres/modules/mise-a-jour/retour');
+        self::assertContains($sansOperation->statut(), [302, 303], 'rien à défaire : retour aux modules');
+
+        $uuid = $this->operationReversible();
+        $this->creerCompte('gestion', Role::Gestionnaire);
+        $gestion = $this->navigateur();
+        $gestion->connecter('gestion', self::MOT_DE_PASSE);
+        self::assertSame(403, $gestion->get('/admin/parametres/modules/mise-a-jour/retour')->statut());
+
+        $onglet = $admin->get('/admin/parametres/modules?filtre=mises_a_jour');
+        self::assertStringContainsString('/admin/parametres/modules/mise-a-jour/retour', $onglet->corps());
+        self::assertStringContainsString('Mise à jour vers Portail 1.22.0 terminée', $onglet->corps());
+
+        $page = $admin->get('/admin/parametres/modules/mise-a-jour/retour');
+        self::assertSame(200, $page->statut());
+        self::assertStringContainsString('1.22.0 → <strong>1.21.0</strong>', $page->corps());
+        self::assertStringContainsString('sera perdu', $page->corps());
+        self::assertStringContainsString('name="operation" value="'.$uuid.'"', $page->corps());
+
+        // Case à cocher, puis mot de passe : rien n'est lancé sans les deux.
+        $sansCase = $admin->post('/admin/parametres/modules/mise-a-jour/retour', ['operation' => $uuid, 'mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/parametres/modules/mise-a-jour/retour');
+        self::assertSame(422, $sansCase->statut());
+        self::assertStringContainsString('Cochez la case', $sansCase->corps());
+        $mauvais = $admin->post('/admin/parametres/modules/mise-a-jour/retour', ['operation' => $uuid, 'confirmer' => '1', 'mot_de_passe' => 'faux'], true, '/admin/parametres/modules/mise-a-jour/retour');
+        self::assertSame(422, $mauvais->statut());
+        self::assertFileDoesNotExist($this->racine->chemin.'/var/mises-a-jour/en-cours.json');
+
+        $lance = $admin->post('/admin/parametres/modules/mise-a-jour/retour', ['operation' => $uuid, 'confirmer' => '1', 'mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/parametres/modules/mise-a-jour/retour');
+        self::assertSame(303, $lance->statut());
+        self::assertStringStartsWith('/admin/parametres/modules/mise-a-jour/', (string) $lance->entete('Location'));
+        $operation = Secours::lireJson($this->racine->chemin.'/var/mises-a-jour/en-cours.json')['uuid'] ?? '';
+        self::assertSame(['retour', $uuid], [Secours::lireJson($this->racine->chemin.'/var/mises-a-jour/'.$operation.'/etat.json')['type'] ?? null,
+            Secours::lireJson($this->racine->chemin.'/var/mises-a-jour/'.$operation.'/etat.json')['origine'] ?? null]);
+        Secours::liberer($this->racine->chemin);
+    }
+
+    public function testSauvegardesDansMaintenance(): void
+    {
+        $uuid = $this->operationReversible();
+        $admin = $this->navigateur();
+        $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
+        $page = $admin->get('/admin/maintenance');
+        self::assertStringContainsString('Sauvegardes de mise à jour', $page->corps());
+        self::assertStringContainsString('/admin/maintenance/sauvegardes/'.$uuid.'/telecharger', $page->corps());
+
+        $refus = $admin->post('/admin/maintenance/sauvegardes/'.$uuid.'/telecharger', ['mot_de_passe' => 'faux'], true, '/admin/maintenance');
+        self::assertSame(422, $refus->statut());
+        $base = $admin->post('/admin/maintenance/sauvegardes/'.$uuid.'/telecharger', ['mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/maintenance');
+        self::assertSame(200, $base->statut());
+        self::assertSame('application/gzip', $base->entete('Content-Type'));
+        self::assertStringContainsString('attachment', (string) $base->entete('Content-Disposition'));
+        self::assertSame($this->racine->chemin.'/var/sauvegardes/'.$uuid.'/base.sql.gz', $base->cheminFichier());
+        self::assertSame(1, (int) $this->pdo->query("SELECT COUNT(*) FROM journal WHERE type_evenement = 'sauvegarde_telechargee' AND entite_code = '{$uuid}'")->fetchColumn());
+
+        $sansCase = $admin->post('/admin/maintenance/sauvegardes/'.$uuid.'/supprimer', [], true, '/admin/maintenance');
+        self::assertContains($sansCase->statut(), [302, 303]);
+        self::assertDirectoryExists($this->racine->chemin.'/var/sauvegardes/'.$uuid);
+        $admin->post('/admin/maintenance/sauvegardes/'.$uuid.'/supprimer', ['confirmer' => '1'], true, '/admin/maintenance');
+        self::assertDirectoryDoesNotExist($this->racine->chemin.'/var/sauvegardes/'.$uuid);
+        self::assertNull($this->pdo->query("SELECT retour_possible_jusqu_au FROM mises_a_jour WHERE uuid = '{$uuid}'")->fetchColumn() ?: null);
+        self::assertSame(404, $admin->post('/admin/maintenance/sauvegardes/'.$uuid.'/telecharger', ['mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/maintenance')->statut());
     }
 }

@@ -12,6 +12,9 @@ final class Response
     /** @var list<string> valeurs complètes d'en-têtes Set-Cookie */
     private array $cookies = [];
 
+    /** Fichier envoyé tel quel, par morceaux, à la place du corps (gros téléchargements). */
+    private ?string $fichier = null;
+
     /** @param array<string, string> $entetes */
     public function __construct(
         private string $corps = '',
@@ -39,6 +42,29 @@ final class Response
         $json = json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
         return new self($json, $statut, ['Content-Type' => 'application/json; charset=utf-8']);
+    }
+
+    /**
+     * Téléchargement d'un fichier du serveur, lu par morceaux à l'envoi (jamais chargé en mémoire).
+     * Le chemin doit avoir été vérifié par l'appelant.
+     */
+    public static function fichier(string $chemin, string $type, string $nom): self
+    {
+        $reponse = new self('', 200, [
+            'Content-Type' => $type,
+            'Content-Disposition' => 'attachment; filename="'.preg_replace('/[^A-Za-z0-9._-]/', '_', $nom).'"',
+            'Content-Length' => (string) (int) filesize($chemin),
+            'Cache-Control' => 'no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $reponse->fichier = $chemin;
+
+        return $reponse;
+    }
+
+    public function cheminFichier(): ?string
+    {
+        return $this->fichier;
     }
 
     public static function redirection(string $url, int $statut = 302): self
@@ -143,6 +169,18 @@ final class Response
             foreach ($this->cookies as $cookie) {
                 header('Set-Cookie: '.$cookie, false);
             }
+        }
+        if (null !== $this->fichier) {
+            $flux = fopen($this->fichier, 'rb');
+            if (false !== $flux) {
+                while (!feof($flux)) {
+                    echo (string) fread($flux, 1048576);
+                    flush();
+                }
+                fclose($flux);
+            }
+
+            return;
         }
         echo $this->corps;
     }

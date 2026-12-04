@@ -3,7 +3,7 @@
 {# Progression d'une mise à jour (docs/specifications/mises-a-jour.md §7, §15.3). Le script appelle
    l'avancement étape par étape ; chaque réponse est un JSON, jamais une page. #}
 {% set fil_suite = ['core.parametres.pages.modules.titre'] %}
-{% set titre = t(etat.type == 'installation' ? 'core.mises_a_jour.progression.titre_installation' : 'core.mises_a_jour.progression.titre') %}
+{% set titre = t(etat.type == 'installation' ? 'core.mises_a_jour.progression.titre_installation' : (etat.type == 'retour' ? 'core.mises_a_jour.progression.titre_retour' : 'core.mises_a_jour.progression.titre')) %}
 {% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
 
 {% block contenu %}
@@ -14,7 +14,7 @@
      data-texte-motif="{{ t('core.mises_a_jour.progression.motif') }}">
     <h1><span class="pastille-icone pastille-icone--petite">{{ icone_module('core', 34) }}</span> {{ titre }}</h1>
     <ul class="plan-maj plan-maj--court">
-        {% for id, c in etat.plan %}<li>{{ id == 'core' ? t('core.mises_a_jour.portail') : (c.nom ?? id) }} : {{ c.avant ?? t('core.mises_a_jour.nouveau_court') }} → <strong>{{ c.apres }}</strong></li>{% endfor %}
+        {% for id, c in etat.plan %}<li>{{ id == 'core' ? t('core.mises_a_jour.portail') : (c.nom ?? id) }} : {{ c.avant ?? t('core.mises_a_jour.nouveau_court') }} → <strong>{{ c.apres ?? t('core.mises_a_jour.revenir.retire_court') }}</strong></li>{% endfor %}
     </ul>
     <div class="alerte alerte--alerte" data-mise-a-jour-consigne><p><strong>{{ t('core.mises_a_jour.progression.ne_pas_fermer') }}</strong></p></div>
 
@@ -24,14 +24,14 @@
             {% set faite = e in etat.faites %}
             <li class="etapes-maj__ligne{{ faite ? ' etapes-maj__ligne--faite' : '' }}" data-etape="{{ e }}">
                 <span class="etapes-maj__icone" aria-hidden="true">{{ faite ? '✔' : '○' }}</span>
-                <span>{{ t('core.mises_a_jour.etapes.' ~ e) }}</span>
+                <span>{{ t((etat.type == 'retour' ? 'core.mises_a_jour.etapes_retour.' : 'core.mises_a_jour.etapes.') ~ e) }}</span>
                 <span class="etapes-maj__etat note">{{ t(faite ? 'core.mises_a_jour.progression.faite' : 'core.mises_a_jour.progression.a_venir') }}</span>
             </li>
         {% endfor %}
     </ol>
 
     <div aria-live="polite" data-mise-a-jour-resultat>
-        <div class="alerte alerte--succes" hidden data-resultat="terminee"><p>{{ t(etat.type == 'installation' ? 'core.mises_a_jour.progression.terminee_installation' : 'core.mises_a_jour.progression.terminee') }}</p>
+        <div class="alerte alerte--succes" hidden data-resultat="terminee"><p>{{ t(etat.type == 'installation' ? 'core.mises_a_jour.progression.terminee_installation' : (etat.type == 'retour' ? 'core.mises_a_jour.progression.terminee_retour' : 'core.mises_a_jour.progression.terminee')) }}</p>
             <p><a class="bouton" href="/admin/parametres/modules"><span aria-hidden="true">🧩</span> {{ t('core.mises_a_jour.retour') }}</a></p></div>
         <div class="alerte alerte--erreur" hidden data-resultat="echec"><p>{{ t('core.mises_a_jour.progression.echouee') }}</p><p data-mise-a-jour-motif></p>
             <p><a class="bouton bouton--secondaire" href="/admin/parametres/modules/mise-a-jour">{{ t('core.mises_a_jour.retour') }}</a></p></div>

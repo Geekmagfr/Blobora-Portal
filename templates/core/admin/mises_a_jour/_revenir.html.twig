@@ -1,0 +1,10 @@
+{# Encadré après une opération réussie : « Revenir à la version précédente » jusqu'au … (mises-a-jour.md §15.1). #}
+{% if retour|default(null) %}
+    <div class="alerte alerte--succes" role="status">
+        <p>{{ t(retour.type == 'installation' ? 'core.mises_a_jour.revenir.encadre_installation' : 'core.mises_a_jour.revenir.encadre', {
+            composants: retour.plan|map((c, id) => (id == 'core' ? t('core.mises_a_jour.portail') : (c.nom ?? id)) ~ ' ' ~ c.apres)|join(', '),
+            date: retour.termine_le|date('d/m/Y à H:i')}) }}</p>
+        <p><a class="bouton bouton--secondaire bouton--petit" href="/admin/parametres/modules/mise-a-jour/retour"><span aria-hidden="true">↩</span> {{ t('core.mises_a_jour.revenir.bouton') }}</a>
+            <span class="note">{{ t('core.mises_a_jour.revenir.jusqu_au', {date: retour.jusqu_au|date('d/m/Y à H:i')}) }}</span></p>
+    </div>
+{% endif %}

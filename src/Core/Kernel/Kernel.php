@@ -120,7 +120,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.21.0';
+    public const VERSION = '1.22.0';
 
     private readonly Container $conteneur;
 
@@ -569,6 +569,8 @@ final class Kernel
             $installer = ['permission' => PermissionsNoyau::MISES_A_JOUR_INSTALLER];
             $r->get(MisesAJourController::PAGE, [MisesAJourController::class, 'confirmation'], ['nom' => 'core.mises_a_jour'] + $installer);
             $r->post(MisesAJourController::PAGE, [MisesAJourController::class, 'lancer'], ['nom' => 'core.mises_a_jour.lancer'] + $installer);
+            $r->get(MisesAJourController::RETOUR, [MisesAJourController::class, 'confirmationRetour'], ['nom' => 'core.mises_a_jour.retour'] + $installer);
+            $r->post(MisesAJourController::RETOUR, [MisesAJourController::class, 'lancerRetour'], ['nom' => 'core.mises_a_jour.retour.lancer'] + $installer);
             $r->get(MisesAJourController::PAGE.'/{uuid:[0-9a-f-]{36}}', [MisesAJourController::class, 'progression'], ['nom' => 'core.mises_a_jour.progression'] + $installer);
             // Autorisée par le jeton de l'opération (cookie SameSite=Strict + en-tête), pas par la session :
             // elle doit répondre pendant la maintenance et après le remplacement du code.
@@ -590,6 +592,9 @@ final class Kernel
             $r->post('/admin/maintenance/orphelins/supprimer', [MaintenanceController::class, 'purgerOrphelins'], ['nom' => 'core.entretien.orphelins.supprimer'] + $maintenance);
             $r->post('/admin/maintenance/taches', [MaintenanceController::class, 'lancerTaches'], ['nom' => 'core.entretien.taches'] + $maintenance);
             $r->post('/admin/maintenance/jeton-cron', [MaintenanceController::class, 'genererJetonCron'], ['nom' => 'core.entretien.jeton_cron'] + $maintenance);
+            // Sauvegardes de mise à jour (mises-a-jour.md §9.1) : réservées à qui peut mettre à jour (administrateur).
+            $r->post('/admin/maintenance/sauvegardes/{uuid:[0-9a-f-]{36}}/telecharger', [MaintenanceController::class, 'telechargerSauvegarde'], ['nom' => 'core.entretien.sauvegardes.telecharger', 'permission' => PermissionsNoyau::MISES_A_JOUR_INSTALLER]);
+            $r->post('/admin/maintenance/sauvegardes/{uuid:[0-9a-f-]{36}}/supprimer', [MaintenanceController::class, 'supprimerSauvegarde'], ['nom' => 'core.entretien.sauvegardes.supprimer', 'permission' => PermissionsNoyau::MISES_A_JOUR_INSTALLER]);
             $demo = ['permission' => PermissionsNoyau::DEMO_GERER];
             $r->get('/admin/demo', [DemoController::class, 'page'], ['nom' => 'core.demo'] + $demo);
             $r->post('/admin/demo/charger', [DemoController::class, 'charger'], ['nom' => 'core.demo.charger'] + $demo);

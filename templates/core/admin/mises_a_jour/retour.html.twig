@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{# Revenir à la version précédente (docs/specifications/mises-a-jour.md §9.2, §15.1) : ce qui change,
+   ce qui sera perdu (décompte tiré du journal), contrôles, mot de passe et case à cocher. #}
+{% set fil_suite = ['core.parametres.pages.modules.titre'] %}
+{% set titre = t('core.mises_a_jour.revenir.titre') %}
+{% block titre %}{{ titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="confirmation-module mise-a-jour">
+    <h1><span class="pastille-icone pastille-icone--petite">{{ icone_module('core', 34) }}</span> {{ titre }}</h1>
+    {% if erreur %}<div class="alerte alerte--erreur" role="alert"><p>{{ t(erreur) }}</p></div>{% endif %}
+
+    <p>{{ t('core.mises_a_jour.revenir.introduction', {date: retour.termine_le|date('d/m/Y à H:i'), jusqu_au: retour.jusqu_au|date('d/m/Y à H:i')}) }}</p>
+
+    <h2>{{ t('core.mises_a_jour.revenir.plan') }}</h2>
+    <ul class="plan-maj">
+        {% for l in lignes %}
+            <li class="plan-maj__ligne">
+                <span class="pastille-icone pastille-icone--petite">{{ icone_module(l.id, 28, '', '🧩') }}</span>
+                <div><strong>{{ t(l.nom) }}</strong> :
+                    {% if l.precedente %}{{ l.actuelle }} → <strong>{{ l.precedente }}</strong>{% else %}{{ t('core.mises_a_jour.revenir.retire', {version: l.actuelle}) }}{% endif %}</div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <div class="alerte alerte--erreur">
+        <p><strong>{{ t('core.mises_a_jour.revenir.perte_titre', {date: retour.termine_le|date('d/m/Y à H:i')}) }}</strong></p>
+        {% if retour.total > 0 %}
+            <p>{{ t('core.mises_a_jour.revenir.perte_total', {nombre: retour.total}) }}</p>
+            <ul>
+                {% for type, nombre in retour.perte %}
+                    <li>{{ t(('.' in type ? (type|split('.')|first) ~ '.journal.entites.' ~ (type|split('.')|last) : 'core.journal.entites.' ~ type)) }} : {{ nombre }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{{ t('core.mises_a_jour.revenir.perte_aucune') }}</p>
+        {% endif %}
+        <p>{{ t('core.mises_a_jour.revenir.journal_garde') }}</p>
+    </div>
+
+    <h2>{{ t('core.mises_a_jour.controles_titre') }}</h2>
+    <ul class="controles-maj">
+        {% for c in controles %}
+            <li class="controles-maj__ligne controles-maj__ligne--{{ c.ok ? 'ok' : 'bloquant' }}">
+                <span aria-hidden="true">{{ c.ok ? '✔' : '✖' }}</span>
+                <span class="visuellement-cache">{{ t(c.ok ? 'core.mises_a_jour.controle_ok' : 'core.mises_a_jour.controle_bloquant') }} :</span>
+                {{ t('core.mises_a_jour.controles.' ~ c.code, c.parametres) }}
+                {% if c.code == 'ecriture' and not c.ok %}<br><span class="note">{{ t('core.mises_a_jour.controles.ecriture_detail', c.parametres) }}</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if not bloque %}
+        <div class="alerte alerte--alerte"><p><strong>{{ t('core.mises_a_jour.avertissement') }}</strong></p></div>
+        <form method="post" action="/admin/parametres/modules/mise-a-jour/retour" class="formulaire">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="operation" value="{{ retour.uuid }}">
+            <p><label class="case"><input type="checkbox" name="confirmer" value="1" required> {{ t('core.mises_a_jour.revenir.case', {date: retour.termine_le|date('d/m/Y à H:i')}) }}</label></p>
+            <div class="champ">
+                <label for="mot_de_passe">{{ t('core.mises_a_jour.mot_de_passe') }}</label>
+                <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
+            </div>
+            <div class="actions">
+                <a class="bouton bouton--secondaire" href="/admin/parametres/modules?filtre=mises_a_jour">{{ t('core.mises_a_jour.retour') }}</a>
+                <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">↩</span> {{ t('core.mises_a_jour.revenir.lancer') }}</button>
+            </div>
+        </form>
+    {% else %}
+        <p><a class="bouton bouton--secondaire" href="/admin/parametres/modules?filtre=mises_a_jour"><span aria-hidden="true">←</span> {{ t('core.mises_a_jour.retour') }}</a></p>
+    {% endif %}
+</div>
+{% endblock %}
