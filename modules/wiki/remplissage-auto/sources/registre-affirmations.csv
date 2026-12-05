@@ -1,0 +1,5 @@
+id,affirmation,statut,source_ids,preuve_precise,applicabilite_vin,verificateur,date_verification,action
+CLM-001,VIN relevé sur étiquette sous siège,OBSERVÉ,,Photographie de l'étiquette fournie dans la conversation,observé sur véhicule,à renseigner,à renseigner,Archiver la photo originale dans media/
+CLM-002,Neiman équipé de quatre conducteurs rouge orange jaune jaune/vert,OBSERVÉ,,Photos et description fournies par les bénévoles,observé sur véhicule,à renseigner,à renseigner,Archiver les photos originales
+CLM-003,Fonction électrique de chacun des quatre conducteurs,INCONNU,,,non établie,à renseigner,à renseigner,Obtenir schéma applicable et relever le contacteur isolé hors tension
+CLM-004,Compatibilité des références 7100275 et 7100275-03,INCONNU,,,non établie,à renseigner,à renseigner,Demander confirmation constructeur selon VIN
