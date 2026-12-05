@@ -673,3 +673,7 @@ id, auteur_id FK `catalogue_blobora_auteurs`, module_id VARCHAR(30), module_vers
 
 #### `messagerie_diffusions` (`messagerie/0001`, phase 26)
 id, evenement VARCHAR(100) UNIQUE (code déclaré par un module), conversation VARCHAR(30) (jeton Talk, `[a-z0-9]{4,30}`), actif, version, modifie_le. Les autres réglages sont des paramètres : `messagerie.adresse`, `messagerie.robot_nom`, `messagerie.robot_secret` (chiffré AES-256-GCM, clé dérivée de `app.cle` ; masqué dans le journal comme toute clé finissant par `_secret`).
+
+## 17 bis. Module Wiki (préfixe `wiki_`, WIK-02)
+
+Aucune table. Les réglages sont des paramètres : `wiki.adresse`, `wiki.jeton_id`, `wiki.jeton_secret` (chiffré AES-256-GCM, usage `wiki.jeton`, clé dérivée de `app.cle` ; masqué dans le journal comme toute clé finissant par `_secret`), `wiki.affichage` (`integre` ou `onglet`).

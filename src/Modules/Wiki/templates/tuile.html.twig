@@ -1,0 +1,5 @@
+{% if not donnees.configure %}
+    <p class="note">{{ t('wiki.tuile.non_configure') }}</p>
+{% else %}
+    <p><a class="bouton bouton--secondaire" href="/wiki"><span aria-hidden="true">📖</span> {{ t('wiki.tuile.ouvrir') }}</a></p>
+{% endif %}
