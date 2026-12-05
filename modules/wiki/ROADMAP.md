@@ -19,14 +19,12 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 - ☐ **WIK-02** Module Wiki 1.0.0 : structure, réglages et outils d'administration — `wik-02-module-wiki` · module 1.0.0 · ex-ID-20, ID-22 · *Dépend de : WIK-01*
   `src/Modules/Wiki/` (`module.json`, `Module.php`, permissions, migrations), `wiki` ajouté aux identifiants réservés, écran Réglages (adresse, jeton d'API chiffré, essai de connexion), espace externe, tuile, « À faire », aide.
-- ☐ **WIK-03** Connexion unique à BookStack par le fournisseur d'identité du portail — `wik-03-connexion-unique` · module 1.1.0 · ex-ID-21 · *Dépend de : WIK-02* · touche aussi CORE (format de la revendication `groups`, voir spécification §4.3)
-  Application connectée préparée depuis les réglages du module, configuration BookStack (`AUTH_METHOD=oidc`) affichée à recopier, correspondance groupes → rôles BookStack. Critère : un membre se connecte à BookStack avec son compte du portail sur le VPS.
-- ☐ **WIK-04** Interactions avec `remplissage-auto/` — `wik-04-remplissage-auto` · module 1.2.0 · ex-ID-23 · *Dépend de : WIK-02*
-  Périmètre à fixer par WIK-01 (spécification §5). Jamais de modification des fichiers de `modules/wiki/remplissage-auto/`.
-
+- ☐ **WIK-03** Connexion unique à BookStack par le fournisseur d'identité du portail — `wik-03-connexion-unique` · module 1.1.0 · ex-ID-21 · *Dépend de : WIK-02, CORE-53*
+  Application connectée **créée par le module**, qui indique ce qu'il crée (CORE-53), configuration BookStack (`AUTH_METHOD=oidc`) affichée à recopier, correspondance groupes → rôles BookStack à rediscuter (spécification §4.3). Critère : un membre se connecte à BookStack avec son compte du portail sur le VPS.
 ## À placer
 
-(aucune)
+- — **WIK-04** Interactions avec `remplissage-auto/` · ex-ID-23 · *Dépend de : WIK-02*
+  Reporté le 05/12/2026 (Eric) : le module ignore `modules/wiki/remplissage-auto/` pour l'instant, sans l'effacer ; il servira plus tard. Pistes notées dans la spécification §5. Jamais de modification de ses fichiers.
 
 ## Abandonnées
 

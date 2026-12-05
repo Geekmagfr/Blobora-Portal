@@ -2,7 +2,7 @@
 
 **État :** brouillon WIK-01, à valider par Eric · **Ouvert le :** 05/12/2026  
 **Origine :** `IDEES.md`, jalon d'idées 7 « Connecteur Wiki BookStack » (ID-20 à ID-23).  
-**Décisions déjà prises (05/12/2026) :** identifiant `wiki`, préfixe `WIK` ; `remplissage-auto/` reste un sous-dossier de `modules/wiki/` ; découpage spécification + trois tâches (WIK-02 à WIK-04) ; `remplissage-auto/` conservé dans le dépôt mais exclu des archives de distribution ; le rôle exact de `remplissage-auto/` dans le module est à fixer ici (§5).
+**Décisions déjà prises (05/12/2026) :** identifiant `wiki`, préfixe `WIK` ; `remplissage-auto/` reste un sous-dossier de `modules/wiki/` ; découpage spécification + trois tâches (WIK-02 à WIK-04) ; `remplissage-auto/` conservé dans le dépôt mais exclu des archives de distribution ; création de l'application connectée par le module (§4.2) ; groupes à rediscuter à part (§4.3) ; `remplissage-auto/` ignoré pour l'instant, WIK-04 reportée (§5).
 
 Les points marqués **[Q n]** attendent une décision d'Eric (liste au §8).
 
@@ -14,7 +14,7 @@ Donner aux membres d'un portail Blobora un **wiki BookStack** relié au portail 
 
 - une seule identité : on se connecte à BookStack avec son compte du portail ;
 - un administrateur règle la liaison depuis le portail et voit son état ;
-- des pages préparées et relues dans Git (dossier `remplissage-auto/`) peuvent être publiées dans BookStack de façon contrôlée.
+- plus tard (WIK-04, reportée) : des pages préparées et relues dans Git (dossier `remplissage-auto/`) pourront être publiées dans BookStack de façon contrôlée.
 
 BookStack reste une **application séparée**, installée et administrée à part (VPS, autre hébergement). Le module ne l'installe pas, ne lit pas sa base et ne la remplace pas.
 
@@ -59,11 +59,12 @@ Proposés, à valider **[Q 2]** :
 BookStack est une **application connectée** du portail. Le module ne réécrit pas OpenID Connect : il prépare et vérifie la déclaration, et donne à l'administrateur la configuration à recopier dans BookStack.
 
 ### 4.2. Déclaration
-- Depuis Réglages → Wiki, bouton **Préparer la connexion unique** : ouvre la création d'une application connectée préremplie (nom « BookStack », adresse de retour `<adresse BookStack>/oidc/callback`), ou rattache une application existante **[Q 4]**.
+- **Décision du 05/12/2026 : le module crée lui-même l'application connectée, en indiquant ce qu'il fait.** Depuis Réglages → Wiki, bouton **Créer la connexion unique** : le portail affiche d'abord le récapitulatif de ce qui sera créé (application « BookStack », adresse de retour `<adresse BookStack>/oidc/callback`, portées, rôles autorisés modifiables, origine « module Wiki »), l'administrateur valide, puis le secret est affiché une seule fois. L'application apparaît ensuite dans Applications connectées avec la mention « créée par le module Wiki » ; la suspendre ou la supprimer reste possible depuis cet écran ; l'état est repris dans Réglages → Wiki. Création journalisée.
+- Le noyau n'offre pas aujourd'hui ce service aux modules : tâche **CORE-53** (création d'une application connectée par un module), dont dépend WIK-03.
 - Le portail affiche ensuite le bloc à recopier dans le `.env` de BookStack : `AUTH_METHOD=oidc`, `OIDC_NAME`, `OIDC_DISPLAY_NAME_CLAIMS=name`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (affiché une seule fois, comme aujourd'hui), `OIDC_ISSUER=<app.url>`, `OIDC_ISSUER_DISCOVER=true`, et, si les groupes sont transmis, `OIDC_ADDITIONAL_SCOPES=groups`, `OIDC_USER_TO_GROUPS=true`, `OIDC_GROUPS_CLAIM=…`.
 - Prérequis affiché : BookStack 24.02 ou plus récent (PKCE), sans quoi le portail refuse la connexion.
 
-### 4.3. Groupes → rôles BookStack (point bloquant à trancher)
+### 4.3. Groupes → rôles BookStack (à rediscuter à part, décision du 05/12/2026)
 Le portail transmet aujourd'hui `groups` sous forme d'objets `{"gid": "role-contributeur", "displayName": "LET — Contributeur"}` (format attendu par Nextcloud `user_oidc`). BookStack attend une **liste de noms**. Sans changement, la synchronisation des rôles BookStack ne fonctionne pas ; la connexion elle-même fonctionne. Options **[Q 5]** :
 
 - **A.** Tâche du noyau (nouvelle CORE-xx) : format de la revendication `groups` réglable **par application connectée** (« objets » par défaut, « liste de noms » pour BookStack). WIK-03 en dépend.
@@ -73,7 +74,9 @@ Le portail transmet aujourd'hui `groups` sous forme d'objets `{"gid": "role-cont
 ### 4.4. Fin d'accès
 Désactiver un compte ou lui retirer un rôle autorisé refuse toute nouvelle connexion à BookStack (comportement du noyau). La déconnexion back-channel n'est, à notre connaissance, **pas prise en charge par BookStack** : une session déjà ouverte dans BookStack reste valable jusqu'à son expiration. À vérifier sur la version installée et à écrire dans l'aide.
 
-## 5. Interactions avec `remplissage-auto/` (WIK-04 ; ex-ID-23)
+## 5. Interactions avec `remplissage-auto/` (WIK-04 ; ex-ID-23) — reporté
+
+**Décision du 05/12/2026 :** le module **ignore** `modules/wiki/remplissage-auto/` pour l'instant, sans l'effacer ; il sera utilisé plus tard. WIK-04 passe « à placer ». La question de l'emplacement (§5.3) est abandonnée pour le moment. Les éléments ci-dessous sont gardés comme pistes.
 
 ### 5.1. Contraintes
 1. **Aucune modification** des fichiers de `modules/wiki/remplissage-auto/` (décision d'Eric) : le module lit, il n'écrit jamais dans ce dossier.
@@ -104,7 +107,7 @@ Installation ou mise à jour de BookStack ; édition des pages depuis le portail
 1. **Environnements** : hors production, les appels à BookStack sont-ils réels (wiki de test) ou simulés ?
 2. **Outils d'administration** : la liste du §3.3 vous convient-elle ? Autre outil attendu (statistiques, liste des livres, purge) ?
 3. **Affichage** : BookStack seulement en lien externe, ou aussi dans un cadre du portail comme Talk ?
-4. **Déclaration de l'application connectée** : le module la crée lui-même (nouveau service du noyau à exposer) ou guide l'administrateur vers Applications connectées ?
-5. **Groupes** : option A, B ou C du §4.3 ?
-6. **remplissage-auto** : niveau 1, 2 ou 3 du §5.2 pour WIK-04 ?
-7. **Emplacement** : dossier fixe ou réglable (§5.3) ?
+4. ~~Déclaration de l'application connectée~~ — tranché le 05/12/2026 : le module la crée en indiquant ce qu'il fait (§4.2, CORE-53).
+5. **Groupes** : option A, B ou C du §4.3 ? — à rediscuter à part.
+6. ~~remplissage-auto~~ — tranché le 05/12/2026 : ignoré pour l'instant, WIK-04 reportée.
+7. ~~Emplacement~~ — abandonné pour le moment (05/12/2026).

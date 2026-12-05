@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 42/52 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.26.0  
+**Progression :** 42/53 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.26.0  
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -35,6 +35,8 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 - — **CORE-49** Rôle par module
 - — **CORE-50** API d'écriture authentifiée
 - — **CORE-51** Plusieurs organisations sur un même portail
+- — **CORE-53** Création d'une application connectée par un module · touche aussi WIK · requis par WIK-03
+  Service du noyau exposé aux modules : un module déclare une application connectée (nom, adresses de retour, rôles autorisés) en disant ce qu'il crée ; l'administrateur voit le récapitulatif avant validation, le secret est affiché une seule fois, l'application porte le module à son origine, journal. Spéc. `modules/wiki/SPECIFICATION.md` §4.2 (décision du 05/12/2026).
 
 ## Abandonnées
 

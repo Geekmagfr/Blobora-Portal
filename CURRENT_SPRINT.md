@@ -65,11 +65,11 @@ Cadre `modules/wiki/MODULE.md` · spéc. `modules/wiki/SPECIFICATION.md`
 
 **Fichiers prévus**
 - `modules/wiki/MODULE.md`, `modules/wiki/ROADMAP.md`, `modules/wiki/SPECIFICATION.md`
-- `ROADMAP.md` (composant Wiki), `IDEES.md` (ID-20 à ID-23 → WIK), `.gitattributes` (`remplissage-auto/` hors archive), `CHANGELOG.md`
+- `ROADMAP.md` (composant Wiki), `IDEES.md` (ID-20 à ID-23 → WIK), `.gitattributes` (`remplissage-auto/` hors archive), `noyau/ROADMAP.md` (CORE-53), `CHANGELOG.md`
 
 **Fini quand**
 - [ ] Questions §8 de la spécification tranchées par Eric et reportées dans le texte (DOC)
-- [ ] WIK-02 à WIK-04 précisées dans `modules/wiki/ROADMAP.md` (fichiers prévus, critères) ; tâche du noyau ouverte si l'option A ou B des groupes est retenue (DOC)
+- [ ] WIK-02 et WIK-03 précisées (WIK-04 reportée) dans `modules/wiki/ROADMAP.md` (fichiers prévus, critères) ; CORE-53 ouverte (création d'une application connectée par un module) ☑ ; groupes à rediscuter (DOC)
 - [x] `bin/construire-archive` : aucun fichier de `modules/wiki/remplissage-auto/` dans `blobora-<version>.zip` (AUTO : `git archive HEAD | tar -t | grep -c remplissage-auto` → 0, le 05/12/2026)
 
 ---
