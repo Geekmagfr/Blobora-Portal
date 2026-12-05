@@ -1314,6 +1314,16 @@ return [
         'source' => 'Code source',
         'php' => 'Version de PHP',
         'changelog' => 'Journal des modifications',
+        'logiciels' => [
+            'titre' => 'Logiciels libres utilisés',
+            'merci' => 'Blobora s\'appuie sur le travail de nombreux projets libres. Merci à leurs auteurs.',
+            'composants' => 'Composants',
+            'bibliotheques' => 'Bibliothèques PHP ({nombre})',
+            'nom' => 'Logiciel',
+            'usage' => 'Utilisé pour',
+            'version' => 'Version',
+            'licence' => 'Licence',
+        ],
     ],
     'photo' => [
         'prise' => 'Photo prise :',

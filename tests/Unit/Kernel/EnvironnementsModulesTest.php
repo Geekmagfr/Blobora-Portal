@@ -107,6 +107,21 @@ final class EnvironnementsModulesTest extends TestCase
         self::assertContains('catalogue_blobora', Manifeste::IDENTIFIANTS_RESERVES);
     }
 
+    public function testChampComposantsDuManifeste(): void
+    {
+        $manifeste = LecteurManifeste::lire(self::manifeste('essai', ['composants' => [
+            ['nom' => 'OpenSSH', 'licence' => 'BSD', 'url' => 'https://www.openssh.com', 'usage' => 'Dépôt'],
+        ]]), 'essai');
+        self::assertSame([['nom' => 'OpenSSH', 'licence' => 'BSD', 'url' => 'https://www.openssh.com', 'usage' => 'Dépôt', 'version' => null]], $manifeste->composants);
+        self::assertSame([], LecteurManifeste::lire(self::manifeste('essai'), 'essai')->composants);
+        try {
+            LecteurManifeste::lire(self::manifeste('essai', ['composants' => [['nom' => 'X', 'licence' => 'MIT', 'url' => 'http://x.org', 'usage' => 'y']]]), 'essai');
+            self::fail('adresse non HTTPS acceptée');
+        } catch (ManifesteInvalide $e) {
+            self::assertStringContainsString('composants[0]', implode(' ; ', $e->erreurs));
+        }
+    }
+
     public function testModuleReserveJamaisActiveEnProduction(): void
     {
         $outil = $this->module('outil', ['environnements' => self::HORS_PRODUCTION]);

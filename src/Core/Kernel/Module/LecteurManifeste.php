@@ -24,7 +24,7 @@ final class LecteurManifeste
     private const LIENS = ['site', 'depot', 'signaler', 'documentation'];
     private const CHAMPS = ['id', 'version', 'nom', 'description', 'description_longue', 'icone', 'auteur', 'licence', 'noyau', 'contrat',
         'dependances', 'desactivable', 'aide', 'liens', 'catalogue', 'services_externes', 'espace_de_noms', 'cle_publique', 'vocabulaire', 'effets',
-        'environnements', 'distribue', 'cle_revue'];
+        'environnements', 'distribue', 'cle_revue', 'composants'];
 
     /** @var array<string, Manifeste> */
     private static array $cache = [];
@@ -214,6 +214,26 @@ final class LecteurManifeste
             $erreurs[] = 'cle_publique : clé publique Ed25519 en base64 (32 octets) attendue';
             $cle = null;
         }
+        // Logiciels tiers hors Composer, crédités dans À propos.
+        $composants = [];
+        $brut = $donnees['composants'] ?? [];
+        if (!\is_array($brut) || !array_is_list($brut)) {
+            $erreurs[] = 'composants : liste attendue';
+            $brut = [];
+        }
+        foreach ($brut as $index => $composant) {
+            $valide = \is_array($composant);
+            foreach (['nom', 'licence', 'url', 'usage'] as $champ) {
+                $valide = $valide && \is_string($composant[$champ] ?? null) && '' !== trim($composant[$champ]);
+            }
+            $versionComposant = \is_array($composant) ? ($composant['version'] ?? null) : null;
+            if (!$valide || !str_starts_with((string) $composant['url'], 'https://') || (null !== $versionComposant && !\is_string($versionComposant))) {
+                $erreurs[] = sprintf('composants[%d] : nom, licence, url (https) et usage attendus', $index);
+                continue;
+            }
+            $composants[] = ['nom' => trim($composant['nom']), 'licence' => trim($composant['licence']), 'url' => $composant['url'],
+                'usage' => trim($composant['usage']), 'version' => $versionComposant];
+        }
         $cleRevue = $donnees['cle_revue'] ?? null;
         if (null !== $cleRevue && (!\is_string($cleRevue) || 32 !== \strlen((string) base64_decode($cleRevue, true)))) {
             $erreurs[] = 'cle_revue : clé publique Ed25519 en base64 (32 octets) attendue';
@@ -271,6 +291,7 @@ final class LecteurManifeste
             environnements: $environnements,
             distribue: $distribue,
             cleRevue: $cleRevue,
+            composants: $composants,
             descriptionLongue: isset($donnees['description_longue']) && \is_string($donnees['description_longue']) ? trim($donnees['description_longue']) : null,
         );
     }

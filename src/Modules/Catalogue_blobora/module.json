@@ -19,7 +19,22 @@
         "GitHub",
         "blobora.geekmag.fr"
     ],
-    "effets": ["publication_catalogue"],
-    "environnements": ["preproduction", "recette", "qualification", "developpement"],
-    "distribue": false
+    "effets": [
+        "publication_catalogue"
+    ],
+    "environnements": [
+        "preproduction",
+        "recette",
+        "qualification",
+        "developpement"
+    ],
+    "distribue": false,
+    "composants": [
+        {
+            "nom": "OpenSSH (client sftp, ssh-agent)",
+            "licence": "BSD",
+            "url": "https://www.openssh.com",
+            "usage": "Dépôt du catalogue sur son serveur"
+        }
+    ]
 }

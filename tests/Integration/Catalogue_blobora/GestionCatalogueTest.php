@@ -215,6 +215,22 @@ final class GestionCatalogueTest extends PortailInstalle
         self::assertSame(200, $this->admin()->get('/admin/catalogue')->statut());
     }
 
+    public function testAProposCreditLesLogicielsLibres(): void
+    {
+        $page = $this->admin()->get('/a-propos')->corps();
+        self::assertStringContainsString('Logiciels libres utilisés', $page);
+        self::assertStringContainsString('twig/twig', $page, 'bibliothèque Composer, lue automatiquement');
+        self::assertStringContainsString('league/commonmark', $page);
+        self::assertStringNotContainsString('phpunit/phpunit', $page, 'pas les outils de développement');
+        self::assertStringContainsString('jsQR', $page, 'composant déclaré par le noyau');
+        self::assertStringContainsString('OpenSSH', $page, 'composant déclaré par un module actif');
+        self::assertStringContainsString('Apache-2.0', $page);
+
+        $production = new Navigateur($this->racine->chemin, $this->modulesInstalles(), '192.0.2.65', ['PORTAIL_ENVIRONNEMENT' => 'production']);
+        $production->connecter(self::ADMIN, self::MOT_DE_PASSE);
+        self::assertStringNotContainsString('OpenSSH', $production->get('/a-propos')->corps(), 'module non chargé : pas crédité');
+    }
+
     public function testParametresEtCoffre(): void
     {
         $admin = $this->admin();
