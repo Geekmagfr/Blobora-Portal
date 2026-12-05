@@ -254,6 +254,43 @@ final class GestionCatalogueTest extends PortailInstalle
         $this->aucunSecretEcrit();
     }
 
+    public function testGenererLaCleSshTelechargerUneFoisEtTesterLaConnexion(): void
+    {
+        $admin = $this->admin();
+        $this->importerCleEtReglages($admin);
+        $page = $admin->get('/admin/catalogue/reglages')->corps();
+        self::assertStringContainsString('Générer une clé SSH dédiée', $page);
+        self::assertStringContainsString('KeePass', $page, 'conseil de sauvegarde des clés de signature');
+
+        self::assertSame(422, $admin->post('/admin/catalogue/reglages/ssh/generer', ['mot_de_passe' => 'faux'], true, '/admin/catalogue/reglages')->statut());
+        self::assertSame(303, $admin->post('/admin/catalogue/reglages/ssh/generer', ['mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/catalogue/reglages')->statut());
+        $page = $admin->get('/admin/catalogue/reglages')->corps();
+        self::assertSame(1, preg_match('#restrict (ssh-ed25519 AAAA[A-Za-z0-9+/=]+) blobora-catalogue#', $page, $ligne), 'ligne authorized_keys affichée');
+        self::assertStringContainsString('ne sera proposée qu&#039;une fois', $page);
+        self::assertStringContainsString('KeePass', $page);
+        self::assertStringNotContainsString('PRIVATE KEY', $page, 'la clé privée n\'est jamais affichée');
+        self::assertSame(1, $this->journal('cle_ssh_generee'));
+
+        $cle = $admin->post('/admin/catalogue/reglages/ssh/telecharger', ['mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/catalogue/reglages');
+        self::assertSame(200, $cle->statut());
+        self::assertStringStartsWith('-----BEGIN OPENSSH PRIVATE KEY-----', $cle->corps());
+        self::assertSame($ligne[1], \Blobora\Modules\Catalogue_blobora\Domain\CleSsh::clePublique($cle->corps()));
+        self::assertSame(303, $admin->post('/admin/catalogue/reglages/ssh/telecharger', ['mot_de_passe' => self::MOT_DE_PASSE], true, '/admin/catalogue/reglages')->statut(), 'une seule fois');
+        self::assertStringNotContainsString('Télécharger la clé privée', $admin->get('/admin/catalogue/reglages')->corps());
+
+        $this->publierEnLigne(20);
+        self::assertSame(303, $admin->post('/admin/catalogue/reglages/ssh/tester', [], true, '/admin/catalogue/reglages')->statut());
+        self::assertStringContainsString('Connexion réussie : le dossier du catalogue contient 2 fichier(s), dont catalogue.json.', $admin->get('/admin/catalogue/reglages')->corps());
+        self::assertStringContainsString('"test":true', (string) file_get_contents($this->racine->chemin.'/var/sftp-sortant.jsonl'));
+        TransportSftpEnregistre::$echec = 'catalogue_blobora.erreurs.sftp_hote';
+        $admin->post('/admin/catalogue/reglages/ssh/tester', [], true, '/admin/catalogue/reglages');
+        self::assertStringContainsString('La clé du serveur ne correspond pas', $admin->get('/admin/catalogue/reglages')->corps());
+
+        // La clé générée sert à publier, sans rien saisir pour le SFTP.
+        self::assertNotContains('cle_ssh', $this->kernel()->conteneur()->get(PublicationCatalogue::class)->aSaisir());
+        $this->aucunSecretEcrit();
+    }
+
     public function testRenouvellementManuelPuisRepriseApresUnEchec(): void
     {
         $this->publierEnLigne(5);
@@ -261,7 +298,7 @@ final class GestionCatalogueTest extends PortailInstalle
         $this->importerCleEtReglages($admin);
         $admin->post('/admin/catalogue/actualiser', [], true, '/admin/catalogue');
         $tableau = $admin->get('/admin/catalogue')->corps();
-        self::assertStringContainsString('à renouveler (5 jours)', $tableau);
+        self::assertMatchesRegularExpression('/à renouveler \([45] jours\)/', $tableau, 'jours entiers restants : 4 ou 5 selon la seconde');
         $accueil = $admin->get('/')->corps();
         self::assertStringContainsString('Le catalogue des versions expire le', $accueil, '« À faire » de l\'accueil');
 
