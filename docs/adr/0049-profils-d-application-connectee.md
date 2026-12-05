@@ -1,6 +1,6 @@
 # ADR 0049 — Profils d'application connectée fournis par les modules
 
-- **Statut :** proposé (discussion avec Eric du 05/12/2026, PR #81) — accepté à la fusion
+- **Statut :** accepté (décisions d'Eric du 05/12/2026, PR #81)
 - **Date :** 5 décembre 2026
 - **Tâches :** CORE-53 (noyau), utilisé par WIK-03 (module Wiki)
 
@@ -33,7 +33,7 @@ Option 3. **Le noyau garde tout ce qui touche à la sécurité** (clés, découv
 - **Profil par défaut** : sans profil, une application garde exactement le comportement actuel (format `objets`). Aucun changement pour les applications déjà déclarées, dont Nextcloud.
 - **Création par un module** : un module propose une application (`profil`, adresse de l'application, nom) ; l'administrateur arrive sur un **écran du noyau** qui récapitule ce qui sera créé (profil et sa description, adresses, portées, format des groupes, rôles autorisés modifiables, origine « module Wiki »), valide, puis voit **une seule fois** le secret et le bloc de configuration. Le secret ne passe jamais par le code du module. Création journalisée avec le module d'origine. L'application se gère ensuite comme les autres (suspendre, supprimer, renouveler le secret).
 - **Schéma** : `applications_connectees.profil VARCHAR(100) NULL` (code qualifié, `NULL` = profil par défaut) et `applications_connectees.module_origine VARCHAR(50) NULL`, migration du noyau ; références polymorphes, sans clé étrangère vers un module (`DATABASE.md`, règles).
-- **Module d'origine désactivé ou désinstallé** : la connexion n'est pas coupée (elle relève du noyau) ; l'application repasse au profil par défaut et l'écran Applications connectées le signale. *À confirmer par Eric dans la PR.*
+- **Module d'origine désactivé ou désinstallé** : la connexion n'est pas coupée (elle relève du noyau) ; l'application repasse au profil par défaut et l'écran Applications connectées le signale (accord d'Eric du 05/12/2026).
 
 ## Conséquences
 
