@@ -59,6 +59,24 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
+## WIK-02 — Module Wiki 1.0.0 : structure, réglages, BookStack dans le portail · ☐
+Branche `wik-02-module-wiki` · module 1.0.0 · *Dépend de : WIK-01 ☑*  
+Spéc. `modules/wiki/SPECIFICATION.md` §3 · ADR 0028 (cadre) · cadre `modules/wiki/MODULE.md`
+
+**Fichiers prévus**
+- `src/Modules/Wiki/` : `module.json`, `Module.php`, `Permissions.php`, `icone.svg`, migration `wiki/0001` (réglages), service des réglages (secret du jeton chiffré par `Chiffreur`), client de l'API BookStack, contrôleurs et gabarits `/wiki` et Réglages → Wiki, `Aide/fr/`
+- `wiki` dans `Manifeste::IDENTIFIANTS_RESERVES` ; `translations/` ; `modules/wiki/MODULE.md` à l'état réel ; `DATABASE.md` ; `CHANGELOG.md` ; tests
+- Page À propos si une bibliothèque ou un composant est ajouté
+
+**Fini quand**
+- [ ] Réglages enregistrés (adresse HTTPS en production, jeton, mode d'ouverture), journalisés, verrouillage optimiste ; secret chiffré, jamais réaffiché ni journalisé (AUTO)
+- [ ] Essai de connexion : joignable, jeton refusé, injoignable, chacun avec son message (AUTO, client HTTP simulé)
+- [ ] `/wiki` réservée à `wiki.acceder` ; cadre avec `frame-src` limité à l'adresse réglée ; lien de secours ; ouverture à la place de la page si réglée (AUTO)
+- [ ] Aide présente ; `composer test`, `composer analyse`, `bin/console aide:verifier` verts (AUTO)
+- [ ] VPS : BookStack affiché dans le portail, essai de connexion réussi avec un vrai jeton (VPS)
+
+---
+
 ## Ensuite (hors sprint)
 - **CTL-02** Revue de modules d'autres auteurs — dépend de CTL-01.
 - **WIK-02** Module Wiki 1.0.0 — WIK-01 ☑ (spécification validée le 05/12/2026).
