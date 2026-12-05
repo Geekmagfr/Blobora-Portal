@@ -70,7 +70,7 @@ Cadre `modules/wiki/MODULE.md` · spéc. `modules/wiki/SPECIFICATION.md`
 **Fini quand**
 - [ ] Questions §8 de la spécification tranchées par Eric et reportées dans le texte (DOC)
 - [ ] WIK-02 à WIK-04 précisées dans `modules/wiki/ROADMAP.md` (fichiers prévus, critères) ; tâche du noyau ouverte si l'option A ou B des groupes est retenue (DOC)
-- [ ] `bin/construire-archive` : aucun fichier de `modules/wiki/remplissage-auto/` dans `blobora-<version>.zip` (AUTO : contrôle de l'archive)
+- [x] `bin/construire-archive` : aucun fichier de `modules/wiki/remplissage-auto/` dans `blobora-<version>.zip` (AUTO : `git archive HEAD | tar -t | grep -c remplissage-auto` → 0, le 05/12/2026)
 
 ---
 
