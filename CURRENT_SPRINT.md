@@ -1,6 +1,6 @@
 # CURRENT_SPRINT.md — Tâches actives
 
-**Sprint ouvert le :** 05/12/2026 · **Objectif :** clore le jalon 13 (mot de passe oublié, invitations), puis ouvrir le module Gestion du catalogue (jalon 14).
+**Sprint ouvert le :** 05/12/2026 · **Objectif :** clore le jalon 13 (mot de passe oublié, invitations), puis ouvrir le module Gestion du catalogue (jalon 14) ; spécifier le module Wiki (WIK-01).
 
 **Règles**
 - 3 à 6 tâches. Une tâche n'entre ici qu'avec ses fichiers prévus et ses critères « fini quand ».
@@ -59,7 +59,21 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
+## WIK-01 — Spécification du module Wiki (BookStack) · ◐
+Branche `wik-01-specification` · documentation · ex-ID-20 à ID-23 (`IDEES.md`, jalon d'idées 7)  
+Cadre `modules/wiki/MODULE.md` · spéc. `modules/wiki/SPECIFICATION.md`
+
+**Fichiers prévus**
+- `modules/wiki/MODULE.md`, `modules/wiki/ROADMAP.md`, `modules/wiki/SPECIFICATION.md`
+- `ROADMAP.md` (composant Wiki), `IDEES.md` (ID-20 à ID-23 → WIK), `.gitattributes` (`remplissage-auto/` hors archive), `CHANGELOG.md`
+
+**Fini quand**
+- [ ] Questions §8 de la spécification tranchées par Eric et reportées dans le texte (DOC)
+- [ ] WIK-02 à WIK-04 précisées dans `modules/wiki/ROADMAP.md` (fichiers prévus, critères) ; tâche du noyau ouverte si l'option A ou B des groupes est retenue (DOC)
+- [ ] `bin/construire-archive` : aucun fichier de `modules/wiki/remplissage-auto/` dans `blobora-<version>.zip` (AUTO : contrôle de l'archive)
+
 ---
 
 ## Ensuite (hors sprint)
 - **CTL-02** Revue de modules d'autres auteurs — dépend de CTL-01.
+- **WIK-02** Module Wiki 1.0.0 — dépend de WIK-01.

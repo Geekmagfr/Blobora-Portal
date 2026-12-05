@@ -1,0 +1,21 @@
+# MODULE.md — Wiki (`wiki`, préfixe WIK)
+
+**État :** à créer (WIK-02) · **Noyau :** à fixer à WIK-02 (>=1.26 <2 prévu) · **Dépend de :** aucun module · **Effets :** `service_externe` (prévu) · **Code prévu :** `src/Modules/Wiki/` · **Tables :** `wiki_*`
+Rôle : relier le portail à un wiki **BookStack** : connexion unique des membres par le fournisseur d'identité du portail, réglages et outils d'administration, interactions avec un dépôt de pages préparées (`remplissage-auto/`). Spéc. : `SPECIFICATION.md` (ce dossier, brouillon WIK-01). Origine : idées ID-20 à ID-23 (`IDEES.md`, jalon d'idées 7).
+
+## Exposera au noyau (prévu, à confirmer par la spécification)
+- Espace « Wiki » de type **externe** (ouvre BookStack et le signale, comme la Messagerie).
+- Administration → **Réglages des espaces → Wiki** : adresse de BookStack, jeton d'API, application connectée associée, essai de connexion, état.
+- Permissions `wiki.*` : acceder, configurer (noms définitifs à WIK-02).
+- Tuile d'accueil et « À faire » (BookStack injoignable, jeton expiré) ; journal.
+
+## Consommera du noyau
+Fournisseur d'identité OpenID Connect et **Applications connectées** (SPECIFICATION.md §17.1, ADR 0023), groupes (§17.2), client HTTP, `Chiffreur` pour le secret du jeton d'API, Policy, JournalWriter, environnement (effet `service_externe`).
+
+## Règles propres
+- BookStack reste une application séparée : le module ne lit ni n'écrit sa base, il passe par son API REST et par OpenID Connect.
+- `modules/wiki/remplissage-auto/` est un dépôt documentaire tiers (restauration du Goupil G3, Léognan en transition) : **jamais modifié** par le module ni par ses tâches ; exclu des archives de distribution (`.gitattributes`).
+- Aucun secret dans les journaux ni dans le dépôt. Aucune lecture d'une table, d'un dépôt (`Infrastructure/`), d'un contrôleur ni d'un gabarit d'un autre composant (`CLAUDE.md §3`).
+
+## Tenir ce fichier à jour
+Dans la même PR que tout changement d'une déclaration de `Module.php` ou de `module.json` (route, permission, espace, tâche, service, dépendance, effet).
