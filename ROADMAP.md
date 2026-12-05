@@ -1,0 +1,79 @@
+# ROADMAP.md — Roadmap maître de Blobora
+
+**Version du noyau :** 1.26.0 · **Mise à jour :** 05/12/2026  
+Vue d'ensemble seulement. Le détail des tâches est dans la roadmap de chaque composant ; les tâches actives dans `CURRENT_SPRINT.md` ; les idées dans `IDEES.md`. Historique complet des phases 0 à 66 et correspondance phase → identifiant : `docs/historique/`. Règles de travail : `CLAUDE.md`.
+
+Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
+
+---
+
+## Composants
+
+| Composant | Pilotage | Code | Préfixe | Statut | Progression |
+|---|---|---|---|---|---|
+| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours (jalon 13) | 42/52 |
+| **Stock** | [`modules/stock/`](modules/stock/ROADMAP.md) | `src/Modules/Stock/` | `STK` | Stable | 10/13 |
+| **Adhérents** | [`modules/adherents/`](modules/adherents/ROADMAP.md) | `src/Modules/Adherents/` | `ADH` | Stable, conformité à faire (ADH-05) | 3/5 |
+| **Caisse** | [`modules/caisse/`](modules/caisse/ROADMAP.md) | `src/Modules/Caisse/` | `CAI` | Stable | 2/2 |
+| **Messagerie** | [`modules/messagerie/`](modules/messagerie/ROADMAP.md) | `src/Modules/Messagerie/` | `MSG` | Stable | 3/3 |
+| **Aide** | [`modules/aide/`](modules/aide/ROADMAP.md) | `src/Modules/Aide/` | `AID` | Stable, lots 2 et 3 à placer | 1/3 |
+| **Vestiaire des enfants** | [`modules/vestiaire_enfants/`](modules/vestiaire_enfants/ROADMAP.md) | `src/Modules/Vestiaire_enfants/` | `VDE` | Stable | 2/2 |
+| **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/CatalogueBlobora/` (à créer) | `CTL` | Planifié (jalon 14) | 0/2 |
+| **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
+| **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 0/19 basculées |
+
+---
+
+## Jalons ouverts
+
+### Jalon 13 — Mot de passe oublié et invitations
+Progression : 1/3  
+Quand les courriels sont actifs, chacun peut recevoir un lien pour choisir un nouveau mot de passe ; une alerte part à chaque changement ; l'administrateur peut inviter une personne à choisir elle-même son premier mot de passe. Spéc. `docs/specifications/mot-de-passe-oublie.md`, ADR 0044.
+
+- ☑ **CORE-42** Spécification
+- ☐ **CORE-43** Mot de passe oublié — *Dépend de : CORE-42 ☑*
+- ☐ **CORE-44** Invitations — *Dépend de : CORE-43*
+
+### Jalon 14 — Le catalogue se gère depuis le portail
+Progression : 2/4  
+Module **Gestion du catalogue**, non distribué et indisponible en production : publier et renouveler le catalogue officiel depuis le Blobora local du mainteneur, contresigner les modules d'autres auteurs (« Vérifié par Blobora »). Spéc. `docs/specifications/catalogue-blobora.md`, ADR 0045–0047.
+
+- ☑ **CORE-45** Spécification
+- ☑ **CORE-46** Modules réservés à certains environnements, revue Blobora, versions retirées (1.26.0)
+- ☐ **CTL-01** Module Gestion du catalogue 1.0.0 — *Dépend de : CORE-46 ☑*
+- ☐ **CTL-02** Revue de modules d'autres auteurs — *Dépend de : CTL-01*
+
+---
+
+## Jalons livrés
+
+| Jalon | Titre | Versions | Tâches | Progression |
+|---|---|---|---|---|
+| 0 | Analyse et architecture | — | CORE-00 | 1/1 ☑ |
+| 1 | Le portail et le stock existent | 0.1.0 | CORE-01 à 05, STK-01 à 02 | 7/7 ☑ |
+| 2 | L'atelier travaille | 0.2.0 | CORE-06, STK-03 à 07 | 6/6 ☑ |
+| 3 | L'association s'organise | 0.3.0 | CORE-07 à 08, STK-08 à 09 | 4/4 ☑ |
+| 4 | Le portail s'ouvre | 1.0.0 | CORE-09 à 13 | 5/5 ☑ |
+| 5 | Le portail se connecte | 1.1.0 | MSG-01, CORE-14 à 15, MSG-02 | 4/4 ☑ |
+| 6 | Le portail s'organise | 1.2.0 à 1.4.0 | CORE-16 à 17, STK-10, MSG-03 | 4/4 ☑ |
+| 7 | L'association tient ses comptes | 1.5.0 à 1.8.0 | ADH-01, CAI-01, ADH-02 à 03, CAI-02 | 5/5 ☑ |
+| 8 | Le portail s'explique | 1.9.0 à 1.10.0 | AID-01, CORE-18 à 20 | 4/4 ☑ |
+| 9 (ex-10) | Gestion des modules façon « Extensions » de Paheko | 1.11.0 à 1.17.0 | CORE-21 à 28 | 8/8 ☑ |
+| 10 (ex-9) | Le portail se met à jour | 1.18.0 à 1.23.0 | CORE-29 à 34 | 6/6 ☑ |
+| 11 | Le portail de la famille | 1.19.0 · Vestiaire 1.0.0 à 1.1.0 | CORE-37, VDE-01 à 02 | 3/3 ☑ |
+| 12 | Le portail connaît son environnement | 1.24.0 à 1.25.0 | CORE-38 à 40 | 3/3 ☑ |
+
+Les jalons 9 et 10 ont été permutés le 05/12/2026 pour suivre l'ordre des versions ; les anciens documents citent l'ancienne numérotation (voir `docs/historique/CORRESPONDANCE_PHASES.md`).
+
+---
+
+## Prochains jalons (non planifiés)
+
+Candidats parmi les tâches « à placer » des composants, à ordonner par Eric :
+
+- Personnalisations sans code, à la manière de Brindille : CORE-35, puis CORE-36.
+- Aide en ligne, lots 2 et 3 : AID-02, AID-03.
+- Documents PDF : CORE-47, puis STK-12 ; Dons : DON-01, DON-02.
+- Rappels par courriel : STK-11 (retours de prêt), ADH-04 (cotisations).
+- Mise en conformité Adhérents → Caisse : ADH-05.
+- Noyau : détection d'une base copiée (CORE-41), import CSV (CORE-48), rôle par module (CORE-49), API d'écriture (CORE-50), plusieurs organisations (CORE-51) ; Stock : statistiques environnementales (STK-13).
