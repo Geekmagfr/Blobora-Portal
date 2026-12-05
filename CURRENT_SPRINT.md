@@ -1,6 +1,6 @@
 # CURRENT_SPRINT.md — Tâches actives
 
-**Sprint ouvert le :** 05/12/2026 · **Objectif :** clore le jalon 13 (mot de passe oublié, invitations), puis ouvrir le module Gestion du catalogue (jalon 14).
+**Sprint ouvert le :** 05/12/2026 · **Objectif :** clore le jalon 13 (mot de passe oublié, invitations), puis ouvrir le module Gestion du catalogue (jalon 14) ; module Wiki 1.0.0 (WIK-02).
 
 **Règles**
 - 3 à 6 tâches. Une tâche n'entre ici qu'avec ses fichiers prévus et ses critères « fini quand ».
@@ -59,7 +59,7 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
----
-
 ## Ensuite (hors sprint)
 - **CTL-02** Revue de modules d'autres auteurs — dépend de CTL-01.
+- **WIK-02** Module Wiki 1.0.0 — WIK-01 ☑ (spécification validée le 05/12/2026).
+- **CORE-53** Profils d'application connectée (ADR 0049), puis **WIK-03** Connexion unique à BookStack.

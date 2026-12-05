@@ -1,6 +1,6 @@
 # IDEES.md — Boîte à idées
 
-**Statut :** en réflexion (0/19 idées basculées en développement)  
+**Statut :** en réflexion (4/33 idées basculées en développement)  
 **Règle :** une idée n'a ni spécification ni tâche. Quand Eric la bascule en développement, elle reçoit un dossier `modules/<id>/` avec son `MODULE.md` et sa `ROADMAP.md` (tâches `<PRÉFIXE>-01`…, la première étant la spécification à valider) ; elle reste ici, marquée « → <PRÉFIXE>-01 ». Une idée écartée garde son numéro et passe à ⊘ avec la date et la raison.  
 Claude ne lit ce fichier que sur demande d'Eric.
 
@@ -52,11 +52,13 @@ Origine : idées notées par Eric le 05/12/2026 pour un usage **portail de famil
 - ☐ **ID-18 Synchronisation avec d'autres outils associatifs** — *Touche CORE*
 - ☐ **ID-19 Visites guidées de l'aide** — *Touche AID*
 
-## Jalon d'idées 7 — Connecteur Wiki Bookstack
-- ☐ ID-20 : Créer la structure du module Bookstack dans `modules/bookstack/`
-- ☐ ID-21 : Mettre en place le pont d'authentification entre Blobora Portal et Bookstack (via OIDC / OAuth2 / SSO)
-- ☐ ID-22 : Développer le panneau de paramètres du module avec les outils d'administration
-- ☐ ID-23 : Intégrer les interactions avec le dossier `modules/wiki/remplissage-auto` (sans modifier ses fichiers sources)
+## Jalon d'idées 7 — Connecteur Wiki Bookstack (`4/4`)
+*Basculé en développement le 05/12/2026 : module `wiki` (préfixe `WIK`), dossier `modules/wiki/` (plutôt que `modules/bookstack/`, pour garder `remplissage-auto/` comme sous-dossier).*
+
+- ☑ ID-20 : Créer la structure du module Bookstack dans `modules/bookstack/` → WIK-01, WIK-02
+- ☑ ID-21 : Mettre en place le pont d'authentification entre Blobora Portal et Bookstack (via OIDC / OAuth2 / SSO) → WIK-03
+- ☑ ID-22 : Développer le panneau de paramètres du module avec les outils d'administration → WIK-02
+- ☑ ID-23 : Intégrer les interactions avec le dossier `modules/wiki/remplissage-auto` (sans modifier ses fichiers sources) → WIK-04
 
 ## Jalon d'idées 8 — Objets connectés
 - ☐ ID-24 : Redonner vie au Nabaztag en s'appuyant sur Pynab (`modules/nabaztag/`)

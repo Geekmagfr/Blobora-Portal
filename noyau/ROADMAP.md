@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 42/52 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.26.0  
+**Progression :** 42/53 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.26.0  
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -35,6 +35,8 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 - — **CORE-49** Rôle par module
 - — **CORE-50** API d'écriture authentifiée
 - — **CORE-51** Plusieurs organisations sur un même portail
+- — **CORE-53** Profils d'application connectée fournis par les modules, et création d'une application par un module · touche aussi WIK · requis par WIK-03 · ADR 0049
+  `ModuleInterface::profilsApplications()` ; profil = description de ce que fait l'application, adresses de retour calculées, portées, format des groupes (`objets` ou `noms`, produits par le noyau), back-channel oui/non, bloc de configuration à recopier ; colonnes `applications_connectees.profil` et `module_origine` (migration) ; écran du noyau qui récapitule ce qu'un module propose de créer, validation par l'administrateur, secret et configuration affichés une fois ; sans profil, comportement actuel. Critère : le module Wiki crée l'application BookStack, un membre s'y connecte et ses groupes arrivent en liste de noms ; Nextcloud inchangé (AUTO + VPS).
 
 ## Abandonnées
 
