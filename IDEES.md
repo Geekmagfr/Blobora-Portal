@@ -52,4 +52,24 @@ Origine : idées notées par Eric le 05/12/2026 pour un usage **portail de famil
 - ☐ **ID-18 Synchronisation avec d'autres outils associatifs** — *Touche CORE*
 - ☐ **ID-19 Visites guidées de l'aide** — *Touche AID*
 
+## Jalon d'idées 7 — Connecteur Wiki Bookstack
+- ☐ ID-20 : Créer la structure du module Bookstack dans `modules/bookstack/`
+- ☐ ID-21 : Mettre en place le pont d'authentification entre Blobora Portal et Bookstack (via OIDC / OAuth2 / SSO)
+- ☐ ID-22 : Développer le panneau de paramètres du module avec les outils d'administration
+- ☐ ID-23 : Intégrer les interactions avec le dossier `modules/wiki/remplissage-auto` (sans modifier ses fichiers sources)
+
+## Jalon d'idées 8 — Objets connectés
+- ☐ ID-24 : Redonner vie au Nabaztag en s'appuyant sur Pynab (`modules/nabaztag/`)
+- ☐ ID-25 : Récupérer les informations des stations météo Netatmo (`modules/weather/`)
+- ☐ ID-26 : Récupérer les statistiques d'applications (Deezer, Kodi, Plex) (`modules/media-stats/`)
+
+## Jalon d'idées 9 — Amélioration de Blobora Portal
+- ☐ ID-27 : Implémenter la gestion des groupes utilisateurs dans le portail
+- ☐ ID-28 : Intégrer l'authentification au portail via LDAP
+- ☐ ID-29 : Transformer l'interface en widgets avec agencement personnalisable (bureau virtuel)
+- ☐ ID-30 : Transformer la partie "à propos" en module de personnalisation
+- ☐ ID-31 : Rendre le portail thématisable (gestion des thèmes graphiques)
+- ☐ ID-32 : Mettre en place la gestion globale des sauvegardes (y compris des outils tiers)
+- ☐ ID-33 : Étendre l'API REST du portail
+
 Note : l'ancienne ligne « caisse / facturation » est retirée, la Caisse existe depuis la version 1.5.0.
