@@ -27,7 +27,9 @@ final class ContenuAideTest extends TestCase
         $racine = \dirname(__DIR__, 3);
         $registre = ModuleRegistry::decouvrir($racine.'/src/Modules');
         $tous = array_keys($registre->disponibles());
-        $kernel = new Kernel($racine, Config::depuisTableau(['app' => ['env' => 'test', 'url' => 'http://portail.test'], 'db' => ['dsn' => ''], 'modules' => ['defaut' => $tous]]), $registre);
+        $kernel = new Kernel($racine, Config::depuisTableau(['app' => ['env' => 'test', 'url' => 'http://portail.test'], 'db' => ['dsn' => ''], 'modules' => ['defaut' => $tous],
+            // Hors production : les modules réservés à un environnement d'essai (Gestion du catalogue) sont aussi chargés.
+            'environnement' => ['nom' => 'developpement']]), $registre);
         self::assertSame($tous, array_values(array_intersect($tous, $kernel->modules()->idsActifs())), 'tous les modules actifs');
 
         $cache = sys_get_temp_dir().'/aide-cache-'.bin2hex(random_bytes(4));

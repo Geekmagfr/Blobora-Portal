@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Phase 65 — Module Gestion du catalogue 1.0.0 (portail 1.27.0)
+- **Nouveau module officiel non distribué `catalogue_blobora`** (« Gestion du catalogue », ADR 0047), disponible partout sauf en production, absent des archives et du catalogue : outil du mainteneur, dans une installation par Git.
+- **Tableau de bord** : catalogue en ligne aux deux adresses (signature, séquence, expiration en vert, orange à J-10, rouge à J-3), alerte si les deux copies diffèrent, versions publiées, dernières opérations ; **Actualiser**.
+- **Publier une version** : fichiers de la version GitHub récupérés et contrôlés (catalogue, archives, compatibilité des modules), puis, après confirmation avec mot de passe, archives et catalogue signés, déposés sur GitHub (archives d'abord) et sur le serveur du catalogue (signature d'abord), puis les deux adresses relues.
+- **Renouveler** : depuis le catalogue en ligne, relu et vérifié ; à la main, ou par la tâche quotidienne `catalogue_blobora.renouvellement` dès J-10 si tout est mémorisé ; « À faire » de l'accueil sinon, ou en cas d'échec (urgent à J-3).
+- **Reprise** : une opération interrompue reprend à l'étape où elle s'est arrêtée, en redonnant les secrets non mémorisés ; **Abandonner**. Une seule opération à la fois.
+- **Paramètres** : serveur SFTP, clé publique de l'hôte (empreinte affichée), dépôt GitHub ; clés de signature importées (refusées si ce n'est pas la clé de `noyau.json`), clé SSH, phrases et jeton **saisis par défaut, mémorisés seulement sur demande**, jamais en base ; message d'information sur le tableau de bord tant que le choix n'est pas fait ; **Oublier**, **Télécharger le fichier chiffré**. Chaque changement est journalisé, sans le secret.
+- Garde `publication_catalogue` : effet non réel (surcharge) → fichiers signés à télécharger, avec les commandes `gh` et `scp`.
+- **Noyau 1.27.0** : `ClientHttpInterface::envoyer()` (requête HTTPS quelconque, corps lu dans un fichier) pour les dépôts sur GitHub ; image Docker de développement avec `openssh-client`.
+- Migration `catalogue_blobora/0001_operations`. Aide du module : présentation, suivre et renouveler, publier une version, clés et accès.
+
 ### Phase 64 — Modules réservés à certains environnements, revue Blobora, versions retirées (version 1.26.0)
 - **Modules réservés à certains environnements** (ADR 0045) : champ facultatif `environnements` du manifeste. Hors de ces environnements, le module est **Indisponible** (raison sur sa carte) et rien de lui n'est chargé : ni routes, ni services, ni menus, ni tâches, ni commandes. Activation refusée ; installation depuis **Ajouter un module** ou une opération refusée avant toute écriture (une mise à jour d'un module déjà présent reste possible). Un module resté actif dans la base (base de recette restaurée sur la production) le reste, n'est pas chargé et est signalé dans **Maintenance › Environnement** ; enregistrer les modules ne le retire pas de la liste. Un module qui dépend d'un module réservé l'est aussi. Ligne **Environnements** dans le panneau Détails. Aucun module existant n'est restreint.
 - **Champ `distribue`** (modules officiels seulement) : `false` = ni archive (`bin/construire-archive`), ni entrée au catalogue (`bin/catalogue generer`), publication refusée (`bin/catalogue publier`). Refusé pour un module d'un autre auteur.
