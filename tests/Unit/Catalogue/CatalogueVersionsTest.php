@@ -92,6 +92,10 @@ final class CatalogueVersionsTest extends TestCase
         self::assertSame('Essai.', $c->composants['core']['nouveautes']);
         foreach (glob($racine.'/src/Modules/*/module.json') ?: [] as $fichier) {
             $manifeste = json_decode((string) file_get_contents($fichier), true);
+            if (false === ($manifeste['distribue'] ?? true)) {
+                self::assertArrayNotHasKey($manifeste['id'], $c->composants, 'module non distribué : jamais au catalogue');
+                continue;
+            }
             self::assertSame($manifeste['version'], $c->composants[$manifeste['id']]['version']);
         }
         $this->expectExceptionObject(new CatalogueRefuse(CatalogueRefuse::EXPIRE));

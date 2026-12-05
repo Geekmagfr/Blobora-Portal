@@ -8,10 +8,11 @@ use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\ComposantsTiers;
 
 /**
  * Page « À propos » (ACCEPTANCE_TESTS 7.4) : versions du portail et des modules
- * actifs, nom du portail, auteurs, licence, journal des modifications. Réservée
+ * actifs, nom du portail, auteurs, licence, logiciels libres utilisés, journal des modifications. Réservée
  * aux comptes connectés (les numéros de version ne sont pas affichés au public).
  */
 final class AProposController extends ControleurAbstrait
@@ -36,6 +37,9 @@ final class AProposController extends ControleurAbstrait
             'licence' => \is_string($composer['license'] ?? null) ? $composer['license'] : '',
             'source' => \is_string($composer['homepage'] ?? null) ? $composer['homepage'] : '',
             'php' => \PHP_VERSION,
+            // Logiciels libres utilisés : Composer (automatique) et composants déclarés par le noyau et les modules actifs.
+            'bibliotheques' => ($composants = new ComposantsTiers(self::DOSSIER_CODE, $this->kernel->modules()))->bibliotheques(),
+            'autres_composants' => $composants->autres(),
         ], $requete);
     }
 

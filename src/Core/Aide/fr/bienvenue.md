@@ -27,6 +27,8 @@ Une barre en bas de l'écran donne l'accès direct à **Accueil**, aux espaces l
 
 Le **fil d'Ariane**, en haut de chaque page, montre le chemin parcouru (Accueil › Stock et atelier › Objets…). Touchez un élément pour y revenir.
 
+La page **À propos** donne la version du portail et de ses modules, le journal des modifications, et la liste des **logiciels libres** sur lesquels il s'appuie, avec leur licence.
+
 ::: astuce
 Le bouton **Aide**, en haut de chaque écran, ouvre directement l'article qui explique cet écran.
 :::

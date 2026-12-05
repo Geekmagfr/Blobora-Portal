@@ -48,6 +48,7 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - Toute décision structurante → fiche `docs/adr/NNNN-titre.md` (contexte, options, décision, conséquences) et ligne dans le tableau de `ARCHITECTURE.md §1`.
 - Tout changement de schéma → `DATABASE.md` **et** migration, dans le même commit.
 - `CHANGELOG.md` mis à jour à chaque phase (section « Non publié »).
+- **Logiciels tiers crédités dans « À propos »** : toute bibliothèque ou tout composant utile au projet est mentionné sur cette page. Une bibliothèque Composer y apparaît d'elle-même (lecture de `vendor/composer/installed.json`) ; tout le reste — script ou feuille de style embarqués (`public/assets/vendor/`), outil du système (OpenSSH…), bibliothèque C ou extension PHP utilisée pour une fonction précise — se déclare dans le champ `composants` de `src/Core/noyau.json` (noyau) ou du `module.json` du module, avec son nom, sa licence, son adresse et son usage.
 - **Aide en ligne** (depuis la phase 36) : toute phase qui ajoute ou change un écran ou un comportement visible écrit ou met à jour l'article concerné dans le dossier `Aide/fr/` de son composant (`src/Core/Aide/fr/` pour le noyau), au vouvoiement. Une fonctionnalité sans aide n'est pas terminée : `ContenuAideTest` échoue si un écran n'a pas d'article.
 
 ## 3. Règles d'architecture impératives

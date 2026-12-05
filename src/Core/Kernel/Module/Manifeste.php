@@ -30,6 +30,9 @@ final class Manifeste
      * @param list<EnvironnementPortail>|null $environnements environnements où le module fonctionne (ADR 0045) ; null : tous
      * @param bool $distribue faux : module officiel absent des archives et du catalogue publiés (outil du mainteneur, ADR 0047)
      * @param ?string $cleRevue noyau seulement : clé publique de la revue Blobora (ADR 0046)
+     * @param list<array{nom: string, licence: string, url: string, usage: string, version: ?string}> $composants
+     *                                                                                                            logiciels tiers que le composant embarque ou utilise hors de Composer (script, outil du système,
+     *                                                                                                            bibliothèque C) : crédités dans À propos ; les bibliothèques Composer le sont automatiquement
      */
     public function __construct(
         public readonly string $id,
@@ -56,6 +59,7 @@ final class Manifeste
         public readonly ?array $environnements = null,
         public readonly bool $distribue = true,
         public readonly ?string $cleRevue = null,
+        public readonly array $composants = [],
     ) {
     }
 

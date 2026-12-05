@@ -1,6 +1,6 @@
 {
     "id": "core",
-    "version": "1.26.0",
+    "version": "1.27.0",
     "nom": "core.module.nom",
     "description": "core.module.description",
     "icone": "icone.svg",
@@ -20,5 +20,20 @@
         "https://github.com/Geekmagfr/Blobora-Portal/releases/latest/download/catalogue.json"
     ],
     "cle_publique": "g858+bbY0pBYo4yorP7Tecw8+Tr/iyUh1lwBkKUUN9c=",
-    "cle_revue": "pDldGhRSjreAr38LPHCCZH4af2Z/0s24aQeRISKQdlo="
+    "cle_revue": "pDldGhRSjreAr38LPHCCZH4af2Z/0s24aQeRISKQdlo=",
+    "composants": [
+        {
+            "nom": "jsQR",
+            "version": "1.4.0",
+            "licence": "Apache-2.0",
+            "url": "https://github.com/cozmo/jsQR",
+            "usage": "Lecture des QR codes avec l'appareil photo"
+        },
+        {
+            "nom": "libsodium (extension sodium de PHP)",
+            "licence": "ISC",
+            "url": "https://libsodium.org",
+            "usage": "Signatures Ed25519 du catalogue et des modules, chiffrement"
+        }
+    ]
 }
