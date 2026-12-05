@@ -174,4 +174,41 @@ final class WikiTest extends StockInstalle
         self::assertContains($redirection->statut(), [302, 303]);
         self::assertSame(self::BOOKSTACK, $redirection->entete('Location'));
     }
+
+    /** WIK-03 — connexion unique : le module propose l'application connectée (profil BookStack, ADR 0049), le noyau la crée. */
+    public function testConnexionUniqueProposeeParLeModule(): void
+    {
+        $admin = $this->admin();
+        self::assertStringContainsString('Enregistrez d&#039;abord l&#039;adresse de BookStack.', $admin->get('/admin/wiki')->corps());
+
+        $this->configurer($admin);
+        $page = $admin->get('/admin/wiki')->corps();
+        self::assertSame(1, preg_match('#href="(/admin/applications/proposee\?[^"]+)"#', $page, $lien));
+        $proposition = html_entity_decode($lien[1]);
+        parse_str((string) parse_url($proposition, PHP_URL_QUERY), $parametres);
+        self::assertSame(['profil' => 'wiki.bookstack', 'adresse' => self::BOOKSTACK, 'retour' => '/admin/wiki'], $parametres);
+        self::assertStringContainsString('LET — Contributeurs', html_entity_decode($page, ENT_QUOTES), 'exemple de rôle BookStack');
+
+        $recap = html_entity_decode(strip_tags($admin->get($proposition)->corps()), ENT_QUOTES);
+        self::assertStringContainsString('Le module Wiki propose de créer cette application connectée.', $recap);
+        self::assertStringContainsString(self::BOOKSTACK.'/oidc/callback', $recap);
+        self::assertStringContainsString('Nom de chaque groupe', $recap);
+        self::assertStringContainsString('Non gérée par cette application', $recap);
+
+        $admin->oublierJeton();
+        $creee = $admin->post('/admin/applications/proposee', ['profil' => 'wiki.bookstack', 'adresse' => self::BOOKSTACK, 'nom' => 'BookStack', 'role' => 'contributeur', 'retour' => '/admin/wiki'], pageDuFormulaire: $proposition);
+        self::assertSame(200, $creee->statut(), $creee->corps());
+        $config = html_entity_decode($creee->corps(), ENT_QUOTES);
+        self::assertSame(1, preg_match('#client ID\)</dt><dd><code>([a-f0-9]{32})</code>#', $creee->corps(), $id));
+        foreach (['AUTH_METHOD=oidc', 'AUTH_AUTO_INITIATE=true', 'OIDC_CLIENT_ID='.$id[1], 'OIDC_ISSUER=http://portail.test', 'OIDC_ADDITIONAL_SCOPES=groups', 'OIDC_GROUPS_CLAIM=groups', 'OIDC_USER_TO_GROUPS=true', 'ALLOWED_IFRAME_HOSTS="http://portail.test"'] as $ligne) {
+            self::assertStringContainsString($ligne, $config);
+        }
+        self::assertSame(1, preg_match('#OIDC_CLIENT_SECRET=([A-Za-z0-9_-]{43})#', $config));
+        self::assertStringContainsString('href="/admin/wiki"', $creee->corps(), 'retour aux réglages du wiki');
+        self::assertSame(['wiki.bookstack', 'wiki', '["'.self::BOOKSTACK.'/oidc/callback"]'], array_values((array) $this->pdo->query('SELECT profil, module_origine, adresses_retour FROM applications_connectees')->fetch(\PDO::FETCH_ASSOC)));
+
+        $apres = html_entity_decode($admin->get('/admin/wiki')->corps(), ENT_QUOTES);
+        self::assertStringContainsString('Connexion unique active : application « BookStack »', $apres);
+        self::assertStringNotContainsString('Créer la connexion unique', $apres);
+    }
 }

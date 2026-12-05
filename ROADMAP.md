@@ -20,7 +20,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Vestiaire des enfants** | [`modules/vestiaire_enfants/`](modules/vestiaire_enfants/ROADMAP.md) | `src/Modules/Vestiaire_enfants/` | `VDE` | Stable | 2/2 |
 | **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/CatalogueBlobora/` (à créer) | `CTL` | Planifié (jalon 14) | 0/2 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
-| **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.0.0 (WIK-03 à suivre) | 2/4 |
+| **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.1.0, connexion unique (WIK-04 à placer) | 3/4 |
 | **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 4/33 basculées |
 
 ---
@@ -74,7 +74,7 @@ Candidats parmi les tâches « à placer » des composants, à ordonner par Eric
 
 - Personnalisations sans code, à la manière de Brindille : CORE-35, puis CORE-36.
 - Aide en ligne, lots 2 et 3 : AID-02, AID-03.
-- Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02 et CORE-53 livrés, puis WIK-03 (connexion unique) ; WIK-04 à placer.
+- Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02, CORE-53 et WIK-03 livrés (PR empilées #82, #83, #84) ; WIK-04 à placer.
 - Documents PDF : CORE-47, puis STK-12 ; Dons : DON-01, DON-02.
 - Rappels par courriel : STK-11 (retours de prêt), ADH-04 (cotisations).
 - Mise en conformité Adhérents → Caisse : ADH-05.

@@ -43,8 +43,29 @@
     {% endif %}
 </section>
 
+<section class="carte" id="connexion" aria-labelledby="titre-connexion">
+    <h2 id="titre-connexion">3. {{ t('wiki.connexion.titre') }}</h2>
+    <p>{{ t('wiki.connexion.explication') }}</p>
+    {% if application %}
+        {% if application.active %}
+            <p class="alerte alerte--succes" role="status">{{ t('wiki.connexion.ok', {application: application.nom, role: t('core.roles.' ~ application.roleMinimal.value)}) }}</p>
+        {% else %}
+            <p class="alerte alerte--alerte" role="status">{{ t('wiki.connexion.suspendue', {application: application.nom}) }}</p>
+        {% endif %}
+        <p><a href="/admin/applications/{{ application.id }}"><span aria-hidden="true">🔗</span> {{ t('wiki.connexion.gerer') }}</a></p>
+        <p class="note">{{ t('wiki.connexion.configuration_perdue') }}</p>
+    {% elseif proposer %}
+        <p><a class="bouton" href="{{ proposer }}"><span aria-hidden="true">🔑</span> {{ t('wiki.connexion.creer') }}</a></p>
+    {% else %}
+        <p class="note">{{ t('wiki.connexion.adresse_d_abord') }}</p>
+    {% endif %}
+    <h3>{{ t('wiki.connexion.roles_titre') }}</h3>
+    <p>{{ t('wiki.connexion.roles', {exemple: groupe_exemple}) }}</p>
+    <p class="note">{{ t('wiki.connexion.prerequis') }}</p>
+</section>
+
 <section class="carte" id="affichage" aria-labelledby="titre-affichage">
-    <h2 id="titre-affichage">3. {{ t('wiki.affichage.titre') }}</h2>
+    <h2 id="titre-affichage">4. {{ t('wiki.affichage.titre') }}</h2>
     <p>{{ t('wiki.affichage.explication') }}</p>
     <pre class="code-copiable">{{ ligne_env }}</pre>
     <p class="note">{{ t('wiki.affichage.domaine') }}</p>
