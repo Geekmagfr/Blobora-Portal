@@ -1,0 +1,89 @@
+# Roadmap — Noyau Blobora (`CORE`)
+
+**Progression :** 42/52 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.26.0  
+**Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
+Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
+
+Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
+
+Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandonnée reste ici avec sa date et sa raison ; l'état change dans la même PR que le code, avec la progression de ce fichier et celle de `ROADMAP.md`.
+
+---
+
+## En cours
+
+(aucune)
+
+## Planifiées
+
+- ☐ **CORE-43** Mot de passe oublié — `core-43-mot-de-passe-oublie` · mineure suivante · jalon 13 · ex-phase 61 · *Dépend de : CORE-37 ☑, CORE-42 ☑*
+  Table `jetons_reinitialisation`, pages publiques, lien effacé de la boîte d'envoi, connexion directe, alerte à chaque changement, purge, aide. Critère : sur le VPS, lien reçu, mot de passe changé, connecté directement, autres appareils déconnectés, alerte reçue ; compte inconnu → même réponse. Spéc. `docs/specifications/mot-de-passe-oublie.md`.
+- ☐ **CORE-44** Invitations des nouveaux comptes — `core-44-invitations` · mineure suivante · jalon 13 · ex-phase 62 · *Dépend de : CORE-43*
+  Choix « invitation » ou « mot de passe provisoire », courriel valable 7 jours, **Renvoyer l'invitation** dans Comptes, aide. Critère : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse. Spéc. §5.
+
+## À placer
+
+- — **CORE-35** Spécification des personnalisations sans code, à la manière de Brindille
+  Gabarits modifiables dans un langage sûr (sans PHP, réseau, écriture de fichier ni secrets) : reçus, étiquettes, courriels, pages publiques, snippets ; conservés aux mises à jour, « remettre à l'état d'origine », export et import. Critère : spécification et ADR validées (langage, périmètre, droits). ADR 0038.
+- — **CORE-36** Éditeur de gabarits dans l'interface · *Dépend de : CORE-35*
+  Critère : un trésorier modifie un reçu sans développeur ; la mise à jour du module conserve sa modification.
+- — **CORE-41** Détection d'une base copiée depuis la production
+  `docs/specifications/environnements.md` §9. Critère : base de production restaurée sous une autre adresse → effets retenus jusqu'à confirmation.
+- — **CORE-47** Service PDF du noyau (contrats, fiches, étiquettes)
+  Utilisé par STK-12.
+- — **CORE-48** Import CSV
+- — **CORE-49** Rôle par module
+- — **CORE-50** API d'écriture authentifiée
+- — **CORE-51** Plusieurs organisations sur un même portail
+
+## Abandonnées
+
+- ⊘ **CORE-52** « Modifier le code » d'un module depuis l'interface
+  Abandonné le 28/11/2026 : remplacé par **Personnaliser** (gabarits sûrs, CORE-35), ADR 0038.
+
+## Livrées
+
+Détail de chaque phase : `docs/historique/ROADMAP-jusqu-a-1.26.md` ; critères : `ACCEPTANCE_TESTS.md`.
+
+- ☑ **CORE-00** Analyse et architecture (spécification, architecture, base, règles de travail) — phase 0 · jalon 0
+- ☑ **CORE-01** Socle technique : routeur, middlewares, Twig, PDO, migrations par composant, `ModuleRegistry`, CI — phase 1 · jalon 1
+- ☑ **CORE-02** Installation : assistant web reprenable, `installed.lock`, maintenance pendant les migrations — phase 2 · jalon 1
+- ☑ **CORE-03** Authentification, rôles globaux, `Policy`, comptes, écran web de mise à jour — phase 3 · jalon 1
+- ☑ **CORE-04** Journal, fichiers et photos, paramètres, tâches planifiées — phase 4 · jalon 1
+- ☑ **CORE-05** Export CSV, tableau de bord par widgets, page À propos (touche aussi STK) — phase 7 · 0.1.0 · jalon 1
+- ☑ **CORE-06** Tiers : personnes et organisations, consentement, anonymisation — phase 8 · jalon 2
+- ☑ **CORE-07** Champs personnalisés — phase 14 · jalon 3
+- ☑ **CORE-08** Corbeille du noyau, vues enregistrées — phase 16 · jalon 3
+- ☑ **CORE-09** Consultation publique et API publique — phase 18 · jalon 4
+- ☑ **CORE-10** Extension WordPress (`wp-plugin/`) — phase 19 · jalon 4
+- ☑ **CORE-11** Démonstration (`is_demo`) — phase 20 · jalon 4
+- ☑ **CORE-12** Maintenance : orphelins, cohérence, sauvegarde documentée — phase 21 · jalon 4
+- ☑ **CORE-13** Finalisation : PWA, RGAA, performances, revue de sécurité, archive de distribution — phase 22 · 1.0.0 · jalon 4
+- ☑ **CORE-14** Fournisseur d'identité OpenID Connect — phase 24 · jalon 5
+- ☑ **CORE-15** Groupes, fin d'accès, déconnexion back-channel — phase 25 · jalon 5
+- ☑ **CORE-16** Espaces, accueil du portail, Administration, recherche globale, barre du bas — phase 27 · 1.2.0 · jalon 6
+- ☑ **CORE-17** Bandeau d'installation sur téléphone — phase 28 · jalon 6
+- ☑ **CORE-18** Nettoyage du noyau : libellés du journal par module, textes neutres — phase 37 · 1.9.1 · jalon 8
+- ☑ **CORE-19** Correctif : bouton « Ajouter » de la barre du bas lisible — phase 38 · jalon 8
+- ☑ **CORE-20** Refonte de Administration → Paramètres généraux — phase 39 · 1.10.0 · jalon 8
+- ☑ **CORE-21** Spécification de la gestion des modules, ADR 0036–0038 — phase 40 · jalon 9
+- ☑ **CORE-22** Manifeste `module.json`, icônes, table `modules`, outil `bin/catalogue` — phase 41 · 1.11.0 · jalon 9
+- ☑ **CORE-23** Page Paramètres → Modules en cartes — phase 42 · 1.12.0 · jalon 9
+- ☑ **CORE-24** Panneau Détails, actions par lot, modules tiers (`extensions/`) — phase 43 · 1.13.0 · jalon 9
+- ☑ **CORE-25** Notes de version par module (`versions.json`) — phase 44 · 1.14.0 · jalon 9
+- ☑ **CORE-26** Blobora : nom du produit, noyau neutre, vocabulaire adaptable (ADR 0039) — phase 45 · 1.15.0 · jalon 9
+- ☑ **CORE-27** Logo Blobora, `TRADEMARKS.md` — phase 46 · 1.16.0 · jalon 9
+- ☑ **CORE-28** Catalogue signé, versions disponibles (sans installation) — phase 47 · 1.17.0 · jalon 9
+- ☑ **CORE-29** Spécification des mises à jour depuis l'interface, ADR 0040–0041 — phase 48 · jalon 10
+- ☑ **CORE-30** Modules autonomes : un dossier et une archive signée par module — phase 49 · 1.18.0 · jalon 10
+- ☑ **CORE-31** Mise à jour du noyau : étapes, sauvegarde, retour arrière, secours — phase 50 · 1.20.0 · jalon 10
+- ☑ **CORE-32** Mise à jour des modules, plan combiné, Tout mettre à jour — phase 51 · 1.21.0 · jalon 10
+- ☑ **CORE-33** Revenir à la version précédente (7 jours) — phase 52 · 1.22.0 · jalon 10
+- ☑ **CORE-34** Modules tiers : mise à jour et téléversement signé — phase 53 · 1.23.0 · jalon 10
+- ☑ **CORE-37** Courriels du noyau : boîte d'envoi, SMTP, test (ADR 0042) — phase 54 · 1.19.0 · jalon 11
+- ☑ **CORE-38** Spécification des environnements, ADR 0043 — phase 57 · jalon 12
+- ☑ **CORE-39** Environnements, côté noyau : déclaration, bandeau, effets retenus — phase 58 · 1.24.0 · jalon 12
+- ☑ **CORE-40** Environnements, côté modules : champ `effets`, SPÉCIMEN, Paheko retenu (touche aussi CAI, STK) — phase 59 · 1.25.0 · jalon 12
+- ☑ **CORE-42** Spécification « Mot de passe oublié et invitations », ADR 0044 — phase 60 · jalon 13
+- ☑ **CORE-45** Spécification de la Gestion du catalogue, ADR 0045–0047 — phase 63 · jalon 14
+- ☑ **CORE-46** Modules réservés à certains environnements, revue Blobora, versions retirées — phase 64 · 1.26.0 · jalon 14
