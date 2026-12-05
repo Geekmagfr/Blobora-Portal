@@ -243,15 +243,17 @@ final class EnvironnementsEtRevueTest extends PortailInstalle
 
     public function testVersionRetireeSignaleeSurLaCarteDansMaintenanceEtEnAFaire(): void
     {
+        // La version installée du noyau est celle qu'on retire (suit Kernel::VERSION).
+        $noyau = \Blobora\Core\Kernel\Kernel::VERSION;
         $this->pdo->exec("INSERT INTO catalogue_versions (composant, source, version, nouveautes, officiel, retirees, verifie_le)
-            VALUES ('core', 'officiel', '1.26.0', '', 1, '[{\"version\": \"1.26.0\", \"motif\": \"Faille de sécurité\"}]', NOW()),
+            VALUES ('core', 'officiel', '{$noyau}', '', 1, '[{\"version\": \"{$noyau}\", \"motif\": \"Faille de sécurité\"}]', NOW()),
                    ('outil', 'officiel', '1.0.0', '', 1, '[{\"version\": \"1.0.0\", \"motif\": \"\"}]', NOW())");
         $admin = $this->admin();
         $maintenance = $admin->get('/admin/maintenance')->corps();
         self::assertStringContainsString('id="versions-retirees"', $maintenance);
-        self::assertStringContainsString('core 1.26.0 : Faille de sécurité', $maintenance);
+        self::assertStringContainsString('core '.$noyau.' : Faille de sécurité', $maintenance);
         self::assertStringContainsString('outil 1.0.0 : aucun motif indiqué', $maintenance);
-        self::assertStringContainsString('Version retirée par le projet : core 1.26.0, outil 1.0.0', $admin->get('/')->corps());
+        self::assertStringContainsString('Version retirée par le projet : core '.$noyau.', outil 1.0.0', $admin->get('/')->corps());
         self::assertStringContainsString('Version retirée', $admin->get('/admin/parametres/modules')->corps());
     }
 }
