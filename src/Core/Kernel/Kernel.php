@@ -126,7 +126,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.27.0';
+    public const VERSION = '1.28.0';
 
     private readonly Container $conteneur;
 
@@ -645,6 +645,8 @@ final class Kernel
             $r->get('/admin/applications', [ApplicationsController::class, 'liste'], ['nom' => 'core.applications'] + $applications);
             $r->get('/admin/applications/nouvelle', [ApplicationsController::class, 'nouvelle'], ['nom' => 'core.applications.nouvelle'] + $applications);
             $r->post('/admin/applications', [ApplicationsController::class, 'creer'], ['nom' => 'core.applications.creer'] + $applications);
+            $r->get('/admin/applications/proposee', [ApplicationsController::class, 'proposee'], ['nom' => 'core.applications.proposee'] + $applications);
+            $r->post('/admin/applications/proposee', [ApplicationsController::class, 'creerProposee'], ['nom' => 'core.applications.creer_proposee'] + $applications);
             $r->get($application, [ApplicationsController::class, 'fiche'], ['nom' => 'core.applications.fiche'] + $applications);
             $r->post($application, [ApplicationsController::class, 'modifier'], ['nom' => 'core.applications.modifier'] + $applications);
             $r->post($application.'/secret', [ApplicationsController::class, 'renouvelerSecret'], ['nom' => 'core.applications.secret'] + $applications);

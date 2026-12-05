@@ -200,7 +200,7 @@ final class IdentiteController extends ControleurAbstrait
         $portees = $validee->getAttribute('oauth_scopes');
         $portees = \is_array($portees) ? array_values(array_map(static fn (mixed $p): string => $p instanceof ScopeEntityInterface ? $p->getIdentifier() : (string) $p, $portees)) : [];
 
-        return Response::json(['sub' => $this->sujets->pour($application->clientId, $compte->id)] + $this->jetonsIdentite->revendications($compte, $portees))
+        return Response::json(['sub' => $this->sujets->pour($application->clientId, $compte->id)] + $this->jetonsIdentite->revendications($compte, $portees, $application->clientId))
             ->avecEntete('Cache-Control', 'no-store');
     }
 

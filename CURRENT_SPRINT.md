@@ -1,6 +1,6 @@
 # CURRENT_SPRINT.md — Tâches actives
 
-**Sprint ouvert le :** 05/12/2026 · **Objectif :** en priorité, le wiki en production (WIK-02 en revue, CORE-53, WIK-03 — décision d'Eric du 05/12/2026) ; puis clore le jalon 13 (mot de passe oublié, invitations) et ouvrir le module Gestion du catalogue (jalon 14).
+**Sprint ouvert le :** 05/12/2026 · **Objectif :** en priorité, le wiki en production (WIK-02 et CORE-53 en revue, WIK-03 — décision d'Eric du 05/12/2026) ; puis clore le jalon 13 (mot de passe oublié, invitations) et ouvrir le module Gestion du catalogue (jalon 14).
 
 **Règles**
 - 3 à 6 tâches. Une tâche n'entre ici qu'avec ses fichiers prévus et ses critères « fini quand ».
@@ -16,7 +16,7 @@ Branche `core-43-mot-de-passe-oublie` · version mineure suivante du noyau · *D
 Spéc. `docs/specifications/mot-de-passe-oublie.md` §3 à §10 · ADR 0044
 
 **Fichiers prévus**
-- `migrations/core/0023_jetons_reinitialisation.sql`, `DATABASE.md` (table `jetons_reinitialisation`, nature des tentatives)
+- `migrations/core/0024_jetons_reinitialisation.sql` (0023 prise par CORE-53), `DATABASE.md` (table `jetons_reinitialisation`, nature des tentatives)
 - Domaine et service du noyau (création, empreinte, expiration et réclamation atomique d'un jeton) ; contrôleurs et gabarits publics `/mot-de-passe/oublie` et `/mot-de-passe/nouveau/{jeton}` ; lien sur la page de connexion
 - Courriels : lien, alerte à chaque changement de mot de passe ; effacement du lien dans `courriels_sortants` après envoi
 - Tâche de purge ; repère « sans adresse » dans Comptes
@@ -59,25 +59,8 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
-## CORE-53 — Profils d'application connectée fournis par les modules · ☐
-Branche `core-53-profils-applications` · version mineure suivante du noyau · ADR 0049 · requis par WIK-03 · **priorité** (wiki en production)  
-Spéc. `docs/adr/0049-profils-d-application-connectee.md`, `modules/wiki/SPECIFICATION.md` §4
-
-**Fichiers prévus**
-- `ModuleInterface::profilsApplications()`, `ProfilApplicationInterface` et valeurs du profil ; `ModuleAbstrait` (vide par défaut)
-- Migration `core/0023` ou suivante : `applications_connectees.profil`, `module_origine` ; `DATABASE.md`
-- Revendication `groups` au format `objets` (défaut) ou `noms` selon le profil ; écran du noyau qui récapitule une application proposée par un module, validation, secret et configuration affichés une fois ; mention « créée par le module … » ; profil par défaut si le module est désactivé
-- `docs/DEVELOPPER_UN_MODULE.md`, `API.md §2`, `SPECIFICATION.md §17.1`, aide « Applications connectées », `CHANGELOG.md`, tests
-
-**Fini quand**
-- [ ] Sans profil : jetons et `userinfo` identiques à avant (Nextcloud inchangé) (AUTO)
-- [ ] Profil `noms` : `groups` en liste de noms dans le jeton d'identité et `userinfo` (AUTO)
-- [ ] Application proposée par un module : récapitulatif, création seulement après validation de l'administrateur, secret affiché une fois, origine et profil enregistrés, journal (AUTO)
-- [ ] Module d'origine désactivé : connexion maintenue, profil par défaut, signalé dans Applications connectées (AUTO)
-- [ ] `composer test`, `composer analyse` verts (AUTO)
-
 ## WIK-03 — Connexion unique à BookStack · ☐
-Branche `wik-03-connexion-unique` · module 1.1.0 · *Dépend de : WIK-02, CORE-53* · **priorité**  
+Branche `wik-03-connexion-unique` · module 1.1.0 · *Dépend de : WIK-02 ◐, CORE-53 ◐* (PR empilées) · **priorité**  
 Spéc. `modules/wiki/SPECIFICATION.md` §4
 
 **Fichiers prévus**
