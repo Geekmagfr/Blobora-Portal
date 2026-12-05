@@ -208,6 +208,48 @@ Spécification : `docs/specifications/catalogue-blobora.md` (décisions d'Eric d
 
 ---
 
+## Jalon 15 — Un véritable intranet familial (idées)
+
+Idées notées par Eric le 05/12/2026 pour un usage **portail de famille**, dans le prolongement du jalon 11 (Vestiaire des enfants, garde alternée). À ce stade : **aucune spécification fonctionnelle ni technique, aucune phase attribuée**. Chaque idée demandera d'abord une spécification et une validation d'Eric ; certaines pourront être regroupées dans un même module.
+
+### Nouveaux modules
+
+| Idée | Contenu envisagé |
+|---|---|
+| **Chat enfant** | Messagerie pour les enfants, sur le modèle de l'application Xooloo Messenger Kids. Emplacement à préciser (« À mettre dans… » : note incomplète). |
+| **Jouets** | Inventaire des jouets : prix, acheté neuf ou d'occasion, occasion de la réception (Noël, anniversaire…), offert par (papa, mamie…), enfant rattaché, catégorie (jeux de société, briques de construction…), date d'acquisition, date et cause de sortie (cassé, perdu, désintérêt) ; galerie photo, recherche, statistiques. |
+| **Corvées et monnaie familiale** | Tableau des corvées en missions qui rapportent des points (ranger sa chambre, lire 20 minutes, mettre la table, préparer son sac sans râler) ; **boutique de privilèges** où l'enfant dépense ses points dans un catalogue validé par les parents (choisir le film du vendredi, temps d'écran en plus, choisir le dîner, joker « pas de légumes »). Fonction jugée la plus engageante au quotidien. |
+
+### Côté pratique
+
+| Idée | Contenu envisagé |
+|---|---|
+| **Pass'Pass — Mission Départ** | Liste des affaires à emporter lors du changement de maison (doudou, cahier de liaison, médicaments, chargeur, devoirs), liée au planning de garde alternée ; l'enfant coche lui-même, animation à 100 % et points gagnés. |
+| **Menus et liste de courses** | Chacun propose un plat de la semaine ; choisir un repas ajoute les ingrédients manquants à une liste de courses partagée. |
+| **Coffre-fort administratif et santé** | Espace protégé : carnets de vaccination, tailles actuelles (lien avec le Vestiaire des enfants), numéros d'urgence, assurance scolaire, ordonnances. |
+| **Argent de poche** | Mini-banque virtuelle : solde, épargne pour un objectif, bonus gagnés. |
+
+### Côté ludique
+
+| Idée | Contenu envisagé |
+|---|---|
+| **Roue du hasard** | Tirage au sort d'un jeu (filtré par âge ou durée), d'un film ou d'une sortie quand personne ne se décide. |
+| **Tournois** | Extension d'une ludothèque (à rapprocher du module Jouets) : scores des parties, classements, badges à débloquer (« Maître du Monopoly », « 10 jeux testés », « Champion de la semaine »). |
+| **Boîte à idées et sondages** | Propositions (vacances, activité du dimanche, thème d'anniversaire) et votes. |
+| **Capsule temporelle** | Message, photo ou vidéo verrouillé jusqu'à une date choisie (par exemple les 18 ans d'un enfant), lien avec le site WordPress de la famille. |
+| **Mur des citations** | Saisie très rapide, depuis l'accueil, des phrases drôles ou touchantes des enfants. |
+| **Défi photo de la semaine** | Thème lancé le lundi (« une grimace », « quelque chose de bleu »…), chacun poste sa photo, album de la semaine. |
+| **Journal des enfants** | Les enfants rédigent (validation parentale possible) : critiques de livres, films ou jeux (note sur 5 et trois lignes), blague du jour sur l'accueil. |
+| **Énigmes et chasse au trésor** | Énigme ou code secret glissé sur l'accueil ; le premier qui trouve gagne un bonus ou un indice. |
+
+### Pour lier le tout
+
+| Idée | Contenu envisagé |
+|---|---|
+| **Profils personnalisés** | Avatar, couleur de thème de l'interface et « météo du jour » (content, fatigué, excité) visible sur l'accueil. |
+
+---
+
 ## Jalons suivants — Nouveaux modules
 
 | Étape | Contenu |

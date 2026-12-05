@@ -16,6 +16,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Aide : Modules, Modules d'autres auteurs, Ajouter un module, Environnement du portail, Catalogue des versions ; guide `DEVELOPPER_UN_MODULE.md`, `INSTALLATION.md §8`, `SECURITY.md`, `DATABASE.md`, `environnements.md` (effet ajouté).
 - Version : noyau 1.26.0 ; aucun module ne change de version.
 
+### Jalon 15 — Un véritable intranet familial (documentation)
+- `ROADMAP.md` : jalon 15, liste d'idées pour un portail de famille (Chat enfant, Jouets, corvées et monnaie familiale, Mission Départ, menus et courses, coffre-fort, argent de poche, idées ludiques, profils), sans spécification ni phase attribuée.
+
 ### Phase 63 — Spécification de la Gestion du catalogue (documentation)
 - `docs/specifications/catalogue-blobora.md` : modules réservés à certains environnements (champ `environnements` du manifeste, module Indisponible ailleurs) ; module officiel non distribué **Gestion du catalogue** (`catalogue_blobora`), indisponible en production : publication automatique sur GitHub et `blobora.geekmag.fr`, renouvellement automatique dès J-10 si les clés et accès sont mémorisés (option), « À faire » sinon ; contresignature des modules d'autres auteurs par une clé de revue (« Vérifié par Blobora »), la clé du projet ne signant jamais une archive d'un autre auteur ; effet `PUBLICATION_CATALOGUE` ; versions retirées du catalogue.
 - ADR 0045 (modules réservés à certains environnements), 0046 (contresignature par une clé de revue), 0047 (publication du catalogue depuis un portail hors production).
