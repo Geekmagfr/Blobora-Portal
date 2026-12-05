@@ -26,6 +26,10 @@ Sur une copie d'essai, le portail ne joint **jamais** une vraie personne ni une 
 - les **documents officiels** (pièces numérotées, reçus) portent la mention « SPÉCIMEN » ;
 - les moteurs de recherche n'indexent aucune page.
 
+Seule exception : la **publication du catalogue des versions** (outil du mainteneur du projet) est réelle hors production, et bloquée en production. Quand un module qui publie le catalogue est actif, le bandeau le rappelle : « Publication du catalogue : réelle ».
+
+Certains modules ne fonctionnent que dans certains environnements : ailleurs, ils sont **Indisponibles** et rien d'eux n'est chargé (voir l'article « Modules »). Maintenance signale ceux qui restent marqués actifs sans être chargés.
+
 Un **bandeau de couleur** rappelle l'environnement en haut de chaque page : **orange** en pré-production, **bleu** en recette et en qualification, **violet** en développement. Le titre de l'onglet et le nom de l'application installée sur le téléphone commencent aussi par le nom de l'environnement. En production, il n'y a ni bandeau ni préfixe.
 
 En général, une copie d'essai est faite en restaurant une sauvegarde de la production : elle garde alors les réglages des courriels, de Paheko et de Talk. Grâce à l'environnement, ces réglages ne servent à rien d'autre qu'à des essais.
@@ -60,4 +64,4 @@ Pour un essai particulier, vous pouvez changer le sort d'un seul effet, par exem
 ],
 ```
 
-Les effets sont `courriel`, `service_externe`, `document_officiel` et `indexation_publique` ; les valeurs, `reel`, `simule` et `bloque`. Une protection relâchée est rappelée dans le bandeau et signalée dans la page Maintenance.
+Les effets sont `courriel`, `service_externe`, `document_officiel`, `indexation_publique` et `publication_catalogue` ; les valeurs, `reel`, `simule` et `bloque`. Une protection relâchée est rappelée dans le bandeau et signalée dans la page Maintenance.

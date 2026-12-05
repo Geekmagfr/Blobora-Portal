@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Kernel\Module;
 
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Kernel\Container;
 use Blobora\Core\Kernel\Http\RouteCollection;
 
@@ -27,6 +28,18 @@ final class ModuleRegistry
 
     /** @var array<string, array{manifeste: Manifeste, raison: ?string, version_acceptee?: string}> modules tiers connus par leur manifeste mais non chargés */
     private array $tiersNonCharges = [];
+
+    /** Environnement du portail : un module réservé à d'autres environnements n'est jamais activé (ADR 0045). */
+    private ?EnvironnementPortail $environnement = null;
+
+    /** @var array<string, string> modules demandés mais refusés à cause de l'environnement : id => raison */
+    private array $horsEnvironnement = [];
+
+    /** Libellés des raisons (le registre n'a pas de traducteur ; les autres raisons sont aussi en français). */
+    private const LIBELLES_ENVIRONNEMENTS = [
+        'production' => 'Production', 'preproduction' => 'Pré-production', 'recette' => 'Recette',
+        'qualification' => 'Qualification', 'developpement' => 'Développement',
+    ];
 
     /** @param iterable<ModuleInterface> $modules */
     public function __construct(iterable $modules = [])
@@ -100,6 +113,69 @@ final class ModuleRegistry
         });
     }
 
+    /**
+     * Fixe l'environnement du portail, avant l'ajout des extensions et l'activation (ADR 0045).
+     * Sans appel (tests unitaires, installateur), aucun module n'est écarté pour son environnement.
+     */
+    public function definirEnvironnement(EnvironnementPortail $environnement): void
+    {
+        $this->environnement = $environnement;
+    }
+
+    public function environnement(): ?EnvironnementPortail
+    {
+        return $this->environnement;
+    }
+
+    /**
+     * Raison pour laquelle ce manifeste ne peut pas fonctionner dans l'environnement du portail,
+     * ou null s'il le peut (champ `environnements` absent ou environnement prévu).
+     */
+    public function raisonEnvironnement(?Manifeste $manifeste): ?string
+    {
+        if (null === $manifeste || null === $this->environnement || $manifeste->fonctionneEn($this->environnement)) {
+            return null;
+        }
+
+        return self::raisonReserve((array) $manifeste->environnements, $this->environnement);
+    }
+
+    /** @param list<EnvironnementPortail> $autorises */
+    public static function raisonReserve(array $autorises, EnvironnementPortail $environnement): string
+    {
+        return sprintf(
+            'réservé aux environnements %s ; ce portail est en %s',
+            implode(', ', array_map(static fn (EnvironnementPortail $e): string => self::LIBELLES_ENVIRONNEMENTS[$e->value], $autorises)),
+            self::LIBELLES_ENVIRONNEMENTS[$environnement->value],
+        );
+    }
+
+    /** Manifeste d'un module découvert (null s'il n'en a pas ou s'il est invalide). */
+    public function manifesteDe(string $id): ?Manifeste
+    {
+        $module = $this->disponibles[$id] ?? null;
+        if ($module instanceof ModuleAbstrait) {
+            try {
+                return $module->manifeste();
+            } catch (ManifesteInvalide) {
+                return null;
+            }
+        }
+
+        return isset($this->tiersNonCharges[$id]) ? $this->tiersNonCharges[$id]['manifeste'] : null;
+    }
+
+    /**
+     * Modules demandés actifs (base ou configuration) mais non chargés à cause de l'environnement :
+     * ils restent marqués actifs et reviennent seuls dans un environnement prévu (Maintenance les signale).
+     *
+     * @return array<string, string> id => raison
+     */
+    public function horsEnvironnement(): array
+    {
+        return $this->horsEnvironnement;
+    }
+
     public function enregistrer(ModuleInterface $module): void
     {
         $id = $module->id();
@@ -124,12 +200,24 @@ final class ModuleRegistry
     {
         $refuses = [];
         $this->actifs = [];
+        $this->horsEnvironnement = [];
         $candidats = array_values(array_unique(array_filter($ids, fn (string $id): bool => isset($this->disponibles[$id]))));
         foreach ($ids as $id) {
             if (!isset($this->disponibles[$id])) {
-                $refuses[$id] = 'module introuvable';
+                $refuses[$id] = isset($this->tiersNonCharges[$id]) && null !== ($raison = $this->raisonEnvironnement($this->tiersNonCharges[$id]['manifeste']))
+                    ? ($this->horsEnvironnement[$id] = $raison)
+                    : 'module introuvable';
             }
         }
+        // Un module réservé à d'autres environnements n'est jamais activé : rien de lui n'est enregistré (ADR 0045).
+        foreach ($candidats as $index => $id) {
+            $raison = $this->raisonEnvironnement($this->manifesteDe($id));
+            if (null !== $raison) {
+                $refuses[$id] = $this->horsEnvironnement[$id] = $raison;
+                unset($candidats[$index]);
+            }
+        }
+        $candidats = array_values($candidats);
 
         // Résolution simple des dépendances par passes successives.
         $progression = true;
@@ -171,6 +259,13 @@ final class ModuleRegistry
             }
             if (in_array($dependance, $enAttente, true)) {
                 return sprintf('attend le module %s', $dependance);
+            }
+            if (isset($this->horsEnvironnement[$dependance])) {
+                return sprintf('dépend du module %s, %s', $dependance, $this->horsEnvironnement[$dependance]);
+            }
+            $manifeste = $this->manifesteDe($dependance);
+            if (null !== ($raison = $this->raisonEnvironnement($manifeste))) {
+                return sprintf('dépend du module %s, %s', $dependance, $raison);
             }
 
             return sprintf('nécessite le module %s, non activé', $dependance);
@@ -230,6 +325,11 @@ final class ModuleRegistry
             }
             if (!$autorisees) {
                 $this->tiersNonCharges[$id] = ['manifeste' => $manifeste, 'raison' => 'modules d\'autres auteurs désactivés par la configuration (modules.tiers)'];
+                continue;
+            }
+            // Réservé à d'autres environnements : jamais chargé, même accepté (ADR 0045).
+            if (null !== ($raison = $this->raisonEnvironnement($manifeste))) {
+                $this->tiersNonCharges[$id] = ['manifeste' => $manifeste, 'raison' => $raison] + (isset($acceptes[$id]) ? ['version_acceptee' => $acceptes[$id]] : []);
                 continue;
             }
             if (!isset($acceptes[$id])) {

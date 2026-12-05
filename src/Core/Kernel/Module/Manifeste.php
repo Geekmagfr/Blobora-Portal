@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Kernel\Module;
 
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
+
 /**
  * Manifeste déclaratif d'un module (`module.json`) ou du noyau (`noyau.json`) :
  * ce que l'on peut savoir d'un composant sans exécuter son code
@@ -15,7 +17,7 @@ final class Manifeste
     public const CONTRATS_ACCEPTES = [1];
 
     /** Identifiants des modules officiels existants et annoncés : refusés pour un module tiers (ADR 0037). */
-    public const IDENTIFIANTS_RESERVES = ['core', 'stock', 'caisse', 'adherents', 'messagerie', 'aide', 'dons', 'vestiaire_enfants'];
+    public const IDENTIFIANTS_RESERVES = ['core', 'stock', 'caisse', 'adherents', 'messagerie', 'aide', 'dons', 'vestiaire_enfants', 'catalogue_blobora'];
 
     /**
      * @param array<string, string> $dependances autres modules requis : id => contrainte
@@ -25,6 +27,9 @@ final class Manifeste
      * @param list<string> $servicesExternes services contactés (transparence, RGPD)
      * @param array<string, array{singulier: string, pluriel: string, un: string}> $vocabulaire termes du noyau que le module propose de remplacer (§17 bis)
      * @param list<string> $effets effets hors du portail que produit le module (ADR 0043) : valeurs de {@see \Blobora\Core\Domain\Environnement\Effet}
+     * @param list<EnvironnementPortail>|null $environnements environnements où le module fonctionne (ADR 0045) ; null : tous
+     * @param bool $distribue faux : module officiel absent des archives et du catalogue publiés (outil du mainteneur, ADR 0047)
+     * @param ?string $cleRevue noyau seulement : clé publique de la revue Blobora (ADR 0046)
      */
     public function __construct(
         public readonly string $id,
@@ -48,7 +53,16 @@ final class Manifeste
         public readonly ?string $descriptionLongue = null,
         public readonly array $vocabulaire = [],
         public readonly array $effets = [],
+        public readonly ?array $environnements = null,
+        public readonly bool $distribue = true,
+        public readonly ?string $cleRevue = null,
     ) {
+    }
+
+    /** Le module a-t-il le droit d'exister dans cet environnement (ADR 0045) ? */
+    public function fonctionneEn(EnvironnementPortail $environnement): bool
+    {
+        return null === $this->environnements || \in_array($environnement, $this->environnements, true);
     }
 
     /**

@@ -9,6 +9,7 @@ use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Domain\Securite\PermissionsNoyau;
 use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Domain\Temps\Ecoule;
+use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\MisesAJourDepot;
 use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
@@ -27,6 +28,7 @@ use Blobora\Core\Service\Maintenance\GestionOrphelins;
 use Blobora\Core\Service\MiseAJour\MisesAJour;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\Reauthentification;
+use Blobora\Core\Service\VerificationVersions;
 use Blobora\Core\Taches\Planificateur;
 
 /**
@@ -54,6 +56,7 @@ final class MaintenanceController extends ControleurAbstrait
         private readonly Reauthentification $reauthentification,
         private readonly GardeEnvironnement $garde,
         private readonly GestionEnvironnement $environnement,
+        private readonly CatalogueDepot $catalogue,
     ) {
     }
 
@@ -94,6 +97,7 @@ final class MaintenanceController extends ControleurAbstrait
             'sauvegardes_max' => MisesAJour::SAUVEGARDES_MAX,
             'erreur_sauvegarde' => $erreurSauvegarde,
             'environnement' => $this->environnementAffiche(),
+            'versions_retirees' => $this->versionsRetirees(),
         ], $requete, $statut);
     }
 
@@ -186,6 +190,21 @@ final class MaintenanceController extends ControleurAbstrait
     }
 
     /**
+     * Versions installées retirées par le catalogue (catalogue-blobora.md §6.4).
+     *
+     * @return array<string, array{version: string, motif: string}>
+     */
+    private function versionsRetirees(): array
+    {
+        $installes = ['core' => Kernel::VERSION];
+        foreach ($this->modules->disponibles() as $id => $module) {
+            $installes[$id] = $module->version();
+        }
+
+        return VerificationVersions::retirees($this->catalogue->versions(), $installes);
+    }
+
+    /**
      * Section « Environnement » (environnements.md §8) : politique effet par effet, surcharges,
      * envois retenus, avertissements.
      *
@@ -206,6 +225,8 @@ final class MaintenanceController extends ControleurAbstrait
             'exemple' => FichierConfiguration::ligne(EnvironnementPortail::Recette, null),
             'commande' => 'bin/console environnement:declarer '.EnvironnementPortail::Recette->value,
             'retenus' => $this->environnement->retenus(),
+            // Modules demandés actifs mais non chargés : réservés à d'autres environnements (ADR 0045).
+            'hors_environnement' => $this->modules->horsEnvironnement(),
         ];
     }
 

@@ -98,6 +98,24 @@ Le catalogue ressemble à ceci :
 
 Le serveur client refuse un catalogue **expiré**, ou **plus ancien** (séquence plus petite) que le dernier qu'il a accepté. Ainsi, personne ne peut lui resservir un vieux catalogue signé pour lui cacher une mise à jour de sécurité. **Renouvelez donc le catalogue au moins une fois par mois** (`bin/catalogue renouveler`), même sans nouvelle version.
 
+## Retirer une version
+
+Une version vulnérable ou défectueuse peut être **retirée** : chaque composant du catalogue accepte un champ `versions_retirees`, la liste des versions retirées avec leur motif :
+
+```json
+"stock": {
+    "version": "1.11.1",
+    "versions_retirees": [{ "version": "1.11.0", "motif": "Faille corrigée en 1.11.1" }]
+}
+```
+
+Une version retirée n'est jamais proposée à l'installation. Un portail qui l'a déjà l'affiche sur la carte du module, dans **Maintenance** et dans un « À faire » de l'administrateur, jusqu'à sa mise à jour. Aucun portail n'est rétrogradé.
+
+## Modules non distribués et revue des modules d'autres auteurs
+
+- Un module officiel dont le `module.json` porte `"distribue": false` (outil du mainteneur) n'a pas d'archive et n'est jamais inscrit au catalogue : il n'existe que dans une installation par Git.
+- La **revue Blobora** contresigne un module d'un autre auteur avec une **clé de revue**, distincte de la clé du projet : `php bin/catalogue contresigner-module <dossier> --fichier <clé de revue>`. La signature de l'auteur est conservée. La clé publique de revue est livrée dans `noyau.json` (`cle_revue`). La clé du projet ne signe jamais un module d'un autre auteur.
+
 ## Les deux adresses lues par le serveur client
 
 Le serveur client essaie ces adresses **dans l'ordre** (étapes 5 à 8 du schéma) :

@@ -18,7 +18,8 @@ enum Politique: string
     public function modeParDefaut(Effet $effet): ModeEffet
     {
         if (self::Production === $this) {
-            return ModeEffet::Reel;
+            // La publication du catalogue se fait depuis un poste hors production, jamais depuis le portail réel.
+            return Effet::PublicationCatalogue === $effet ? ModeEffet::Bloque : ModeEffet::Reel;
         }
 
         return match ($effet) {
@@ -26,6 +27,8 @@ enum Politique: string
             Effet::Courriel => self::Developpement === $this ? ModeEffet::Reel : ModeEffet::Simule,
             Effet::ServiceExterne, Effet::DocumentOfficiel => ModeEffet::Simule,
             Effet::IndexationPublique => ModeEffet::Bloque,
+            // Raison d'être de l'effet : réel hors production, sans relâcher les autres protections.
+            Effet::PublicationCatalogue => ModeEffet::Reel,
         };
     }
 }

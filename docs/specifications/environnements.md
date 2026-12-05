@@ -172,6 +172,7 @@ Décision (révisée à la phase 58) :
 | `SERVICE_EXTERNE` | toute écriture vers une application tierce : Paheko, Talk, webhooks, futures synchronisations |
 | `DOCUMENT_OFFICIEL` | pièce numérotée, reçu, attestation, tout document qui a une valeur comptable, fiscale ou légale |
 | `INDEXATION_PUBLIQUE` | pages publiques indexables par les moteurs de recherche |
+| `PUBLICATION_CATALOGUE` | dépôt du catalogue officiel et des archives sur leurs serveurs de publication (ajouté en phase 64, `catalogue-blobora.md` §5, ADR 0047) |
 
 La liste n'est **pas fermée** : on ajoute un effet au noyau dès qu'un module en a besoin, avec sa ligne de politique (§6). Un module **ne crée pas** ses propres types d'effet. Ainsi toutes les règles restent visibles au même endroit.
 
@@ -213,6 +214,7 @@ final class GardeEnvironnement
 | `SERVICE_EXTERNE` | réel | simulé : retenu | simulé : retenu | simulé : retenu |
 | `DOCUMENT_OFFICIEL` | réel | simulé : « SPÉCIMEN » | simulé : « SPÉCIMEN » | simulé : « SPÉCIMEN » |
 | `INDEXATION_PUBLIQUE` | réel | bloqué (`noindex`) | bloqué | bloqué |
+| `PUBLICATION_CATALOGUE` | **bloqué** | réel | réel | réel |
 
 ¹ En développement, le `docker-compose.yml` envoie les courriels à **Mailpit** : le courriel « réel » ne quitte pas le poste. Si une installation de développement est configurée avec un vrai SMTP, il faut surcharger `courriel => 'simule'`.
 

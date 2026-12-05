@@ -83,6 +83,7 @@ use Blobora\Core\Kernel\Module\Extensions;
 use Blobora\Core\Kernel\Module\LecteurManifeste;
 use Blobora\Core\Kernel\Module\ModuleAbstrait;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
+use Blobora\Core\Service\ConfianceModules;
 use Blobora\Core\Service\ConservationDonnees;
 use Blobora\Core\Service\Courriels;
 use Blobora\Core\Service\EvenementsDiffuses;
@@ -106,6 +107,7 @@ use Blobora\Core\Service\MiseAJour\MisesAJour;
 use Blobora\Core\Service\Navigation;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Core\Service\Publications;
+use Blobora\Core\Service\RevueBlobora;
 use Blobora\Core\Service\VerificationVersions;
 use Blobora\Core\Taches\EntretienMisesAJour;
 use Blobora\Core\Taches\EnvoiCourriels;
@@ -124,7 +126,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.25.0';
+    public const VERSION = '1.26.0';
 
     private readonly Container $conteneur;
 
@@ -278,6 +280,8 @@ final class Kernel
 
         // Modules : découverte, activation selon la base (ou la configuration), services et routes.
         $registre = $this->registreFourni ?? ModuleRegistry::decouvrir($racine.'/src/Modules');
+        // Un module réservé à d'autres environnements n'est jamais chargé (ADR 0045).
+        $registre->definirEnvironnement($garde->environnement());
         // Modules d'autres auteurs (extensions/, ADR 0037) : chargés seulement une fois acceptés.
         $registre->ajouterExtensions(new Extensions($racine.'/extensions'), $this->tiersAcceptes($c), false !== $this->config->get('modules.tiers', true));
         $this->modulesRefuses = $registre->activer($this->modulesDemandes($c), self::VERSION);
@@ -353,6 +357,19 @@ final class Kernel
         ));
         // Versions disponibles (modules.md §8) : catalogue officiel de noyau.json, sauf réglage
         // de la configuration (« mises_a_jour » : verifier, catalogue, cle_publique).
+        // Revue Blobora des modules d'autres auteurs (ADR 0046) : clé de noyau.json, coupée par modules.revue_blobora.
+        $c->definir(RevueBlobora::class, static function () use ($config): RevueBlobora {
+            try {
+                $noyau = LecteurManifeste::lireFichier(\dirname(__DIR__).'/noyau.json');
+            } catch (\Throwable) {
+                $noyau = null;
+            }
+            $cle = $config->get('modules.cle_revue', $noyau?->cleRevue);
+            $active = $config->get('modules.revue_blobora', true);
+
+            return new RevueBlobora(\is_string($cle) && '' !== $cle && !\in_array($active, [false, 0, '0', 'false', 'non', 'no'], true) ? $cle : null);
+        });
+        $c->definir(ConfianceModules::class, static fn (Container $c): ConfianceModules => new ConfianceModules($c->get(AuteursConfianceDepot::class), $c->get(RevueBlobora::class)));
         $c->definir(VerificationVersions::class, static function (Container $c) use ($config): VerificationVersions {
             try {
                 $noyau = LecteurManifeste::lireFichier(\dirname(__DIR__).'/noyau.json');
@@ -372,6 +389,7 @@ final class Kernel
                 \is_array($adresses) ? array_values(array_filter($adresses, 'is_string')) : [],
                 \is_string($cle) && '' !== $cle ? $cle : null,
                 !\in_array($verifier, [false, 0, '0', 'false', 'non', 'no'], true),
+                $c->get(RevueBlobora::class),
             );
         });
         // Modules téléchargés par l'assistant d'installation (mises-a-jour.md §11.2) : même catalogue
@@ -400,6 +418,7 @@ final class Kernel
                 $c->get(LoggerInterface::class),
                 $c->get(AuteursConfianceDepot::class),
                 false !== $config->get('modules.tiers', true),
+                $c->get(RevueBlobora::class),
             );
         });
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
@@ -867,8 +886,30 @@ final class Kernel
                 default => 'test',
             },
             'prefixe' => $garde->prefixe($libelle),
-            'relachements' => array_map(static fn (Effet $e): string => $traducteur->t('core.environnement.relachements.'.$e->value), $garde->relachements()),
+            'relachements' => array_map(static fn (Effet $e): string => $traducteur->t('core.environnement.relachements.'.$e->value), $this->effetsReelsSignales($garde)),
         ];
+    }
+
+    /**
+     * Effets rappelés dans le bandeau : ceux qu'une surcharge relâche, plus la publication du catalogue
+     * quand elle est réelle et qu'un module actif la déclare (ADR 0047).
+     *
+     * @return list<Effet>
+     */
+    private function effetsReelsSignales(GardeEnvironnement $garde): array
+    {
+        $effets = $garde->relachements();
+        $effet = Effet::PublicationCatalogue;
+        if (!$garde->environnement()->estProduction() && $garde->autorise($effet) && !\in_array($effet, $effets, true)) {
+            foreach ($this->modules()->actifs() as $module) {
+                if ($module instanceof ModuleAbstrait && \in_array($effet->value, $module->manifeste()->effets ?? [], true)) {
+                    $effets[] = $effet;
+                    break;
+                }
+            }
+        }
+
+        return $effets;
     }
 
     /**

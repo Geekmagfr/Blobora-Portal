@@ -12,6 +12,11 @@ namespace Blobora\Core\Infrastructure\Catalogue;
  *
  * L'auteur signe avec `php bin/catalogue signer-module extensions/<id>` ; le portail vérifie
  * avec les clés des « auteurs de confiance » approuvées par l'administrateur.
+ *
+ * **Revue** (ADR 0046) : la revue Blobora ajoute sa signature dans le champ facultatif `revues`,
+ * sans toucher à celle de l'auteur ni au format (1). Elle porte sur les mêmes fichiers **et** sur la
+ * clé de l'auteur. `signature.json` étant exclu des empreintes, la signature de l'auteur reste
+ * valide ; un portail qui ne connaît pas les revues ignore ce champ.
  */
 final class SignatureModule
 {
@@ -69,6 +74,82 @@ final class SignatureModule
             'fichiers' => $empreintes,
             'signature' => $signature,
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+    }
+
+    /**
+     * Texte exact signé par la revue : les fichiers, la clé de l'auteur et la date de revue.
+     *
+     * @param array<string, string> $empreintes
+     */
+    public static function chargeRevue(string $id, string $version, array $empreintes, string $cleAuteur, string $revuLe): string
+    {
+        ksort($empreintes, SORT_STRING);
+
+        return json_encode(['format' => self::FORMAT, 'type' => 'revue', 'id' => $id, 'version' => $version, 'fichiers' => $empreintes,
+            'cle_auteur' => $cleAuteur, 'revu_le' => $revuLe], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Ajoute la signature de revue au `signature.json` d'un dossier dont la signature de l'auteur est
+     * valide, et renvoie le nouveau contenu (format inchangé). Une revue plus ancienne de la même clé
+     * est remplacée.
+     *
+     * @throws \RuntimeException signature de l'auteur absente ou invalide
+     */
+    public static function contresigner(string $dossier, string $id, string $version, string $fichierCle, string $phrase, string $revuLe): string
+    {
+        $auteur = self::verifier($dossier, $id, $version);
+        if ('valide' !== $auteur['etat'] || null === $auteur['cle_publique']) {
+            throw new \RuntimeException('Signature de l\'auteur '.('absente' === $auteur['etat'] ? 'absente' : 'invalide ('.$auteur['raison'].')').' : rien à contresigner.');
+        }
+        if (1 !== preg_match('/^\d{4}-\d{2}-\d{2}$/', $revuLe)) {
+            throw new \RuntimeException('Date de revue attendue au format AAAA-MM-JJ.');
+        }
+        $cleRevue = SignatureCatalogue::clePubliqueDuFichier($fichierCle);
+        if ($cleRevue === $auteur['cle_publique']) {
+            throw new \RuntimeException('La clé de revue doit être différente de celle de l\'auteur.');
+        }
+        $donnees = (array) json_decode((string) file_get_contents(rtrim($dossier, '/\\').'/'.self::FICHIER), true);
+        $revues = array_values(array_filter(
+            \is_array($donnees['revues'] ?? null) ? $donnees['revues'] : [],
+            static fn ($r): bool => \is_array($r) && ($r['cle_publique'] ?? null) !== $cleRevue,
+        ));
+        $revues[] = [
+            'cle_publique' => $cleRevue,
+            'revu_le' => $revuLe,
+            'signature' => SignatureCatalogue::signer(self::chargeRevue($id, $version, self::empreintes($dossier), $auteur['cle_publique'], $revuLe), $fichierCle, $phrase),
+        ];
+        $donnees['revues'] = $revues;
+
+        return json_encode($donnees, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+    }
+
+    /**
+     * Revue valide d'un dossier pour la clé de revue donnée : la signature de l'auteur doit être
+     * valide, et la revue porter sur ces fichiers et sur cette clé d'auteur.
+     *
+     * @return array{revu_le: string, cle_auteur: string}|null
+     */
+    public static function revue(string $dossier, string $id, string $version, string $cleRevue): ?array
+    {
+        $auteur = self::verifier($dossier, $id, $version);
+        if ('valide' !== $auteur['etat'] || null === $auteur['cle_publique']) {
+            return null;
+        }
+        $donnees = json_decode((string) @file_get_contents(rtrim($dossier, '/\\').'/'.self::FICHIER), true);
+        $revues = \is_array($donnees) && \is_array($donnees['revues'] ?? null) ? $donnees['revues'] : [];
+        $empreintes = self::empreintes($dossier);
+        foreach ($revues as $revue) {
+            if (!\is_array($revue) || ($revue['cle_publique'] ?? null) !== $cleRevue || !\is_string($revue['signature'] ?? null)
+                || !\is_string($revue['revu_le'] ?? null) || 1 !== preg_match('/^\d{4}-\d{2}-\d{2}$/', $revue['revu_le'])) {
+                continue;
+            }
+            if (SignatureCatalogue::verifier(self::chargeRevue($id, $version, $empreintes, $auteur['cle_publique'], $revue['revu_le']), $revue['signature'], $cleRevue)) {
+                return ['revu_le' => $revue['revu_le'], 'cle_auteur' => $auteur['cle_publique']];
+            }
+        }
+
+        return null;
     }
 
     /**

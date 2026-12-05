@@ -15,7 +15,8 @@
         <dt>{{ t('core.modules.details.version_installee') }}</dt><dd>{{ carte.version }}</dd>
         <dt>{{ t('core.modules.details.confiance') }}</dt>
         <dd>
-            {% if carte.confiance.niveau == 'verifie' %}<span class="badge badge--verifie">✔ {{ t('core.modules.badges.verifie') }}</span> {{ t('core.modules.confiance.verifie', {auteur: carte.confiance.auteur}) }}
+            {% if carte.confiance.niveau == 'verifie_blobora' %}<span class="badge badge--verifie">✔ {{ t('core.modules.badges.verifie_blobora') }}</span> {{ t('core.modules.confiance.verifie_blobora', {auteur: carte.confiance.auteur, date: carte.confiance.revu_le|date('d/m/Y')}) }}
+            {% elseif carte.confiance.niveau == 'verifie' %}<span class="badge badge--verifie">✔ {{ t('core.modules.badges.verifie') }}</span> {{ t('core.modules.confiance.verifie', {auteur: carte.confiance.auteur}) }}
             {% else %}<span class="badge badge--erreur">⚠ {{ t('core.modules.badges.non_verifie') }}</span> {{ t(carte.confiance.raison) }}{% endif %}
             {% if carte.confiance.empreinte %}<br><span class="note">{{ t('core.modules.confiance.empreinte') }} <code>{{ carte.confiance.empreinte }}</code></span>{% endif %}
         </dd>

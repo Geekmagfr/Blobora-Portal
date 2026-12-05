@@ -66,7 +66,9 @@ Le manifeste se lit **sans exécuter le code** du module. La page Modules, le ca
 | `liens` | non | `site`, `depot`, `signaler`, `documentation` ; adresses `https://` |
 | `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 47) |
 | `services_externes` | non | services contactés (`"Paheko"`, `"Nextcloud Talk"`), pour la transparence et `PRIVACY.md` |
-| `effets` | non | effets hors du portail que le module produit : `courriel`, `service_externe`, `document_officiel`, `indexation_publique` (§8). Affichés dans le panneau Détails ; ne donnent aucun droit. Exige `noyau` ≥ 1.25 |
+| `effets` | non | effets hors du portail que le module produit : `courriel`, `service_externe`, `document_officiel`, `indexation_publique`, `publication_catalogue` (§8). Affichés dans le panneau Détails ; ne donnent aucun droit. Exige `noyau` ≥ 1.25 (≥ 1.26 pour `publication_catalogue`) |
+| `environnements` | non | environnements où le module a le droit d'exister : liste non vide parmi `production`, `preproduction`, `recette`, `qualification`, `developpement` (§8). Absent : tous. Exige `noyau` ≥ 1.26 |
+| `distribue` | non | `false` : module officiel sans archive ni entrée au catalogue publié (outil du mainteneur). Refusé pour un module d'un autre auteur. Exige `noyau` ≥ 1.26 |
 | `vocabulaire` | non | mots du noyau que votre module propose quand il est actif : `contributeur` et `personne`, chacun avec `singulier`, `pluriel` et `un` (ex. « bénévole », « bénévoles », « un bénévole »). L'administrateur garde le dernier mot (Paramètres › Vocabulaire) |
 | `espace_de_noms`, `cle_publique` | modules tiers | racine PSR-4 et clé de signature de l'auteur (phase 43) |
 
@@ -149,7 +151,7 @@ extensions/<id>/
 └── Aide/fr/
 ```
 
-- **Identifiant** : le nom du dossier. Les identifiants des modules officiels (`core`, `stock`, `caisse`, `adherents`, `messagerie`, `aide`, `dons`) sont refusés.
+- **Identifiant** : le nom du dossier. Les identifiants des modules officiels (`core`, `stock`, `caisse`, `adherents`, `messagerie`, `aide`, `dons`, `vestiaire_enfants`, `catalogue_blobora`) sont refusés.
 - **Espace de noms** propre à l'auteur, jamais `Blobora\`. Le portail enregistre un chargeur limité à ce préfixe et à `src/`. Pas de Composer : un module tiers n'apporte pas de dépendance (à revoir au jalon 9).
 - **Aucun code n'est exécuté** avant l'acceptation par un administrateur, qui redonne son mot de passe. Jusque-là, seuls `module.json` et `icone.svg` sont lus : dans `module.json`, préférez donc un **nom et une description en texte** plutôt que des clés de traduction. L'acceptation vaut pour une **version** ; changer `version` demande une nouvelle acceptation.
 - **Signature** : générez une fois votre paire de clés (`php bin/catalogue cles`), puis signez le dossier à chaque publication :
@@ -159,6 +161,7 @@ extensions/<id>/
   ```
 
   `signature.json` liste l'empreinte de chaque fichier et porte votre signature. Un fichier ajouté, retiré ou modifié rend le module « Non vérifié ». Donnez votre **clé publique** et son **empreinte** (`php bin/catalogue empreinte`) aux administrateurs, par votre site ou par courriel : en l'approuvant (onglet *Auteurs de confiance*), ils voient votre module « Vérifié ».
+- **Revue Blobora** (ADR 0046) : envoyez votre archive signée au mainteneur. Après relecture, il ajoute sa signature de revue dans le champ `revues` de `signature.json`, **à côté** de la vôtre (`php bin/catalogue contresigner-module`). Votre module devient « Vérifié par Blobora » sur tous les portails à jour, sans que chaque administrateur ait à approuver votre clé ; il doit toujours l'accepter. La revue vaut pour une version : faites revoir chaque nouvelle version, sinon elle ne s'installe que chez les administrateurs qui ont approuvé votre clé. Recalculez l'empreinte de l'archive contresignée dans votre catalogue. Déclarez votre clé dans `cle_publique` du manifeste : c'est elle que la revue reconnaît pour lire votre catalogue.
 - Exemple complet, utilisé par les tests : `tests/Fixtures/extensions/parrainage/`.
 
 ## 8. Environnements : production ou copie d'essai
@@ -184,4 +187,11 @@ Un portail déclare dans `var/config.php` s'il est le portail réel (`production
 - **Ne testez jamais le nom de l'environnement** (`EnvironnementPortail::Production`) ni le mode d'exécution (`app.env`) pour décider d'un effet : une installation peut surcharger chaque effet dans sa configuration. `environnement()->estProduction()` reste permis pour ce qui n'est pas un effet (refuser de créer des données de test sur le portail réel, par exemple).
 - **Déclarez vos effets** dans `module.json` (`effets`) : l'administrateur voit dans le panneau Détails ce qu'ils deviennent dans l'environnement courant.
 - Il n'existe pas d'effet propre à un module : s'il vous en faut un nouveau, il s'ajoute au noyau, avec sa politique.
+- **Module réservé à certains environnements** (ADR 0045) : un module qui n'a rien à faire sur le portail réel (outil de test, de publication…) le **déclare** dans `module.json` :
+
+  ```json
+  "environnements": ["preproduction", "recette", "qualification", "developpement"]
+  ```
+
+  Ailleurs, le noyau le marque **Indisponible** et n'en charge rien (routes, services, menus, tâches, commandes) ; il refuse aussi de l'installer. Ne testez **jamais** l'environnement dans votre code pour décider si le module fonctionne : déclarez-le. Ce champ ne remplace pas la garde des effets : un module autorisé en recette y voit toujours ses courriels redirigés.
 

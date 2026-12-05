@@ -49,7 +49,11 @@
                     <strong>{{ nom_affiche }}</strong> ({{ analyse.id }}) :
                     {% if analyse.avant %}{{ analyse.avant }} → <strong>{{ analyse.version }}</strong>{% else %}{{ t('core.mises_a_jour.nouveau', {version: analyse.version}) }}{% endif %}
                     {% if analyse.description and not (analyse.description matches cle_de_traduction) %}<br><span class="note">{{ analyse.description }}</span>{% endif %}
+                    {% if analyse.tiers and analyse.revu_le %}
+                    <br><span class="badge badge--verifie">{{ t('core.mises_a_jour.ajouter.signe_revue', {auteur: analyse.auteur ?? '', date: analyse.revu_le|date('d/m/Y')}) }}</span>
+                    {% else %}
                     <br><span class="badge {{ analyse.tiers ? 'badge--verifie' : 'badge--officiel' }}">{{ t(analyse.tiers ? 'core.mises_a_jour.ajouter.signe_auteur' : 'core.mises_a_jour.ajouter.signe_projet', {auteur: analyse.auteur ?? ''}) }}</span>
+                    {% endif %}
                     <span class="note">{{ t('core.mises_a_jour.ajouter.empreinte', {empreinte: analyse.empreinte}) }}</span>
                 </div>
             </li>

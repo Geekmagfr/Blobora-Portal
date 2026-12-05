@@ -23,6 +23,12 @@ enum Effet: string
     /** Pages indexables par les moteurs de recherche. */
     case IndexationPublique = 'indexation_publique';
 
+    /**
+     * Dépôt du catalogue officiel et des archives sur leurs serveurs de publication (ADR 0047) :
+     * seul le module Gestion du catalogue, indisponible en production, le produit.
+     */
+    case PublicationCatalogue = 'publication_catalogue';
+
     public function libelle(): string
     {
         return 'core.environnement.effets.'.$this->value;

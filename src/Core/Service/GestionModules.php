@@ -41,9 +41,21 @@ final class GestionModules
     {
         $disponibles = $this->modules->disponibles();
         $ids = array_values(array_unique($ids));
+        // Un module demandé mais réservé à d'autres environnements reste marqué actif (ADR 0045) :
+        // il n'est pas chargé ici, mais revient seul dans un environnement prévu.
+        $horsEnvironnement = $this->modules->horsEnvironnement();
+        foreach ($ids as $index => $id) {
+            if (isset($horsEnvironnement[$id])) {
+                unset($ids[$index]);
+            }
+        }
+        $ids = array_values($ids);
         foreach ($ids as $id) {
             if (!isset($disponibles[$id])) {
                 throw new OperationRefusee('core.modules.erreurs.inconnu');
+            }
+            if (null !== $this->modules->raisonEnvironnement($this->modules->manifesteDe($id))) {
+                throw new OperationRefusee('core.modules.erreurs.environnement');
             }
             foreach (array_keys($disponibles[$id]->dependances()) as $dependance) {
                 if ('core' !== $dependance && !\in_array($dependance, $ids, true)) {
@@ -54,8 +66,10 @@ final class GestionModules
         sort($ids);
         $nouveaux = array_values(array_diff($ids, $this->modules->idsActifs()));
         $retires = array_values(array_diff($this->modules->idsActifs(), $ids));
-        $this->connexion->transaction(function () use ($ids, $nouveaux, $retires, $auteur): void {
-            $this->parametres->ecrire('modules.actifs', $ids, $auteur);
+        $demandes = array_values(array_unique([...$ids, ...array_keys($horsEnvironnement)]));
+        sort($demandes);
+        $this->connexion->transaction(function () use ($demandes, $nouveaux, $retires, $auteur): void {
+            $this->parametres->ecrire('modules.actifs', $demandes, $auteur);
             $this->etats->enregistrerChangements($nouveaux, $retires, $auteur);
         });
 

@@ -4,7 +4,7 @@ resume: Installer un module qui n'est pas livré avec le portail, l'accepter en 
 ordre: 36
 role_min: admin
 routes: [core.modules.accepter, core.modules.auteurs]
-mots_cles: [module, tiers, extension, auteur, confiance, signature, vérifié, accepter, clé, mettre à jour, catalogue de l'auteur]
+mots_cles: [module, tiers, extension, auteur, confiance, signature, vérifié, revue, vérifié par blobora, accepter, clé, mettre à jour, catalogue de l'auteur]
 voir_aussi: [core.administration.modules, core.administration.catalogue-versions]
 ---
 Le portail accepte des modules écrits par d'autres personnes ou organisations. Ils se rangent dans le dossier **`extensions/`** du portail, un dossier par module. Une mise à jour du portail ne touche jamais ce dossier.
@@ -36,12 +36,17 @@ Si l'auteur publie un **catalogue signé** (adresse dans le `module.json` du mod
 
 Un module d'un autre auteur se met à jour **seul**. Si sa nouvelle version demande un portail plus récent, mettez d'abord le portail à jour. Vous pouvez aussi téléverser la nouvelle version avec **Ajouter un module**.
 
-## Vérifié ou Non vérifié
+## Vérifié par Blobora, Vérifié ou Non vérifié
 
+- **Vérifié par Blobora** : le module est signé par son auteur, et **cette version** a été relue puis **contresignée** par la revue du projet Blobora. Aucun fichier n'a été modifié depuis. Vous pouvez l'installer sans approuver vous-même la clé de l'auteur ; vous devez toujours l'**accepter** (mot de passe et case « Je comprends… ») : la revue éclaire votre décision, elle ne la prend pas à votre place.
 - **Vérifié** : tous les fichiers du module sont **signés** par un auteur que vous avez approuvé (onglet **Auteurs de confiance**), et aucun n'a été modifié depuis.
 - **Non vérifié** : le module n'est pas signé, ou il est signé par une clé que vous n'avez pas approuvée. Cela vaut aussi quand un fichier a été ajouté, retiré ou modifié depuis la signature.
 
 « Non vérifié » ne veut pas dire « dangereux ». Cela veut dire que **rien ne prouve** que les fichiers viennent bien de leur auteur, tels qu'il les a publiés.
+
+La revue vaut pour **une version**. Pour un module « Vérifié par Blobora », le portail lit aussi le catalogue de son auteur, et propose ses nouvelles versions. Une nouvelle version **pas encore revue** ne s'installe que si vous avez approuvé la clé de l'auteur ; sinon, la mise à jour s'arrête avant d'installer quoi que ce soit, et le message l'explique.
+
+Pour ne pas tenir compte de la revue Blobora (hébergeur qui veut approuver lui-même chaque auteur), ajoutez `'revue_blobora' => false` dans le tableau `modules` de `var/config.php`.
 
 ## Approuver un auteur de confiance
 
@@ -63,4 +68,4 @@ Les modules du dossier `extensions/` restent alors affichés, mais ne sont jamai
 
 ## Pour les auteurs de modules
 
-La structure d'un module, son fichier `module.json` et la signature avec `php bin/catalogue signer-module extensions/<id>` sont décrits dans le guide `docs/DEVELOPPER_UN_MODULE.md` du dépôt du portail.
+La structure d'un module, son fichier `module.json` et la signature avec `php bin/catalogue signer-module extensions/<id>` sont décrits dans le guide `docs/DEVELOPPER_UN_MODULE.md` du dépôt du portail. Pour obtenir la mention « Vérifié par Blobora », envoyez votre archive signée au mainteneur du projet : il la relit, ajoute sa signature de revue à côté de la vôtre et vous la renvoie. Publiez alors cette archive dans votre catalogue, avec sa nouvelle empreinte.

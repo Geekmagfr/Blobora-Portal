@@ -30,6 +30,7 @@ use Blobora\Core\Kernel\Module\ModuleAbstrait;
 use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\MiseAJour\Secours;
 use Blobora\Core\Service\OperationRefusee;
+use Blobora\Core\Service\RevueBlobora;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,7 +77,14 @@ final class MisesAJour
         private readonly LoggerInterface $logger,
         private readonly ?AuteursConfianceDepot $auteurs = null,
         private readonly bool $tiersAutorises = true,
+        private readonly ?RevueBlobora $revue = null,
     ) {
+    }
+
+    /** Préparation des archives : clés attendues et environnement du portail (ADR 0045, 0046). */
+    private function preparation(): PreparationComposant
+    {
+        return new PreparationComposant($this->client, $this->clePublique, $this->revue?->cle(), $this->modules->environnement());
     }
 
     /** @return list<string> étapes d'une opération, selon son type */
@@ -162,10 +170,13 @@ final class MisesAJour
             $archive = \is_string($c['archive'] ?? null) ? $c['archive'] : null;
             $sha256 = \is_string($c['sha256'] ?? null) ? $c['sha256'] : null;
             $taille = \is_int($c['taille'] ?? null) ? $c['taille'] : null;
+            $version = (string) ($c['version'] ?? '0.0.0');
+            // Une version retirée n'est jamais installée (catalogue-blobora.md §6.4).
+            $retiree = \is_array($c['retirees'] ?? null) && null !== CatalogueVersions::motifRetrait($c['retirees'], $version);
             $annonces[(string) $id] = [
-                'version' => (string) ($c['version'] ?? '0.0.0'),
+                'version' => $version,
                 'noyau' => \is_string($c['noyau'] ?? null) ? $c['noyau'] : null,
-                'installable' => null !== $archive && null !== $sha256 && null !== $taille,
+                'installable' => null !== $archive && null !== $sha256 && null !== $taille && !$retiree,
                 'officiel' => 'core' === $id || true === ($c['officiel'] ?? false),
                 'dependances' => \is_array($c['dependances'] ?? null) ? array_map('strval', $c['dependances']) : [],
                 'archive' => $archive,
@@ -514,7 +525,7 @@ final class MisesAJour
             if (isset($etat['prepares'][$id])) {
                 continue;
             }
-            $racine = (new PreparationComposant($this->client, $this->clePublique))->preparer((string) $id, $composant, $dossier.'/composants/'.$id);
+            $racine = $this->preparation()->preparer((string) $id, $composant, $dossier.'/composants/'.$id);
             $etat['prepares'][$id] = substr($racine, \strlen($dossier) + 1);
             // Un composant par requête : la page de progression rappelle aussitôt.
             if (\count($etat['prepares']) < \count($etat['plan'])) {
@@ -731,7 +742,7 @@ final class MisesAJour
     /**
      * Module d'un autre auteur installé et chargé (accepté), avec la clé qui signe ses versions.
      *
-     * @return array{version: string, cle: ?string, auteur: ?string, nom: string, actif: bool}|null
+     * @return array{version: string, cle: ?string, auteur: ?string, approuve: bool, nom: string, actif: bool}|null
      */
     public function tiersInstalle(string $id): ?array
     {
@@ -741,11 +752,14 @@ final class MisesAJour
         }
         $manifeste = $module->manifeste();
         $cle = $manifeste->clePublique;
+        $auteur = null === $cle ? null : $this->auteurs?->auteurDeCle($cle);
 
         return [
             'version' => $manifeste->version,
             'cle' => $cle,
-            'auteur' => null === $cle ? null : $this->auteurs?->auteurDeCle($cle),
+            // Clé approuvée localement, ou reconnue par la revue Blobora de la version installée (ADR 0046).
+            'auteur' => $auteur ?? (null !== $this->revue?->cleAuteurReconnue($manifeste) ? $manifeste->auteur['nom'] : null),
+            'approuve' => null !== $auteur,
             'nom' => $manifeste->nom,
             'actif' => $this->modules->estActif($id),
         ];
@@ -816,6 +830,8 @@ final class MisesAJour
             'avant' => $plan['composants'][$id]['avant'], 'apres' => $annonce['version'], 'raison' => 'demande',
             'archive' => (string) $annonce['archive'], 'sha256' => (string) $annonce['sha256'], 'taille' => (int) $annonce['taille'],
             'nom' => $installe['nom'] ?? null, 'dossier' => $id, 'tiers' => true, 'cle' => $installe['cle'] ?? null, 'accepter' => true,
+            // Clé reconnue par la seule revue : la nouvelle version doit être revue elle aussi (ADR 0046).
+            'revue' => !($installe['approuve'] ?? false),
         ]]);
     }
 
@@ -857,7 +873,7 @@ final class MisesAJour
      * n'est exécuté : l'archive est extraite dans var/ pour être vérifiée, puis effacée.
      *
      * @return array{jeton: string, id: string, version: string, nom: string, description: string, tiers: bool, cle: string, auteur: ?string,
-     *     empreinte: string, avant: ?string, accepte: bool, sha256: string, taille: int}
+     *     empreinte: string, avant: ?string, accepte: bool, revu_le: ?string, sha256: string, taille: int}
      *
      * @throws OperationRefusee
      */
@@ -904,8 +920,13 @@ final class MisesAJour
             if ($officiel && $cle !== $this->clePublique) {
                 throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.pas_projet', ['empreinte' => $empreinte]);
             }
+            $revue = $tiers ? $this->revue?->revueDuDossier($racine, $id, $version) : null;
             if ($tiers && null === ($auteur = $this->auteurs?->auteurDeCle($cle))) {
-                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.cle_inconnue', ['empreinte' => $empreinte]);
+                // Revue Blobora valide : installable sans approuver la clé de l'auteur (ADR 0046).
+                if (null === $revue) {
+                    throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.cle_inconnue', ['empreinte' => $empreinte]);
+                }
+                $auteur = \is_array($manifeste['auteur'] ?? null) && \is_string($manifeste['auteur']['nom'] ?? null) ? $manifeste['auteur']['nom'] : $id;
             }
             $noyau = \is_string($manifeste['noyau'] ?? null) ? $manifeste['noyau'] : null;
             if (null !== $noyau && !ModuleRegistry::satisfait($this->versionInstallee(), $noyau)) {
@@ -915,12 +936,19 @@ final class MisesAJour
             if (null !== $avant && !version_compare($version, $avant, '>')) {
                 throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.pas_plus_recente', ['module' => $id, 'version' => $version, 'installee' => $avant]);
             }
+            // Un module réservé à d'autres environnements ne s'installe pas ici (ADR 0045) ; déjà présent, il se met à jour.
+            $environnement = $this->modules->environnement();
+            if (null === $avant && null !== $environnement && null !== ($autorises = PreparationComposant::environnementsDuManifeste($manifeste))
+                && !\in_array($environnement, $autorises, true)) {
+                throw new OperationRefusee('core.mises_a_jour.ajouter.erreurs.environnement', ['raison' => ModuleRegistry::raisonReserve($autorises, $environnement)]);
+            }
 
             return [
                 'jeton' => $jeton, 'id' => $id, 'version' => $version,
                 'nom' => \is_string($manifeste['nom'] ?? null) ? $manifeste['nom'] : $id,
                 'description' => \is_string($manifeste['description'] ?? null) ? $manifeste['description'] : '',
                 'tiers' => $tiers, 'cle' => $cle, 'auteur' => $auteur, 'empreinte' => $empreinte, 'avant' => $avant, 'accepte' => $accepte,
+                'revu_le' => $revue['revu_le'] ?? null,
                 'sha256' => (string) hash_file('sha256', $archive), 'taille' => (int) filesize($archive),
             ];
         } finally {
@@ -962,6 +990,8 @@ final class MisesAJour
             'avant' => $analyse['avant'], 'apres' => $analyse['version'], 'raison' => 'demande',
             'archive' => 'televersement', 'sha256' => $analyse['sha256'], 'taille' => $analyse['taille'],
             'nom' => $analyse['nom'], 'dossier' => null, 'tiers' => $analyse['tiers'], 'cle' => $analyse['tiers'] ? $analyse['cle'] : null,
+            // Auteur non approuvé, installé grâce à la revue : la revue est revérifiée à la préparation.
+            'revue' => $analyse['tiers'] && null !== $analyse['revu_le'] && null === $this->auteurs?->auteurDeCle($analyse['cle']),
             // Un module d'un autre auteur déjà accepté le reste dans sa nouvelle version (case cochée) ; un nouveau s'accepte ensuite.
             'accepter' => $analyse['tiers'] && $analyse['accepte'],
         ]]);

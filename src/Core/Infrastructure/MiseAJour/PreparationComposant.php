@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Infrastructure\MiseAJour;
 
+use Blobora\Core\Domain\Environnement\EnvironnementPortail;
 use Blobora\Core\Domain\MiseAJour\EchecMiseAJour;
 use Blobora\Core\Infrastructure\Archive\ArchiveRefusee;
 use Blobora\Core\Infrastructure\Archive\ExtracteurArchive;
 use Blobora\Core\Infrastructure\Catalogue\SignatureModule;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
 use Blobora\Core\Kernel\Module\Manifeste;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\MiseAJour\Secours;
 
 /**
@@ -20,10 +22,41 @@ use Blobora\Core\MiseAJour\Secours;
  */
 final class PreparationComposant
 {
+    /**
+     * @param ?string $cleRevue clé de la revue Blobora (ADR 0046), exigée pour un composant marqué `revue`
+     * @param ?EnvironnementPortail $environnement environnement du portail : un module réservé à d'autres
+     *                                             environnements n'y est pas **installé** (ADR 0045) ; déjà présent, il peut être mis à jour
+     */
     public function __construct(
         private readonly ClientHttpInterface $client,
         private readonly ?string $clePublique,
+        private readonly ?string $cleRevue = null,
+        private readonly ?EnvironnementPortail $environnement = null,
     ) {
+    }
+
+    /**
+     * Environnements déclarés par un manifeste lu sans validation complète (archive pas encore installée),
+     * ou null s'il n'en déclare pas. Une valeur inconnue ne correspond à aucun environnement.
+     *
+     * @param array<mixed>|null $manifeste
+     *
+     * @return list<EnvironnementPortail>|null
+     */
+    public static function environnementsDuManifeste(?array $manifeste): ?array
+    {
+        if (null === $manifeste || !\array_key_exists('environnements', $manifeste)) {
+            return null;
+        }
+        $liste = [];
+        foreach (\is_array($manifeste['environnements']) ? $manifeste['environnements'] : [] as $valeur) {
+            $environnement = \is_string($valeur) ? EnvironnementPortail::tryFrom($valeur) : null;
+            if (null !== $environnement) {
+                $liste[] = $environnement;
+            }
+        }
+
+        return $liste;
     }
 
     /**
@@ -31,7 +64,7 @@ final class PreparationComposant
      * par la clé attendue (`cle` : celle de l'auteur, approuvée) ; sinon portail ou module officiel,
      * signés par la clé du projet. Une archive téléversée est déposée d'avance (pas de téléchargement).
      *
-     * @param array{archive: string, sha256: string, taille: int, apres: string, tiers?: bool, cle?: ?string} $composant
+     * @param array{archive: string, sha256: string, taille: int, apres: string, avant?: ?string, tiers?: bool, cle?: ?string, revue?: bool} $composant
      *
      * @return string dossier racine extrait (blobora-X.Y.Z pour le portail, <Nom> pour un module)
      *
@@ -82,10 +115,19 @@ final class PreparationComposant
         if (($manifeste['id'] ?? null) !== $id || ($manifeste['version'] ?? null) !== $composant['apres']) {
             throw new EchecMiseAJour('L\'archive de '.$id.' annonce une autre version que celle du catalogue.');
         }
+        $autorises = 'core' === $id ? null : self::environnementsDuManifeste($manifeste);
+        if (null !== $this->environnement && null !== $autorises && null === ($composant['avant'] ?? null) && !\in_array($this->environnement, $autorises, true)) {
+            throw new EchecMiseAJour('Le module '.$id.' n\'a pas été installé : '.ModuleRegistry::raisonReserve($autorises, $this->environnement).'.');
+        }
         $verification = SignatureModule::verifier($racine, $id, $composant['apres']);
         $attendue = $tiers ? ($composant['cle'] ?? null) : $this->clePublique;
         if ('valide' !== $verification['etat'] || null === $attendue || $verification['cle_publique'] !== $attendue) {
             throw new EchecMiseAJour('La signature des fichiers de '.$id.' n\'est pas celle '.($tiers ? 'de son auteur de confiance' : 'du projet').' ('.($verification['raison'] ?? ('valide' === $verification['etat'] ? 'autre clé' : $verification['etat'])).') : rien n\'a été installé.');
+        }
+        // Auteur reconnu par la seule revue Blobora : cette version doit avoir été revue elle aussi (ADR 0046).
+        if ($tiers && true === ($composant['revue'] ?? false)
+            && (null === $this->cleRevue || null === SignatureModule::revue($racine, $id, $composant['apres'], $this->cleRevue))) {
+            throw new EchecMiseAJour('La version '.$composant['apres'].' de '.$id.' n\'a pas été revue par Blobora et la clé de son auteur n\'est pas approuvée sur ce portail : rien n\'a été installé.');
         }
 
         return $racine;

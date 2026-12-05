@@ -4,6 +4,8 @@
 #   puis http://localhost:8080 (assistant, champs de base pré-remplis), ou :
 #   docker compose exec app bin/console install --admin dev
 # Portail : http://localhost:8080   ·   Mailpit : http://localhost:8025
+# Tâches planifiées toutes les heures (facultatif, ex. renouvellement du catalogue) :
+#   docker compose --profile planificateur up -d
 
 services:
   app:
@@ -43,6 +45,29 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  # Facultatif : lance les tâches planifiées toutes les heures, comme le cron d'un serveur
+  # (INSTALLATION.md §8). Sans lui, les tâches ne tournent qu'à la connexion d'un gestionnaire,
+  # et jamais celles qui contactent un serveur extérieur (catalogue-blobora.md §4.5).
+  planificateur:
+    profiles: ["planificateur"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    volumes:
+      - .:/var/www/blobora
+    working_dir: /var/www/blobora
+    environment:
+      PORTAIL_APP_ENV: dev
+      PORTAIL_ENVIRONNEMENT: developpement
+      PORTAIL_APP_URL: http://localhost:8080
+      PORTAIL_DB_DSN: "mysql:host=db;port=3306;dbname=portail;charset=utf8mb4"
+      PORTAIL_DB_UTILISATEUR: portail
+      PORTAIL_DB_MOT_DE_PASSE: portail
+    entrypoint: ["sh", "-c", "while true; do php bin/console taches || true; sleep 3600; done"]
+    depends_on:
+      db:
+        condition: service_healthy
 
   mail:
     image: axllent/mailpit:latest
