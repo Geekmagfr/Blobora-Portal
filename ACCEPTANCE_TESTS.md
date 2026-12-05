@@ -489,6 +489,14 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 59.5 | VPS en recette : encaisser, vérifier la mention « SPÉCIMEN » et le message des réglages de la Caisse ; aucune écriture dans Paheko | VPS |
 | 58.7 | VPS : `./deploy.sh` rappelle la déclaration ; `bin/console environnement:declarer recette --courriel-controle …` ; bandeau bleu partout, aucun courriel ni message Talk ne part | VPS |
 
+## WIK-01 — Spécification du module Wiki (BookStack)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| WIK-01.1 | Questions §8 de `modules/wiki/SPECIFICATION.md` tranchées par Eric et reportées dans le texte (05/12/2026) | DOC |
+| WIK-01.2 | WIK-02 et WIK-03 précisées dans `modules/wiki/ROADMAP.md` (fichiers prévus, critères) ; WIK-04 à placer ; CORE-53 ouverte (ADR 0049) | DOC |
+| WIK-01.3 | Aucun fichier de `modules/wiki/remplissage-auto/` dans l'archive du noyau (`git archive HEAD \| tar -t \| grep -c remplissage-auto` → 0) | AUTO |
+
 ## Critères transversaux (toutes tâches)
 
 | # | Critère | Vérif. |

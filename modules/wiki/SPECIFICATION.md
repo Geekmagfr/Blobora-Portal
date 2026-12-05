@@ -1,6 +1,6 @@
 # SPECIFICATION.md — Module Wiki (`wiki`, préfixe WIK)
 
-**État :** brouillon WIK-01, à valider par Eric · **Ouvert le :** 05/12/2026  
+**État :** validée par Eric le 05/12/2026 (WIK-01) · **Ouvert le :** 05/12/2026  
 **Origine :** `IDEES.md`, jalon d'idées 7 « Connecteur Wiki BookStack » (ID-20 à ID-23).  
 **Décisions déjà prises (05/12/2026) :** identifiant `wiki`, préfixe `WIK` ; `remplissage-auto/` reste un sous-dossier de `modules/wiki/` ; découpage spécification + trois tâches (WIK-02 à WIK-04) ; `remplissage-auto/` conservé dans le dépôt mais exclu des archives de distribution ; création de l'application connectée par le module (§4.2) ; groupes en liste de noms grâce au profil BookStack (§4.3, ADR 0049) ; `remplissage-auto/` ignoré pour l'instant, WIK-04 reportée (§5).
 
@@ -34,7 +34,8 @@ Côté BookStack (documentation officielle, à revérifier sur la version instal
 
 ### 3.1. Structure
 - Code dans `src/Modules/Wiki/` selon `docs/DEVELOPPER_UN_MODULE.md` ; `wiki` rejoint `Manifeste::IDENTIFIANTS_RESERVES`.
-- Module officiel, distribué, disponible dans tous les environnements ; effet `service_externe` (les appels réels à BookStack suivent la règle des environnements : simulés ou retenus hors production, comme Talk) **[Q 1]**.
+- Module officiel, distribué, disponible dans tous les environnements.
+- **Décision du 05/12/2026 : les appels à BookStack sont réels dans tous les environnements**, hors production compris (on y relie un BookStack de test). Le module ne déclare donc pas l'effet `service_externe` pour ces appels.
 
 ### 3.2. Écran Réglages → Wiki (Administrateur)
 - **Adresse de BookStack** (HTTPS obligatoire en production).
@@ -44,14 +45,15 @@ Côté BookStack (documentation officielle, à revérifier sur la version instal
 - Chaque changement est journalisé ; verrouillage optimiste sur les réglages.
 
 ### 3.3. Outils d'administration
-Proposés, à valider **[Q 2]** :
-- état de la liaison (dernier essai, dernière erreur) ;
-- état de la connexion unique (application connectée trouvée, active, suspendue) ;
-- « À faire » de l'administrateur si BookStack est injoignable ou si le jeton est refusé depuis plus de 24 h ;
-- lien direct vers l'administration de BookStack.
+**Décision du 05/12/2026 : sans objet pour l'instant.** L'écran Réglages → Wiki se limite au §3.2 (avec l'état du dernier essai de connexion et de la connexion unique). Pistes écartées pour l'instant : « À faire » si BookStack est injoignable, statistiques, liste des livres.
 
 ### 3.4. Espace et accueil
-- Espace « Wiki » **externe** (ouvre BookStack dans un nouvel onglet et le signale), visible selon `wiki.acceder` ; tuile d'accueil avec le lien. Pas d'affichage de BookStack dans un cadre au départ **[Q 3]**.
+**Décision du 05/12/2026 : BookStack s'affiche dans un cadre du portail, comme Talk (ADR 0028).**
+- Page `/wiki` (permission `wiki.acceder`) : en-tête, colonne et barre du bas du portail conservés, BookStack dans un cadre qui occupe le reste de l'écran, lien de secours « Ouvrir le wiki dans un nouvel onglet » toujours visible ; tuile d'accueil vers cette page.
+- Réglage « Le portail ouvre BookStack à la place de la page » (comme pour Talk), pour les cas où le cadre ne fonctionne pas.
+- Côté portail : l'adresse de BookStack est ajoutée à `frame-src` de la CSP de cette page seulement.
+- Côté BookStack, à recopier dans son `.env` (bloc affiché par le portail) : `ALLOWED_IFRAME_HOSTS=<adresse du portail>` (BookStack refuse sinon d'être affiché dans un autre site) et `AUTH_AUTO_INITIATE=true` (la connexion par le portail démarre d'elle-même dans le cadre).
+- Les cookies de session de BookStack ne passent dans le cadre que si BookStack et le portail sont sur le **même domaine** (par exemple `wiki.lestransitionneurs.fr` et `leognanentransition.lestransitionneurs.fr`) ; sinon l'aide recommande le réglage d'ouverture à la place de la page.
 
 ## 4. Connexion unique (WIK-03 ; ex-ID-21)
 
@@ -104,11 +106,13 @@ Désactiver un compte ou lui retirer un rôle autorisé refuse toute nouvelle co
 ## 7. Hors périmètre
 Installation ou mise à jour de BookStack ; édition des pages depuis le portail ; téléversement des médias et pièces jointes (MEDIA-04 à 06 de `remplissage-auto/docs/PLAN-EVOLUTIONS-SYNCHRO.md`) ; autre wiki que BookStack.
 
-## 8. Questions ouvertes
+## 8. Questions (toutes tranchées)
 
-1. **Environnements** : hors production, les appels à BookStack sont-ils réels (wiki de test) ou simulés ?
-2. **Outils d'administration** : la liste du §3.3 vous convient-elle ? Autre outil attendu (statistiques, liste des livres, purge) ?
-3. **Affichage** : BookStack seulement en lien externe, ou aussi dans un cadre du portail comme Talk ?
+Toutes tranchées le 05/12/2026.
+
+1. ~~Environnements~~ — appels réels hors production (§3.1).
+2. ~~Outils d'administration~~ — sans objet pour l'instant (§3.3).
+3. ~~Affichage~~ — dans un cadre, comme Talk (§3.4).
 4. ~~Déclaration de l'application connectée~~ — tranché le 05/12/2026 : le module la crée en indiquant ce qu'il fait (§4.2, CORE-53).
 5. ~~Groupes~~ — tranché le 05/12/2026 : profils d'application fournis par les modules, format `noms` pour BookStack (ADR 0049, CORE-53).
 6. ~~remplissage-auto~~ — tranché le 05/12/2026 : ignoré pour l'instant, WIK-04 reportée.

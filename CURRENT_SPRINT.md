@@ -1,6 +1,6 @@
 # CURRENT_SPRINT.md — Tâches actives
 
-**Sprint ouvert le :** 05/12/2026 · **Objectif :** clore le jalon 13 (mot de passe oublié, invitations), puis ouvrir le module Gestion du catalogue (jalon 14) ; spécifier le module Wiki (WIK-01).
+**Sprint ouvert le :** 05/12/2026 · **Objectif :** clore le jalon 13 (mot de passe oublié, invitations), puis ouvrir le module Gestion du catalogue (jalon 14).
 
 **Règles**
 - 3 à 6 tâches. Une tâche n'entre ici qu'avec ses fichiers prévus et ses critères « fini quand ».
@@ -59,21 +59,7 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
-## WIK-01 — Spécification du module Wiki (BookStack) · ◐
-Branche `wik-01-specification` · documentation · ex-ID-20 à ID-23 (`IDEES.md`, jalon d'idées 7)  
-Cadre `modules/wiki/MODULE.md` · spéc. `modules/wiki/SPECIFICATION.md`
-
-**Fichiers prévus**
-- `modules/wiki/MODULE.md`, `modules/wiki/ROADMAP.md`, `modules/wiki/SPECIFICATION.md`
-- `ROADMAP.md` (composant Wiki), `IDEES.md` (ID-20 à ID-23 → WIK), `.gitattributes` (`remplissage-auto/` hors archive), `noyau/ROADMAP.md` (CORE-53), `docs/adr/0049-…`, `ARCHITECTURE.md §1`, `CHANGELOG.md`
-
-**Fini quand**
-- [ ] Questions §8 de la spécification tranchées par Eric et reportées dans le texte (DOC)
-- [ ] WIK-02 et WIK-03 précisées (WIK-04 reportée) dans `modules/wiki/ROADMAP.md` (fichiers prévus, critères) ; CORE-53 ouverte (profils d'application connectée, ADR 0049) ☑ ; groupes tranchés (DOC)
-- [x] `bin/construire-archive` : aucun fichier de `modules/wiki/remplissage-auto/` dans `blobora-<version>.zip` (AUTO : `git archive HEAD | tar -t | grep -c remplissage-auto` → 0, le 05/12/2026)
-
----
-
 ## Ensuite (hors sprint)
 - **CTL-02** Revue de modules d'autres auteurs — dépend de CTL-01.
-- **WIK-02** Module Wiki 1.0.0 — dépend de WIK-01.
+- **WIK-02** Module Wiki 1.0.0 — WIK-01 ☑ (spécification validée le 05/12/2026).
+- **CORE-53** Profils d'application connectée (ADR 0049), puis **WIK-03** Connexion unique à BookStack.
