@@ -33,6 +33,7 @@ Dépend de l'environnement du portail (`docs/specifications/environnements.md`, 
 | Renouvellement | Tâche quotidienne, à partir de **10 jours** avant l'expiration (§4.5) | 04/12 |
 | Rappel | **« À faire » sur l'accueil** seulement, pas de courriel | 04/12 (Eric) |
 | Accès SFTP et GitHub | Clé SSH dédiée (plutôt qu'un mot de passe), empreinte de l'hôte vérifiée ; jeton GitHub limité au dépôt `Blobora-Portal` | 04/12 (Eric) |
+| Clé SSH générée par le portail | Bouton **Générer une clé SSH dédiée** : Ed25519 **sans phrase, gardée** (générer vaut accord) ; clé publique affichée avec la ligne `restrict …` pour `authorized_keys` ; clé privée **téléchargeable une seule fois**, à ranger dans un coffre-fort de mots de passe (KeePass) ; bouton **Tester la connexion** (liste le dossier, n'écrit rien). Même conseil KeePass pour les clés de signature, irremplaçables | 05/12 (Eric) |
 
 ---
 
@@ -362,6 +363,7 @@ Fichiers : `var/cles/catalogue_blobora/` (clés et secrets, `600`), `var/catalog
 - **SFTP** par le client OpenSSH du poste (`sftp`), sans dépendance PHP : clé publique de l'hôte imposée, clé protégée déverrouillée dans un agent éphémère. L'image Docker de développement embarque `openssh-client`.
 - **GitHub** : le noyau gagne `ClientHttpInterface::envoyer()` (requête HTTPS quelconque, corps lu dans un fichier), d'où le portail 1.27.0.
 - Les secrets ne vivent que le temps d'une requête : la confirmation d'une publication fait les étapes signer → GitHub → SFTP → vérifier dans la même requête ; une interruption se reprend en redonnant les secrets non mémorisés.
+- La clé SSH peut être **générée** dans les Paramètres (libsodium, format OpenSSH, sans `ssh-keygen`), ou collée.
 - Les clés se collent dans les Paramètres (contenu du fichier), sans téléversement. **Générer une paire** reste à faire avec `php bin/catalogue cles` : une clé neuve n'est pas celle de `noyau.json` et ne peut donc pas être importée.
 - La dernière lecture du catalogue en ligne est mémorisée dans `var/catalogue_blobora/derniere-lecture.json`, pour que l'« À faire » de l'accueil n'interroge pas le réseau.
 - Tables `catalogue_blobora_auteurs` et `catalogue_blobora_revues` : migration `0002`, en phase 66.

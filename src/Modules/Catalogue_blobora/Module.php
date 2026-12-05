@@ -124,6 +124,9 @@ final class Module extends ModuleAbstrait
         $routes->post('/admin/catalogue/reglages', [$c, 'enregistrerReglages'], ['nom' => 'catalogue_blobora.reglages.enregistrer'] + $cles);
         $routes->post('/admin/catalogue/reglages/secrets', [$c, 'enregistrerSecrets'], ['nom' => 'catalogue_blobora.reglages.secrets'] + $cles);
         $routes->post('/admin/catalogue/reglages/oublier/{element:[a-z_]+}', [$c, 'oublier'], ['nom' => 'catalogue_blobora.reglages.oublier'] + $cles);
+        $routes->post('/admin/catalogue/reglages/ssh/generer', [$c, 'genererCleSsh'], ['nom' => 'catalogue_blobora.ssh.generer'] + $cles);
+        $routes->post('/admin/catalogue/reglages/ssh/telecharger', [$c, 'telechargerCleSsh'], ['nom' => 'catalogue_blobora.ssh.telecharger'] + $cles);
+        $routes->post('/admin/catalogue/reglages/ssh/tester', [$c, 'testerConnexion'], ['nom' => 'catalogue_blobora.ssh.tester'] + $cles);
         $routes->post('/admin/catalogue/cles/{element:[a-z_]+}/telecharger', [$c, 'telechargerCle'], ['nom' => 'catalogue_blobora.cles.telecharger'] + $cles);
     }
 }

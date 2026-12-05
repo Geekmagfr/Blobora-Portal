@@ -60,6 +60,74 @@ final class CleSsh
         return null;
     }
 
+    /**
+     * Génère une paire Ed25519 dédiée, au format OpenSSH, sans phrase (catalogue-blobora.md §4.2) :
+     * libsodium seulement, sans `ssh-keygen`. La clé publique est la ligne à ajouter dans
+     * `~/.ssh/authorized_keys` du compte du serveur.
+     *
+     * @return array{privee: string, publique: string}
+     */
+    public static function generer(string $commentaire): array
+    {
+        $commentaire = (string) preg_replace('/[^A-Za-z0-9 ._@:-]/', '', $commentaire);
+        $paire = sodium_crypto_sign_keypair();
+        $publique = sodium_crypto_sign_publickey($paire);
+        $secrete = sodium_crypto_sign_secretkey($paire);
+        $chaine = static fn (string $octets): string => pack('N', \strlen($octets)).$octets;
+        $blob = $chaine('ssh-ed25519').$chaine($publique);
+        $controle = random_bytes(4);
+        $privee = $controle.$controle.$chaine('ssh-ed25519').$chaine($publique).$chaine($secrete).$chaine($commentaire);
+        for ($i = 1; 0 !== \strlen($privee) % 8; ++$i) {
+            $privee .= \chr($i);
+        }
+        $brut = "openssh-key-v1\0".$chaine('none').$chaine('none').$chaine('').pack('N', 1).$chaine($blob).$chaine($privee);
+        sodium_memzero($secrete);
+        sodium_memzero($paire);
+
+        return [
+            'privee' => "-----BEGIN OPENSSH PRIVATE KEY-----\n".chunk_split(base64_encode($brut), 70, "\n")."-----END OPENSSH PRIVATE KEY-----\n",
+            'publique' => 'ssh-ed25519 '.base64_encode($blob).('' === $commentaire ? '' : ' '.$commentaire),
+        ];
+    }
+
+    /**
+     * Clé publique (« type base64 ») d'une clé privée au format OpenSSH : elle y est écrite en clair,
+     * même quand la clé est protégée par une phrase. Null pour un autre format.
+     */
+    public static function clePublique(string $privee): ?string
+    {
+        if (1 !== preg_match('/-----BEGIN OPENSSH PRIVATE KEY-----(.+)-----END OPENSSH PRIVATE KEY-----/s', $privee, $m)) {
+            return null;
+        }
+        $brut = base64_decode((string) preg_replace('/\s+/', '', $m[1]), true);
+        $entete = "openssh-key-v1\0";
+        if (false === $brut || !str_starts_with($brut, $entete)) {
+            return null;
+        }
+        $position = \strlen($entete);
+        $lire = static function () use ($brut, &$position): ?string {
+            $longueur = unpack('N', substr($brut, $position, 4));
+            if (!\is_array($longueur)) {
+                return null;
+            }
+            $valeur = substr($brut, $position + 4, (int) $longueur[1]);
+            $position += 4 + (int) $longueur[1];
+
+            return $valeur;
+        };
+        $lire();
+        $lire();
+        $lire();
+        $position += 4;
+        $blob = $lire();
+        if (null === $blob || \strlen($blob) < 4) {
+            return null;
+        }
+        $type = substr($blob, 4, (int) (unpack('N', substr($blob, 0, 4))[1] ?? 0));
+
+        return \in_array($type, self::TYPES_HOTE, true) || 'ssh-ed25519' === $type ? $type.' '.base64_encode($blob) : null;
+    }
+
     /** Empreinte SHA256 d'une clé publique d'hôte, au format de `ssh-keygen -lf` (« SHA256:… »). */
     public static function empreinte(string $cleHote): string
     {

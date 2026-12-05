@@ -37,4 +37,17 @@ final class TransportSftpEnregistre implements TransportSftpInterface
             copy($local, $this->dossier.'/'.$nom);
         }
     }
+
+    public function tester(array $acces, string $cleSsh, ?string $phrase): array
+    {
+        file_put_contents($this->trace, json_encode(['test' => true, 'hote' => $acces['hote'], 'dossier' => $acces['dossier']],
+            JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);
+        if (null !== self::$echec) {
+            $cle = self::$echec;
+            self::$echec = null;
+            throw new EchecPublication($cle, ['detail' => 'simulé']);
+        }
+
+        return array_values(array_map('basename', glob($this->dossier.'/*') ?: []));
+    }
 }

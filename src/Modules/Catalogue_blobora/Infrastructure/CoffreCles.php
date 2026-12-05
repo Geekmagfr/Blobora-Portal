@@ -78,6 +78,7 @@ final class CoffreCles
         if (!CleSsh::clePriveeValide($contenu)) {
             throw new \InvalidArgumentException('catalogue_blobora.erreurs.ssh_illisible');
         }
+        $this->supprimer('sftp.a-telecharger');
         if (!CleSsh::protegee($contenu) && !$memoriser) {
             $this->supprimer('sftp.cle');
 
@@ -86,6 +87,48 @@ final class CoffreCles
         $this->ecrire('sftp.cle', $contenu);
 
         return true;
+    }
+
+    /**
+     * Génère une clé SSH dédiée, sans phrase, et la garde : générer vaut accord pour la garder
+     * (catalogue-blobora.md §4.2, décision du 05/12/2026). La clé privée peut être téléchargée
+     * **une seule fois**, pour une sauvegarde hors ligne (KeePass) ; elle remplace l'ancienne.
+     *
+     * @return string clé publique, à ajouter dans authorized_keys du serveur
+     */
+    public function genererCleSsh(string $commentaire): string
+    {
+        $paire = CleSsh::generer($commentaire);
+        $this->ecrire('sftp.cle', $paire['privee']);
+        $this->oublier(ElementSecret::Sftp, false);
+        $this->ecrire('sftp.a-telecharger', '1');
+
+        return $paire['publique'];
+    }
+
+    /** Clé publique de la clé SSH gardée (lisible même si la clé est protégée), ou null. */
+    public function clePubliqueSsh(): ?string
+    {
+        $cle = $this->cleSsh();
+
+        return null === $cle ? null : CleSsh::clePublique($cle);
+    }
+
+    /** Vrai tant que la clé privée générée n'a pas été téléchargée. */
+    public function telechargementSshPossible(): bool
+    {
+        return is_file($this->chemin('sftp.a-telecharger')) && null !== $this->cleSsh();
+    }
+
+    /** Clé privée générée, une seule fois : ensuite, plus aucun écran ne la donne. */
+    public function telechargerCleSshUneFois(): ?string
+    {
+        if (!$this->telechargementSshPossible()) {
+            return null;
+        }
+        $this->supprimer('sftp.a-telecharger');
+
+        return $this->cleSsh();
     }
 
     public function cleSsh(): ?string
@@ -137,6 +180,9 @@ final class CoffreCles
         $this->supprimer($element->value.'.secret');
         if ($aussiLaCle) {
             $this->supprimer(ElementSecret::Sftp === $element ? 'sftp.cle' : $element->value.'.json');
+            if (ElementSecret::Sftp === $element) {
+                $this->supprimer('sftp.a-telecharger');
+            }
         }
     }
 

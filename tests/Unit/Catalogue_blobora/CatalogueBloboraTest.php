@@ -74,6 +74,23 @@ final class CatalogueBloboraTest extends TestCase
         self::assertMatchesRegularExpression('/^SHA256:[A-Za-z0-9+\/]{43}$/', CleSsh::empreinte((string) CleSsh::cleHote($ligne)));
     }
 
+    public function testGenerationDUneCleSshOpenSsh(): void
+    {
+        $paire = CleSsh::generer('blobora-catalogue 2026-12-05 <script>');
+        self::assertTrue(CleSsh::clePriveeValide($paire['privee']));
+        self::assertFalse(CleSsh::protegee($paire['privee']), 'sans phrase');
+        self::assertMatchesRegularExpression('#^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43} blobora-catalogue 2026-12-05 script$#', $paire['publique'], 'commentaire nettoyé');
+        self::assertSame(implode(' ', \array_slice(explode(' ', $paire['publique']), 0, 2)), CleSsh::clePublique($paire['privee']));
+
+        // La clé privée contient bien la paire : la clé secrète libsodium signe, la clé publique vérifie.
+        $brut = (string) base64_decode((string) preg_replace('/-----[A-Z ]+-----|\s+/', '', $paire['privee']), true);
+        $publique = substr((string) base64_decode(explode(' ', $paire['publique'])[1], true), -32);
+        $secrete = substr($brut, (int) strpos($brut, $publique, (int) strpos($brut, $publique) + 32) + 32 + 4, 64);
+        self::assertTrue(sodium_crypto_sign_verify_detached(sodium_crypto_sign_detached('essai', $secrete), 'essai', $publique));
+        self::assertNotSame($paire['privee'], CleSsh::generer('x')['privee'], 'une clé neuve à chaque fois');
+        self::assertNull(CleSsh::clePublique('pas une clé'));
+    }
+
     public function testCoffreGardeLesFichiersChiffresEtNeMemoriseQueSurDemande(): void
     {
         $dossier = sys_get_temp_dir().'/portail-coffre-'.bin2hex(random_bytes(4));
@@ -109,6 +126,14 @@ final class CatalogueBloboraTest extends TestCase
             self::assertStringNotContainsString('github_pat_secret', (string) file_get_contents($dossier.'/github.secret'), 'chiffré sur le disque');
             self::assertSame(['cle' => false, 'memorise' => true, 'empreinte' => null], $coffre->etat()['github']);
             self::assertSame(SignatureCatalogue::empreinte($projet['cle_publique']), $coffre->etat()['cle_projet']['empreinte']);
+
+            $publique = $coffre->genererCleSsh('blobora-catalogue 2026-12-05');
+            self::assertSame(implode(' ', \array_slice(explode(' ', $publique), 0, 2)), $coffre->clePubliqueSsh());
+            self::assertFalse($coffre->cleSshProtegee(), 'générée sans phrase et gardée');
+            self::assertTrue($coffre->telechargementSshPossible());
+            self::assertSame($coffre->cleSsh(), $coffre->telechargerCleSshUneFois());
+            self::assertNull($coffre->telechargerCleSshUneFois(), 'une seule fois');
+            self::assertFalse($coffre->telechargementSshPossible());
 
             $coffre->oublier(ElementSecret::Github, false);
             self::assertNull($coffre->secret(ElementSecret::Github));

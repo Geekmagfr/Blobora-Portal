@@ -24,6 +24,46 @@
     </form>
 </section>
 
+<section class="carte" id="ssh" aria-labelledby="titre-ssh">
+    <h2 id="titre-ssh">{{ t('catalogue_blobora.ssh.titre') }}</h2>
+    {% if erreurs.ssh is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.ssh) }}</p>{% endif %}
+    {% if ssh.publique %}
+        <p>{{ t('catalogue_blobora.ssh.installer', {compte: ssh.compte}) }}</p>
+        <label for="ssh-authorized">{{ t('catalogue_blobora.ssh.ligne') }}</label>
+        <textarea id="ssh-authorized" class="code-copiable" rows="3" readonly spellcheck="false">{{ ssh.authorized_keys }}</textarea>
+        <p class="note">{{ t('catalogue_blobora.ssh.restrict') }}</p>
+        {% if ssh.telechargement %}
+        <div class="alerte alerte--info" role="status">
+            <p><strong>{{ t('catalogue_blobora.ssh.sauvegarde_titre') }}</strong></p>
+            <p>{{ t('catalogue_blobora.ssh.sauvegarde_keepass') }}</p>
+            <form method="post" action="/admin/catalogue/reglages/ssh/telecharger" class="formulaire-ligne">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <label for="ssh-telecharger-mdp">{{ t('catalogue_blobora.saisie.mot_de_passe') }}</label>
+                <input type="password" id="ssh-telecharger-mdp" name="mot_de_passe" autocomplete="current-password" required>
+                <button type="submit" class="bouton"><span aria-hidden="true">⬇</span> {{ t('catalogue_blobora.ssh.telecharger') }}</button>
+            </form>
+        </div>
+        {% endif %}
+        <form method="post" action="/admin/catalogue/reglages/ssh/tester" class="formulaire-ligne">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% if ssh.phrase_requise %}
+                <label for="ssh-tester-phrase">{{ t('catalogue_blobora.saisie.phrase_ssh') }}</label>
+                <input type="password" id="ssh-tester-phrase" name="phrase_ssh" autocomplete="off" required>
+            {% endif %}
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔌</span> {{ t('catalogue_blobora.ssh.tester') }}</button>
+        </form>
+    {% else %}
+        <p>{{ t('catalogue_blobora.ssh.aucune') }}</p>
+    {% endif %}
+    <form method="post" action="/admin/catalogue/reglages/ssh/generer" class="formulaire-ligne">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <label for="ssh-generer-mdp">{{ t('catalogue_blobora.saisie.mot_de_passe') }}</label>
+        <input type="password" id="ssh-generer-mdp" name="mot_de_passe" autocomplete="current-password" required>
+        <button type="submit" class="bouton{{ ssh.publique ? ' bouton--secondaire' : '' }}"><span aria-hidden="true">🔑</span> {{ t(ssh.publique ? 'catalogue_blobora.ssh.regenerer' : 'catalogue_blobora.ssh.generer') }}</button>
+    </form>
+    {% if ssh.publique %}<p class="note">{{ t('catalogue_blobora.ssh.regenerer_aide') }}</p>{% endif %}
+</section>
+
 <section class="carte" id="cles" aria-labelledby="titre-cles">
     <h2 id="titre-cles">{{ t('catalogue_blobora.reglages.cles') }}</h2>
     <p>{{ t('catalogue_blobora.reglages.cles_explication') }}</p>
@@ -73,6 +113,7 @@
     </form>
 
     <h3>{{ t('catalogue_blobora.reglages.gerer') }}</h3>
+    <p class="alerte alerte--info">{{ t('catalogue_blobora.reglages.keepass') }}</p>
     {% for element, e in coffre %}
         {% if e.cle or e.memorise %}
         <form method="post" action="/admin/catalogue/reglages/oublier/{{ element }}" class="formulaire-ligne">

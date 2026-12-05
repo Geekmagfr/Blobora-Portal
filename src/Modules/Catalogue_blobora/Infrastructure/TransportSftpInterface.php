@@ -21,4 +21,16 @@ interface TransportSftpInterface
      * @throws EchecPublication
      */
     public function deposer(array $fichiers, array $acces, string $cleSsh, ?string $phrase): void;
+
+    /**
+     * Teste la connexion : clé du serveur, clé SSH et accès au dossier du catalogue (liste ses fichiers).
+     * Rien n'est écrit sur le serveur.
+     *
+     * @param array{hote: string, port: int, utilisateur: string, dossier: string, cle_hote: string} $acces
+     *
+     * @return list<string> noms des fichiers du dossier
+     *
+     * @throws EchecPublication
+     */
+    public function tester(array $acces, string $cleSsh, ?string $phrase): array;
 }

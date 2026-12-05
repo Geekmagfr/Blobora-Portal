@@ -18,6 +18,7 @@ use Blobora\Modules\Catalogue_blobora\Domain\ElementSecret;
 use Blobora\Modules\Catalogue_blobora\Domain\EtatCatalogue;
 use Blobora\Modules\Catalogue_blobora\Infrastructure\CoffreCles;
 use Blobora\Modules\Catalogue_blobora\Infrastructure\OperationDepot;
+use Blobora\Modules\Catalogue_blobora\Infrastructure\TransportSftpInterface;
 use Blobora\Modules\Catalogue_blobora\Service\EchecPublication;
 use Blobora\Modules\Catalogue_blobora\Service\LectureCatalogue;
 use Blobora\Modules\Catalogue_blobora\Service\PublicationCatalogue;
@@ -41,6 +42,7 @@ final class CatalogueController extends ControleurAbstrait
         private readonly Reauthentification $reauthentification,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly TransportSftpInterface $sftp,
     ) {
     }
 
@@ -242,6 +244,60 @@ final class CatalogueController extends ControleurAbstrait
         return $this->rediriger($requete, '/admin/catalogue/reglages#cles', 'catalogue_blobora.messages.oublie');
     }
 
+    /**
+     * Génère la clé SSH dédiée au serveur du catalogue, sans phrase, et la garde (décision du
+     * 05/12/2026) ; la clé publique s'affiche, la clé privée se télécharge une seule fois.
+     */
+    public function genererCleSsh(Request $requete): Response
+    {
+        if (!$this->reauthentifie($requete)) {
+            return $this->pageReglages($requete, ['ssh' => 'catalogue_blobora.erreurs.mot_de_passe'], 422);
+        }
+        $utilisateur = $this->utilisateur($requete);
+        $remplacee = null !== $this->coffre->cleSsh();
+        $this->coffre->genererCleSsh('blobora-catalogue '.gmdate('Y-m-d'));
+        $this->connexion->transaction(fn () => $this->journal->ecrire($utilisateur, 'catalogue_blobora.cle', 'cle_ssh_generee',
+            ['entite_code' => ElementSecret::Sftp->value, 'contexte' => ['remplace' => $remplacee]]));
+        $this->reglages->noterChoix($utilisateur);
+
+        return $this->rediriger($requete, '/admin/catalogue/reglages#ssh', $remplacee ? 'catalogue_blobora.messages.ssh_remplacee' : 'catalogue_blobora.messages.ssh_generee');
+    }
+
+    /** Clé privée générée, une seule fois (mot de passe exigé), pour la ranger dans un coffre-fort de mots de passe. */
+    public function telechargerCleSsh(Request $requete): Response
+    {
+        if (!$this->reauthentifie($requete)) {
+            return $this->pageReglages($requete, ['ssh' => 'catalogue_blobora.erreurs.mot_de_passe'], 422);
+        }
+        $cle = $this->coffre->telechargerCleSshUneFois();
+        if (null === $cle) {
+            return $this->rediriger($requete, '/admin/catalogue/reglages#ssh', 'catalogue_blobora.erreurs.ssh_deja_telechargee', 'erreur');
+        }
+        $utilisateur = $this->utilisateur($requete);
+        $this->connexion->transaction(fn () => $this->journal->ecrire($utilisateur, 'catalogue_blobora.cle', 'cle_telechargee', ['entite_code' => ElementSecret::Sftp->value]));
+
+        return (new Response($cle, 200, ['Content-Type' => 'application/octet-stream',
+            'Content-Disposition' => 'attachment; filename="blobora-catalogue-ssh"']))->avecEntete('Cache-Control', 'no-store');
+    }
+
+    /** Se connecte au serveur du catalogue et liste son dossier : rien n'est écrit. */
+    public function testerConnexion(Request $requete): Response
+    {
+        $cle = $this->coffre->cleSsh();
+        if (null === $cle || !$this->reglages->sftpComplet()) {
+            return $this->rediriger($requete, '/admin/catalogue/reglages#ssh', 'catalogue_blobora.erreurs.sftp_reglages', 'erreur');
+        }
+        $phrase = '' !== ($saisie = (string) $requete->post('phrase_ssh')) ? $saisie : $this->coffre->secret(ElementSecret::Sftp);
+        try {
+            $fichiers = $this->sftp->tester($this->reglages->sftp(), $cle, $this->coffre->cleSshProtegee() ? $phrase : null);
+        } catch (EchecPublication $e) {
+            return $this->rediriger($requete, '/admin/catalogue/reglages#ssh', $e->cle, 'erreur', $e->parametres);
+        }
+
+        return $this->rediriger($requete, '/admin/catalogue/reglages#ssh', \in_array('catalogue.json', $fichiers, true)
+            ? 'catalogue_blobora.messages.connexion_catalogue' : 'catalogue_blobora.messages.connexion_vide', 'succes', ['nombre' => \count($fichiers)]);
+    }
+
     /** Fichier chiffré d'une clé de signature, pour une sauvegarde hors ligne (mot de passe exigé). */
     public function telechargerCle(Request $requete, string $element): Response
     {
@@ -276,6 +332,14 @@ final class CatalogueController extends ControleurAbstrait
             'empreinte_hote' => '' === $sftp['cle_hote'] ? null : CleSsh::empreinte($sftp['cle_hote']),
             'coffre' => $this->coffre->etat(),
             'cle_ssh_protegee' => $this->coffre->cleSshProtegee(),
+            'ssh' => [
+                'publique' => $cleSsh = $this->coffre->clePubliqueSsh(),
+                // Ligne à coller dans ~/.ssh/authorized_keys : « restrict » interdit shell, redirections et terminal.
+                'authorized_keys' => null === $cleSsh ? null : 'restrict '.$cleSsh.' blobora-catalogue',
+                'telechargement' => $this->coffre->telechargementSshPossible(),
+                'phrase_requise' => $this->coffre->cleSshProtegee() && !$this->coffre->memorise(ElementSecret::Sftp),
+                'compte' => '' === $sftp['utilisateur'] ? '<compte>' : $sftp['utilisateur'],
+            ],
             'cles_attendues' => [
                 'cle_projet' => self::empreinteAttendue($this->coffre->clePubliqueAttendue(ElementSecret::CleProjet)),
                 'cle_revue' => self::empreinteAttendue($this->coffre->clePubliqueAttendue(ElementSecret::CleRevue)),
