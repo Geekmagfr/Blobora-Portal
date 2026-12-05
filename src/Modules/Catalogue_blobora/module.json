@@ -1,0 +1,25 @@
+{
+    "id": "catalogue_blobora",
+    "version": "1.0.0",
+    "nom": "catalogue_blobora.module.nom",
+    "description": "catalogue_blobora.module.description",
+    "icone": "icone.svg",
+    "auteur": {
+        "nom": "Eric Fourchon",
+        "url": "https://geekmag.fr"
+    },
+    "licence": "AGPL-3.0-or-later",
+    "noyau": ">=1.27 <2",
+    "contrat": 1,
+    "liens": {
+        "depot": "https://github.com/Geekmagfr/Blobora-Portal",
+        "signaler": "https://github.com/Geekmagfr/Blobora-Portal/issues"
+    },
+    "services_externes": [
+        "GitHub",
+        "blobora.geekmag.fr"
+    ],
+    "effets": ["publication_catalogue"],
+    "environnements": ["preproduction", "recette", "qualification", "developpement"],
+    "distribue": false
+}
