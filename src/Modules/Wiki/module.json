@@ -1,0 +1,21 @@
+{
+    "id": "wiki",
+    "version": "1.0.0",
+    "nom": "wiki.module.nom",
+    "description": "wiki.module.description",
+    "icone": "icone.svg",
+    "auteur": {
+        "nom": "Eric Fourchon",
+        "url": "https://geekmag.fr"
+    },
+    "licence": "AGPL-3.0-or-later",
+    "noyau": ">=1.27 <2",
+    "contrat": 1,
+    "liens": {
+        "depot": "https://github.com/Geekmagfr/Blobora-Portal",
+        "signaler": "https://github.com/Geekmagfr/Blobora-Portal/issues"
+    },
+    "services_externes": [
+        "BookStack"
+    ]
+}
