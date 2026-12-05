@@ -1,7 +1,7 @@
 # Roadmap — Module Gestion du catalogue (`CTL`)
 
 **Progression :** 0/2 · **Statut :** planifié (jalon 14) · **Version :** non créé  
-**Code :** `src/Modules/Catalogue_blobora/` (à créer) · **Branches :** `ctl-<nn>-<nom-court>`  
+**Code :** `src/Modules/CatalogueBlobora/` (à créer) · **Branches :** `ctl-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `docs/specifications/catalogue-blobora.md`, ADR 0045–0047.
 
 Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
