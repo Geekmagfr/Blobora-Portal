@@ -2,7 +2,7 @@
 
 **Projet :** Blobora · **Version :** 1.0 — 15 novembre 2026
 
-Chaque phase de `ROADMAP.md` est acceptée quand **tous** ses critères sont vérifiés. Chaque critère indique **comment** il se vérifie : `AUTO` (test automatisé dans `tests/`, exécuté par `composer test` et la CI), `VPS` (vérification manuelle par Eric sur le VPS de test), `DOC` (relecture de la documentation). Un critère `AUTO` non couvert par un test nommé dans la pull request n'est pas considéré comme rempli.
+Chaque tâche (`CORE-43`, `STK-11`…, voir `CLAUDE.md §2.1`) est acceptée quand **tous** ses critères sont vérifiés. Les critères des tâches actives sont rédigés dans `CURRENT_SPRINT.md`, puis recopiés ici sous un titre « IDENTIFIANT — intitulé » quand la tâche passe ☑. Les sections antérieures au 05/12/2026 gardent leur numéro de phase, complété de l'identifiant (`docs/historique/CORRESPONDANCE_PHASES.md`). Chaque critère indique **comment** il se vérifie : `AUTO` (test automatisé dans `tests/`, exécuté par `composer test` et la CI), `VPS` (vérification manuelle par Eric sur le VPS de test), `DOC` (relecture de la documentation). Un critère `AUTO` non couvert par un test nommé dans la pull request n'est pas considéré comme rempli.
 
 Convention des scénarios : *Étant donné* (état de départ) — *Quand* (action) — *Alors* (résultat observable).
 
@@ -12,7 +12,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 
 ## Jalon 1 — Le portail et le stock existent
 
-### Phase 1 — Socle technique (`phase-01-socle`)
+### CORE-01 (phase 1) — Socle technique (`phase-01-socle`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -32,7 +32,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 1.14 | GitHub Actions : sur chaque push et PR, `composer test`, `composer analyse` (PHPStan niveau 6) et `composer cs` (PHP-CS-Fixer en mode vérification) s'exécutent sur PHP 8.4 avec un service MariaDB ; le badge est vert sur la branche | AUTO (CI) |
 | 1.15 | `README.md` indique les commandes de développement ; `CHANGELOG.md` mentionne la phase 1 | DOC |
 
-### Phase 2 — Installation et mise à jour (`phase-02-installation`)
+### CORE-02 (phase 2) — Installation et mise à jour (`phase-02-installation`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -49,7 +49,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 2.9 | Installation complète sur le VPS, depuis un navigateur, sans ligne de commande après `deploy.sh`, en moins de 10 minutes | VPS |
 | 2.10 | `bin/console install --admin <nom> [--demo]` réalise la même installation en ligne de commande (développement, CI) | AUTO |
 
-### Phase 3 — Authentification, rôles, comptes (`phase-03-authentification`)
+### CORE-03 (phase 3) — Authentification, rôles, comptes (`phase-03-authentification`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -66,7 +66,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 3.11 | Toutes les chaînes affichées proviennent de `translations/fr/*.php` (test : aucune chaîne française en dur dans `templates/` hors fixtures) | AUTO |
 | 3.12 | Écran `/mise-a-jour` (venu de la phase 2) : pendant la maintenance, il reste accessible ; il affiche le nombre de mises à jour en attente et un rappel de sauvegarde ; il exige l'identifiant et le mot de passe d'un administrateur actif (réauthentification, indépendante des sessions dont les tables peuvent être en cours de création) ; le détail des migrations n'est montré qu'après authentification ; jeton anti-CSRF exigé ; toute autre page affiche « maintenance » | AUTO + VPS |
 
-### Phase 4 — Journal, fichiers, paramètres, tâches (`phase-04-journal-fichiers-parametres`)
+### CORE-04 (phase 4) — Journal, fichiers, paramètres, tâches (`phase-04-journal-fichiers-parametres`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -82,7 +82,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 4.10 | `/cron/{jeton}` : jeton faux → 404 ; jeton bon → exécute les tâches dues, trace dans `taches_executions`, verrou empêchant deux exécutions simultanées ; mode paresseux déclenché à la connexion d'un gestionnaire si > 24 h | AUTO |
 | 4.11 | Le jeton de cron s'affiche une seule fois à sa génération et n'apparaît ni dans les logs ni dans le journal | AUTO |
 
-### Phase 5 — Module Stock : référentiels (`phase-05-stock-referentiels`)
+### STK-01 (phase 5) — Module Stock : référentiels (`phase-05-stock-referentiels`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -93,7 +93,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 5.5 | Un bénévole voit les listes dans les formulaires mais reçoit 403 sur toute route d'administration des listes | AUTO (matrice) |
 | 5.6 | Familles : `velo` (préfixe `VELO`) et `accessoire` (préfixe `ACC`) créées avec `prochain_numero = 1` ; catégories par défaut de `SPECIFICATION.md §4.1` ; lieux : aucun par défaut, écran de création avec type et tiers rattaché optionnel (choix du tiers depuis la phase 8) | AUTO + VPS |
 
-### Phase 6 — Objets (`phase-06-objets`)
+### STK-02 (phase 6) — Objets (`phase-06-objets`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -111,7 +111,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 6.12 | Liste mobile : à 360 px, chaque ligne montre miniature, code, désignation, état, lieu, et un accès aux actions ; aucun défilement horizontal | VPS |
 | 6.13 | Une famille ajoutée en base (ex. `trottinette`, préfixe `TROT`) est immédiatement utilisable à la création sans modification de code | AUTO |
 
-### Phase 7 — Export et tableau de bord (`phase-07-export-tableau-de-bord`)
+### CORE-05 (phase 7) — Export et tableau de bord (`phase-07-export-tableau-de-bord`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -126,7 +126,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 
 ## Jalon 2 — L'atelier travaille (résumé ; détail au début du jalon)
 
-### Phase 8 — Tiers (`phase-08-tiers`)
+### CORE-06 (phase 8) — Tiers (`phase-08-tiers`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -140,7 +140,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 8.8 | Export CSV des tiers filtrés réservé au gestionnaire et journalisé ; lecteur : 403 sur toutes les routes tiers | AUTO |
 | 8.9 | Formulaire tiers lisible et utilisable à 360 px | VPS |
 
-### Phase 9 — Objets confiés (`phase-09-objets-confies`)
+### STK-03 (phase 9) — Objets confiés (`phase-09-objets-confies`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -153,7 +153,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 9.7 | Un objet confié est refusé au prêt (phase 10) et à la vente (phase 13) : garanti par la priorité « confié » du calculateur, testé avec ces phases | AUTO (phases 10, 13) |
 | 9.8 | Fiche d'un objet confié lisible à 360 px : propriétaire, avancement, actions | VPS |
 
-### Phase 10 — Prêts (`phase-10-prets`)
+### STK-04 (phase 10) — Prêts (`phase-10-prets`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -169,7 +169,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 10.10 | Formulaire de prêt et fiche de prêt utilisables à 360 px | VPS |
 | 10.11 | Retour dégradé → proposition de créer une intervention | AUTO (phase 11) |
 
-### Phase 11 — Interventions (`phase-11-interventions`)
+### STK-05 (phase 11) — Interventions (`phase-11-interventions`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -182,7 +182,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 11.7 | Lecteur : vue Atelier et fiches en lecture, aucune action (403) ; widget « Atelier » du tableau de bord | AUTO |
 | 11.8 | Vue Atelier utilisable sur tablette (1024 px) et téléphone (360 px) | VPS |
 
-### Phase 12 — Articles (`phase-12-articles`)
+### STK-06 (phase 12) — Articles (`phase-12-articles`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -195,7 +195,7 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 | 12.7 | « À recommander » : filtre de la liste et widget du tableau de bord ; lecteur : consultation seulement (403 sur les écritures) | AUTO |
 | 12.8 | Liste et fiche article utilisables à 360 px | VPS |
 
-### Phase 13 — Sorties et ventes (`phase-13-sorties-ventes`)
+### STK-07 (phase 13) — Sorties et ventes (`phase-13-sorties-ventes`)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -345,7 +345,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - l'aide livrée compile sans erreur, chaque écran a son article, et elle est au vouvoiement (AUTO) ;
   - sur le VPS : sur un téléphone, ouvrir l'aide de l'écran « Prêter », la lire, la fermer sans perdre la saisie (VPS).
 
-## Refonte des Paramètres généraux (phase 39, 1.10.0)
+## CORE-20 — Refonte des Paramètres généraux (phase 39, 1.10.0)
 
 - **Phase 39** (`ParametresGenerauxTest`, `TachesTest`, `TempsEtRapportTest`, spécification `docs/specifications/parametres-generaux.md`) :
   - `/admin/parametres` est un sommaire en tuiles (Association, Données et confidentialité, Connexion, Exports, Modules) avec la valeur actuelle de chaque réglage, sans formulaire ni lien en double avec la page Administration ; titre « Paramètres généraux » comme le fil d'Ariane (AUTO) ;
@@ -354,7 +354,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
   - tâches automatiques dans Maintenance : une carte par tâche (icône et titre comme les tuiles, pastille, compte rendu rédigé, moment et déclencheur), détail hébergeur replié ; une tâche réussie qui demande une action est « À regarder » et n'est pas relancée avant son intervalle ; le sommaire des Paramètres en donne l'état (AUTO) ;
   - sur le VPS : parcourir le sommaire et chaque sous-page sur téléphone et sur ordinateur, enregistrer un réglage, vérifier le message et la tuile mise à jour (VPS).
 
-## Gestion des modules (jalon 10, `docs/specifications/modules.md`)
+## Gestion des modules (jalon 9, ex-jalon 10, `docs/specifications/modules.md`)
 
 - **Phase 41** — manifestes et icônes, version 1.11.0 (`ManifesteTest`, `AssainisseurSvgTest`, `SignatureCatalogueTest`, `EtatModulesTest`) :
   - chaque module et le noyau ont un `module.json` / `noyau.json` valide ; `ModuleAbstrait` y lit l'identifiant, le nom, la version et les dépendances ; `bin/console modules:verifier` est vert en CI et signale un manifeste incomplet, un contrat ou un noyau incompatible, une icône piégée, une traduction manquante (AUTO) ;
@@ -412,7 +412,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 
 ## Jalon 11 — Le portail de la famille
 
-### Phase 54 — Courriels du noyau (1.19.0, ADR 0042)
+### CORE-37 (phase 54) — Courriels du noyau (1.19.0, ADR 0042)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -425,7 +425,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 54.7 | Réglages fournis par `var/config.php` : écran en lecture seule, mot de passe jamais affiché | AUTO |
 | 54.8 | Port 25 et expéditeur `noreply@` + domaine du portail proposés par défaut ; courriel de test vers un destinataire et avec un message libres (prérempli avec le nom du portail), validés côté serveur, saisie gardée en cas d'échec | AUTO |
 
-### Phase 55 — Module Blobora: Vestiaire des enfants (module 1.0.0)
+### VDE-01 (phase 55) — Module Blobora: Vestiaire des enfants (module 1.0.0)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -440,7 +440,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 55.9 | Scénario de garde alternée sur téléphone, avec photo prise à l'appareil et courriels reçus (demande, retour signalé, rappel) | VPS ☑ (04/12) |
 | 55.10 | Identifiant `vestiaire_enfants` partout (tables, permissions, journal, tâche, publication, archive) ; adresses `/vestiaire-enfants/…`, liens courts `/ve/v/`, `/ve/e/`, `/ve/l/` ; « vetement » reste libre pour d'autres modules | AUTO |
 
-### Phase 56 — Vestiaire des enfants : gestion des enfants (module 1.1.0)
+### VDE-02 (phase 56) — Vestiaire des enfants : gestion des enfants (module 1.1.0)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -450,7 +450,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 56.4 | Le gestionnaire voit tous les enfants ; boutons Enfants et Réglages sur l'accueil du vestiaire | AUTO |
 | 56.5 | Parcours sur téléphone : ajout d'un enfant par un parent, archivage, corbeille puis restauration par un gestionnaire | VPS ☑ (04/12) |
 
-### Phase 52 — Revenir à la version précédente (version 1.22.0)
+### CORE-33 (phase 52) — Revenir à la version précédente (version 1.22.0)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -461,7 +461,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 52.5 | Maintenance → Sauvegardes de mise à jour : liste, téléchargement de la base avec mot de passe (journalisé), suppression avec confirmation (journalisée, plus de retour possible) | AUTO |
 | 52.6 | Essai réel sur le VPS : mise à jour 1.22.0 → 1.22.1 par le script d'essai, quelques saisies, puis **Revenir à la version précédente** : portail en 1.22.0, saisies défaites, journal intact | VPS ☑ (04/12) |
 
-### Phase 53 — Modules d'autres auteurs et téléversement (version 1.23.0)
+### CORE-34 (phase 53) — Modules d'autres auteurs et téléversement (version 1.23.0)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -489,7 +489,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | 59.5 | VPS en recette : encaisser, vérifier la mention « SPÉCIMEN » et le message des réglages de la Caisse ; aucune écriture dans Paheko | VPS |
 | 58.7 | VPS : `./deploy.sh` rappelle la déclaration ; `bin/console environnement:declarer recette --courriel-controle …` ; bandeau bleu partout, aucun courriel ni message Talk ne part | VPS |
 
-## Critères transversaux (toutes phases)
+## Critères transversaux (toutes tâches)
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -498,6 +498,6 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | T.3 | Toute écriture métier produit sa ligne de `journal` dans la même transaction (test générique sur les services) | AUTO |
 | T.4 | Toute nouvelle table a `is_demo`, et `version` si éditable par formulaire ; `DATABASE.md` et la migration sont dans le même commit | DOC |
 | T.5 | Aucune chaîne d'interface en dur hors `translations/` | AUTO |
-| T.6 | `CHANGELOG.md` et `ROADMAP.md` (état de la phase) mis à jour dans la PR | DOC |
+| T.6 | `CHANGELOG.md`, état de la tâche dans la roadmap de son composant, progressions (composant, jalon, `ROADMAP.md`), `CURRENT_SPRINT.md` et `MODULE.md` si besoin mis à jour dans la PR | DOC |
 | T.7 | La liste de contrôle `SECURITY.md §14` est cochée dans la PR | DOC |
 | T.8 | La PR contient la commande de test VPS (`git checkout <branche> && ./deploy.sh`) et ce qu'Eric doit observer | DOC |

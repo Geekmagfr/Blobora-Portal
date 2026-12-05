@@ -217,6 +217,8 @@ Les demandes sans compte correspondant ne vont pas au journal métier (pas de tr
 
 Numéros après le jalon 12 (phases 57 à 59).
 
+Identifiants depuis la réorganisation du 05/12/2026 (ADR 0048) : phase 60 = **CORE-42**, 61 = **CORE-43**, 62 = **CORE-44** (`noyau/ROADMAP.md`).
+
 | Phase | Branche | Contenu | Critère de sortie | Version |
 |---|---|---|---|---|
 | 60 | `phase-60-specification-mot-de-passe-oublie` | Ce document validé, ADR 0044, `SPECIFICATION.md §17`, `SECURITY.md §1`, `DATABASE.md`, `ROADMAP.md`, `ARCHITECTURE.md §1` | Validé par Eric | doc |

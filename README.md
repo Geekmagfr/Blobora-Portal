@@ -30,7 +30,10 @@ Première association utilisatrice : Léognan en transition. Créé par Eric Fou
 | [`DATABASE.md`](DATABASE.md) | Modèle de données |
 | [`SECURITY.md`](SECURITY.md) | Exigences et liste de contrôle sécurité |
 | [`INSTALLATION.md`](INSTALLATION.md) | Installation, mise à jour, sauvegarde |
-| [`ROADMAP.md`](ROADMAP.md) | Jalons et phases |
+| [`ROADMAP.md`](ROADMAP.md) | Roadmap maître : composants, progression, jalons |
+| [`CURRENT_SPRINT.md`](CURRENT_SPRINT.md) | Tâches en cours et critères d'acceptation |
+| [`noyau/`](noyau/ROADMAP.md), `modules/<id>/` | Roadmap du noyau et de chaque module (`ROADMAP.md`), contrat de chaque module avec le noyau (`MODULE.md`) |
+| [`IDEES.md`](IDEES.md) | Boîte à idées |
 | [`CLAUDE.md`](CLAUDE.md) | Règles de travail pour le développement assisté par Claude Code |
 | [`API.md`](API.md) | API publique en lecture (catalogue) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historique des versions |

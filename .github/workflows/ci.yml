@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, 'phase-*']
+    branches: [main, 'phase-*', 'core-*', 'stk-*', 'adh-*', 'cai-*', 'msg-*', 'aid-*', 'vde-*', 'ctl-*', 'don-*', 'docs-*']
   pull_request:
 
 permissions:
