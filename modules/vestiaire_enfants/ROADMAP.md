@@ -1,0 +1,34 @@
+# Roadmap — Module Vestiaire des enfants (`VDE`)
+
+**Progression :** 2/2 · **Statut :** stable · **Version :** module 1.1.0  
+**Code :** `src/Modules/Vestiaire_enfants/` · **Branches :** `vde-<nn>-<nom-court>`  
+Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier).
+
+Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
+
+Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandonnée reste ici avec sa date et sa raison ; l'état change dans la même PR que le code, avec la progression de ce fichier et celle de `ROADMAP.md`.
+
+---
+
+## En cours
+
+(aucune)
+
+## Planifiées
+
+(aucune)
+
+## À placer
+
+(aucune)
+
+## Abandonnées
+
+(aucune)
+
+## Livrées
+
+Détail de chaque phase : `docs/historique/ROADMAP-jusqu-a-1.26.md` ; critères : `ACCEPTANCE_TESTS.md`.
+
+- ☑ **VDE-01** Module 1.0.0 : reprise de Garde-Robe aux standards Blobora — phase 55 · module 1.0.0 · jalon 11
+- ☑ **VDE-02** Gestion des enfants depuis le vestiaire — phase 56 · module 1.1.0 · jalon 11

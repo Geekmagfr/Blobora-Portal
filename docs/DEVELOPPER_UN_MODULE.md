@@ -1,6 +1,6 @@
 # Développer un module pour Blobora
 
-**Version du document :** 1.1 — 3 décembre 2026 (contrat de module 1, noyau ≥ 1.18 : chaque module tient dans son dossier)
+**Version du document :** 1.2 — 5 décembre 2026 (contrat de module 1, noyau ≥ 1.18 : chaque module tient dans son dossier)
 
 Ce guide s'adresse à toute personne qui écrit un module : l'équipe du projet comme un auteur extérieur. Il complète `src/Modules/README.md`, `ARCHITECTURE.md §2.1` et la spécification `docs/specifications/modules.md`.
 
@@ -102,6 +102,18 @@ final class Module extends ModuleAbstrait
 - **Rôles** dans `matrice()` : `lecteur`, `contributeur`, `gestionnaire`, `admin` (`contributeur` s'appelait `benevole` avant la version 1.15 du noyau). Dans vos textes, ne nommez pas le rôle en dur : écrivez `[[Contributeur]]`, `[[contributeur:pluriel]]`, `[[personne:un]]`… Le portail affiche le mot en vigueur (« Contributeur », « Bénévole », ou celui choisi par l'administrateur).
 - Le contrat ne passe à `2` qu'en cas de rupture réelle. Le noyau annonce les contrats qu'il accepte (`Manifeste::CONTRATS_ACCEPTES`).
 - Règles d'architecture (`CLAUDE.md §3`) : vos tables uniquement (préfixe `<id>_`), jamais celles d'un autre composant. Passez par les services du noyau (`TiersService`, `JournalWriter`, `FichierService`…). Vérifiez chaque permission côté serveur. Toute écriture produit sa ligne de journal dans la même transaction.
+
+## 4 bis. Parler à un autre module
+
+Trois cas seulement, du préféré au toléré (ADR 0048, `CLAUDE.md §3`) :
+
+1. **Contrat du noyau** : une interface dans `src/Core/`, avec une implémentation neutre par défaut, que votre module remplace dans `services()` (exemples : `EncaissementsInterface` remplacée par la Caisse, `AdhesionsInterface` par Adhérents) ; ou **événement diffusé** (`evenements()`). Aucune dépendance entre modules.
+2. **Dépendance déclarée** dans `dependances` : vous n'utilisez que l'**API publique** du module cible — ses services (`Service/`), ses valeurs (`Domain/`), ses interfaces à la racine — jamais son `Infrastructure/`, ses tables, ses contrôleurs ni ses gabarits. Désactiver le module cible désactive le vôtre.
+3. Interdit : lire les tables ou les fichiers internes d'un autre composant, ou utiliser un module non déclaré.
+
+## 4 ter. Fichiers de pilotage (modules officiels)
+
+Chaque module officiel a, hors de son dossier de code, un dossier `modules/<id>/` (non distribué) avec `MODULE.md` (ce que le module expose au noyau et ce qu'il en consomme, une vingtaine de lignes), `ROADMAP.md` (tâches `<PRÉFIXE>-xx`) et sa spécification. Un module d'un autre auteur peut suivre le même modèle ; ce n'est pas obligatoire.
 
 ## 5. Vérifier son module
 

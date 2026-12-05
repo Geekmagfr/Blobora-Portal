@@ -260,7 +260,7 @@ Hors production, **sur toutes les pages** (y compris connexion, installation, ma
 
 ## 9. Détection d'une copie — reportée
 
-**Décision du 04/12 : hors des phases 58 et 59**, à placer plus tard dans `ROADMAP.md`. Idée conservée pour cette phase ultérieure :
+**Décision du 04/12 : hors des phases 58 et 59**, à placer plus tard (tâche **CORE-41**, `noyau/ROADMAP.md`). Idée conservée pour cette phase ultérieure :
 
 - le noyau mémorise dans `parametres` l'empreinte de l'installation qui a utilisé la base en dernier (`app.url` et environnement) ;
 - si l'environnement courant est `production` et que `app.url` a changé depuis le dernier passage (base de production restaurée sur un autre serveur lui aussi déclaré `production`, ou base de recette restaurée en production), les effets `COURRIEL` et `SERVICE_EXTERNE` sont retenus jusqu'à ce qu'un administrateur confirme dans Maintenance, après réauthentification ; la confirmation est journalisée (`core.journal.types.copie_confirmee`).

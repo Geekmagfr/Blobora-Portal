@@ -349,6 +349,8 @@ Fichiers : `var/cles/catalogue_blobora/` (clés et secrets, `600`), `var/catalog
 
 ## 10. Découpage en phases
 
+Identifiants depuis la réorganisation du 05/12/2026 (ADR 0048) : phase 63 = **CORE-45**, 64 = **CORE-46**, 65 = **CTL-01**, 66 = **CTL-02** (`noyau/ROADMAP.md`, `modules/catalogue_blobora/ROADMAP.md`). Les deux idées abandonnées de la fin de ce document sont notées CTL-03 et CTL-04 (⊘).
+
 | Phase | Branche | Contenu | Critère de sortie | Version |
 |---|---|---|---|---|
 | 63 | `phase-63-specification-catalogue` | Ce document, ADR 0045 à 0047, `ROADMAP.md`, `ARCHITECTURE.md §1`, `SPECIFICATION.md §22.7`, `DATABASE.md §21` | Validé par Eric | doc |

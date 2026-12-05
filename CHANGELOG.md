@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Réorganisation de la feuille de route (documentation, ADR 0048)
+- `ROADMAP.md` devient une **roadmap maître** courte : tableau des composants avec leur progression, jalons ouverts, une ligne par jalon livré. Les anciens jalons 9 et 10 sont permutés pour suivre l'ordre des versions.
+- Roadmap par composant : `noyau/ROADMAP.md` et `modules/<id>/ROADMAP.md` (Stock, Adhérents, Caisse, Messagerie, Aide, Vestiaire des enfants, Gestion du catalogue, Dons), tâches identifiées `CORE-xx`, `STK-xx`, `ADH-xx`, `CAI-xx`, `MSG-xx`, `AID-xx`, `VDE-xx`, `CTL-xx`, `DON-xx` ; états ☑ ◐ ☐ —, plus ⊘ (abandonnée) et `[!]` (bloquée) ; ligne de progression.
+- `MODULE.md` dans chaque dossier `modules/<id>/` : ce que le module expose au noyau et ce qu'il en consomme.
+- `CURRENT_SPRINT.md` (CORE-43, CORE-44, CTL-01, avec fichiers prévus et critères) et `IDEES.md` (19 idées `ID-xx` en 6 jalons d'idées, dont l'ancien jalon 15).
+- Ancienne roadmap archivée dans `docs/historique/ROADMAP-jusqu-a-1.26.md` ; `docs/historique/CORRESPONDANCE_PHASES.md` (phases 0 à 66 → identifiants).
+- États corrigés : phases 39, 58, 59 et 64 (CORE-20, 39, 40, 46) validées.
+- `CLAUDE.md` : tâches au lieu de phases, lecture minimale, branches `<préfixe>-<nn>-…`, règle entre modules en trois cas, mise à jour des états dans la PR du code ; nouvelle tâche ADH-05 (Adhérents n'utilise plus le dépôt de la Caisse).
+- `ACCEPTANCE_TESTS.md` (titres avec identifiant), `docs/DEVELOPPER_UN_MODULE.md` §4 bis et §4 ter, `README.md`, `SPECIFICATION.md`, spécifications ouvertes, CI (noms de branches).
+
 ### Phase 64 — Modules réservés à certains environnements, revue Blobora, versions retirées (version 1.26.0)
 - **Modules réservés à certains environnements** (ADR 0045) : champ facultatif `environnements` du manifeste. Hors de ces environnements, le module est **Indisponible** (raison sur sa carte) et rien de lui n'est chargé : ni routes, ni services, ni menus, ni tâches, ni commandes. Activation refusée ; installation depuis **Ajouter un module** ou une opération refusée avant toute écriture (une mise à jour d'un module déjà présent reste possible). Un module resté actif dans la base (base de recette restaurée sur la production) le reste, n'est pas chargé et est signalé dans **Maintenance › Environnement** ; enregistrer les modules ne le retire pas de la liste. Un module qui dépend d'un module réservé l'est aussi. Ligne **Environnements** dans le panneau Détails. Aucun module existant n'est restreint.
 - **Champ `distribue`** (modules officiels seulement) : `false` = ni archive (`bin/construire-archive`), ni entrée au catalogue (`bin/catalogue generer`), publication refusée (`bin/catalogue publier`). Refusé pour un module d'un autre auteur.

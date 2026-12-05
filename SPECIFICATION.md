@@ -678,7 +678,7 @@ Consultation publique, API publique, **plugin WordPress**, mode démo complet, m
 **Noyau** : fournisseur d'identité OpenID Connect et applications connectées, groupes, événements diffusés. **Module Messagerie** : connexion à Nextcloud Talk par le portail, notification des objets confiés (`modules/messagerie/SPECIFICATION.md`). Version 1.1.0.
 
 ### Jalons suivants — Nouveaux modules
-Spécification puis développement des modules Adhérents et Dons (voir `ROADMAP.md`).
+Adhérents et Caisse livrés (jalon 7) ; Dons à spécifier (DON-01, `modules/dons/ROADMAP.md`). État de chaque composant : `ROADMAP.md`.
 
 ---
 

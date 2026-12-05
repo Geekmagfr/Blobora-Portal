@@ -12,32 +12,43 @@ Ce fichier est le **point d'entrée**. Il dit où est la vérité, comment on tr
 | `ARCHITECTURE.md` | Pile, organisation `src/Core` + `src/Modules`, sécurité, API, décisions (ADR 0001–0013) | Toute tâche de code |
 | `DATABASE.md` | Tables (noyau sans préfixe, Stock en `stock_`), invariants, règles de dérivation | Toute tâche touchant aux données |
 | `SECURITY.md` | Liste de contrôle sécurité | Toute écriture, upload, route, permission |
-| `ROADMAP.md` | Jalons et phases, état d'avancement | Au début de chaque phase |
-| `ACCEPTANCE_TESTS.md` | Critères d'acceptation par phase | Avant de déclarer une phase terminée |
+| `CURRENT_SPRINT.md` | Tâches actives : fichiers prévus, critères « fini quand » | **Toujours**, au début d'une session |
+| `noyau/ROADMAP.md`, `modules/<id>/ROADMAP.md` | Tâches du composant concerné (`CORE-43`, `STK-11`…), états, dépendances | Au début de chaque tâche |
+| `modules/<id>/MODULE.md` | Ce que le module expose au noyau et ce qu'il en consomme | Toute tâche sur ce module |
+| `ROADMAP.md` | Vue d'ensemble : composants, progression, jalons | Pour planifier ou mettre à jour une progression |
+| `ACCEPTANCE_TESTS.md` | Critères validés de chaque tâche (archive) ; transversaux | Avant de déclarer une tâche terminée |
+| `IDEES.md` | Idées non spécifiées (`ID-xx`) | Seulement sur demande d'Eric |
+| `docs/historique/` | Ancienne roadmap (phases 0–66), correspondance phase → identifiant | Seulement pour retrouver une ancienne phase |
+| `docs/DEVELOPPER_UN_MODULE.md` | Contrat technique entre le noyau et les modules | Toute tâche qui crée ou change un module |
 | `INSTALLATION.md`, `API.md`, `UI.md`, `PRIVACY.md` | Références thématiques | Selon la tâche |
-| `modules/aide/SPECIFICATION.md` | Aide en ligne : dossier `Aide/fr/` de chaque composant, format des articles, filtrage par module et par rôle | Toute phase qui ajoute ou modifie un écran |
-| `modules/<nom>/SPECIFICATION.md` | Spécification d'un module futur | Quand ce module est en cours |
+| `modules/aide/SPECIFICATION.md` | Aide en ligne : dossier `Aide/fr/` de chaque composant, format des articles, filtrage par module et par rôle | Toute tâche qui ajoute ou modifie un écran |
+| `modules/<id>/SPECIFICATION.md` | Spécification d'un module | Quand ce module est en cours |
 | `docs/adr/` | Une fiche par décision d'architecture | Avant de proposer un changement structurel |
+
+**Lecture minimale.** Pour une tâche sur un module : ce fichier, `CURRENT_SPRINT.md`, `MODULE.md` et `ROADMAP.md` du module, puis les sections utiles de la spécification. Pour une tâche du noyau : ce fichier, `CURRENT_SPRINT.md`, `noyau/ROADMAP.md`. Ne pas lire les autres roadmaps, `IDEES.md` ni `docs/historique/` sans raison.
 
 En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fonctionnel, `ARCHITECTURE.md` sur le technique, `DATABASE.md` sur le schéma. Signale la contradiction et propose la correction du document perdant.
 
 ## 2. Comment on travaille
 
-### 2.1. Une phase à la fois
-- Ne jamais coder plusieurs phases, ni tout le projet, en une seule étape.
-- Une phase = le périmètre défini dans `ROADMAP.md`. Avant de commencer : annoncer le périmètre, lire les documents, inspecter le code et les tests existants, lister les impacts.
-- Ne pas commencer la phase suivante sans validation explicite d'Eric.
+### 2.1. Une tâche à la fois
+- Le travail est découpé en **tâches** identifiées par composant : `CORE-xx` (noyau), `STK-xx` (Stock), `ADH-xx` (Adhérents), `CAI-xx` (Caisse), `MSG-xx` (Messagerie), `AID-xx` (Aide), `VDE-xx` (Vestiaire des enfants), `CTL-xx` (Gestion du catalogue), `DON-xx` (Dons) ; `ID-xx` pour une idée. Un nouveau module reçoit un préfixe de trois lettres, sans ambiguïté avec les autres. Les anciennes « phases » 0 à 66 ont chacune un identifiant (`docs/historique/CORRESPONDANCE_PHASES.md`).
+- Ne jamais coder plusieurs tâches, ni tout le projet, en une seule étape.
+- Une tâche = le périmètre défini dans la roadmap de son composant et dans `CURRENT_SPRINT.md`. Avant de commencer : annoncer le périmètre, lire les documents, inspecter le code et les tests existants, lister les impacts.
+- Ne jamais commencer une tâche absente de `CURRENT_SPRINT.md`, ni la tâche suivante, sans validation explicite d'Eric. Une idée `ID-xx` ne devient une tâche que sur instruction d'Eric (dossier `modules/<id>/` avec `MODULE.md` et `ROADMAP.md`, première tâche = spécification).
+- **États** dans toutes les roadmaps : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (date et raison, jamais supprimée, non comptée) · `[!]` devant l'intitulé : bloquée (« Bloquée par : … », réservé à ce qui ne peut avancer sans intervention extérieure ; une simple attente s'écrit « Dépend de : … »). Chaque roadmap et chaque jalon porte une ligne `Progression : faites/total`.
+- **Identifiants** attribués dans l'ordre de création, jamais renumérotés ni réutilisés. Une tâche transverse appartient au composant qui porte l'essentiel du code ; les autres sont cités (« touche aussi CAI »). Toute dépendance s'écrit par identifiant : `*Dépend de : CORE-47, STK-04*`.
 
 ### 2.2. Git
 - Dépôt : `github.com/Geekmagfr/Blobora-Portal`. Branche stable : `main`.
-- Une **branche par phase** : `phase-XX-nom-court` (ex. `phase-01-socle`). Jamais de commit direct sur `main`.
+- Une **branche par tâche** : `<préfixe en minuscules>-<nn>-<nom-court>` (ex. `core-43-mot-de-passe-oublie`, `ctl-01-module-catalogue`) ; `docs-<nom>` pour une PR de documentation seule. Les branches `phase-XX-…` existantes gardent leur nom. Titre de PR commençant par l'identifiant : « CORE-43 — Mot de passe oublié ». Jamais de commit direct sur `main`.
 - Commits petits, messages en français à l'impératif : `Ajoute la migration core/0001`, `Corrige le calcul de disponibilité pour les objets confiés`.
-- À la fin d'une phase : **pull request** vers `main` avec le résumé de fin de tâche (§5), les migrations, les tests exécutés et les points à valider. Eric teste sur le VPS (`git checkout` de la branche + `./deploy.sh`), commente, puis fusionne — ou demande à Claude de le faire.
+- À la fin d'une tâche : **pull request** vers `main` avec le résumé de fin de tâche (§5), les migrations, les tests exécutés et les points à valider. Eric teste sur le VPS (`git checkout` de la branche + `./deploy.sh`), commente, puis fusionne — ou demande à Claude de le faire.
 - Ne jamais réécrire l'historique d'une branche déjà poussée ; ne jamais fusionner soi-même, **sauf demande explicite d'Eric**.
 - **Proposer la fusion** chaque fois qu'elle est possible : dès qu'Eric a validé une PR sur le VPS (ou qu'une PR de documentation ou de correctif est prête), lui demander s'il faut fusionner, en rappelant l'ordre quand des PR sont empilées. Après une fusion, proposer aussi de poser les étiquettes de version (`vX.Y.Z`, `<module>-vX.Y.Z`).
 
 ### 2.2 bis. Numéros de version
-- Chaque phase qui change le code incrémente la version du noyau (`Kernel::VERSION`) et celle des modules touchés : correctif → dernier chiffre (1.9.0 → 1.9.1), évolution → chiffre du milieu (1.9.1 → 1.10.0, puis 1.11.0…).
+- Chaque tâche qui change le code incrémente la version du noyau (`Kernel::VERSION`) et celle des modules touchés : correctif → dernier chiffre (1.9.0 → 1.9.1), évolution → chiffre du milieu (1.9.1 → 1.10.0, puis 1.11.0…).
 - **Ne jamais passer en 2.0.0** (ni un module en version majeure suivante) sans qu'Eric l'ait demandé explicitement : après 1.9.x vient 1.10.0, pas 2.0.0.
 
 ### 2.3. Questions
@@ -47,12 +58,17 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 ### 2.4. Documentation
 - Toute décision structurante → fiche `docs/adr/NNNN-titre.md` (contexte, options, décision, conséquences) et ligne dans le tableau de `ARCHITECTURE.md §1`.
 - Tout changement de schéma → `DATABASE.md` **et** migration, dans le même commit.
-- `CHANGELOG.md` mis à jour à chaque phase (section « Non publié »).
-- **Aide en ligne** (depuis la phase 36) : toute phase qui ajoute ou change un écran ou un comportement visible écrit ou met à jour l'article concerné dans le dossier `Aide/fr/` de son composant (`src/Core/Aide/fr/` pour le noyau), au vouvoiement. Une fonctionnalité sans aide n'est pas terminée : `ContenuAideTest` échoue si un écran n'a pas d'article.
+- `CHANGELOG.md` mis à jour à chaque tâche (section « Non publié »).
+- Un nouveau module crée `modules/<id>/MODULE.md` et `modules/<id>/ROADMAP.md` dans sa tâche de spécification, et une ligne dans le tableau des composants de `ROADMAP.md`.
+- **Aide en ligne** (depuis la phase 36) : toute tâche qui ajoute ou change un écran ou un comportement visible écrit ou met à jour l'article concerné dans le dossier `Aide/fr/` de son composant (`src/Core/Aide/fr/` pour le noyau), au vouvoiement. Une fonctionnalité sans aide n'est pas terminée : `ContenuAideTest` échoue si un écran n'a pas d'article.
 
 ## 3. Règles d'architecture impératives
 
-- **Monolithe modulaire** : `src/Core/` ne connaît aucun module par son nom ; chaque module déclare tout dans `src/Modules/<Nom>/Module.php`. Un module ne lit jamais les tables d'un autre composant : il passe par les services (`TiersService`, `JournalWriter`, `FichierService`…).
+- **Monolithe modulaire** : `src/Core/` ne connaît aucun module par son nom ; chaque module déclare tout dans `src/Modules/<Nom>/Module.php` et le résume dans `modules/<id>/MODULE.md`. Un module ne lit jamais les tables d'un autre composant : il passe par les services (`TiersService`, `JournalWriter`, `FichierService`…).
+- **Entre modules** (ADR 0048), trois cas, du préféré au toléré :
+  1. **contrat du noyau** (interface dans `src/Core/`, implémentation neutre par défaut, remplacée par le module dans `services()`, ex. `EncaissementsInterface`, ADR 0031) ou **événement diffusé** (ADR 0024) : aucune dépendance entre modules ;
+  2. **dépendance déclarée** dans `module.json` (`dependances`) et écrite dans les deux `MODULE.md` : on n'utilise alors que l'**API publique** du module cible (`Service/`, valeurs de `Domain/`, interfaces à la racine du module), jamais son `Infrastructure/`, ses tables, ses contrôleurs ni ses gabarits ;
+  3. interdit : lire les tables ou les fichiers internes d'un autre composant, ou utiliser un module non déclaré dans `dependances`.
 - **Tables** : noyau sans préfixe, module avec préfixe (`stock_objets`). Références d'un module vers le noyau par clé étrangère ; du noyau vers un module uniquement par champs polymorphes qualifiés (`entite_type = 'stock.objet'`).
 - **`Domain/`** ne connaît ni HTTP, ni PDO, ni Twig. Les règles métier y vivent et y sont testées unitairement.
 - **Permissions** : constantes préfixées (`core.tiers.anonymiser`, `stock.pret.creer`), vérifiées **côté serveur** par `Policy` avant toute écriture. Masquer un bouton n'est jamais une protection. Rôles globaux : Lecteur, Contributeur (« Bénévole » quand un module associatif est actif), Gestionnaire, Administrateur.
@@ -71,16 +87,16 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - **Interface** : rendu serveur + htmx, icône **et** libellé texte sur les boutons, chaînes dans `translations/`, mobile d'abord, RGAA, **vouvoiement** dans toute l'interface et l'aide.
 - **Aide** : le contenu d'un composant est dans son dossier `Aide/fr/` (clé déduite du chemin, `routes:` dans l'en-tête de l'article) ; les gabarits n'appellent que `aide_contexte()`, `aide_centre()` et `aide_url(cle)`, qui ne rendent rien si le module Aide est décoché ; jamais de lien d'aide écrit en dur ; Markdown converti uniquement par `ConvertisseurMarkdown` (`league/commonmark` en mode sûr, ADR 0034, 0035).
 
-## 4. Déroulé d'une phase
+## 4. Déroulé d'une tâche
 
-1. Annoncer le périmètre et les fichiers prévus.
-2. Lire les documents (§1) et le code existant concerné.
-3. Créer la branche `phase-XX-…`.
+1. Lire `CURRENT_SPRINT.md`, la roadmap et le `MODULE.md` du composant ; annoncer le périmètre et les fichiers prévus.
+2. Lire les sections utiles des documents (§1) et le code existant concerné.
+3. Créer la branche `<préfixe>-<nn>-…` ; passer la tâche à ◐ dans la roadmap du composant et dans `CURRENT_SPRINT.md` dès le premier commit.
 4. Implémenter par petits commits : migrations → domaine → persistance → contrôleurs/vues → tests.
 5. Écrire ou mettre à jour les tests (PHPUnit) ; **les exécuter** (`composer test`) ainsi que l'analyse statique (`composer analyse`) et `bin/console aide:verifier`.
 6. Vérifier la liste `SECURITY.md` pour chaque nouvelle route ou écriture.
-7. Mettre à jour la documentation : `CHANGELOG.md`, `DATABASE.md` si schéma, `API.md` si route API, `ROADMAP.md` (état), ADR si décision, **articles d'aide** si un écran change.
-8. Ouvrir la pull request avec le résumé de fin de tâche.
+7. Mettre à jour la documentation : `CHANGELOG.md`, `DATABASE.md` si schéma, `API.md` si route API, ADR si décision, **articles d'aide** si un écran change, **`MODULE.md`** si une déclaration de `Module.php` ou de `module.json` change (route, permission, espace, tâche, service, dépendance, effet).
+8. **États, dans la même PR que le code** : tâche à ☑ dans la roadmap du composant ; progression du composant, du jalon et du tableau de `ROADMAP.md` recalculées ; critères recopiés dans `ACCEPTANCE_TESTS.md` (titre « CORE-43 — … ») ; tâche retirée de `CURRENT_SPRINT.md`. Une tâche bloquée prend `[!]` et « Bloquée par : … » ; une tâche abandonnée prend ⊘, la date et la raison. Puis ouvrir la pull request avec le résumé de fin de tâche.
 9. Attendre la validation. Corriger sur la même branche si demandé.
 
 ## 5. Résumé de fin de tâche (dans la PR et dans la réponse)
