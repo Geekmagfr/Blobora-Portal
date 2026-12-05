@@ -517,6 +517,14 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-53.4 | Module d'origine désactivé : connexion maintenue, profil par défaut, « Profil indisponible » dans la liste | AUTO |
 | CORE-53.5 | `composer test`, `composer analyse` verts | AUTO |
 
+## WIK-03 — Connexion unique à BookStack
+
+| # | Critère | Vérif. |
+|---|---|---|
+| WIK-03.1 | Réglages › **Créer la connexion unique** mène au récapitulatif du noyau (profil `wiki.bookstack`, adresse de BookStack, retour aux réglages) ; l'application créée porte le profil et l'origine « wiki » ; bloc `.env` complet (OIDC, `AUTH_AUTO_INITIATE`, groupes, `ALLOWED_IFRAME_HOSTS`) ; état affiché dans les réglages (`WikiTest::testConnexionUniqueProposeeParLeModule`) | AUTO |
+| WIK-03.2 | Groupes en liste de noms pour un profil `noms` (`ProfilsApplicationsTest`, CORE-53) | AUTO |
+| WIK-03.3 | VPS : un membre ouvre `/wiki` et se retrouve connecté à BookStack dans le cadre avec ses rôles ; un compte désactivé ne peut plus s'y connecter | VPS |
+
 ## Critères transversaux (toutes tâches)
 
 | # | Critère | Vérif. |

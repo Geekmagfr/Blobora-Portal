@@ -27,6 +27,23 @@ return [
             'affichage' => 'affichage de BookStack dans le portail',
         ],
     ],
+    'profil' => [
+        'nom' => 'BookStack',
+        'description' => 'Wiki BookStack relié par le module Wiki : les membres s\'y connectent avec leur compte du portail, leurs groupes deviennent des rôles BookStack.',
+    ],
+    'connexion' => [
+        'titre' => 'Connexion par le compte du portail',
+        'explication' => 'Les membres se connectent à BookStack avec leur compte du portail, sans second mot de passe. Le portail crée l\'application connectée et vous donne la configuration à recopier dans le fichier .env de BookStack.',
+        'creer' => 'Créer la connexion unique',
+        'adresse_d_abord' => 'Enregistrez d\'abord l\'adresse de BookStack.',
+        'ok' => 'Connexion unique active : application « {application} », accès à partir du rôle {role}.',
+        'suspendue' => 'L\'application « {application} » est suspendue : personne ne peut se connecter à BookStack avec le portail.',
+        'gerer' => 'Gérer l\'application connectée',
+        'configuration_perdue' => 'Configuration perdue ? Renouvelez le secret depuis l\'application connectée : la configuration complète s\'affiche à nouveau, avec le nouveau secret.',
+        'roles_titre' => 'Groupes et rôles BookStack',
+        'roles' => 'BookStack reçoit les groupes de chaque membre (rôles du portail et groupes libres) et leur donne les rôles BookStack qui portent le même nom, par exemple « {exemple} ». Créez ces rôles dans BookStack (Paramètres › Rôles) avec les permissions voulues.',
+        'prerequis' => 'BookStack 24.02 ou plus récent. Chaque membre doit avoir une adresse courriel dans le portail : BookStack la demande pour créer son compte. Désactiver un compte dans le portail empêche toute nouvelle connexion, mais une session BookStack déjà ouverte reste valable jusqu\'à son expiration.',
+    ],
     'tuile' => [
         'non_configure' => 'Le wiki n\'est pas encore relié à BookStack.',
         'ouvrir' => 'Ouvrir le wiki',

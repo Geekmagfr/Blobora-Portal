@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### WIK-03 — Connexion unique à BookStack (Wiki 1.1.0)
+- Les membres se connectent à BookStack avec leur compte du portail. **Administration › Wiki › Créer la connexion unique** propose l'application connectée « BookStack » (profil `wiki.bookstack`, CORE-53) : le noyau récapitule, l'administrateur valide, puis le bloc à recopier dans le `.env` de BookStack s'affiche une seule fois (OpenID Connect, connexion automatique dans le cadre, groupes, `ALLOWED_IFRAME_HOSTS`).
+- Les groupes du portail (rôles et groupes libres, avec le préfixe) arrivent dans BookStack en liste de noms : ils donnent les rôles BookStack du même nom.
+- Réglages : état de l'application (active, suspendue), lien pour la gérer, rappel des prérequis (BookStack 24.02+, adresse courriel de chaque membre, pas de déconnexion à distance).
+- Aide : Régler le wiki, Ouvrir le wiki, Présentation. Version : Wiki 1.1.0 (noyau ≥ 1.28).
+
 ### CORE-53 — Profils d'application connectée fournis par les modules (noyau 1.28.0, ADR 0049)
 - Un module peut déclarer le **profil** d'une application qu'il relie par la connexion unique (`ModuleInterface::profilsApplications()`, valeur `ProfilApplication`) : description, chemin de retour, portées, **forme des groupes** (`objets`, format Nextcloud, ou `noms`, liste des noms affichés), déconnexion back-channel gérée ou non, bloc de configuration à recopier. Le fournisseur d'identité reste dans le noyau, qui seul fabrique les jetons.
 - **Application proposée par un module** : `/admin/applications/proposee` récapitule ce qui sera créé ; rien n'est créé avant la validation de l'administrateur ; le secret et la configuration remplie s'affichent une seule fois (aussi à chaque renouvellement du secret). Mention « Créée par le module … » ; module désactivé : connexion maintenue avec le profil par défaut, « Profil indisponible » dans la liste.
