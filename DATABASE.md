@@ -669,6 +669,10 @@ id, nom VARCHAR(120), cle_publique VARCHAR(64) UNIQUE, empreinte VARCHAR(64), pr
 #### `catalogue_blobora_revues` (`catalogue_blobora/0001`)
 id, auteur_id FK `catalogue_blobora_auteurs`, module_id VARCHAR(30), module_version VARCHAR(20), sha256_recue CHAR(64), sha256_contresignee CHAR(64) NULL, verdict ENUM('acceptee','refusee'), commentaire TEXT, rapport JSON, revu_par FK `utilisateurs`, revu_le. Index (module_id, module_version). Ligne jamais modifiée après sa création.
 
+## 17 bis. Module Wiki (préfixe `wiki_`, WIK-02)
+
+Aucune table. Les réglages sont des paramètres : `wiki.adresse`, `wiki.jeton_id`, `wiki.jeton_secret` (chiffré AES-256-GCM, usage `wiki.jeton`, clé dérivée de `app.cle` ; masqué dans le journal comme toute clé finissant par `_secret`), `wiki.affichage` (`integre` ou `onglet`).
+
 ## 17. Module Messagerie (préfixe `messagerie_`)
 
 #### `messagerie_diffusions` (`messagerie/0001`, phase 26)

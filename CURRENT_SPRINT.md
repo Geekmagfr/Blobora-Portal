@@ -1,6 +1,6 @@
 # CURRENT_SPRINT.md — Tâches actives
 
-**Sprint ouvert le :** 05/12/2026 · **Objectif :** clore le jalon 13 (mot de passe oublié, invitations), puis ouvrir le module Gestion du catalogue (jalon 14) ; module Wiki 1.0.0 (WIK-02).
+**Sprint ouvert le :** 05/12/2026 · **Objectif :** en priorité, le wiki en production (WIK-02 en revue, CORE-53, WIK-03 — décision d'Eric du 05/12/2026) ; puis clore le jalon 13 (mot de passe oublié, invitations) et ouvrir le module Gestion du catalogue (jalon 14).
 
 **Règles**
 - 3 à 6 tâches. Une tâche n'entre ici qu'avec ses fichiers prévus et ses critères « fini quand ».
@@ -59,25 +59,36 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
-## WIK-02 — Module Wiki 1.0.0 : structure, réglages, BookStack dans le portail · ☐
-Branche `wik-02-module-wiki` · module 1.0.0 · *Dépend de : WIK-01 ☑*  
-Spéc. `modules/wiki/SPECIFICATION.md` §3 · ADR 0028 (cadre) · cadre `modules/wiki/MODULE.md`
+## CORE-53 — Profils d'application connectée fournis par les modules · ☐
+Branche `core-53-profils-applications` · version mineure suivante du noyau · ADR 0049 · requis par WIK-03 · **priorité** (wiki en production)  
+Spéc. `docs/adr/0049-profils-d-application-connectee.md`, `modules/wiki/SPECIFICATION.md` §4
 
 **Fichiers prévus**
-- `src/Modules/Wiki/` : `module.json`, `Module.php`, `Permissions.php`, `icone.svg`, migration `wiki/0001` (réglages), service des réglages (secret du jeton chiffré par `Chiffreur`), client de l'API BookStack, contrôleurs et gabarits `/wiki` et Réglages → Wiki, `Aide/fr/`
-- `wiki` dans `Manifeste::IDENTIFIANTS_RESERVES` ; `translations/` ; `modules/wiki/MODULE.md` à l'état réel ; `DATABASE.md` ; `CHANGELOG.md` ; tests
-- Page À propos si une bibliothèque ou un composant est ajouté
+- `ModuleInterface::profilsApplications()`, `ProfilApplicationInterface` et valeurs du profil ; `ModuleAbstrait` (vide par défaut)
+- Migration `core/0023` ou suivante : `applications_connectees.profil`, `module_origine` ; `DATABASE.md`
+- Revendication `groups` au format `objets` (défaut) ou `noms` selon le profil ; écran du noyau qui récapitule une application proposée par un module, validation, secret et configuration affichés une fois ; mention « créée par le module … » ; profil par défaut si le module est désactivé
+- `docs/DEVELOPPER_UN_MODULE.md`, `API.md §2`, `SPECIFICATION.md §17.1`, aide « Applications connectées », `CHANGELOG.md`, tests
 
 **Fini quand**
-- [ ] Réglages enregistrés (adresse HTTPS en production, jeton, mode d'ouverture), journalisés, verrouillage optimiste ; secret chiffré, jamais réaffiché ni journalisé (AUTO)
-- [ ] Essai de connexion : joignable, jeton refusé, injoignable, chacun avec son message (AUTO, client HTTP simulé)
-- [ ] `/wiki` réservée à `wiki.acceder` ; cadre avec `frame-src` limité à l'adresse réglée ; lien de secours ; ouverture à la place de la page si réglée (AUTO)
-- [ ] Aide présente ; `composer test`, `composer analyse`, `bin/console aide:verifier` verts (AUTO)
-- [ ] VPS : BookStack affiché dans le portail, essai de connexion réussi avec un vrai jeton (VPS)
+- [ ] Sans profil : jetons et `userinfo` identiques à avant (Nextcloud inchangé) (AUTO)
+- [ ] Profil `noms` : `groups` en liste de noms dans le jeton d'identité et `userinfo` (AUTO)
+- [ ] Application proposée par un module : récapitulatif, création seulement après validation de l'administrateur, secret affiché une fois, origine et profil enregistrés, journal (AUTO)
+- [ ] Module d'origine désactivé : connexion maintenue, profil par défaut, signalé dans Applications connectées (AUTO)
+- [ ] `composer test`, `composer analyse` verts (AUTO)
+
+## WIK-03 — Connexion unique à BookStack · ☐
+Branche `wik-03-connexion-unique` · module 1.1.0 · *Dépend de : WIK-02, CORE-53* · **priorité**  
+Spéc. `modules/wiki/SPECIFICATION.md` §4
+
+**Fichiers prévus**
+- Profil `wiki.bookstack` dans `src/Modules/Wiki/` ; bouton **Créer la connexion unique** ; bloc `.env` BookStack (OIDC, `ALLOWED_IFRAME_HOSTS`, `AUTH_AUTO_INITIATE`, groupes) ; état de l'application dans les réglages ; aide ; `MODULE.md` ; `CHANGELOG.md` ; tests
+
+**Fini quand**
+- [ ] L'application créée porte le profil `wiki.bookstack` et l'origine « module Wiki » ; groupes en liste de noms (AUTO)
+- [ ] VPS : un membre ouvre `/wiki` et se retrouve connecté à BookStack dans le cadre avec ses rôles ; un compte désactivé ne peut plus s'y connecter (VPS)
 
 ---
 
 ## Ensuite (hors sprint)
 - **CTL-02** Revue de modules d'autres auteurs — dépend de CTL-01.
 - **WIK-02** Module Wiki 1.0.0 — WIK-01 ☑ (spécification validée le 05/12/2026).
-- **CORE-53** Profils d'application connectée (ADR 0049), puis **WIK-03** Connexion unique à BookStack.
