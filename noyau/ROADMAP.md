@@ -35,8 +35,8 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 - — **CORE-49** Rôle par module
 - — **CORE-50** API d'écriture authentifiée
 - — **CORE-51** Plusieurs organisations sur un même portail
-- — **CORE-53** Création d'une application connectée par un module · touche aussi WIK · requis par WIK-03
-  Service du noyau exposé aux modules : un module déclare une application connectée (nom, adresses de retour, rôles autorisés) en disant ce qu'il crée ; l'administrateur voit le récapitulatif avant validation, le secret est affiché une seule fois, l'application porte le module à son origine, journal. Spéc. `modules/wiki/SPECIFICATION.md` §4.2 (décision du 05/12/2026).
+- — **CORE-53** Profils d'application connectée fournis par les modules, et création d'une application par un module · touche aussi WIK · requis par WIK-03 · ADR 0049
+  `ModuleInterface::profilsApplications()` ; profil = description de ce que fait l'application, adresses de retour calculées, portées, format des groupes (`objets` ou `noms`, produits par le noyau), back-channel oui/non, bloc de configuration à recopier ; colonnes `applications_connectees.profil` et `module_origine` (migration) ; écran du noyau qui récapitule ce qu'un module propose de créer, validation par l'administrateur, secret et configuration affichés une fois ; sans profil, comportement actuel. Critère : le module Wiki crée l'application BookStack, un membre s'y connecte et ses groupes arrivent en liste de noms ; Nextcloud inchangé (AUTO + VPS).
 
 ## Abandonnées
 

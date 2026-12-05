@@ -10,7 +10,7 @@ Rôle : relier le portail à un wiki **BookStack** : connexion unique des membre
 - Tuile d'accueil et « À faire » (BookStack injoignable, jeton expiré) ; journal.
 
 ## Consommera du noyau
-Fournisseur d'identité OpenID Connect et **Applications connectées**, dont la création d'une application par un module (CORE-53) (SPECIFICATION.md §17.1, ADR 0023), groupes (§17.2), client HTTP, `Chiffreur` pour le secret du jeton d'API, Policy, JournalWriter, environnement (effet `service_externe`).
+Fournisseur d'identité OpenID Connect et **Applications connectées**, dont les profils d'application et la création d'une application proposée par un module (CORE-53, ADR 0049) ; le module déclarera le profil `wiki.bookstack` (SPECIFICATION.md §17.1, ADR 0023), groupes (§17.2), client HTTP, `Chiffreur` pour le secret du jeton d'API, Policy, JournalWriter, environnement (effet `service_externe`).
 
 ## Règles propres
 - BookStack reste une application séparée : le module ne lit ni n'écrit sa base, il passe par son API REST et par OpenID Connect.

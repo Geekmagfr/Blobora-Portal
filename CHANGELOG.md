@@ -7,7 +7,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 ### WIK-01 — Module Wiki (BookStack) : bascule et spécification (documentation)
 - Les idées ID-20 à ID-23 (jalon d'idées 7, connecteur BookStack) deviennent le module **Wiki** (`wiki`, préfixe `WIK`) : `modules/wiki/MODULE.md`, `ROADMAP.md` (WIK-01 à WIK-04) et brouillon de `SPECIFICATION.md` (réglages, connexion unique par le fournisseur d'identité du portail, interactions avec `remplissage-auto/`, questions ouvertes).
 - `modules/wiki/remplissage-auto/` exclu des archives de distribution (`.gitattributes`) : licence non décidée, documents tiers non redistribuables.
-- Décisions : le module crée lui-même l'application connectée BookStack en indiquant ce qu'il fait (nouvelle tâche du noyau **CORE-53**) ; `remplissage-auto/` ignoré pour l'instant (WIK-04 à placer) ; correspondance des groupes à rediscuter.
+- Décisions : le module crée lui-même l'application connectée BookStack en indiquant ce qu'il fait ; `remplissage-auto/` ignoré pour l'instant (WIK-04 à placer).
+- **ADR 0049 — Profils d'application connectée fournis par les modules** : le fournisseur d'identité OpenID Connect reste dans le noyau ; un module décrit l'application qu'il relie (description, adresses, portées, format des groupes `objets` ou `noms`, déconnexion back-channel, configuration à recopier) et peut en proposer la création, validée par l'administrateur sur un écran du noyau. Nouvelle tâche du noyau **CORE-53** ; règle la transmission des groupes à BookStack.
 - `ROADMAP.md` (composant Wiki, noyau 42/53), `CURRENT_SPRINT.md` (WIK-01), `IDEES.md` (4/33 idées basculées).
 
 ### Réorganisation de la feuille de route (documentation, ADR 0048)

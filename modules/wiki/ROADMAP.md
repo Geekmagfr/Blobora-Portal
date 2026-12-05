@@ -20,7 +20,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 - ☐ **WIK-02** Module Wiki 1.0.0 : structure, réglages et outils d'administration — `wik-02-module-wiki` · module 1.0.0 · ex-ID-20, ID-22 · *Dépend de : WIK-01*
   `src/Modules/Wiki/` (`module.json`, `Module.php`, permissions, migrations), `wiki` ajouté aux identifiants réservés, écran Réglages (adresse, jeton d'API chiffré, essai de connexion), espace externe, tuile, « À faire », aide.
 - ☐ **WIK-03** Connexion unique à BookStack par le fournisseur d'identité du portail — `wik-03-connexion-unique` · module 1.1.0 · ex-ID-21 · *Dépend de : WIK-02, CORE-53*
-  Application connectée **créée par le module**, qui indique ce qu'il crée (CORE-53), configuration BookStack (`AUTH_METHOD=oidc`) affichée à recopier, correspondance groupes → rôles BookStack à rediscuter (spécification §4.3). Critère : un membre se connecte à BookStack avec son compte du portail sur le VPS.
+  Profil `wiki.bookstack` (ADR 0049) : application connectée **proposée par le module**, qui indique ce qu'il crée, validée par l'administrateur sur l'écran du noyau (CORE-53) ; bloc `.env` BookStack (`AUTH_METHOD=oidc`) affiché une fois ; groupes en liste de noms pour les rôles BookStack. Critère : un membre se connecte à BookStack avec son compte du portail sur le VPS.
 ## À placer
 
 - — **WIK-04** Interactions avec `remplissage-auto/` · ex-ID-23 · *Dépend de : WIK-02*
