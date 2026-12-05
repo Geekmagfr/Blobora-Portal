@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('catalogue_blobora.publier.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/catalogue">← {{ t('catalogue_blobora.retour') }}</a></p>
+<h1>{{ t('catalogue_blobora.publier.titre') }}</h1>
+<p>{{ t('catalogue_blobora.publier.explication', {depot: depot}) }}</p>
+{% if en_cours %}
+    <p class="alerte alerte--alerte">{{ t('catalogue_blobora.tableau.operation_en_cours') }} <a href="/admin/catalogue/operations/{{ en_cours.uuid }}">{{ t('catalogue_blobora.tableau.voir') }}</a></p>
+{% else %}
+<form method="post" action="/admin/catalogue/publier" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% include 'composants/champ.html.twig' with {nom: 'etiquette', libelle: 'catalogue_blobora.publier.etiquette', aide: 'catalogue_blobora.publier.etiquette_aide', attributs: {maxlength: 60, pattern: '^([a-z][a-z0-9_]{1,29}-)?v[0-9]+\\.[0-9]+\\.[0-9]+$', spellcheck: 'false'}} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">⬇</span> {{ t('catalogue_blobora.publier.recuperer') }}</button>
+</form>
+{% endif %}
+{% endblock %}

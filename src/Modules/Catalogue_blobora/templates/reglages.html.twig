@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('catalogue_blobora.reglages.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/catalogue">← {{ t('catalogue_blobora.retour') }}</a></p>
+<h1>{{ t('catalogue_blobora.reglages.titre') }}</h1>
+<p>{{ t('catalogue_blobora.reglages.introduction') }}</p>
+<p class="alerte alerte--alerte">{{ t('catalogue_blobora.reglages.avertissement') }}</p>
+
+<section class="carte" id="serveur" aria-labelledby="titre-serveur">
+    <h2 id="titre-serveur">{{ t('catalogue_blobora.reglages.serveur') }}</h2>
+    <form method="post" action="/admin/catalogue/reglages">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'hote', libelle: 'catalogue_blobora.reglages.hote', valeur: sftp.hote, requis: false, attributs: {maxlength: 253, spellcheck: 'false'}, erreur: erreurs.hote ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'port', libelle: 'catalogue_blobora.reglages.port', valeur: sftp.port, attributs: {inputmode: 'numeric', maxlength: 5}, erreur: erreurs.port ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'utilisateur', libelle: 'catalogue_blobora.reglages.utilisateur', valeur: sftp.utilisateur, requis: false, attributs: {maxlength: 64, spellcheck: 'false'}, erreur: erreurs.utilisateur ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'dossier', libelle: 'catalogue_blobora.reglages.dossier', valeur: sftp.dossier, attributs: {maxlength: 250, spellcheck: 'false'}, erreur: erreurs.dossier ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'cle_hote', libelle: 'catalogue_blobora.reglages.cle_hote', aide: 'catalogue_blobora.reglages.cle_hote_aide', valeur: sftp.cle_hote, type: 'textarea', lignes: 2, requis: false, attributs: {spellcheck: 'false'}, erreur: erreurs.cle_hote ?? null} only %}
+        {% if empreinte_hote %}<p class="note">{{ t('catalogue_blobora.reglages.empreinte_hote', {empreinte: empreinte_hote}) }}</p>{% endif %}
+        {% include 'composants/champ.html.twig' with {nom: 'depot', libelle: 'catalogue_blobora.reglages.depot', aide: 'catalogue_blobora.reglages.depot_aide', valeur: sftp.depot, attributs: {maxlength: 140, spellcheck: 'false'}, erreur: erreurs.depot ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', identifiant: 'serveur-mot-de-passe', libelle: 'catalogue_blobora.saisie.mot_de_passe', type: 'password', autocomplete: 'current-password', erreur: erreurs.mot_de_passe ?? null} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('catalogue_blobora.reglages.enregistrer') }}</button>
+    </form>
+</section>
+
+<section class="carte" id="cles" aria-labelledby="titre-cles">
+    <h2 id="titre-cles">{{ t('catalogue_blobora.reglages.cles') }}</h2>
+    <p>{{ t('catalogue_blobora.reglages.cles_explication') }}</p>
+    {% if erreurs.secrets is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.secrets) }}</p>{% endif %}
+    <table class="tableau">
+        <caption class="visuellement-cache">{{ t('catalogue_blobora.reglages.etat') }}</caption>
+        <thead><tr><th scope="col">{{ t('catalogue_blobora.reglages.element') }}</th><th scope="col">{{ t('catalogue_blobora.reglages.cle') }}</th><th scope="col">{{ t('catalogue_blobora.reglages.memorise') }}</th></tr></thead>
+        <tbody>
+        {% for element, e in coffre %}
+            <tr>
+                <th scope="row">{{ t('catalogue_blobora.secrets.' ~ element ~ '.libelle') }}</th>
+                <td>{% if element == 'github' %}—{% elseif e.cle %}{{ t('catalogue_blobora.reglages.importee') }}{% if e.empreinte %} <code>{{ e.empreinte }}</code>{% endif %}{% if element == 'sftp' %} ({{ t(cle_ssh_protegee ? 'catalogue_blobora.reglages.ssh_protegee' : 'catalogue_blobora.reglages.ssh_non_protegee') }}){% endif %}{% else %}{{ t('catalogue_blobora.reglages.absente') }}{% endif %}</td>
+                <td>{{ t(e.memorise ? 'catalogue_blobora.reglages.oui' : 'catalogue_blobora.reglages.non') }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% for element, empreinte in cles_attendues %}
+        <p class="note">{{ empreinte ? t('catalogue_blobora.reglages.attendue', {element: t('catalogue_blobora.secrets.' ~ element ~ '.libelle'), empreinte: empreinte}) : t('catalogue_blobora.reglages.non_livree', {element: t('catalogue_blobora.secrets.' ~ element ~ '.libelle')}) }}</p>
+    {% endfor %}
+
+    <form method="post" action="/admin/catalogue/reglages/secrets">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% for element in ['cle_projet', 'cle_revue'] %}
+            <fieldset>
+                <legend>{{ t('catalogue_blobora.secrets.' ~ element ~ '.libelle') }}</legend>
+                {% include 'composants/champ.html.twig' with {nom: element ~ '_fichier', libelle: 'catalogue_blobora.reglages.fichier_cle', aide: 'catalogue_blobora.reglages.fichier_cle_aide', type: 'textarea', lignes: 3, requis: false, attributs: {spellcheck: 'false', autocomplete: 'off'}} only %}
+                {% set champ = element == 'cle_projet' ? 'phrase_projet' : 'phrase_revue' %}
+                {% include 'composants/champ.html.twig' with {nom: champ, libelle: 'catalogue_blobora.reglages.phrase', type: 'password', requis: false, autocomplete: 'off'} only %}
+                <label class="case"><input type="checkbox" name="{{ champ }}_memoriser" value="1"> {{ t('catalogue_blobora.reglages.memoriser') }}</label>
+            </fieldset>
+        {% endfor %}
+        <fieldset>
+            <legend>{{ t('catalogue_blobora.secrets.sftp.libelle') }}</legend>
+            {% include 'composants/champ.html.twig' with {nom: 'sftp_cle', libelle: 'catalogue_blobora.reglages.cle_ssh', aide: 'catalogue_blobora.reglages.cle_ssh_aide', type: 'textarea', lignes: 5, requis: false, attributs: {spellcheck: 'false', autocomplete: 'off'}} only %}
+            <label class="case"><input type="checkbox" name="sftp_cle_memoriser" value="1"> {{ t('catalogue_blobora.reglages.memoriser_cle_ssh') }}</label>
+            {% include 'composants/champ.html.twig' with {nom: 'phrase_ssh', libelle: 'catalogue_blobora.reglages.phrase_ssh', type: 'password', requis: false, autocomplete: 'off'} only %}
+            <label class="case"><input type="checkbox" name="phrase_ssh_memoriser" value="1"> {{ t('catalogue_blobora.reglages.memoriser') }}</label>
+        </fieldset>
+        <fieldset>
+            <legend>{{ t('catalogue_blobora.secrets.github.libelle') }}</legend>
+            {% include 'composants/champ.html.twig' with {nom: 'jeton_github', libelle: 'catalogue_blobora.reglages.jeton', aide: 'catalogue_blobora.reglages.jeton_aide', type: 'password', requis: false, autocomplete: 'off'} only %}
+            <label class="case"><input type="checkbox" name="jeton_github_memoriser" value="1"> {{ t('catalogue_blobora.reglages.memoriser') }}</label>
+        </fieldset>
+        {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', identifiant: 'cles-mot-de-passe', libelle: 'catalogue_blobora.saisie.mot_de_passe', type: 'password', autocomplete: 'current-password'} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t(choix_fait ? 'catalogue_blobora.reglages.enregistrer_cles' : 'catalogue_blobora.reglages.enregistrer_choix') }}</button>
+    </form>
+
+    <h3>{{ t('catalogue_blobora.reglages.gerer') }}</h3>
+    {% for element, e in coffre %}
+        {% if e.cle or e.memorise %}
+        <form method="post" action="/admin/catalogue/reglages/oublier/{{ element }}" class="formulaire-ligne">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="cle" value="1">
+            <label for="oublier-{{ element }}">{{ t('catalogue_blobora.saisie.mot_de_passe') }}</label>
+            <input type="password" id="oublier-{{ element }}" name="mot_de_passe" autocomplete="current-password" required>
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('catalogue_blobora.reglages.oublier', {element: t('catalogue_blobora.secrets.' ~ element ~ '.libelle')}) }}</button>
+        </form>
+        {% endif %}
+        {% if e.cle and element in ['cle_projet', 'cle_revue'] %}
+        <form method="post" action="/admin/catalogue/cles/{{ element }}/telecharger" class="formulaire-ligne">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <label for="telecharger-{{ element }}">{{ t('catalogue_blobora.saisie.mot_de_passe') }}</label>
+            <input type="password" id="telecharger-{{ element }}" name="mot_de_passe" autocomplete="current-password" required>
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⬇</span> {{ t('catalogue_blobora.reglages.telecharger', {element: t('catalogue_blobora.secrets.' ~ element ~ '.libelle')}) }}</button>
+        </form>
+        {% endif %}
+    {% endfor %}
+</section>
+{% endblock %}
