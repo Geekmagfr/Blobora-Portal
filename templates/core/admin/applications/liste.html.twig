@@ -23,6 +23,7 @@
                     <span class="fiche-ligne__titre">{{ application.nom }}</span>
                     <span class="fiche-ligne__detail">{{ t('core.applications.acces', {role: t('core.roles.' ~ application.roleMinimal.value)}) }}</span>
                     {% if not application.active %}<span class="pastille pastille--alerte">{{ t('core.applications.etats.suspendue') }}</span>{% endif %}
+                    {% if (etats[application.id] ?? 'defaut') == 'indisponible' %}<span class="pastille pastille--alerte">{{ t('core.applications.etats.profil_indisponible') }}</span>{% endif %}
                 </a>
             </li>
         {% endfor %}
