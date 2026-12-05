@@ -184,6 +184,15 @@ interface ModuleInterface
     public function destinations(Container $conteneur): array;
 
     /**
+     * Profils d'application connectée que ce module sait relier (ADR 0049) :
+     * description, adresses, portées, format des groupes, configuration à
+     * recopier. Codes qualifiés par l'identifiant du module (« wiki.bookstack »).
+     *
+     * @return list<\Blobora\Core\Domain\Identite\ProfilApplication>
+     */
+    public function profilsApplications(): array;
+
+    /**
      * Commandes `bin/console` du module (nom préfixé par l'identifiant du module).
      *
      * @return list<\Blobora\Core\Kernel\Console\CommandeInterface>

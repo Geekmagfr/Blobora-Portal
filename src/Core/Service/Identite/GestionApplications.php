@@ -53,6 +53,47 @@ final class GestionApplications
     }
 
     /**
+     * Application proposée par un module (ADR 0049), après validation de
+     * l'administrateur sur l'écran du noyau : adresses tirées du profil et de
+     * l'adresse de l'application, profil et module d'origine enregistrés.
+     *
+     * @param array{module: string, profil: \Blobora\Core\Domain\Identite\ProfilApplication} $declare
+     * @param array<string, mixed> $saisie nom, adresse (de l'application), role
+     *
+     * @return array{0: ?Application, 1: ?string, 2: array<string, string>} application, secret en clair, erreurs
+     */
+    public function creerDepuisProfil(array $declare, array $saisie, Utilisateur $auteur): array
+    {
+        $profil = $declare['profil'];
+        $adresse = rtrim(trim(\is_string($saisie['adresse'] ?? null) ? $saisie['adresse'] : ''), '/');
+        $adresseValide = '' !== $adresse && ReglesApplication::adresseValide($adresse, $this->emetteur->httpAutorise()) && null === parse_url($adresse, PHP_URL_QUERY);
+        [$nom, $adresses, $role, $erreurs, $deconnexion] = $this->valider([
+            'nom' => $saisie['nom'] ?? '',
+            'adresses' => $adresseValide ? $profil->adresseRetour($adresse) : '',
+            'deconnexion' => $adresseValide ? ($profil->adresseDeconnexion($adresse) ?? '') : '',
+            'role' => $saisie['role'] ?? null,
+        ]);
+        if (!$adresseValide) {
+            $erreurs = ['adresse' => 'core.applications.proposee.erreurs.adresse'] + array_diff_key($erreurs, ['adresses' => true, 'deconnexion' => true]);
+        }
+        if ([] !== $erreurs) {
+            return [null, null, $erreurs];
+        }
+        $secret = self::aleatoire(32);
+        $clientId = bin2hex(random_bytes(16));
+        $origine = ['profil' => $profil->code, 'module' => $declare['module']];
+        $id = $this->connexion->transaction(function () use ($nom, $adresses, $role, $clientId, $secret, $auteur, $deconnexion, $origine): int {
+            $id = $this->applications->creer($nom, $clientId, password_hash($secret, PASSWORD_DEFAULT), $adresses, $role, $deconnexion, $origine);
+            $this->journal->ecrire($auteur, self::TYPE, 'creation', ['entite_id' => $id, 'entite_code' => $nom,
+                'contexte' => ['role_minimal' => $role->value, 'adresses' => $adresses, 'profil' => $origine['profil'], 'module_origine' => $origine['module']]]);
+
+            return $id;
+        });
+
+        return [$this->applications->parId($id), $secret, []];
+    }
+
+    /**
      * @param array<string, mixed> $saisie nom, adresses, role, active, version
      *
      * @return array<string, string> erreurs (vide si enregistré) ; clé « version » en cas de conflit

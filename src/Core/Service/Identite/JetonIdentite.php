@@ -24,6 +24,7 @@ final class JetonIdentite
         private readonly ClesSignature $cles,
         private readonly SujetOpaque $sujets,
         private readonly GroupesTransmis $groupes,
+        private readonly ProfilsApplications $profils,
     ) {
     }
 
@@ -66,7 +67,7 @@ final class JetonIdentite
         if (null !== $nonce && '' !== $nonce) {
             $constructeur = $constructeur->withClaim('nonce', $nonce);
         }
-        foreach ($this->revendications($utilisateur, $portees) as $nom => $valeur) {
+        foreach ($this->revendications($utilisateur, $portees, $clientId) as $nom => $valeur) {
             $constructeur = $constructeur->withClaim($nom, $valeur);
         }
 
@@ -75,12 +76,13 @@ final class JetonIdentite
 
     /**
      * Informations du compte selon les portées (aussi renvoyées par `userinfo`).
+     * La forme des groupes suit le profil de l'application (ADR 0049).
      *
      * @param list<string> $portees
      *
-     * @return array<non-empty-string, string|bool|list<array{gid: string, displayName: string}>>
+     * @return array<non-empty-string, string|bool|list<array{gid: string, displayName: string}>|list<string>>
      */
-    public function revendications(Utilisateur $utilisateur, array $portees): array
+    public function revendications(Utilisateur $utilisateur, array $portees, string $clientId): array
     {
         $valeurs = [];
         if (\in_array('profile', $portees, true)) {
@@ -92,7 +94,7 @@ final class JetonIdentite
             $valeurs['email_verified'] = false;
         }
         if (\in_array('groups', $portees, true)) {
-            $valeurs['groups'] = $this->groupes->pour($utilisateur);
+            $valeurs['groups'] = $this->profils->formatGroupes($clientId)->transformer($this->groupes->pour($utilisateur));
         }
 
         return $valeurs;
