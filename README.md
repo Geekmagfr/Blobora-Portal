@@ -30,8 +30,9 @@ Première association utilisatrice : Léognan en transition. Créé par Eric Fou
 | [`DATABASE.md`](DATABASE.md) | Modèle de données |
 | [`SECURITY.md`](SECURITY.md) | Exigences et liste de contrôle sécurité |
 | [`INSTALLATION.md`](INSTALLATION.md) | Installation, mise à jour, sauvegarde |
-| [`docs/ENVIRONNEMENTS_CONTENEURS.md`](docs/ENVIRONNEMENTS_CONTENEURS.md) | Stack locale unique, Docker Compose et provider Apple Container (cadrage) |
+| [`docs/ENVIRONNEMENTS_CONTENEURS.md`](docs/ENVIRONNEMENTS_CONTENEURS.md) | Stack locale unique, Docker Compose et provider Apple Container |
 | [`ROADMAP.md`](ROADMAP.md) | Roadmap maître : composants, progression, jalons |
+| [`docker/stack.json`](docker/stack.json) et [`schemas/container-stack.schema.json`](schemas/container-stack.schema.json) | Source de vérité de la stack locale et schéma |
 | [`CURRENT_SPRINT.md`](CURRENT_SPRINT.md) | Tâches en cours et critères d'acceptation |
 | [`noyau/`](noyau/ROADMAP.md), `modules/<id>/` | Roadmap du noyau et de chaque module (`ROADMAP.md`), contrat de chaque module avec le noyau (`MODULE.md`) |
 | [`IDEES.md`](IDEES.md) | Boîte à idées |
