@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "project": "Blobora Portal",
+  "description": "Environnement de développement Portal, stack locale multi-moteur et provider Apple Container facultatif.",
+  "requirements": [
+    {
+      "id": "git",
+      "name": "Git",
+      "category": "cli",
+      "purpose": "Gestion du dépôt et des workflows de contribution.",
+      "scopes": ["development", "test"],
+      "required": true,
+      "version": {"scheme": "numeric", "minimum": "2.30"},
+      "platforms": ["macos", "linux", "windows"],
+      "detection": {"type": "executable", "command": "git", "version_probe": "git.version"},
+      "documentation_url": "https://git-scm.com/doc"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "category": "runtime",
+      "purpose": "Génération de la stack commune et tests des providers.",
+      "scopes": ["development", "build", "test"],
+      "required": true,
+      "version": {"scheme": "numeric", "minimum": "3.11"},
+      "platforms": ["macos", "linux", "windows"],
+      "detection": {"type": "executable", "command": "python3", "version_probe": "python.version"},
+      "documentation_url": "https://docs.python.org/3/"
+    },
+    {
+      "id": "docker-compose",
+      "name": "Docker Compose",
+      "category": "cli",
+      "purpose": "Provider de référence pour exécuter la stack locale sur macOS, Linux et Windows.",
+      "scopes": ["development", "operation", "test"],
+      "required": false,
+      "version": {"scheme": "opaque"},
+      "platforms": ["macos", "linux", "windows"],
+      "detection": {"type": "executable", "command": "docker", "version_probe": "docker.version"},
+      "documentation_url": "https://docs.docker.com/compose/"
+    },
+    {
+      "id": "apple-container",
+      "name": "Apple Container",
+      "category": "application",
+      "purpose": "Provider local facultatif, limité à macOS 26 ou ultérieur sur Apple Silicon.",
+      "scopes": ["development", "operation", "test"],
+      "required": false,
+      "version": {"scheme": "opaque"},
+      "platforms": ["macos"],
+      "detection": {"type": "executable", "command": "container", "version_probe": "apple-container.version"},
+      "documentation_url": "https://github.com/apple/container"
+    }
+  ]
+}
