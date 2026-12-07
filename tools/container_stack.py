@@ -134,9 +134,12 @@ def _yaml(value: Any, indent: int = 0) -> str:
         lines = []
         for key, child in value.items():
             label = json.dumps(str(key), ensure_ascii=False)
-            if isinstance(child, (dict, list)) and child:
-                lines.append(prefix + label + ":")
-                lines.append(_yaml(child, indent + 2))
+            if isinstance(child, (dict, list)):
+                if child:
+                    lines.append(prefix + label + ":")
+                    lines.append(_yaml(child, indent + 2))
+                else:
+                    lines.append(prefix + label + ": " + ("{}" if isinstance(child, dict) else "[]"))
             else:
                 lines.append(prefix + label + ": " + _scalar(child))
         return "\n".join(lines)
