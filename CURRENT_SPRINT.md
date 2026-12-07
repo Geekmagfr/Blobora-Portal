@@ -63,3 +63,24 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - **CTL-02** Revue de modules d'autres auteurs — dépend de CTL-01.
 - **WIK-02** Module Wiki 1.0.0 — WIK-01 ☑ (spécification validée le 05/12/2026).
 - **CORE-53** Profils d'application connectée (ADR 0049), puis **WIK-03** Connexion unique à BookStack.
+
+
+## GIT-01 — Adaptateur Portal en lecture seule · ◐
+Branche `git-01-adaptateur-lecture` · module `git` · noyau `>=1.26 <2` · *Dépend de : Blobora Git Core G0–G2 (Local Manager), G4 (contrat Portal), CORE-46 ☑*
+Spécification `modules/git/SPECIFICATION.md` · ADR 0045 · contrat `docs/GIT-CORE-CONTRACT.md` du dépôt Local Manager
+
+**Fichiers prévus**
+- `src/Modules/Git/` : manifeste, module, permissions, service d'exécution Git, résolveur de configuration et chemins, contrôleur(s), gabarits et traductions
+- Configuration serveur hors racine Web, exemples sans secrets et documentation d'exploitation
+- Tests unitaires et d'intégration : dépôt temporaire, permissions, environnement, chemins, arguments, délais, sorties, audit, concurrence et fixtures contractuelles
+- `modules/git/MODULE.md`, `ROADMAP.md`, `SPECIFICATION.md`, `CHANGELOG.md`, `ACCEPTANCE_TESTS.md`
+
+**Fini quand**
+- [ ] Le noyau ne charge pas le module en production et le charge en environnement autorisé (AUTO)
+- [ ] Liste, inspection, branches, historique et résumé de différences sont fonctionnels et bornés (AUTO)
+- [ ] Aucun chemin, binaire, argument ou remote fourni par le navigateur ; aucun shell (AUTO)
+- [ ] Permissions, résolveur de chemins, liens symboliques, racines autorisées, audit et verrous testés (AUTO)
+- [ ] Aucun secret, chemin absolu ni contenu de diff divulgué (AUTO)
+- [ ] Fixtures conformes au contrat Git Core v1 (AUTO)
+- [ ] `composer test`, `composer analyse`, `composer cs` verts (AUTO)
+- [ ] Relecture de l'interface et du parcours dans un Portal local (VPS / environnement local)
