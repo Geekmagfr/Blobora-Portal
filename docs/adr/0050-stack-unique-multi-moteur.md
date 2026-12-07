@@ -40,7 +40,8 @@ Les fichiers ou commandes propres à un moteur sont des artefacts/adaptateurs g�
 - Apple Container est facultatif et limité à macOS 26 ou ultérieur sur Apple Silicon (prérequis du projet officiel au moment de CONTAINER-02) ; la version et les capacités disponibles sont détectées à l'exécution.
 - L'adaptateur utilise les mêmes Dockerfiles, images OCI, variables, ports et règles de persistance définis par la source commune.
 - Il orchestre les conteneurs avec le CLI Apple Container ; il ne tente pas d'exécuter `docker compose` et ne prétend pas fournir une compatibilité Compose.
-- Le provider actuel crée un réseau dédié par instance, découvre l'adresse IP de MariaDB après son démarrage et injecte cette adresse dans les DSN ; il ne dépend pas du DNS court `db`, dont la compatibilité n'est pas présumée.\n- Les montages persistants, l'ordre de démarrage, le contrôle de disponibilité SQL et les services facultatifs sont gérés explicitement par l'adaptateur.
+- Le provider actuel crée un réseau dédié par instance, découvre l'adresse IP de MariaDB après son démarrage et injecte cette adresse dans les DSN ; il ne dépend pas du DNS court `db`, dont la compatibilité n'est pas présumée.
+- Les montages persistants, l'ordre de démarrage, le contrôle de disponibilité SQL et les services facultatifs sont gérés explicitement par l'adaptateur.
 - Si une capacité nécessaire n'est pas disponible ou vérifiée, le déploiement est refusé avec un diagnostic précis et une recommandation d'utiliser Docker. Aucune dégradation silencieuse.
 
 ### 4. Données et cycle de vie
