@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "project": "blobora",
+  "services": {
+    "app": {
+      "build": {
+        "context": ".",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "ports": [
+        "8080:80"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": ".",
+          "target": "/var/www/blobora"
+        }
+      ],
+      "environment": {
+        "PORTAIL_APP_ENV": "dev",
+        "PORTAIL_ENVIRONNEMENT": "developpement",
+        "PORTAIL_APP_URL": "http://localhost:8080",
+        "PORTAIL_DB_DSN": "mysql:host=db;port=3306;dbname=portail;charset=utf8mb4",
+        "PORTAIL_DB_UTILISATEUR": "portail",
+        "PORTAIL_DB_MOT_DE_PASSE": "portail",
+        "PORTAIL_TEST_DB_DSN": "mysql:host=db;port=3306;dbname=portail_test;charset=utf8mb4",
+        "PORTAIL_TEST_DB_UTILISATEUR": "portail",
+        "PORTAIL_TEST_DB_MOT_DE_PASSE": "portail"
+      },
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "db": {
+      "image": "mariadb:10.11",
+      "environment": {
+        "MARIADB_ROOT_PASSWORD": "racine",
+        "MARIADB_DATABASE": "portail",
+        "MARIADB_USER": "portail",
+        "MARIADB_PASSWORD": "portail"
+      },
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "db-donnees",
+          "target": "/var/lib/mysql"
+        },
+        {
+          "type": "bind",
+          "source": "./docker/db-init.sql",
+          "target": "/docker-entrypoint-initdb.d/10-portail-test.sql",
+          "read_only": true
+        }
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ],
+        "interval": "5s",
+        "timeout": "5s",
+        "retries": 20
+      }
+    },
+    "planificateur": {
+      "profiles": [
+        "planificateur"
+      ],
+      "build": {
+        "context": ".",
+        "dockerfile": "docker/Dockerfile"
+      },
+      "volumes": [
+        {
+          "type": "bind",
+          "source": ".",
+          "target": "/var/www/blobora"
+        }
+      ],
+      "working_dir": "/var/www/blobora",
+      "environment": {
+        "PORTAIL_APP_ENV": "dev",
+        "PORTAIL_ENVIRONNEMENT": "developpement",
+        "PORTAIL_APP_URL": "http://localhost:8080",
+        "PORTAIL_DB_DSN": "mysql:host=db;port=3306;dbname=portail;charset=utf8mb4",
+        "PORTAIL_DB_UTILISATEUR": "portail",
+        "PORTAIL_DB_MOT_DE_PASSE": "portail"
+      },
+      "entrypoint": [
+        "sh",
+        "-c",
+        "while true; do php bin/console taches || true; sleep 3600; done"
+      ],
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "mail": {
+      "image": "axllent/mailpit:latest",
+      "ports": [
+        "8025:8025"
+      ]
+    }
+  },
+  "volumes": {
+    "db-donnees": {}
+  }
+}
