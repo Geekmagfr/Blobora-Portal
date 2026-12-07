@@ -87,6 +87,12 @@ class AppleContainerProviderTest(unittest.TestCase):
                 "demo",
             )
 
+    def test_published_port_check_uses_loopback(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        with patch.object(MODULE.socket, "create_connection") as connect:
+            provider._wait_host_port(8080, "app")
+            connect.assert_called_once_with(("127.0.0.1", 8080), timeout=1)
+
     def test_status_reports_instance_scoped_container(self):
         provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
         status = provider.status("demo")
