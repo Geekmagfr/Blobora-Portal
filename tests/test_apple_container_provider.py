@@ -1,0 +1,94 @@
+"""Tests du provider Apple Container sans moteur macOS réel."""
+
+import importlib.util
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "apple_container_provider", ROOT / "tools" / "apple_container_provider.py"
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(MODULE)
+
+
+class FakeRunner:
+    executable = "container"
+
+    def __init__(self):
+        self.calls = []
+
+    def run(self, *args, check=True):
+        self.calls.append(args)
+        if args == ("list", "--all", "--format", "json"):
+            return '[{"id":"blb-demo-db","state":"running","ip":"192.168.65.2"}]'
+        if args == ("network", "list", "--format", "json"):
+            return '[{"id":"blb-demo"}]'
+        if args == ("volume", "list", "--format", "json"):
+            return '[{"id":"demo-db-donnees"}]'
+        return "{}"
+
+
+class AppleContainerProviderTest(unittest.TestCase):
+    def test_requires_macos_apple_silicon_and_macos_26(self):
+        self.assertFalse(MODULE.host_compatibility("Linux", "arm64", "26.0")[0])
+        self.assertFalse(MODULE.host_compatibility("Darwin", "x86_64", "26.0")[0])
+        self.assertFalse(MODULE.host_compatibility("Darwin", "arm64", "15.0")[0])
+        self.assertTrue(MODULE.host_compatibility("Darwin", "arm64", "26.0")[0])
+
+    def test_instance_id_is_normalized_and_bounded(self):
+        self.assertEqual(MODULE.safe_instance_id("Portail Test_01"), "portail-test-01")
+        with self.assertRaises(MODULE.ProviderError):
+            MODULE.safe_instance_id("!!!")
+
+    def test_service_order_respects_database_dependency(self):
+        stack = MODULE.load_stack()
+        order = MODULE.service_order(stack["services"])
+        self.assertLess(order.index("db"), order.index("app"))
+        self.assertLess(order.index("db"), order.index("planificateur"))
+
+    def test_plan_uses_one_stack_and_namespaces_resources(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        plan = provider.plan("Demo")
+        self.assertIn("Réseau isolé : blb-demo", plan)
+        self.assertIn("Volume SQL : demo-db-donnees (conservé à l'arrêt)", plan)
+        self.assertFalse(any("planificateur →" in line for line in plan))
+        self.assertTrue(any("aucun nom de service court supposé" in line for line in plan))
+
+    def test_scheduler_is_only_included_when_requested(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        plan = provider.plan("demo", with_scheduler=True)
+        self.assertTrue(any("planificateur →" in line for line in plan))
+
+    def test_status_reports_instance_scoped_container(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        status = provider.status("demo")
+        db = next(item for item in status if item["service"] == "db")
+        self.assertEqual(db["state"], "running")
+        self.assertEqual(db["container"], "blb-demo-db")
+
+    def test_custom_network_and_volume_are_reused(self):
+        runner = FakeRunner()
+        provider = MODULE.AppleContainerProvider(ROOT, runner)
+        provider._ensure_network("blb-demo")
+        provider._ensure_volume("demo-db-donnees", "demo")
+        self.assertFalse(any(call[:2] == ("network", "create") for call in runner.calls))
+        self.assertFalse(any(call[:2] == ("volume", "create") for call in runner.calls))
+
+    def test_command_runner_uses_argument_array_without_shell(self):
+        with patch.object(MODULE.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = "ok"
+            run.return_value.stderr = ""
+            runner = MODULE.CommandRunner(executable="/usr/bin/container")
+            self.assertEqual(runner.run("system", "status"), "ok")
+            args, kwargs = run.call_args
+            self.assertEqual(args[0], ["/usr/bin/container", "system", "status"])
+            self.assertFalse(kwargs.get("shell", False))
+            self.assertIs(MODULE.subprocess.DEVNULL, kwargs["stdin"])
+
+
+if __name__ == "__main__":
+    unittest.main()
