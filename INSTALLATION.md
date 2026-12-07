@@ -8,7 +8,7 @@ Trois façons de faire tourner Blobora :
 |---|---|---|
 | Association sur hébergement mutualisé, sans accès shell | Archive ZIP + assistant web | §2, §3 |
 | VPS de test ou de production avec accès SSH | Dépôt Git + `deploy.sh` | §4 |
-| Développement local | `docker compose` | §5 |
+| Développement local | Docker Compose (référence) ; Apple Container prévu comme provider macOS | §5 |
 
 Les sections §6 à §9 (assistant, mise à jour, tâches planifiées, sauvegarde) s'appliquent à toutes.
 
@@ -131,6 +131,8 @@ git checkout main && ./deploy.sh
 Une migration déjà appliquée par une branche de phase n'est pas annulée par un retour sur `main` : avant de tester une phase qui ajoute des migrations, faire une sauvegarde (§9) pour pouvoir revenir en arrière.
 
 ## 5. Développement local
+
+Docker Compose est le moteur de référence et le seul parcours actuellement documenté comme opérationnel. Le support Apple Container est cadré dans [docs/ENVIRONNEMENTS_CONTENEURS.md](docs/ENVIRONNEMENTS_CONTENEURS.md) et sera livré après validation de son provider ; ne pas tenter de lancer directement ce fichier Compose avec le CLI Apple Container, qui ne fournit pas d'équivalent à `docker compose`.
 
 ```bash
 git clone https://github.com/Geekmagfr/Blobora-Portal.git && cd blobora

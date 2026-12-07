@@ -70,6 +70,8 @@ Les jalons 9 et 10 ont été permutés le 05/12/2026 pour suivre l'ordre des ver
 
 ## Prochains jalons (non planifiés)
 
+- Environnements de conteneurs multi-moteurs : CONTAINER-01 (source de vérité unique et non-régression Docker), CONTAINER-02 (provider Apple Container), CONTAINER-03 (validation croisée et intégration Local Manager) — ADR 0050, `docs/ENVIRONNEMENTS_CONTENEURS.md`.
+
 Candidats parmi les tâches « à placer » des composants, à ordonner par Eric :
 
 - Personnalisations sans code, à la manière de Brindille : CORE-35, puis CORE-36.
