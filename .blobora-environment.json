@@ -36,7 +36,7 @@
       "required": false,
       "version": {"scheme": "opaque"},
       "platforms": ["macos", "linux", "windows"],
-      "detection": {"type": "executable", "command": "docker", "version_probe": "docker.version"},
+      "detection": {"type": "manual"},
       "documentation_url": "https://docs.docker.com/compose/"
     },
     {
@@ -48,7 +48,7 @@
       "required": false,
       "version": {"scheme": "opaque"},
       "platforms": ["macos"],
-      "detection": {"type": "executable", "command": "container", "version_probe": "apple-container.version"},
+      "detection": {"type": "manual"},
       "documentation_url": "https://github.com/apple/container"
     }
   ]
