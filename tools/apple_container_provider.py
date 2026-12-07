@@ -152,8 +152,11 @@ def container_ip(item: dict[str, Any]) -> str | None:
         candidates.insert(0, status.get("networks"))
 
     for networks in candidates:
-        entries = networks.values() if isinstance(networks, dict) else networks
-        if not isinstance(entries, (list, type({}.values()))):
+        if isinstance(networks, dict):
+            entries = list(networks.values())
+        elif isinstance(networks, list):
+            entries = networks
+        else:
             continue
         for network in entries:
             if not isinstance(network, dict):
