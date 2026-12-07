@@ -354,6 +354,13 @@ class AppleContainerProvider:
                     options.extend(["--entrypoint", entrypoint[0]])
                     command = entrypoint[1:]
             self._create_or_start(name, image, network, slug, service_name, options, command)
+            if service_name == "app":
+                # Vérifie la liaison réelle vers MariaDB avec les identifiants
+                # déjà injectés dans le conteneur, sans les journaliser.
+                self.runner.run(
+                    "exec", name, "php", "-r",
+                    'new PDO(getenv("PORTAIL_DB_DSN"), getenv("PORTAIL_DB_UTILISATEUR"), getenv("PORTAIL_DB_MOT_DE_PASSE"));',
+                )
             started.append(f"{service_name} démarré.")
         return started
 
