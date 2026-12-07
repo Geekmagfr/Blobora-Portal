@@ -291,6 +291,10 @@ class AppleContainerProvider:
     def start(self, instance: str, app_port: int = 8080, mail_port: int = 8025,
               with_scheduler: bool = False) -> list[str]:
         slug = safe_instance_id(instance)
+        if not (1 <= app_port <= 65535 and 1 <= mail_port <= 65535):
+            raise ProviderError("Les ports doivent être compris entre 1 et 65535.")
+        if app_port == mail_port:
+            raise ProviderError("Les ports HTTP du portail et de Mailpit doivent être distincts.")
         # Le démarrage initial du service Apple peut nécessiter une installation
         # du noyau et une interaction administrateur : il reste une étape explicite.
         self.preflight(require_running=True)
