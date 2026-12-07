@@ -185,7 +185,7 @@ Aucune migration métier existante n'est requise pour la seule spécification. L
 
 Le chantier est suivi dans la roadmap du noyau sous les identifiants CORE-54 à CORE-61. L'ordre des lots est le suivant :
 
-1. **Workspace-01 — Spécification et architecture** : CORE-42? Non — tâche documentaire déjà livrée par la PR #88, puis arbitrages et acceptation de l'ADR 0051 par la PR #90. Aucun code fonctionnel.
+1. **Workspace-01 — Spécification et architecture** : tâche documentaire déjà livrée par les PR #88 et #90 (spécification, arbitrages et acceptation de l'ADR 0051). Aucun code fonctionnel.
 2. **CORE-54 — Prototype et évaluation du moteur** : démonstrateur isolé, comparaison des bibliothèques et décision documentée avant tout choix de dépendance.
 3. **CORE-55 — Préférences et persistance** : modèle versionné, stockage par utilisateur et par accueil/espace, API sécurisée.
 4. **CORE-56 — Disposition classique personnalisable** : grille, déplacement, tailles, catalogue, masquage et réinitialisation des widgets.
