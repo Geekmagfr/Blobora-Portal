@@ -62,6 +62,29 @@ class AppleContainerProviderTest(unittest.TestCase):
         plan = provider.plan("demo", with_scheduler=True)
         self.assertTrue(any("planificateur →" in line for line in plan))
 
+    def test_database_dsn_uses_discovered_ip_instead_of_compose_dns(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        options = provider._environment_options(
+            {
+                "PORTAIL_DB_DSN": "mysql:host=db;port=3306;dbname=portail;charset=utf8mb4",
+                "PORTAIL_DB_UTILISATEUR": "portail",
+            },
+            "192.168.65.9",
+        )
+        self.assertIn("mysql:host=192.168.65.9;port=3306;dbname=portail;charset=utf8mb4",
+                      options)
+        self.assertNotIn("mysql:host=db;", options)
+
+    def test_bind_mount_cannot_escape_project_root(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        with self.assertRaises(MODULE.ProviderError):
+            provider._mount_options(
+                {"volumes": [{
+                    "type": "bind", "source": "../outside", "target": "/mnt/outside"
+                }]},
+                "demo",
+            )
+
     def test_status_reports_instance_scoped_container(self):
         provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
         status = provider.status("demo")
