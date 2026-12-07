@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 STACK_FILE = ROOT / "docker" / "stack.json"
@@ -291,9 +291,9 @@ class AppleContainerProvider:
     def start(self, instance: str, app_port: int = 8080, mail_port: int = 8025,
               with_scheduler: bool = False) -> list[str]:
         slug = safe_instance_id(instance)
-        self.preflight(require_running=False)
-        self.runner.run("system", "start", "--timeout", "30")
-        self.runner.run("system", "status", "--format", "json")
+        # Le démarrage initial du service Apple peut nécessiter une installation
+        # du noyau et une interaction administrateur : il reste une étape explicite.
+        self.preflight(require_running=True)
         network = f"blb-{slug}"
         self._ensure_network(network)
         services = self.stack["services"]
@@ -306,12 +306,8 @@ class AppleContainerProvider:
                 continue
             definition = services[service_name]
             name = names[service_name]
-            options = [
-                "--label", f"{LABEL_INSTANCE}={slug}",
-                "--label", f"{LABEL_SERVICE}={service_name}",
-            ]
-            # _create_or_start ajoute déjà les labels : les options ne contiennent ici
-            # que les paramètres propres au service.
+            # _create_or_start ajoute les labels communs ; options contient
+            # uniquement les paramètres propres au service.
             options = []
             if service_name == "db":
                 options.extend(self._environment_options(definition.get("environment", {}), None))
