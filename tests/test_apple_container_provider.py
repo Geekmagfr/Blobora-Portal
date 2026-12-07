@@ -71,8 +71,10 @@ class AppleContainerProviderTest(unittest.TestCase):
             },
             "192.168.65.9",
         )
-        self.assertIn("mysql:host=192.168.65.9;port=3306;dbname=portail;charset=utf8mb4",
-                      options)
+        self.assertIn(
+            "PORTAIL_DB_DSN=mysql:host=192.168.65.9;port=3306;dbname=portail;charset=utf8mb4",
+            options,
+        )
         self.assertNotIn("mysql:host=db;", options)
 
     def test_bind_mount_cannot_escape_project_root(self):
