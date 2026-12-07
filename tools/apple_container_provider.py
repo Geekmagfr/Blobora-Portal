@@ -13,6 +13,7 @@ import json
 import platform
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -239,6 +240,18 @@ class AppleContainerProvider:
             args.extend(command)
         self.runner.run(*args)
 
+    def _wait_host_port(self, port: int, service: str) -> None:
+        deadline = time.monotonic() + 45
+        while time.monotonic() < deadline:
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=1):
+                    return
+            except OSError:
+                time.sleep(1)
+        raise ProviderError(
+            f"Le port hôte 127.0.0.1:{port} du service {service} n'est pas accessible."
+        )
+
     def _wait_database(self, name: str) -> str:
         deadline = time.monotonic() + HEALTH_TIMEOUT
         last_error = ""
@@ -365,6 +378,9 @@ class AppleContainerProvider:
                     "exec", name, "php", "-r",
                     'new PDO(getenv("PORTAIL_DB_DSN"), getenv("PORTAIL_DB_UTILISATEUR"), getenv("PORTAIL_DB_MOT_DE_PASSE"));',
                 )
+                self._wait_host_port(app_port, service_name)
+            elif service_name == "mail":
+                self._wait_host_port(mail_port, service_name)
             started.append(f"{service_name} démarré.")
         return started
 
