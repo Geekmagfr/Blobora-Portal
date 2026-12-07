@@ -193,21 +193,26 @@ Aucune migration métier existante n'est requise pour la seule spécification. L
 
 Chaque lot fera l'objet d'une tâche identifiée, d'une PR dédiée et de critères d'acceptation. Le mode bureau n'est pas un prérequis aux modules.
 
-## 13. Questions à trancher avant le développement
+## 13. Arbitrages fonctionnels validés le 7 décembre 2026
 
-1. Disposition classique : unique pour tout le portail, ou distincte par accueil/espace ?
-2. Widgets : instances multiples autorisées, ou une seule par défaut avec opt-in ?
-3. Applications : plusieurs instances par défaut ou seulement si le module l'autorise ?
-4. Restauration : réouvrir automatiquement toutes les fenêtres ou restaurer bureaux/raccourcis avec réouverture volontaire ?
-5. Première intégration native : quelles applications et routes sont intégrables sans refonte de gabarits ?
-6. Moteur grille/fenêtres : JavaScript maison ou bibliothèque légère, après prototype et revue des dépendances ?
+Les six questions soumises au mainteneur ont été tranchées. Les décisions suivantes font partie du périmètre validé de Workspace :
+
+1. **Portée des dispositions** — Chaque accueil et chaque espace possède sa propre disposition. Un même widget peut donc être présent dans plusieurs espaces avec une position et une taille différentes.
+2. **Instances de widgets** — Une seule instance d'un widget est autorisée par défaut dans un espace donné. Le multi-instance est possible uniquement si le widget le déclare explicitement et fournit les éléments nécessaires pour distinguer/configurer ses instances.
+3. **Instances d'applications** — Une seule fenêtre par application est autorisée par défaut. Le multi-instance est possible uniquement si l'application le déclare explicitement.
+4. **Restauration du bureau** — Workspace mémorise les bureaux virtuels, les fenêtres précédemment ouvertes et leur géométrie. Une préférence utilisateur permet de choisir entre la réouverture automatique des applications et la restauration de la structure du bureau sans relancer les applications.
+5. **Premières intégrations natives** — La première intégration cible les écrans internes simples dont les routes peuvent être adaptées au contrat de contenu intégré sans refonte générale des gabarits. Les autres applications restent accessibles par navigation classique jusqu'à leur éventuelle adaptation. Les modules ne doivent pas dépendre de Workspace.
+6. **Moteur de grille et de fenêtres** — Aucun choix de bibliothèque n'est arrêté à ce stade. Un prototype minimal et une comparaison des solutions légères précéderont le choix entre bibliothèque et implémentation maison. L'évaluation couvrira notamment performances, accessibilité, maintenance, licence, poids et dépendances.
+
+Ces arbitrages ne figent pas les signatures PHP, le schéma de persistance ni la technologie du moteur. Ces choix relèvent de la conception détaillée et des prototypes des lots concernés.
 
 ## 14. Critères d'acceptation de la spécification
 
-- [ ] Les deux modes et leur comportement mobile sont décrits.
-- [ ] La distinction module/application/widget/espace est explicite.
-- [ ] Les responsabilités noyau/modules/client sont séparées.
-- [ ] Sécurité, permissions, persistance et accessibilité sont définies.
-- [ ] La compatibilité des modules existants est garantie en mode classique.
-- [ ] Les dépendances et choix de stockage non décidés sont signalés.
-- [ ] Les questions ouvertes sont soumises à validation avant les lots de développement.
+- [x] Les deux modes et leur comportement mobile sont décrits.
+- [x] La distinction module/application/widget/espace est explicite.
+- [x] Les responsabilités noyau/modules/client sont séparées.
+- [x] Sécurité, permissions, persistance et accessibilité sont définies.
+- [x] La compatibilité des modules existants est garantie en mode classique.
+- [x] Les dépendances et choix de stockage non décidés sont signalés.
+- [x] Les six arbitrages fonctionnels sont validés ; les choix techniques différés sont explicitement identifiés.
+
