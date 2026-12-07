@@ -1,6 +1,6 @@
 # Environnements de conteneurs — définition unique et providers
 
-**Statut :** cadrage accepté · ADR 0050 · **Moteur de référence :** Docker Compose
+**Statut :** CONTAINER-01 livré · ADR 0050 · **Moteur de référence :** Docker Compose
 
 ## Objectif
 
@@ -19,16 +19,27 @@ Il ne faut pas maintenir un `docker-compose.yml` et un `apple-container.yml` dé
 
 Les Dockerfiles et configurations partagés restent dans `docker/` : image PHP-Apache, VirtualHost, PHP ini et initialisation SQL.
 
-## Architecture cible
+## Source de vérité commune — CONTAINER-01
 
-La source de vérité sera une définition neutre de stack, versionnée et validée par schéma. Elle contiendra les paramètres fonctionnels des services, sans syntaxe spécifique à un moteur.
+La définition neutre est désormais implémentée dans [`docker/stack.json`](../docker/stack.json), décrite par [`schemas/container-stack.schema.json`](../schemas/container-stack.schema.json).
 
-Deux providers la consommeront :
+Elle représente les services, images/construction, ports, variables, dépendances, montages, profils facultatifs et contrôles de disponibilité. Elle ne contient pas de commandes d'installation ou de scripts arbitraires.
 
-- **Docker Compose** : rendu déterministe du modèle commun vers la configuration Compose ; le parcours `docker compose up -d` reste supporté.
-- **Apple Container** : orchestration native des mêmes images/configurations via le CLI `container`, avec création du réseau, préparation des volumes, démarrage ordonné et contrôles de disponibilité.
+Le générateur [`tools/container_stack.py`](../tools/container_stack.py) utilise uniquement la bibliothèque standard de Python 3.11+ :
 
-Les sorties propres aux moteurs sont générées ou pilotées par les providers. Elles ne sont jamais des sources de vérité éditées séparément. La CI doit détecter toute sortie générée obsolète.
+- `python3 tools/container_stack.py --write` régénère `docker-compose.yml` ;
+- `python3 tools/container_stack.py --check` vérifie que le fichier versionné correspond exactement à la définition commune.
+
+**Ne pas modifier manuellement `docker-compose.yml`** : toute évolution des services doit commencer dans `docker/stack.json`, puis régénérer le fichier Compose. Les commandes de développement restent inchangées : `docker compose up -d`, `docker compose exec app composer install`, etc.
+
+La CI exécute le contrôle de synchronisation, les tests du modèle et `docker compose config --quiet`.
+
+## Providers
+
+- **Docker Compose** : provider de référence, généré depuis le modèle commun ; le parcours `docker compose up -d` reste supporté.
+- **Apple Container** : futur provider natif qui consommera le même modèle et orchestrera les conteneurs via le CLI `container`. Il ne tentera pas d'exécuter `docker compose`.
+
+Les sorties propres aux moteurs sont des artefacts/adaptateurs, jamais des sources de vérité éditées séparément.
 
 ## Contraintes Apple Container
 
