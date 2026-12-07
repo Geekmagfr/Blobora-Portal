@@ -1,6 +1,6 @@
 # Environnements de conteneurs — définition unique et providers
 
-**Statut :** CONTAINER-01 livré · ADR 0050 · **Moteur de référence :** Docker Compose
+**Statut :** CONTAINER-01 livré · CONTAINER-02 provider initial implémenté, validation matérielle restante · ADR 0050 · **Moteur de référence :** Docker Compose
 
 ## Objectif
 
@@ -37,27 +37,50 @@ La CI exécute le contrôle de synchronisation, les tests du modèle et `docker 
 ## Providers
 
 - **Docker Compose** : provider de référence, généré depuis le modèle commun ; le parcours `docker compose up -d` reste supporté.
-- **Apple Container** : futur provider natif qui consommera le même modèle et orchestrera les conteneurs via le CLI `container`. Il ne tentera pas d'exécuter `docker compose`.
+- **Apple Container** : provider natif facultatif implémenté dans `tools/apple_container_provider.py`. Il consomme le même `docker/stack.json` et orchestre les conteneurs via le CLI `container`, sans appeler `docker compose`.
 
 Les sorties propres aux moteurs sont des artefacts/adaptateurs, jamais des sources de vérité éditées séparément.
 
 ## Contraintes Apple Container
 
-Apple Container accepte les images OCI et les Dockerfiles, mais ne propose pas de commande équivalente à `docker compose`. L'adaptateur devra donc assurer explicitement :
+Apple Container accepte les images OCI et les Dockerfiles. Le dépôt officiel indique un prérequis macOS 26 ou ultérieur sur Apple Silicon. Le provider applique ces contrôles avant toute opération.
 
-- démarrage du service de conteneurs et vérification de la version/macOS/architecture ;
-- construction ou récupération de l'image applicative depuis le Dockerfile commun ;
-- réseau inter-services et résolution des noms de services ;
-- publication des ports hôte ;
-- montage du code source et des données persistantes ;
-- ordre de démarrage de MariaDB puis de l'application ;
-- attente effective de disponibilité de MariaDB avant les migrations ;
-- démarrage du planificateur seulement s'il est demandé ;
-- arrêt, suppression/recréation des conteneurs sans suppression des données.
+Le provider initial est disponible dans `tools/apple_container_provider.py` :
 
-Les mécanismes de DNS Apple Container dépendent de sa configuration et de la version du système. L'adaptateur doit vérifier la résolution réelle des services ; il ne doit pas supposer que le nom `db` fonctionne spontanément dans tous les environnements.
+```bash
+# Préparer une fois le service Apple Container (étape système explicite)
+container system start
+container system status
 
-Si une de ces fonctions est absente ou non testée, Apple Container est déclaré incompatible pour cette instance et Docker est recommandé. Aucun basculement automatique du moteur.
+# Vérifier les prérequis et afficher le plan sans démarrer la stack
+python3 tools/apple_container_provider.py doctor
+python3 tools/apple_container_provider.py plan --instance portail-test
+
+# Démarrer / arrêter / inspecter l'instance
+python3 tools/apple_container_provider.py start --instance portail-test
+python3 tools/apple_container_provider.py status --instance portail-test
+python3 tools/apple_container_provider.py stop --instance portail-test
+
+# Personnaliser les ports si plusieurs instances tournent simultanément
+python3 tools/apple_container_provider.py start --instance portail-recette --app-port 8081 --mail-port 8026
+```
+
+Le premier `container system start` est volontairement explicite : l'installation du noyau Apple peut nécessiter une interaction locale. Le provider ne tente pas de déclencher cette étape de façon non interactive.
+
+Le provider :
+- construit l'image PHP-Apache depuis le Dockerfile commun avec `container build` ;
+- crée un réseau dédié par instance et des volumes nommés préfixés par l'identifiant d'instance ;
+- démarre MariaDB avant l'application et attend son healthcheck ;
+- récupère l'adresse IP de MariaDB depuis l'inventaire Apple Container et l'injecte dans les DSN de l'application ;
+- vérifie ensuite une véritable connexion PDO depuis le conteneur applicatif ;
+- démarre Mailpit et le planificateur uniquement lorsque demandé ;
+- arrête les conteneurs sans supprimer les volumes ni le réseau.
+
+**Découverte réseau :** le provider ne dépend pas du DNS court `db`. La documentation Apple précise que la résolution de noms sur les réseaux personnalisés ne reproduit pas partout le comportement Compose attendu. L'adresse IP du conteneur MariaDB est donc découverte après son démarrage et utilisée directement. Si le CLI ne publie pas une adresse exploitable, le provider échoue explicitement.
+
+**Limites de cette première livraison :** la gestion des conteneurs existants est volontairement conservatrice ; le provider sait démarrer, arrêter et inspecter, mais ne propose pas encore de suppression/recréation ni de sauvegarde/restauration. Les ports hôte doivent être uniques entre instances. Le support Apple Container ne sera déclaré pleinement validé qu'après un essai sur un Mac Apple Silicon sous macOS 26+ couvrant les quatre services, les ports, la persistance et les redémarrages.
+
+Si un prérequis manque ou si une capacité attendue échoue, l'opération est refusée et Docker Compose est recommandé. Aucun basculement automatique du moteur.
 
 ## Persistance et instances
 
