@@ -22,6 +22,10 @@ jobs:
         run: python3 tools/container_stack.py --check
       - name: Tests du modèle commun
         run: python3 -m unittest discover -s tests -p 'test_container_stack.py' -v
+      - name: Tests du provider Apple Container (CLI simulé)
+        run: python3 -m unittest discover -s tests -p 'test_apple_container_provider.py' -v
+      - name: Vérifier la syntaxe des outils de stack
+        run: python3 -m py_compile tools/container_stack.py tools/apple_container_provider.py
       - name: Valider la configuration Docker Compose
         run: docker compose config --quiet
   qualite:
