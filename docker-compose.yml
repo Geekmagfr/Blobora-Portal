@@ -82,4 +82,4 @@
     "ports":
       - "8025:8025"
 "volumes":
-  "db-donnees": [object Object]
+  "db-donnees": {}
