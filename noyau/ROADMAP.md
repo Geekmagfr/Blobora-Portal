@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 42/53 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.26.0  
+**Progression :** 42/61 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.26.0  
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -37,6 +37,24 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 - — **CORE-51** Plusieurs organisations sur un même portail
 - — **CORE-53** Profils d'application connectée fournis par les modules, et création d'une application par un module · touche aussi WIK · requis par WIK-03 · ADR 0049
   `ModuleInterface::profilsApplications()` ; profil = description de ce que fait l'application, adresses de retour calculées, portées, format des groupes (`objets` ou `noms`, produits par le noyau), back-channel oui/non, bloc de configuration à recopier ; colonnes `applications_connectees.profil` et `module_origine` (migration) ; écran du noyau qui récapitule ce qu'un module propose de créer, validation par l'administrateur, secret et configuration affichés une fois ; sans profil, comportement actuel. Critère : le module Wiki crée l'application BookStack, un membre s'y connecte et ses groupes arrivent en liste de noms ; Nextcloud inchangé (AUTO + VPS).
+
+
+- — **CORE-54** Prototype et évaluation du moteur de grille/fenêtres — *Dépend de : Workspace-01 ☑*
+  Prototype isolé, comparaison des solutions légères et décision documentée : performances, poids, accessibilité clavier, responsive, licence, maintenance, dépendances et stratégie de repli. Aucun choix technologique imposé avant évaluation. Critère : démonstrateur reproductible et recommandation motivée validée.
+- — **CORE-55** Préférences Workspace : modèle, persistance et API sécurisée — *Dépend de : CORE-54*
+  Concevoir puis implémenter le stockage versionné des préférences par compte et par accueil/espace ; API authentifiée, CSRF, validation stricte, limites de taille, concurrence et suppression liée au compte. Critère : préférences isolées entre utilisateurs, migrations non destructives et récupération sur données obsolètes.
+- — **CORE-56** Disposition classique personnalisable — *Dépend de : CORE-55*
+  Grille responsive, déplacement, tailles prédéfinies, masquage/réactivation via catalogue, réinitialisation et règles d'instances des widgets. Critère : un même widget peut avoir une disposition différente dans chaque espace ; les widgets historiques restent affichés selon leur ordre initial.
+- — **CORE-57** Intégration du shell classique dans l'accueil et les espaces — *Dépend de : CORE-56*
+  Intégrer le rendu personnalisable aux pages existantes sans changer les routes métier ; repli complet sans JavaScript avancé ; filtrage selon permissions et environnement. Critère : accueil et espaces utilisables en classique, y compris si Workspace interactif échoue.
+- — **CORE-58** Contrat déclaratif des applications et rendu intégré — *Dépend de : CORE-57*
+  Contrat rétrocompatible pour déclarer les applications, leurs routes internes et capacités ; validation côté serveur ; contrat explicite de rendu intégré ; navigation classique en repli. Critère : modules anciens inchangés, application non déclarée/non compatible ouverte en page classique, aucune route arbitraire injectée.
+- — **CORE-59** Shell bureau minimal — *Dépend de : CORE-54, CORE-58*
+  Fenêtres déplaçables/redimensionnables selon capacités, minimisation/restauration, dock, barre des tâches, focus et fermeture ; ouverture des seules applications autorisées. Critère : plusieurs applications compatibles utilisables simultanément sans iframe générique ni contournement des permissions.
+- — **CORE-60** Bureaux virtuels et restauration — *Dépend de : CORE-55, CORE-59*
+  Création/renommage/suppression de bureaux, déplacement de fenêtres, mémorisation des fenêtres et géométries, préférence de restauration automatique ou sans relance. Critère : restauration cohérente après reconnexion et traitement des applications/modules devenus indisponibles.
+- — **CORE-61** Workspace mobile, accessibilité et durcissement — *Dépend de : CORE-56 à CORE-60*
+  Navigation mobile plein écran, commandes clavier alternatives au glisser-déposer, focus et annonces accessibles, réduction des animations, limites de performance, sécurité et tests de non-régression. Critère : parcours complet mobile/clavier, mode classique toujours disponible et revue sécurité/performance concluante.
 
 ## Abandonnées
 

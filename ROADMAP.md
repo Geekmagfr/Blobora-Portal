@@ -11,7 +11,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 
 | Composant | Pilotage | Code | Préfixe | Statut | Progression |
 |---|---|---|---|---|---|
-| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours (jalon 13) | 42/53 |
+| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours (jalon 13) | 42/61 |
 | **Stock** | [`modules/stock/`](modules/stock/ROADMAP.md) | `src/Modules/Stock/` | `STK` | Stable | 10/13 |
 | **Adhérents** | [`modules/adherents/`](modules/adherents/ROADMAP.md) | `src/Modules/Adherents/` | `ADH` | Stable, conformité à faire (ADH-05) | 3/5 |
 | **Caisse** | [`modules/caisse/`](modules/caisse/ROADMAP.md) | `src/Modules/Caisse/` | `CAI` | Stable | 2/2 |
@@ -71,6 +71,8 @@ Les jalons 9 et 10 ont été permutés le 05/12/2026 pour suivre l'ordre des ver
 ## Prochains jalons (non planifiés)
 
 - Environnements de conteneurs multi-moteurs — ADR 0050 : ☑ CONTAINER-01 (source de vérité unique et non-régression Docker) ; ◐ CONTAINER-02 (provider Apple Container initial livré, validation matérielle à faire) ; ☐ CONTAINER-03 (validation croisée et intégration Local Manager). Détails : `docs/ENVIRONNEMENTS_CONTENEURS.md`.
+
+**Blobora Workspace** — nouveau chantier du noyau, après validation de l'ADR 0051 et de la spécification : CORE-54 à CORE-61, dans l'ordre défini dans `noyau/ROADMAP.md`. Tous les lots restent « à placer » ; aucun n'est engagé dans le sprint en cours.
 
 Candidats parmi les tâches « à placer » des composants, à ordonner par Eric :
 

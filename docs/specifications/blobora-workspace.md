@@ -183,15 +183,19 @@ Aucune migration métier existante n'est requise pour la seule spécification. L
 
 ## 12. Découpage de réalisation proposé
 
-1. **Workspace-01 — Spécification et architecture** : présent document et ADR, sans code fonctionnel.
-2. **Workspace-02 — Préférences et disposition classique** : stockage, API sécurisée, catalogue, déplacement et tailles.
-3. **Workspace-03 — Shell classique** : intégration progressive dans accueil et espaces.
-4. **Workspace-04 — Contrat applicatif** : déclarations, capacités, validation et compatibilité.
-5. **Workspace-05 — Shell bureau minimal** : fenêtres, navigation, dock/barre des tâches, applications compatibles.
-6. **Workspace-06 — Bureaux virtuels et restauration**.
-7. **Workspace-07 — Mobile, accessibilité et durcissement**.
+Le chantier est suivi dans la roadmap du noyau sous les identifiants CORE-54 à CORE-61. L'ordre des lots est le suivant :
 
-Chaque lot fera l'objet d'une tâche identifiée, d'une PR dédiée et de critères d'acceptation. Le mode bureau n'est pas un prérequis aux modules.
+1. **Workspace-01 — Spécification et architecture** : tâche documentaire déjà livrée par les PR #88 et #90 (spécification, arbitrages et acceptation de l'ADR 0051). Aucun code fonctionnel.
+2. **CORE-54 — Prototype et évaluation du moteur** : démonstrateur isolé, comparaison des bibliothèques et décision documentée avant tout choix de dépendance.
+3. **CORE-55 — Préférences et persistance** : modèle versionné, stockage par utilisateur et par accueil/espace, API sécurisée.
+4. **CORE-56 — Disposition classique personnalisable** : grille, déplacement, tailles, catalogue, masquage et réinitialisation des widgets.
+5. **CORE-57 — Shell classique** : intégration progressive dans l'accueil et les espaces, avec repli classique.
+6. **CORE-58 — Contrat applicatif** : déclarations, capacités, validation et rendu intégré rétrocompatible.
+7. **CORE-59 — Shell bureau minimal** : fenêtres, dock, barre des tâches et ouverture des applications compatibles.
+8. **CORE-60 — Bureaux virtuels et restauration** : organisation multi-bureaux et restauration configurable.
+9. **CORE-61 — Finalisation** : mobile, accessibilité, performances, sécurité et non-régression.
+
+Chaque lot fera l'objet d'une tâche identifiée, d'une PR dédiée et de critères d'acceptation. Les tâches CORE-54 à CORE-61 sont inscrites dans la roadmap comme travaux « à placer » ; elles ne sont pas ajoutées au sprint en cours. Leur activation se fera séparément, dans le respect des règles de sprint et après accord du mainteneur. Le mode bureau n'est pas un prérequis aux modules.
 
 ## 13. Arbitrages fonctionnels validés le 7 décembre 2026
 
