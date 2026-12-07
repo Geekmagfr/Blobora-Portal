@@ -72,7 +72,7 @@ Le provider :
 - crée un réseau dédié par instance et des volumes nommés préfixés par l'identifiant d'instance ;
 - démarre MariaDB avant l'application et attend son healthcheck ;
 - récupère l'adresse IP de MariaDB depuis l'inventaire Apple Container et l'injecte dans les DSN de l'application ;
-- vérifie ensuite une véritable connexion PDO depuis le conteneur applicatif ;
+- vérifie ensuite une véritable connexion PDO depuis le conteneur applicatif et attend l'accessibilité des ports HTTP/Mailpit sur la boucle locale ;
 - démarre Mailpit et le planificateur uniquement lorsque demandé ;
 - arrête les conteneurs sans supprimer les volumes ni le réseau.
 
