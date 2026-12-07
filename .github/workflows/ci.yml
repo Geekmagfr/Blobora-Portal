@@ -9,6 +9,21 @@ permissions:
   contents: read
 
 jobs:
+
+  stack-conteneurs:
+    name: Définition unique de la stack locale
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Vérifier la synchronisation de Docker Compose
+        run: python3 tools/container_stack.py --check
+      - name: Tests du modèle commun
+        run: python3 -m unittest discover -s tests -p 'test_container_stack.py' -v
+      - name: Valider la configuration Docker Compose
+        run: docker compose config --quiet
   qualite:
     name: Tests et analyse (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
