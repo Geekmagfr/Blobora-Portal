@@ -122,7 +122,7 @@ Le moteur choisi est enregistré dans la configuration de l'instance. Une instan
 - [ ] Une modification d'un service ne demande qu'une modification de la source commune.
 - [ ] La sortie Docker Compose est reproductible et la CI détecte une dérive.
 - [ ] Le parcours Docker existant reste fonctionnel.
-- [ ] L'application joint MariaDB et Mailpit avec des noms/adresses déterministes.
+- [ ] L'application joint MariaDB via l'adresse découverte par le provider et Mailpit est accessible depuis le port hôte publié.
 - [ ] Les ports 8080 et 8025 sont accessibles depuis macOS.
 - [ ] Les données SQL et fichiers persistent après arrêt et recréation des conteneurs.
 - [ ] Le planificateur est facultatif et ne démarre pas par défaut.
