@@ -1,6 +1,6 @@
 # ADR 0050 — Une définition de stack, plusieurs moteurs de conteneurs
 
-- **Statut :** accepté pour cadrage et implémentation progressive
+- **Statut :** accepté · CONTAINER-01 livré, CONTAINER-02 et CONTAINER-03 planifiés
 - **Date :** 07/12/2026
 - **Concerne :** environnement de développement local, instances locales pilotées par Blobora Local Manager
 
@@ -69,7 +69,7 @@ Le dépôt Portal fournit la définition commune de stack, les images/configurat
 
 ## Découpage d'implémentation
 
-1. **CONTAINER-01 — Modèle commun et non-régression Docker** : formaliser la source de vérité, produire/vérifier la définition Docker Compose et couvrir les services existants par des tests de cohérence.
+1. ☑ **CONTAINER-01 — Modèle commun et non-régression Docker** : `docker/stack.json`, schéma, générateur Compose déterministe, tests unitaires et validation Docker Compose en CI.
 2. **CONTAINER-02 — Provider Apple Container** : orchestration native depuis le même modèle, sans seconde stack descriptive.
 3. **CONTAINER-03 — Validation croisée et exploitation** : tests de bout en bout, persistance, sauvegarde/restauration et intégration au diagnostic Local Manager.
 
