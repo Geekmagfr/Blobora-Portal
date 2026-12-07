@@ -70,7 +70,7 @@ Les jalons 9 et 10 ont été permutés le 05/12/2026 pour suivre l'ordre des ver
 
 ## Prochains jalons (non planifiés)
 
-- Environnements de conteneurs multi-moteurs — ADR 0050 : ☑ CONTAINER-01 (source de vérité unique et non-régression Docker) ; ☐ CONTAINER-02 (provider Apple Container) ; ☐ CONTAINER-03 (validation croisée et intégration Local Manager). Détails : `docs/ENVIRONNEMENTS_CONTENEURS.md`.
+- Environnements de conteneurs multi-moteurs — ADR 0050 : ☑ CONTAINER-01 (source de vérité unique et non-régression Docker) ; ◐ CONTAINER-02 (provider Apple Container initial livré, validation matérielle à faire) ; ☐ CONTAINER-03 (validation croisée et intégration Local Manager). Détails : `docs/ENVIRONNEMENTS_CONTENEURS.md`.
 
 Candidats parmi les tâches « à placer » des composants, à ordonner par Eric :
 
