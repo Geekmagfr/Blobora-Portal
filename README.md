@@ -29,6 +29,7 @@ Première association utilisatrice : Léognan en transition. Créé par Eric Fou
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Architecture technique et décisions |
 | [`DATABASE.md`](DATABASE.md) | Modèle de données |
 | [`SECURITY.md`](SECURITY.md) | Exigences et liste de contrôle sécurité |
+| [`docs/CI-VALIDATION.md`](docs/CI-VALIDATION.md) | Périmètre des validations continues et limites de la CI |
 | [`INSTALLATION.md`](INSTALLATION.md) | Installation, mise à jour, sauvegarde |
 | [`docs/ENVIRONNEMENTS_CONTENEURS.md`](docs/ENVIRONNEMENTS_CONTENEURS.md) | Stack locale unique, Docker Compose et provider Apple Container |
 | [`ROADMAP.md`](ROADMAP.md) | Roadmap maître : composants, progression, jalons |
