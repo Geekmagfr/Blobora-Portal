@@ -1,0 +1,466 @@
+#!/usr/bin/env python3
+"""Provider Apple Container pour la stack locale Blobora Portal.
+
+Le provider consomme docker/stack.json, sans Docker Compose ni seconde définition
+des services. Il utilise exclusivement le CLI natif `container`.
+Python 3.11+, bibliothèque standard uniquement.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import platform
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+STACK_FILE = ROOT / "docker" / "stack.json"
+CONTAINER_BIN = "container"
+COMMAND_TIMEOUT = 180
+HEALTH_TIMEOUT = 120
+LABEL_INSTANCE = "io.blobora.instance"
+LABEL_SERVICE = "io.blobora.service"
+
+
+class ProviderError(RuntimeError):
+    """Erreur exploitable du provider."""
+
+
+class CommandRunner:
+    """Exécute le CLI avec arguments séparés, sans shell et avec sortie bornée."""
+
+    def __init__(self, executable: str = CONTAINER_BIN, timeout: int = COMMAND_TIMEOUT):
+        self.executable = executable
+        self.timeout = timeout
+
+    def run(self, *args: str, check: bool = True) -> str:
+        command = [self.executable, *[str(arg) for arg in args]]
+        try:
+            result = subprocess.run(
+                command,
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=self.timeout,
+                stdin=subprocess.DEVNULL,
+            )
+        except FileNotFoundError as error:
+            raise ProviderError("Apple Container CLI introuvable (binaire « container »).") from error
+        except subprocess.TimeoutExpired as error:
+            raise ProviderError("Délai dépassé pendant une commande Apple Container.") from error
+        output = (result.stdout or "")[-16000:]
+        if result.returncode != 0 and check:
+            # Ne jamais réinjecter les variables d'environnement ou commandes complètes.
+            detail = (result.stderr or result.stdout or "").strip()[-1200:]
+            raise ProviderError(
+                f"Apple Container a refusé l'opération ({result.returncode}). "
+                f"Détail : {detail or 'aucun détail fourni'}"
+            )
+        return output
+
+
+def load_stack(path: Path = STACK_FILE) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ProviderError(f"Définition de stack illisible : {error}") from error
+    if data.get("schema_version") != 1 or not isinstance(data.get("services"), dict):
+        raise ProviderError("Version ou structure de docker/stack.json non prise en charge.")
+    return data
+
+
+def safe_instance_id(value: str) -> str:
+    slug = re.sub(r"[^a-z0-9-]+", "-", value.lower()).strip("-")
+    if not slug or len(slug) > 36:
+        raise ProviderError("Identifiant d'instance invalide (1 à 36 caractères utiles).")
+    return slug
+
+
+def host_compatibility(system: str | None = None, machine: str | None = None,
+                       mac_version: str | None = None) -> tuple[bool, str]:
+    system = system or platform.system()
+    machine = machine or platform.machine()
+    mac_version = mac_version or platform.mac_ver()[0]
+    if system != "Darwin":
+        return False, "Apple Container nécessite macOS."
+    if machine not in {"arm64", "aarch64"}:
+        return False, "Apple Container nécessite un Mac Apple Silicon (arm64)."
+    try:
+        parts = tuple(int(part) for part in mac_version.split(".")[:2])
+    except ValueError:
+        return False, "Impossible de déterminer la version de macOS."
+    if not parts or parts[0] < 26:
+        return False, "Apple Container requiert macOS 26 ou ultérieur."
+    return True, f"macOS {mac_version}, Apple Silicon : plateforme compatible."
+
+
+def json_output(runner: CommandRunner, *args: str) -> Any:
+    raw = runner.run(*args)
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise ProviderError("Apple Container n'a pas retourné un JSON valide.") from error
+
+
+def records(value: Any) -> list[dict[str, Any]]:
+    if isinstance(value, list):
+        return [item for item in value if isinstance(item, dict)]
+    if isinstance(value, dict):
+        for key in ("containers", "items", "results"):
+            if isinstance(value.get(key), list):
+                return [item for item in value[key] if isinstance(item, dict)]
+        return [value]
+    return []
+
+
+def find_record(items: list[dict[str, Any]], name: str) -> dict[str, Any] | None:
+    for item in items:
+        if item.get("id") == name or item.get("name") == name:
+            return item
+        config = item.get("configuration")
+        if isinstance(config, dict) and config.get("name") == name:
+            return item
+    return None
+
+
+def container_ip(item: dict[str, Any]) -> str | None:
+    """Extrait une IP d'un enregistrement container ls --format json."""
+    direct = item.get("ip")
+    if isinstance(direct, str) and direct:
+        return direct
+    networks = item.get("networks")
+    if isinstance(networks, dict):
+        for network in networks.values():
+            if isinstance(network, dict):
+                address = network.get("ip") or network.get("address")
+                if isinstance(address, str) and address:
+                    return address.split("/")[0]
+    return None
+
+
+def service_order(services: dict[str, Any]) -> list[str]:
+    ordered: list[str] = []
+    pending = set(services)
+    while pending:
+        ready = sorted(
+            name for name in pending
+            if set(services[name].get("depends_on", {})) <= set(ordered)
+        )
+        if not ready:
+            raise ProviderError("Dépendances circulaires ou invalides dans la définition de stack.")
+        ordered.extend(ready)
+        pending.difference_update(ready)
+    return ordered
+
+
+class AppleContainerProvider:
+    def __init__(self, root: Path = ROOT, runner: CommandRunner | None = None):
+        self.root = root.resolve()
+        self.runner = runner or CommandRunner()
+        self.stack = load_stack(self.root / "docker" / "stack.json")
+
+    def preflight(self, require_running: bool = True) -> list[str]:
+        compatible, message = host_compatibility()
+        if not compatible:
+            raise ProviderError(message)
+        if shutil.which(self.runner.executable) is None:
+            raise ProviderError("Apple Container CLI absent : installer le paquet officiel Apple.")
+        version = self.runner.run("system", "version", "--format", "json")
+        if not version.strip():
+            raise ProviderError("Version Apple Container indisponible.")
+        if require_running:
+            self.runner.run("system", "status", "--format", "json")
+        return [message, "CLI Apple Container détecté.", "Service Apple Container opérationnel."]
+
+    def instance_names(self, instance: str) -> tuple[str, str]:
+        slug = safe_instance_id(instance)
+        return f"blb-{slug}", f"blb-{slug}-"
+
+    def _containers(self) -> list[dict[str, Any]]:
+        return records(json_output(self.runner, "list", "--all", "--format", "json"))
+
+    def _networks(self) -> list[dict[str, Any]]:
+        return records(json_output(self.runner, "network", "list", "--format", "json"))
+
+    def _ensure_network(self, network: str) -> None:
+        if find_record(self._networks(), network) is None:
+            self.runner.run("network", "create", network)
+
+    def _ensure_volume(self, volume: str, instance: str) -> None:
+        raw = json_output(self.runner, "volume", "list", "--format", "json")
+        if find_record(records(raw), volume) is None:
+            self.runner.run(
+                "volume", "create",
+                "--label", f"{LABEL_INSTANCE}={instance}",
+                volume,
+            )
+
+    def _container_record(self, name: str) -> dict[str, Any] | None:
+        return find_record(self._containers(), name)
+
+    def _container_state(self, record: dict[str, Any]) -> str:
+        state = record.get("state", "")
+        if isinstance(state, dict):
+            state = state.get("status", "")
+        return str(state).lower()
+
+    def _ensure_started(self, name: str) -> dict[str, Any]:
+        record = self._container_record(name)
+        if record is None:
+            raise ProviderError(f"Conteneur attendu introuvable : {name}.")
+        if self._container_state(record) not in {"running", "started"}:
+            self.runner.run("start", name)
+        refreshed = self._container_record(name)
+        if refreshed is None:
+            raise ProviderError(f"Conteneur introuvable après démarrage : {name}.")
+        return refreshed
+
+    def _create_or_start(self, name: str, image: str, network: str, instance: str,
+                         service: str, options: list[str], command: list[str] | None = None) -> None:
+        existing = self._container_record(name)
+        if existing is not None:
+            self._ensure_started(name)
+            return
+        args = [
+            "run", "--detach", "--name", name,
+            "--label", f"{LABEL_INSTANCE}={instance}",
+            "--label", f"{LABEL_SERVICE}={service}",
+            "--network", network,
+            *options,
+            image,
+        ]
+        if command:
+            args.extend(command)
+        self.runner.run(*args)
+
+    def _wait_host_port(self, port: int, service: str) -> None:
+        deadline = time.monotonic() + 45
+        while time.monotonic() < deadline:
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=1):
+                    return
+            except OSError:
+                time.sleep(1)
+        raise ProviderError(
+            f"Le port hôte 127.0.0.1:{port} du service {service} n'est pas accessible."
+        )
+
+    def _wait_database(self, name: str) -> str:
+        deadline = time.monotonic() + HEALTH_TIMEOUT
+        last_error = ""
+        while time.monotonic() < deadline:
+            try:
+                self.runner.run("exec", name, "healthcheck.sh", "--connect", "--innodb_initialized")
+                record = self._container_record(name)
+                if record:
+                    address = container_ip(record)
+                    if address:
+                        return address
+                last_error = "adresse IP du conteneur non publiée par le CLI"
+            except ProviderError as error:
+                last_error = str(error)
+            time.sleep(2)
+        raise ProviderError(
+            "MariaDB n'est pas devenue disponible dans le délai prévu. "
+            f"Dernier diagnostic : {last_error}"
+        )
+
+    def _mount_options(self, service: dict[str, Any], instance: str) -> list[str]:
+        options: list[str] = []
+        for mount in service.get("volumes", []):
+            source = mount["source"]
+            if mount["type"] == "volume":
+                source = f"{instance}-{source}"
+                self._ensure_volume(source, instance)
+            else:
+                host_path = (self.root / source).resolve()
+                if host_path != self.root and self.root not in host_path.parents:
+                    raise ProviderError("Un montage bind sort de la racine du projet.")
+                if not host_path.exists():
+                    raise ProviderError(f"Source de montage absente : {source}.")
+                source = str(host_path)
+            value = f"{source}:{mount['target']}"
+            if mount.get("read_only"):
+                value += ":ro"
+            options.extend(["--volume", value])
+        return options
+
+    def _environment_options(self, environment: dict[str, str], db_ip: str | None) -> list[str]:
+        options: list[str] = []
+        for key, original in environment.items():
+            value = original
+            if db_ip and key in {"PORTAIL_DB_DSN", "PORTAIL_TEST_DB_DSN"}:
+                value = value.replace("host=db;", f"host={db_ip};")
+            options.extend(["--env", f"{key}={value}"])
+        return options
+
+    def start(self, instance: str, app_port: int = 8080, mail_port: int = 8025,
+              with_scheduler: bool = False) -> list[str]:
+        slug = safe_instance_id(instance)
+        if not (1 <= app_port <= 65535 and 1 <= mail_port <= 65535):
+            raise ProviderError("Les ports doivent être compris entre 1 et 65535.")
+        if app_port == mail_port:
+            raise ProviderError("Les ports HTTP du portail et de Mailpit doivent être distincts.")
+        # Le démarrage initial du service Apple peut nécessiter une installation
+        # du noyau et une interaction administrateur : il reste une étape explicite.
+        self.preflight(require_running=True)
+        network = f"blb-{slug}"
+        self._ensure_network(network)
+        services = self.stack["services"]
+        names = {name: f"blb-{slug}-{name}" for name in services}
+        started: list[str] = []
+
+        # La définition commune reste la seule source des dépendances et paramètres.
+        for service_name in service_order(services):
+            if service_name == "planificateur" and not with_scheduler:
+                continue
+            definition = services[service_name]
+            name = names[service_name]
+            # _create_or_start ajoute les labels communs ; options contient
+            # uniquement les paramètres propres au service.
+            options = []
+            if service_name == "db":
+                options.extend(self._environment_options(definition.get("environment", {}), None))
+                options.extend(self._mount_options(definition, slug))
+                self._create_or_start(name, definition["image"], network, slug,
+                                      service_name, options)
+                db_ip = self._wait_database(name)
+                started.append(f"MariaDB prête ({db_ip}).")
+                continue
+
+            db_ip = None
+            if "db" in definition.get("depends_on", {}):
+                db_record = self._container_record(names["db"])
+                db_ip = container_ip(db_record or {})
+                if not db_ip:
+                    raise ProviderError("Impossible de déterminer l'adresse IP de MariaDB.")
+            if "build" in definition:
+                image = f"blobora-local:{slug}-app"
+                build = definition["build"]
+                context = (self.root / build["context"]).resolve()
+                dockerfile = (self.root / build["dockerfile"]).resolve()
+                if self.root not in context.parents and context != self.root:
+                    raise ProviderError("Contexte de build hors de la racine du projet.")
+                if self.root not in dockerfile.parents:
+                    raise ProviderError("Dockerfile hors de la racine du projet.")
+                self.runner.run("build", "--tag", image, "--file", str(dockerfile), str(context))
+            else:
+                image = definition["image"]
+            options.extend(self._environment_options(definition.get("environment", {}), db_ip))
+            options.extend(self._mount_options(definition, slug))
+            for mapping in definition.get("ports", []):
+                host, guest = mapping.split(":", 1)
+                if service_name == "app":
+                    host = str(app_port)
+                elif service_name == "mail":
+                    host = str(mail_port)
+                options.extend(["--publish", f"127.0.0.1:{host}:{guest}"])
+            if definition.get("working_dir"):
+                options.extend(["--workdir", definition["working_dir"]])
+            command = None
+            if service_name == "planificateur":
+                entrypoint = definition.get("entrypoint", [])
+                if entrypoint:
+                    options.extend(["--entrypoint", entrypoint[0]])
+                    command = entrypoint[1:]
+            self._create_or_start(name, image, network, slug, service_name, options, command)
+            if service_name == "app":
+                # Vérifie la liaison réelle vers MariaDB avec les identifiants
+                # déjà injectés dans le conteneur, sans les journaliser.
+                self.runner.run(
+                    "exec", name, "php", "-r",
+                    'new PDO(getenv("PORTAIL_DB_DSN"), getenv("PORTAIL_DB_UTILISATEUR"), getenv("PORTAIL_DB_MOT_DE_PASSE"));',
+                )
+                self._wait_host_port(app_port, service_name)
+            elif service_name == "mail":
+                self._wait_host_port(mail_port, service_name)
+            started.append(f"{service_name} démarré.")
+        return started
+
+    def stop(self, instance: str) -> list[str]:
+        slug = safe_instance_id(instance)
+        names = {name: f"blb-{slug}-{name}" for name in self.stack["services"]}
+        existing = self._containers()
+        stopped: list[str] = []
+        for service in reversed(service_order(self.stack["services"])):
+            name = names[service]
+            if find_record(existing, name) is not None:
+                self.runner.run("stop", "--time", "10", name, check=False)
+                stopped.append(name)
+        return stopped
+
+    def status(self, instance: str) -> list[dict[str, str]]:
+        slug = safe_instance_id(instance)
+        current = self._containers()
+        result = []
+        for service in self.stack["services"]:
+            name = f"blb-{slug}-{service}"
+            record = find_record(current, name)
+            result.append({
+                "service": service,
+                "container": name,
+                "state": self._container_state(record) if record else "absent",
+            })
+        return result
+
+    def plan(self, instance: str, with_scheduler: bool = False) -> list[str]:
+        slug = safe_instance_id(instance)
+        lines = [
+            f"Instance : {slug}",
+            f"Réseau isolé : blb-{slug}",
+            f"Volume SQL : {slug}-db-donnees (conservé à l'arrêt)",
+            "Moteur : Apple Container (macOS 26+, Apple Silicon)",
+            "DNS : aucun nom de service court supposé ; l'application reçoit l'IP de MariaDB.",
+        ]
+        for service in service_order(self.stack["services"]):
+            if service == "planificateur" and not with_scheduler:
+                continue
+            lines.append(f"Service : {service} → blb-{slug}-{service}")
+        lines.append("Les commandes stop ne suppriment ni volumes, ni réseau, ni conteneurs.")
+        return lines
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("doctor", "plan", "start", "stop", "status"))
+    parser.add_argument("--instance", default="portal-test")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--app-port", type=int, default=8080)
+    parser.add_argument("--mail-port", type=int, default=8025)
+    parser.add_argument("--with-scheduler", action="store_true")
+    args = parser.parse_args()
+    try:
+        provider = AppleContainerProvider(args.root)
+        if args.action == "doctor":
+            for line in provider.preflight():
+                print(f"OK — {line}")
+        elif args.action == "plan":
+            for line in provider.plan(args.instance, args.with_scheduler):
+                print(line)
+        elif args.action == "start":
+            for line in provider.start(args.instance, args.app_port, args.mail_port,
+                                       args.with_scheduler):
+                print(f"OK — {line}")
+        elif args.action == "stop":
+            stopped = provider.stop(args.instance)
+            print("Conteneurs arrêtés : " + (", ".join(stopped) if stopped else "aucun"))
+            print("Les données persistantes sont conservées.")
+        elif args.action == "status":
+            for item in provider.status(args.instance):
+                print(f"{item['service']}: {item['state']} ({item['container']})")
+        return 0
+    except ProviderError as error:
+        print(f"ERREUR — {error}", file=sys.stderr)
+        print("Pour une stack locale multiplateforme, utiliser Docker Compose.", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

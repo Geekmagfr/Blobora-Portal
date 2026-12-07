@@ -1,6 +1,6 @@
 # ADR 0050 — Une définition de stack, plusieurs moteurs de conteneurs
 
-- **Statut :** accepté · CONTAINER-01 livré, CONTAINER-02 et CONTAINER-03 planifiés
+- **Statut :** accepté · CONTAINER-01 livré · provider initial CONTAINER-02 implémenté, validation matérielle restante · CONTAINER-03 planifié
 - **Date :** 07/12/2026
 - **Concerne :** environnement de développement local, instances locales pilotées par Blobora Local Manager
 
@@ -37,10 +37,11 @@ Les fichiers ou commandes propres à un moteur sont des artefacts/adaptateurs g�
 
 ### 3. Apple Container : adaptateur macOS
 
-- Apple Container est facultatif et limité à macOS sur Apple Silicon ; la version minimale de macOS et les capacités disponibles doivent être détectées à l'exécution.
+- Apple Container est facultatif et limité à macOS 26 ou ultérieur sur Apple Silicon (prérequis du projet officiel au moment de CONTAINER-02) ; la version et les capacités disponibles sont détectées à l'exécution.
 - L'adaptateur utilise les mêmes Dockerfiles, images OCI, variables, ports et règles de persistance définis par la source commune.
 - Il orchestre les conteneurs avec le CLI Apple Container ; il ne tente pas d'exécuter `docker compose` et ne prétend pas fournir une compatibilité Compose.
-- La résolution réseau entre services, les alias/DNS, les montages persistants, l'ordre de démarrage, les contrôles de disponibilité et les services facultatifs sont gérés explicitement par l'adaptateur.
+- Le provider actuel crée un réseau dédié par instance, découvre l'adresse IP de MariaDB après son démarrage et injecte cette adresse dans les DSN ; il ne dépend pas du DNS court `db`, dont la compatibilité n'est pas présumée.
+- Les montages persistants, l'ordre de démarrage, le contrôle de disponibilité SQL et les services facultatifs sont gérés explicitement par l'adaptateur.
 - Si une capacité nécessaire n'est pas disponible ou vérifiée, le déploiement est refusé avec un diagnostic précis et une recommandation d'utiliser Docker. Aucune dégradation silencieuse.
 
 ### 4. Données et cycle de vie
@@ -70,7 +71,7 @@ Le dépôt Portal fournit la définition commune de stack, les images/configurat
 ## Découpage d'implémentation
 
 1. ☑ **CONTAINER-01 — Modèle commun et non-régression Docker** : `docker/stack.json`, schéma, générateur Compose déterministe, tests unitaires et validation Docker Compose en CI.
-2. **CONTAINER-02 — Provider Apple Container** : orchestration native depuis le même modèle, sans seconde stack descriptive.
+2. ☑ **CONTAINER-02 — Provider Apple Container initial** : orchestration native depuis le même modèle, prérequis, réseau et volumes isolés, tests CLI simulé ; validation sur Mac réel et cycle de sauvegarde/recréation à poursuivre.
 3. **CONTAINER-03 — Validation croisée et exploitation** : tests de bout en bout, persistance, sauvegarde/restauration et intégration au diagnostic Local Manager.
 
 ## Références techniques
