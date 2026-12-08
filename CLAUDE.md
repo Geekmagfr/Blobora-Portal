@@ -115,6 +115,10 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - **VPS de test (Eric)** : Apache + PHP 8.4 natifs, MariaDB ; `git checkout <branche> && ./deploy.sh`.
 - **Cible de distribution** : hébergement mutualisé sans shell ; archive ZIP avec `vendor/` construite par GitHub Actions ; installation par l'assistant web.
 
+## 8. CI et nature des changements
+
+Suivre [la stratégie de validation continue](docs/CI-STRATEGY.md). Avant chaque PR, qualifier les changements (documentation, contrat/configuration, code, ou mixte) et choisir uniquement les contrôles pertinents. Une PR rédactionnelle ne déclenche pas automatiquement la suite PHPUnit/PHPStan ; les exemples exécutables, manifestes, schémas et contrats restent validés de manière ciblée. Les ADR, décisions d'architecture, exigences et sujets de sécurité nécessitent une revue humaine : une CI verte ne vaut pas approbation. Décrire les contrôles passés, échoués, ignorés, non applicables et manuels sans les confondre.
+
 ## 7. Qualité
 
 Code lisible, petites fonctions, `declare(strict_types=1)`, types et enums PHP 8.4, séparation des responsabilités, validations centralisées, transactions SQL pour toute opération multi-étapes, messages d'erreur compréhensibles pour un bénévole, logs utiles sans secret, tests automatisés ciblés sur les règles métier, les permissions et les migrations.
