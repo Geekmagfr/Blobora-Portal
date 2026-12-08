@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('wiki.module.nom') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{# BookStack dans le portail (modules/wiki/SPECIFICATION.md §3.4, comme Talk : ADR 0028) : l'en-tête et la barre du portail restent. #}
+<div class="cadre-integre">
+    <h1 class="visuellement-cache">{{ t('wiki.module.nom') }}</h1>
+    <iframe class="cadre-integre__cadre" src="{{ bookstack }}" title="{{ t('wiki.cadre.titre') }}"
+        allow="fullscreen; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <p class="cadre-integre__secours">
+        <a href="{{ bookstack }}" target="_blank" rel="noopener">{{ t('wiki.cadre.nouvel_onglet') }}<span aria-hidden="true"> ↗</span></a>
+        <span class="note">{{ t('wiki.cadre.aide') }}</span>
+    </p>
+</div>
+{% endblock %}

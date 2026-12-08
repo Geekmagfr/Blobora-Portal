@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('wiki.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin">← {{ t('wiki.retour_administration') }}</a></p>
+<h1>{{ t('wiki.titre') }}</h1>
+<p>{{ t('wiki.introduction') }}</p>
+
+<section class="carte" id="bookstack" aria-labelledby="titre-bookstack">
+    <h2 id="titre-bookstack">1. {{ t('wiki.bookstack.titre') }}</h2>
+    <form method="post" action="/admin/wiki" autocomplete="off">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include 'composants/champ.html.twig' with {nom: 'adresse', libelle: 'wiki.bookstack.adresse', aide: 'wiki.bookstack.adresse_aide', valeur: adresse, requis: false, attributs: {maxlength: 500, inputmode: 'url'}, erreur: erreurs.adresse ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'jeton_id', libelle: 'wiki.bookstack.jeton_id', aide: 'wiki.bookstack.jeton_aide', valeur: jeton_id, requis: false, attributs: {maxlength: 64, spellcheck: 'false'}, erreur: erreurs.jeton_id ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'jeton_secret', type: 'password', libelle: 'wiki.bookstack.jeton_secret', aide: secret_defini ? 'wiki.bookstack.secret_defini' : 'wiki.bookstack.secret_absent', requis: false, autocomplete: 'new-password', attributs: {maxlength: 64}, erreur: erreurs.jeton_secret ?? null} only %}
+        {% if secret_defini %}
+            <label class="case"><input type="checkbox" name="effacer_jeton" value="1"> {{ t('wiki.bookstack.effacer_jeton') }}</label>
+        {% endif %}
+        <fieldset class="champ{{ erreurs.affichage is defined ? ' champ--erreur' : '' }}">
+            <legend>{{ t('wiki.affichage.choix') }}</legend>
+            <label class="case"><input type="radio" name="affichage" value="integre"{% if affichage == 'integre' %} checked{% endif %}> {{ t('wiki.affichage.integre') }}</label>
+            <label class="case"><input type="radio" name="affichage" value="onglet"{% if affichage == 'onglet' %} checked{% endif %}> {{ t('wiki.affichage.onglet') }}</label>
+            {% if erreurs.affichage is defined %}<p class="champ__erreur">{{ t(erreurs.affichage) }}</p>{% endif %}
+        </fieldset>
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('wiki.actions.enregistrer') }}</button>
+    </form>
+</section>
+
+<section class="carte" id="essai" aria-labelledby="titre-essai">
+    <h2 id="titre-essai">2. {{ t('wiki.essai.titre') }}</h2>
+    <p>{{ t('wiki.essai.explication') }}</p>
+    <form method="post" action="/admin/wiki/essai">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔎</span> {{ t('wiki.actions.essayer') }}</button>
+    </form>
+    {% if essai %}
+        {% if essai.value == 'reussi' %}
+            <p class="alerte alerte--succes" role="status">{{ t(essai.message) }}</p>
+        {% else %}
+            <p class="alerte alerte--erreur" role="alert">{{ t(essai.message) }}</p>
+        {% endif %}
+    {% endif %}
+</section>
+
+<section class="carte" id="affichage" aria-labelledby="titre-affichage">
+    <h2 id="titre-affichage">3. {{ t('wiki.affichage.titre') }}</h2>
+    <p>{{ t('wiki.affichage.explication') }}</p>
+    <pre class="code-copiable">{{ ligne_env }}</pre>
+    <p class="note">{{ t('wiki.affichage.domaine') }}</p>
+</section>
+{% endblock %}

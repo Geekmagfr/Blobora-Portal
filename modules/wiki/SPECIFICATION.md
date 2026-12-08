@@ -41,11 +41,11 @@ Côté BookStack (documentation officielle, à revérifier sur la version instal
 - **Adresse de BookStack** (HTTPS obligatoire en production).
 - **Jeton d'API BookStack** : identifiant et secret ; secret chiffré en base (`Chiffreur`), jamais réaffiché, remplaçable ; jamais dans le journal ni les logs.
 - **Essayer la connexion** : appel en lecture (`GET /api/books?count=1` ou équivalent) ; résultat clair (joignable, jeton refusé, droits insuffisants, version de BookStack si l'API la donne).
-- **Livre cible** pour la publication (§5), choisi dans la liste renvoyée par l'API.
-- Chaque changement est journalisé ; verrouillage optimiste sur les réglages.
+- (Reporté avec WIK-04) **Livre cible** pour la publication (§5).
+- Les réglages sont des paramètres du portail (`wiki.adresse`, `wiki.jeton_id`, `wiki.jeton_secret`, `wiki.affichage`), comme ceux de la Messagerie : chaque changement est journalisé, le secret jamais (WIK-02 : pas de table ni de migration propre, donc pas de verrouillage optimiste, comme pour les autres paramètres).
 
 ### 3.3. Outils d'administration
-**Décision du 05/12/2026 : sans objet pour l'instant.** L'écran Réglages → Wiki se limite au §3.2 (avec l'état du dernier essai de connexion et de la connexion unique). Pistes écartées pour l'instant : « À faire » si BookStack est injoignable, statistiques, liste des livres.
+**Décision du 05/12/2026 : sans objet pour l'instant.** L'écran Réglages → Wiki se limite au §3.2 ; le résultat de l'essai de connexion s'affiche sur la page, sans être conservé. Pistes écartées pour l'instant : « À faire » si BookStack est injoignable, statistiques, liste des livres.
 
 ### 3.4. Espace et accueil
 **Décision du 05/12/2026 : BookStack s'affiche dans un cadre du portail, comme Talk (ADR 0028).**
