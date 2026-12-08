@@ -24,8 +24,12 @@ final class ClientHttpEnregistre implements ClientHttpInterface
 
     public function requete(string $methode, string $url, array $champs = [], array $entetes = [], int $delaiSecondes = 10): array
     {
-        // Jamais de secret dans la trace : l'en-tête d'authentification est masqué.
-        $trace = array_map(static fn (string $v): string => str_starts_with($v, 'Basic ') ? 'Basic ***' : $v, $entetes);
+        // Jamais de secret dans la trace : les en-têtes Basic et Token sont masqués.
+        $trace = array_map(static fn (string $v): string => match (true) {
+            str_starts_with($v, 'Basic ') => 'Basic ***',
+            str_starts_with($v, 'Token ') => 'Token ***',
+            default => $v,
+        }, $entetes);
         file_put_contents($this->fichier, json_encode(['url' => $url, 'methode' => strtoupper($methode), 'champs' => $champs, 'entetes' => $trace],
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);
         if (null === self::$simulateur) {
