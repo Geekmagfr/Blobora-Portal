@@ -69,3 +69,26 @@ Le mainteneur technique (Eric pour le développement de Portal) conserve la déc
 - Aucun code ni paquet mis à jour automatiquement.
 - Permissions, réauthentifications, journaux et restrictions d'accès testés.
 - La page publique ne divulgue pas rapports internes ou versions précises par défaut.
+
+
+## 8. Veille technologique et optimisation continue
+
+Le module doit aussi aider à faire évoluer Portal, pas seulement à le protéger :
+- suivre les évolutions de PHP, Composer, bases de données, Apache, standards web, navigateurs, bibliothèques et outils de build ;
+- identifier les opportunités d'amélioration de performances, sécurité, accessibilité, sobriété, maintenabilité et expérience utilisateur ;
+- maintenir un radar technologique (à surveiller, à évaluer, expérimentation, adopté, rejeté, reporté) ;
+- permettre de proposer des expérimentations ciblées, par exemple WebGPU pour des traitements graphiques ou calculs adaptés, avec détection de capacités, mesures et solution de repli ;
+- exiger une justification mesurable, une analyse de compatibilité, un coût de migration et des critères de succès avant adoption ;
+- éviter les migrations de mode et privilégier les bénéfices démontrables.
+
+## 9. Automatisation graduée
+
+L'automatisation est une capacité de première classe et configurable par catégorie de changement. Elle peut aller de la simple alerte à la création automatique de PR, puis à la fusion automatique des changements à faible risque lorsque le dépôt l'autorise explicitement.
+
+Les correctifs de sécurité urgents peuvent suivre un circuit accéléré, sans supprimer les tests, la traçabilité, la revue adaptée au risque ni les procédures de retour arrière. Les changements majeurs, migrations de données et déploiements de production exigent une approbation explicite.
+
+Les agents ne peuvent ni approuver leurs propres PR, ni supprimer ou affaiblir les contrôles CI. Toute action automatique est journalisée et réversible lorsque cela est possible.
+
+## 10. Continuité et partage de responsabilité
+
+La documentation, les workflows, les secrets et les accès nécessaires à la maintenance doivent permettre la reprise par plusieurs mainteneurs autorisés. Le système ne doit pas reposer sur la disponibilité permanente d'une personne. Les rôles humains assurent la gouvernance ; les outils et agents assurent autant que possible la veille, le triage, l'analyse et la préparation des changements.
