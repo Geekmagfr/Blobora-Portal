@@ -20,16 +20,19 @@ def load_fixture(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text())
 
 
-def assert_no_remote_refs(test: unittest.TestCase, schema: object) -> None:
+def assert_local_refs(test: unittest.TestCase, schema: object, schema_dir: Path) -> None:
+    """Allow only JSON Pointer refs or relative files present in the pinned schema bundle."""
     if isinstance(schema, dict):
         ref = schema.get("$ref")
-        if isinstance(ref, str):
-            test.assertTrue(ref.startswith("#"), f"Remote JSON Schema reference forbidden: {ref}")
+        if isinstance(ref, str) and not ref.startswith("#"):
+            target = ref.split("#", 1)[0]
+            test.assertFalse("://" in target or target.startswith("//"), f"Network schema reference forbidden: {ref}")
+            test.assertTrue((schema_dir / target).is_file(), f"Unbundled schema reference: {ref}")
         for value in schema.values():
-            assert_no_remote_refs(test, value)
+            assert_local_refs(test, value, schema_dir)
     elif isinstance(schema, list):
         for value in schema:
-            assert_no_remote_refs(test, value)
+            assert_local_refs(test, value, schema_dir)
 
 
 class SecurityContractTest(unittest.TestCase):
@@ -37,8 +40,9 @@ class SecurityContractTest(unittest.TestCase):
         Draft202012Validator.check_schema(ENVELOPE)
         Draft7Validator.check_schema(CYCLONEDX)
         Draft7Validator.check_schema(SPDX)
-        for schema in (ENVELOPE, CYCLONEDX, SPDX):
-            assert_no_remote_refs(self, schema)
+        assert_local_refs(self, ENVELOPE, CONTRACTS)
+        assert_local_refs(self, CYCLONEDX, CONTRACTS / "upstream")
+        assert_local_refs(self, SPDX, CONTRACTS / "upstream")
 
     def test_cyclonedx_fixture_is_valid_at_both_levels(self) -> None:
         report = load_fixture("valid-cyclonedx-1.6.json")
