@@ -77,6 +77,7 @@ final class AnalyseDepot
         return (int) $this->connexion->pdo()->lastInsertId();
     }
 
+    /** @param array<array-key, mixed> $valeur */
     private static function json(array $valeur): string
     {
         return json_encode($valeur, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
