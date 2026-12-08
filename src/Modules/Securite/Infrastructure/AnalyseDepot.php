@@ -25,7 +25,9 @@ final class AnalyseDepot
         return is_array($ligne) ? $ligne : null;
     }
 
-    /** @param list<string> $porteeIncluse @param list<string> $porteeExclue */
+    /** @param list<string> $porteeIncluse
+     * @param list<string> $porteeExclue
+     */
     public function creer(
         int $projetId,
         string $reportId,
