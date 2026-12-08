@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Git;
 
+use Blobora\Core\Kernel\Container;
 use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Modules\Git\Infrastructure\ConfigurationGit;
+use Blobora\Modules\Git\Infrastructure\DepotAutorise;
 
 /**
  * Gestion Git — GIT-01, première version strictement en lecture seule.
@@ -22,5 +25,11 @@ final class Module extends ModuleAbstrait
     public function matrice(): array
     {
         return Permissions::matrice();
+    }
+
+    public function services(Container $conteneur): void
+    {
+        $conteneur->definir(ConfigurationGit::class, static fn (): ConfigurationGit => ConfigurationGit::charger());
+        $conteneur->definir(DepotAutorise::class, static fn (Container $c): DepotAutorise => new DepotAutorise($c->get(ConfigurationGit::class)));
     }
 }
