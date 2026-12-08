@@ -156,6 +156,7 @@ Exemple indicatif :
   "noyau": ">=1.26 <2",
   "contrat": 1,
   "decouverte": {
+    "schema": 1,
     "categorie": "leisure",
     "sous_categorie": "slot-racing",
     "mots_cles": ["course", "circuit", "modelisme"],
@@ -192,7 +193,7 @@ Le lecteur de manifeste distingue deux niveaux :
 
 Cette séparation évite qu'une erreur de classement désactive un module métier. Aucun comportement ne doit être inventé à partir d'une métadonnée invalide.
 
-Une version de schéma de découverte devra être définie avant l'implémentation. L'ajout d'un champ facultatif ne doit pas casser les modules tiers déjà publiés. Le noyau expose la version de schéma qu'il comprend ; un module qui demande une version future inconnue reste exécutable selon son contrat de module, mais son classement n'est pas exploité.
+La version de schéma §schema§ est obligatoire dès que le bloc est présent et devra être validée avant l'implémentation. L'ajout d'un champ facultatif ne doit pas casser les modules tiers déjà publiés. Le noyau expose la version de schéma qu'il comprend ; un module qui demande une version future inconnue reste exécutable selon son contrat de module, mais son classement n'est pas exploité.
 
 ## 6. Référentiel central et modèle normalisé
 
