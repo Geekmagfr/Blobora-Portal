@@ -57,7 +57,7 @@ Chaque rapport indique date d'analyse, commit ou artefact, version de l'outil, p
 - Appels externes hors requête utilisateur, avec délais, cache, traçabilité et politique de confidentialité documentés.
 
 ## 6. Rôle du mainteneur
-Le mainteneur technique (Eric pour le développement de Portal) conserve la décision finale sur les versions cibles, montées de version, migrations, remplacements, exceptions, validation des résultats de compatibilité et publication. Les outils automatisés préparent les éléments de décision ; ils ne fusionnent ni ne déploient seuls une mise à niveau.
+La gouvernance est assurée collectivement par les mainteneurs autorisés du projet, selon les rôles et protections définis dans le dépôt. Les décisions sur les versions cibles, montées de version, migrations, remplacements, exceptions, validation des résultats de compatibilité et publication doivent pouvoir être prises par plusieurs mainteneurs habilités ; elles ne reposent pas sur une personne unique. Les outils automatisés assurent la veille, le triage, l'analyse et la préparation des changements. Leur niveau d'autonomie est défini par politique et par risque ; aucune automatisation ne contourne les protections, validations ou procédures de retour arrière.
 
 ## 7. Critères d'acceptation initiaux
 - L'administrateur consulte l'inventaire complet et la fraîcheur de chaque source.
