@@ -20,7 +20,7 @@ final class DepotAutorise
     public function resoudre(string $id): string
     {
         $cheminConfigure = $this->configuration->cheminDepot($id);
-        if (is_link($cheminConfigure) || self::contientLien($cheminConfigure)) {
+        if (is_link($cheminConfigure)) {
             throw new \RuntimeException('Le dépôt configuré n’est plus accessible de manière sûre.');
         }
         $chemin = realpath($cheminConfigure);
