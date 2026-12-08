@@ -25,11 +25,7 @@ final class ConfigurationGit
     ) {
     }
 
-    /**
-     * Charge le fichier indiqué par BLOBORA_GIT_CONFIG.
-     *
-     * @throws \RuntimeException si la configuration est absente ou non fiable
-     */
+    /** Charge le fichier indiqué par BLOBORA_GIT_CONFIG. */
     public static function charger(): self
     {
         $fichier = getenv('BLOBORA_GIT_CONFIG');
@@ -63,11 +59,7 @@ final class ConfigurationGit
         return self::depuisTableau($valeurs);
     }
 
-    /**
-     * Fabrique testable : les chemins restent soumis aux mêmes validations.
-     *
-     * @param array<string, mixed> $valeurs
-     */
+    /** @param array<string, mixed> $valeurs */
     public static function depuisTableau(array $valeurs): self
     {
         $binaire = $valeurs['git_binary'] ?? null;
@@ -116,7 +108,12 @@ final class ConfigurationGit
             if (!self::dansUneRacine($reel, $racinesReelles)) {
                 throw new \InvalidArgumentException('Un dépôt configuré sort des racines autorisées.');
             }
-            foreach ($racinesReelles as $racineAutorisee) {\n                if (self::estDans($reel, $racineAutorisee) && self::contientLienDepuis($reel, $racineAutorisee)) {\n                    throw new \\InvalidArgumentException('Le chemin du dépôt contient un lien symbolique sous une racine autorisée.');\n                }\n            }\n            $depotsValides[$id] = $reel;
+            foreach ($racinesReelles as $racineAutorisee) {
+                if (self::estDans($reel, $racineAutorisee) && self::contientLienDepuis($reel, $racineAutorisee)) {
+                    throw new \InvalidArgumentException('Le chemin du dépôt contient un lien symbolique sous une racine autorisée.');
+                }
+            }
+            $depotsValides[$id] = $reel;
         }
 
         $limites = $valeurs['execution'] ?? [];
@@ -192,11 +189,19 @@ final class ConfigurationGit
         return $chemin === $racine || str_starts_with($chemin, '/' === $racine ? '/' : $racine.'/');
     }
 
-    private static function contientLien(string $chemin): bool
+    private static function contientLienDepuis(string $chemin, string $racine): bool
     {
-        $courant = '';
-        foreach (explode('/', trim($chemin, '/')) as $segment) {
-            $courant .= '/'.$segment;
+        if ($chemin === $racine) {
+            return false;
+        }
+        $prefixe = rtrim($racine, '/') ?: '/';
+        $relatif = ltrim(substr($chemin, \strlen($prefixe)), '/');
+        $courant = $prefixe;
+        foreach (explode('/', $relatif) as $segment) {
+            if ('' === $segment) {
+                continue;
+            }
+            $courant = '/' === $courant ? $courant.$segment : $courant.'/'.$segment;
             if (is_link($courant)) {
                 return true;
             }
