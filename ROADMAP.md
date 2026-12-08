@@ -58,14 +58,14 @@ Classification unifiée des modules et applications, métadonnées déclaratives
 
 
 ### Jalon 16 — Les composants restent sûrs et compatibles
-Progression : 0/5  
+Progression : 0/7  
 Inventorier les composants tiers et runtimes, détecter les vulnérabilités et les dépréciations, suivre les compatibilités et fournir à l'administrateur une vue consolidée. Le module signale et documente ; il ne met jamais à jour le code ou les dépendances de sa propre initiative. Spécification `modules/securite/SPECIFICATION.md`.
 
 - ☐ **SEC-01** Spécification du module Sécurité et maintenance des composants
 - ☐ **SEC-02** Inventaire consolidé et génération SBOM — *Dépend de : SEC-01*
 - ☐ **SEC-03** Analyse des vulnérabilités et suivi des alertes — *Dépend de : SEC-02*
 - ☐ **SEC-04** Compatibilité PHP / runtimes et détection des API dépréciées — *Dépend de : SEC-01*
-- ☐ **SEC-05** Tableau de bord administrateur, historique et validation des mises à niveau — *Dépend de : SEC-02 à SEC-04*
+- ☐ **SEC-05** Tableau de bord administrateur, historique et validation des mises à niveau — *Dépend de : SEC-02 à SEC-04*\n- ☐ **SEC-06** Veille technologique et optimisation continue — *Dépend de : SEC-01*\n- ☐ **SEC-07** Automatisation graduée et continuité de maintenance — *Dépend de : SEC-01 à SEC-05*
 
 ## Jalons livrés
 
