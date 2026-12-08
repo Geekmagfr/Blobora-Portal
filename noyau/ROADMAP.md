@@ -23,6 +23,9 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## À placer
 
+- — **CORE-62** Spécification du contrat d'intégration des projets indépendants et logiciels tiers — *Dépend de : ID-34-01* · ADR 0053
+  Définir les frontières entre module PHP natif, projet autonome, application connectée OIDC, adaptateur et logiciel tiers ; réutiliser `module.json` et le catalogue existants ; préciser les niveaux de confiance, les responsabilités, les limites d'exécution et les critères de compatibilité. Spéc. `docs/specifications/integration-projets-externes.md`.
+
 - — **CORE-35** Spécification des personnalisations sans code, à la manière de Brindille
   Gabarits modifiables dans un langage sûr (sans PHP, réseau, écriture de fichier ni secrets) : reçus, étiquettes, courriels, pages publiques, snippets ; conservés aux mises à jour, « remettre à l'état d'origine », export et import. Critère : spécification et ADR validées (langage, périmètre, droits). ADR 0038.
 - — **CORE-36** Éditeur de gabarits dans l'interface · *Dépend de : CORE-35*
