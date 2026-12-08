@@ -13,7 +13,10 @@ final class ProjetDepot
     {
     }
 
-    /** @param list<string> $references @param list<string> $typesRapports @param array<string, mixed> $fraicheur */
+    /** @param list<string> $references
+     * @param list<string> $typesRapports
+     * @param array<string, mixed> $fraicheur
+     */
     public function creer(string $slug, string $nom, string $depot, array $references, array $typesRapports, array $fraicheur): int
     {
         $requete = $this->connexion->pdo()->prepare(
@@ -52,6 +55,7 @@ final class ProjetDepot
         return 1 === $requete->rowCount();
     }
 
+    /** @param array<array-key, mixed> $valeur */
     private static function json(array $valeur): string
     {
         return json_encode($valeur, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
