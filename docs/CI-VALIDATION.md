@@ -8,7 +8,11 @@ La CI du portail exécute les validations déterministes et reproductibles sur c
 
 ### Pull requests et branches de développement
 
-Le workflow `.github/workflows/ci.yml` comporte quatre jobs :
+Le workflow `.github/workflows/ci.yml` commence par qualifier les fichiers modifiés. Le job documentaire vérifie les liens locaux et les clôtures de blocs Markdown pour les fichiers Markdown modifiés. Les quatre jobs applicatifs ci-dessous ne s'exécutent que si au moins un fichier non documentaire a changé. En cas de PR mixte, les contrôles documentaires et applicatifs pertinents s'exécutent tous les deux.
+
+Les workflows ne filtrent pas les événements `pull_request` au niveau supérieur : la qualification interne évite de laisser un contrôle requis en attente parce que le workflow n'aurait pas démarré.
+
+Les quatre jobs applicatifs sont :
 
 | Job | Environnement | Contrôles |
 |---|---|---|

@@ -14,7 +14,70 @@ concurrency:
 
 jobs:
 
+  changes:
+    name: Qualification des changements
+    runs-on: ubuntu-latest
+    outputs:
+      app_changed: ${{ steps.classify.outputs.app_changed }}
+      docs_changed: ${{ steps.classify.outputs.docs_changed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: classify
+        name: Distinguer documentation et changements applicatifs
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+          else
+            base="${{ github.event.before }}"
+            head="${{ github.sha }}"
+          fi
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            files="$(git ls-files)"
+          else
+            files="$(git diff --name-only "$base" "$head")"
+          fi
+          app=false
+          docs=false
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            case "$file" in
+              *.md|docs/*.png|docs/*.jpg|docs/*.jpeg|docs/*.webp|docs/*.svg)
+                docs=true
+                ;;
+              *)
+                app=true
+                ;;
+            esac
+          done <<< "$files"
+          if [[ -z "$files" ]]; then app=true; fi
+          echo "app_changed=$app" >> "$GITHUB_OUTPUT"
+          echo "docs_changed=$docs" >> "$GITHUB_OUTPUT"
+
+  documentation:
+    name: Contrôles documentaires légers
+    needs: changes
+    if: needs.changes.outputs.docs_changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Vérifier les liens locaux et les blocs Markdown
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 -m py_compile tools/check_markdown_links.py
+          python3 tools/check_markdown_links.py "$BASE_SHA" "$HEAD_SHA"
+
   stack-conteneurs:
+    needs: changes
+    if: needs.changes.outputs.app_changed == 'true'
     name: Définition unique de la stack locale
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -34,6 +97,8 @@ jobs:
       - name: Valider la configuration Docker Compose
         run: docker compose config --quiet
   qualite:
+    needs: changes
+    if: needs.changes.outputs.app_changed == 'true'
     name: Tests et analyse (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -99,6 +164,8 @@ jobs:
           PORTAIL_TEST_WP: ${{ runner.temp }}/wordpress
 
   recette-nextcloud:
+    needs: changes
+    if: needs.changes.outputs.app_changed == 'true'
     name: Recette Nextcloud (OpenID Connect)
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -135,6 +202,8 @@ jobs:
         run: tail -n 50 "$RUNNER_TEMP"/recette-nextcloud/*.log "$RUNNER_TEMP"/recette-nextcloud/nextcloud-data/nextcloud.log || true
 
   plugin-wordpress:
+    needs: changes
+    if: needs.changes.outputs.app_changed == 'true'
     name: Plugin WordPress (syntaxe PHP 7.4)
     runs-on: ubuntu-latest
     timeout-minutes: 10
