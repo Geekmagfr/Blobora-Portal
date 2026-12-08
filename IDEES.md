@@ -4,30 +4,6 @@
 **Règle :** une idée n'a ni spécification ni tâche. Quand Eric la bascule en développement, elle reçoit un dossier `modules/<id>/` avec son `MODULE.md` et sa `ROADMAP.md` (tâches `<PRÉFIXE>-01`…, la première étant la spécification à valider) ; elle reste ici, marquée « → <PRÉFIXE>-01 ». Une idée écartée garde son numéro et passe à ⊘ avec la date et la raison.  
 Les agents consultent ce registre lorsque leur tâche touche aux idées, ressources ou décisions qu'il contient ; ils préservent les règles propres à Portal et proposent l'archivage des connaissances durables pertinentes.
 
-Claude ne lit ce fichier que sur demande d'Eric.
-
-
-## Gouvernance complémentaire — provenance, veille et enseignements
-
-Cette boîte à idées conserve aussi la mémoire des ressources étudiées et des enseignements utiles ; elle n'est pas uniquement un backlog de fonctionnalités. Les règles communes sont définies dans [Blobora Project Template — gouvernance des idées et connaissances](https://github.com/Geekmagfr/Blobora-Project-Template/blob/main/docs/IDEAS-AND-KNOWLEDGE.md).
-
-- Préserver les identifiants, le texte historique et les statuts existants ; ne pas renuméroter ni réécrire rétroactivement l'origine d'une idée.
-- Pour toute nouvelle entrée, distinguer la proposition initiale, les compléments, les faits vérifiés et la décision du mainteneur.
-- Indiquer l'origine lorsqu'elle est connue : mainteneur, contributeur, agent IA, co-construction, projet tiers ou expérimentation. Si elle est inconnue, le signaler plutôt que la deviner.
-- Une idée convertie reste archivée avec un lien vers sa spécification, sa roadmap, son issue ou sa PR.
-- Conserver les projets open source intéressants même s'ils ne sont pas adoptés ; documenter leur source officielle, date d'étude, licence et maintenance lorsqu'elles sont vérifiées, ainsi que l'usage envisagé ou le motif de non-adoption.
-- Les analyses détaillées et les audits de licence restent dans des fiches de recherche dédiées ; ce registre pointe vers elles au lieu de dupliquer leur contenu.
-- Les décisions et enseignements importants doivent pointer vers les ADR, spécifications ou tests qui les étayent.
-- Ne pas archiver de secrets, données personnelles ou informations de sécurité exploitables.
-
-### Veille et ressources open source
-
-Aucune fiche de ressource tierce n'est ajoutée à ce stade. Pour chaque ressource pertinente, créer une entrée identifiée et relier sa fiche d'étude détaillée si nécessaire. Ne pas inventer d'évaluation ni considérer une ressource comme validée sans vérification.
-
-### Décisions et enseignements
-
-Les décisions structurantes sont conservées dans les ADR et spécifications ; ajouter ici un résumé et un lien lorsqu'un enseignement est utile à plusieurs projets. Ne pas dupliquer les décisions déjà documentées.
-
 
 Légende : ☐ en réflexion · ☑ basculée en développement · ⊘ écartée
 
@@ -1352,3 +1328,26 @@ Le phasage ne doit pas réduire le périmètre de la vision. Les tâches seront 
 ### Décision de développement
 
 **Décision d'Eric :** basculer cette idée en développement transversal. La spécification normative et les règles communes sont portées par `Geekmagfr/Blobora-Project-Template`, et non par un module natif de Blobora Portal. L'idée reste archivée ici pour conserver son origine et son historique. Le premier livrable est la spécification API-01 ; les règles communes ne seront considérées comme adoptées qu'après revue et validation du mainteneur.
+
+---
+
+## Gouvernance complémentaire — provenance, veille et enseignements
+
+Cette boîte à idées conserve aussi la mémoire des ressources étudiées et des enseignements utiles ; elle n'est pas uniquement un backlog de fonctionnalités. Les règles communes sont définies dans [Blobora Project Template — gouvernance des idées et connaissances](https://github.com/Geekmagfr/Blobora-Project-Template/blob/main/docs/IDEAS-AND-KNOWLEDGE.md).
+
+- Préserver les identifiants, le texte historique et les statuts existants ; ne pas renuméroter ni réécrire rétroactivement l'origine d'une idée.
+- Pour toute nouvelle entrée, distinguer la proposition initiale, les compléments, les faits vérifiés et la décision du mainteneur.
+- Indiquer l'origine lorsqu'elle est connue : mainteneur, contributeur, agent IA, co-construction, projet tiers ou expérimentation. Si elle est inconnue, le signaler plutôt que la deviner.
+- Une idée convertie reste archivée avec un lien vers sa spécification, sa roadmap, son issue ou sa PR.
+- Conserver les projets open source intéressants même s'ils ne sont pas adoptés ; documenter leur source officielle, date d'étude, licence et maintenance lorsqu'elles sont vérifiées, ainsi que l'usage envisagé ou le motif de non-adoption.
+- Les analyses détaillées et les audits de licence restent dans des fiches de recherche dédiées ; ce registre pointe vers elles au lieu de dupliquer leur contenu.
+- Les décisions et enseignements importants doivent pointer vers les ADR, spécifications ou tests qui les étayent.
+- Ne pas archiver de secrets, données personnelles ou informations de sécurité exploitables.
+
+### Veille et ressources open source
+
+Aucune fiche de ressource tierce n'est ajoutée à ce stade. Pour chaque ressource pertinente, créer une entrée identifiée et relier sa fiche d'étude détaillée si nécessaire. Ne pas inventer d'évaluation ni considérer une ressource comme validée sans vérification.
+
+### Décisions et enseignements
+
+Les décisions structurantes sont conservées dans les ADR et spécifications ; ajouter ici un résumé et un lien lorsqu'un enseignement est utile à plusieurs projets. Ne pas dupliquer les décisions déjà documentées.
