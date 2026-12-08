@@ -44,10 +44,11 @@ final class AnalyseDepot
         array $porteeExclue,
         string $completude,
     ): int {
-        foreach ([$commit, $digestCorps] as $digest) {
-            if (1 !== preg_match('/^[a-f0-9]{40,64}$/Di', $digest)) {
-                throw new \InvalidArgumentException('Empreinte de commit ou de rapport invalide.');
-            }
+        if (1 !== preg_match('/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/Di', $commit)) {
+            throw new \InvalidArgumentException('Empreinte de commit invalide.');
+        }
+        if (1 !== preg_match('/^[a-f0-9]{64}$/Di', $digestCorps)) {
+            throw new \InvalidArgumentException('Le digest du corps doit être un SHA-256 hexadécimal.');
         }
         $requete = $this->connexion->pdo()->prepare(
             'INSERT INTO securite_analyses (projet_id, report_id, type_rapport, depot, reference_git, commit_sha, digest_artefact, '
