@@ -103,10 +103,25 @@ def host_compatibility(system: str | None = None, machine: str | None = None,
 
 def json_output(runner: CommandRunner, *args: str) -> Any:
     raw = runner.run(*args)
+    # Certaines versions du CLI Apple renvoient une sortie vide lorsqu'une
+    # liste (réseaux/volumes/containers) ne contient aucun élément.
+    list_commands = {
+        ("list", "--all", "--format", "json"),
+        ("network", "list", "--format", "json"),
+        ("volume", "list", "--format", "json"),
+    }
+    if not raw.strip() and args in list_commands:
+        return []
     try:
         return json.loads(raw)
     except json.JSONDecodeError as error:
-        raise ProviderError("Apple Container n'a pas retourné un JSON valide.") from error
+        command = "container " + " ".join(args)
+        excerpt = raw.strip()[-500:] or "<sortie vide>"
+        raise ProviderError(
+            f"Sortie JSON invalide pour « {command} » "
+            f"(ligne {error.lineno}, colonne {error.colno}). "
+            f"Extrait : {excerpt}"
+        ) from error
 
 
 def records(value: Any) -> list[dict[str, Any]]:
@@ -125,7 +140,9 @@ def find_record(items: list[dict[str, Any]], name: str) -> dict[str, Any] | None
         if item.get("id") == name or item.get("name") == name:
             return item
         config = item.get("configuration")
-        if isinstance(config, dict) and config.get("name") == name:
+        if isinstance(config, dict) and (
+            config.get("name") == name or config.get("id") == name
+        ):
             return item
     return None
 
@@ -230,6 +247,8 @@ class AppleContainerProvider:
 
     def _container_state(self, record: dict[str, Any]) -> str:
         state = record.get("state", "")
+        if not state and isinstance(record.get("status"), dict):
+            state = record["status"].get("state", "")
         if isinstance(state, dict):
             state = state.get("status", "")
         return str(state).lower()
@@ -481,7 +500,7 @@ def main() -> int:
         return 0
     except ProviderError as error:
         print(f"ERREUR — {error}", file=sys.stderr)
-        print("Pour une stack locale multiplateforme, utiliser Docker Compose.", file=sys.stderr)
+        print("Aucune bascule vers Docker Compose n'a été effectuée.", file=sys.stderr)
         return 2
 
 
