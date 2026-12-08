@@ -1,18 +1,21 @@
 # Module Sécurité et maintenance des composants — Roadmap
 
 ## SEC-01 — Spécification et architecture
-- [ ] Définir le périmètre, les exclusions et les frontières entre dépôts, CI, ingestion et module.
-- [ ] Définir l'enveloppe versionnée, les types de rapports, les formats acceptés et les métadonnées de provenance.
-- [ ] Définir l'authentification machine, les permissions, la confidentialité et la journalisation.
-- [ ] Définir fraîcheur, couverture, états inconnus, sévérité, déduplication et cycle de traitement.
-- [ ] Définir les matrices de compatibilité, le suivi des dépréciations et la gouvernance collective.
-- [ ] Faire relire et valider la spécification et l'ADR 0053 avant toute implémentation.
+- [x] Définir le périmètre, les exclusions et les frontières entre dépôts, CI, ingestion et module.
+- [x] Définir l'enveloppe versionnée, les types de rapports, les formats acceptés et les métadonnées de provenance.
+- [x] Définir l'authentification machine, les permissions, la confidentialité et la journalisation.
+- [x] Définir fraîcheur, couverture, états inconnus, sévérité, déduplication et cycle de traitement.
+- [x] Définir les matrices de compatibilité, le suivi des dépréciations et la gouvernance collective.
+- [x] Faire relire et valider la spécification et l'ADR 0053 avant toute implémentation.
 
 ## SEC-02 — Inventaire et SBOM
-- [ ] Consolider manifestes, lockfile et composants embarqués identifiables.
-- [ ] Importer et historiser les SBOM CycloneDX/SPDX.
-- [ ] Relier les composants à leurs modules consommateurs et licences.
-- [ ] Alimenter les crédits publics sans exposer les détails internes.
+- [◐] Définir l'enregistrement des projets, références autorisées et identités d'ingestion limitées.
+- [◐] Définir le contrat d'enveloppe v1 et les formats CycloneDX JSON 1.6 / SPDX JSON 2.3.
+- [◐] Définir les limites, la validation, l'idempotence et les réponses HTTP.
+- [◐] Définir le modèle de persistance des analyses, composants, relations et licences.
+- [◐] Définir l'association traçable des composants aux modules consommateurs.
+- [◐] Définir la sélection humaine des crédits publics et la séparation avec l'inventaire interne.
+- [ ] Faire relire SEC-02 et l'ADR 0054 avant implémentation.
 
 ## SEC-03 — Vulnérabilités
 - [ ] Importer les rapports d'audit et avis de vulnérabilité.

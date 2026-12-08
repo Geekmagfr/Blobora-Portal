@@ -1,6 +1,6 @@
 # ADR 0053 — Rapports de sécurité produits par la CI et ingérés par Portal
 
-- **Statut :** proposé, soumis à validation dans SEC-01
+- **Statut :** accepté après revue de SEC-01
 - **Date :** 8 décembre 2026
 - **Spécification :** `modules/securite/SPECIFICATION.md`
 - **Origine :** jalon 16 — Sécurité et maintenance des composants
