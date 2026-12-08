@@ -1,7 +1,8 @@
 # ADR 0045 — Modules réservés à certains environnements
 
-- **Statut :** proposé (phase 63, décisions d'Eric du 04/12/2026)
-- **Date :** 4 décembre 2026
+- **Statut :** accepté et livré dans le noyau 1.26.0
+- **Décision :** 4 décembre 2026
+- **Livraison :** phase 64, version 1.26.0 (5 décembre 2026)
 - **Spécification :** `docs/specifications/catalogue-blobora.md` §3
 
 ## Contexte
@@ -32,3 +33,16 @@ Option 3.
 - Un outil de mainteneur peut être livré comme un module ordinaire sans risque pour les portails réels.
 - Le contrat de module ne change pas : c'est un champ facultatif du manifeste.
 - Une commande isolée qui doit être refusée en production garde son propre contrôle : la règle porte sur le module entier.
+
+## Réalisation et vérification
+
+La fonctionnalité est incluse dans le noyau **1.26.0**, publié le 5 décembre 2026. Le registre applique l'environnement du portail avant l'activation des modules, et le filtrage est effectué avant l'enregistrement des routes et services. Les modules réservés sont également refusés à l'installation.
+
+Les tests couvrent notamment :
+- le parsing et la validation du champ `environnements` ;
+- le refus d'activation en production et le maintien des modules autorisés ;
+- l'absence de routes enregistrées pour un module réservé ;
+- la propagation de l'indisponibilité aux modules dépendants ;
+- le refus d'installation en production et l'acceptation dans un environnement autorisé.
+
+Références de code : `src/Core/Kernel/Module/ModuleRegistry.php`, `src/Core/Kernel/Kernel.php`, `tests/Unit/Kernel/EnvironnementsModulesTest.php`, `tests/Integration/Noyau/EnvironnementsEtRevueTest.php`.
