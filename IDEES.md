@@ -1,6 +1,6 @@
 # IDEES.md — Boîte à idées
 
-**Statut :** en réflexion (4/34 idées basculées en développement)  
+**Statut :** en réflexion (5/34 idées basculées en développement)  
 **Règle :** une idée n'a ni spécification ni tâche. Quand Eric la bascule en développement, elle reçoit un dossier `modules/<id>/` avec son `MODULE.md` et sa `ROADMAP.md` (tâches `<PRÉFIXE>-01`…, la première étant la spécification à valider) ; elle reste ici, marquée « → <PRÉFIXE>-01 ». Une idée écartée garde son numéro et passe à ⊘ avec la date et la raison.  
 Claude ne lit ce fichier que sur demande d'Eric.
 
@@ -77,7 +77,7 @@ Origine : idées notées par Eric le 05/12/2026 pour un usage **portail de famil
 ## Jalon d'idées 10 — Écosystème d'applications et découverte
 *Faire évoluer Blobora Portal d'un portail de modules vers une plateforme d'applications cohérente, capable d'organiser des modules de natures très différentes (administration informatique, jeux, vie quotidienne, domotique, services en ligne, périphériques connectés), sans imposer une classification rigide ni confondre leur fonction avec leur mode de fonctionnement.*
 
-- ☐ **ID-34 — Classification unifiée des applications, boutique et menu Desktop** — Définir un système commun de métadonnées déclarées par chaque module et exploité par le noyau Portal pour les fiches descriptives, la boutique de téléchargement, le futur mode Desktop et les interfaces futures.
+- ☑ **ID-34 — Classification unifiée des applications, boutique et menu Desktop** — Définir un système commun de métadonnées déclarées par chaque module et exploité par le noyau Portal pour les fiches descriptives, la boutique de téléchargement, le futur mode Desktop et les interfaces futures. → ID-34-01
 
 ### Objectifs et principes
 

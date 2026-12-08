@@ -18,10 +18,12 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Messagerie** | [`modules/messagerie/`](modules/messagerie/ROADMAP.md) | `src/Modules/Messagerie/` | `MSG` | Stable | 3/3 |
 | **Aide** | [`modules/aide/`](modules/aide/ROADMAP.md) | `src/Modules/Aide/` | `AID` | Stable, lots 2 et 3 à placer | 1/3 |
 | **Vestiaire des enfants** | [`modules/vestiaire_enfants/`](modules/vestiaire_enfants/ROADMAP.md) | `src/Modules/Vestiaire_enfants/` | `VDE` | Stable | 2/2 |
-| **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | En cours (GIT-01) | 0/3 |\n| **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/CatalogueBlobora/` (à créer) | `CTL` | Planifié (jalon 14) | 0/2 |
+| **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | En cours (GIT-01) | 0/3 |
+| **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/CatalogueBlobora/` (à créer) | `CTL` | Planifié (jalon 14) | 0/2 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` (à créer) | `WIK` | Spécifié (WIK-02 planifiée) | 1/4 |
-| **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 4/33 basculées |
+| **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 5/34 basculées |
+| **Classification et découverte des applications** | [`modules/id-34/`](modules/id-34/ROADMAP.md) | Noyau, manifestes, catalogue, Workspace | `ID-34` | Spécification en cours | 0/1 |
 
 ---
 
@@ -35,6 +37,7 @@ Quand les courriels sont actifs, chacun peut recevoir un lien pour choisir un no
 - ☐ **CORE-43** Mot de passe oublié — *Dépend de : CORE-42 ☑*
 - ☐ **CORE-44** Invitations — *Dépend de : CORE-43*
 
+
 ### Jalon 14 — Le catalogue se gère depuis le portail
 Progression : 2/4  
 Module **Gestion du catalogue**, non distribué et indisponible en production : publier et renouveler le catalogue officiel depuis le Blobora local du mainteneur, contresigner les modules d'autres auteurs (« Vérifié par Blobora »). Spéc. `docs/specifications/catalogue-blobora.md`, ADR 0045–0047.
@@ -43,6 +46,12 @@ Module **Gestion du catalogue**, non distribué et indisponible en production : 
 - ☑ **CORE-46** Modules réservés à certains environnements, revue Blobora, versions retirées (1.26.0)
 - ☐ **CTL-01** Module Gestion du catalogue 1.0.0 — *Dépend de : CORE-46 ☑*
 - ☐ **CTL-02** Revue de modules d'autres auteurs — *Dépend de : CTL-01*
+
+### Jalon 15 — Les applications se découvrent et s'organisent
+Progression : 0/1  
+Classification unifiée des modules et applications, métadonnées déclaratives, service central de découverte, filtres de la boutique et alimentation du Desktop Workspace. Spécification `modules/id-34/SPECIFICATION.md`, ADR 0052 proposée.
+
+- ◐ **ID-34-01** Spécification d'architecture : classification et découverte des applications — `id-34-01-specification-classification`
 
 ---
 
