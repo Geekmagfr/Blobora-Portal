@@ -170,3 +170,15 @@ Avant d'ouvrir la pull request d'une phase, vérifier et cocher dans la PR :
 ## 15. Signalement d'une vulnérabilité
 
 Écrire au mainteneur via les *Security Advisories* du dépôt GitHub (`Geekmagfr/Blobora-Portal`) plutôt que par une issue publique. Un correctif est publié avant la divulgation.
+
+
+## 16. Module Sécurité et maintenance des composants (jalon 16)
+
+- Inventaire détaillé et rapports de vulnérabilités accessibles uniquement à l'administrateur par des permissions dédiées ; aucun détail de vulnérabilité ou de version exacte dans les pages publiques par défaut.
+- Analyses exécutées en CI ou dans un environnement de maintenance contrôlé. Portal importe des rapports horodatés, liés à un commit/artefact, avec version de l'outil, périmètre et limites de couverture.
+- Rapports absents, échoués, périmés ou incomplets jamais interprétés comme « aucun problème ».
+- Le module ne lance pas de commandes arbitraires, n'exécute pas de mise à jour Composer, ne télécharge pas de paquet et ne modifie pas le code ou le runtime en production.
+- Montées de version, migrations, changements majeurs et exceptions décidés et validés par le mainteneur ; la CI fournit les preuves de compatibilité et de non-régression.
+- Pour PHP : matrice des versions supportées et cible, analyse des appels dépréciés/retirés, localisation et suivi des corrections avant retrait du support.
+- Actions administratives et décisions de risque journalisées ; réauthentification pour les actions sensibles.
+- La page publique « À propos » expose crédits, licences et notices nécessaires, pas l'inventaire opérationnel ni les rapports détaillés.
