@@ -21,7 +21,8 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | En cours (GIT-01) | 0/3 |\n| **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/CatalogueBlobora/` (à créer) | `CTL` | Planifié (jalon 14) | 0/2 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` (à créer) | `WIK` | Spécifié (WIK-02 planifiée) | 1/4 |
-| **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 4/33 basculées |
+| **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 5/34 basculées |
+| **Classification et découverte des applications** | [`modules/id-34/`](modules/id-34/ROADMAP.md) | Noyau, manifestes, catalogue, Workspace | `ID-34` | Spécification en cours | 0/1 |
 
 ---
 
@@ -34,6 +35,13 @@ Quand les courriels sont actifs, chacun peut recevoir un lien pour choisir un no
 - ☑ **CORE-42** Spécification
 - ☐ **CORE-43** Mot de passe oublié — *Dépend de : CORE-42 ☑*
 - ☐ **CORE-44** Invitations — *Dépend de : CORE-43*
+
+
+### Jalon 15 — Les applications se découvrent et s'organisent
+Progression : 0/1  
+Classification unifiée des modules et applications, métadonnées déclaratives, service central de découverte, filtres de la boutique et alimentation du Desktop Workspace. Spécification `modules/id-34/SPECIFICATION.md`, ADR 0052 proposée.
+
+- ◐ **ID-34-01** Spécification d'architecture : classification et découverte des applications — `id-34-01-specification-classification`
 
 ### Jalon 14 — Le catalogue se gère depuis le portail
 Progression : 2/4  
