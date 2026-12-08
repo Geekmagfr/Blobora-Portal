@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### ID-34-01 — Classification et découverte des applications (spécification en cours)
+- L'idée ID-34 est basculée en développement après son archivage intégral dans `IDEES.md` (PR #96, fusionnée).
+- Création du dossier de pilotage `modules/id-34/`, de la spécification d'architecture et de l'ADR 0052 proposée.
+- La spécification articule le futur contrat de métadonnées avec le manifeste existant, le catalogue signé et Blobora Workspace ; aucune implémentation n'est incluse.
+
 ### WIK-01 — Module Wiki (BookStack) : bascule et spécification (documentation)
 - Les idées ID-20 à ID-23 (jalon d'idées 7, connecteur BookStack) deviennent le module **Wiki** (`wiki`, préfixe `WIK`) : `modules/wiki/MODULE.md`, `ROADMAP.md` (WIK-01 à WIK-04) et brouillon de `SPECIFICATION.md` (réglages, connexion unique par le fournisseur d'identité du portail, interactions avec `remplissage-auto/`, questions ouvertes).
 - `modules/wiki/remplissage-auto/` exclu des archives de distribution (`.gitattributes`) : licence non décidée, documents tiers non redistribuables.
