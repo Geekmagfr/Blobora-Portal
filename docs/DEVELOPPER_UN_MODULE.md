@@ -66,7 +66,6 @@ Le manifeste se lit **sans exécuter le code** du module. La page Modules, le ca
 | `liens` | non | `site`, `depot`, `signaler`, `documentation` ; adresses `https://` |
 | `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 47) |
 | `services_externes` | non | services contactés (`"Paheko"`, `"Nextcloud Talk"`), pour la transparence et `PRIVACY.md` |
-| `composants` | non | logiciels tiers que le module embarque ou utilise hors de Composer (script, outil du système, bibliothèque C) : `[{"nom": "OpenSSH", "licence": "BSD", "url": "https://www.openssh.com", "usage": "…", "version": "facultative"}]`. Crédités dans **À propos** tant que le module est actif (les bibliothèques Composer le sont automatiquement). Exige `noyau` ≥ 1.27 |
 | `effets` | non | effets hors du portail que le module produit : `courriel`, `service_externe`, `document_officiel`, `indexation_publique`, `publication_catalogue` (§8). Affichés dans le panneau Détails ; ne donnent aucun droit. Exige `noyau` ≥ 1.25 (≥ 1.26 pour `publication_catalogue`) |
 | `environnements` | non | environnements où le module a le droit d'exister : liste non vide parmi `production`, `preproduction`, `recette`, `qualification`, `developpement` (§8). Absent : tous. Exige `noyau` ≥ 1.26 |
 | `distribue` | non | `false` : module officiel sans archive ni entrée au catalogue publié (outil du mainteneur). Refusé pour un module d'un autre auteur. Exige `noyau` ≥ 1.26 |
@@ -103,6 +102,31 @@ final class Module extends ModuleAbstrait
 - **Rôles** dans `matrice()` : `lecteur`, `contributeur`, `gestionnaire`, `admin` (`contributeur` s'appelait `benevole` avant la version 1.15 du noyau). Dans vos textes, ne nommez pas le rôle en dur : écrivez `[[Contributeur]]`, `[[contributeur:pluriel]]`, `[[personne:un]]`… Le portail affiche le mot en vigueur (« Contributeur », « Bénévole », ou celui choisi par l'administrateur).
 - Le contrat ne passe à `2` qu'en cas de rupture réelle. Le noyau annonce les contrats qu'il accepte (`Manifeste::CONTRATS_ACCEPTES`).
 - Règles d'architecture (`CLAUDE.md §3`) : vos tables uniquement (préfixe `<id>_`), jamais celles d'un autre composant. Passez par les services du noyau (`TiersService`, `JournalWriter`, `FichierService`…). Vérifiez chaque permission côté serveur. Toute écriture produit sa ligne de journal dans la même transaction.
+
+### Relier une application par la connexion unique (profil d'application, ADR 0049)
+
+Si votre module relie une application qui se connecte avec le compte du portail (OpenID Connect), déclarez son **profil** ; le noyau garde tout ce qui touche à la sécurité :
+
+```php
+use Blobora\Core\Domain\Identite\FormatGroupes;
+use Blobora\Core\Domain\Identite\ProfilApplication;
+
+public function profilsApplications(): array
+{
+    return [new ProfilApplication(
+        code: 'parrainage.forum',                  // préfixé par l'identifiant du module
+        libelle: 'parrainage.forum.nom',           // clés de traduction
+        description: 'parrainage.forum.description',
+        cheminRetour: '/oauth/callback',           // ajouté à l'adresse de l'application
+        portees: ['openid', 'profile', 'groups'],  // parmi openid, profile, email, groups
+        formatGroupes: FormatGroupes::Noms,        // ou Objets (format Nextcloud, par défaut)
+        cheminDeconnexion: null,                   // null : l'application ne gère pas la déconnexion back-channel
+        configuration: "ISSUER={emetteur}\nCLIENT_ID={client_id}\nCLIENT_SECRET={secret}",
+    )];
+}
+```
+
+Pour proposer la création, envoyez l'administrateur sur `/admin/applications/proposee?profil=parrainage.forum&adresse=<adresse de l'application>&retour=/admin/parrainage`. Le noyau récapitule ce qui sera créé, attend sa validation, affiche une seule fois le secret et la configuration remplie ; votre code ne voit jamais le secret. Si votre module est désactivé, l'application garde sa connexion avec le profil par défaut.
 
 ## 4 bis. Parler à un autre module
 

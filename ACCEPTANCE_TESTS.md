@@ -507,6 +507,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | WIK-02.4 | Aide présente ; `composer test`, `composer analyse` verts (`ContenuAideTest` couvre `aide:verifier`) | AUTO |
 | WIK-02.5 | VPS : BookStack affiché dans le portail, essai de connexion réussi avec un vrai jeton | VPS |
 
+## CORE-53 — Profils d'application connectée fournis par les modules (ADR 0049)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-53.1 | Sans profil : jetons et `userinfo` identiques à avant, groupes en objets (`ProfilsApplicationsTest::testGroupesAuFormatDuProfilEtModuleDesactive`, `FournisseurIdentiteTest`) | AUTO |
+| CORE-53.2 | Profil `noms` : `groups` en liste de noms dans le jeton d'identité et `userinfo` | AUTO |
+| CORE-53.3 | Application proposée : récapitulatif, rien de créé avant validation, profil introuvable ou mal déclaré → 404, retour local seulement, secret et configuration affichés une fois (création et renouvellement), origine et profil enregistrés, journal sans secret ; réservé à l'administrateur (`testRecapitulatifPuisCreationValideeParLAdministrateur`, `testReserveALAdministrateur`, `ProfilApplicationTest`) | AUTO |
+| CORE-53.4 | Module d'origine désactivé : connexion maintenue, profil par défaut, « Profil indisponible » dans la liste | AUTO |
+| CORE-53.5 | `composer test`, `composer analyse` verts | AUTO |
+
 ## Critères transversaux (toutes tâches)
 
 | # | Critère | Vérif. |

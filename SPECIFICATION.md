@@ -477,6 +477,7 @@ Le portail peut servir de **fournisseur d'identité OpenID Connect** à des appl
 - **Informations transmises** : identifiant opaque et stable par application (jamais le numéro interne ni l'identifiant de connexion), nom affiché, adresse e-mail si le compte en a une, groupes (§17.2). Rien d'autre.
 - **Fin d'accès** : désactiver un compte, lui retirer un rôle autorisé, fermer ses sessions ou l'anonymiser **prévient chaque application** (déconnexion back-channel) et refuse toute nouvelle connexion. Les comptes créés dans l'application restent sous la responsabilité de son administrateur.
 - **Pas de consentement à l'écran** : les applications sont déclarées par l'administrateur, elles font partie de l'association.
+- **Application proposée par un module** (CORE-53, ADR 0049) : un module (Wiki pour BookStack…) déclare le profil de l'application qu'il relie et peut en proposer la création ; l'administrateur voit d'abord ce qui sera créé (adresses, informations transmises, forme des groupes, déconnexion gérée ou non), valide, puis reçoit une seule fois le secret et la configuration à recopier. L'application porte la mention « Créée par le module … » ; si ce module est désactivé, la connexion continue avec le comportement par défaut et la liste affiche « Profil indisponible ».
 - Exige le **HTTPS**. L'installation génère la clé de signature ; « Renouveler la clé » garde l'ancienne publiée le temps que les jetons en cours expirent.
 
 ### 17.2. Groupes (jalon 5)

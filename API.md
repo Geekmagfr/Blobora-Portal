@@ -118,7 +118,7 @@ Pour les **applications connectées** déclarées par un administrateur (Paramè
 | `POST /oidc/jeton` | Échange du code (`client_secret_basic` ou `client_secret_post`, `code_verifier`) → `access_token` (10 min), `id_token` ; pas de `refresh_token` |
 | `GET` ou `POST /oidc/utilisateur` | `Authorization: Bearer <access_token>` → `sub`, `name`, `email`, `email_verified` (toujours `false`), `groups` selon les portées |
 
-Portée `groups` (phase 25) : revendication `groups` = liste de `{"gid": "role-benevole" | "groupe-<id>", "displayName": "<préfixe><nom>"}`, dans le jeton d'identité et `userinfo`. **Déconnexion back-channel** (`backchannel_logout_supported`) : le portail envoie `logout_token` en POST à l'adresse de déconnexion déclarée pour l'application (OpenID Connect Back-Channel Logout 1.0, par `sub`, sans `sid`).
+Portée `groups` (phase 25) : revendication `groups` = liste de `{"gid": "role-benevole" | "groupe-<id>", "displayName": "<préfixe><nom>"}`, dans le jeton d'identité et `userinfo`. Pour une application créée avec un **profil** de module au format `noms` (ADR 0049, CORE-53), la même revendication est la liste des seuls `displayName` (`["LET — Contributeurs", …]`), attendue par BookStack et la plupart des applications. **Déconnexion back-channel** (`backchannel_logout_supported`) : le portail envoie `logout_token` en POST à l'adresse de déconnexion déclarée pour l'application (OpenID Connect Back-Channel Logout 1.0, par `sub`, sans `sid`).
 
 Le `sub` est propre à chaque application : deux applications ne peuvent pas recouper leurs comptes. Erreurs au format OAuth 2 (`invalid_request`, `invalid_grant`, `invalid_client`, `invalid_scope`, `login_required`).
 

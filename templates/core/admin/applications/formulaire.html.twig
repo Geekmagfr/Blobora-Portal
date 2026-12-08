@@ -8,6 +8,12 @@
 {% for role in roles %}{% set options_roles = options_roles|merge([{valeur: role, libelle: 'core.roles.' ~ role}]) %}{% endfor %}
 <p><a href="/admin/applications">← {{ t('core.applications.retour_liste') }}</a></p>
 <h1>{{ titre }}</h1>
+{% if application and application.moduleOrigine %}
+    <p class="note">{{ t('core.applications.origine', {module: t(application.moduleOrigine ~ '.module.nom')}) }}{% if profil %} {{ t(profil.description) }}{% endif %}</p>
+{% endif %}
+{% if etat_profil == 'indisponible' %}
+    <div class="alerte alerte--alerte" role="status">{{ t('core.applications.profil_indisponible') }}</div>
+{% endif %}
 {% if erreurs.version is defined %}
     <div class="alerte alerte--erreur" role="alert">{{ t(erreurs.version) }}</div>
 {% endif %}

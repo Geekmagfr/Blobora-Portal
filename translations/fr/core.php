@@ -1672,9 +1672,33 @@ return [
         'enregistree' => 'Application enregistrée.',
         'etats' => [
             'suspendue' => 'Suspendue',
+            'profil_indisponible' => 'Profil indisponible',
         ],
         'nouvelle' => [
             'titre' => 'Nouvelle application connectée',
+        ],
+        'origine' => 'Créée par le module {module}.',
+        'profil_indisponible' => 'Le module qui a créé cette application n\'est plus actif : la connexion continue avec le comportement par défaut (groupes au format Nextcloud). Réactivez le module pour retrouver ses réglages.',
+        'formats_groupes' => [
+            'objets' => 'Identifiant et nom de chaque groupe (format Nextcloud)',
+            'noms' => 'Nom de chaque groupe',
+        ],
+        'proposee' => [
+            'titre' => 'Connexion unique à {application}',
+            'retour' => 'Retour',
+            'annonce' => 'Le module {module} propose de créer cette application connectée. Rien n\'est créé avant votre validation.',
+            'ce_qui_sera_cree' => 'Ce qui sera créé',
+            'selon_adresse' => 'Calculée d\'après l\'adresse de l\'application.',
+            'deconnexion_non_geree' => 'Non gérée par cette application : une session déjà ouverte y reste valable jusqu\'à son expiration.',
+            'portees' => 'Informations demandées',
+            'groupes' => 'Groupes transmis',
+            'origine' => 'Proposée par le module',
+            'adresse' => 'Adresse de l\'application',
+            'adresse_aide' => 'Par exemple https://wiki.exemple.fr. Les adresses de retour en sont déduites.',
+            'creer' => 'Créer l\'application',
+            'erreurs' => [
+                'adresse' => 'Adresse invalide : elle doit être complète, en https (http admis hors production), sans paramètres.',
+            ],
         ],
         'champs' => [
             'nom' => 'Nom',
@@ -1714,6 +1738,7 @@ return [
             'renouvele' => 'Nouveau secret',
             'une_fois' => 'Recopiez maintenant le secret dans l\'application : il ne sera plus jamais affiché. En cas de perte, renouvelez-le.',
             'nextcloud' => 'Dans Nextcloud : Paramètres d\'administration → OpenID Connect → Enregistrer un fournisseur, avec ces trois valeurs.',
+            'configuration' => 'À recopier dans la configuration de {application}',
         ],
         'renouveler' => [
             'titre' => 'Renouveler le secret',
