@@ -17,6 +17,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - **Noyau 1.27.0** : `ClientHttpInterface::envoyer()` (requête HTTPS quelconque, corps lu dans un fichier) pour les dépôts sur GitHub ; image Docker de développement avec `openssh-client`.
 - Migration `catalogue_blobora/0001_operations`. Aide du module : présentation, suivre et renouveler, publier une version, clés et accès.
 
+### WIK-02 — Module Wiki 1.0.0 (noyau 1.27.0)
+- Nouveau module officiel **Wiki** (`wiki`) : relie le portail à un wiki **BookStack** installé à part.
+- Page **Wiki** (`/wiki`, à partir de Contributeur) : BookStack affiché dans le portail, comme Talk, avec lien de secours « Ouvrir le wiki dans un nouvel onglet » ; ou ouverture à la place de la page, au choix de l'administrateur. Seule l'origine de BookStack est admise dans le cadre (CSP `frame-src`). Tuile sur l'accueil et action rapide.
+- **Administration › Wiki** : adresse de BookStack, jeton d'API (secret chiffré, jamais réaffiché ni journalisé ; laissé vide = conservé ; « Retirer le jeton »), mode d'affichage, **Essayer la connexion** (lecture de la liste des livres, messages pour jeton refusé, permission manquante, adresse injoignable ou qui n'est pas BookStack), ligne `ALLOWED_IFRAME_HOSTS` à recopier dans le `.env` de BookStack. Appels réels dans tous les environnements.
+- Noyau 1.27.0 : `wiki` rejoint les identifiants réservés ; classe CSS neutre `cadre-integre` pour une application affichée dans le portail ; la trace des requêtes de test masque aussi l'en-tête `Token`.
+- Aide : Ouvrir le wiki, Régler le wiki, Présentation du module. `DATABASE.md` (paramètres du module), `modules/wiki/MODULE.md`.
+- Version : noyau 1.27.0, Wiki 1.0.0.
+
 ### ID-34-01 — Classification et découverte des applications (spécification en cours)
 - L'idée ID-34 est basculée en développement après son archivage intégral dans `IDEES.md` (PR #96, fusionnée).
 - Création du dossier de pilotage `modules/id-34/`, de la spécification d'architecture et de l'ADR 0052 proposée.
