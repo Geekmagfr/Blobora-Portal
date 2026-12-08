@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Blobora\\Modules\\Securite\\Infrastructure;
+namespace Blobora\Modules\Securite\Infrastructure;
 
-use Blobora\\Core\\Infrastructure\\Persistence\\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /** Accès PDO aux projets suivis par le module Sécurité. */
 final class ProjetDepot
