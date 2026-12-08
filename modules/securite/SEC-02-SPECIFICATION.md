@@ -221,7 +221,7 @@ Les obligations de notices et licences restent respectées indépendamment de la
 
 ## 12. Réponses HTTP et erreurs
 
-- `202 Accepted` : rapport validé et pris en charge (ou `201 Created` si le traitement est synchrone ; le choix sera unique dans le contrat final).
+- `201 Created` : rapport validé, normalisé et enregistré de manière synchrone. La réponse de succès n'est émise qu'après validation et persistance complètes. Si les mesures imposent un traitement asynchrone, il fera l'objet d'une évolution contractuelle dédiée avec stockage temporaire privé et état de traitement.
 - `200 OK` : répétition idempotente du même rapport.
 - `400 Bad Request` : JSON/enveloppe malformé.
 - `401 Unauthorized` : jeton absent ou invalide.
