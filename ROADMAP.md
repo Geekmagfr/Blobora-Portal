@@ -18,7 +18,8 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Messagerie** | [`modules/messagerie/`](modules/messagerie/ROADMAP.md) | `src/Modules/Messagerie/` | `MSG` | Stable | 3/3 |
 | **Aide** | [`modules/aide/`](modules/aide/ROADMAP.md) | `src/Modules/Aide/` | `AID` | Stable, lots 2 et 3 à placer | 1/3 |
 | **Vestiaire des enfants** | [`modules/vestiaire_enfants/`](modules/vestiaire_enfants/ROADMAP.md) | `src/Modules/Vestiaire_enfants/` | `VDE` | Stable | 2/2 |
-| **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | En cours (GIT-01) | 0/3 |\n| **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/CatalogueBlobora/` (à créer) | `CTL` | Planifié (jalon 14) | 0/2 |
+| **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | En cours (GIT-01) | 0/3 |
+| **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/CatalogueBlobora/` (à créer) | `CTL` | Planifié (jalon 14) | 0/2 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` (à créer) | `WIK` | Spécifié (WIK-02 planifiée) | 1/4 |
 | **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 5/34 basculées |
