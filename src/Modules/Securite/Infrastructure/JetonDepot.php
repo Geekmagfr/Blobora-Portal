@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Blobora\\Modules\\Securite\\Infrastructure;
+namespace Blobora\Modules\Securite\Infrastructure;
 
-use Blobora\\Core\\Infrastructure\\Persistence\\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /** Persiste exclusivement l'empreinte d'un jeton machine, jamais le secret. */
 final class JetonDepot
@@ -14,10 +14,10 @@ final class JetonDepot
     }
 
     /** @param list<string> $portees @param list<string>|null $references */
-    public function creer(int $projetId, string $identifiantPublic, string $empreinteSha256, string $libelle, array $portees, ?array $references = null, ?\\DateTimeImmutable $expireLe = null): int
+    public function creer(int $projetId, string $identifiantPublic, string $empreinteSha256, string $libelle, array $portees, ?array $references = null, ?\DateTimeImmutable $expireLe = null): int
     {
         if (1 !== preg_match('/^[a-f0-9]{64}$/D', $empreinteSha256)) {
-            throw new \\InvalidArgumentException('Une empreinte SHA-256 hexadécimale est requise ; le secret en clair ne doit jamais être persisté.');
+            throw new \InvalidArgumentException('Une empreinte SHA-256 hexadécimale est requise ; le secret en clair ne doit jamais être persisté.');
         }
         $requete = $this->connexion->pdo()->prepare(
             'INSERT INTO securite_jetons (projet_id, identifiant_public, empreinte_sha256, libelle, portees, references_autorisees, expire_le) '
@@ -30,7 +30,7 @@ final class JetonDepot
             'libelle' => $libelle,
             'portees' => self::json($portees),
             'references' => null === $references ? null : self::json($references),
-            'expire' => $expireLe?->setTimezone(new \\DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+            'expire' => $expireLe?->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
         ]);
 
         return (int) $this->connexion->pdo()->lastInsertId();
