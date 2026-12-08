@@ -13,7 +13,7 @@ Ce répertoire contient le contrat d'enveloppe Blobora Security Report v1 et les
 
 | Format | Fichier | Source amont | Référence |
 |---|---|---|---|
-| CycloneDX JSON 1.6 | `upstream/cyclonedx-bom-1.6.schema.json` | [CycloneDX specification](https://github.com/CycloneDX/specification) | `schema/bom-1.6.schema.json` |
+| CycloneDX JSON 1.6 | `upstream/cyclonedx-bom-1.6.schema.json` | [CycloneDX specification](https://github.com/CycloneDX/specification) | `schema/bom-1.6.schema.json` (commit `0bd48c88d1b1877c7a3536252e06893850763190`) |
 | SPDX JSON 2.3 | `upstream/spdx-2.3.schema.json` | [SPDX specification](https://github.com/spdx/spdx-spec) | tag `v2.3`, `schemas/spdx-schema.json` |
 
 Les fichiers amont sont conservés dans le dépôt afin que la validation soit reproductible et ne dépende jamais d'un service externe. CycloneDX utilise uniquement des références JSON Pointer internes dans ce schéma ; SPDX 2.3 ne déclare pas de référence `$ref`. Toute mise à jour des schémas exige une revue dédiée, la mise à jour de la provenance et des fixtures.
