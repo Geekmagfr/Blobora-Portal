@@ -18,7 +18,12 @@
 - [x] Faire relire les contrats et valider les fixtures avant la persistance.
 
 ### Étapes suivantes
-- [◐] SEC-02.2 — Persistance, migrations et dépôts PDO.\n  - [x] Définir les sept tables et leurs contraintes d'intégrité.\n  - [x] Ajouter la migration SQL et les dépôts PDO initiaux.\n  - [x] Documenter le modèle dans `DATABASE.md`.\n  - [x] Ajouter les tests d'intégration de migration et de persistance.\n  - [ ] Vérifier la CI complète et traiter les retours de revue.
+- [◐] SEC-02.2 — Persistance, migrations et dépôts PDO.
+  - [x] Définir les sept tables et leurs contraintes d'intégrité.
+  - [x] Ajouter la migration SQL et les dépôts PDO initiaux.
+  - [x] Documenter le modèle dans `DATABASE.md`.
+  - [x] Ajouter les tests d'intégration de migration et de persistance.
+  - [ ] Vérifier la CI complète et traiter les retours de revue.
 - [ ] SEC-02.3 — Projets suivis et identités machine.
 - [ ] SEC-02.4 — Endpoint d'ingestion sécurisé.
 - [ ] SEC-02.5 — Normalisation et provenance.
