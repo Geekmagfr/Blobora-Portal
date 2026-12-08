@@ -40,7 +40,9 @@ class CommandRunner:
         self.executable = executable
         self.timeout = timeout
 
-    def run(self, *args: str, check: bool = True) -> str:
+    def run(
+        self, *args: str, check: bool = True, max_output: int | None = 16000
+    ) -> str:
         command = [self.executable, *[str(arg) for arg in args]]
         try:
             result = subprocess.run(
@@ -55,7 +57,8 @@ class CommandRunner:
             raise ProviderError("Apple Container CLI introuvable (binaire « container »).") from error
         except subprocess.TimeoutExpired as error:
             raise ProviderError("Délai dépassé pendant une commande Apple Container.") from error
-        output = (result.stdout or "")[-16000:]
+        stdout = result.stdout or ""
+        output = stdout if max_output is None else stdout[-max_output:]
         if result.returncode != 0 and check:
             # Ne jamais réinjecter les variables d'environnement ou commandes complètes.
             detail = (result.stderr or result.stdout or "").strip()[-1200:]
@@ -102,7 +105,9 @@ def host_compatibility(system: str | None = None, machine: str | None = None,
 
 
 def json_output(runner: CommandRunner, *args: str) -> Any:
-    raw = runner.run(*args)
+    # Les réponses JSON doivent rester intégrales : une troncature, même
+    # limitée aux premiers/derniers octets, rend le document inexploitable.
+    raw = runner.run(*args, max_output=None)
     # Certaines versions du CLI Apple renvoient une sortie vide lorsqu'une
     # liste (réseaux/volumes/containers) ne contient aucun élément.
     list_commands = {
