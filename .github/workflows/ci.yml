@@ -8,11 +8,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: portal-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
 
   stack-conteneurs:
     name: Définition unique de la stack locale
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -31,6 +36,7 @@ jobs:
   qualite:
     name: Tests et analyse (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -95,6 +101,7 @@ jobs:
   recette-nextcloud:
     name: Recette Nextcloud (OpenID Connect)
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     services:
       mariadb:
         image: mariadb:10.11
@@ -130,6 +137,7 @@ jobs:
   plugin-wordpress:
     name: Plugin WordPress (syntaxe PHP 7.4)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
