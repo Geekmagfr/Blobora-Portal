@@ -1,11 +1,11 @@
 # Module Sécurité et maintenance des composants — Roadmap
 
 ## SEC-01 — Spécification et architecture
-- [◐] Définir le périmètre, les exclusions et les frontières entre dépôts, CI, ingestion et module.
-- [◐] Définir l'enveloppe versionnée, les types de rapports, les formats acceptés et les métadonnées de provenance.
-- [◐] Définir l'authentification machine, les permissions, la confidentialité et la journalisation.
-- [◐] Définir fraîcheur, couverture, états inconnus, sévérité, déduplication et cycle de traitement.
-- [◐] Définir les matrices de compatibilité, le suivi des dépréciations et la gouvernance collective.
+- [ ] Définir le périmètre, les exclusions et les frontières entre dépôts, CI, ingestion et module.
+- [ ] Définir l'enveloppe versionnée, les types de rapports, les formats acceptés et les métadonnées de provenance.
+- [ ] Définir l'authentification machine, les permissions, la confidentialité et la journalisation.
+- [ ] Définir fraîcheur, couverture, états inconnus, sévérité, déduplication et cycle de traitement.
+- [ ] Définir les matrices de compatibilité, le suivi des dépréciations et la gouvernance collective.
 - [ ] Faire relire et valider la spécification et l'ADR 0053 avant toute implémentation.
 
 ## SEC-02 — Inventaire et SBOM
