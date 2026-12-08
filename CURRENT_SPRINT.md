@@ -45,12 +45,12 @@ Spéc. `docs/specifications/mot-de-passe-oublie.md` §5
 - [ ] Invitation envoyée ; le compte invité ne peut pas se connecter avant acceptation ; acceptation ; renvoi ; expiration (AUTO)
 - [ ] Une personne invitée choisit son mot de passe sans que l'administrateur le connaisse (VPS)
 
-## CTL-01 — Module Gestion du catalogue 1.0.0 · ☐
+## CTL-01 — Module Gestion du catalogue 1.0.0 · ◐
 Branche `ctl-01-module-catalogue` · module 1.0.0 · *Dépend de : CORE-46 ☑*  
 Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0045 à 0047 · cadre `modules/catalogue_blobora/MODULE.md`
 
 **Fichiers prévus**
-- `src/Modules/CatalogueBlobora/` : `module.json` (`environnements` hors production, `distribue: false`, effet `publication_catalogue`), `Module.php`, `Permissions.php`, migrations, écrans Paramètres, Tableau de bord, Publier une version, Renouveler, Clés ; tâche quotidienne ; « À faire » ; `Aide/fr/`
+- `src/Modules/Catalogue_blobora/` : `module.json` (`environnements` hors production, `distribue: false`, effet `publication_catalogue`), `Module.php`, `Permissions.php`, migrations, écrans Paramètres, Tableau de bord, Publier une version, Renouveler, Clés ; tâche quotidienne ; « À faire » ; `Aide/fr/`
 - `modules/catalogue_blobora/MODULE.md` (de « à créer » à l'état réel), `CHANGELOG.md`, tests
 
 **Fini quand**
@@ -59,10 +59,38 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
+## CORE-53 — Profils d'application connectée fournis par les modules · ☐
+Branche `core-53-profils-applications` · version mineure suivante du noyau · ADR 0049 · requis par WIK-03 · **priorité** (wiki en production)  
+Spéc. `docs/adr/0049-profils-d-application-connectee.md`, `modules/wiki/SPECIFICATION.md` §4
+
+**Fichiers prévus**
+- `ModuleInterface::profilsApplications()`, `ProfilApplicationInterface` et valeurs du profil ; `ModuleAbstrait` (vide par défaut)
+- Migration `core/0023` ou suivante : `applications_connectees.profil`, `module_origine` ; `DATABASE.md`
+- Revendication `groups` au format `objets` (défaut) ou `noms` selon le profil ; écran du noyau qui récapitule une application proposée par un module, validation, secret et configuration affichés une fois ; mention « créée par le module … » ; profil par défaut si le module est désactivé
+- `docs/DEVELOPPER_UN_MODULE.md`, `API.md §2`, `SPECIFICATION.md §17.1`, aide « Applications connectées », `CHANGELOG.md`, tests
+
+**Fini quand**
+- [ ] Sans profil : jetons et `userinfo` identiques à avant (Nextcloud inchangé) (AUTO)
+- [ ] Profil `noms` : `groups` en liste de noms dans le jeton d'identité et `userinfo` (AUTO)
+- [ ] Application proposée par un module : récapitulatif, création seulement après validation de l'administrateur, secret affiché une fois, origine et profil enregistrés, journal (AUTO)
+- [ ] Module d'origine désactivé : connexion maintenue, profil par défaut, signalé dans Applications connectées (AUTO)
+- [ ] `composer test`, `composer analyse` verts (AUTO)
+
+## WIK-03 — Connexion unique à BookStack · ☐
+Branche `wik-03-connexion-unique` · module 1.1.0 · *Dépend de : WIK-02, CORE-53* · **priorité**  
+Spéc. `modules/wiki/SPECIFICATION.md` §4
+
+**Fichiers prévus**
+- Profil `wiki.bookstack` dans `src/Modules/Wiki/` ; bouton **Créer la connexion unique** ; bloc `.env` BookStack (OIDC, `ALLOWED_IFRAME_HOSTS`, `AUTH_AUTO_INITIATE`, groupes) ; état de l'application dans les réglages ; aide ; `MODULE.md` ; `CHANGELOG.md` ; tests
+
+**Fini quand**
+- [ ] L'application créée porte le profil `wiki.bookstack` et l'origine « module Wiki » ; groupes en liste de noms (AUTO)
+- [ ] VPS : un membre ouvre `/wiki` et se retrouve connecté à BookStack dans le cadre avec ses rôles ; un compte désactivé ne peut plus s'y connecter (VPS)
+
+---
+
 ## Ensuite (hors sprint)
 - **CTL-02** Revue de modules d'autres auteurs — dépend de CTL-01.
-- **WIK-02** Module Wiki 1.0.0 — WIK-01 ☑ (spécification validée le 05/12/2026).
-- **CORE-53** Profils d'application connectée (ADR 0049), puis **WIK-03** Connexion unique à BookStack.
 
 
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐

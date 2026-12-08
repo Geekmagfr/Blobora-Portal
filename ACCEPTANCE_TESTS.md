@@ -497,6 +497,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | WIK-01.2 | WIK-02 et WIK-03 précisées dans `modules/wiki/ROADMAP.md` (fichiers prévus, critères) ; WIK-04 à placer ; CORE-53 ouverte (ADR 0049) | DOC |
 | WIK-01.3 | Aucun fichier de `modules/wiki/remplissage-auto/` dans l'archive du noyau (`git archive HEAD \| tar -t \| grep -c remplissage-auto` → 0) | AUTO |
 
+## WIK-02 — Module Wiki 1.0.0 : structure, réglages, BookStack dans le portail
+
+| # | Critère | Vérif. |
+|---|---|---|
+| WIK-02.1 | Réglages enregistrés (adresse HTTPS en production, jeton, mode d'ouverture) et journalisés ; secret chiffré, jamais réaffiché ni journalisé ; secret vide = conservé ; « Retirer le jeton » l'efface (`WikiTest::testReglagesEtSecretChiffre`) | AUTO |
+| WIK-02.2 | Essai de connexion : réussi, jeton refusé, permission manquante, injoignable, autre chose que BookStack, chacun avec son message ; secret masqué dans la trace (`WikiTest::testEssaiDeConnexion`, `BookStackTest`) | AUTO |
+| WIK-02.3 | `/wiki` réservée à `wiki.acceder` ; cadre avec `frame-src` limité à l'origine de BookStack ; lien de secours ; redirection si « à la place de la page » (`WikiTest::testBookStackDansLePortail`, `testNonConfigureEtDroits`, `MatriceAccesTest`) | AUTO |
+| WIK-02.4 | Aide présente ; `composer test`, `composer analyse` verts (`ContenuAideTest` couvre `aide:verifier`) | AUTO |
+| WIK-02.5 | VPS : BookStack affiché dans le portail, essai de connexion réussi avec un vrai jeton | VPS |
+
 ## Critères transversaux (toutes tâches)
 
 | # | Critère | Vérif. |

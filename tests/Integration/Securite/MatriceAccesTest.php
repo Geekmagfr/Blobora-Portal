@@ -10,6 +10,7 @@ use Blobora\Core\Kernel\Http\Route;
 use Blobora\Modules\Adherents\Module as ModuleAdherents;
 use Blobora\Modules\Caisse\Module as ModuleCaisse;
 use Blobora\Modules\Stock\Module as ModuleStock;
+use Blobora\Modules\Wiki\Module as ModuleWiki;
 use Blobora\Tests\Fixtures\ModuleTest\Module as ModuleEssai;
 use Blobora\Tests\Support\Navigateur;
 use Blobora\Tests\Support\PortailInstalle;
@@ -28,13 +29,13 @@ final class MatriceAccesTest extends PortailInstalle
 
     protected function modulesInstalles(): array
     {
-        return [new ModuleStock(), new ModuleCaisse(), new ModuleAdherents()];
+        return [new ModuleStock(), new ModuleCaisse(), new ModuleAdherents(), new ModuleWiki()];
     }
 
     /** @return list<Route> */
     private function routes(): array
     {
-        $routes = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents()])->kernel()->routes()->toutes();
+        $routes = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents(), new ModuleWiki()])->kernel()->routes()->toutes();
         self::assertNotEmpty($routes);
 
         return $routes;
@@ -115,7 +116,7 @@ final class MatriceAccesTest extends PortailInstalle
 
     public function testToutesLesPermissionsDeRouteExistent(): void
     {
-        $policy = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents()])->kernel()->conteneur()->get(Policy::class);
+        $policy = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents(), new ModuleWiki()])->kernel()->conteneur()->get(Policy::class);
         foreach ($this->routes() as $route) {
             if (null !== $route->permission()) {
                 self::assertTrue($policy->existe($route->permission()), $route->permission());
@@ -129,7 +130,7 @@ final class MatriceAccesTest extends PortailInstalle
             if ($route->estPublique()) {
                 continue;
             }
-            $nav = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents()]);
+            $nav = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents(), new ModuleWiki()]);
             $statut = $this->appeler($nav, $route);
             $attendu = 'GET' === self::methode($route) ? 302 : 401;
             self::assertSame($attendu, $statut, self::methode($route).' '.$route->motif());
@@ -141,7 +142,7 @@ final class MatriceAccesTest extends PortailInstalle
 
     public function testChaqueRoleObtientExactementCeQueLaMatriceAutorise(): void
     {
-        $policy = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents()])->kernel()->conteneur()->get(Policy::class);
+        $policy = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents(), new ModuleWiki()])->kernel()->conteneur()->get(Policy::class);
         foreach (Role::cases() as $role) {
             $identifiant = 'compte-'.$role->value;
             $this->creerCompte($identifiant, $role);
@@ -149,7 +150,7 @@ final class MatriceAccesTest extends PortailInstalle
                 if ($route->estPublique() || \in_array($route->nom(), ['core.deconnexion'], true)) {
                     continue;
                 }
-                $nav = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents()]);
+                $nav = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents(), new ModuleWiki()]);
                 $nav->connecter($identifiant, self::MOT_DE_PASSE);
                 $nav->get('/');
                 $statut = $this->appeler($nav, $route);
@@ -168,14 +169,14 @@ final class MatriceAccesTest extends PortailInstalle
     public function testUnLecteurNeModifieRienEnDehorsDeSonCompte(): void
     {
         $this->creerCompte('lecteur', Role::Lecteur);
-        $policy = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents()])->kernel()->conteneur()->get(Policy::class);
+        $policy = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents(), new ModuleWiki()])->kernel()->conteneur()->get(Policy::class);
 
         self::assertSame(['core.compte.personnel', 'essai.voir', 'stock.objet.consulter', 'stock.intervention.consulter', 'stock.article.consulter', 'stock.regroupement.consulter'], $policy->permissionsDuRole(Role::Lecteur), 'aucune permission d\'écriture');
         foreach ($this->routes() as $route) {
             if (!$route->estEcriture() || $route->estPublique() || \in_array($route->permission(), $policy->permissionsDuRole(Role::Lecteur), true)) {
                 continue;
             }
-            $nav = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents()]);
+            $nav = $this->navigateur([new ModuleEssai(), new ModuleStock(), new ModuleCaisse(), new ModuleAdherents(), new ModuleWiki()]);
             $nav->connecter('lecteur', self::MOT_DE_PASSE);
             $nav->get('/');
             self::assertSame(403, $this->appeler($nav, $route), $route->motif());
