@@ -60,7 +60,7 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
 ## WIK-03 — Connexion unique à BookStack · ☐
-Branche `wik-03-connexion-unique` · module 1.1.0 · *Dépend de : WIK-02 ◐, CORE-53 ◐* (PR empilées) · **priorité**  
+Branche `wik-03-connexion-unique` · module 1.1.0 · *Dépend de : WIK-02 ☑, CORE-53 ◐* (PR empilées) · **priorité**  
 Spéc. `modules/wiki/SPECIFICATION.md` §4
 
 **Fichiers prévus**

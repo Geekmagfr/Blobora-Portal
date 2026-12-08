@@ -35,7 +35,6 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 - — **CORE-49** Rôle par module
 - — **CORE-50** API d'écriture authentifiée
 - — **CORE-51** Plusieurs organisations sur un même portail
-  `ModuleInterface::profilsApplications()` ; profil = description de ce que fait l'application, adresses de retour calculées, portées, format des groupes (`objets` ou `noms`, produits par le noyau), back-channel oui/non, bloc de configuration à recopier ; colonnes `applications_connectees.profil` et `module_origine` (migration) ; écran du noyau qui récapitule ce qu'un module propose de créer, validation par l'administrateur, secret et configuration affichés une fois ; sans profil, comportement actuel. Critère : le module Wiki crée l'application BookStack, un membre s'y connecte et ses groupes arrivent en liste de noms ; Nextcloud inchangé (AUTO + VPS).
 
 
 - — **CORE-54** Prototype et évaluation du moteur de grille/fenêtres — *Dépend de : Workspace-01 ☑* · Spéc. `docs/specifications/core-54-prototype-moteur-workspace.md`
