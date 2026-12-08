@@ -9,6 +9,21 @@
 - [x] Faire relire et valider la spécification et l'ADR 0053 avant toute implémentation.
 
 ## SEC-02 — Inventaire et SBOM
+
+### SEC-02.1 — Contrats et fixtures
+- [x] Définir le schéma JSON de l'enveloppe Blobora Security Report 1.0.
+- [x] Embarquer les schémas amont CycloneDX JSON 1.6 et SPDX JSON 2.3.
+- [x] Ajouter des fixtures synthétiques valides pour les deux formats et un cas négatif.
+- [x] Ajouter des tests de validation locale sans résolution de références réseau.
+- [ ] Faire relire les contrats et valider les fixtures avant la persistance.
+
+### Étapes suivantes
+- [ ] SEC-02.2 — Persistance, migrations et dépôts PDO.
+- [ ] SEC-02.3 — Projets suivis et identités machine.
+- [ ] SEC-02.4 — Endpoint d'ingestion sécurisé.
+- [ ] SEC-02.5 — Normalisation et provenance.
+- [ ] SEC-02.6 — Intégration CI du dépôt Portal.
+- [ ] SEC-02.7 — Crédits publics approuvés.
 - [◐] Définir l'enregistrement des projets, références autorisées et identités d'ingestion limitées.
 - [◐] Définir le contrat d'enveloppe v1 et les formats CycloneDX JSON 1.6 / SPDX JSON 2.3.
 - [◐] Définir les limites, la validation, l'idempotence et les réponses HTTP.

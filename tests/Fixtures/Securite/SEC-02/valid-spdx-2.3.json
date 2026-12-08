@@ -1,0 +1,40 @@
+{
+  "schema_version": "blobora.security-report/1.0",
+  "report_id": "018f5c2e-7a11-7c31-a95e-4e31b6d38b22",
+  "project_id": "blobora-portal",
+  "report_type": "sbom",
+  "subject": {
+    "repository": "https://github.com/Geekmagfr/Blobora-Portal",
+    "ref": "refs/heads/main",
+    "commit": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "generated_at": "2026-12-08T12:00:00Z",
+  "producer": {
+    "name": "blobora-sbom-adapter",
+    "version": "0.1.0"
+  },
+  "scope": {
+    "included": [
+      "production-dependencies"
+    ],
+    "excluded": [
+      "development-dependencies"
+    ],
+    "completeness": "partial"
+  },
+  "payload_format": "spdx-json",
+  "payload_version": "2.3",
+  "payload": {
+    "spdxVersion": "SPDX-2.3",
+    "dataLicense": "CC0-1.0",
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "name": "Blobora Portal fixture",
+    "documentNamespace": "https://example.invalid/spdx/fixture-2026-12-08",
+    "creationInfo": {
+      "creators": [
+        "Tool: blobora-sbom-adapter-0.1.0"
+      ],
+      "created": "2026-12-08T12:00:00Z"
+    }
+  }
+}
