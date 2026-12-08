@@ -13,7 +13,9 @@ final class JetonDepot
     {
     }
 
-    /** @param list<string> $portees @param list<string>|null $references */
+    /** @param list<string> $portees
+     * @param list<string>|null $references
+     */
     public function creer(int $projetId, string $identifiantPublic, string $empreinteSha256, string $libelle, array $portees, ?array $references = null, ?\DateTimeImmutable $expireLe = null): int
     {
         if (1 !== preg_match('/^[a-f0-9]{64}$/D', $empreinteSha256)) {
@@ -62,6 +64,7 @@ final class JetonDepot
         $this->connexion->pdo()->prepare('UPDATE securite_jetons SET derniere_utilisation_le = UTC_TIMESTAMP() WHERE id = :id')->execute(['id' => $id]);
     }
 
+    /** @param array<array-key, mixed> $valeur */
     private static function json(array $valeur): string
     {
         return json_encode($valeur, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
