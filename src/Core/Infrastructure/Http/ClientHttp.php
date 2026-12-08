@@ -334,4 +334,48 @@ final class ClientHttp implements ClientHttpInterface
 
         return ['statut' => 1 === preg_match('#^HTTP/\S+\s+(\d{3})#', (string) ($recues[0] ?? ''), $m) ? (int) $m[1] : 0, 'corps' => $corps];
     }
+
+    public function envoyer(string $methode, string $url, ?string $fichier = null, array $entetes = [], int $delaiSecondes = 60): array
+    {
+        $methode = strtoupper($methode);
+        if ('https' !== strtolower((string) parse_url($url, PHP_URL_SCHEME)) || !\in_array($methode, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], true)
+            || !\function_exists('curl_init') || (null !== $fichier && !is_file($fichier))) {
+            return ['statut' => 0, 'corps' => ''];
+        }
+        $lignes = [];
+        foreach ($entetes + ['Accept' => 'application/json', 'User-Agent' => 'Blobora'] as $nom => $valeur) {
+            $lignes[] = $nom.': '.str_replace(["\r", "\n"], '', $valeur);
+        }
+        $curl = curl_init($url);
+        if (false === $curl) {
+            return ['statut' => 0, 'corps' => ''];
+        }
+        $options = [
+            CURLOPT_CUSTOMREQUEST => $methode,
+            CURLOPT_HTTPHEADER => $lignes,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_CONNECTTIMEOUT => 15,
+            CURLOPT_TIMEOUT => $delaiSecondes,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        ];
+        $flux = null;
+        if (null !== $fichier) {
+            $flux = fopen($fichier, 'rb');
+            if (false === $flux) {
+                return ['statut' => 0, 'corps' => ''];
+            }
+            $options[CURLOPT_UPLOAD] = true;
+            $options[CURLOPT_INFILE] = $flux;
+            $options[CURLOPT_INFILESIZE] = (int) filesize($fichier);
+            $options[CURLOPT_CUSTOMREQUEST] = $methode;
+        }
+        curl_setopt_array($curl, $options);
+        $corps = curl_exec($curl);
+        if (\is_resource($flux)) {
+            fclose($flux);
+        }
+
+        return ['statut' => (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE), 'corps' => \is_string($corps) ? $corps : ''];
+    }
 }

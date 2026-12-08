@@ -16,6 +16,7 @@ use Blobora\Core\Kernel\Config;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Module\ModuleAbstrait;
 use Blobora\Core\MiseAJour\Secours;
 use Blobora\Core\Service\GestionModules;
@@ -244,14 +245,14 @@ final class EnvironnementsEtRevueTest extends PortailInstalle
     public function testVersionRetireeSignaleeSurLaCarteDansMaintenanceEtEnAFaire(): void
     {
         $this->pdo->exec("INSERT INTO catalogue_versions (composant, source, version, nouveautes, officiel, retirees, verifie_le)
-            VALUES ('core', 'officiel', '1.26.0', '', 1, '[{\"version\": \"1.26.0\", \"motif\": \"Faille de sécurité\"}]', NOW()),
+            VALUES ('core', 'officiel', '".Kernel::VERSION."', '', 1, '[{\"version\": \"".Kernel::VERSION."\", \"motif\": \"Faille de sécurité\"}]', NOW()),
                    ('outil', 'officiel', '1.0.0', '', 1, '[{\"version\": \"1.0.0\", \"motif\": \"\"}]', NOW())");
         $admin = $this->admin();
         $maintenance = $admin->get('/admin/maintenance')->corps();
         self::assertStringContainsString('id="versions-retirees"', $maintenance);
-        self::assertStringContainsString('core 1.26.0 : Faille de sécurité', $maintenance);
+        self::assertStringContainsString('core '.Kernel::VERSION.' : Faille de sécurité', $maintenance);
         self::assertStringContainsString('outil 1.0.0 : aucun motif indiqué', $maintenance);
-        self::assertStringContainsString('Version retirée par le projet : core 1.26.0, outil 1.0.0', $admin->get('/')->corps());
+        self::assertStringContainsString('Version retirée par le projet : core '.Kernel::VERSION.', outil 1.0.0', $admin->get('/')->corps());
         self::assertStringContainsString('Version retirée', $admin->get('/admin/parametres/modules')->corps());
     }
 }

@@ -126,7 +126,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.26.0';
+    public const VERSION = '1.27.0';
 
     private readonly Container $conteneur;
 

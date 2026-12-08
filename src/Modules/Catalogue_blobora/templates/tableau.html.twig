@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('catalogue_blobora.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('catalogue_blobora.titre') }}</h1>
+<p>{{ t('catalogue_blobora.introduction') }}</p>
+
+{% if not choix_fait %}
+<div class="alerte alerte--info" role="status" id="choix">
+    <p><strong>{{ t('catalogue_blobora.choix.titre') }}</strong></p>
+    <p>{{ t('catalogue_blobora.choix.par_defaut') }}</p>
+    <p>{{ t('catalogue_blobora.choix.automatique') }}</p>
+    <p><a class="bouton" href="/admin/catalogue/reglages"><span aria-hidden="true">⚙</span> {{ t('catalogue_blobora.choix.bouton') }}</a></p>
+</div>
+{% endif %}
+{% if not depots_reels %}
+<p class="alerte alerte--alerte" role="status">{{ t('catalogue_blobora.tableau.depots_simules') }}</p>
+{% endif %}
+
+<section class="carte" id="en-ligne" aria-labelledby="titre-en-ligne">
+    <h2 id="titre-en-ligne">{{ t('catalogue_blobora.tableau.en_ligne') }}</h2>
+    {% if lecture is null %}
+        <p>{{ t('catalogue_blobora.tableau.jamais_lu') }}</p>
+    {% else %}
+        <p class="note">{{ t('catalogue_blobora.tableau.lu_le', {date: lecture.lu_le|date('d/m/Y H:i')}) }}</p>
+        <table class="tableau">
+            <caption class="visuellement-cache">{{ t('catalogue_blobora.tableau.en_ligne') }}</caption>
+            <thead><tr>
+                <th scope="col">{{ t('catalogue_blobora.tableau.adresse') }}</th>
+                <th scope="col">{{ t('catalogue_blobora.tableau.signature') }}</th>
+                <th scope="col">{{ t('catalogue_blobora.tableau.sequence') }}</th>
+                <th scope="col">{{ t('catalogue_blobora.tableau.expire') }}</th>
+            </tr></thead>
+            <tbody>
+            {% for a in adresses %}
+                <tr>
+                    <th scope="row"><code>{{ a.adresse }}</code></th>
+                    <td>{{ t('catalogue_blobora.lectures.' ~ a.lecture) }}</td>
+                    <td>{{ a.sequence ?? '—' }}</td>
+                    <td>{% if a.expire_le %}<span class="pastille pastille--{{ a.niveau in ['urgent', 'expire'] ? 'erreur' : (a.niveau == 'bientot' ? 'alerte' : 'succes') }}">{{ t('catalogue_blobora.niveaux.' ~ a.niveau, {jours: a.jours}) }}</span> {{ a.expire_le|date('d/m/Y') }}{% else %}—{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% if not lecture.coherent %}<p class="alerte alerte--alerte" role="alert">{{ t('catalogue_blobora.tableau.incoherent') }}</p>{% endif %}
+        {% if lecture.composants is not empty %}
+            <h3>{{ t('catalogue_blobora.tableau.composants') }}</h3>
+            <ul>{% for id, version in lecture.composants %}<li><code>{{ id }}</code> {{ version }}</li>{% endfor %}</ul>
+        {% endif %}
+    {% endif %}
+    <form method="post" action="/admin/catalogue/actualiser">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔄</span> {{ t('catalogue_blobora.tableau.actualiser') }}</button>
+    </form>
+</section>
+
+<section class="carte" id="renouveler" aria-labelledby="titre-renouveler">
+    <h2 id="titre-renouveler">{{ t('catalogue_blobora.renouveler.titre') }}</h2>
+    <p>{{ t('catalogue_blobora.renouveler.explication') }}</p>
+    <p class="note">{{ t(automatique ? 'catalogue_blobora.renouveler.automatique_oui' : 'catalogue_blobora.renouveler.automatique_non') }}</p>
+    {% if not cle_projet %}
+        <p class="alerte alerte--alerte">{{ t('catalogue_blobora.erreurs.cle_absente') }}</p>
+    {% elseif en_cours %}
+        <p class="alerte alerte--alerte">{{ t('catalogue_blobora.tableau.operation_en_cours') }} <a href="/admin/catalogue/operations/{{ en_cours.uuid }}">{{ t('catalogue_blobora.tableau.voir') }}</a></p>
+    {% else %}
+    <form method="post" action="/admin/catalogue/renouveler">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include '@catalogue_blobora/_secrets.html.twig' with {a_saisir: a_saisir, prefixe: 'renouveler'} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">🔏</span> {{ t('catalogue_blobora.renouveler.bouton') }}</button>
+    </form>
+    {% endif %}
+</section>
+
+<section class="carte" id="publier" aria-labelledby="titre-publier">
+    <h2 id="titre-publier">{{ t('catalogue_blobora.publier.titre') }}</h2>
+    <p>{{ t('catalogue_blobora.publier.resume') }}</p>
+    <p><a class="bouton" href="/admin/catalogue/publier"><span aria-hidden="true">🚀</span> {{ t('catalogue_blobora.publier.bouton') }}</a>
+       <a class="bouton bouton--secondaire" href="/admin/catalogue/reglages"><span aria-hidden="true">⚙</span> {{ t('catalogue_blobora.reglages.titre') }}</a></p>
+</section>
+
+<section class="carte" id="operations" aria-labelledby="titre-operations">
+    <h2 id="titre-operations">{{ t('catalogue_blobora.operations.titre') }}</h2>
+    {% if operations is empty %}
+        <p>{{ t('catalogue_blobora.operations.aucune') }}</p>
+    {% else %}
+        <ul>
+        {% for o in operations %}
+            <li><a href="/admin/catalogue/operations/{{ o.uuid }}">{{ t('catalogue_blobora.operations.types.' ~ o.type) }}{% if o.etiquette %} {{ o.etiquette }}{% endif %}</a>
+                — {{ o.lancee_le|date('d/m/Y H:i') }} — {{ t('catalogue_blobora.operations.statuts.' ~ o.statut) }}{% if o.lancee_par is null %} ({{ t('catalogue_blobora.operations.automatique') }}){% endif %}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+{% endblock %}
