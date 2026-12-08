@@ -85,7 +85,7 @@ final class ConfigurationGit
         }
         $racinesReelles = [];
         foreach ($racines as $racine) {
-            if (!\is_string($racine) || !str_starts_with($racine, '/') || self::contientLien($racine)) {
+            if (!\is_string($racine) || !str_starts_with($racine, '/') || is_link($racine)) {
                 throw new \InvalidArgumentException('Chaque racine autorisée doit être absolue et sans lien symbolique.');
             }
             $reel = realpath($racine);
@@ -106,7 +106,7 @@ final class ConfigurationGit
                 throw new \InvalidArgumentException('Entrée de dépôt invalide dans la configuration Git.');
             }
             $chemin = $entree['path'];
-            if (!str_starts_with($chemin, '/') || self::contientLien($chemin)) {
+            if (!str_starts_with($chemin, '/') || is_link($chemin)) {
                 throw new \InvalidArgumentException('Les chemins de dépôts doivent être absolus et sans lien symbolique.');
             }
             $reel = realpath($chemin);
@@ -116,7 +116,7 @@ final class ConfigurationGit
             if (!self::dansUneRacine($reel, $racinesReelles)) {
                 throw new \InvalidArgumentException('Un dépôt configuré sort des racines autorisées.');
             }
-            $depotsValides[$id] = $reel;
+            foreach ($racinesReelles as $racineAutorisee) {\n                if (self::estDans($reel, $racineAutorisee) && self::contientLienDepuis($reel, $racineAutorisee)) {\n                    throw new \\InvalidArgumentException('Le chemin du dépôt contient un lien symbolique sous une racine autorisée.');\n                }\n            }\n            $depotsValides[$id] = $reel;
         }
 
         $limites = $valeurs['execution'] ?? [];
