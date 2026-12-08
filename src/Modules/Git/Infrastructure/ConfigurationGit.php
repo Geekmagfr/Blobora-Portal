@@ -128,7 +128,7 @@ final class ConfigurationGit
             'max_diff_files' => self::limite($limites, 'max_diff_files', 100, 1, 500),
         ];
 
-        return new self($binaireReel, array_values($racinesReelles), $depotsValides, $execution);
+        return new self($binaireReel, $racinesReelles, $depotsValides, $execution);
     }
 
     public function binaireGit(): string
