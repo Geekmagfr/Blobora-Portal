@@ -1,6 +1,6 @@
 # Spécification — Module Sécurité et maintenance des composants
 
-**Identifiant :** `securite` · **Préfixe :** `SEC` · **Version :** 0.2 · **Tâche :** SEC-01 · **Statut :** spécification d'architecture proposée
+**Identifiant :** `securite` · **Préfixe :** `SEC` · **Version :** 1.0 · **Tâche :** SEC-01 · **Statut :** architecture validée
 
 ## 1. Objectif
 
