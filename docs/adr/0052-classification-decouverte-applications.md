@@ -19,7 +19,7 @@ Les contrats existants doivent rester cohérents : ADR 0036 (manifeste), ADR 004
 
 ## Décision proposée
 
-- Ajouter un bloc facultatif `decouverte` dans `module.json` pour les métadonnées générales : catégorie, sous-catégorie, mots-clés, mode d'utilisation, fonctionnement hors ligne, type technique, interfaces, connectivité et matériel.
+- Ajouter un bloc facultatif `decouverte` dans `module.json` pour les métadonnées générales, avec un numéro de schéma : catégorie, sous-catégorie, mots-clés, mode d'utilisation, fonctionnement hors ligne, type technique, interfaces, connectivité et matériel.
 - Le noyau maintient le référentiel central et produit un modèle de découverte normalisé.
 - La boutique et Workspace consomment le même service ; aucun ne réimplémente la classification ou les règles de compatibilité.
 - Les états d'installation, d'activation, de confiance, d'environnement, de compatibilité, de droits et de disponibilité sont calculés par le noyau, jamais déclarés par le module.
