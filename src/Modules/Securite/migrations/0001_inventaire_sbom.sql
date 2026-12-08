@@ -82,7 +82,7 @@ CREATE TABLE `securite_sbom_composants` (
     `references_externes` JSON NOT NULL,
     `provenance` JSON NOT NULL,
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_securite_composants_ref` (`analyse_id`, `bom_ref`(191)),
+    UNIQUE KEY `uq_securite_composants_ref` (`analyse_id`, `bom_ref`),
     UNIQUE KEY `uq_securite_composants_analyse_id` (`analyse_id`, `id`),
     KEY `ix_securite_composants_purl` (`purl`(191)),
     KEY `ix_securite_composants_nom_version` (`nom`(128), `version_composant`(64)),
@@ -134,6 +134,6 @@ CREATE TABLE `securite_credits_publics` (
     `cree_le` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `modifie_le` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_securite_credits_cle` (`cle_composant`(191)),
+    UNIQUE KEY `uq_securite_credits_cle` (`cle_composant`),
     KEY `ix_securite_credits_publication` (`publie`, `ordre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
