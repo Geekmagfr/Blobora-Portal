@@ -37,12 +37,6 @@ Quand les courriels sont actifs, chacun peut recevoir un lien pour choisir un no
 - ☐ **CORE-44** Invitations — *Dépend de : CORE-43*
 
 
-### Jalon 15 — Les applications se découvrent et s'organisent
-Progression : 0/1  
-Classification unifiée des modules et applications, métadonnées déclaratives, service central de découverte, filtres de la boutique et alimentation du Desktop Workspace. Spécification `modules/id-34/SPECIFICATION.md`, ADR 0052 proposée.
-
-- ◐ **ID-34-01** Spécification d'architecture : classification et découverte des applications — `id-34-01-specification-classification`
-
 ### Jalon 14 — Le catalogue se gère depuis le portail
 Progression : 2/4  
 Module **Gestion du catalogue**, non distribué et indisponible en production : publier et renouveler le catalogue officiel depuis le Blobora local du mainteneur, contresigner les modules d'autres auteurs (« Vérifié par Blobora »). Spéc. `docs/specifications/catalogue-blobora.md`, ADR 0045–0047.
@@ -51,6 +45,12 @@ Module **Gestion du catalogue**, non distribué et indisponible en production : 
 - ☑ **CORE-46** Modules réservés à certains environnements, revue Blobora, versions retirées (1.26.0)
 - ☐ **CTL-01** Module Gestion du catalogue 1.0.0 — *Dépend de : CORE-46 ☑*
 - ☐ **CTL-02** Revue de modules d'autres auteurs — *Dépend de : CTL-01*
+
+### Jalon 15 — Les applications se découvrent et s'organisent
+Progression : 0/1  
+Classification unifiée des modules et applications, métadonnées déclaratives, service central de découverte, filtres de la boutique et alimentation du Desktop Workspace. Spécification `modules/id-34/SPECIFICATION.md`, ADR 0052 proposée.
+
+- ◐ **ID-34-01** Spécification d'architecture : classification et découverte des applications — `id-34-01-specification-classification`
 
 ---
 
