@@ -24,8 +24,24 @@
 - [ ] Suivre les usages dépréciés jusqu'à correction ou exception.
 - [ ] Étendre le contrat aux autres runtimes utiles.
 
-## SEC-05 — Tableau de bord et exploitation
+## SEC-05 — Tableau de bord, veille et exploitation
 - [ ] Tableau de bord administrateur, fraîcheur et état des analyses.
 - [ ] Filtrage par composant, sévérité, version et statut.
 - [ ] Historique des analyses et décisions.
 - [ ] Tests de permissions, confidentialité, absence d'exécution arbitraire et non-régression.
+
+
+## SEC-06 — Veille technologique et optimisation continue
+- [ ] Définir un radar technologique et ses statuts.
+- [ ] Collecter les évolutions pertinentes des runtimes, frameworks, standards et plateformes.
+- [ ] Détecter les opportunités de performance, sécurité, accessibilité, sobriété et maintenabilité.
+- [ ] Permettre de documenter prototypes, benchmarks, compatibilité, solution de repli et décision d'adoption.
+- [ ] Prévoir des cas d'évaluation de technologies web récentes (ex. WebGPU) sans imposer leur adoption.
+
+## SEC-07 — Automatisation et continuité
+- [ ] Définir des niveaux d'automatisation configurables par catégorie de changement.
+- [ ] Préparer automatiquement des PR de mise à jour et correctifs avec résultats CI.
+- [ ] Définir les conditions d'éligibilité à la fusion automatique des changements à faible risque.
+- [ ] Imposer approbation explicite pour changements majeurs, migrations de données et production.
+- [ ] Empêcher l'auto-approbation d'un agent et la désactivation des contrôles par le changement évalué.
+- [ ] Journaliser les actions et permettre la reprise par plusieurs mainteneurs autorisés.
