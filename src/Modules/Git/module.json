@@ -1,0 +1,24 @@
+{
+    "id": "git",
+    "version": "0.1.0",
+    "nom": "git.module.nom",
+    "description": "git.module.description",
+    "icone": "icone.svg",
+    "auteur": {
+        "nom": "Eric Fourchon",
+        "url": "https://geekmag.fr"
+    },
+    "licence": "AGPL-3.0-or-later",
+    "noyau": ">=1.26 <2",
+    "contrat": 1,
+    "environnements": [
+        "preproduction",
+        "recette",
+        "qualification",
+        "developpement"
+    ],
+    "liens": {
+        "depot": "https://github.com/Geekmagfr/Blobora-Portal",
+        "signaler": "https://github.com/Geekmagfr/Blobora-Portal/issues"
+    }
+}
