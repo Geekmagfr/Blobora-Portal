@@ -23,7 +23,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.0.0 (WIK-03 à suivre) | 2/4 |
 | **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 5/34 basculées |
-| **Classification et découverte des applications** | [`modules/id-34/`](modules/id-34/ROADMAP.md) | Noyau, manifestes, catalogue, Workspace | `ID-34` | Spécification en cours | 0/1 |
+| **Sécurité et maintenance des composants** | [\`modules/securite/\`](modules/securite/ROADMAP.md) | \`src/Modules/Securite/\` (à créer) | \`SEC\` | À spécifier | 0/5 |\n| **Classification et découverte des applications** | [`modules/id-34/`](modules/id-34/ROADMAP.md) | Noyau, manifestes, catalogue, Workspace | `ID-34` | Spécification en cours | 0/1 |
 
 ---
 
@@ -54,6 +54,17 @@ Classification unifiée des modules et applications, métadonnées déclaratives
 - ◐ **ID-34-01** Spécification d'architecture : classification et découverte des applications — `id-34-01-specification-classification`
 
 ---
+
+
+### Jalon 16 — Les composants restent sûrs et compatibles
+Progression : 0/5  
+Inventorier les composants tiers et runtimes, détecter les vulnérabilités et les dépréciations, suivre les compatibilités et fournir à l'administrateur une vue consolidée. Le module signale et documente ; il ne met jamais à jour le code ou les dépendances de sa propre initiative. Spécification `modules/securite/SPECIFICATION.md`.
+
+- ☐ **SEC-01** Spécification du module Sécurité et maintenance des composants
+- ☐ **SEC-02** Inventaire consolidé et génération SBOM — *Dépend de : SEC-01*
+- ☐ **SEC-03** Analyse des vulnérabilités et suivi des alertes — *Dépend de : SEC-02*
+- ☐ **SEC-04** Compatibilité PHP / runtimes et détection des API dépréciées — *Dépend de : SEC-01*
+- ☐ **SEC-05** Tableau de bord administrateur, historique et validation des mises à niveau — *Dépend de : SEC-02 à SEC-04*
 
 ## Jalons livrés
 
