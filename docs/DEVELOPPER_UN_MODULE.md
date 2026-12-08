@@ -66,6 +66,7 @@ Le manifeste se lit **sans exécuter le code** du module. La page Modules, le ca
 | `liens` | non | `site`, `depot`, `signaler`, `documentation` ; adresses `https://` |
 | `catalogue` | non | adresses du catalogue des versions du module, essayées dans l'ordre (phase 47) |
 | `services_externes` | non | services contactés (`"Paheko"`, `"Nextcloud Talk"`), pour la transparence et `PRIVACY.md` |
+| `composants` | non | logiciels tiers que le module embarque ou utilise hors de Composer (script, outil du système, bibliothèque C) : `[{"nom": "OpenSSH", "licence": "BSD", "url": "https://www.openssh.com", "usage": "…", "version": "facultative"}]`. Crédités dans **À propos** tant que le module est actif (les bibliothèques Composer le sont automatiquement). Exige `noyau` ≥ 1.27 |
 | `effets` | non | effets hors du portail que le module produit : `courriel`, `service_externe`, `document_officiel`, `indexation_publique`, `publication_catalogue` (§8). Affichés dans le panneau Détails ; ne donnent aucun droit. Exige `noyau` ≥ 1.25 (≥ 1.26 pour `publication_catalogue`) |
 | `environnements` | non | environnements où le module a le droit d'exister : liste non vide parmi `production`, `preproduction`, `recette`, `qualification`, `developpement` (§8). Absent : tous. Exige `noyau` ≥ 1.26 |
 | `distribue` | non | `false` : module officiel sans archive ni entrée au catalogue publié (outil du mainteneur). Refusé pour un module d'un autre auteur. Exige `noyau` ≥ 1.26 |
