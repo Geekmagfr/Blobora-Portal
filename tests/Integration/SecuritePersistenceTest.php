@@ -71,7 +71,8 @@ final class SecuritePersistenceTest extends TestCase
     public function testLesObservationsEtCreditsRestentDistinctsEtLaPublicationEstApprouvee(): void
     {
         $projetId = (new ProjetDepot($this->connexion))->creer('blobora-portal', 'Blobora Portal', 'https://github.com/Geekmagfr/Blobora-Portal', ['refs/heads/main'], ['sbom'], []);
-        $analyseId = (new AnalyseDepot($this->connexion))->creer(
+        $analyses = new AnalyseDepot($this->connexion);
+        $analyseId = $analyses->creer(
             $projetId,
             '018f5c2e-7a11-7c31-a95e-4e31b6d38b21',
             'sbom',
@@ -89,6 +90,8 @@ final class SecuritePersistenceTest extends TestCase
             ['development-dependencies'],
             'complete',
         );
+
+        self::assertSame($analyseId, (int) $analyses->parCleIdempotence($projetId, '018f5c2e-7a11-7c31-a95e-4e31b6d38b21', 'blobora-sbom-adapter')['id']);
 
         $composants = new ComposantDepot($this->connexion);
         $composantId = $composants->ajouter($analyseId, ['bom_ref' => 'pkg:generic/example@1.0', 'nom' => 'example', 'type' => 'library']);
