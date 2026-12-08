@@ -55,6 +55,12 @@ Classification unifiée des modules et applications, métadonnées déclaratives
 
 ---
 
+### Jalon 16 — Les projets autonomes s'intègrent sans perdre leur autonomie
+Progression : 0/1  
+Définir les frontières entre cœur Portal, modules PHP natifs, applications autonomes et intégrations tierces ; formaliser les contrats existants, les niveaux de confiance et les limites actuelles d'exécution externe. Spécification `docs/specifications/integration-projets-externes.md`, ADR 0053 proposée.
+
+- ☐ **CORE-62** Spécification du contrat d'intégration des projets indépendants et logiciels tiers — *Dépend de : ID-34-01*
+
 ## Jalons livrés
 
 | Jalon | Titre | Versions | Tâches | Progression |
