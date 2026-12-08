@@ -1,94 +1,251 @@
-# Module Sécurité et maintenance des composants
+# Spécification — Module Sécurité et maintenance des composants
 
-**Identifiant :** `securite` · **Préfixe :** `SEC` · **Statut :** spécification initiale
+**Identifiant :** `securite` · **Préfixe :** `SEC` · **Version :** 0.2 · **Tâche :** SEC-01 · **Statut :** spécification d'architecture proposée
 
 ## 1. Objectif
-Fournir à l'administrateur un tableau de bord centralisé de l'état de sécurité et de maintenance du noyau, des modules officiels, extensions autorisées, dépendances Composer directes et transitives, runtimes et outils de build.
 
-Le module observe, alerte et aide au pilotage. Il ne remplace ni la CI ni la revue du mainteneur et ne modifie jamais automatiquement le code, les dépendances ou l'environnement de production.
+Fournir aux mainteneurs autorisés une vue consolidée, historisée et exploitable de la sécurité, de la maintenance et de la compatibilité des composants de Blobora Portal.
 
-## 2. Utilisateurs et permissions
-- Accès réservé à l'administrateur par des permissions dédiées `securite.*`.
-- Versions précises, chemins, rapports et vulnérabilités détaillées invisibles aux rôles ordinaires.
-- Toute configuration, décision d'acceptation temporaire d'un risque ou clôture d'alerte est journalisée.
-- Réauthentification pour les actions sensibles.
-- Aucun rapport détaillé accessible par URL publique ou téléchargement non autorisé.
+Le périmètre couvre le noyau, les modules officiels et extensions explicitement autorisées ; les dépendances directes et transitives, composants embarqués identifiables et licences ; les runtimes, extensions PHP, outils de construction et plateformes déclarées ; les vulnérabilités connues, fins de support, dépréciations et incompatibilités ; ainsi que les possibilités d'amélioration technologique évaluées selon un bénéfice mesurable.
 
-## 3. Sources et traçabilité
-Le module agrège les manifestes `module.json`, déclarations de composants, `composer.lock`, métadonnées Composer, versions de PHP/extensions détectées, SBOM CycloneDX/SPDX et rapports de scanners/analyses statiques.
+Le module aide à décider et à suivre les actions. Il ne remplace ni les outils spécialisés, ni la CI, ni la revue des mainteneurs. Il ne modifie pas le code, les dépendances, les données métier ou l'environnement de production.
 
-Chaque rapport indique date d'analyse, commit ou artefact, version de l'outil, périmètre, composants non analysés et erreurs de collecte. Un rapport absent, périmé ou incomplet n'est jamais présenté comme « sain ».
+## 2. Périmètre et exclusions
 
-## 4. Fonctions attendues
+### 2.1 Première cible
 
-### 4.1 Inventaire et crédits
-- Inventaire des dépendances directes et transitives, composants embarqués identifiés, modules et runtimes.
-- Provenance, licence, version résolue, rôle et composant consommateur.
-- Génération/import et historisation de SBOM par version livrée.
-- Vue publique « À propos » limitée aux crédits, notices, licences et liens requis ; les versions et résultats détaillés restent internes sauf obligation légale.
+La première intégration concerne le dépôt Blobora Portal et ses composants réellement utilisés. Le contrat doit toutefois être réutilisable par les autres dépôts Blobora, sans supposer qu'ils utilisent PHP ou la même chaîne de construction.
 
-### 4.2 Vulnérabilités
-- Agrégation d'avis issus de rapports validés.
-- Sévérité, identifiant d'avis, composant/version, correctif disponible, date et état de traitement.
-- Qualification humaine : exploitabilité dans le contexte, exposition, mitigation, décision et date de réexamen.
-- Historique et alertes administrateur selon une politique de seuils à définir.
+Le périmètre technique est déclaré par projet : langages, gestionnaires de paquets, runtimes, bases de données, serveur web, navigateurs cibles, outils de build et environnements supportés. Une technologie non déclarée n'est pas considérée comme contrôlée.
 
-### 4.3 Cycle de vie et mises à niveau
-- Détection des versions disponibles, fins de support et composants non maintenus lorsque les sources sont fiables.
-- Proposition de mises à niveau sans les appliquer.
-- Distinction correctif de sécurité, mise à jour mineure, changement majeur et remplacement.
-- Dossier de mise à niveau : motif, composants, versions source/cible, changements incompatibles, tests, migration et validation du mainteneur.
-- Aucun `composer update`, téléchargement de paquet, écriture de code ou migration de production depuis le tableau de bord.
+### 2.2 Hors périmètre du module
 
-### 4.4 Compatibilité PHP et dépréciations
-- Déclarer les versions PHP minimales et supportées du portail et des modules.
-- Tester la matrice supportée et une version cible future avant adoption.
-- Détecter appels à des fonctions, classes, paramètres et comportements dépréciés ou retirés.
-- Produire des résultats localisables (fichier, ligne, symbole, version d'introduction et remplacement conseillé si disponible).
-- Suivre leur correction jusqu'à disparition ; toute exception est justifiée, limitée et datée.
-- Étendre ultérieurement l'approche à Composer, MySQL/MariaDB, Apache et autres runtimes déclarés.
+- Exécuter un scanner, un gestionnaire de paquets, un script, un binaire ou une commande système depuis une requête web.
+- Télécharger ou installer une dépendance, lancer `composer update`, modifier un lockfile ou effectuer une migration.
+- Déployer un correctif ou changer une configuration de production.
+- Explorer arbitrairement un dépôt Git, une URL, un chemin local ou un réseau privé.
+- Garantir l'absence absolue de vulnérabilité : le module expose l'état des contrôles, leur couverture et leurs limites.
+- Remplacer GitHub, la CI, les outils de suivi des tickets ou les procédures de publication.
 
-## 5. Architecture et sécurité d'exécution
-- Aucune commande fournie par le navigateur, les manifestes ou une source distante.
-- Scanners exécutés en CI ou environnement de maintenance contrôlé et isolé ; Portal importe des rapports normalisés et authentifiés.
-- Si une analyse locale est nécessaire, liste blanche de commandes versionnées, chemins confinés, délais et limites de ressources, sans shell ni argument libre.
-- Aucune mise à jour de dépendance depuis le processus web.
-- Aucune donnée de vulnérabilité non corrigée dans la page publique « À propos ».
-- Appels externes hors requête utilisateur, avec délais, cache, traçabilité et politique de confidentialité documentés.
+## 3. Architecture générale et frontières
 
-## 6. Rôle du mainteneur
-La gouvernance est assurée collectivement par les mainteneurs autorisés du projet, selon les rôles et protections définis dans le dépôt. Les décisions sur les versions cibles, montées de version, migrations, remplacements, exceptions, validation des résultats de compatibilité et publication doivent pouvoir être prises par plusieurs mainteneurs habilités ; elles ne reposent pas sur une personne unique. Les outils automatisés assurent la veille, le triage, l'analyse et la préparation des changements. Leur niveau d'autonomie est défini par politique et par risque ; aucune automatisation ne contourne les protections, validations ou procédures de retour arrière.
+L'architecture sépare quatre responsabilités :
 
-## 7. Critères d'acceptation initiaux
-- L'administrateur consulte l'inventaire complet et la fraîcheur de chaque source.
-- Analyse absente, échouée ou périmée explicitement signalée.
-- Vulnérabilités reliées au composant, à la version et au correctif disponible.
-- Rapports historisés et liés à un commit/artefact.
-- Matrice PHP montrant versions testées, supportées et futures.
-- Usages dépréciés localisables et suivis jusqu'à correction ou exception.
-- Aucun code ni paquet mis à jour automatiquement.
-- Permissions, réauthentifications, journaux et restrictions d'accès testés.
-- La page publique ne divulgue pas rapports internes ou versions précises par défaut.
+1. **Dépôts et manifestes** : déclarent les composants, environnements, versions supportées et outils nécessaires selon le contrat transversal du Project Template.
+2. **CI / environnement de maintenance isolé** : exécute les outils adaptés au dépôt, produit SBOM, rapports de vulnérabilités, résultats de compatibilité et diagnostics de dépréciation. Il ne transmet que des résultats et métadonnées, jamais une commande à exécuter par Portal.
+3. **Passerelle d'ingestion de Portal** : authentifie les producteurs, valide les enveloppes et formats autorisés, contrôle la provenance, normalise les résultats et les historise.
+4. **Module `securite`** : présente l'état consolidé, les alertes, l'historique, les décisions et les propositions de maintenance aux utilisateurs autorisés.
 
+```text
+Dépôt + manifestes
+       |
+       v
+CI / environnement isolé -- scanners, SBOM, tests, analyses
+       |
+       v
+Rapports versionnés et contextualisés
+       | HTTPS + identité machine limitée
+       v
+Passerelle d'ingestion Portal
+       | validation, normalisation, déduplication
+       v
+Historique et état consolidé
+       |
+       v
+Module Sécurité -- tableau de bord, alertes, décisions
+```
 
-## 8. Veille technologique et optimisation continue
+Le processus PHP du portail ne lance aucun scanner. Les outils d'analyse ne reçoivent aucun accès à la base métier de production. Une indisponibilité de Portal ne doit pas empêcher la CI de terminer et d'archiver ses propres rapports.
 
-Le module doit aussi aider à faire évoluer Portal, pas seulement à le protéger :
-- suivre les évolutions de PHP, Composer, bases de données, Apache, standards web, navigateurs, bibliothèques et outils de build ;
-- identifier les opportunités d'amélioration de performances, sécurité, accessibilité, sobriété, maintenabilité et expérience utilisateur ;
-- maintenir un radar technologique (à surveiller, à évaluer, expérimentation, adopté, rejeté, reporté) ;
-- permettre de proposer des expérimentations ciblées, par exemple WebGPU pour des traitements graphiques ou calculs adaptés, avec détection de capacités, mesures et solution de repli ;
-- exiger une justification mesurable, une analyse de compatibilité, un coût de migration et des critères de succès avant adoption ;
-- éviter les migrations de mode et privilégier les bénéfices démontrables.
+## 4. Sources de données et responsabilités
 
-## 9. Automatisation graduée
+| Donnée | Source de référence | Traitement par Portal |
+|---|---|---|
+| Dépendances directes | Manifestes et fichiers de déclaration du dépôt | Consolider et présenter |
+| Dépendances résolues | Lockfiles et SBOM générée pour un commit/artefact | Importer et historiser |
+| Composants embarqués | Déclaration du dépôt et outils SBOM | Présenter les limites de détection |
+| Vulnérabilités | Scanner exécuté en CI / maintenance isolée | Normaliser, dédupliquer, suivre |
+| Versions de runtimes et extensions | Environnement de test et manifeste | Comparer à la matrice déclarée |
+| Compatibilité | Matrice de tests et résultats automatisés | Agréger les résultats |
+| Dépréciations | Analyse statique, tests et rapports de runtime | Localiser et suivre les occurrences |
+| Fin de support et versions disponibles | Sources éditeur/projet collectées hors requête web | Présenter avec date et provenance |
+| Radar technologique | Veille et propositions documentées | Qualifier et historiser les décisions |
 
-L'automatisation est une capacité de première classe et configurable par catégorie de changement. Elle peut aller de la simple alerte à la création automatique de PR, puis à la fusion automatique des changements à faible risque lorsque le dépôt l'autorise explicitement.
+Une information non collectée, non couverte ou non fiable reste explicitement inconnue. Portal ne déduit jamais qu'un composant est sain à partir de l'absence d'une alerte.
 
-Les correctifs de sécurité urgents peuvent suivre un circuit accéléré, sans supprimer les tests, la traçabilité, la revue adaptée au risque ni les procédures de retour arrière. Les changements majeurs, migrations de données et déploiements de production exigent une approbation explicite.
+## 5. Contrat d'ingestion des rapports
 
-Les agents ne peuvent ni approuver leurs propres PR, ni supprimer ou affaiblir les contrôles CI. Toute action automatique est journalisée et réversible lorsque cela est possible.
+### 5.1 Enveloppe commune
 
-## 10. Continuité et partage de responsabilité
+Chaque rapport transmis comporte une enveloppe versionnée et indépendante du format de son contenu. Les champs obligatoires sont :
 
-La documentation, les workflows, les secrets et les accès nécessaires à la maintenance doivent permettre la reprise par plusieurs mainteneurs autorisés. Le système ne doit pas reposer sur la disponibilité permanente d'une personne. Les rôles humains assurent la gouvernance ; les outils et agents assurent autant que possible la veille, le triage, l'analyse et la préparation des changements.
+- `schema_version` : version du contrat d'enveloppe ;
+- `project_id` : identifiant stable du dépôt enregistré dans Portal ;
+- `report_type` : `sbom`, `vulnerability`, `compatibility` ou `deprecation` ;
+- `subject` : dépôt, branche/référence, commit, version publiée et digest de l'artefact lorsqu'ils existent ;
+- `generated_at` : date UTC de génération ;
+- `producer` : nom et version de l'outil producteur ou de l'adaptateur ;
+- `scope` : périmètre analysé, environnements, éléments exclus et limites connues ;
+- `payload_format` et sa version ;
+- `payload` : contenu du rapport.
+
+Le contrat distingue toujours la date de génération du rapport de sa date de réception par Portal. Le commit et le digest identifient le sujet analysé ; ils ne sont pas remplacés par la branche courante.
+
+### 5.2 Formats acceptés
+
+Les formats sont choisis selon leur maturité et leur adéquation. Les versions acceptées sont définies par une liste blanche versionnée, et non acceptées implicitement parce qu'un fichier est du JSON.
+
+| Type | Format de référence | Usage |
+|---|---|---|
+| SBOM | CycloneDX JSON ou SPDX JSON | Inventaire, provenance, versions et licences |
+| Vulnérabilités | SARIF 2.1.0, avec adaptateurs CI | Résultats de scanners et alertes localisables |
+| Dépréciations | SARIF 2.1.0 ou rapport de compatibilité explicitement pris en charge | Symbole, fichier, ligne, version concernée et remplacement conseillé |
+| Compatibilité | Enveloppe Blobora versionnée avec payload JSON validé | Matrice runtime / extensions / plateformes / résultat des tests |
+
+Un adaptateur CI convertit les formats propres à un outil vers les formats acceptés. Le module ne tente pas de deviner le format à partir du nom de fichier et ne traite jamais un rapport inconnu comme valide.
+
+Les archives exécutables, scripts, binaires, liens de téléchargement et URL de rapports distants ne sont pas acceptés comme source d'exécution. La première version accepte des documents structurés bornés ; le transport d'artefacts volumineux sera décidé séparément si un besoin réel le justifie.
+
+### 5.3 Provenance, intégrité et idempotence
+
+Un rapport valide doit être associé à un projet enregistré et à une identité machine autorisée pour ce projet. L'ingestion conserve au minimum l'identifiant du projet et le type de rapport ; le dépôt, la référence, le commit et l'artefact analysé ; les dates de génération et de réception ; le producteur, sa version, le format et la version de schéma ; le digest cryptographique du contenu ; le périmètre, la couverture, les exclusions, avertissements et erreurs ; ainsi que l'identité technique ayant transmis le rapport.
+
+Les transmissions répétées du même rapport doivent être idempotentes. Une clé d'idempotence et le digest évitent de créer des doublons lors des reprises CI. Un rapport ancien reçu après un rapport plus récent est conservé dans l'historique mais ne remplace pas automatiquement l'état courant de la branche.
+
+Les rapports sont immuables après ingestion. Une correction est transmise comme un nouveau rapport ; une décision humaine est enregistrée séparément.
+
+## 6. Authentification des producteurs et sécurité de l'ingestion
+
+L'ingestion machine est distincte de l'authentification des utilisateurs.
+
+- Un administrateur autorisé enregistre un projet et crée un identifiant d'ingestion aléatoire, limité à ce projet, aux types de rapports et aux références autorisées.
+- Le secret est affiché une seule fois, stocké sous forme d'empreinte non réversible, révocable et renouvelable. Il n'accorde aucun droit de lecture ni droit utilisateur.
+- Le transport exige HTTPS. Les secrets ne figurent ni dans les URL, ni dans les journaux, ni dans les messages d'erreur.
+- Les requêtes sont bornées en taille, fréquence, durée et profondeur JSON ; elles sont soumises à une validation stricte du schéma et des valeurs.
+- Le producteur ne choisit jamais un chemin de stockage, une classe PHP, un nom de commande ou une destination réseau.
+- Les noms, liens et métadonnées présents dans les rapports sont des données non fiables et sont échappés à l'affichage.
+- Les rapports sont analysés comme des données, jamais désérialisés en objets PHP arbitraires et jamais interprétés comme du code.
+- Une identité révoquée, un projet désactivé ou un type non autorisé entraîne un refus immédiat.
+- Les erreurs d'authentification ne révèlent pas l'existence d'un projet ou d'un identifiant.
+
+Le contrat HTTP exact, le mécanisme de rotation et les limites chiffrées seront finalisés avec les schémas et tests SEC-02. Le principe d'une identité machine dédiée, à privilèges minimaux, est retenu dès SEC-01.
+
+## 7. Fraîcheur, couverture et état de santé
+
+L'état de santé est calculé à partir de la présence, de la fraîcheur, de la couverture et du résultat des rapports attendus pour un projet et une référence donnés.
+
+États distincts :
+- **À jour** : tous les contrôles requis sont présents, récents et complets selon la politique du projet.
+- **À surveiller** : rapport valide, mais avertissement, couverture partielle ou échéance proche.
+- **Problème détecté** : vulnérabilité, incompatibilité ou dépréciation répondant aux seuils configurés.
+- **Périmé** : dernier rapport valide au-delà de sa durée de fraîcheur.
+- **Absent** : aucun rapport attendu n'a été reçu.
+- **Échec** : le producteur ou la validation a échoué.
+- **Incomplet / inconnu** : couverture insuffisante ou état impossible à établir.
+
+Les durées de fraîcheur sont configurables par type de rapport et profil de projet. La date de dernière analyse est toujours visible. Un rapport périmé, absent, échoué ou incomplet ne peut jamais contribuer à un statut « À jour ».
+
+Une absence de constat dans un rapport ne clôture pas automatiquement une alerte si le nouveau rapport ne couvre pas le même périmètre ou si son analyse est incomplète.
+
+## 8. Vulnérabilités et cycle de traitement
+
+La sévérité technique normalisée distingue : critique, élevée, modérée, faible, informationnelle et inconnue. La sévérité d'origine est conservée à côté de la valeur normalisée.
+
+La qualification tient compte, lorsque les informations existent, de l'exploitabilité, de l'exposition, de la présence du composant dans l'artefact livré, du correctif disponible, des mitigations et du contexte d'utilisation. La sévérité seule ne décide pas d'une mise à niveau.
+
+Cycle de traitement : détectée ; à qualifier ; confirmée / planifiée ; en correction ; corrigée, à confirmer par un rapport ultérieur ; risque accepté temporairement, avec justification, responsable collectif et date de réexamen ; faux positif, avec justification et traçabilité.
+
+Une alerte n'est jamais supprimée silencieusement. Une acceptation de risque est datée, réexaminable et distincte d'une correction. Les décisions et changements d'état sont journalisés.
+
+La déduplication s'appuie sur un identifiant stable lorsque disponible (CVE, GHSA, identifiant d'avis), le composant (PURL si disponible), la version affectée et la règle du scanner. Les données insuffisantes restent regroupées avec prudence et signalées comme telles.
+
+## 9. Compatibilité, runtimes et dépréciations
+
+Chaque projet déclare ses environnements et versions : versions minimales et supportées ; version cible à tester ; versions en fin de support ; extensions et fonctionnalités requises ; plateformes et services externes nécessaires.
+
+Pour Portal, la matrice initiale doit notamment couvrir PHP et ses extensions obligatoires, Composer, MySQL/MariaDB et Apache selon les environnements réellement supportés. Les versions de développement ne sont pas présentées comme garanties de compatibilité de production.
+
+Les résultats distinguent succès, échec, non exécuté, non applicable et inconnu. Un test non exécuté n'est jamais assimilé à un succès.
+
+Une dépréciation contient autant que possible le symbole, le fichier et la ligne, le runtime ou la bibliothèque concernée, la version d'apparition, la version de retrait annoncée et le remplacement recommandé. Le suivi continue jusqu'à correction vérifiée ou exception datée.
+
+## 10. Modèle fonctionnel et données
+
+Le modèle logique est séparé en ensembles :
+- **Projets et sources** : identifiant stable, dépôt, références suivies, profil de contrôle et environnements.
+- **Identités d'ingestion** : empreinte du secret, périmètre, dates de création/expiration, dernière utilisation et révocation.
+- **Analyses** : sujet, date, producteur, type, couverture, état, digest et résultat de validation.
+- **Composants** : identifiant, nom, version, provenance, licence, type, dépendances et consommateurs.
+- **Constats** : vulnérabilités, dépréciations, incompatibilités et alertes de cycle de vie.
+- **Décisions** : qualification, assignation collective, exception, justification, échéance et historique.
+- **Radar technologique** : technologie, cas d'usage, bénéfice attendu, compatibilité, expérimentation, décision et date de réexamen.
+- **Journal d'audit** : acteur, action, cible, date, résultat et identifiant de corrélation.
+
+Les identifiants externes et les références de composants sont conservés sans devenir des clés d'autorisation. Les données importées ne peuvent pas créer de permission, de compte ou de projet privilégié.
+
+Les données normalisées nécessaires à l'historique sont conservées selon la politique de rétention du projet. Les documents bruts, s'ils sont conservés pour diagnostic, sont stockés hors racine Web, bornés et soumis à une durée de rétention explicite. Aucun secret ne doit être présent dans les rapports.
+
+Le schéma SQL définitif, les index, les migrations et la stratégie de conservation relèvent de SEC-02.
+
+## 11. Permissions et interfaces
+
+L'accès aux fonctions du module est réservé aux administrateurs et mainteneurs explicitement habilités. Les permissions proposées sont :
+- `securite.consulter` : tableau de bord, inventaire et rapports détaillés ;
+- `securite.configurer` : projets, références suivies, profils de contrôle et identités d'ingestion ;
+- `securite.qualifier` : qualification des constats, décisions et exceptions ;
+- `securite.radar.gerer` : propositions et décisions du radar technologique.
+
+La matrice initiale attribue ces permissions au rôle Administrateur uniquement. Le noyau reste responsable de l'application des permissions côté serveur avant toute lecture restreinte ou écriture. Les rôles pourront être délégués plus finement ultérieurement sans élargir les accès par défaut.
+
+Écrans prévus : synthèse de santé et fraîcheur des contrôles ; projets et sources suivies ; inventaire des composants et licences ; vulnérabilités et cycle de traitement ; compatibilité et dette de dépréciation ; historique des analyses et décisions ; radar technologique (livré dans SEC-06).
+
+Les détails techniques ne sont pas exposés dans les pages publiques ni dans la page « À propos ». Les notices et crédits requis par les licences restent publiables conformément aux obligations applicables.
+
+## 12. Automatisation et gouvernance collective
+
+La responsabilité de maintenance appartient au projet et à son processus de contribution, pas à une personne unique. Plusieurs mainteneurs autorisés doivent pouvoir reprendre les opérations, les décisions et les accès nécessaires.
+
+Le module centralise l'information et les décisions ; l'automatisation est principalement portée par les dépôts, les workflows CI, les bots et les agents :
+1. surveiller les versions, avis de sécurité et fins de support ;
+2. analyser les changements et résultats ;
+3. préparer des rapports, tickets et pull requests ;
+4. valider par les contrôles automatiques du dépôt ;
+5. éventuellement fusionner des changements à faible risque uniquement si une politique explicite du dépôt l'autorise.
+
+Les changements majeurs, migrations de données, changements d'architecture et opérations de production exigent une approbation adaptée au risque. Aucun agent ne peut approuver seul ses propres changements ni désactiver les contrôles qui les évaluent.
+
+SEC-01 définit les frontières et les règles. Les politiques d'automatisation par catégorie et les intégrations concrètes sont réalisées dans SEC-07 et dans le Project Template.
+
+## 13. Disponibilité, erreurs et exploitation
+
+- La réception d'un rapport est atomique : un rapport rejeté ne laisse pas un état partiellement mis à jour.
+- Une erreur de réception ne détruit pas le dernier rapport valide ; elle crée un événement d'échec distinct.
+- Les reprises CI sont possibles sans doublon.
+- Les rapports sont traités de manière asynchrone si leur taille ou leur normalisation le nécessite ; une requête d'ingestion ne doit pas monopoliser le processus web.
+- Les erreurs techniques détaillées sont réservées aux journaux protégés ; la réponse au producteur reste exploitable sans divulguer d'information interne.
+- Les tâches de notification utilisent les mécanismes du noyau et ne bloquent pas une ingestion validée.
+- Les sauvegardes et restaurations incluent les données normalisées et les éventuels artefacts conservés, selon leur politique de rétention.
+
+## 14. Critères d'acceptation de l'architecture SEC-01
+
+- [ ] Les frontières CI / ingestion / module sont documentées et aucune analyse n'est exécutée dans le processus web.
+- [ ] Les types de rapports, enveloppes, formats et métadonnées obligatoires sont définis.
+- [ ] Les identités machines sont limitées par projet et type de rapport, révocables et sans droit de lecture.
+- [ ] La provenance, l'intégrité, l'idempotence et la gestion des rapports anciens sont spécifiées.
+- [ ] Les états absent, périmé, échoué, incomplet et inconnu sont distincts d'un état sain.
+- [ ] La sévérité, la déduplication et le cycle de traitement des vulnérabilités sont définis.
+- [ ] Les matrices de compatibilité et le suivi des dépréciations sont définis.
+- [ ] Les permissions, la confidentialité, l'audit et la gouvernance collective sont spécifiés.
+- [ ] Le modèle logique et les limites de rétention sont définis avant les migrations.
+- [ ] Les choix structurants sont consignés dans une ADR et soumis à revue.
+
+## 15. Découpage après SEC-01
+
+- **SEC-02** : schémas versionnés, enregistrement des projets, authentification machine, ingestion, SBOM, stockage et historique.
+- **SEC-03** : normalisation des vulnérabilités, déduplication, qualification, alertes et cycle de traitement.
+- **SEC-04** : matrice runtimes, compatibilité et dépréciations.
+- **SEC-05** : tableaux de bord, filtres, historique, permissions et journalisation complète.
+- **SEC-06** : veille et radar technologique, prototypes et évaluations mesurées.
+- **SEC-07** : automatisation graduée, intégrations bots/CI, politiques de fusion et continuité de maintenance.
+
+Les choix de classes PHP, contrôleurs, routes définitives, tables SQL, tâches planifiées et fournisseurs d'analyse sont arrêtés dans les tâches d'implémentation correspondantes, après validation de cette architecture.

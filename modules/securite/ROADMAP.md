@@ -1,11 +1,12 @@
 # Module Sécurité et maintenance des composants — Roadmap
 
 ## SEC-01 — Spécification et architecture
-- [ ] Valider le périmètre, les sources et les frontières avec la CI.
-- [ ] Définir les formats d'import des rapports et SBOM.
-- [ ] Définir permissions, confidentialité et journalisation.
-- [ ] Définir fraîcheur, sévérité et traitement des alertes.
-- [ ] Définir le cycle de validation humaine des mises à niveau et migrations.
+- [ ] Définir le périmètre, les exclusions et les frontières entre dépôts, CI, ingestion et module.
+- [ ] Définir l'enveloppe versionnée, les types de rapports, les formats acceptés et les métadonnées de provenance.
+- [ ] Définir l'authentification machine, les permissions, la confidentialité et la journalisation.
+- [ ] Définir fraîcheur, couverture, états inconnus, sévérité, déduplication et cycle de traitement.
+- [ ] Définir les matrices de compatibilité, le suivi des dépréciations et la gouvernance collective.
+- [ ] Faire relire et valider la spécification et l'ADR 0053 avant toute implémentation.
 
 ## SEC-02 — Inventaire et SBOM
 - [ ] Consolider manifestes, lockfile et composants embarqués identifiables.
@@ -24,7 +25,7 @@
 - [ ] Suivre les usages dépréciés jusqu'à correction ou exception.
 - [ ] Étendre le contrat aux autres runtimes utiles.
 
-## SEC-05 — Tableau de bord, veille et exploitation
+## SEC-05 — Tableau de bord et exploitation
 - [ ] Tableau de bord administrateur, fraîcheur et état des analyses.
 - [ ] Filtrage par composant, sévérité, version et statut.
 - [ ] Historique des analyses et décisions.
