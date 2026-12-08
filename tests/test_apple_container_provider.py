@@ -20,7 +20,7 @@ class FakeRunner:
     def __init__(self):
         self.calls = []
 
-    def run(self, *args, check=True):
+    def run(self, *args, check=True, max_output=16000):
         self.calls.append(args)
         if args == ("list", "--all", "--format", "json"):
             return '[{"id":"blb-demo-db","state":"running","ip":"192.168.65.2"}]'
@@ -40,7 +40,8 @@ class AppleContainerProviderTest(unittest.TestCase):
 
     def test_empty_apple_cli_list_output_is_treated_as_empty_list(self):
         class EmptyListRunner:
-            def run(self, *args):
+            def run(self, *args, max_output=16000):
+                self.max_output = max_output
                 return ""
 
         self.assertEqual(
@@ -54,7 +55,8 @@ class AppleContainerProviderTest(unittest.TestCase):
 
     def test_invalid_json_error_identifies_the_failing_cli_command(self):
         class InvalidJsonRunner:
-            def run(self, *args):
+            def run(self, *args, max_output=16000):
+                self.max_output = max_output
                 return "not-json"
 
         with self.assertRaisesRegex(
@@ -166,6 +168,32 @@ class AppleContainerProviderTest(unittest.TestCase):
         provider._ensure_volume("demo-db-donnees", "demo")
         self.assertFalse(any(call[:2] == ("network", "create") for call in runner.calls))
         self.assertFalse(any(call[:2] == ("volume", "create") for call in runner.calls))
+
+
+    def test_json_output_requests_untruncated_command_output(self):
+        class LargeJsonRunner:
+            def __init__(self):
+                self.max_output = 16000
+
+            def run(self, *args, max_output=16000):
+                self.max_output = max_output
+                payload = '[{"id":"container"}]'
+                return payload + (" " * 17000)
+
+        runner = LargeJsonRunner()
+        result = MODULE.json_output(runner, "list", "--all", "--format", "json")
+        self.assertEqual(result, [{"id": "container"}])
+        self.assertIsNone(runner.max_output)
+
+    def test_command_runner_can_return_unbounded_stdout_when_requested(self):
+        stdout = "x" * 17000
+        with patch.object(MODULE.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = stdout
+            run.return_value.stderr = ""
+            runner = MODULE.CommandRunner(executable="/usr/bin/container")
+            self.assertEqual(runner.run("list", max_output=None), stdout)
+            self.assertEqual(len(runner.run("list", max_output=16000)), 16000)
 
     def test_command_runner_uses_argument_array_without_shell(self):
         with patch.object(MODULE.subprocess, "run") as run:
