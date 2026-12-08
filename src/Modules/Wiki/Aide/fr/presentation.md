@@ -11,6 +11,6 @@ Le module **Wiki** relie le portail à un wiki **BookStack** installé à part :
 Il ajoute :
 
 - l'espace **Wiki** et sa tuile sur l'accueil, à partir du rôle [[contributeur]] ;
-- la page **Administration › Wiki** : adresse de BookStack, jeton d'API, essai de connexion, mode d'affichage.
+- la page **Administration › Wiki** : adresse de BookStack, jeton d'API, essai de connexion, connexion par le compte du portail, mode d'affichage.
 
 BookStack reste une application séparée : le module ne touche jamais à sa base de données, il passe par son API.

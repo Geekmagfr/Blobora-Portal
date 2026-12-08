@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Wiki\Http;
 
+use Blobora\Core\Domain\Identite\Application;
+use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Infrastructure\Identite\ApplicationDepot;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Http\SecurityHeadersMiddleware;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\Identite\Emetteur;
+use Blobora\Core\Service\Identite\GroupesTransmis;
 use Blobora\Modules\Wiki\BookStack\CadreBookStack;
 use Blobora\Modules\Wiki\BookStack\ResultatEssai;
+use Blobora\Modules\Wiki\Module;
 use Blobora\Modules\Wiki\Service\ReglagesWiki;
 
 /** Page « Wiki » (BookStack dans le portail) et Administration › Wiki (modules/wiki/SPECIFICATION.md §3). */
@@ -21,6 +26,8 @@ final class WikiController extends ControleurAbstrait
         private readonly Vues $vues,
         private readonly ReglagesWiki $reglages,
         private readonly Emetteur $emetteur,
+        private readonly ApplicationDepot $applications,
+        private readonly GroupesTransmis $groupes,
     ) {
     }
 
@@ -81,8 +88,13 @@ final class WikiController extends ControleurAbstrait
     private function page(Request $requete, array $erreurs, int $statut, array $saisie = [], ?ResultatEssai $essai = null): Response
     {
         $portail = $this->emetteur->adresse($requete);
+        $adresse = $this->reglages->adresse();
 
         return $this->vues->reponse('@wiki/reglages.html.twig', [
+            // Connexion unique (WIK-03, ADR 0049) : application créée avec le profil BookStack, ou lien pour la proposer.
+            'application' => $this->applicationBookStack(),
+            'proposer' => '' === $adresse ? null : '/admin/applications/proposee?'.http_build_query(['profil' => Module::PROFIL_BOOKSTACK, 'adresse' => $adresse, 'retour' => '/admin/wiki']),
+            'groupe_exemple' => $this->groupes->prefixe().$this->groupes->nomDuRole(Role::Contributeur),
             'adresse' => $saisie['adresse'] ?? $this->reglages->adresse(),
             'jeton_id' => $saisie['jeton_id'] ?? $this->reglages->jetonId(),
             'secret_defini' => $this->reglages->secretDefini(),
@@ -91,6 +103,15 @@ final class WikiController extends ControleurAbstrait
             'essai' => $essai,
             'erreurs' => $erreurs,
         ], $requete, $statut)->avecEntete('Cache-Control', 'no-store');
+    }
+
+    /** Application connectée créée avec le profil BookStack ; la plus récente active d'abord. */
+    private function applicationBookStack(): ?Application
+    {
+        $candidates = array_filter($this->applications->toutes(), static fn (Application $a): bool => Module::PROFIL_BOOKSTACK === $a->profil);
+        usort($candidates, static fn (Application $a, Application $b): int => [$b->active, $b->id] <=> [$a->active, $a->id]);
+
+        return $candidates[0] ?? null;
     }
 
     private static function texte(Request $requete, string $champ): string
