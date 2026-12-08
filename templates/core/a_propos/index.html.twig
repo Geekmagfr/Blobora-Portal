@@ -23,4 +23,39 @@
     </dl>
     <p><a class="bouton bouton--secondaire" href="/a-propos/changelog"><span aria-hidden="true">📜</span> {{ t('core.a_propos.changelog') }}</a></p>
 </section>
+
+<section class="carte" id="logiciels-libres" aria-labelledby="titre-logiciels-libres">
+    <h2 id="titre-logiciels-libres">{{ t('core.a_propos.logiciels.titre') }}</h2>
+    <p>{{ t('core.a_propos.logiciels.merci') }}</p>
+    {% if autres_composants is not empty %}
+    <h3>{{ t('core.a_propos.logiciels.composants') }}</h3>
+    <table class="tableau">
+        <caption class="visuellement-cache">{{ t('core.a_propos.logiciels.composants') }}</caption>
+        <thead><tr><th scope="col">{{ t('core.a_propos.logiciels.nom') }}</th><th scope="col">{{ t('core.a_propos.logiciels.usage') }}</th><th scope="col">{{ t('core.a_propos.logiciels.licence') }}</th></tr></thead>
+        <tbody>
+        {% for c in autres_composants %}
+            <tr>
+                <th scope="row"><a href="{{ c.url }}" rel="noopener noreferrer">{{ c.nom }}</a>{% if c.version %} {{ c.version }}{% endif %}</th>
+                <td>{{ c.usage }}{% if c.composant %} <span class="note">({{ t(c.composant) }})</span>{% endif %}</td>
+                <td>{{ c.licence }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% if bibliotheques is not empty %}
+    <details>
+        <summary>{{ t('core.a_propos.logiciels.bibliotheques', {nombre: bibliotheques|length}) }}</summary>
+        <table class="tableau">
+            <caption class="visuellement-cache">{{ t('core.a_propos.logiciels.bibliotheques', {nombre: bibliotheques|length}) }}</caption>
+            <thead><tr><th scope="col">{{ t('core.a_propos.logiciels.nom') }}</th><th scope="col">{{ t('core.a_propos.logiciels.version') }}</th><th scope="col">{{ t('core.a_propos.logiciels.licence') }}</th></tr></thead>
+            <tbody>
+            {% for b in bibliotheques %}
+                <tr><th scope="row">{% if b.url %}<a href="{{ b.url }}" rel="noopener noreferrer">{{ b.nom }}</a>{% else %}{{ b.nom }}{% endif %}</th><td>{{ b.version }}</td><td>{{ b.licence }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </details>
+    {% endif %}
+</section>
 {% endblock %}

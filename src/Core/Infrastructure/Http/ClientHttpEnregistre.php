@@ -100,4 +100,28 @@ final class ClientHttpEnregistre implements ClientHttpInterface
 
         return $statut;
     }
+
+    /**
+     * Envoi simulé par le même simulateur que requete() ; le fichier envoyé est tracé par son nom,
+     * sa taille et son empreinte. Les en-têtes d'authentification sont masqués.
+     */
+    public function envoyer(string $methode, string $url, ?string $fichier = null, array $entetes = [], int $delaiSecondes = 60): array
+    {
+        $trace = [];
+        foreach ($entetes as $nom => $valeur) {
+            $trace[$nom] = 'authorization' === strtolower($nom) ? '***' : $valeur;
+        }
+        file_put_contents($this->fichier, json_encode(['url' => $url, 'methode' => strtoupper($methode), 'entetes' => $trace,
+            'fichier' => null === $fichier ? null : ['nom' => basename($fichier), 'taille' => (int) @filesize($fichier), 'sha256' => (string) @hash_file('sha256', $fichier)]],
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n", FILE_APPEND | LOCK_EX);
+        if ('https' !== strtolower((string) parse_url($url, PHP_URL_SCHEME))) {
+            return ['statut' => 0, 'corps' => ''];
+        }
+        if (null === self::$simulateur) {
+            return ['statut' => 200, 'corps' => '{}'];
+        }
+        [$statut, $corps] = (self::$simulateur)(strtoupper($methode), $url, null === $fichier ? [] : ['fichier' => $fichier], $entetes);
+
+        return ['statut' => $statut, 'corps' => $corps];
+    }
 }

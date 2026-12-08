@@ -59,4 +59,15 @@ interface ClientHttpInterface
      * @return int statut HTTP final (0 si injoignable, trop gros ou redirigé hors HTTPS)
      */
     public function telechargerFichier(string $url, string $destination, int $octetsMax, int $delaiSecondes = 300): int;
+
+    /**
+     * Requête HTTPS quelconque (GET, POST, PUT, PATCH, DELETE) dont on lit la réponse, avec un corps
+     * facultatif lu dans un fichier (envoi d'une archive) ; jamais de redirection suivie. Sert aux
+     * API d'écriture (publication du catalogue, ADR 0047).
+     *
+     * @param array<string, string> $entetes
+     *
+     * @return array{statut: int, corps: string} statut 0 si injoignable ou adresse non HTTPS
+     */
+    public function envoyer(string $methode, string $url, ?string $fichier = null, array $entetes = [], int $delaiSecondes = 60): array;
 }

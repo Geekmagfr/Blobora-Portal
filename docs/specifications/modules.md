@@ -57,6 +57,7 @@ Toutes les métadonnées descriptives d'un module quittent le PHP pour un **fich
 | `liens` | non | `{ "site": "…", "depot": "…", "signaler": "…", "documentation": "…" }` | panneau Détails ; `documentation` sert de repli si le module n'a pas d'aide embarquée |
 | `catalogue` | non | liste d'URL | catalogues où chercher les nouvelles versions, essayés dans l'ordre (§8) ; par défaut, catalogue officiel |
 | `services_externes` | non | `["Paheko"]`, `["Nextcloud Talk"]` | panneau Détails (transparence, RGPD) |
+| `composants` | non | `[{"nom": "OpenSSH", "licence": "BSD", "url": "https://www.openssh.com", "usage": "Dépôt du catalogue"}]` | logiciels tiers hors Composer, crédités dans À propos (ajouté en 1.27, phase 65) ; `noyau.json` a le même champ |
 | `vocabulaire` | non | `{ "contributeur": { "singulier": "bénévole", "pluriel": "bénévoles", "un": "un bénévole" } }` | mots du noyau que le module propose de remplacer quand il est actif (phase 45, SPECIFICATION.md §17 bis) |
 | `espace_de_noms` | tiers seulement | `Rustine\\Parrainage\\` | racine PSR-4 du module tiers (§4.2) |
 

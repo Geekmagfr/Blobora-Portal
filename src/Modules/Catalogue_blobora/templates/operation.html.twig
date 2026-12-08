@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('catalogue_blobora.operations.types.' ~ operation.type) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/catalogue">← {{ t('catalogue_blobora.retour') }}</a></p>
+<h1>{{ t('catalogue_blobora.operations.types.' ~ operation.type) }}{% if operation.etiquette %} {{ operation.etiquette }}{% endif %}</h1>
+<p>{{ t('catalogue_blobora.operations.statuts.' ~ operation.statut) }} — {{ t('catalogue_blobora.operations.lancee', {date: operation.lancee_le|date('d/m/Y H:i')}) }}{% if operation.lancee_par is null %} ({{ t('catalogue_blobora.operations.automatique') }}){% endif %}</p>
+
+{% if echec %}
+    <div class="alerte alerte--erreur" role="alert">
+        <p>{{ t('catalogue_blobora.operations.echec', {etape: t('catalogue_blobora.etapes.' ~ operation.etape)}) }}</p>
+        <p>{{ t(echec.cle, echec.parametres ?? {}) }}</p>
+    </div>
+{% endif %}
+{% if erreur %}<p class="alerte alerte--erreur" role="alert">{{ t(erreur) }}</p>{% endif %}
+
+<section class="carte" aria-labelledby="titre-etapes">
+    <h2 id="titre-etapes">{{ t('catalogue_blobora.operations.etapes') }}</h2>
+    <ol class="etapes">
+    {% for e in etapes %}
+        {% set faite = e in (operation.etat.faites ?? []) %}
+        <li>{{ faite ? '✔' : (operation.etape == e and operation.statut == 'echouee' ? '✖' : '○') }} {{ t('catalogue_blobora.etapes.' ~ e) }}{% if e in (operation.etat.manuel ?? []) %} — <em>{{ t('catalogue_blobora.operations.manuel_etape') }}</em>{% endif %}</li>
+    {% endfor %}
+    </ol>
+    {% if operation.etat.composants is defined and operation.etat.composants is not empty %}
+        <h3>{{ t('catalogue_blobora.operations.composants') }}</h3>
+        <ul>{% for id, version in operation.etat.composants %}<li><code>{{ id }}</code> {{ version }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if operation.sequence %}<p>{{ t('catalogue_blobora.operations.sequence', {sequence: operation.sequence}) }}</p>{% endif %}
+</section>
+
+{% if confirmation or reprise %}
+<section class="carte" aria-labelledby="titre-poursuivre">
+    <h2 id="titre-poursuivre">{{ t(confirmation ? 'catalogue_blobora.operations.confirmer' : 'catalogue_blobora.operations.reprendre') }}</h2>
+    <p>{{ t(confirmation ? 'catalogue_blobora.operations.confirmer_explication' : 'catalogue_blobora.operations.reprendre_explication') }}</p>
+    <form method="post" action="/admin/catalogue/operations/{{ operation.uuid }}/poursuivre">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include '@catalogue_blobora/_secrets.html.twig' with {a_saisir: a_saisir, prefixe: 'poursuivre'} only %}
+        {% if mot_de_passe %}
+            {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'catalogue_blobora.saisie.mot_de_passe', type: 'password', autocomplete: 'current-password'} only %}
+        {% endif %}
+        <button type="submit" class="bouton"><span aria-hidden="true">🔏</span> {{ t(confirmation ? 'catalogue_blobora.operations.bouton_publier' : 'catalogue_blobora.operations.bouton_reprendre') }}</button>
+    </form>
+</section>
+{% endif %}
+
+{% if operation.statut == 'terminee' and operation.etat.manuel is defined and operation.etat.manuel is not empty %}
+<section class="carte" aria-labelledby="titre-manuel">
+    <h2 id="titre-manuel">{{ t('catalogue_blobora.manuel.titre') }}</h2>
+    <p>{{ t('catalogue_blobora.manuel.explication') }}</p>
+    <ul>
+    {% for nom in (operation.etat.fichiers ?? [])|merge(['catalogue.json.sig']) %}
+        <li><a href="/admin/catalogue/operations/{{ operation.uuid }}/fichiers/{{ nom }}"><span aria-hidden="true">⬇</span> {{ nom }}</a></li>
+    {% endfor %}
+    </ul>
+    <pre class="code-copiable">{{ commandes }}</pre>
+</section>
+{% endif %}
+
+{% if operation.statut in ['en_cours', 'echouee'] %}
+<form method="post" action="/admin/catalogue/operations/{{ operation.uuid }}/abandonner">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✖</span> {{ t('catalogue_blobora.operations.abandonner') }}</button>
+</form>
+{% endif %}
+{% endblock %}

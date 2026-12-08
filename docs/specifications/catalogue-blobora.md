@@ -33,6 +33,7 @@ Dépend de l'environnement du portail (`docs/specifications/environnements.md`, 
 | Renouvellement | Tâche quotidienne, à partir de **10 jours** avant l'expiration (§4.5) | 04/12 |
 | Rappel | **« À faire » sur l'accueil** seulement, pas de courriel | 04/12 (Eric) |
 | Accès SFTP et GitHub | Clé SSH dédiée (plutôt qu'un mot de passe), empreinte de l'hôte vérifiée ; jeton GitHub limité au dépôt `Blobora-Portal` | 04/12 (Eric) |
+| Clé SSH générée par le portail | Bouton **Générer une clé SSH dédiée** : Ed25519 **sans phrase, gardée** (générer vaut accord) ; clé publique affichée avec la ligne `restrict …` pour `authorized_keys` ; clé privée **téléchargeable une seule fois**, à ranger dans un coffre-fort de mots de passe (KeePass) ; bouton **Tester la connexion** (liste le dossier, n'écrit rien). Même conseil KeePass pour les clés de signature, irremplaçables | 05/12 (Eric) |
 
 ---
 
@@ -102,7 +103,7 @@ Champ facultatif `environnements` : la liste des environnements où le module fo
   "icone": "icone.svg",
   "auteur": { "nom": "Eric Fourchon", "url": "https://geekmag.fr" },
   "licence": "AGPL-3.0-or-later",
-  "noyau": ">=1.26 <2",
+  "noyau": ">=1.27 <2",
   "contrat": 1,
   "environnements": ["preproduction", "recette", "qualification", "developpement"],
   "distribue": false,
@@ -111,8 +112,8 @@ Champ facultatif `environnements` : la liste des environnements où le module fo
 }
 ```
 
-- `noyau` : 1.26, version du noyau prévue pour la phase 64.
-- Emplacement : `src/Modules/CatalogueBlobora/`. Tables préfixées `catalogue_blobora_`, permissions `catalogue_blobora.*`.
+- `noyau` : 1.27, version du noyau requise pour le champ `composants` et le client HTTP d'envoi.
+- Emplacement : `src/Modules/Catalogue_blobora/`. Tables préfixées `catalogue_blobora_`, permissions `catalogue_blobora.*`.
 - `catalogue_blobora` rejoint `Manifeste::IDENTIFIANTS_RESERVES`.
 - **`distribue: false`** (nouveau champ du manifeste, réservé aux modules officiels) : `bin/construire-archive` ne construit pas son archive et `bin/catalogue publier` ne l'inscrit pas au catalogue. `modules:verifier` refuse ce champ sur un module d'un autre auteur.
 - Conséquence : le module n'existe que dans une installation par Git. Sur le VPS de recette, il est disponible mais ne fait rien tant que rien n'y est configuré.
@@ -357,6 +358,17 @@ Identifiants depuis la réorganisation du 05/12/2026 (ADR 0048) : phase 63 = **C
 | 64 | `phase-64-environnements-et-revue-noyau` | Champ `environnements` (registre, installation, téléversement, Maintenance, Détails, `modules:verifier`), champ `distribue` (`construire-archive`, `publier`), effet `PUBLICATION_CATALOGUE` et mention du bandeau, `cle_revue`, champ `revues` de `signature.json`, niveau « Vérifié par Blobora », option `revue_blobora`, `versions_retirees`, service `planificateur` du `docker-compose.yml`, guide `DEVELOPPER_UN_MODULE.md`, aide | En production, un module réservé est Indisponible et ne charge rien ; archive contresignée acceptée par un portail ancien et marquée « Vérifié par Blobora » par le nouveau ; version retirée signalée | mineure suivante du noyau |
 | 65 | `phase-65-module-catalogue` | Module `catalogue_blobora` 1.0.0 : Paramètres (clés, accès, mémorisation, message d'information), Tableau de bord, Publier une version (récupération, contrôles, signature, dépôt GitHub et SFTP, vérification, reprise), Renouveler et tâche quotidienne, « À faire », Clés, journal, aide ; services de signature et de publication extraits de `bin/catalogue` | Sur le poste : publication réelle d'une version et renouvellement automatique à J-10 ; `blobora.geekmag.fr` et GitHub identiques et vérifiés | module 1.0.0 |
 | 66 | `phase-66-revue-modules` | Revue de modules (rapport, différences, essai, contresignature, refus), Auteurs revus, Versions publiées et retrait, Compatibilité et simulation | Module d'un autre auteur revu, contresigné, installé « Vérifié par Blobora » sur le VPS ; version retirée signalée sur un portail qui l'a | module 1.1.0 |
+
+**Précisions de la phase 65** (réalisation) :
+
+- Le module est rangé dans `src/Modules/Catalogue_blobora/` (le dossier d'un module porte son identifiant).
+- **SFTP** par le client OpenSSH du poste (`sftp`), sans dépendance PHP : clé publique de l'hôte imposée, clé protégée déverrouillée dans un agent éphémère. L'image Docker de développement embarque `openssh-client`.
+- **GitHub** : le noyau gagne `ClientHttpInterface::envoyer()` (requête HTTPS quelconque, corps lu dans un fichier), d'où le portail 1.27.0.
+- Les secrets ne vivent que le temps d'une requête : la confirmation d'une publication fait les étapes signer → GitHub → SFTP → vérifier dans la même requête ; une interruption se reprend en redonnant les secrets non mémorisés.
+- La clé SSH peut être **générée** dans les Paramètres (libsodium, format OpenSSH, sans `ssh-keygen`), ou collée.
+- Les clés se collent dans les Paramètres (contenu du fichier), sans téléversement. **Générer une paire** reste à faire avec `php bin/catalogue cles` : une clé neuve n'est pas celle de `noyau.json` et ne peut donc pas être importée.
+- La dernière lecture du catalogue en ligne est mémorisée dans `var/catalogue_blobora/derniere-lecture.json`, pour que l'« À faire » de l'accueil n'interroge pas le réseau.
+- Tables `catalogue_blobora_auteurs` et `catalogue_blobora_revues` : migration `0002`, en phase 66.
 
 ## 11. Hors périmètre
 

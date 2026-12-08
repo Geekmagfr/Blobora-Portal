@@ -1,0 +1,7 @@
+[
+    {
+        "version": "0.1.0",
+        "date": "2026-12-08",
+        "notes": "GIT-01A : socle sécurisé du module Gestion Git, configuration d'exploitation hors racine Web, racines et dépôts explicitement autorisés, validation des chemins et limites d'exécution."
+    }
+]

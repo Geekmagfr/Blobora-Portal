@@ -1,6 +1,6 @@
 # MODULE.md — Gestion du catalogue (`catalogue_blobora`, préfixe CTL)
 
-**État :** à créer (CTL-01) · **Noyau :** >=1.26 <2 · **Dépend de :** aucun module · **Environnements :** tous sauf production · **Distribué :** non (`distribue: false`) · **Effets :** `publication_catalogue` · **Code prévu :** `src/Modules/CatalogueBlobora/` · **Tables :** `catalogue_blobora_*`
+**État :** en cours (CTL-01) · **Noyau :** >=1.27 <2 · **Dépend de :** aucun module · **Environnements :** tous sauf production · **Distribué :** non (`distribue: false`) · **Effets :** `publication_catalogue` · **Code :** `src/Modules/Catalogue_blobora/` · **Tables :** `catalogue_blobora_*`
 Rôle : publier et renouveler le catalogue officiel depuis le Blobora local du mainteneur ; contresigner les modules d'autres auteurs avec la clé de revue. Spéc. : `docs/specifications/catalogue-blobora.md` §4, ADR 0045–0047.
 
 ## Exposera au noyau
