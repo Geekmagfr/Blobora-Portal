@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Blobora\\Modules\\Securite\\Infrastructure;
+namespace Blobora\Modules\Securite\Infrastructure;
 
-use Blobora\\Core\\Infrastructure\\Persistence\\Connexion;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /** Historise les rapports et expose la clé d'idempotence sans écrasement. */
 final class AnalyseDepot
@@ -38,7 +38,7 @@ final class AnalyseDepot
         string $versionProducteur,
         string $format,
         string $versionFormat,
-        \\DateTimeImmutable $genereeLe,
+        \DateTimeImmutable $genereeLe,
         string $digestCorps,
         array $porteeIncluse,
         array $porteeExclue,
@@ -46,7 +46,7 @@ final class AnalyseDepot
     ): int {
         foreach ([$commit, $digestCorps] as $digest) {
             if (1 !== preg_match('/^[a-f0-9]{40,64}$/Di', $digest)) {
-                throw new \\InvalidArgumentException('Empreinte de commit ou de rapport invalide.');
+                throw new \InvalidArgumentException('Empreinte de commit ou de rapport invalide.');
             }
         }
         $requete = $this->connexion->pdo()->prepare(
@@ -66,7 +66,7 @@ final class AnalyseDepot
             'version_producteur' => $versionProducteur,
             'format' => $format,
             'version_format' => $versionFormat,
-            'generee' => $genereeLe->setTimezone(new \\DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+            'generee' => $genereeLe->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
             'digest' => strtolower($digestCorps),
             'incluse' => self::json($porteeIncluse),
             'exclue' => self::json($porteeExclue),
