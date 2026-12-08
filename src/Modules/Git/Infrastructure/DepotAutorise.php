@@ -29,6 +29,9 @@ final class DepotAutorise
         }
         foreach ($this->configuration->racinesAutorisees() as $racine) {
             if ($chemin === $racine || str_starts_with($chemin, rtrim($racine, '/').'/')) {
+                if (self::contientLienDepuis($chemin, $racine)) {
+                    throw new \RuntimeException('Le dépôt configuré contient un lien symbolique sous une racine autorisée.');
+                }
                 if (!is_dir($chemin.'/.git') || is_link($chemin.'/.git')) {
                     throw new \RuntimeException('Le chemin déclaré ne correspond pas à un dépôt Git standard.');
                 }
@@ -40,11 +43,19 @@ final class DepotAutorise
         throw new \RuntimeException('Le dépôt configuré sort des racines autorisées.');
     }
 
-    private static function contientLien(string $chemin): bool
+    private static function contientLienDepuis(string $chemin, string $racine): bool
     {
-        $courant = '';
-        foreach (explode('/', trim($chemin, '/')) as $segment) {
-            $courant .= '/'.$segment;
+        if ($chemin === $racine) {
+            return false;
+        }
+        $prefixe = rtrim($racine, '/') ?: '/';
+        $relatif = ltrim(substr($chemin, \strlen($prefixe)), '/');
+        $courant = $prefixe;
+        foreach (explode('/', $relatif) as $segment) {
+            if ('' === $segment) {
+                continue;
+            }
+            $courant = '/' === $courant ? $courant.$segment : $courant.'/'.$segment;
             if (is_link($courant)) {
                 return true;
             }
