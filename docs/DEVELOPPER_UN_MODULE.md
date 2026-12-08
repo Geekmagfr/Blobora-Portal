@@ -2,7 +2,9 @@
 
 **Version du document :** 1.2 — 5 décembre 2026 (contrat de module 1, noyau ≥ 1.18 : chaque module tient dans son dossier)
 
-Ce guide s'adresse à toute personne qui écrit un module : l'équipe du projet comme un auteur extérieur. Il complète `src/Modules/README.md`, `ARCHITECTURE.md §2.1` et la spécification `docs/specifications/modules.md`.
+Ce guide s'adresse à toute personne qui écrit un module PHP : l'équipe du projet comme un auteur extérieur. Il complète `src/Modules/README.md`, `ARCHITECTURE.md §2.1` et la spécification `docs/specifications/modules.md`. Pour décider si un besoin doit être un module natif ou rester un projet autonome, lire aussi `docs/specifications/integration-projets-externes.md`.
+
+Un logiciel externe accessible depuis Portal n'est pas automatiquement un module PHP. Le présent contrat ne doit pas être appliqué à un service autonome simplement parce qu'il est référencé dans une interface.
 
 > **Modules d'autres auteurs** (depuis la 1.13, ADR 0037) : voir §7. La structure décrite ici est la même ; seuls le dossier et l'espace de noms PHP changent.
 

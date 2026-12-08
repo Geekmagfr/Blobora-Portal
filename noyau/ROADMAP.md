@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 42/61 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.26.0  
+**Progression :** 42/62 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.26.0  
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -22,6 +22,9 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
   Choix « invitation » ou « mot de passe provisoire », courriel valable 7 jours, **Renvoyer l'invitation** dans Comptes, aide. Critère : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse. Spéc. §5.
 
 ## À placer
+
+- — **CORE-62** Spécification du contrat d'intégration des projets indépendants et logiciels tiers — *Dépend de : ID-34-01* · ADR 0053
+  Définir les frontières entre module PHP natif, projet autonome, application connectée OIDC, adaptateur et logiciel tiers ; réutiliser `module.json` et le catalogue existants ; préciser les niveaux de confiance, les responsabilités, les limites d'exécution et les critères de compatibilité. Spéc. `docs/specifications/integration-projets-externes.md`.
 
 - — **CORE-35** Spécification des personnalisations sans code, à la manière de Brindille
   Gabarits modifiables dans un langage sûr (sans PHP, réseau, écriture de fichier ni secrets) : reçus, étiquettes, courriels, pages publiques, snippets ; conservés aux mises à jour, « remettre à l'état d'origine », export et import. Critère : spécification et ADR validées (langage, périmètre, droits). ADR 0038.

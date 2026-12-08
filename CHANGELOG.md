@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CORE-62 — Frontières entre modules Portal et projets indépendants (spécification proposée)
+- Décrit le choix entre noyau, module PHP natif, projet autonome et intégration tierce.
+- Formalise les voies existantes : `module.json`, extensions, catalogue signé et applications connectées OIDC ; aucun manifeste concurrent ni orchestrateur générique n'est ajouté.
+- Distingue compatibilité, confiance, revue « Vérifié par Blobora », statut officiel et référencement catalogue (ADR 0053 proposée).
+
+
 ### ID-34-01 — Classification et découverte des applications (spécification en cours)
 - L'idée ID-34 est basculée en développement après son archivage intégral dans `IDEES.md` (PR #96, fusionnée).
 - Création du dossier de pilotage `modules/id-34/`, de la spécification d'architecture et de l'ADR 0052 proposée.

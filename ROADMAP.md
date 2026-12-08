@@ -11,7 +11,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 
 | Composant | Pilotage | Code | Préfixe | Statut | Progression |
 |---|---|---|---|---|---|
-| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours (jalon 13) | 42/61 |
+| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours (jalon 13) | 42/62 |
 | **Stock** | [`modules/stock/`](modules/stock/ROADMAP.md) | `src/Modules/Stock/` | `STK` | Stable | 10/13 |
 | **Adhérents** | [`modules/adherents/`](modules/adherents/ROADMAP.md) | `src/Modules/Adherents/` | `ADH` | Stable, conformité à faire (ADH-05) | 3/5 |
 | **Caisse** | [`modules/caisse/`](modules/caisse/ROADMAP.md) | `src/Modules/Caisse/` | `CAI` | Stable | 2/2 |
@@ -54,6 +54,12 @@ Classification unifiée des modules et applications, métadonnées déclaratives
 - ◐ **ID-34-01** Spécification d'architecture : classification et découverte des applications — `id-34-01-specification-classification`
 
 ---
+
+### Jalon 16 — Les projets autonomes s'intègrent sans perdre leur autonomie
+Progression : 0/1  
+Définir les frontières entre cœur Portal, modules PHP natifs, applications autonomes et intégrations tierces ; formaliser les contrats existants, les niveaux de confiance et les limites actuelles d'exécution externe. Spécification `docs/specifications/integration-projets-externes.md`, ADR 0053 proposée.
+
+- ☐ **CORE-62** Spécification du contrat d'intégration des projets indépendants et logiciels tiers — *Dépend de : ID-34-01*
 
 ## Jalons livrés
 

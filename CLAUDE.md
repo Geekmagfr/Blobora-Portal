@@ -19,7 +19,8 @@ Ce fichier est le **point d'entrée**. Il dit où est la vérité, comment on tr
 | `ACCEPTANCE_TESTS.md` | Critères validés de chaque tâche (archive) ; transversaux | Avant de déclarer une tâche terminée |
 | `IDEES.md` | Idées non spécifiées (`ID-xx`) | Seulement sur demande d'Eric |
 | `docs/historique/` | Ancienne roadmap (phases 0–66), correspondance phase → identifiant | Seulement pour retrouver une ancienne phase |
-| `docs/DEVELOPPER_UN_MODULE.md` | Contrat technique entre le noyau et les modules | Toute tâche qui crée ou change un module |
+| `docs/DEVELOPPER_UN_MODULE.md` | Contrat technique entre le noyau et les modules PHP | Toute tâche qui crée ou change un module |
+| `docs/specifications/integration-projets-externes.md` | Frontières entre noyau, modules natifs, projets autonomes et intégrations tierces | Toute qualification d'une nouvelle capacité ou intégration externe |
 | `INSTALLATION.md`, `API.md`, `UI.md`, `PRIVACY.md` | Références thématiques | Selon la tâche |
 | `modules/aide/SPECIFICATION.md` | Aide en ligne : dossier `Aide/fr/` de chaque composant, format des articles, filtrage par module et par rôle | Toute tâche qui ajoute ou modifie un écran |
 | `modules/<id>/SPECIFICATION.md` | Spécification d'un module | Quand ce module est en cours |
@@ -63,6 +64,11 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - **Aide en ligne** (depuis la phase 36) : toute tâche qui ajoute ou change un écran ou un comportement visible écrit ou met à jour l'article concerné dans le dossier `Aide/fr/` de son composant (`src/Core/Aide/fr/` pour le noyau), au vouvoiement. Une fonctionnalité sans aide n'est pas terminée : `ContenuAideTest` échoue si un écran n'a pas d'article.
 
 ## 3. Règles d'architecture impératives
+
+- **Qualification avant réalisation** : avant de coder une idée ou une nouvelle capacité, déterminer si elle relève du noyau, d'un module PHP natif, d'un projet indépendant, d'un adaptateur ou d'une intégration tierce. Le dépôt courant n'est pas présumé être le dépôt de destination. Appliquer `docs/specifications/integration-projets-externes.md` et, pour les règles générales des projets, [grille de qualification du Project Template](https://github.com/Geekmagfr/Blobora-Project-Template/blob/main/docs/ARCHITECTURE-PLACEMENT.md). Ne pas créer de dépôt, déplacer un projet ou modifier un contrat public sans validation explicite d'Eric.
+- **Autonomie des projets** : une application autonome conserve son dépôt et son cycle de vie, même si Portal lui fournit un lien, un accès OIDC ou un adaptateur. Ne pas prétendre que Portal sait installer, exécuter ou superviser toute application externe : aucun orchestrateur générique n'est défini par cette architecture.
+- **Pas de manifeste concurrent** : `module.json` reste le manifeste des modules PHP Portal. Toute évolution de ses champs doit rester compatible avec son lecteur strict et son contrat versionné.
+- **Statut et confiance** : compatibilité Portal, module tiers, provenance signée, revue « Vérifié par Blobora », statut officiel et référencement catalogue sont des notions distinctes. Une signature ne prouve pas l'innocuité du code.
 
 - **Monolithe modulaire** : `src/Core/` ne connaît aucun module par son nom ; chaque module déclare tout dans `src/Modules/<Nom>/Module.php` et le résume dans `modules/<id>/MODULE.md`. Un module ne lit jamais les tables d'un autre composant : il passe par les services (`TiersService`, `JournalWriter`, `FichierService`…).
 - **Entre modules** (ADR 0048), trois cas, du préféré au toléré :
