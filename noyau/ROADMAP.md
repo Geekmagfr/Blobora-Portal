@@ -12,7 +12,8 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+- ◐ **CORE-53** Profils d'application connectée fournis par les modules, création d'une application proposée par un module — 1.28.0 · ADR 0049 (PR en revue)
+
 
 ## Planifiées
 
@@ -105,4 +106,3 @@ Détail de chaque phase : `docs/historique/ROADMAP-jusqu-a-1.26.md` ; critères 
 - ☑ **CORE-42** Spécification « Mot de passe oublié et invitations », ADR 0044 — phase 60 · jalon 13
 - ☑ **CORE-45** Spécification de la Gestion du catalogue, ADR 0045–0047 — phase 63 · jalon 14
 - ☑ **CORE-46** Modules réservés à certains environnements, revue Blobora, versions retirées — phase 64 · 1.26.0 · jalon 14
-- ☑ **CORE-53** Profils d'application connectée fournis par les modules, création d'une application proposée par un module (touche aussi WIK) — 1.28.0 · ADR 0049
