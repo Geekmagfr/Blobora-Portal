@@ -29,7 +29,7 @@ final class Module extends ModuleAbstrait
 
     public function services(Container $conteneur): void
     {
-        $conteneur->definir(ConfigurationGit::class, static fn (): ConfigurationGit => ConfigurationGit::charger());
+        $conteneur->definir(ConfigurationGit::class, static fn (Container $c): ConfigurationGit => ConfigurationGit::charger());
         $conteneur->definir(DepotAutorise::class, static fn (Container $c): DepotAutorise => new DepotAutorise($c->get(ConfigurationGit::class)));
     }
 }
