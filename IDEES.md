@@ -1,6 +1,6 @@
 # IDEES.md — Boîte à idées
 
-**Statut :** en réflexion (4/33 idées basculées en développement)  
+**Statut :** en réflexion (4/34 idées basculées en développement)  
 **Règle :** une idée n'a ni spécification ni tâche. Quand Eric la bascule en développement, elle reçoit un dossier `modules/<id>/` avec son `MODULE.md` et sa `ROADMAP.md` (tâches `<PRÉFIXE>-01`…, la première étant la spécification à valider) ; elle reste ici, marquée « → <PRÉFIXE>-01 ». Une idée écartée garde son numéro et passe à ⊘ avec la date et la raison.  
 Claude ne lit ce fichier que sur demande d'Eric.
 
