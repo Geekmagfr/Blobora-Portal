@@ -1,7 +1,7 @@
 # Roadmap — Classification et découverte des applications (ID-34)
 
 **Progression :** 0/1 · **Statut :** spécification en cours · **Version :** sans version propre (chantier transverse)  
-**Code :** noyau, manifestes des modules, catalogue, Workspace · **Branche :** `id-34-<nn>-<nom-court`>  
+**Code :** noyau, manifestes des modules, catalogue, Workspace · **Branche :** `id-34-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md`. Spécification : `modules/id-34/SPECIFICATION.md`. Origine : `IDEES.md`, ID-34, jalon d'idées 10.
 
 Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
