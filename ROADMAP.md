@@ -23,7 +23,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.0.0 (WIK-03 à suivre) | 2/4 |
 | **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 5/34 basculées |
-| **Sécurité et maintenance des composants** | [`modules/securite/`](modules/securite/ROADMAP.md) | `src/Modules/Securite/` (à créer) | `SEC` | À spécifier | 0/5 |
+| **Sécurité et maintenance des composants** | [`modules/securite/`](modules/securite/ROADMAP.md) | `src/Modules/Securite/` (à créer) | `SEC` | À spécifier | 0/7 |
 | **Classification et découverte des applications** | [`modules/id-34/`](modules/id-34/ROADMAP.md) | Noyau, manifestes, catalogue, Workspace | `ID-34` | Spécification en cours | 0/1 |
 
 ---
