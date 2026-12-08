@@ -87,7 +87,7 @@ Candidats parmi les tâches « à placer » des composants, à ordonner par Eric
 
 - Personnalisations sans code, à la manière de Brindille : CORE-35, puis CORE-36.
 - Aide en ligne, lots 2 et 3 : AID-02, AID-03.
-- Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02 et CORE-53 livrés, WIK-03 en revue (connexion unique) ; WIK-04 à placer.
+- Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02 livré, CORE-53 en revue, WIK-03 en revue (connexion unique) ; WIK-04 à placer.
 - Documents PDF : CORE-47, puis STK-12 ; Dons : DON-01, DON-02.
 - Rappels par courriel : STK-11 (retours de prêt), ADH-04 (cotisations).
 - Mise en conformité Adhérents → Caisse : ADH-05.
