@@ -65,7 +65,9 @@ Inventorier les composants tiers et runtimes, détecter les vulnérabilités et 
 - ☐ **SEC-02** Inventaire consolidé et génération SBOM — *Dépend de : SEC-01*
 - ☐ **SEC-03** Analyse des vulnérabilités et suivi des alertes — *Dépend de : SEC-02*
 - ☐ **SEC-04** Compatibilité PHP / runtimes et détection des API dépréciées — *Dépend de : SEC-01*
-- ☐ **SEC-05** Tableau de bord administrateur, historique et validation des mises à niveau — *Dépend de : SEC-02 à SEC-04*\n- ☐ **SEC-06** Veille technologique et optimisation continue — *Dépend de : SEC-01*\n- ☐ **SEC-07** Automatisation graduée et continuité de maintenance — *Dépend de : SEC-01 à SEC-05*
+- ☐ **SEC-05** Tableau de bord administrateur, historique et validation des mises à niveau — *Dépend de : SEC-02 à SEC-04*
+- ☐ **SEC-06** Veille technologique et optimisation continue — *Dépend de : SEC-01*
+- ☐ **SEC-07** Automatisation graduée et continuité de maintenance — *Dépend de : SEC-01 à SEC-05*
 
 ## Jalons livrés
 
