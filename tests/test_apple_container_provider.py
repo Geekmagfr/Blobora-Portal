@@ -38,6 +38,43 @@ class AppleContainerProviderTest(unittest.TestCase):
         self.assertFalse(MODULE.host_compatibility("Darwin", "arm64", "15.0")[0])
         self.assertTrue(MODULE.host_compatibility("Darwin", "arm64", "26.0")[0])
 
+    def test_empty_apple_cli_list_output_is_treated_as_empty_list(self):
+        class EmptyListRunner:
+            def run(self, *args):
+                return ""
+
+        self.assertEqual(
+            MODULE.json_output(EmptyListRunner(), "network", "list", "--format", "json"),
+            [],
+        )
+        self.assertEqual(
+            MODULE.json_output(EmptyListRunner(), "volume", "list", "--format", "json"),
+            [],
+        )
+
+    def test_invalid_json_error_identifies_the_failing_cli_command(self):
+        class InvalidJsonRunner:
+            def run(self, *args):
+                return "not-json"
+
+        with self.assertRaisesRegex(
+            MODULE.ProviderError, r"container network list --format json"
+        ):
+            MODULE.json_output(
+                InvalidJsonRunner(), "network", "list", "--format", "json"
+            )
+
+    def test_find_record_supports_apple_configuration_id(self):
+        record = {"configuration": {"id": "blb-portail-test-db"}}
+        self.assertIs(MODULE.find_record([record], "blb-portail-test-db"), record)
+
+    def test_container_state_reads_apple_status_state(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        self.assertEqual(
+            provider._container_state({"status": {"state": "running"}}),
+            "running",
+        )
+
     def test_container_ip_reads_apple_container_status_networks_fixture(self):
         # Structure observée avec container list --all --format json sur macOS.
         record = {
