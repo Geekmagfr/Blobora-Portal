@@ -38,6 +38,28 @@ class AppleContainerProviderTest(unittest.TestCase):
         self.assertFalse(MODULE.host_compatibility("Darwin", "arm64", "15.0")[0])
         self.assertTrue(MODULE.host_compatibility("Darwin", "arm64", "26.0")[0])
 
+    def test_container_ip_reads_apple_container_status_networks_fixture(self):
+        # Structure observée avec container list --all --format json sur macOS.
+        record = {
+            "configuration": {"id": "blb-portail-test-db"},
+            "status": {
+                "networks": [{
+                    "hostname": "blb-portail-test-db",
+                    "ipv4Address": "192.168.68.2/24",
+                    "ipv4Gateway": "192.168.68.1",
+                    "network": "blb-portail-test",
+                }],
+                "state": "running",
+            },
+        }
+        self.assertEqual(MODULE.container_ip(record), "192.168.68.2")
+
+    def test_container_ip_keeps_legacy_top_level_format(self):
+        self.assertEqual(
+            MODULE.container_ip({"id": "db", "ip": "192.168.65.2/24"}),
+            "192.168.65.2",
+        )
+
     def test_instance_id_is_normalized_and_bounded(self):
         self.assertEqual(MODULE.safe_instance_id("Portail Test_01"), "portail-test-01")
         with self.assertRaises(MODULE.ProviderError):

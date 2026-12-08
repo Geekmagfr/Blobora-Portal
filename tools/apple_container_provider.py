@@ -131,17 +131,40 @@ def find_record(items: list[dict[str, Any]], name: str) -> dict[str, Any] | None
 
 
 def container_ip(item: dict[str, Any]) -> str | None:
-    """Extrait une IP d'un enregistrement container ls --format json."""
-    direct = item.get("ip")
-    if isinstance(direct, str) and direct:
+    """Extrait l'IPv4 des formats JSON Apple Container (dont status.networks)."""
+
+    def clean_address(value: Any) -> str | None:
+        if not isinstance(value, str) or not value.strip():
+            return None
+        address = value.strip().split("/", 1)[0]
+        # Le provider remplace le nom DNS Compose par une adresse IPv4.
+        return address if "." in address else None
+
+    direct = clean_address(item.get("ip"))
+    if direct:
         return direct
-    networks = item.get("networks")
-    if isinstance(networks, dict):
-        for network in networks.values():
-            if isinstance(network, dict):
-                address = network.get("ip") or network.get("address")
-                if isinstance(address, str) and address:
-                    return address.split("/")[0]
+
+    # Apple Container expose les interfaces dans status.networks, sous forme
+    # de liste, avec le champ ipv4Address (ex. "192.168.68.2/24").
+    status = item.get("status")
+    candidates = [item.get("networks")]
+    if isinstance(status, dict):
+        candidates.insert(0, status.get("networks"))
+
+    for networks in candidates:
+        if isinstance(networks, dict):
+            entries = list(networks.values())
+        elif isinstance(networks, list):
+            entries = networks
+        else:
+            continue
+        for network in entries:
+            if not isinstance(network, dict):
+                continue
+            for key in ("ipv4Address", "ip", "address"):
+                address = clean_address(network.get(key))
+                if address:
+                    return address
     return None
 
 
