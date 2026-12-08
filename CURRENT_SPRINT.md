@@ -59,6 +59,24 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
+## CORE-62 — Contrat d'intégration des projets indépendants et logiciels tiers · ◐
+Branche `docs/external-project-integration-governance` · documentation · *Dépend de : ID-34-01 (PR #97)*  
+Spéc. `docs/specifications/integration-projets-externes.md` · ADR 0053 proposée
+
+**Fichiers prévus**
+- `docs/specifications/integration-projets-externes.md`
+- `docs/adr/0053-frontieres-modules-projets-independants.md`
+- `CLAUDE.md`, `ARCHITECTURE.md`, `docs/DEVELOPPER_UN_MODULE.md`
+- `noyau/ROADMAP.md`, `ROADMAP.md`, `CURRENT_SPRINT.md`, `CHANGELOG.md`
+
+**Fini quand**
+- [ ] Les frontières entre noyau, module PHP, projet autonome et intégration tierce sont explicites (DOC)
+- [ ] Les mécanismes existants (`module.json`, extensions, signatures, catalogue, OIDC) sont réutilisés sans manifeste concurrent (DOC)
+- [ ] Les statuts compatibilité, confiance, vérification, officiel et catalogue sont distincts (DOC)
+- [ ] Les limites actuelles d'installation/exécution générique des applications externes sont explicites (DOC)
+- [ ] Les risques de sécurité, responsabilités et critères de compatibilité sont documentés (DOC)
+- [ ] Eric valide la spécification et l'ADR avant toute implémentation (DOC)
+
 ## Ensuite (hors sprint)
 - **CTL-02** Revue de modules d'autres auteurs — dépend de CTL-01.
 - **WIK-02** Module Wiki 1.0.0 — WIK-01 ☑ (spécification validée le 05/12/2026).
