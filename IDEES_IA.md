@@ -5,6 +5,31 @@
 **Séparation des contributions :** les idées d'Eric restent dans [IDEES.md](IDEES.md) et ne sont ni déplacées ni réattribuées à l'assistant. Les deux registres utilisent la même grille de qualification.
 
 
+
+## Synthèse de portefeuille — qualification initiale proposée
+
+> Cette vue applique la même grille que `IDEES.md`, tout en maintenant la séparation stricte des auteurs. Les propositions restent non arbitrées ; aucune priorité n'est attribuée par défaut.
+
+| Identifiant / proposition | Nature | Destination pressentie | Maturité proposée | Priorité |
+|---|---|---|---|---|
+| **IA-01 — Mode démonstration avec données fictives** | `CORE` | Blobora-Portal · environnement de démonstration et jeux de données | `STUDY` | `UNSET` |
+| **IA-02 — Points de restauration et retour arrière** | `CORE` | Blobora-Portal · orchestration des opérations sensibles | `STUDY` | `UNSET` |
+| **IA-03 — Diagnostic de santé du portail** | `CORE` | Blobora-Portal · diagnostics noyau et contrats de contrôle des modules | `STUDY` | `UNSET` |
+| **IA-04 — Export/import de configuration** | `CORE` | Blobora-Portal · configuration, secrets et compatibilité d'environnement | `STUDY` | `UNSET` |
+| **IA-05 — Catalogue de modules : confiance et maintenance** | `CORE` | Blobora-Portal · métadonnées de catalogue et sources vérifiables | `STUDY` | `UNSET` |
+
+### Regroupements à examiner
+
+- **Fiabilité et exploitation :** IA-02 (restauration) et IA-03 (diagnostic), à distinguer d'une sauvegarde et d'un monitoring permanent.
+- **Configuration et distributions :** IA-04, à coordonner avec ID-39 à ID-42 et ID-43 sans confondre configuration, données métier et archive d'installation.
+- **Découverte et confiance :** IA-05, à relier aux métadonnées de modules et à la boutique d'ID-34, sans créer de score opaque ni assimiler signature et innocuité.
+- **Démonstration :** IA-01, à isoler strictement des données réelles et des actions externes.
+
+Toutes les priorités sont `UNSET`. Les qualifications `CORE` et `STUDY` sont des hypothèses de travail à valider, pas des décisions d'architecture.
+
+---
+
+
 ---
 
 ## Propositions initiales
