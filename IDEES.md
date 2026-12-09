@@ -1466,3 +1466,8 @@ Ces précisions complètent l'idée sans figer le format d'archive, les API, le 
 
 - ☐ **ID-45** — [Fiche originale : Pilotage domotique et visualisation 3D de l’exécution de scénarios](docs/idees/ID-45-domotique-visualisation-3d.md).
 - **Origine :** fiche transmise par Eric le 09/12/2026. **Maturité :** brouillon / exploration. **Priorité :** non arbitrée.
+
+## ID-46 — Portail web de gestion pour Apple Containers
+
+- ☐ **ID-46** — [Fiche originale : Portail web de gestion pour Apple Containers](docs/idees/ID-46-portail-apple-containers.md).
+- **Origine :** fiche transmise par Eric le 09/12/2026. **Maturité :** exploration. **Priorité :** non arbitrée.
