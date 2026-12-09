@@ -1425,3 +1425,19 @@ Cette idée complète **ID-32 — Gestion globale des sauvegardes**, mais ne la 
 Le contrat d'export/import devra donc être conçu comme une capacité standard de la plateforme, et non comme une succession de scripts spécifiques à chaque module.
 
 **Origine :** proposition formulée par Eric le 09/12/2026, à partir de la réflexion sur les sauvegardes et la portabilité des modules. **Statut :** idée en réflexion, à arbitrer avant toute spécification ou mise en développement.
+
+### Contrat commun d'export/import et responsabilités du noyau
+
+- Le noyau Portal fournit un contrat public et des services communs permettant à chaque module de participer à l'export et à la restauration de son périmètre. Un module qui implémente ce contrat bénéficie des mêmes capacités sans devoir réinventer toute la chaîne de sauvegarde.
+- Le module décrit ses données propres et les opérations nécessaires pour les exporter et les réimporter. Il reste responsable de la connaissance de son modèle métier ; le noyau orchestre le processus, les contrôles communs et la constitution de l'archive.
+- Pour les fichiers stockés dans un espace mutualisé ou un service de stockage géré par le noyau, le module doit pouvoir demander l'inclusion des ressources auxquelles ses données font référence sans connaître leur emplacement physique. Le noyau résout ces références, vérifie les droits et fournit le contenu nécessaire à l'archive.
+- Les dépendances intermodules doivent être explicites. Si, par exemple, un module de stock référence les comptes utilisateurs du portail, il ne doit pas exporter clandestinement les comptes ni leurs informations privées. Il déclare cette dépendance et fournit les références nécessaires ; l'import vérifie la présence du module cible et prévoit une stratégie de réassociation, de correspondance ou de signalement des références impossibles à résoudre.
+- Distinguer les éléments appartenant au module, les ressources partagées qu'il utilise et les données externes qu'il ne possède pas. Le contrat doit permettre de contribuer à un export coordonné sans créer de copies incohérentes ni contourner les permissions.
+- Le noyau orchestre les dépendances, l'ordre de restauration, les contrôles d'intégrité et les rapports d'import. Les modules tiers et communautaires doivent pouvoir implémenter le même contrat public que les modules officiels.
+- Étudier la possibilité de réutiliser ces contributions modulaires dans une sauvegarde globale, sans confondre les deux produits : l'export autonome reste ciblé et portable ; la sauvegarde globale doit en plus coordonner l'état complet du noyau, les données transversales et les services partagés.
+
+### Exemple de parcours
+
+Pour un module de gestion de stock, l'archive contient les fiches des vélos et des pièces, leurs relations, les photos et documents associés, ainsi que les métadonnées nécessaires pour les rattacher correctement après restauration. Si les fiches mentionnent des utilisateurs gérés par le noyau, le paquet conserve les références utiles et déclare la dépendance ; il n'embarque pas les comptes eux-mêmes. Lors de l'import sur un autre portail, le système vérifie cette dépendance et permet de faire correspondre les références aux utilisateurs disponibles ou signale clairement ce qui ne peut pas être restauré automatiquement.
+
+Ces précisions complètent l'idée sans figer le format d'archive, les API, le modèle de dépendances ni les choix d'implémentation. Ils seront étudiés seulement lors d'une éventuelle bascule en spécification.
