@@ -198,6 +198,20 @@ def find_record(items: list[dict[str, Any]], name: str) -> dict[str, Any] | None
     return None
 
 
+def local_image_reference(images: list[dict[str, Any]], image: str) -> str | None:
+    """Référence exacte, y compris configuration.name observé en CLI 1.7.1."""
+    accepted = (image, f"docker.io/library/{image}")
+    for item in images:
+        config = item.get("configuration")
+        names = [item.get("reference"), item.get("name")]
+        if isinstance(config, dict):
+            names.append(config.get("name"))
+        for name in names:
+            if isinstance(name, str) and name in accepted:
+                return name
+    return None
+
+
 def container_ip(item: dict[str, Any], network_name: str | None = None) -> str | None:
     """Extrait l'IPv4 des formats JSON Apple Container (dont status.networks)."""
 
@@ -355,10 +369,8 @@ class AppleContainerProvider:
         except ProviderError:
             report["write_probe"] = "unavailable"
             return report
-        references = {image, f"docker.io/library/{image}"}
-        available = any(item.get("reference") in references or item.get("name") in references
-                        for item in images)
-        if not available:
+        image = local_image_reference(images, image)
+        if image is None:
             report["write_probe"] = "unavailable"
             return report
         try:
@@ -400,8 +412,8 @@ class AppleContainerProvider:
 
         try:
             images = records(json_output(self.runner, "image", "list", "--format", "json"))
-            refs = {image, f"docker.io/library/{image}"}
-            if not any(item.get("reference") in refs or item.get("name") in refs for item in images):
+            image = local_image_reference(images, image)
+            if image is None:
                 return report
             if find_record(records(json_output(self.runner, "volume", "list", "--format", "json")), volume):
                 return report
