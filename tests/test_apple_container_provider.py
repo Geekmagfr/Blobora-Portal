@@ -295,6 +295,51 @@ class AppleContainerProviderTest(unittest.TestCase):
                 self.assertEqual(provider.storage_probe("demo")["write_probe"], "failed")
             self.assertEqual(list(provider.root.iterdir()), [])
 
+    def test_native_volume_probe_uses_two_distinct_runs_and_deletes_only_owned_volume(self):
+        for failure in ("none", "nested", "read", "ownership", "cleanup", "collision", "image"):
+            with self.subTest(failure=failure):
+                runner = FakeRunner()
+                provider = MODULE.AppleContainerProvider(ROOT, runner)
+                token = "a" * 32
+                volume = "blb-storage-probe-" + token
+                calls = []
+                def run(*args, **kwargs):
+                    calls.append(args)
+                    if args[:2] == ("image", "list"):
+                        return "[]" if failure == "image" else '[{"reference":"blobora-local:demo-app"}]'
+                    if args[:2] == ("volume", "list"):
+                        return MODULE.json.dumps([{"name": volume}] if failure == "collision" else [])
+                    if args[:2] == ("volume", "inspect"):
+                        record = {"name": volume, "labels": {
+                            MODULE.LABEL_PROBE: "wrong" if failure == "ownership" else token}}
+                        return MODULE.json.dumps([{"id": volume, "configuration": record} if failure == "nested" else record])
+                    if args[:2] == ("volume", "delete") and failure == "cleanup":
+                        raise MODULE.ProviderError("cleanup failed")
+                    if args[-1] == MODULE.NATIVE_PROBE_WRITE:
+                        return "BLOBORA_NATIVE_WRITE_OK"
+                    if args[-1] == MODULE.NATIVE_PROBE_READ:
+                        return "wrong" if failure == "read" else "BLOBORA_NATIVE_READ_OK"
+                    return ""
+                with patch.object(provider, "preflight"), patch.object(provider, "storage_diagnostic", return_value={}), patch.object(MODULE.uuid, "uuid4") as uuid4, patch.object(runner, "run", side_effect=run):
+                    uuid4.return_value.hex = token
+                    report = provider.native_volume_probe("demo")
+                expected = "passed" if failure in ("none", "nested") else ("unavailable" if failure in ("collision", "image") else "failed")
+                self.assertEqual(report["native_volume_probe"], expected)
+                deletes = [c for c in calls if c[:2] == ("volume", "delete")]
+                self.assertEqual(deletes, [("volume", "delete", volume)] if failure in ("none", "nested", "read", "cleanup") else [])
+                runs = [c for c in calls if c[0] == "run"]
+                if failure in ("none", "nested", "read", "cleanup"):
+                    self.assertEqual(len(runs), 3)
+                    for c in runs:
+                        self.assertIn(volume + ":/mnt/probe", c)
+                        self.assertIn("--rm", c)
+                    self.assertIn("33:33", runs[1])
+                    self.assertIn("33:33", runs[2])
+                else:
+                    self.assertEqual(runs, [])
+                if failure in ("cleanup", "ownership"):
+                    self.assertEqual(report["native_volume_residual"], volume)
+
     def test_instance_id_is_normalized_and_bounded(self):
         self.assertEqual(MODULE.safe_instance_id("Portail Test_01"), "portail-test-01")
         with self.assertRaises(MODULE.ProviderError):

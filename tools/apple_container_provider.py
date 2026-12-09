@@ -22,6 +22,7 @@ import subprocess
 import sys
 import time
 import tempfile
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +60,22 @@ try {
 }
 if (!empty($failed)) exit(1);
 """
+
+# Les deux processus PHP ne partagent que le volume de diagnostic.
+NATIVE_PROBE_WRITE = r"""
+$f = "/mnt/probe/check/payload";
+$payload = "blobora-native-probe";
+if (file_exists($f) || file_put_contents($f, $payload, LOCK_EX) !== strlen($payload)) exit(1);
+if (file_get_contents($f) !== $payload || !rename($f, $f . ".ready")) exit(2);
+echo "BLOBORA_NATIVE_WRITE_OK";
+"""
+NATIVE_PROBE_READ = r"""
+$f = "/mnt/probe/check/payload.ready";
+if (file_get_contents($f) !== "blobora-native-probe" || !unlink($f)) exit(1);
+echo "BLOBORA_NATIVE_READ_OK";
+"""
+LABEL_PROBE = "io.blobora.storage-probe"
+
 
 class ProviderError(RuntimeError):
     """Erreur exploitable du provider."""
@@ -360,6 +377,62 @@ class AppleContainerProvider:
                                          else "failed")
         except (OSError, ProviderError):
             report["write_probe"] = "failed"
+        return report
+
+    def native_volume_probe(self, instance: str) -> dict[str, Any]:
+        """Vérifie la persistance entre deux conteneurs distincts, sans données métier."""
+        slug = safe_instance_id(instance)
+        self.preflight(require_running=True)
+        report = self.storage_diagnostic(slug)
+        report.update(native_volume_probe="unavailable", native_volume_cleanup="not_needed")
+        image = f"blobora-local:{slug}-app"
+        token = uuid.uuid4().hex
+        volume = f"blb-storage-probe-{token}"
+        created = False
+
+        def owned() -> bool:
+            record = find_record(records(json_output(self.runner, "volume", "inspect", volume)), volume)
+            if not record:
+                return False
+            config = record.get("configuration", record)
+            return bool(isinstance(config, dict) and isinstance(config.get("labels"), dict)
+                        and config["labels"].get(LABEL_PROBE) == token)
+
+        try:
+            images = records(json_output(self.runner, "image", "list", "--format", "json"))
+            refs = {image, f"docker.io/library/{image}"}
+            if not any(item.get("reference") in refs or item.get("name") in refs for item in images):
+                return report
+            if find_record(records(json_output(self.runner, "volume", "list", "--format", "json")), volume):
+                return report
+            self.runner.run("volume", "create", "--label", f"{LABEL_PROBE}={token}", volume)
+            created = True
+            if not owned():
+                raise ProviderError("Identité du volume de sonde non vérifiée.")
+            mount = f"{volume}:/mnt/probe"
+            self.runner.run("run", "--rm", "--user", "0:0", "--volume", mount,
+                            "--entrypoint", "sh", image, "-c",
+                            "mkdir /mnt/probe/check && chown 33:33 /mnt/probe/check && chmod 700 /mnt/probe/check")
+            for script, expected in ((NATIVE_PROBE_WRITE, "BLOBORA_NATIVE_WRITE_OK"),
+                                     (NATIVE_PROBE_READ, "BLOBORA_NATIVE_READ_OK")):
+                output = self.runner.run("run", "--rm", "--user", "33:33", "--volume", mount,
+                                         "--entrypoint", "php", image, "-r", script)
+                if output.strip() != expected:
+                    raise ProviderError("Résultat inattendu de la sonde native.")
+            report["native_volume_probe"] = "passed"
+        except (OSError, ProviderError):
+            report["native_volume_probe"] = "failed"
+        finally:
+            if created:
+                try:
+                    if not owned():
+                        raise ProviderError("Identité du volume de sonde non vérifiée.")
+                    self.runner.run("volume", "delete", volume)
+                    report["native_volume_cleanup"] = "passed"
+                except (OSError, ProviderError):
+                    report["native_volume_cleanup"] = "failed"
+                    report["native_volume_probe"] = "failed"
+                    report["native_volume_residual"] = volume
         return report
 
     def instance_names(self, instance: str) -> tuple[str, str]:
@@ -856,7 +929,7 @@ class AppleContainerProvider:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("doctor", "plan", "start", "stop", "status", "storage", "storage-probe"))
+    parser.add_argument("action", choices=("doctor", "plan", "start", "stop", "status", "storage", "storage-probe", "native-volume-probe"))
     parser.add_argument("--instance", default="portal-test")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--app-port", type=int, default=8080)
@@ -879,6 +952,10 @@ def main() -> int:
             report = provider.storage_probe(args.instance)
             print(json.dumps(report, ensure_ascii=False))
             return 0 if report["write_probe"] == "passed" else 2
+        elif args.action == "native-volume-probe":
+            report = provider.native_volume_probe(args.instance)
+            print(json.dumps(report, ensure_ascii=False))
+            return 0 if report["native_volume_probe"] == "passed" else 2
         elif args.action == "plan":
             for line in provider.plan(args.instance, args.with_scheduler, args.native_storage):
                 print(line)
