@@ -9,6 +9,7 @@ Python 3.11+, bibliothèque standard uniquement.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import ipaddress
 import platform
@@ -371,6 +372,95 @@ class AppleContainerProvider:
             options.extend(["--volume", value])
         return options
 
+    def _native_definition(self, definition: dict[str, Any]) -> dict[str, Any]:
+        """Profil Apple explicite : seul le code reste sur le bind hôte."""
+        result = copy.deepcopy(definition)
+        for mount in result.get("volumes", []):
+            if mount["target"] == "/var/www/blobora":
+                mount["read_only"] = True
+        result["volumes"].extend([
+            {"type": "volume", "source": "app-var", "target": "/var/www/blobora/var"},
+            {"type": "volume", "source": "app-vendor", "target": "/var/www/blobora/vendor"},
+        ])
+        return result
+
+    def _check_storage_profile(self, slug: str, native_storage: bool) -> None:
+        """Ne jamais masquer les données d'une instance ni réutiliser un profil différent."""
+        existing_app = False
+        for service in ("app", "planificateur"):
+            record = self._container_record(f"blb-{slug}-{service}")
+            if record is None:
+                continue
+            existing_app = True
+            config = record.get("configuration", {})
+            mounts = config.get("mounts", []) if isinstance(config, dict) else []
+            expected = {
+                "/var/www/blobora/var": f"{slug}-app-var",
+                "/var/www/blobora/vendor": f"{slug}-app-vendor",
+            }
+            actual = {}
+            root_read_only = False
+            root_found = False
+            for mount in mounts if isinstance(mounts, list) else []:
+                if not isinstance(mount, dict):
+                    continue
+                target = mount.get("destination")
+                if target == "/var/www/blobora":
+                    root_found = True
+                    root_read_only = "ro" in (mount.get("options") or [])
+                if target in expected:
+                    kind = mount.get("type", {})
+                    volume = kind.get("volume", {}) if isinstance(kind, dict) else {}
+                    actual[target] = volume.get("name") if isinstance(volume, dict) else None
+            if native_storage:
+                matches = actual == expected and root_read_only
+            else:
+                matches = not actual and not root_read_only
+            if not root_found or not matches:
+                raise ProviderError(
+                    "Profil de stockage existant différent ou invérifiable ; "
+                    "migration explicite nécessaire. Aucun montage modifié."
+                )
+        if not native_storage:
+            return
+        volumes = records(json_output(self.runner, "volume", "list", "--format", "json"))
+        var_exists = find_record(volumes, f"{slug}-app-var") is not None
+        vendor_exists = find_record(volumes, f"{slug}-app-vendor") is not None
+        if existing_app and not (var_exists and vendor_exists):
+            raise ProviderError("Volumes natifs existants manquants ; restauration requise.")
+        if not existing_app and self._container_record(f"blb-{slug}-db") is not None and not var_exists:
+            raise ProviderError("Base existante sans volume var natif ; migration explicite requise.")
+        var = self.root / "var"
+        vendor = self.root / "vendor"
+        for path in (var, vendor):
+            if path.is_symlink() or (path.exists() and not path.is_dir()):
+                raise ProviderError(f"Point de montage {path.name} : répertoire réel requis.")
+        if var.exists() and any(p.name not in {".htaccess", ".gitignore", ".gitkeep"} for p in var.iterdir()):
+            raise ProviderError("var contient des données hôte : migration explicite requise.")
+        if not (self.root / "composer.lock").is_file():
+            raise ProviderError("composer.lock requis pour le profil natif.")
+        for path in (var, vendor):
+            path.mkdir(exist_ok=True)
+
+    def _prepare_native_storage(self, image: str, options: list[str], network: str) -> None:
+        """Initialise les volumes avant Apache, sans modifier le bind en lecture seule."""
+        mounts = []
+        for index, option in enumerate(options[:-1]):
+            if option == "--volume":
+                mounts.extend([option, options[index + 1]])
+        self.runner.run(
+            "run", "--rm", "--network", network, *mounts,
+            "--entrypoint", "sh", image, "-ec",
+            'cd /var/www/blobora; '
+            'mkdir -p var/cache var/logs var/uploads; '
+            'chown 33:33 var var/cache var/logs var/uploads; '
+            'chmod 0750 var var/cache var/logs var/uploads; '
+            'printf "Require all denied\\n" > var/.htaccess; '
+            'COMPOSER_ALLOW_SUPERUSER=1 COMPOSER_CACHE_DIR=/tmp/composer-cache '
+            'composer install --no-interaction --no-plugins --no-scripts --prefer-dist; '
+            'test -f vendor/autoload.php',
+        )
+
     def _environment_options(self, environment: dict[str, str], db_ip: str | None) -> list[str]:
         options: list[str] = []
         for key, original in environment.items():
@@ -381,7 +471,7 @@ class AppleContainerProvider:
         return options
 
     def start(self, instance: str, app_port: int = 8080, mail_port: int = 8025,
-              with_scheduler: bool = False) -> list[str]:
+              with_scheduler: bool = False, native_storage: bool = False) -> list[str]:
         slug = safe_instance_id(instance)
         if not (1 <= app_port <= 65535 and 1 <= mail_port <= 65535):
             raise ProviderError("Les ports doivent être compris entre 1 et 65535.")
@@ -390,6 +480,7 @@ class AppleContainerProvider:
         # Le démarrage initial du service Apple peut nécessiter une installation
         # du noyau et une interaction administrateur : il reste une étape explicite.
         self.preflight(require_running=True)
+        self._check_storage_profile(slug, native_storage)
         network = f"blb-{slug}"
         self._ensure_network(network)
         services = self.stack["services"]
@@ -401,6 +492,8 @@ class AppleContainerProvider:
             if service_name == "planificateur" and not with_scheduler:
                 continue
             definition = services[service_name]
+            if native_storage and service_name in {"app", "planificateur"}:
+                definition = self._native_definition(definition)
             name = names[service_name]
             # _create_or_start ajoute les labels communs ; options contient
             # uniquement les paramètres propres au service.
@@ -449,6 +542,8 @@ class AppleContainerProvider:
                 if entrypoint:
                     options.extend(["--entrypoint", entrypoint[0]])
                     command = entrypoint[1:]
+            if native_storage and service_name == "app" and self._container_record(name) is None:
+                self._prepare_native_storage(image, options, network)
             self._create_or_start(name, image, network, slug, service_name, options, command)
             if service_name == "app":
                 # Vérifie la liaison réelle vers MariaDB avec les identifiants
@@ -489,7 +584,7 @@ class AppleContainerProvider:
             })
         return result
 
-    def plan(self, instance: str, with_scheduler: bool = False) -> list[str]:
+    def plan(self, instance: str, with_scheduler: bool = False, native_storage: bool = False) -> list[str]:
         slug = safe_instance_id(instance)
         lines = [
             f"Instance : {slug}",
@@ -502,6 +597,8 @@ class AppleContainerProvider:
             if service == "planificateur" and not with_scheduler:
                 continue
             lines.append(f"Service : {service} → blb-{slug}-{service}")
+        if native_storage:
+            lines.append(f"Stockage natif : {slug}-app-var et {slug}-app-vendor ; code en lecture seule.")
         lines.append("Les commandes stop ne suppriment ni volumes, ni réseau, ni conteneurs.")
         return lines
 
@@ -514,6 +611,7 @@ def main() -> int:
     parser.add_argument("--app-port", type=int, default=8080)
     parser.add_argument("--mail-port", type=int, default=8025)
     parser.add_argument("--with-scheduler", action="store_true")
+    parser.add_argument("--native-storage", action="store_true", help="Profil Apple isolé, sans migration automatique.")
     args = parser.parse_args()
     try:
         provider = AppleContainerProvider(args.root)
@@ -521,11 +619,11 @@ def main() -> int:
             for line in provider.preflight():
                 print(f"OK — {line}")
         elif args.action == "plan":
-            for line in provider.plan(args.instance, args.with_scheduler):
+            for line in provider.plan(args.instance, args.with_scheduler, args.native_storage):
                 print(line)
         elif args.action == "start":
             for line in provider.start(args.instance, args.app_port, args.mail_port,
-                                       args.with_scheduler):
+                                       args.with_scheduler, args.native_storage):
                 print(f"OK — {line}")
         elif args.action == "stop":
             stopped = provider.stop(args.instance)
