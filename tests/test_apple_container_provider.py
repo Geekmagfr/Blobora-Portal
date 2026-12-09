@@ -229,6 +229,42 @@ class AppleContainerProviderTest(unittest.TestCase):
             connection.request.assert_called_once_with("GET", "/")
             connection.close.assert_called_once()
 
+    def test_storage_diagnostic_is_passive_and_reports_exfat(self):
+        runner = FakeRunner()
+        provider = MODULE.AppleContainerProvider(ROOT, runner)
+        with tempfile.TemporaryDirectory() as directory:
+            provider.root = Path(directory)
+            (provider.root / "var").mkdir()
+            with patch.object(MODULE.subprocess, "run") as run:
+                run.return_value.returncode = 0
+                run.return_value.stdout = MODULE.plistlib.dumps({"FilesystemType": "exfat"})
+                result = provider.storage_diagnostic("demo")
+            self.assertEqual(result["filesystem"], "exfat")
+            self.assertEqual(result["recommendation"], "manual_review")
+            with patch.object(MODULE.subprocess, "run") as run, patch.object(MODULE, "json_output", return_value=[]):
+                run.return_value.returncode = 0
+                run.return_value.stdout = MODULE.plistlib.dumps({"FilesystemType": "exfat"})
+                self.assertEqual(provider.storage_diagnostic("demo")["recommendation"], "native_storage_candidate")
+            self.assertEqual(result["write_probe"], "not_run")
+            self.assertEqual(result["volumes"]["demo-db-donnees"], "present")
+            self.assertFalse((provider.root / "vendor").exists())
+            self.assertEqual(runner.calls, [("volume", "list", "--format", "json")])
+
+    def test_storage_diagnostic_does_not_assume_unknown_filesystem_safe(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        with tempfile.TemporaryDirectory() as directory:
+            provider.root = Path(directory)
+            (provider.root / "var").mkdir()
+            (provider.root / "var" / "installed.lock").touch()
+            (provider.root / "vendor").symlink_to(provider.root / "var")
+            with patch.object(MODULE.subprocess, "run", side_effect=OSError):
+                result = provider.storage_diagnostic("demo")
+            self.assertIsNone(result["filesystem"])
+            self.assertIsNone(result["exfat_virtiofs_risk"])
+            self.assertTrue(result["host_var_contains_data"])
+            self.assertEqual(result["mount_points"][1]["state"], "symlink")
+            self.assertEqual(result["recommendation"], "manual_review")
+
     def test_instance_id_is_normalized_and_bounded(self):
         self.assertEqual(MODULE.safe_instance_id("Portail Test_01"), "portail-test-01")
         with self.assertRaises(MODULE.ProviderError):

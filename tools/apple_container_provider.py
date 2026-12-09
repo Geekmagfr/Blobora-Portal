@@ -14,6 +14,7 @@ import json
 import ipaddress
 import http.client
 import platform
+import plistlib
 import re
 import shutil
 import socket
@@ -227,6 +228,76 @@ class AppleContainerProvider:
         if require_running:
             self.runner.run("system", "status", "--format", "json")
         return [message, "CLI Apple Container détecté.", "Service Apple Container opérationnel."]
+
+    def storage_diagnostic(self, instance: str) -> dict[str, Any]:
+        """Diagnostic passif : aucune création de répertoire, volume ou conteneur."""
+        slug = safe_instance_id(instance)
+        filesystem = None
+        try:
+            mount = self.root
+            device = mount.stat().st_dev
+            while mount.parent != mount and mount.parent.stat().st_dev == device:
+                mount = mount.parent
+            result = subprocess.run(
+                ["/usr/sbin/diskutil", "info", "-plist", str(mount)],
+                capture_output=True, check=False, timeout=10,
+            )
+            if result.returncode == 0:
+                info = plistlib.loads(result.stdout)
+                value = info.get("FilesystemType") if isinstance(info, dict) else None
+                if isinstance(value, str) and value:
+                    filesystem = value.lower()
+        except (OSError, ValueError, plistlib.InvalidFileException, subprocess.TimeoutExpired):
+            pass
+        try:
+            free_bytes = shutil.disk_usage(self.root).free
+        except OSError:
+            free_bytes = None
+        checks = []
+        for name in ("var", "vendor"):
+            path = self.root / name
+            try:
+                if path.is_symlink():
+                    state = "symlink"
+                elif path.is_dir():
+                    state = "directory"
+                elif path.exists():
+                    state = "not_directory"
+                else:
+                    state = "missing"
+            except OSError:
+                state = "unknown"
+            checks.append({"name": name, "state": state})
+        try:
+            var = self.root / "var"
+            host_data = (any(p.name not in {".htaccess", ".gitignore", ".gitkeep"} for p in var.iterdir())
+                         if not var.is_symlink() and var.is_dir() else None)
+        except OSError:
+            host_data = None
+        volume_names = [f"{slug}-{suffix}" for suffix in ("app-var", "app-vendor", "db-donnees")]
+        try:
+            volumes = records(json_output(self.runner, "volume", "list", "--format", "json"))
+            volume_states = {name: "present" if find_record(volumes, name) else "absent"
+                             for name in volume_names}
+        except ProviderError:
+            volume_states = dict.fromkeys(volume_names, "unknown")
+        return {
+            "schema_version": 1,
+            "instance": slug,
+            "filesystem": filesystem,
+            "host_free_bytes": free_bytes,
+            "mount_points": checks,
+            "host_var_contains_data": host_data,
+            "volumes": volume_states,
+            "exfat_virtiofs_risk": True if filesystem == "exfat" else None,
+            "write_probe": "not_run",
+            "recommendation": (
+                "native_storage_candidate" if filesystem == "exfat" and host_data is False
+                and all(check["state"] in {"directory", "missing"} for check in checks)
+                and all(state == "absent" for state in volume_states.values())
+                else "manual_review"
+            ),
+        }
 
     def instance_names(self, instance: str) -> tuple[str, str]:
         slug = safe_instance_id(instance)
@@ -722,7 +793,7 @@ class AppleContainerProvider:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("doctor", "plan", "start", "stop", "status"))
+    parser.add_argument("action", choices=("doctor", "plan", "start", "stop", "status", "storage"))
     parser.add_argument("--instance", default="portal-test")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--app-port", type=int, default=8080)
@@ -739,6 +810,8 @@ def main() -> int:
         if args.action == "doctor":
             for line in provider.preflight():
                 print(f"OK — {line}")
+        elif args.action == "storage":
+            print(json.dumps(provider.storage_diagnostic(args.instance), ensure_ascii=False))
         elif args.action == "plan":
             for line in provider.plan(args.instance, args.with_scheduler, args.native_storage):
                 print(line)
