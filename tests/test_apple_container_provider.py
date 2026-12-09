@@ -265,6 +265,36 @@ class AppleContainerProviderTest(unittest.TestCase):
             self.assertEqual(result["mount_points"][1]["state"], "symlink")
             self.assertEqual(result["recommendation"], "manual_review")
 
+    def test_storage_probe_uses_disposable_directory_and_web_uid(self):
+        runner = FakeRunner()
+        provider = MODULE.AppleContainerProvider(ROOT, runner)
+        with tempfile.TemporaryDirectory() as directory:
+            provider.root = Path(directory)
+            def run_probe(*args, **kwargs):
+                self.assertIn("33:33", args)
+                self.assertIn("--rm", args)
+                self.assertIn("BLOBORA_STORAGE_PROBE_OK", args[-1])
+                return "BLOBORA_STORAGE_PROBE_OK"
+            with patch.object(provider, "preflight"), patch.object(provider, "storage_diagnostic", return_value={"write_probe": "not_run"}), patch.object(MODULE, "json_output", return_value=[{"reference": "blobora-local:demo-app"}]), patch.object(runner, "run", side_effect=run_probe):
+                self.assertEqual(provider.storage_probe("demo")["write_probe"], "passed")
+            self.assertEqual(list(provider.root.iterdir()), [])
+
+    def test_storage_probe_missing_image_does_not_run(self):
+        runner = FakeRunner()
+        provider = MODULE.AppleContainerProvider(ROOT, runner)
+        with patch.object(provider, "preflight"), patch.object(provider, "storage_diagnostic", return_value={"write_probe": "not_run"}), patch.object(MODULE, "json_output", return_value=[]):
+            self.assertEqual(provider.storage_probe("demo")["write_probe"], "unavailable")
+        self.assertEqual(runner.calls, [])
+
+    def test_storage_probe_failure_cleans_up_temporary_directory(self):
+        runner = FakeRunner()
+        provider = MODULE.AppleContainerProvider(ROOT, runner)
+        with tempfile.TemporaryDirectory() as directory:
+            provider.root = Path(directory)
+            with patch.object(provider, "preflight"), patch.object(provider, "storage_diagnostic", return_value={"write_probe": "not_run"}), patch.object(MODULE, "json_output", return_value=[{"reference": "blobora-local:demo-app"}]), patch.object(runner, "run", side_effect=MODULE.ProviderError("failure")):
+                self.assertEqual(provider.storage_probe("demo")["write_probe"], "failed")
+            self.assertEqual(list(provider.root.iterdir()), [])
+
     def test_instance_id_is_normalized_and_bounded(self):
         self.assertEqual(MODULE.safe_instance_id("Portail Test_01"), "portail-test-01")
         with self.assertRaises(MODULE.ProviderError):
