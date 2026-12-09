@@ -8,8 +8,6 @@
 
 **Origine historique :** les premières idées ont été notées par Eric le 05/12/2026 pour un usage **portail de famille**, dans le prolongement du Vestiaire des enfants (ID-01 à ID-16), avec d'anciennes idées « hors feuille de route » (ID-17 à ID-19). Les dépendances et destinations inscrites dans les fiches historiques sont indicatives tant qu'elles n'ont pas été qualifiées.
 
-
-
 ## Synthèse de portefeuille — qualification initiale proposée
 
 > Cette vue architecturale est une première analyse de l'assistant, à faire arbitrer. Elle ne modifie pas le texte historique des propositions. Les jalons thématiques ci-dessous sont conservés comme historique de regroupement, mais ne constituent pas une priorité ni une décision d'emplacement. Toutes les priorités restent **non arbitrées**.
@@ -94,8 +92,6 @@ Cet ordre est une proposition de dépendances pour organiser les études, pas un
 - `UNSET` signifie qu'aucune priorité n'a été arbitrée.
 - Les destinations sont des hypothèses architecturales. La création d'un dépôt, le déplacement d'un composant ou la modification d'un contrat public nécessitent un arbitrage distinct.
 - Les idées et leur formulation d'origine restent dans leurs sections détaillées ; cette synthèse n'en remplace aucune.
-
----
 
 
 ---
