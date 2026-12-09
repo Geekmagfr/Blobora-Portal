@@ -265,6 +265,18 @@ class AppleContainerProviderTest(unittest.TestCase):
             self.assertEqual(result["mount_points"][1]["state"], "symlink")
             self.assertEqual(result["recommendation"], "manual_review")
 
+    def test_local_image_reference_matches_only_exact_names(self):
+        image = "blobora-local:demo-app"
+        canonical = "docker.io/library/" + image
+        for record in ({"reference": image}, {"name": canonical}, {"configuration": {"name": canonical}}):
+            self.assertIn(MODULE.local_image_reference([record], image), (image, canonical))
+        self.assertIsNone(MODULE.local_image_reference([
+            {"configuration": {"name": canonical + "-other"}},
+            {"configuration": {"name": ["invalid"]}},
+            {"configuration": None},
+            {"name": "registry.example/" + image},
+        ], image))
+
     def test_storage_probe_uses_disposable_directory_and_web_uid(self):
         runner = FakeRunner()
         provider = MODULE.AppleContainerProvider(ROOT, runner)
@@ -274,8 +286,9 @@ class AppleContainerProviderTest(unittest.TestCase):
                 self.assertIn("33:33", args)
                 self.assertIn("--rm", args)
                 self.assertIn("BLOBORA_STORAGE_PROBE_OK", args[-1])
+                self.assertIn("docker.io/library/blobora-local:demo-app", args)
                 return "BLOBORA_STORAGE_PROBE_OK"
-            with patch.object(provider, "preflight"), patch.object(provider, "storage_diagnostic", return_value={"write_probe": "not_run"}), patch.object(MODULE, "json_output", return_value=[{"reference": "blobora-local:demo-app"}]), patch.object(runner, "run", side_effect=run_probe):
+            with patch.object(provider, "preflight"), patch.object(provider, "storage_diagnostic", return_value={"write_probe": "not_run"}), patch.object(MODULE, "json_output", return_value=[{"configuration": {"name": "docker.io/library/blobora-local:demo-app"}}]), patch.object(runner, "run", side_effect=run_probe):
                 self.assertEqual(provider.storage_probe("demo")["write_probe"], "passed")
             self.assertEqual(list(provider.root.iterdir()), [])
 
@@ -306,7 +319,7 @@ class AppleContainerProviderTest(unittest.TestCase):
                 def run(*args, **kwargs):
                     calls.append(args)
                     if args[:2] == ("image", "list"):
-                        return "[]" if failure == "image" else '[{"reference":"blobora-local:demo-app"}]'
+                        return "[]" if failure == "image" else '[{"configuration":{"name":"docker.io/library/blobora-local:demo-app"}}]'
                     if args[:2] == ("volume", "list"):
                         return MODULE.json.dumps([{"name": volume}] if failure == "collision" else [])
                     if args[:2] == ("volume", "inspect"):
@@ -333,6 +346,7 @@ class AppleContainerProviderTest(unittest.TestCase):
                     for c in runs:
                         self.assertIn(volume + ":/mnt/probe", c)
                         self.assertIn("--rm", c)
+                        self.assertIn("docker.io/library/blobora-local:demo-app", c)
                     self.assertIn("33:33", runs[1])
                     self.assertIn("33:33", runs[2])
                 else:
