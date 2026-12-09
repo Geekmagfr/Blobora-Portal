@@ -181,6 +181,54 @@ class AppleContainerProviderTest(unittest.TestCase):
         self.assertNotIn("SECRET=not-forwarded", call)
         self.assertIn("composer install", call[-1])
 
+    def test_repair_only_recreates_verified_native_dependent(self):
+        runner = FakeRunner()
+        provider = MODULE.AppleContainerProvider(ROOT, runner)
+        record = {"status": {"state": "running"}, "configuration": {
+            "labels": {MODULE.LABEL_INSTANCE: "demo", MODULE.LABEL_SERVICE: "app"},
+            "networks": [{"network": "blb-demo"}],
+            "publishedPorts": [],
+            "mounts": [
+                {"destination": "/var/www/blobora", "source": str(ROOT),
+                 "type": {"virtiofs": {}}, "options": ["ro"]},
+                {"destination": "/var/www/blobora/var", "type": {"volume": {"name": "demo-app-var"}}},
+                {"destination": "/var/www/blobora/vendor", "type": {"volume": {"name": "demo-app-vendor"}}},
+            ],
+            "initProcess": {"environment": ["PORTAIL_DB_DSN=mysql:host=192.168.64.2;port=3306"]},
+        }}
+        options = ["--env", "PORTAIL_DB_DSN=mysql:host=192.168.64.5;port=3306"]
+        volumes = [{"id": "demo-app-var"}, {"id": "demo-app-vendor"}]
+        with patch.object(provider, "_container_record", return_value=record), patch.object(MODULE, "json_output", return_value=volumes):
+            provider._create_or_start("blb-demo-app", "image", "blb-demo", "demo", "app", options, repair_network=True)
+        self.assertEqual(runner.calls[0], ("stop", "--time", "10", "blb-demo-app"))
+        self.assertEqual(runner.calls[1], ("delete", "blb-demo-app"))
+        self.assertEqual(runner.calls[2][:3], ("run", "--detach", "--name"))
+        runner.calls.clear()
+        with patch.object(MODULE, "json_output", return_value=[]):
+            with self.assertRaisesRegex(MODULE.ProviderError, "Volume persistant absent"):
+                provider._repair_sql_container(record, "blb-demo-app", "demo", "app", "blb-demo", options)
+        self.assertEqual(runner.calls, [])
+        with patch.object(MODULE, "json_output", return_value=volumes):
+            with self.assertRaisesRegex(MODULE.ProviderError, "au-delà"):
+                provider._repair_sql_container(record, "blb-demo-app", "demo", "app", "blb-demo",
+                    ["--env", "PORTAIL_DB_DSN=mysql:host=192.168.64.5;port=3307"])
+        self.assertEqual(runner.calls, [])
+
+    def test_repair_requires_native_storage(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        with self.assertRaisesRegex(MODULE.ProviderError, "profil natif"):
+            provider.start("demo", repair_network=True)
+
+    def test_http_probe_checks_response_not_just_tcp(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        with patch.object(MODULE.http.client, "HTTPConnection") as factory:
+            connection = factory.return_value
+            connection.getresponse.return_value.status = 302
+            provider._wait_http(8080)
+            factory.assert_called_once_with("127.0.0.1", 8080, timeout=2)
+            connection.request.assert_called_once_with("GET", "/")
+            connection.close.assert_called_once()
+
     def test_instance_id_is_normalized_and_bounded(self):
         self.assertEqual(MODULE.safe_instance_id("Portail Test_01"), "portail-test-01")
         with self.assertRaises(MODULE.ProviderError):
