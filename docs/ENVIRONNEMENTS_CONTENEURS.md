@@ -129,3 +129,9 @@ Le moteur choisi est enregistré dans la configuration de l'instance. Une instan
 - [ ] Les prérequis Apple Container non satisfaits conduisent à un refus explicite, jamais à une stack partielle.
 - [ ] Aucun parcours ordinaire n'efface les volumes ou données.
 - [ ] Le même jeu de scénarios de validation est exécuté sur les deux providers.
+
+## Retour d'expérience matériel — 9 décembre 2026
+
+La campagne locale Apple Container sur un Mac Apple Silicon a reproduit une anomalie d'ouverture de fichiers dans un bind exFAT/VirtioFS, un problème de point de montage symbolique et un changement d'adresse de MariaDB après redémarrage. Le [rapport de dépannage détaillé](development/troubleshooting/apple-container-exfat-virtiofs.md) consigne les reproducteurs, les résultats des tests 001–021, les contournements validés (volumes Linux natifs pour var/vendor, découverte de l'adresse de la base et recréation ciblée), ainsi que les critères de régression proposés.
+
+Cette campagne fournit une validation matérielle partielle de CONTAINER-02, pas sa clôture : le fournisseur doit encore automatiser ces comportements, préserver les données, tester les profils de mise à jour et vérifier les services et moteurs restants. Ne pas confondre l'état running avec une disponibilité SQL/HTTP effective.
