@@ -868,7 +868,7 @@ Le chantier sera planifié dans une roadmap dédiée après validation d'une sp�
 
 ## Jalon d'idées 11 — Administration multi-utilisateurs, profils et droits d'accès
 
-- ☐ **ID-35 — Gestion des utilisateurs, profils et droits d'accès (RBAC)** — Permettre à une même installation Blobora Portal de proposer une expérience adaptée à chaque membre, par exemple des espaces et applications différents pour les parents et les enfants, tout en appliquant des autorisations réelles et centralisées.
+- ☐ **ID-45 — Gestion des utilisateurs, profils et droits d'accès (RBAC)** — Permettre à une même installation Blobora Portal de proposer une expérience adaptée à chaque membre, par exemple des espaces et applications différents pour les parents et les enfants, tout en appliquant des autorisations réelles et centralisées.
 
 ### Objectifs
 
