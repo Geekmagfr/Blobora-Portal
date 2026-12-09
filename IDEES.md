@@ -1461,3 +1461,8 @@ Ces précisions complètent l'idée sans figer le format d'archive, les API, le 
 - Clarifier la relation avec les environnements déclarés par les modules dans **ID-34** : le profil de l'installation Portal constitue un contexte global, tandis que les environnements autorisés/déclarés par un module décrivent sa compatibilité ou ses conditions d'exécution. Ces deux notions doivent rester cohérentes sans être confondues.
 
 **Origine :** proposition formulée par Eric le 09/12/2026. **Statut :** idée en réflexion, à arbitrer avant toute spécification ou mise en développement.
+
+## ID-45 — Pilotage domotique et visualisation 3D
+
+- ☐ **ID-45** — [Fiche originale : Pilotage domotique et visualisation 3D de l’exécution de scénarios](docs/idees/ID-45-domotique-visualisation-3d.md).
+- **Origine :** fiche transmise par Eric le 09/12/2026. **Maturité :** brouillon / exploration. **Priorité :** non arbitrée.
