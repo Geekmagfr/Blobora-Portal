@@ -1,12 +1,9 @@
 # IDEES_IA.md — Boîte à idées de l'assistant IA
 
-**Auteur des propositions :** assistant IA  
-**Statut général :** pistes de réflexion non arbitrées  
-**Règle de séparation :** ce fichier accueille exclusivement les propositions formulées spontanément par l'assistant. Les idées apportées par Eric restent dans `IDEES.md` et ne sont jamais déplacées ici ni réattribuées à l'IA.
+**Auteur des propositions initiales :** assistant IA, sauf provenance explicitement indiquée dans une fiche.  
+**Règles de pilotage :** voir [Gouvernance et pilotage](docs/IDEES-GOUVERNANCE.md). Une proposition est une piste non arbitrée, jamais une spécification, une décision d'architecture ou une tâche par défaut.  
+**Séparation des contributions :** les idées d'Eric restent dans [IDEES.md](IDEES.md) et ne sont ni déplacées ni réattribuées à l'assistant. Les deux registres utilisent la même grille de qualification.
 
-Une proposition inscrite ici n'est ni une spécification, ni une décision d'architecture, ni une tâche de développement. Elle ne peut être approfondie ou mise en œuvre qu'après arbitrage explicite d'Eric. Si une proposition est retenue, son origine IA est conservée dans l'historique et sa décision est documentée.
-
-Cette boîte est indépendante de la boîte personnelle d'Eric : les deux fichiers peuvent évoluer séparément.
 
 ---
 
