@@ -4,8 +4,6 @@
 **Règles de pilotage :** voir [Gouvernance et pilotage](docs/IDEES-GOUVERNANCE.md). Une proposition est une piste non arbitrée, jamais une spécification, une décision d'architecture ou une tâche par défaut.  
 **Séparation des contributions :** les idées d'Eric restent dans [IDEES.md](IDEES.md) et ne sont ni déplacées ni réattribuées à l'assistant. Les deux registres utilisent la même grille de qualification.
 
-
-
 ## Synthèse de portefeuille — qualification initiale proposée
 
 > Cette vue applique la même grille que `IDEES.md`, tout en maintenant la séparation stricte des auteurs. Les propositions restent non arbitrées ; aucune priorité n'est attribuée par défaut.
@@ -26,8 +24,6 @@
 - **Démonstration :** IA-01, à isoler strictement des données réelles et des actions externes.
 
 Toutes les priorités sont `UNSET`. Les qualifications `CORE` et `STUDY` sont des hypothèses de travail à valider, pas des décisions d'architecture.
-
----
 
 
 ---
