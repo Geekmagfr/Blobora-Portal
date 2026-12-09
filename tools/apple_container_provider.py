@@ -12,6 +12,7 @@ import argparse
 import copy
 import json
 import ipaddress
+import http.client
 import platform
 import re
 import shutil
@@ -273,12 +274,19 @@ class AppleContainerProvider:
         return refreshed
 
     def _create_or_start(self, name: str, image: str, network: str, instance: str,
-                         service: str, options: list[str], command: list[str] | None = None) -> None:
+                         service: str, options: list[str], command: list[str] | None = None,
+                         repair_network: bool = False) -> None:
         existing = self._container_record(name)
         if existing is not None:
-            self._check_existing_dsn(existing, options, name)
-            self._ensure_started(name)
-            return
+            try:
+                self._check_existing_dsn(existing, options, name)
+            except ProviderError:
+                if not repair_network:
+                    raise
+                self._repair_sql_container(existing, name, instance, service, network, options)
+            else:
+                self._ensure_started(name)
+                return
         args = [
             "run", "--detach", "--name", name,
             "--label", f"{LABEL_INSTANCE}={instance}",
@@ -320,6 +328,94 @@ class AppleContainerProvider:
                 "aucun conteneur ni volume supprimé."
             )
 
+    def _repair_sql_container(self, record: dict[str, Any], name: str, instance: str,
+                              service: str, network: str, options: list[str]) -> None:
+        """Remplace seulement un dépendant natif identifié, après contrôle des données."""
+        if service not in {"app", "planificateur"} or name != f"blb-{instance}-{service}":
+            raise ProviderError("Seuls les dépendants SQL peuvent être recréés.")
+        config = record.get("configuration", {})
+        if not isinstance(config, dict):
+            raise ProviderError("Configuration non vérifiable ; réparation refusée.")
+        labels = config.get("labels", {})
+        if not isinstance(labels, dict) or labels.get(LABEL_INSTANCE) != instance or labels.get(LABEL_SERVICE) != service:
+            raise ProviderError("Identité du conteneur non vérifiable ; réparation refusée.")
+        expected = {
+            "/var/www/blobora/var": f"{instance}-app-var",
+            "/var/www/blobora/vendor": f"{instance}-app-vendor",
+        }
+        mounts = config.get("mounts", [])
+        if not isinstance(mounts, list) or len(mounts) != 3:
+            raise ProviderError("Montages non standard ; réparation refusée.")
+        seen = set()
+        for mount in mounts:
+            if not isinstance(mount, dict):
+                raise ProviderError("Montages non vérifiables ; réparation refusée.")
+            target = mount.get("destination")
+            kind = mount.get("type", {})
+            flags = mount.get("options") or []
+            if not isinstance(kind, dict) or not isinstance(flags, list):
+                raise ProviderError("Montages non vérifiables ; réparation refusée.")
+            if target == "/var/www/blobora":
+                valid = ("virtiofs" in kind and mount.get("source") == str(self.root)
+                         and "ro" in flags)
+            elif target in expected:
+                volume = kind.get("volume", {})
+                valid = isinstance(volume, dict) and volume.get("name") == expected[target] and "ro" not in flags
+            else:
+                valid = False
+            if not valid or target in seen:
+                raise ProviderError("Montages non conformes ; réparation refusée.")
+            seen.add(target)
+        if seen != set(expected) | {"/var/www/blobora"}:
+            raise ProviderError("Montages incomplets ; réparation refusée.")
+        volumes = records(json_output(self.runner, "volume", "list", "--format", "json"))
+        if any(find_record(volumes, volume) is None for volume in expected.values()):
+            raise ProviderError("Volume persistant absent ; réparation refusée.")
+        # Une réparation réseau ne doit pas introduire d'autres changements de configuration.
+        process = config.get("initProcess", {})
+        current = process.get("environment", []) if isinstance(process, dict) else []
+        if not isinstance(current, list):
+            raise ProviderError("Environnement non vérifiable ; réparation refusée.")
+        env = dict(item.split("=", 1) for item in current if isinstance(item, str) and "=" in item)
+        changed = False
+        for index, option in enumerate(options[:-1]):
+            if option != "--env":
+                continue
+            key, _, value = options[index + 1].partition("=")
+            old = env.get(key)
+            if old == value:
+                continue
+            if key not in {"PORTAIL_DB_DSN", "PORTAIL_TEST_DB_DSN"} or not isinstance(old, str):
+                raise ProviderError("Configuration hors réseau modifiée ; réparation refusée.")
+            pattern = r"(?<=host=)[^;]+(?=;)"
+            if re.sub(pattern, "DB_HOST", old) != re.sub(pattern, "DB_HOST", value):
+                raise ProviderError("DSN modifié au-delà de l'adresse ; réparation refusée.")
+            changed = True
+        if not changed:
+            raise ProviderError("Changement réseau non établi ; réparation refusée.")
+        networks = config.get("networks", [])
+        if (not isinstance(networks, list) or len(networks) != 1
+                or not isinstance(networks[0], dict) or networks[0].get("network") != network):
+            raise ProviderError("Réseau existant non conforme ; réparation refusée.")
+        wanted_ports = [options[index + 1] for index, option in enumerate(options[:-1]) if option == "--publish"]
+        published = config.get("publishedPorts", [])
+        if not isinstance(published, list) or any(not isinstance(port, dict) for port in published):
+            raise ProviderError("Ports non vérifiables ; réparation refusée.")
+        actual_ports = [
+            f"{port.get('hostAddress')}:{port.get('hostPort')}:{port.get('containerPort')}"
+            for port in published
+            if port.get("proto") == "tcp" and port.get("count") == 1
+        ]
+        if len(actual_ports) != len(published) or sorted(wanted_ports) != sorted(actual_ports):
+            raise ProviderError("Ports non conformes ; réparation refusée.")
+        state = self._container_state(record)
+        if state in {"running", "started"}:
+            self.runner.run("stop", "--time", "10", name)
+        elif state not in {"stopped", "exited"}:
+            raise ProviderError("État du conteneur non vérifiable ; réparation refusée.")
+        # Pas de --force, pas de suppression de volume, jamais de DB.
+        self.runner.run("delete", name)
+
     def _wait_host_port(self, port: int, service: str) -> None:
         deadline = time.monotonic() + 45
         while time.monotonic() < deadline:
@@ -331,6 +427,22 @@ class AppleContainerProvider:
         raise ProviderError(
             f"Le port hôte 127.0.0.1:{port} du service {service} n'est pas accessible."
         )
+
+    def _wait_http(self, port: int) -> None:
+        deadline = time.monotonic() + 45
+        while time.monotonic() < deadline:
+            connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+            try:
+                connection.request("GET", "/")
+                response = connection.getresponse()
+                if response.status in {200, 302, 303}:
+                    return
+            except (OSError, http.client.HTTPException):
+                pass
+            finally:
+                connection.close()
+            time.sleep(1)
+        raise ProviderError("Le portail ne renvoie pas de réponse HTTP attendue.")
 
     def _wait_database(self, name: str, network: str) -> str:
         deadline = time.monotonic() + HEALTH_TIMEOUT
@@ -471,8 +583,11 @@ class AppleContainerProvider:
         return options
 
     def start(self, instance: str, app_port: int = 8080, mail_port: int = 8025,
-              with_scheduler: bool = False, native_storage: bool = False) -> list[str]:
+              with_scheduler: bool = False, native_storage: bool = False,
+              repair_network: bool = False) -> list[str]:
         slug = safe_instance_id(instance)
+        if repair_network and not native_storage:
+            raise ProviderError("La réparation réseau exige le profil natif et une sauvegarde vérifiée.")
         if not (1 <= app_port <= 65535 and 1 <= mail_port <= 65535):
             raise ProviderError("Les ports doivent être compris entre 1 et 65535.")
         if app_port == mail_port:
@@ -544,7 +659,8 @@ class AppleContainerProvider:
                     command = entrypoint[1:]
             if native_storage and service_name == "app" and self._container_record(name) is None:
                 self._prepare_native_storage(image, options, network)
-            self._create_or_start(name, image, network, slug, service_name, options, command)
+            self._create_or_start(name, image, network, slug, service_name, options, command,
+                                  repair_network=repair_network)
             if service_name == "app":
                 # Vérifie la liaison réelle vers MariaDB avec les identifiants
                 # déjà injectés dans le conteneur, sans les journaliser.
@@ -553,6 +669,7 @@ class AppleContainerProvider:
                     'new PDO(getenv("PORTAIL_DB_DSN"), getenv("PORTAIL_DB_UTILISATEUR"), getenv("PORTAIL_DB_MOT_DE_PASSE"));',
                 )
                 self._wait_host_port(app_port, service_name)
+                self._wait_http(app_port)
             elif service_name == "mail":
                 self._wait_host_port(mail_port, service_name)
             started.append(f"{service_name} démarré.")
@@ -612,7 +729,11 @@ def main() -> int:
     parser.add_argument("--mail-port", type=int, default=8025)
     parser.add_argument("--with-scheduler", action="store_true")
     parser.add_argument("--native-storage", action="store_true", help="Profil Apple isolé, sans migration automatique.")
+    parser.add_argument("--repair-network", action="store_true",
+                        help="Autorise la recréation ciblée après sauvegarde vérifiée par l’opérateur.")
     args = parser.parse_args()
+    if args.repair_network and args.action != "start":
+        parser.error("--repair-network est réservé à start.")
     try:
         provider = AppleContainerProvider(args.root)
         if args.action == "doctor":
@@ -623,7 +744,7 @@ def main() -> int:
                 print(line)
         elif args.action == "start":
             for line in provider.start(args.instance, args.app_port, args.mail_port,
-                                       args.with_scheduler, args.native_storage):
+                                       args.with_scheduler, args.native_storage, args.repair_network):
                 print(f"OK — {line}")
         elif args.action == "stop":
             stopped = provider.stop(args.instance)
