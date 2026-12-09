@@ -1,12 +1,13 @@
-# IDEES.md — Boîte à idées
+# IDEES.md — Boîte à idées d'Eric
 
-**Statut :** en réflexion (5/34 idées basculées en développement)  
-**Règle :** une idée n'a ni spécification ni tâche. Quand Eric la bascule en développement, elle reçoit un dossier `modules/<id>/` avec son `MODULE.md` et sa `ROADMAP.md` (tâches `<PRÉFIXE>-01`…, la première étant la spécification à valider) ; elle reste ici, marquée « → <PRÉFIXE>-01 ». Une idée écartée garde son numéro et passe à ⊘ avec la date et la raison.  
-Claude ne lit ce fichier que sur demande d'Eric.
+**Auteur des propositions initiales :** Eric, sauf provenance explicitement indiquée dans une fiche.  
+**Règles de pilotage :** voir [Gouvernance et pilotage](docs/IDEES-GOUVERNANCE.md). Une idée n'est ni une spécification, ni une décision d'architecture, ni une tâche. Les identifiants historiques sont stables ; maturité, priorité, destination et réalisation sont suivies séparément.  
+**Séparation des contributions :** les propositions spontanées de l'assistant sont conservées dans [IDEES_IA.md](IDEES_IA.md), jamais dans ce fichier par défaut.
 
-Légende : ☐ en réflexion · ☑ basculée en développement · ⊘ écartée
+**Légende historique :** ☐ en réflexion · ☑ basculée en développement · ⊘ écartée. Les statuts détaillés de maturité et de priorité sont définis dans la gouvernance commune.
 
-Origine : idées notées par Eric le 05/12/2026 pour un usage **portail de famille**, dans le prolongement du Vestiaire des enfants (ID-01 à ID-16), et anciennes idées « hors feuille de route » (ID-17 à ID-19). Dépendances indicatives : les enfants vivent aujourd'hui dans le Vestiaire des enfants (`VDE`) ; si plusieurs modules familiaux en ont besoin, une tâche du noyau « profils d'enfants partagés » sera ouverte à la première bascule.
+**Origine historique :** les premières idées ont été notées par Eric le 05/12/2026 pour un usage **portail de famille**, dans le prolongement du Vestiaire des enfants (ID-01 à ID-16), avec d'anciennes idées « hors feuille de route » (ID-17 à ID-19). Les dépendances et destinations inscrites dans les fiches historiques sont indicatives tant qu'elles n'ont pas été qualifiées.
+
 
 ---
 
