@@ -8,6 +8,91 @@
 
 **Origine historique :** les premières idées ont été notées par Eric le 05/12/2026 pour un usage **portail de famille**, dans le prolongement du Vestiaire des enfants (ID-01 à ID-16), avec d'anciennes idées « hors feuille de route » (ID-17 à ID-19). Les dépendances et destinations inscrites dans les fiches historiques sont indicatives tant qu'elles n'ont pas été qualifiées.
 
+## Synthèse de portefeuille — qualification initiale proposée
+
+> Cette vue architecturale est une première analyse de l'assistant, à faire arbitrer. Elle ne modifie pas le texte historique des propositions. Les jalons thématiques ci-dessous sont conservés comme historique de regroupement, mais ne constituent pas une priorité ni une décision d'emplacement. Toutes les priorités restent **non arbitrées**.
+
+| Identifiant / proposition | Nature | Destination pressentie | Maturité proposée | Priorité |
+|---|---|---|---|---|
+| **ID-01 — Mur des citations** | `MODULE` | Portal · module famille | `CLARIFY` | `UNSET` |
+| **ID-02 — Roue du hasard** | `MODULE` | Portal · module famille | `CLARIFY` | `UNSET` |
+| **ID-03 — Boîte à idées et sondages** | `MODULE` | Portal · module famille | `CLARIFY` | `UNSET` |
+| **ID-04 — Profils personnalisés** | `MODULE` | Portal · module famille ; service de profil partagé à étudier | `CLARIFY` | `UNSET` |
+| **ID-05 — Journal des enfants** | `MODULE` | Portal · module famille | `CLARIFY` | `UNSET` |
+| **ID-06 — Défi photo de la semaine** | `MODULE` | Portal · module famille ; médias et planification partagés | `CLARIFY` | `UNSET` |
+| **ID-07 — Énigmes et chasse au trésor** | `MODULE` | Portal · module famille | `CLARIFY` | `UNSET` |
+| **ID-08 — Jouets** | `MODULE` | Portal · module famille | `CLARIFY` | `UNSET` |
+| **ID-09 — Pass'Pass — Mission Départ** | `MODULE` | Portal · module famille ; dépend du planning/foyers | `CLARIFY` | `UNSET` |
+| **ID-10 — Menus et liste de courses** | `MODULE` | Portal · module famille | `CLARIFY` | `UNSET` |
+| **ID-11 — Coffre-fort administratif et santé** | `MODULE` | Portal · module famille ; étude sécurité/confidentialité préalable | `STUDY` | `UNSET` |
+| **ID-12 — Corvées et monnaie familiale** | `MODULE` | Portal · module famille | `CLARIFY` | `UNSET` |
+| **ID-13 — Argent de poche** | `MODULE` | Portal · module famille ; dépend de ID-12 | `CLARIFY` | `UNSET` |
+| **ID-14 — Tournois et badges** | `MODULE` | Portal · module famille ; dépend du catalogue de jeux | `CLARIFY` | `UNSET` |
+| **ID-15 — Capsule temporelle** | `MODULE` | Portal · module famille ; stockage et intégration WordPress à étudier | `STUDY` | `UNSET` |
+| **ID-16 — Chat enfant** | `MODULE` | Portal · module famille ou intégration de messagerie à qualifier | `STUDY` | `UNSET` |
+| **ID-17 — PWA hors ligne avec file d'actions** | `CORE` | Blobora-Portal · capacités offline et synchronisation | `STUDY` | `UNSET` |
+| **ID-18 — Synchronisation avec d'autres outils associatifs** | `CROSS` | Contrats/adaptateurs partagés ; dépôts responsables à déterminer | `STUDY` | `UNSET` |
+| **ID-19 — Visites guidées de l'aide** | `CORE` | Blobora-Portal · aide et expérience utilisateur | `CLARIFY` | `UNSET` |
+| **ID-20 — Connecteur BookStack — structure du module** | `INTEGRATION` | Blobora-Portal · modules/wiki ; WIK-01/WIK-02 | `CONVERTED` | `UNSET` |
+| **ID-21 — Pont d'authentification BookStack** | `INTEGRATION` | Blobora-Portal · modules/wiki ; WIK-03 | `CONVERTED` | `UNSET` |
+| **ID-22 — Panneau de paramètres BookStack** | `INTEGRATION` | Blobora-Portal · modules/wiki ; WIK-02 | `CONVERTED` | `UNSET` |
+| **ID-23 — Intégration remplissage-auto BookStack** | `INTEGRATION` | Blobora-Portal · modules/wiki ; WIK-04 | `CONVERTED` | `UNSET` |
+| **ID-24 — Nabaztag avec Pynab** | `INTEGRATION` | Adaptateur Portal vers Pynab ; autonomie du pont à vérifier | `STUDY` | `UNSET` |
+| **ID-25 — Stations météo Netatmo** | `INTEGRATION` | Adaptateur Portal vers API/service Netatmo | `STUDY` | `UNSET` |
+| **ID-26 — Statistiques Deezer, Kodi et Plex** | `INTEGRATION` | Connecteurs distincts par fournisseur ; périmètre à préciser | `STUDY` | `UNSET` |
+| **ID-27 — Gestion des groupes utilisateurs** | `CORE` | Blobora-Portal · identité, groupes et autorisations | `STUDY` | `UNSET` |
+| **ID-28 — Authentification LDAP** | `CORE` | Blobora-Portal · fournisseur d'identité et authentification | `STUDY` | `UNSET` |
+| **ID-29 — Widgets et bureau personnalisable** | `CORE` | Blobora-Portal · shell, tableau de bord et préférences | `STUDY` | `UNSET` |
+| **ID-30 — Personnalisation de la partie À propos** | `MODULE` | Portal · module/extension de personnalisation à confirmer | `CLARIFY` | `UNSET` |
+| **ID-31 — Thématisation du portail** | `CORE` | Blobora-Portal · moteur de thèmes et contrats d'interface | `STUDY` | `UNSET` |
+| **ID-32 — Sauvegardes globales** | `CORE` | Blobora-Portal · orchestration noyau et adaptateurs tiers | `STUDY` | `UNSET` |
+| **ID-33 — API REST** | `CORE` | Blobora-Portal · API et contrats publics | `STUDY` | `UNSET` |
+| **ID-34 — Classification unifiée, boutique et Desktop** | `CORE` | Blobora-Portal · manifeste, découverte et API ; ID-34-01 | `CONVERTED` | `UNSET` |
+| **ID-35 (3D) — Blobora 3D Viewer** | `CROSS` | Composant partagé ; arbitrer moteur autonome, module Portal et intégrations | `STUDY` | `UNSET` |
+| **ID-35 (RBAC) — Gestion des utilisateurs, profils et droits (RBAC)** | `CORE` | Blobora-Portal · identité et autorisations ; collision d'identifiant à résoudre | `STUDY` | `UNSET` |
+| **ID-36 — Blobora Map** | `PROJECT` | Projet autonome candidat ; adaptateur Portal et intégrations Automotive/Sport | `STUDY` | `UNSET` |
+| **ID-37 — Blobora Sport** | `PROJECT` | Projet autonome candidat ; intégration éventuelle avec Map et Automotive | `STUDY` | `UNSET` |
+| **ID-38 — API et interopérabilité Blobora** | `CROSS` | Blobora Project Template · API-01 ; contrats réutilisables | `CONVERTED` | `UNSET` |
+| **ID-39 — Expérience multilingue globale** | `CORE` | Blobora-Portal · localisation noyau et contrat de traduction des modules | `STUDY` | `UNSET` |
+| **ID-40 — Préparation simplifiée par fichier déclencheur** | `CORE` | Blobora-Portal · bootstrap/installation et chaîne de confiance | `STUDY` | `UNSET` |
+| **ID-41 — Installation autonome par archive** | `CORE` | Blobora-Portal · packaging et installateur hors ligne | `STUDY` | `UNSET` |
+| **ID-42 — Packs et distributions personnalisables** | `CROSS` | Packaging Portal + format de distribution réutilisable du template | `STUDY` | `UNSET` |
+| **ID-43 — Export/restauration des données d'un module** | `CORE` | Blobora-Portal · contrat commun et orchestration ; PR #121 | `STUDY` | `UNSET` |
+| **ID-44 — Profil d'environnement de l'installation** | `CORE` | Blobora-Portal · paramètres et garde-fous ; cohérence ID-34 | `STUDY` | `UNSET` |
+
+### Regroupements et dépendances à examiner
+
+- **Identité, profils et droits :** ID-27, le second ID-35 (RBAC), ID-28 et ID-34. Définir une seule vision des comptes, groupes, profils, fournisseurs d'identité, autorisations et découverte filtrée selon les droits.
+- **Socle de synchronisation et de données :** ID-17, ID-18, ID-32, ID-33, ID-43, avec IA-02 et IA-04. Distinguer fonctionnement hors ligne, intégrations, sauvegarde globale, export de données métier, restauration et export de configuration.
+- **Installation et distributions :** ID-40, ID-41 et ID-42, en cohérence avec ID-39 et les mécanismes génériques du Blobora Project Template. Les voies en ligne et hors ligne sont complémentaires.
+- **Composants géospatiaux et multisports :** ID-35 (3D), ID-36 (Map), ID-37 (Sport), avec Blobora Automotive. Étudier les moteurs et contrats partagés sans fusionner les domaines métier ni décider prématurément de nouveaux dépôts.
+- **Intégrations de services :** ID-20 à ID-26. Distinguer le module Portal, l'adaptateur, le logiciel tiers et les API officielles.
+- **Modules de vie familiale :** ID-01 à ID-16. Conserver les dépendances communes (comptes, profils, fichiers, médias, planification et permissions) et étudier les sujets sensibles avant toute spécification.
+
+### Anomalie d'identifiant à arbitrer
+
+Le numéro **ID-35 est attribué à deux propositions distinctes** : « Blobora 3D Viewer » et « Gestion des utilisateurs, profils et droits d'accès (RBAC) ». Les deux contenus et leurs références sont conservés tels quels dans cette PR. Aucune renumérotation silencieuse n'est effectuée. Proposition de résolution à valider : conserver ID-35 pour la première entrée et attribuer un nouvel identifiant disponible (par exemple ID-45) à l'entrée RBAC, après vérification des références croisées.
+
+### Ordre de travail recommandé — non arbitré
+
+Cet ordre est une proposition de dépendances pour organiser les études, pas une hiérarchie de valeur ni une priorité validée :
+
+1. Résoudre l'identifiant en collision et clarifier l'architecture identité/profils/droits (ID-27, ID-28, ID-34 et RBAC).
+2. Cartographier les contrats et services transversaux déjà existants (API, permissions, fichiers, tâches planifiées, stockage, environnements, modules).
+3. Étudier les capacités d'installation, de packaging et de distribution (ID-39 à ID-42).
+4. Étudier les contrats d'échange et de portabilité (ID-17, ID-18, ID-32, ID-33, ID-43, IA-02, IA-04).
+5. Qualifier les composants autonomes et leurs intégrations (ID-35 3D, ID-36, ID-37, Automotive).
+6. Reprendre les modules familiaux et les intégrations tierces en fonction des socles validés.
+7. Étudier les propositions IA selon les mêmes critères, sans leur attribuer de priorité automatique.
+
+### Règles de lecture
+
+- `CONVERTED` signifie que l'idée a déjà été reliée à un artefact de réalisation ou de spécification ; cela ne prouve pas que toutes les fonctionnalités sont livrées.
+- `STUDY` et `CLARIFY` sont des évaluations de maturité proposées, non des décisions d'engagement.
+- `UNSET` signifie qu'aucune priorité n'a été arbitrée.
+- Les destinations sont des hypothèses architecturales. La création d'un dépôt, le déplacement d'un composant ou la modification d'un contrat public nécessitent un arbitrage distinct.
+- Les idées et leur formulation d'origine restent dans leurs sections détaillées ; cette synthèse n'en remplace aucune.
+
 
 ---
 
