@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import ipaddress
 import platform
 import re
 import shutil
@@ -121,11 +122,9 @@ def json_output(runner: CommandRunner, *args: str) -> Any:
         return json.loads(raw)
     except json.JSONDecodeError as error:
         command = "container " + " ".join(args)
-        excerpt = raw.strip()[-500:] or "<sortie vide>"
         raise ProviderError(
             f"Sortie JSON invalide pour « {command} » "
-            f"(ligne {error.lineno}, colonne {error.colno}). "
-            f"Extrait : {excerpt}"
+            f"(ligne {error.lineno}, colonne {error.colno})."
         ) from error
 
 
@@ -152,18 +151,19 @@ def find_record(items: list[dict[str, Any]], name: str) -> dict[str, Any] | None
     return None
 
 
-def container_ip(item: dict[str, Any]) -> str | None:
+def container_ip(item: dict[str, Any], network_name: str | None = None) -> str | None:
     """Extrait l'IPv4 des formats JSON Apple Container (dont status.networks)."""
 
     def clean_address(value: Any) -> str | None:
         if not isinstance(value, str) or not value.strip():
             return None
-        address = value.strip().split("/", 1)[0]
-        # Le provider remplace le nom DNS Compose par une adresse IPv4.
-        return address if "." in address else None
+        try:
+            return str(ipaddress.IPv4Interface(value.strip()).ip)
+        except ValueError:
+            return None
 
     direct = clean_address(item.get("ip"))
-    if direct:
+    if direct and network_name is None:
         return direct
 
     # Apple Container expose les interfaces dans status.networks, sous forme
@@ -182,6 +182,8 @@ def container_ip(item: dict[str, Any]) -> str | None:
             continue
         for network in entries:
             if not isinstance(network, dict):
+                continue
+            if network_name is not None and network.get("network") != network_name:
                 continue
             for key in ("ipv4Address", "ip", "address"):
                 address = clean_address(network.get(key))
@@ -273,6 +275,7 @@ class AppleContainerProvider:
                          service: str, options: list[str], command: list[str] | None = None) -> None:
         existing = self._container_record(name)
         if existing is not None:
+            self._check_existing_dsn(existing, options, name)
             self._ensure_started(name)
             return
         args = [
@@ -287,6 +290,35 @@ class AppleContainerProvider:
             args.extend(command)
         self.runner.run(*args)
 
+    def _check_existing_dsn(self, record: dict[str, Any], options: list[str], name: str) -> None:
+        """Refuse une configuration obsolète sans supprimer un conteneur ni ses données."""
+        keys = {"PORTAIL_DB_DSN", "PORTAIL_TEST_DB_DSN"}
+        expected = {}
+        for index, option in enumerate(options[:-1]):
+            if option == "--env":
+                key, _, value = options[index + 1].partition("=")
+                if key in keys:
+                    expected[key] = value
+        if not expected:
+            return
+        config = record.get("configuration", {})
+        process = config.get("initProcess", {}) if isinstance(config, dict) else {}
+        env = process.get("environment", []) if isinstance(process, dict) else []
+        actual = {}
+        if isinstance(env, list):
+            for entry in env:
+                if isinstance(entry, str):
+                    key, _, value = entry.partition("=")
+                    if key in keys:
+                        actual[key] = value
+        if any(actual.get(key) != value for key, value in expected.items()):
+            raise ProviderError(
+                f"Configuration SQL obsolète ou non vérifiable pour {name}. "
+                "La base a pu changer d'adresse. Recréation contrôlée du service "
+                "nécessaire après vérification des montages et sauvegarde ; "
+                "aucun conteneur ni volume supprimé."
+            )
+
     def _wait_host_port(self, port: int, service: str) -> None:
         deadline = time.monotonic() + 45
         while time.monotonic() < deadline:
@@ -299,7 +331,7 @@ class AppleContainerProvider:
             f"Le port hôte 127.0.0.1:{port} du service {service} n'est pas accessible."
         )
 
-    def _wait_database(self, name: str) -> str:
+    def _wait_database(self, name: str, network: str) -> str:
         deadline = time.monotonic() + HEALTH_TIMEOUT
         last_error = ""
         while time.monotonic() < deadline:
@@ -307,7 +339,7 @@ class AppleContainerProvider:
                 self.runner.run("exec", name, "healthcheck.sh", "--connect", "--innodb_initialized")
                 record = self._container_record(name)
                 if record:
-                    address = container_ip(record)
+                    address = container_ip(record, network)
                     if address:
                         return address
                 last_error = "adresse IP du conteneur non publiée par le CLI"
@@ -378,14 +410,14 @@ class AppleContainerProvider:
                 options.extend(self._mount_options(definition, slug))
                 self._create_or_start(name, definition["image"], network, slug,
                                       service_name, options)
-                db_ip = self._wait_database(name)
+                db_ip = self._wait_database(name, network)
                 started.append(f"MariaDB prête ({db_ip}).")
                 continue
 
             db_ip = None
             if "db" in definition.get("depends_on", {}):
                 db_record = self._container_record(names["db"])
-                db_ip = container_ip(db_record or {})
+                db_ip = container_ip(db_record or {}, network)
                 if not db_ip:
                     raise ProviderError("Impossible de déterminer l'adresse IP de MariaDB.")
             if "build" in definition:
