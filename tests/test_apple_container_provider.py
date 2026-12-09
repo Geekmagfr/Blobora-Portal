@@ -99,6 +99,35 @@ class AppleContainerProviderTest(unittest.TestCase):
             "192.168.65.2",
         )
 
+    def test_network_specific_ip_rejects_wrong_network_and_invalid_ipv4(self):
+        record = {"ip": "192.168.65.1", "status": {"networks": [
+            {"network": "other", "ipv4Address": "192.168.65.2/24"},
+            {"network": "blb-demo", "ipv4Address": "999.1.1.1/24"},
+            {"network": "blb-demo", "ipv4Address": "192.168.68.5/24"},
+        ]}}
+        self.assertEqual(MODULE.container_ip(record, "blb-demo"), "192.168.68.5")
+        self.assertIsNone(MODULE.container_ip(record, "missing"))
+        self.assertIsNone(MODULE.container_ip({"ip": "1.2.3.4/99"}))
+
+    def test_stale_dsn_refuses_restart_without_mutation(self):
+        runner = FakeRunner()
+        provider = MODULE.AppleContainerProvider(ROOT, runner)
+        record = {"configuration": {"initProcess": {"environment": [
+            "PORTAIL_DB_DSN=mysql:host=192.168.68.2;port=3306",
+            "PORTAIL_TEST_DB_DSN=mysql:host=192.168.68.2;port=3306",
+        ]}}}
+        options = ["--env", "PORTAIL_DB_DSN=mysql:host=192.168.68.5;port=3306"]
+        with patch.object(provider, "_container_record", return_value=record):
+            with self.assertRaisesRegex(MODULE.ProviderError, "Configuration SQL obsolète"):
+                provider._create_or_start("app", "image", "blb-demo", "demo", "app", options)
+        self.assertEqual(runner.calls, [])
+        provider._check_existing_dsn(record, [
+            "--env", "PORTAIL_DB_DSN=mysql:host=192.168.68.2;port=3306",
+            "--env", "PORTAIL_TEST_DB_DSN=mysql:host=192.168.68.2;port=3306",
+        ], "app")
+        with self.assertRaises(MODULE.ProviderError):
+            provider._check_existing_dsn({}, options, "app")
+
     def test_instance_id_is_normalized_and_bounded(self):
         self.assertEqual(MODULE.safe_instance_id("Portail Test_01"), "portail-test-01")
         with self.assertRaises(MODULE.ProviderError):
