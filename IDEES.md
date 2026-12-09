@@ -1393,3 +1393,35 @@ Ces exemples illustrent le principe ; ils ne constituent pas une liste de packs 
 - Le changement de langue ne doit pas modifier les données métier ni les valeurs stockées ; seules leur présentation et leur mise en forme localisée changent, sauf cas explicitement documenté.
 
 Ces compléments sont des pistes à étudier, pas des choix de bibliothèque, de format ou d'architecture déjà arrêtés.
+
+## Jalon d'idées 16 — Portabilité des données et ressources des modules
+
+*Permettre à chaque module de sauvegarder, exporter, transporter et restaurer son propre périmètre fonctionnel, sans imposer un dump global de la base de données. Cette proposition reste en réflexion : elle ne constitue ni une spécification validée ni une autorisation de commencer son développement.*
+
+- ☐ **ID-43 — Export et restauration autonomes des données d'un module** — Chaque module doit pouvoir produire une archive portable contenant l'ensemble des données qui lui appartiennent et les ressources nécessaires pour les réutiliser sur une autre installation Blobora Portal. L'export ne doit pas se limiter aux lignes de ses tables : il doit également inclure les fichiers associés (photos, pièces jointes, documents, médias et autres fichiers déposés par l'intermédiaire du module), avec leurs métadonnées et leurs liens vers les enregistrements concernés. Exemple : un module de gestion de stock doit pouvoir exporter les vélos et les pièces, mais aussi toutes leurs photos, afin qu'une restauration reconstruise un inventaire réellement exploitable.
+
+### Périmètre et principes à préserver
+
+- Le module identifie explicitement les données dont il est propriétaire : tables, enregistrements, relations, paramètres métier et ressources fichiers. L'export ne doit pas aspirer les données sans rapport appartenant au noyau ou à d'autres modules.
+- Les données doivent être exportées de manière cohérente : les relations internes, identifiants fonctionnels, métadonnées et associations entre enregistrements et fichiers doivent être conservés ou remappés proprement à l'import.
+- Tous les fichiers gérés ou déposés via le module doivent être retrouvés, y compris lorsqu'ils sont stockés hors de son répertoire ou dans un service de stockage mutualisé. Le paquet doit préserver leur contenu, leur type, leurs métadonnées utiles et leur rattachement.
+- Le module doit pouvoir déclarer les dépendances nécessaires à la compréhension et à la restauration de ses données. Lorsqu'une donnée ou une ressource appartient à un autre module ou au noyau, elle ne doit pas être copiée aveuglément : prévoir un mécanisme explicite de référence, de contribution à l'export ou de dépendance, avec contrôle des droits et de la disponibilité.
+- À l'import, vérifier la présence et la compatibilité des dépendances, l'intégrité de l'archive, les versions de format et les éventuelles migrations. Rendre visibles les éléments manquants ou incompatibles avant de modifier les données de destination.
+- Prévoir les cas de restauration sur une installation vierge, de transfert vers un autre portail, de duplication d'un environnement et de réimport dans un module déjà alimenté. Les collisions d'identifiants, doublons et conflits de données doivent être traités explicitement.
+- L'export doit pouvoir être préparé et vérifié avant son téléchargement ; l'import doit présenter un bilan compréhensible et permettre, autant que possible, une simulation ou une validation préalable.
+- Ne pas exporter automatiquement les secrets, jetons, mots de passe, clés privées ou données d'accès à des services externes. Leur réinitialisation ou leur reconfiguration doit suivre un parcours sécurisé distinct.
+- Prévoir les volumes importants, les interruptions, la reprise, les contrôles d'intégrité et une progression fidèle aux étapes réellement effectuées.
+- Documenter les limites : données externes non maîtrisées par le module, fichiers temporaires, caches, données calculées/reconstructibles et informations relevant d'autres modules.
+- Le mécanisme doit être utilisable par les modules tiers et communautaires via un contrat public, sans accès direct aux tables internes d'autres composants.
+
+### Distinction avec la sauvegarde globale du portail
+
+Cette idée complète **ID-32 — Gestion globale des sauvegardes**, mais ne la remplace pas :
+
+- la sauvegarde globale protège une installation complète et son état cohérent ;
+- l'export d'un module produit un paquet ciblé, portable et réimportable indépendamment des données des autres modules ;
+- une restauration globale peut s'appuyer sur les mécanismes de sauvegarde des modules, tout en conservant la responsabilité de coordonner le noyau, la base, les fichiers partagés et les services transversaux.
+
+Le contrat d'export/import devra donc être conçu comme une capacité standard de la plateforme, et non comme une succession de scripts spécifiques à chaque module.
+
+**Origine :** proposition formulée par Eric le 09/12/2026, à partir de la réflexion sur les sauvegardes et la portabilité des modules. **Statut :** idée en réflexion, à arbitrer avant toute spécification ou mise en développement.
