@@ -2,6 +2,7 @@
 
 import importlib.util
 import unittest
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -127,6 +128,58 @@ class AppleContainerProviderTest(unittest.TestCase):
         ], "app")
         with self.assertRaises(MODULE.ProviderError):
             provider._check_existing_dsn({}, options, "app")
+
+    def test_native_definition_is_shared_without_mutating_stack(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        for service in ("app", "planificateur"):
+            definition = provider.stack["services"][service]
+            native = provider._native_definition(definition)
+            self.assertTrue(native["volumes"][0]["read_only"])
+            self.assertEqual(native["volumes"][1]["source"], "app-var")
+            self.assertEqual(native["volumes"][2]["source"], "app-vendor")
+            self.assertEqual(len(definition["volumes"]), 1)
+
+    def test_native_storage_rejects_host_data_and_symlink(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        with tempfile.TemporaryDirectory() as directory, patch.object(provider, "_container_record", return_value=None):
+            provider.root = Path(directory)
+            (provider.root / "composer.lock").touch()
+            (provider.root / "var").mkdir()
+            (provider.root / "var" / "installed.lock").touch()
+            with self.assertRaisesRegex(MODULE.ProviderError, "données hôte"):
+                provider._check_storage_profile("demo", True)
+            (provider.root / "var" / "installed.lock").unlink()
+            (provider.root / "vendor").symlink_to(provider.root / "var")
+            with self.assertRaisesRegex(MODULE.ProviderError, "répertoire réel"):
+                provider._check_storage_profile("demo", True)
+            (provider.root / "vendor").unlink()
+            provider._check_storage_profile("demo", True)
+            self.assertTrue((provider.root / "vendor").is_dir())
+
+    def test_storage_profile_mismatch_refuses_existing_container(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        record = {"configuration": {"mounts": [{"destination": "/var/www/blobora",
+                    "options": [], "type": {"virtiofs": {}}}]}}
+        with patch.object(provider, "_container_record", return_value=record):
+            with self.assertRaisesRegex(MODULE.ProviderError, "migration explicite"):
+                provider._check_storage_profile("demo", True)
+            provider._check_storage_profile("demo", False)
+
+    def test_native_storage_rejects_existing_db_without_var_volume(self):
+        provider = MODULE.AppleContainerProvider(ROOT, FakeRunner())
+        with self.assertRaisesRegex(MODULE.ProviderError, "Base existante"):
+            provider._check_storage_profile("demo", True)
+
+    def test_native_preparation_uses_only_mount_options(self):
+        runner = FakeRunner()
+        provider = MODULE.AppleContainerProvider(ROOT, runner)
+        provider._prepare_native_storage("image", [
+            "--env", "SECRET=not-forwarded", "--volume", "demo-app-var:/var/www/blobora/var"
+        ], "blb-demo")
+        call = runner.calls[-1]
+        self.assertIn("demo-app-var:/var/www/blobora/var", call)
+        self.assertNotIn("SECRET=not-forwarded", call)
+        self.assertIn("composer install", call[-1])
 
     def test_instance_id_is_normalized_and_bounded(self):
         self.assertEqual(MODULE.safe_instance_id("Portail Test_01"), "portail-test-01")
