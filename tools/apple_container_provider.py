@@ -21,6 +21,7 @@ import socket
 import subprocess
 import sys
 import time
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,32 @@ HEALTH_TIMEOUT = 120
 LABEL_INSTANCE = "io.blobora.instance"
 LABEL_SERVICE = "io.blobora.service"
 
+
+# La sonde ne reçoit qu'un répertoire temporaire dédié, jamais var ou vendor.
+STORAGE_PROBE_PHP = r"""
+$f = tempnam("/mnt/probe", "blobora-");
+if ($f === false || dirname($f) !== "/mnt/probe") {
+    if ($f !== false) @unlink($f);
+    exit(10);
+}
+$g = $f . ".renamed";
+try {
+    $payload = "blobora-storage-probe";
+    if (@file_put_contents($f, $payload, LOCK_EX) !== strlen($payload)) throw new RuntimeException("write");
+    clearstatcache(true, $f);
+    if (@file_get_contents($f) !== $payload) throw new RuntimeException("reopen");
+    if (!@rename($f, $g)) throw new RuntimeException("rename");
+    if (@file_get_contents($g) !== $payload) throw new RuntimeException("read");
+    echo "BLOBORA_STORAGE_PROBE_OK";
+} catch (RuntimeException $error) {
+    fwrite(STDERR, "storage probe failed\n");
+    $failed = true;
+} finally {
+    @unlink($f);
+    @unlink($g);
+}
+if (!empty($failed)) exit(1);
+"""
 
 class ProviderError(RuntimeError):
     """Erreur exploitable du provider."""
@@ -298,6 +325,42 @@ class AppleContainerProvider:
                 else "manual_review"
             ),
         }
+
+    def storage_probe(self, instance: str) -> dict[str, Any]:
+        """Sonde explicite sur un dossier temporaire sous le projet, avec l'image locale."""
+        slug = safe_instance_id(instance)
+        self.preflight(require_running=True)
+        report = self.storage_diagnostic(slug)
+        image = f"blobora-local:{slug}-app"
+        # Pas de build, ni de téléchargement implicite d'une image absente.
+        try:
+            images = records(json_output(self.runner, "image", "list", "--format", "json"))
+        except ProviderError:
+            report["write_probe"] = "unavailable"
+            return report
+        references = {image, f"docker.io/library/{image}"}
+        available = any(item.get("reference") in references or item.get("name") in references
+                        for item in images)
+        if not available:
+            report["write_probe"] = "unavailable"
+            return report
+        try:
+            with tempfile.TemporaryDirectory(prefix=".blobora-storage-probe-", dir=self.root) as directory:
+                # UID 33 doit pouvoir créer dans ce dossier jetable uniquement.
+                Path(directory).chmod(0o777)
+                if "," in directory:
+                    report["write_probe"] = "unavailable"
+                    return report
+                output = self.runner.run(
+                    "run", "--rm", "--user", "33:33",
+                    "--mount", f"type=bind,source={directory},target=/mnt/probe",
+                    "--entrypoint", "php", image, "-r", STORAGE_PROBE_PHP,
+                )
+                report["write_probe"] = ("passed" if output.strip() == "BLOBORA_STORAGE_PROBE_OK"
+                                         else "failed")
+        except (OSError, ProviderError):
+            report["write_probe"] = "failed"
+        return report
 
     def instance_names(self, instance: str) -> tuple[str, str]:
         slug = safe_instance_id(instance)
@@ -793,7 +856,7 @@ class AppleContainerProvider:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("doctor", "plan", "start", "stop", "status", "storage"))
+    parser.add_argument("action", choices=("doctor", "plan", "start", "stop", "status", "storage", "storage-probe"))
     parser.add_argument("--instance", default="portal-test")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--app-port", type=int, default=8080)
@@ -812,6 +875,10 @@ def main() -> int:
                 print(f"OK — {line}")
         elif args.action == "storage":
             print(json.dumps(provider.storage_diagnostic(args.instance), ensure_ascii=False))
+        elif args.action == "storage-probe":
+            report = provider.storage_probe(args.instance)
+            print(json.dumps(report, ensure_ascii=False))
+            return 0 if report["write_probe"] == "passed" else 2
         elif args.action == "plan":
             for line in provider.plan(args.instance, args.with_scheduler, args.native_storage):
                 print(line)
