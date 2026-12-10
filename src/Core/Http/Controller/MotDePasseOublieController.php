@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Http\Controller;
 
+use Blobora\Core\Domain\Securite\NatureJeton;
 use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
@@ -19,7 +20,8 @@ use Blobora\Core\Service\ReinitialisationMotDePasse;
  *   sans HTTPS) : 404.
  * - Demande : toujours la même réponse, que le compte existe ou non.
  * - Page du lien : `no-store`, `no-referrer` ; le paramètre `retour` n'est pas accepté,
- *   la redirection va toujours à l'accueil.
+ *   la redirection va toujours à l'accueil. Le lien d'une invitation (CORE-44) ouvre la
+ *   même page, titrée « Choisir votre mot de passe ».
  */
 final class MotDePasseOublieController extends ControleurAbstrait
 {
@@ -53,12 +55,12 @@ final class MotDePasseOublieController extends ControleurAbstrait
     public function lien(Request $requete, string $jeton): Response
     {
         $this->exigerDisponible();
-        $compte = $this->reinitialisation->compteDuLien($jeton);
-        if (null === $compte) {
+        $lien = $this->reinitialisation->lienValable($jeton);
+        if (null === $lien) {
             return $this->lienInvalide($requete);
         }
 
-        return $this->pageDuLien($requete, $jeton, $compte->identifiant, []);
+        return $this->pageDuLien($requete, $jeton, $lien[0]->identifiant, $lien[1], []);
     }
 
     public function enregistrer(Request $requete, string $jeton): Response
@@ -71,9 +73,9 @@ final class MotDePasseOublieController extends ControleurAbstrait
             return $this->lienInvalide($requete);
         }
         if (!$resultat->estReussie() || null === $resultat->utilisateur || null === $resultat->session || null === $resultat->jeton) {
-            $compte = $this->reinitialisation->compteDuLien($jeton);
+            $lien = $this->reinitialisation->lienValable($jeton);
 
-            return null === $compte ? $this->lienInvalide($requete) : $this->pageDuLien($requete, $jeton, $compte->identifiant, $resultat->erreurs, 422);
+            return null === $lien ? $this->lienInvalide($requete) : $this->pageDuLien($requete, $jeton, $lien[0]->identifiant, $lien[1], $resultat->erreurs, 422);
         }
 
         $contexte = $this->contexte($requete);
@@ -84,15 +86,16 @@ final class MotDePasseOublieController extends ControleurAbstrait
         }
         $contexte->ouvrir($resultat->utilisateur, $resultat->session, $resultat->jeton);
 
-        return $this->rediriger($requete, '/', 'core.mot_de_passe_oublie.reussi');
+        return $this->rediriger($requete, '/', NatureJeton::Invitation === $resultat->nature ? 'core.invitations.acceptee' : 'core.mot_de_passe_oublie.reussi');
     }
 
     /** @param array<string, string> $erreurs */
-    private function pageDuLien(Request $requete, string $jeton, string $identifiant, array $erreurs, int $statut = 200): Response
+    private function pageDuLien(Request $requete, string $jeton, string $identifiant, NatureJeton $nature, array $erreurs, int $statut = 200): Response
     {
         return self::sansFuite($this->vues->reponse('connexion/nouveau_mot_de_passe.html.twig', [
             'jeton' => $jeton,
             'identifiant' => $identifiant,
+            'invitation' => NatureJeton::Invitation === $nature,
             'erreurs' => $erreurs,
             'minimum' => Authentification::MOT_DE_PASSE_MINIMUM,
         ], $requete, $statut));

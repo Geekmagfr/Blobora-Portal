@@ -1,6 +1,6 @@
 # ROADMAP.md — Roadmap maître de Blobora
 
-**Version du noyau :** 1.30.0 · **Mise à jour :** 11/12/2026
+**Version du noyau :** 1.31.0 · **Mise à jour :** 11/12/2026
 Vue d'ensemble seulement. Le détail des tâches est dans la roadmap de chaque composant ; les tâches actives dans `CURRENT_SPRINT.md` ; les idées dans `IDEES.md`. Historique complet des phases 0 à 66 et correspondance phase → identifiant : `docs/historique/`. Règles de travail : `CLAUDE.md`.
 
 Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
@@ -11,7 +11,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 
 | Composant | Pilotage | Code | Préfixe | Statut | Progression |
 |---|---|---|---|---|---|
-| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours (jalon 13) | 44/61 |
+| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours | 45/61 |
 | **Stock** | [`modules/stock/`](modules/stock/ROADMAP.md) | `src/Modules/Stock/` | `STK` | Stable | 10/13 |
 | **Adhérents** | [`modules/adherents/`](modules/adherents/ROADMAP.md) | `src/Modules/Adherents/` | `ADH` | Stable, conformité à faire (ADH-05) | 3/5 |
 | **Caisse** | [`modules/caisse/`](modules/caisse/ROADMAP.md) | `src/Modules/Caisse/` | `CAI` | Stable | 2/2 |
@@ -30,15 +30,6 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 ---
 
 ## Jalons ouverts
-
-### Jalon 13 — Mot de passe oublié et invitations
-Progression : 2/3  
-Quand les courriels sont actifs, chacun peut recevoir un lien pour choisir un nouveau mot de passe ; une alerte part à chaque changement ; l'administrateur peut inviter une personne à choisir elle-même son premier mot de passe. Spéc. `docs/specifications/mot-de-passe-oublie.md`, ADR 0044.
-
-- ☑ **CORE-42** Spécification
-- ☑ **CORE-43** Mot de passe oublié (1.29.0)
-- ☐ **CORE-44** Invitations — *Dépend de : CORE-43 ☑*
-
 
 ### Jalon 14 — Le catalogue se gère depuis le portail
 Progression : 2/4  
@@ -87,6 +78,7 @@ Inventorier les composants tiers et runtimes, détecter les vulnérabilités et 
 | 10 (ex-9) | Le portail se met à jour | 1.18.0 à 1.23.0 | CORE-29 à 34 | 6/6 ☑ |
 | 11 | Le portail de la famille | 1.19.0 · Vestiaire 1.0.0 à 1.1.0 | CORE-37, VDE-01 à 02 | 3/3 ☑ |
 | 12 | Le portail connaît son environnement | 1.24.0 à 1.25.0 | CORE-38 à 40 | 3/3 ☑ |
+| 13 | Mot de passe oublié et invitations | 1.29.0 à 1.30.0 | CORE-42 à 44 | 3/3 ☑ |
 
 Les jalons 9 et 10 ont été permutés le 05/12/2026 pour suivre l'ordre des versions ; les anciens documents citent l'ancienne numérotation (voir `docs/historique/CORRESPONDANCE_PHASES.md`).
 

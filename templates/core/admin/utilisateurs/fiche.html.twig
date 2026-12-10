@@ -35,6 +35,7 @@
                 {% if compte.estAnonymise %}{{ t('core.utilisateurs.etats.anonymise') }}
                 {% elseif not compte.actif %}{{ t('core.utilisateurs.etats.desactive') }}
                 {% else %}{{ t('core.utilisateurs.etats.actif') }}{% if compte.doitChangerMotDePasse %} · {{ t('core.utilisateurs.etats.provisoire') }}{% endif %}{% endif %}
+                {% if invitation and not compte.estAnonymise %} · {% if invitation.expiree %}{{ t('core.invitations.etats.expiree') }}{% else %}{{ t('core.invitations.etats.envoyee', {date: invitation.envoyee_le|date('d/m/Y')}) }}{% endif %}{% endif %}
             </dd>
             <dt>{{ t('core.utilisateurs.champs.derniere_connexion') }}</dt><dd>{{ compte.derniereConnexion ? compte.derniereConnexion|date('d/m/Y H:i') : t('core.utilisateurs.jamais') }}</dd>
             <dt>{{ t('core.utilisateurs.champs.sessions') }}</dt><dd>{{ sessions_ouvertes }}</dd>
@@ -45,6 +46,21 @@
     </section>
 
     {% if not compte.estAnonymise %}
+        {% if invitation and compte.actif %}
+            <section class="carte" aria-labelledby="titre-invitation">
+                <h2 id="titre-invitation">{{ t('core.invitations.titre') }}</h2>
+                <p>{{ invitation.expiree ? t('core.invitations.etats.expiree_detail') : t('core.invitations.etats.envoyee_detail', {date: invitation.envoyee_le|date('d/m/Y H:i')}) }}</p>
+                {% if invitation_disponible and compte.email %}
+                    <form method="post" action="/admin/utilisateurs/{{ compte.id }}/invitation">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <button type="submit" class="bouton"><span aria-hidden="true">✉️</span> {{ t('core.invitations.actions.renvoyer') }}</button>
+                    </form>
+                {% else %}
+                    <p class="note">{{ t('core.invitations.mode.indisponible') }}</p>
+                {% endif %}
+            </section>
+        {% endif %}
+
         <section class="carte" aria-labelledby="titre-mdp">
             <h2 id="titre-mdp">{{ t('core.utilisateurs.mot_de_passe.titre') }}</h2>
             <p class="note">{{ t('core.utilisateurs.mot_de_passe.aide') }}</p>

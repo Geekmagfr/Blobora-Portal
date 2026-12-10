@@ -9,7 +9,7 @@
         "url": "https://geekmag.fr"
     },
     "licence": "AGPL-3.0-or-later",
-    "noyau": ">=1.29 <2",
+    "noyau": ">=1.30 <2",
     "contrat": 1,
     "liens": {
         "depot": "https://github.com/Geekmagfr/Blobora-Portal",

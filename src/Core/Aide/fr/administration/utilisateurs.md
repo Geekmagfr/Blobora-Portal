@@ -1,15 +1,24 @@
 ---
 titre: Gérer les comptes
-resume: Créer un compte, choisir son rôle, donner un mot de passe provisoire, désactiver ou anonymiser.
+resume: Créer un compte, inviter la personne ou lui donner un mot de passe provisoire, choisir son rôle, désactiver ou anonymiser.
 ordre: 20
 role_min: admin
 routes: [core.utilisateurs, core.utilisateurs.fiche, core.utilisateurs.nouveau]
-mots_cles: [utilisateur, compte, [[contributeur]], rôle, mot de passe provisoire, mot de passe oublié]
+mots_cles: [utilisateur, compte, [[contributeur]], rôle, invitation, mot de passe provisoire, mot de passe oublié]
 voir_aussi: [core.compte.roles]
 ---
 ## Créer un compte
 
-**Administration › Utilisateurs › Nouveau** : identifiant, nom affiché, adresse de courriel (facultative, mais nécessaire pour « Mot de passe oublié ? »), rôle et **mot de passe provisoire**. Communiquez-le vous-même à la personne : elle devra le changer à sa première connexion.
+**Administration › Utilisateurs › Nouveau** : identifiant, nom affiché, adresse de courriel (facultative, mais nécessaire pour une invitation et pour « Mot de passe oublié ? »), rôle, puis le **premier mot de passe** :
+
+- **Envoyer une invitation par courriel** (proposé par défaut quand c'est possible) : la personne reçoit son identifiant et un lien valable **7 jours** pour choisir elle-même son mot de passe. Vous ne le connaissez jamais et n'avez rien à lui transmettre. Elle ne peut pas se connecter avant d'avoir ouvert le lien ; ensuite, elle est connectée directement.
+- **Mot de passe provisoire** : vous le choisissez et le communiquez vous-même à la personne ; elle devra le changer à sa première connexion. C'est le seul choix pour un compte sans adresse, ou quand l'envoi des courriels est désactivé ou l'adresse du portail inconnue (**Maintenance** indique pourquoi).
+
+## Suivre une invitation
+
+- Dans la liste et sur la fiche, **Invitation envoyée le …** tant que la personne n'a pas choisi son mot de passe, puis **Invitation expirée** au-delà de 7 jours.
+- **Renvoyer l'invitation** (sur la fiche) : un nouveau lien de 7 jours part, l'ancien ne fonctionne plus. Pensez-y si la personne n'a rien reçu (indésirables) ou si vous avez corrigé son adresse.
+- Attribuer un mot de passe provisoire, désactiver ou supprimer le compte annule l'invitation en cours.
 
 ## Sur la fiche d'un compte
 

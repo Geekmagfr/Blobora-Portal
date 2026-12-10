@@ -1,10 +1,12 @@
 {% extends 'base.html.twig' %}
 
-{% block titre %}{{ t('core.mot_de_passe_oublie.nouveau.titre') }} — {{ parent() }}{% endblock %}
+{% set titre_page = invitation ? t('core.invitations.page.titre') : t('core.mot_de_passe_oublie.nouveau.titre') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
 
 {% block contenu %}
 <div class="etroit">
-    <h1>{{ t('core.mot_de_passe_oublie.nouveau.titre') }}</h1>
+    <h1>{{ titre_page }}</h1>
+    {% if invitation %}<p>{{ t('core.invitations.page.explication') }}</p>{% endif %}
     <p>{{ t('core.mot_de_passe_oublie.nouveau.compte', {identifiant: identifiant}) }}</p>
     <form method="post" action="/mot-de-passe/nouveau/{{ jeton }}" class="carte">
         <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">

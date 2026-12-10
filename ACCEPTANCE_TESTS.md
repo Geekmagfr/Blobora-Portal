@@ -540,6 +540,19 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-43.8 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
 | CORE-43.9 | VPS : lien reçu, mot de passe changé, connecté directement, autre appareil déconnecté, alerte reçue — validé par Eric le 10/12/2026 | VPS |
 
+## CORE-44 — Invitations des nouveaux comptes (ADR 0044)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-44.1 | Invitation proposée par défaut quand les courriels sont actifs ; compte créé avec un mot de passe que personne ne connaît, journal `invitation_envoyee` (l'administrateur), courriel avec l'identifiant et un lien de 7 jours, effacé de la boîte d'envoi (`InvitationsTest::testInvitationEnvoyeeCompteBloqueJusquALAcceptationPuisConnexionDirecte`) | AUTO |
+| CORE-44.2 | Le compte invité ne peut pas se connecter avant acceptation ; acceptation par la page « Choisir votre mot de passe », connexion directe, journal `invitation_acceptee`, pas d'alerte, lien à usage unique (même test) | AUTO |
+| CORE-44.3 | Renvoi : nouveau lien, l'ancien annulé ; expiration : lien refusé, « Invitation expirée », renvoi possible ; renvoi réservé à l'administrateur des comptes et à un compte avec invitation en attente (`testRenvoiAnnuleLAncienLienEtExpiration`) | AUTO |
+| CORE-44.4 | Sans courriels ou sans adresse : invitation refusée, mot de passe provisoire toujours possible ; adresse de plus de 190 caractères refusée sur le champ (`testInvitationImpossibleSansCourrielsOuSansAdresse`, `testAdresseTropLonguePourLEnvoiRefuseeDansLeFormulaire`) | AUTO |
+| CORE-44.4 bis | Renvoi pendant une acceptation (deux processus) : le renvoi attend puis refuse, aucun nouveau lien (`testRenvoiPendantLAcceptationNeRemplacePasUneInvitationAcceptee`) | AUTO |
+| CORE-44.5 | Un mot de passe provisoire annule l'invitation ; la purge garde une invitation en attente, sans son adresse IP (`testMotDePasseProvisoireAnnuleLInvitationEtLaPurgeGardeUneInvitationEnAttente`) | AUTO |
+| CORE-44.6 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
+| CORE-44.7 | VPS : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse — validé par Eric le 10/12/2026 | VPS |
+
 ## Critères transversaux (toutes tâches)
 
 | # | Critère | Vérif. |

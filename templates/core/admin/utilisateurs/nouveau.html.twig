@@ -13,8 +13,22 @@
     {% include 'composants/champ.html.twig' with {nom: 'nom_affiche', libelle: 'core.utilisateurs.champs.nom_affiche', valeur: valeurs.nom_affiche ?? '', requis: false, erreur: erreurs.nom_affiche ?? null} only %}
     {% include 'composants/champ.html.twig' with {nom: 'email', libelle: 'core.utilisateurs.champs.email', type: 'email', valeur: valeurs.email ?? '', requis: false, erreur: erreurs.email ?? null} only %}
     {% include 'composants/champ.html.twig' with {nom: 'role', libelle: 'core.utilisateurs.champs.role', aide: 'core.utilisateurs.aides.role', type: 'select', options: options_roles, valeur: valeurs.role ?? 'contributeur', erreur: erreurs.role ?? null} only %}
-    {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'core.utilisateurs.champs.mot_de_passe_provisoire', aide: 'core.utilisateurs.aides.mot_de_passe_provisoire', parametres: {minimum: minimum}, type: 'password', autocomplete: 'new-password', erreur: erreurs.mot_de_passe ?? null} only %}
-    {% include 'composants/champ.html.twig' with {nom: 'confirmation', libelle: 'core.mot_de_passe.confirmation', type: 'password', autocomplete: 'new-password', erreur: erreurs.confirmation ?? null} only %}
+    {% if invitation_disponible %}
+        {# CORE-44 : l'invitation évite à l'administrateur de connaître le premier mot de passe. #}
+        {% include 'composants/puces.html.twig' with {nom: 'mode', libelle: 'core.invitations.mode.libelle', aide: 'core.invitations.mode.aide', options: [{valeur: 'invitation', libelle: 'core.invitations.mode.invitation'}, {valeur: 'provisoire', libelle: 'core.invitations.mode.provisoire'}], valeur: valeurs.mode ?? 'invitation', erreur: erreurs.mode ?? null} only %}
+        <fieldset class="champ">
+            <legend>{{ t('core.invitations.mode.provisoire') }}</legend>
+            <p class="note">{{ t('core.invitations.mode.seulement_provisoire') }}</p>
+            {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'core.utilisateurs.champs.mot_de_passe_provisoire', aide: 'core.utilisateurs.aides.mot_de_passe_provisoire', parametres: {minimum: minimum}, type: 'password', autocomplete: 'new-password', requis: false, erreur: erreurs.mot_de_passe ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'confirmation', libelle: 'core.mot_de_passe.confirmation', type: 'password', autocomplete: 'new-password', requis: false, erreur: erreurs.confirmation ?? null} only %}
+        </fieldset>
+    {% else %}
+        <input type="hidden" name="mode" value="provisoire">
+        <p class="note">{{ t('core.invitations.mode.indisponible') }}</p>
+        {% if erreurs.mode is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.mode) }}</p>{% endif %}
+        {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'core.utilisateurs.champs.mot_de_passe_provisoire', aide: 'core.utilisateurs.aides.mot_de_passe_provisoire', parametres: {minimum: minimum}, type: 'password', autocomplete: 'new-password', erreur: erreurs.mot_de_passe ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'confirmation', libelle: 'core.mot_de_passe.confirmation', type: 'password', autocomplete: 'new-password', erreur: erreurs.confirmation ?? null} only %}
+    {% endif %}
     <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.utilisateurs.actions.creer') }}</button>
 </form>
 {% endblock %}

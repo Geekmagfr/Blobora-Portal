@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Service;
 
+use Blobora\Core\Domain\Courriel\Courriel;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Identite\GroupeDepot;
@@ -32,6 +33,11 @@ final class GestionComptes
 
     public const CHAMPS_PERSONNELS = ['identifiant', 'nom_affiche', 'email'];
 
+    /** Modes de création d'un compte (CORE-44). */
+    public const MODE_INVITATION = 'invitation';
+
+    public const MODE_PROVISOIRE = 'provisoire';
+
     public function __construct(
         private readonly UtilisateurDepot $utilisateurs,
         private readonly SessionDepot $sessions,
@@ -42,43 +48,63 @@ final class GestionComptes
         private readonly GroupeDepot $groupes,
         private readonly JetonReinitialisationDepot $jetons,
         private readonly AlertesMotDePasse $alertes,
+        private readonly Invitations $invitations,
     ) {
     }
 
     /**
-     * @param array<string, mixed> $saisie identifiant, nom_affiche, email, role, mot_de_passe, confirmation
+     * Création d'un compte, avec l'un des deux modes (CORE-44, mot-de-passe-oublie.md §5) :
+     * - `invitation` : la personne reçoit un lien valable 7 jours et choisit elle-même son
+     *   mot de passe ; exige une adresse et la fonction disponible ;
+     * - `provisoire` (par défaut) : l'administrateur choisit un mot de passe à remplacer.
+     *
+     * @param array<string, mixed> $saisie identifiant, nom_affiche, email, role, mode, mot_de_passe, confirmation
      *
      * @return array{0: ?int, 1: array<string, string>} identifiant créé, ou erreurs
      */
     public function creer(array $saisie, Utilisateur $auteur): array
     {
         $identifiant = self::texte($saisie, 'identifiant');
+        $invitation = self::MODE_INVITATION === self::texte($saisie, 'mode');
         $erreurs = $this->validerFiche($saisie, null);
         if (1 !== preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $identifiant)) {
             $erreurs['identifiant'] = 'core.utilisateurs.erreurs.identifiant_invalide';
         } elseif ($this->utilisateurs->identifiantExiste($identifiant)) {
             $erreurs['identifiant'] = 'core.utilisateurs.erreurs.identifiant_pris';
         }
-        $erreurs += Authentification::validerNouveau(self::texteBrut($saisie, 'mot_de_passe'), self::texteBrut($saisie, 'confirmation'), 'mot_de_passe');
+        if ($invitation) {
+            if (!$this->invitations->disponible()) {
+                $erreurs['mode'] = 'core.invitations.erreurs.indisponible';
+            } elseif (null === self::email($saisie) && !isset($erreurs['email'])) {
+                $erreurs['email'] = 'core.invitations.erreurs.adresse_requise';
+            }
+        } else {
+            $erreurs += Authentification::validerNouveau(self::texteBrut($saisie, 'mot_de_passe'), self::texteBrut($saisie, 'confirmation'), 'mot_de_passe');
+        }
         if ([] !== $erreurs) {
             return [null, $erreurs];
         }
         $nom = self::texte($saisie, 'nom_affiche');
         $role = Role::from(self::texte($saisie, 'role'));
-        $id = $this->connexion->transaction(function () use ($identifiant, $nom, $saisie, $role, $auteur): int {
+        $id = $this->connexion->transaction(function () use ($identifiant, $nom, $saisie, $role, $auteur, $invitation): int {
             $id = $this->utilisateurs->creer(
                 $identifiant,
                 '' === $nom ? $identifiant : $nom,
                 self::email($saisie),
                 $role,
-                password_hash(self::texteBrut($saisie, 'mot_de_passe'), PASSWORD_DEFAULT),
-                true,
+                // Invitation : personne, pas même l'administrateur, ne connaît ce mot de passe.
+                $invitation ? Invitations::empreinteInutilisable() : password_hash(self::texteBrut($saisie, 'mot_de_passe'), PASSWORD_DEFAULT),
+                !$invitation,
             );
             $this->journal->ecrire($auteur, self::TYPE, 'creation', ['entite_id' => $id, 'contexte' => ['role' => $role->value]]);
+            if ($invitation) {
+                $cree = $this->utilisateurs->parId($id) ?? throw new \LogicException('Compte créé introuvable.');
+                $this->invitations->programmer($cree, $auteur);
+            }
 
             return $id;
         });
-        $this->logger->info('Compte {identifiant} créé par {auteur}.', ['identifiant' => $identifiant, 'auteur' => $auteur->identifiant]);
+        $this->logger->info($invitation ? 'Compte {identifiant} créé par {auteur}, invitation envoyée.' : 'Compte {identifiant} créé par {auteur}.', ['identifiant' => $identifiant, 'auteur' => $auteur->identifiant]);
 
         return [$id, []];
     }
@@ -241,7 +267,9 @@ final class GestionComptes
         }
         $email = self::texte($saisie, 'email');
         if ('' !== $email) {
-            if (false === filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 255) {
+            // Même règle que l'envoi des courriels (190 caractères au plus) : une adresse acceptée
+            // ici doit pouvoir recevoir une invitation ou un lien « Mot de passe oublié ».
+            if (!Courriel::adresseValide($email)) {
                 $erreurs['email'] = 'core.utilisateurs.erreurs.email_invalide';
             } elseif ($this->utilisateurs->emailExiste($email, $id)) {
                 $erreurs['email'] = 'core.utilisateurs.erreurs.email_pris';
