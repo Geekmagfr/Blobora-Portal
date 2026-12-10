@@ -11,29 +11,8 @@
 
 ---
 
-## CORE-43 — Mot de passe oublié · ☐
-Branche `core-43-mot-de-passe-oublie` · version mineure suivante du noyau · *Dépend de : CORE-37 ☑, CORE-42 ☑*  
-Spéc. `docs/specifications/mot-de-passe-oublie.md` §3 à §10 · ADR 0044
-
-**Fichiers prévus**
-- `migrations/core/0024_jetons_reinitialisation.sql` (0023 prise par CORE-53), `DATABASE.md` (table `jetons_reinitialisation`, nature des tentatives)
-- Domaine et service du noyau (création, empreinte, expiration et réclamation atomique d'un jeton) ; contrôleurs et gabarits publics `/mot-de-passe/oublie` et `/mot-de-passe/nouveau/{jeton}` ; lien sur la page de connexion
-- Courriels : lien, alerte à chaque changement de mot de passe ; effacement du lien dans `courriels_sortants` après envoi
-- Tâche de purge ; repère « sans adresse » dans Comptes
-- `src/Core/Aide/fr/` (article), `translations/`, `SECURITY.md`, `CHANGELOG.md`, tests
-
-**Fini quand**
-- [ ] Compte existant, inexistant, sans adresse ou désactivé : même réponse ; un courriel programmé dans le premier cas seulement (AUTO)
-- [ ] Lien valable : mot de passe changé, anciennes sessions fermées, jetons des applications révoqués, journal, alerte programmée, connexion directe (AUTO)
-- [ ] Enregistrement en échec : aucune session ouverte (AUTO)
-- [ ] Lien expiré, réutilisé, annulé ou inconnu : même message ; deux envois simultanés → un seul réussit (AUTO)
-- [ ] Le jeton n'apparaît ni dans `courriels_sortants` après envoi, ni dans les logs, ni dans le journal (AUTO)
-- [ ] Courriels désactivés, ou production sans HTTPS : lien masqué, `/mot-de-passe/oublie` répond 404 (AUTO)
-- [ ] `composer test`, `composer analyse`, `bin/console aide:verifier` verts (AUTO)
-- [ ] VPS : lien reçu, mot de passe changé, connecté directement, autre appareil déconnecté, alerte reçue (VPS)
-
 ## CORE-44 — Invitations des nouveaux comptes · ☐
-Branche `core-44-invitations` · version mineure suivante du noyau · *Dépend de : CORE-43*  
+Branche `core-44-invitations` · version mineure suivante du noyau · *Dépend de : CORE-43 ☑*  
 Spéc. `docs/specifications/mot-de-passe-oublie.md` §5
 
 **Fichiers prévus**
