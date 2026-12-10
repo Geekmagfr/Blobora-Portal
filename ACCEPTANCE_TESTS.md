@@ -538,7 +538,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-43.6 | Courriels désactivés, ou production sans HTTPS : lien masqué, `/mot-de-passe/oublie` répond 404 (`testLienMasqueEt404QuandLaFonctionEstIndisponible`) | AUTO |
 | CORE-43.7 | Limites par compte et par IP sans bloquer la connexion ; désactivation et anonymisation annulent les liens ; purge (`testLimitesParCompteEtParAdresseIpSansBloquerLaConnexion`, `testDesactivationEtAnonymisationAnnulentLesLiensPuisPurge`, `JetonUniqueTest`) | AUTO |
 | CORE-43.8 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
-| CORE-43.9 | VPS : lien reçu, mot de passe changé, connecté directement, autre appareil déconnecté, alerte reçue | VPS |
+| CORE-43.9 | VPS : lien reçu, mot de passe changé, connecté directement, autre appareil déconnecté, alerte reçue — validé par Eric le 10/12/2026 | VPS |
 
 ## Critères transversaux (toutes tâches)
 
