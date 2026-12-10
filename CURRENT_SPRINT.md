@@ -11,7 +11,7 @@
 
 ---
 
-## CORE-44 — Invitations des nouveaux comptes · ☐
+## CORE-44 — Invitations des nouveaux comptes · ◐
 Branche `core-44-invitations` · version mineure suivante du noyau · *Dépend de : CORE-43 ☑*  
 Spéc. `docs/specifications/mot-de-passe-oublie.md` §5
 

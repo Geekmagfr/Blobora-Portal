@@ -36,7 +36,7 @@ Quand les courriels sont actifs, chacun peut recevoir un lien pour choisir un no
 
 - ☑ **CORE-42** Spécification
 - ☑ **CORE-43** Mot de passe oublié (1.29.0)
-- ☐ **CORE-44** Invitations — *Dépend de : CORE-43 ☑*
+- ◐ **CORE-44** Invitations — *Dépend de : CORE-43 ☑*
 
 
 ### Jalon 14 — Le catalogue se gère depuis le portail

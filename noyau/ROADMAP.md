@@ -12,12 +12,12 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-Aucune tâche du noyau en cours.
+- ◐ **CORE-44** Invitations des nouveaux comptes — `core-44-invitations` · mineure suivante · jalon 13 · ex-phase 62 · *Dépend de : CORE-43 ☑*
+  Choix « invitation » ou « mot de passe provisoire », courriel valable 7 jours, **Renvoyer l'invitation** dans Comptes, aide. Critère : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse. Spéc. §5.
 
 ## Planifiées
 
-- ☐ **CORE-44** Invitations des nouveaux comptes — `core-44-invitations` · mineure suivante · jalon 13 · ex-phase 62 · *Dépend de : CORE-43 ☑*
-  Choix « invitation » ou « mot de passe provisoire », courriel valable 7 jours, **Renvoyer l'invitation** dans Comptes, aide. Critère : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse. Spéc. §5.
+Aucune tâche du noyau planifiée.
 
 ## À placer
 
