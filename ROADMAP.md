@@ -1,6 +1,6 @@
 # ROADMAP.md — Roadmap maître de Blobora
 
-**Version du noyau :** 1.28.0 · **Mise à jour :** 05/12/2026  
+**Version du noyau :** 1.28.0 · **Mise à jour :** 10/12/2026  
 Vue d'ensemble seulement. Le détail des tâches est dans la roadmap de chaque composant ; les tâches actives dans `CURRENT_SPRINT.md` ; les idées dans `IDEES.md`. Historique complet des phases 0 à 66 et correspondance phase → identifiant : `docs/historique/`. Règles de travail : `CLAUDE.md`.
 
 Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
@@ -101,7 +101,7 @@ Candidats parmi les tâches « à placer » des composants, à ordonner par Eric
 
 - Personnalisations sans code, à la manière de Brindille : CORE-35, puis CORE-36.
 - Aide en ligne, lots 2 et 3 : AID-02, AID-03.
-- Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02 livré, CORE-53 en revue, WIK-03 en revue (connexion unique) ; WIK-04 à placer.
+- Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02 livré, CORE-53 livré (1.28.0), WIK-03 en revue (connexion unique) ; WIK-04 à placer.
 - Documents PDF : CORE-47, puis STK-12 ; Dons : DON-01, DON-02.
 - Rappels par courriel : STK-11 (retours de prêt), ADH-04 (cotisations).
 - Mise en conformité Adhérents → Caisse : ADH-05.

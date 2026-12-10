@@ -1,6 +1,6 @@
 # CURRENT_SPRINT.md — Tâches actives
 
-**Sprint ouvert le :** 05/12/2026 · **Objectif :** finaliser la connexion unique à BookStack (CORE-53 en revue, WIK-03 à intégrer), puis clore le jalon 13 (mot de passe oublié, invitations), le module Gestion du catalogue (jalon 14) et la spécification ID-34.
+**Sprint ouvert le :** 05/12/2026 · **Objectif :** finaliser la connexion unique à BookStack (CORE-53 livré, WIK-03 à intégrer), puis clore le jalon 13 (mot de passe oublié, invitations), le module Gestion du catalogue (jalon 14) et la spécification ID-34.
 
 **Règles**
 - 3 à 6 tâches. Une tâche n'entre ici qu'avec ses fichiers prévus et ses critères « fini quand ».
@@ -60,7 +60,7 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
 
 ## WIK-03 — Connexion unique à BookStack · ☐
-Branche `wik-03-connexion-unique` · module 1.1.0 · *Dépend de : WIK-02 ☑, CORE-53 ◐* (PR empilées) · **priorité**  
+Branche `wik-03-connexion-unique` · module 1.1.0 · *Dépend de : WIK-02 ☑, CORE-53 ☑* · **priorité**  
 Spéc. `modules/wiki/SPECIFICATION.md` §4
 
 **Fichiers prévus**

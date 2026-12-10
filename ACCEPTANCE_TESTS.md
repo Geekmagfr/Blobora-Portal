@@ -516,6 +516,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-53.3 | Application proposée : récapitulatif, rien de créé avant validation, profil introuvable ou mal déclaré → 404, retour local seulement, secret et configuration affichés une fois (création et renouvellement), origine et profil enregistrés, journal sans secret ; réservé à l'administrateur (`testRecapitulatifPuisCreationValideeParLAdministrateur`, `testReserveALAdministrateur`, `ProfilApplicationTest`) | AUTO |
 | CORE-53.4 | Module d'origine désactivé : connexion maintenue, profil par défaut, « Profil indisponible » dans la liste | AUTO |
 | CORE-53.5 | `composer test`, `composer analyse` verts | AUTO |
+| CORE-53.6 | VPS : validé par Eric le 10/12/2026 | VPS |
 
 ## Critères transversaux (toutes tâches)
 
