@@ -4,6 +4,7 @@ resume: Choisir un nouveau mot de passe, ou remplacer le mot de passe provisoire
 ordre: 10
 routes: [core.mot_de_passe]
 mots_cles: [mot de passe, connexion, oubli, provisoire]
+voir_aussi: [core.compte.mot-de-passe-oublie]
 ---
 ## Changer son mot de passe
 
@@ -15,7 +16,9 @@ Le mot de passe doit faire au moins **12 caractères**. Une phrase facile à ret
 
 ## Mot de passe oublié
 
-Le portail n'envoie pas d'e-mail. Demandez à un administrateur un **mot de passe provisoire** : à la connexion suivante, le portail vous demandera d'en choisir un nouveau. Vos autres appareils sont alors déconnectés.
+Si les courriels sont activés sur le portail et que votre compte a une adresse de courriel, touchez **Mot de passe oublié ?** sur la page de connexion : vous recevez un lien pour choisir un nouveau mot de passe (voir l'article « Mot de passe oublié »). Sinon, demandez à un administrateur un **mot de passe provisoire** : à la connexion suivante, le portail vous demandera d'en choisir un nouveau.
+
+À chaque changement de mot de passe, un courriel d'alerte part à votre adresse, et vos autres appareils sont déconnectés.
 
 ## Rester connecté
 
