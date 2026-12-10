@@ -695,6 +695,27 @@ final class ModuleRegistry
         return array_filter($this->evenements(), static fn (array $e): bool => !($e['interne'] ?? false));
     }
 
+    /**
+     * Profils d'application connectée des modules actifs (ADR 0049), par code ;
+     * un profil mal déclaré (code non préfixé par son module, chemin ou portées
+     * invalides) est ignoré.
+     *
+     * @return array<string, array{module: string, profil: \Blobora\Core\Domain\Identite\ProfilApplication}>
+     */
+    public function profilsApplications(): array
+    {
+        $profils = [];
+        foreach ($this->actifs() as $module) {
+            foreach ($module->profilsApplications() as $profil) {
+                if ([] === $profil->erreurs($module->id()) && !isset($profils[$profil->code])) {
+                    $profils[$profil->code] = ['module' => $module->id(), 'profil' => $profil];
+                }
+            }
+        }
+
+        return $profils;
+    }
+
     /** @return list<\Blobora\Core\Domain\Evenements\DestinationInterface> */
     public function destinations(Container $conteneur): array
     {

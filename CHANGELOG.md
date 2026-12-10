@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CORE-53 — Profils d'application connectée fournis par les modules (noyau 1.28.0, ADR 0049)
+- Un module peut déclarer le **profil** d'une application qu'il relie par la connexion unique (`ModuleInterface::profilsApplications()`, valeur `ProfilApplication`) : description, chemin de retour, portées, **forme des groupes** (`objets`, format Nextcloud, ou `noms`, liste des noms affichés), déconnexion back-channel gérée ou non, bloc de configuration à recopier. Le fournisseur d'identité reste dans le noyau, qui seul fabrique les jetons.
+- **Application proposée par un module** : `/admin/applications/proposee` récapitule ce qui sera créé ; rien n'est créé avant la validation de l'administrateur ; le secret et la configuration remplie s'affichent une seule fois (aussi à chaque renouvellement du secret). Mention « Créée par le module … » ; module désactivé : connexion maintenue avec le profil par défaut, « Profil indisponible » dans la liste.
+- Migration `core/0023_profils_applications` (`applications_connectees.profil`, `module_origine`).
+- Aide « Groupes et applications connectées », `docs/DEVELOPPER_UN_MODULE.md` §4, `API.md §2`, `SPECIFICATION.md §17.1`, `DATABASE.md`.
+- Version : noyau 1.28.0.
+
 ### Phase 65 — Module Gestion du catalogue 1.0.0 (portail 1.27.0)
 - **Nouveau module officiel non distribué `catalogue_blobora`** (« Gestion du catalogue », ADR 0047), disponible partout sauf en production, absent des archives et du catalogue : outil du mainteneur, dans une installation par Git.
 - **Tableau de bord** : catalogue en ligne aux deux adresses (signature, séquence, expiration en vert, orange à J-10, rouge à J-3), alerte si les deux copies diffèrent, versions publiées, dernières opérations ; **Actualiser**.

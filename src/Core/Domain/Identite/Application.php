@@ -24,6 +24,10 @@ final class Application
         public readonly \DateTimeImmutable $creeLe,
         /** Déconnexion « back-channel » (null : l'application n'est pas prévenue). */
         public readonly ?string $adresseDeconnexion = null,
+        /** Profil déclaré par un module (« wiki.bookstack », ADR 0049) ; null : profil par défaut. */
+        public readonly ?string $profil = null,
+        /** Module qui a proposé la création de l'application ; null : créée à la main. */
+        public readonly ?string $moduleOrigine = null,
     ) {
     }
 

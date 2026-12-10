@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% set nom_application = t(profil.libelle) %}
+{% block titre %}{{ t('core.applications.proposee.titre', {application: nom_application}) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set options_roles = [] %}
+{% for role in roles %}{% set options_roles = options_roles|merge([{valeur: role, libelle: 'core.roles.' ~ role}]) %}{% endfor %}
+<p><a href="{{ valeurs.retour }}">← {{ t('core.applications.proposee.retour') }}</a></p>
+<h1>{{ t('core.applications.proposee.titre', {application: nom_application}) }}</h1>
+<div class="alerte alerte--alerte" role="status">{{ t('core.applications.proposee.annonce', {module: t(module ~ '.module.nom')}) }}</div>
+<section class="carte" aria-labelledby="titre-profil">
+    <h2 id="titre-profil">{{ t('core.applications.proposee.ce_qui_sera_cree') }}</h2>
+    <p>{{ t(profil.description) }}</p>
+    <dl class="details">
+        <div><dt>{{ t('core.applications.champs.adresses') }}</dt><dd>{% if adresse_retour %}<code>{{ adresse_retour }}</code>{% else %}{{ t('core.applications.proposee.selon_adresse') }}{% endif %}</dd></div>
+        <div><dt>{{ t('core.applications.champs.deconnexion') }}</dt><dd>{% if not profil.deconnexionGeree %}{{ t('core.applications.proposee.deconnexion_non_geree') }}{% elseif adresse_deconnexion %}<code>{{ adresse_deconnexion }}</code>{% else %}{{ t('core.applications.proposee.selon_adresse') }}{% endif %}</dd></div>
+        <div><dt>{{ t('core.applications.proposee.portees') }}</dt><dd><code>{{ profil.portees|join(' ') }}</code></dd></div>
+        <div><dt>{{ t('core.applications.proposee.groupes') }}</dt><dd>{{ t('core.applications.formats_groupes.' ~ profil.formatGroupes.value) }}</dd></div>
+        <div><dt>{{ t('core.applications.proposee.origine') }}</dt><dd>{{ t(module ~ '.module.nom') }}</dd></div>
+    </dl>
+</section>
+<form method="post" action="/admin/applications/proposee" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="profil" value="{{ profil.code }}">
+    <input type="hidden" name="retour" value="{{ valeurs.retour }}">
+    {% include 'composants/champ.html.twig' with {nom: 'adresse', libelle: 'core.applications.proposee.adresse', aide: 'core.applications.proposee.adresse_aide', valeur: valeurs.adresse, attributs: {maxlength: 500, inputmode: 'url'}, erreur: erreurs.adresse ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'core.applications.champs.nom', aide: 'core.applications.aides.nom', valeur: valeurs.nom ?? nom_application, attributs: {maxlength: 100}, erreur: erreurs.nom ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'role', libelle: 'core.applications.champs.role', aide: 'core.applications.aides.role', type: 'select', options: options_roles, valeur: valeurs.role, erreur: erreurs.role ?? null} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✔</span> {{ t('core.applications.proposee.creer') }}</button>
+</form>
+{% endblock %}

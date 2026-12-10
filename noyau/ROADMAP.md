@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 42/61 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.27.0  
+**Progression :** 43/61 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.28.0  
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -12,7 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+Aucune tâche du noyau en cours.
 
 ## Planifiées
 
@@ -35,8 +35,6 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 - — **CORE-49** Rôle par module
 - — **CORE-50** API d'écriture authentifiée
 - — **CORE-51** Plusieurs organisations sur un même portail
-- — **CORE-53** Profils d'application connectée fournis par les modules, et création d'une application par un module · touche aussi WIK · requis par WIK-03 · ADR 0049
-  `ModuleInterface::profilsApplications()` ; profil = description de ce que fait l'application, adresses de retour calculées, portées, format des groupes (`objets` ou `noms`, produits par le noyau), back-channel oui/non, bloc de configuration à recopier ; colonnes `applications_connectees.profil` et `module_origine` (migration) ; écran du noyau qui récapitule ce qu'un module propose de créer, validation par l'administrateur, secret et configuration affichés une fois ; sans profil, comportement actuel. Critère : le module Wiki crée l'application BookStack, un membre s'y connecte et ses groupes arrivent en liste de noms ; Nextcloud inchangé (AUTO + VPS).
 
 
 - — **CORE-54** Prototype et évaluation du moteur de grille/fenêtres — *Dépend de : Workspace-01 ☑* · Spéc. `docs/specifications/core-54-prototype-moteur-workspace.md`
@@ -107,3 +105,4 @@ Détail de chaque phase : `docs/historique/ROADMAP-jusqu-a-1.26.md` ; critères 
 - ☑ **CORE-42** Spécification « Mot de passe oublié et invitations », ADR 0044 — phase 60 · jalon 13
 - ☑ **CORE-45** Spécification de la Gestion du catalogue, ADR 0045–0047 — phase 63 · jalon 14
 - ☑ **CORE-46** Modules réservés à certains environnements, revue Blobora, versions retirées — phase 64 · 1.26.0 · jalon 14
+- ☑ **CORE-53** Profils d'application connectée fournis par les modules, création d'une application proposée par un module — 1.28.0 · ADR 0049 (validé sur le VPS le 10/12/2026)

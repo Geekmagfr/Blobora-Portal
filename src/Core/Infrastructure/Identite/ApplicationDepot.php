@@ -8,10 +8,12 @@ use Blobora\Core\Domain\Identite\Application;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 
-/** Table `applications_connectees` (DATABASE.md, migration core/0010). */
+/** Table `applications_connectees` (DATABASE.md, migrations core/0010, core/0023). */
 final class ApplicationDepot
 {
-    private const COLONNES = 'id, nom, client_id, adresses_retour, adresse_deconnexion, role_minimal, active, version, cree_le';
+    // « * » : les colonnes profil et module_origine (core/0023) peuvent manquer tant que la migration
+    // n'est pas passée ; sans elles, chaque application garde le profil par défaut.
+    private const COLONNES = '*';
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -52,20 +54,28 @@ final class ApplicationDepot
         return \is_string($valeur) ? $valeur : null;
     }
 
-    /** @param list<string> $adresses */
-    public function creer(string $nom, string $clientId, string $empreinte, array $adresses, Role $role, ?string $deconnexion = null): int
+    /**
+     * @param list<string> $adresses
+     * @param ?array{profil: string, module: string} $origine profil et module d'origine (ADR 0049)
+     */
+    public function creer(string $nom, string $clientId, string $empreinte, array $adresses, Role $role, ?string $deconnexion = null, ?array $origine = null): int
     {
-        $this->connexion->pdo()->prepare(
-            'INSERT INTO applications_connectees (nom, client_id, secret_hash, adresses_retour, adresse_deconnexion, role_minimal, active, version, cree_le, modifie_le) '
-            .'VALUES (:nom, :client, :secret, :adresses, :deconnexion, :role, 1, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())',
-        )->execute([
+        $colonnes = 'nom, client_id, secret_hash, adresses_retour, adresse_deconnexion, role_minimal, active, version, cree_le, modifie_le';
+        $valeurs = ':nom, :client, :secret, :adresses, :deconnexion, :role, 1, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP()';
+        $parametres = [
             'deconnexion' => $deconnexion,
             'nom' => $nom,
             'client' => $clientId,
             'secret' => $empreinte,
             'adresses' => json_encode($adresses, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
             'role' => $role->value,
-        ]);
+        ];
+        if (null !== $origine) {
+            $colonnes .= ', profil, module_origine';
+            $valeurs .= ', :profil, :module';
+            $parametres += ['profil' => $origine['profil'], 'module' => $origine['module']];
+        }
+        $this->connexion->pdo()->prepare('INSERT INTO applications_connectees ('.$colonnes.') VALUES ('.$valeurs.')')->execute($parametres);
 
         return (int) $this->connexion->pdo()->lastInsertId();
     }
@@ -135,6 +145,8 @@ final class ApplicationDepot
             version: (int) $ligne['version'],
             creeLe: new \DateTimeImmutable((string) $ligne['cree_le'], new \DateTimeZone('UTC')),
             adresseDeconnexion: null !== $ligne['adresse_deconnexion'] ? (string) $ligne['adresse_deconnexion'] : null,
+            profil: isset($ligne['profil']) ? (string) $ligne['profil'] : null,
+            moduleOrigine: isset($ligne['module_origine']) ? (string) $ligne['module_origine'] : null,
         );
     }
 }
