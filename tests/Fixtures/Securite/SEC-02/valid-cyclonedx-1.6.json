@@ -1,0 +1,43 @@
+{
+  "schema_version": "blobora.security-report/1.0",
+  "report_id": "018f5c2e-7a11-7c31-a95e-4e31b6d38b21",
+  "project_id": "blobora-portal",
+  "report_type": "sbom",
+  "subject": {
+    "repository": "https://github.com/Geekmagfr/Blobora-Portal",
+    "ref": "refs/heads/main",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "artifact_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "generated_at": "2026-12-08T12:00:00Z",
+  "producer": {
+    "name": "blobora-sbom-adapter",
+    "version": "0.1.0"
+  },
+  "scope": {
+    "included": [
+      "production-dependencies",
+      "bundled-components"
+    ],
+    "excluded": [
+      "development-dependencies"
+    ],
+    "completeness": "complete",
+    "notes": []
+  },
+  "payload_format": "cyclonedx-json",
+  "payload_version": "1.6",
+  "payload": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.6",
+    "version": 1,
+    "components": [
+      {
+        "type": "library",
+        "name": "example-library",
+        "version": "1.2.3",
+        "purl": "pkg:generic/example-library@1.2.3"
+      }
+    ]
+  }
+}

@@ -678,3 +678,18 @@ id, evenement VARCHAR(100) UNIQUE (code déclaré par un module), conversation V
 ## 17 bis. Module Wiki (préfixe `wiki_`, WIK-02)
 
 Aucune table. Les réglages sont des paramètres : `wiki.adresse`, `wiki.jeton_id`, `wiki.jeton_secret` (chiffré AES-256-GCM, usage `wiki.jeton`, clé dérivée de `app.cle` ; masqué dans le journal comme toute clé finissant par `_secret`), `wiki.affichage` (`integre` ou `onglet`).
+
+
+## Module Sécurité — Inventaire SBOM (SEC-02.2)
+
+Les tables du module Sécurité sont préfixées `securite_` et sont créées par `src/Modules/Securite/migrations/0001_inventaire_sbom.sql`. Elles suivent les conventions InnoDB/utf8mb4 et ne sont jamais supprimées en cascade.
+
+- `securite_projets` : dépôts suivis et politiques de collecte.
+- `securite_jetons` : identifiants machine ; seule l'empreinte SHA-256 du secret est persistée.
+- `securite_analyses` : historique immuable, provenance, commit, digest et périmètre.
+- `securite_sbom_composants` : observations par analyse, sans fusion destructive.
+- `securite_sbom_relations` : relations et références de cibles non résolues.
+- `securite_consommateurs` : associations aux modules avec origine et preuve.
+- `securite_credits_publics` : projection publique indépendante, non publiée par défaut.
+
+Le modèle détaillé et les responsabilités des dépôts PDO sont documentés dans `modules/securite/PERSISTENCE.md`.

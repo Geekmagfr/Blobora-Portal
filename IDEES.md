@@ -1,13 +1,14 @@
-# IDEES.md — Boîte à idées
+# IDEES.md — Boîte à idées d'Eric
 
-**Statut :** en réflexion (5/34 idées basculées en développement)  
-**Règle :** une idée n'a ni spécification ni tâche. Quand Eric la bascule en développement, elle reçoit un dossier `modules/<id>/` avec son `MODULE.md` et sa `ROADMAP.md` (tâches `<PRÉFIXE>-01`…, la première étant la spécification à valider) ; elle reste ici, marquée « → <PRÉFIXE>-01 ». Une idée écartée garde son numéro et passe à ⊘ avec la date et la raison.  
+**Auteur des propositions initiales :** Eric, sauf provenance explicitement indiquée dans une fiche.  
+**Règles de pilotage :** voir [Gouvernance et pilotage](docs/IDEES-GOUVERNANCE.md). Une idée n'est ni une spécification, ni une décision d'architecture, ni une tâche. Les identifiants historiques sont stables ; maturité, priorité, destination et réalisation sont suivies séparément.  
+**Séparation des contributions :** les propositions spontanées de l'assistant sont conservées dans [IDEES_IA.md](IDEES_IA.md), jamais dans ce fichier par défaut.  
 Les agents consultent ce registre lorsque leur tâche touche aux idées, ressources ou décisions qu'il contient ; ils préservent les règles propres à Portal et proposent l'archivage des connaissances durables pertinentes.
 
+**Légende historique :** ☐ en réflexion · ☑ basculée en développement · ⊘ écartée. Les statuts détaillés de maturité et de priorité sont définis dans la gouvernance commune.
 
-Légende : ☐ en réflexion · ☑ basculée en développement · ⊘ écartée
+**Origine historique :** les premières idées ont été notées par Eric le 05/12/2026 pour un usage **portail de famille**, dans le prolongement du Vestiaire des enfants (ID-01 à ID-16), avec d'anciennes idées « hors feuille de route » (ID-17 à ID-19). Les dépendances et destinations inscrites dans les fiches historiques sont indicatives tant qu'elles n'ont pas été qualifiées.
 
-Origine : idées notées par Eric le 05/12/2026 pour un usage **portail de famille**, dans le prolongement du Vestiaire des enfants (ID-01 à ID-16), et anciennes idées « hors feuille de route » (ID-17 à ID-19). Dépendances indicatives : les enfants vivent aujourd'hui dans le Vestiaire des enfants (`VDE`) ; si plusieurs modules familiaux en ont besoin, une tâche du noyau « profils d'enfants partagés » sera ouverte à la première bascule.
 
 ---
 
@@ -868,7 +869,7 @@ Le chantier sera planifié dans une roadmap dédiée après validation d'une sp�
 
 ## Jalon d'idées 11 — Administration multi-utilisateurs, profils et droits d'accès
 
-- ☐ **ID-35 — Gestion des utilisateurs, profils et droits d'accès (RBAC)** — Permettre à une même installation Blobora Portal de proposer une expérience adaptée à chaque membre, par exemple des espaces et applications différents pour les parents et les enfants, tout en appliquant des autorisations réelles et centralisées.
+- ☐ **ID-45 — Gestion des utilisateurs, profils et droits d'accès (RBAC)** — Permettre à une même installation Blobora Portal de proposer une expérience adaptée à chaque membre, par exemple des espaces et applications différents pour les parents et les enfants, tout en appliquant des autorisations réelles et centralisées.
 
 ### Objectifs
 
@@ -1328,6 +1329,149 @@ Le phasage ne doit pas réduire le périmètre de la vision. Les tâches seront 
 ### Décision de développement
 
 **Décision d'Eric :** basculer cette idée en développement transversal. La spécification normative et les règles communes sont portées par `Geekmagfr/Blobora-Project-Template`, et non par un module natif de Blobora Portal. L'idée reste archivée ici pour conserver son origine et son historique. Le premier livrable est la spécification API-01 ; les règles communes ne seront considérées comme adoptées qu'après revue et validation du mainteneur.
+
+---
+
+## Jalon d'idées 15 — Installation accessible et distributions Blobora
+
+*Simplifier radicalement la première installation tout en conservant une voie autonome hors ligne et en permettant à la communauté de fabriquer ses propres distributions. Ces propositions restent en réflexion : elles ne constituent ni une spécification validée ni une autorisation de commencer leur développement.*
+
+- ☐ **ID-39 — Expérience multilingue cohérente, de l'installation à toute l'interface** — Lors de la toute première ouverture de l'installateur, présenter un écran de sélection de langue, dans l'esprit de WordPress. La langue choisie doit être utilisée immédiatement pour l'ensemble du parcours d'installation. Après installation, proposer dans les paramètres du portail un moyen simple et facilement accessible de changer la langue d'affichage. Le changement doit s'appliquer de façon cohérente à toute l'interface, au noyau comme à l'ensemble des modules, sans réglages manuels module par module. Prévoir, si le modèle de comptes et de préférences le permet, une préférence linguistique par utilisateur, avec une langue par défaut définie pour le portail et un comportement compréhensible pour les visiteurs non connectés. Chaque module doit pouvoir embarquer/déclarer ses ressources de traduction et les rendre disponibles automatiquement dans le sélecteur global lorsqu'il est installé.
+
+- ☐ **ID-40 — Préparation simplifiée par un fichier déclencheur et téléchargement automatique** — Permettre à l'utilisateur de déposer un seul fichier de préparation sur son hébergement. Ce fichier déclenche un parcours guidé dans lequel l'installateur identifie les composants nécessaires, télécharge les fichiers requis, les décompresse et prépare l'installation. Afficher une progression compréhensible (étapes, avancement et éventuellement volume transféré) afin que l'utilisateur sache que le processus avance. Prévoir la gestion des erreurs et la reprise lorsque cela est possible. Étudier les garanties de sécurité indispensables : catalogue de sources de confiance, versions explicites, vérification d'intégrité et authenticité des composants, contrôle des dépendances et absence d'exécution de contenu arbitraire.
+
+- ☐ **ID-41 — Installation autonome par archive complète** — Conserver une méthode classique dans laquelle l'utilisateur dépose lui-même une archive contenant l'ensemble des fichiers nécessaires à l'installation et au fonctionnement de la distribution. Cette voie doit permettre les installations sans accès Internet depuis le serveur, sur des environnements isolés ou lorsque les téléchargements automatiques ne sont pas possibles. L'archive doit pouvoir être vérifiée avant installation et son contenu doit être décrit de manière exploitable par l'installateur.
+
+- ☐ **ID-42 — Packs d'usage et distributions Blobora personnalisables** — Proposer des archives préconfigurées correspondant à des besoins concrets, afin que l'utilisateur final n'ait pas à sélectionner lui-même les modules. Exemple : un pack « Association vélo » regroupant uniquement les modules utiles à la gestion du stock, des adhérents, des cotisations et des activités associatives. Ne pas créer pour autant des variantes indépendantes du noyau : un pack reste une distribution du même Portal, composée d'un noyau compatible et d'une sélection cohérente de modules et de ressources.
+
+### Création de distributions par la communauté
+
+Le mécanisme de packaging ne doit pas être réservé à l'équipe officielle Blobora. Un développeur, une association ou une communauté qui construit sa propre version de Portal avec ses propres modules doit pouvoir fabriquer facilement une archive installable et distribuable, sans modifier le noyau ni reproduire manuellement toute la chaîne de construction.
+
+Prévoir à terme :
+
+- un format de manifeste documenté décrivant la distribution, son identité, sa version, le noyau requis, les modules inclus, leurs versions et leurs dépendances ;
+- la déclaration des modules officiels, tiers et développés localement (« modules maison »), avec leurs ressources et prérequis ;
+- un outil ou une commande de packaging reproductible qui résout les dépendances et assemble les éléments requis ;
+- des contrôles de cohérence, de compatibilité et d'intégrité du paquet produit ;
+- la possibilité de construire une distribution privée, associative, communautaire ou officielle avec le même mécanisme ;
+- des exemples complets et des modèles de packs pour faciliter le démarrage ;
+- une documentation de bout en bout : préparer ses modules, décrire la distribution, déclarer les dépendances, construire l'archive, la vérifier, la distribuer, l'installer sur un serveur vierge et préparer ses mises à jour.
+
+La documentation devra permettre à un développeur tiers de réaliser toute cette chaîne sans connaissance interne du dépôt officiel. Le packaging d'une distribution personnalisée ne doit pas nécessiter de fork du noyau ; les extensions maison restent des modules ordinaires respectant les contrats publics de Portal.
+
+### Principes à préserver et questions à étudier
+
+- Les différentes voies d'installation doivent converger vers le même mécanisme d'installation et le même noyau Portal ; elles ne doivent pas créer plusieurs éditions techniquement divergentes.
+- Le pack sélectionne et prépare les composants, mais ne fige pas l'installation : l'administrateur doit pouvoir ajouter ultérieurement des modules compatibles depuis Portal.
+- Les dépendances doivent être explicites et résolues de façon déterministe ; les versions et sources de chaque composant doivent être traçables.
+- Une archive hors ligne doit contenir réellement tous les éléments nécessaires à son installation et à son fonctionnement, dans les limites déclarées par son manifeste.
+- La progression de l'installateur doit refléter des étapes réelles et signaler clairement les erreurs ; ne pas afficher un pourcentage artificiel si le volume total n'est pas connu.
+- Étudier la signature des manifestes et des archives, les sommes de contrôle, la provenance des paquets, la protection contre les dépendances compromises et les procédures de mise à jour/révocation.
+- Le format de distribution et les outils de packaging doivent être publics, versionnés et documentés pour éviter toute dépendance à des outils internes non accessibles à la communauté.
+- Étudier la compatibilité des distributions dans le temps : version minimale/maximale du noyau, contraintes PHP/base de données, migrations, mises à jour et stratégie de support.
+- Conserver une séparation claire entre le catalogue officiel de composants et les catalogues ou dépôts communautaires ; définir les règles de confiance et d'activation sans présumer qu'un module tiers est sûr parce qu'il est packagé.
+
+### Exemples de distributions à envisager
+
+- **Association vélo** : stock, adhérents, cotisations, prêts et gestion des ateliers, selon les modules disponibles.
+- **Portail familial** : noyau et modules familiaux sélectionnés, sans embarquer les modules inutiles.
+- **Distribution communautaire personnalisée** : noyau compatible, modules maison, dépendances et ressources déclarées par le créateur du pack.
+
+Ces exemples illustrent le principe ; ils ne constituent pas une liste de packs déjà disponibles ni une validation des modules qui les composeraient.
+
+**Origine :** propositions formulées par Eric au cours d'un échange avec l'assistant, le 09/12/2026 ; compléments d'architecture co-construits pendant la discussion. **Statut :** idées en réflexion, à arbitrer avant toute spécification ou mise en développement.
+
+
+
+### Compléments de réflexion pour l'internationalisation
+
+- Prévoir une stratégie de repli explicite lorsqu'une traduction est absente : langue choisie, puis langue de repli du portail, puis langue source du module, sans afficher de clés techniques à l'utilisateur.
+- Centraliser les conventions de traduction et les outils communs (format des fichiers, extraction des chaînes, validation et génération des catalogues) afin que les développeurs de modules n'aient pas à réinventer leur méthode.
+- Gérer correctement les pluriels, variables, dates, heures, nombres, devises et formats régionaux ; langue et paramètres régionaux (locale) sont liés mais ne doivent pas être confondus.
+- Éviter la concaténation de fragments de phrases dans le code : chaque message doit pouvoir être traduit naturellement.
+- Étudier la prise en charge de langues s'écrivant de droite à gauche et l'adaptation des composants d'interface concernés.
+- Documenter le processus de contribution, de mise à jour et de contrôle qualité des traductions, y compris pour les modules tiers et les distributions communautaires.
+- Le changement de langue ne doit pas modifier les données métier ni les valeurs stockées ; seules leur présentation et leur mise en forme localisée changent, sauf cas explicitement documenté.
+
+Ces compléments sont des pistes à étudier, pas des choix de bibliothèque, de format ou d'architecture déjà arrêtés.
+
+## Jalon d'idées 16 — Portabilité des données et ressources des modules
+
+*Permettre à chaque module de sauvegarder, exporter, transporter et restaurer son propre périmètre fonctionnel, sans imposer un dump global de la base de données. Cette proposition reste en réflexion : elle ne constitue ni une spécification validée ni une autorisation de commencer son développement.*
+
+- ☐ **ID-43 — Export et restauration autonomes des données d'un module** — Chaque module doit pouvoir produire une archive portable contenant l'ensemble des données qui lui appartiennent et les ressources nécessaires pour les réutiliser sur une autre installation Blobora Portal. L'export ne doit pas se limiter aux lignes de ses tables : il doit également inclure les fichiers associés (photos, pièces jointes, documents, médias et autres fichiers déposés par l'intermédiaire du module), avec leurs métadonnées et leurs liens vers les enregistrements concernés. Exemple : un module de gestion de stock doit pouvoir exporter les vélos et les pièces, mais aussi toutes leurs photos, afin qu'une restauration reconstruise un inventaire réellement exploitable.
+
+### Périmètre et principes à préserver
+
+- Le module identifie explicitement les données dont il est propriétaire : tables, enregistrements, relations, paramètres métier et ressources fichiers. L'export ne doit pas aspirer les données sans rapport appartenant au noyau ou à d'autres modules.
+- Les données doivent être exportées de manière cohérente : les relations internes, identifiants fonctionnels, métadonnées et associations entre enregistrements et fichiers doivent être conservés ou remappés proprement à l'import.
+- Tous les fichiers gérés ou déposés via le module doivent être retrouvés, y compris lorsqu'ils sont stockés hors de son répertoire ou dans un service de stockage mutualisé. Le paquet doit préserver leur contenu, leur type, leurs métadonnées utiles et leur rattachement.
+- Le module doit pouvoir déclarer les dépendances nécessaires à la compréhension et à la restauration de ses données. Lorsqu'une donnée ou une ressource appartient à un autre module ou au noyau, elle ne doit pas être copiée aveuglément : prévoir un mécanisme explicite de référence, de contribution à l'export ou de dépendance, avec contrôle des droits et de la disponibilité.
+- À l'import, vérifier la présence et la compatibilité des dépendances, l'intégrité de l'archive, les versions de format et les éventuelles migrations. Rendre visibles les éléments manquants ou incompatibles avant de modifier les données de destination.
+- Prévoir les cas de restauration sur une installation vierge, de transfert vers un autre portail, de duplication d'un environnement et de réimport dans un module déjà alimenté. Les collisions d'identifiants, doublons et conflits de données doivent être traités explicitement.
+- L'export doit pouvoir être préparé et vérifié avant son téléchargement ; l'import doit présenter un bilan compréhensible et permettre, autant que possible, une simulation ou une validation préalable.
+- Ne pas exporter automatiquement les secrets, jetons, mots de passe, clés privées ou données d'accès à des services externes. Leur réinitialisation ou leur reconfiguration doit suivre un parcours sécurisé distinct.
+- Prévoir les volumes importants, les interruptions, la reprise, les contrôles d'intégrité et une progression fidèle aux étapes réellement effectuées.
+- Documenter les limites : données externes non maîtrisées par le module, fichiers temporaires, caches, données calculées/reconstructibles et informations relevant d'autres modules.
+- Le mécanisme doit être utilisable par les modules tiers et communautaires via un contrat public, sans accès direct aux tables internes d'autres composants.
+
+### Distinction avec la sauvegarde globale du portail
+
+Cette idée complète **ID-32 — Gestion globale des sauvegardes**, mais ne la remplace pas :
+
+- la sauvegarde globale protège une installation complète et son état cohérent ;
+- l'export d'un module produit un paquet ciblé, portable et réimportable indépendamment des données des autres modules ;
+- une restauration globale peut s'appuyer sur les mécanismes de sauvegarde des modules, tout en conservant la responsabilité de coordonner le noyau, la base, les fichiers partagés et les services transversaux.
+
+Le contrat d'export/import devra donc être conçu comme une capacité standard de la plateforme, et non comme une succession de scripts spécifiques à chaque module.
+
+**Origine :** proposition formulée par Eric le 09/12/2026, à partir de la réflexion sur les sauvegardes et la portabilité des modules. **Statut :** idée en réflexion, à arbitrer avant toute spécification ou mise en développement.
+
+### Contrat commun d'export/import et responsabilités du noyau
+
+- Le noyau Portal fournit un contrat public et des services communs permettant à chaque module de participer à l'export et à la restauration de son périmètre. Un module qui implémente ce contrat bénéficie des mêmes capacités sans devoir réinventer toute la chaîne de sauvegarde.
+- Le module décrit ses données propres et les opérations nécessaires pour les exporter et les réimporter. Il reste responsable de la connaissance de son modèle métier ; le noyau orchestre le processus, les contrôles communs et la constitution de l'archive.
+- Pour les fichiers stockés dans un espace mutualisé ou un service de stockage géré par le noyau, le module doit pouvoir demander l'inclusion des ressources auxquelles ses données font référence sans connaître leur emplacement physique. Le noyau résout ces références, vérifie les droits et fournit le contenu nécessaire à l'archive.
+- Les dépendances intermodules doivent être explicites. Si, par exemple, un module de stock référence les comptes utilisateurs du portail, il ne doit pas exporter clandestinement les comptes ni leurs informations privées. Il déclare cette dépendance et fournit les références nécessaires ; l'import vérifie la présence du module cible et prévoit une stratégie de réassociation, de correspondance ou de signalement des références impossibles à résoudre.
+- Distinguer les éléments appartenant au module, les ressources partagées qu'il utilise et les données externes qu'il ne possède pas. Le contrat doit permettre de contribuer à un export coordonné sans créer de copies incohérentes ni contourner les permissions.
+- Le noyau orchestre les dépendances, l'ordre de restauration, les contrôles d'intégrité et les rapports d'import. Les modules tiers et communautaires doivent pouvoir implémenter le même contrat public que les modules officiels.
+- Étudier la possibilité de réutiliser ces contributions modulaires dans une sauvegarde globale, sans confondre les deux produits : l'export autonome reste ciblé et portable ; la sauvegarde globale doit en plus coordonner l'état complet du noyau, les données transversales et les services partagés.
+
+### Exemple de parcours
+
+Pour un module de gestion de stock, l'archive contient les fiches des vélos et des pièces, leurs relations, les photos et documents associés, ainsi que les métadonnées nécessaires pour les rattacher correctement après restauration. Si les fiches mentionnent des utilisateurs gérés par le noyau, le paquet conserve les références utiles et déclare la dépendance ; il n'embarque pas les comptes eux-mêmes. Lors de l'import sur un autre portail, le système vérifie cette dépendance et permet de faire correspondre les références aux utilisateurs disponibles ou signale clairement ce qui ne peut pas être restauré automatiquement.
+
+Ces précisions complètent l'idée sans figer le format d'archive, les API, le modèle de dépendances ni les choix d'implémentation. Ils seront étudiés seulement lors d'une éventuelle bascule en spécification.
+
+
+## Jalon d'idées 17 — Gestion du profil d'environnement
+
+*Permettre à l'administrateur d'identifier et de faire évoluer clairement la nature de l'environnement depuis les paramètres de Blobora Portal. Cette proposition reste en réflexion : elle ne constitue ni une spécification validée ni une autorisation de commencer son développement.*
+
+- ☐ **ID-44 — Changement du type d'environnement depuis les paramètres du portail** — Permettre à un administrateur autorisé de consulter et de modifier directement dans les options de Blobora Portal le profil de l'installation : développement, intégration/test, préproduction, homologation/recette ou production. Le type courant doit être visible de manière compréhensible dans l'administration afin d'éviter toute confusion entre plusieurs installations.
+
+### Principes et points de vigilance
+
+- Distinguer le profil d'environnement déclaré dans Portal de la configuration technique réelle de l'installation. Changer le profil ne doit pas reconfigurer implicitement les serveurs, bases de données, URL, services externes, comptes, secrets ou autres paramètres d'infrastructure.
+- Rendre le changement explicite, réservé aux administrateurs habilités, avec confirmation et avertissements adaptés, en particulier lors d'un passage vers ou depuis la production.
+- Étudier les comportements qui pourraient dépendre du profil : affichage d'avertissements, activation des outils de diagnostic, visibilité des fonctions expérimentales, niveau de journalisation, restrictions sur les données fictives ou les opérations dangereuses. Aucun comportement ne doit être activé ou désactivé silencieusement sans règle définie.
+- Prévoir une indication persistante et difficile à manquer du profil courant dans l'administration, éventuellement avec une distinction visuelle pour les environnements non productifs.
+- Conserver une valeur sûre lors de l'installation initiale et définir le comportement en cas de profil absent, inconnu ou incompatible avec la version du portail.
+- Étudier la traçabilité des changements : auteur, date, ancienne et nouvelle valeur, ainsi que les éventuelles confirmations effectuées.
+- Clarifier la relation avec les environnements déclarés par les modules dans **ID-34** : le profil de l'installation Portal constitue un contexte global, tandis que les environnements autorisés/déclarés par un module décrivent sa compatibilité ou ses conditions d'exécution. Ces deux notions doivent rester cohérentes sans être confondues.
+
+**Origine :** proposition formulée par Eric le 09/12/2026. **Statut :** idée en réflexion, à arbitrer avant toute spécification ou mise en développement.
+
+## ID-45 — Pilotage domotique et visualisation 3D
+
+- ☐ **ID-45** — [Fiche originale : Pilotage domotique et visualisation 3D de l’exécution de scénarios](docs/idees/ID-45-domotique-visualisation-3d.md).
+- **Origine :** fiche transmise par Eric le 09/12/2026. **Maturité :** brouillon / exploration. **Priorité :** non arbitrée.
+
+## ID-46 — Portail web de gestion pour Apple Containers
+
+- ☐ **ID-46** — [Fiche originale : Portail web de gestion pour Apple Containers](docs/idees/ID-46-portail-apple-containers.md).
+- **Origine :** fiche transmise par Eric le 09/12/2026. **Maturité :** exploration. **Priorité :** non arbitrée.
 
 ---
 
