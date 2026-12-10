@@ -38,6 +38,7 @@ use Blobora\Core\Http\Controller\MiseAJourController;
 use Blobora\Core\Http\Controller\MisesAJourController;
 use Blobora\Core\Http\Controller\ModulesController;
 use Blobora\Core\Http\Controller\MotDePasseController;
+use Blobora\Core\Http\Controller\MotDePasseOublieController;
 use Blobora\Core\Http\Controller\ParametresController;
 use Blobora\Core\Http\Controller\PwaController;
 use Blobora\Core\Http\Controller\RechercheController;
@@ -62,6 +63,7 @@ use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\ChampDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
+use Blobora\Core\Infrastructure\Persistence\JetonReinitialisationDepot;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
 use Blobora\Core\Infrastructure\Persistence\Migrateur;
@@ -115,6 +117,7 @@ use Blobora\Core\Taches\EnvoiEvenements;
 use Blobora\Core\Taches\Maintenance;
 use Blobora\Core\Taches\Planificateur;
 use Blobora\Core\Taches\PurgeCorbeille;
+use Blobora\Core\Taches\PurgeJetons;
 use Blobora\Core\Taches\PurgeSessions;
 use Blobora\Core\Taches\PurgeTentatives;
 use Blobora\Core\Taches\VerificationVersionsTache;
@@ -126,7 +129,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.28.0';
+    public const VERSION = '1.29.0';
 
     private readonly Container $conteneur;
 
@@ -423,7 +426,7 @@ final class Kernel
         });
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
-            [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
+            [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeJetons($c->get(JetonReinitialisationDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
                 new Maintenance($c->get(GestionMaintenance::class)), new EnvoiEvenements($c->get(EvenementsDiffuses::class)), new EnvoiCourriels($c->get(Courriels::class)),
                 new VerificationVersionsTache($c->get(VerificationVersions::class)), new EntretienMisesAJour($c->get(MisesAJour::class)), ...$registre->taches($c)],
             $c->get(LoggerInterface::class),
@@ -553,6 +556,12 @@ final class Kernel
             $r->post('/deconnexion', [ConnexionController::class, 'deconnecter'], ['nom' => 'core.deconnexion', 'permission' => PermissionsNoyau::COMPTE_PERSONNEL]);
             $r->get('/mot-de-passe', [MotDePasseController::class, 'formulaire'], ['nom' => 'core.mot_de_passe', 'permission' => PermissionsNoyau::COMPTE_PERSONNEL]);
             $r->post('/mot-de-passe', [MotDePasseController::class, 'changer'], ['nom' => 'core.mot_de_passe.changer', 'permission' => PermissionsNoyau::COMPTE_PERSONNEL]);
+            // Mot de passe oublié (CORE-43) : pages publiques, 404 quand la fonction est indisponible. Tout jeton mal
+            // formé (lien tronqué par une messagerie) mène au même message « lien plus valable ».
+            $r->get('/mot-de-passe/oublie', [MotDePasseOublieController::class, 'formulaire'], ['nom' => 'core.mot_de_passe_oublie', 'public' => true]);
+            $r->post('/mot-de-passe/oublie', [MotDePasseOublieController::class, 'demander'], ['nom' => 'core.mot_de_passe_oublie.demander', 'public' => true]);
+            $r->get('/mot-de-passe/nouveau/{jeton:[^/]{1,200}}', [MotDePasseOublieController::class, 'lien'], ['nom' => 'core.mot_de_passe_oublie.lien', 'public' => true]);
+            $r->post('/mot-de-passe/nouveau/{jeton:[^/]{1,200}}', [MotDePasseOublieController::class, 'enregistrer'], ['nom' => 'core.mot_de_passe_oublie.enregistrer', 'public' => true]);
 
             // Réauthentification dans l'écran lui-même : fonctionne même si la mise à jour crée les tables de session.
             $r->get('/mise-a-jour', [MiseAJourController::class, 'afficher'], ['nom' => 'core.mise_a_jour', 'public' => true]);
@@ -983,6 +992,17 @@ final class Kernel
         return Response::redirection('/install', 302)->avecEntete('Cache-Control', 'no-store');
     }
 
+    /**
+     * Chemin d'une requête tel qu'il peut figurer dans un log : les jetons portés
+     * par le chemin (cron, lien « Mot de passe oublié ») sont masqués. Un lien de
+     * réinitialisation non consommé reste utilisable : il ne doit jamais être loggé
+     * (ACCEPTANCE_TESTS 4.11, CORE-43).
+     */
+    public static function cheminSansSecret(string $chemin): string
+    {
+        return (string) preg_replace('#^/(cron|mot-de-passe/nouveau)/.+#', '/$1/***', $chemin);
+    }
+
     private function reponseErreur(Request $requete, \Throwable $e): Response
     {
         $statut = $e instanceof HttpException ? $e->statut() : 500;
@@ -993,8 +1013,7 @@ final class Kernel
             $this->logger()->error('Erreur {statut} sur {methode} {chemin} : {message}', [
                 'statut' => $statut,
                 'methode' => $requete->methode(),
-                // Le jeton de cron figure dans le chemin : jamais dans les logs (ACCEPTANCE_TESTS 4.11).
-                'chemin' => (string) preg_replace('#^/cron/.+#', '/cron/***', $requete->chemin()),
+                'chemin' => self::cheminSansSecret($requete->chemin()),
                 'message' => $e->getMessage(),
                 'exception' => $e,
             ]);

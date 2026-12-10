@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.mot_de_passe_oublie.invalide.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit">
+    <h1>{{ t('core.mot_de_passe_oublie.invalide.titre') }}</h1>
+    <p class="alerte alerte--erreur" role="alert">{{ t('core.mot_de_passe_oublie.invalide.message') }}</p>
+    <p><a class="bouton" href="/mot-de-passe/oublie"><span aria-hidden="true">✉</span> {{ t('core.mot_de_passe_oublie.invalide.action') }}</a></p>
+</div>
+{% endblock %}

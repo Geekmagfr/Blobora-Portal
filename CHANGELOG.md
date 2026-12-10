@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CORE-43 — Mot de passe oublié (noyau 1.29.0, ADR 0044)
+- **Mot de passe oublié ?** sur la page de connexion, quand les courriels sont actifs, l'adresse du portail (`app.url`) connue et, en production, le portail en HTTPS ; sinon la page répond 404 et la page de connexion renvoie vers un administrateur. **Maintenance › Informations** dit si la fonction est proposée et pourquoi.
+- Identifiant ou adresse saisi : même réponse que le compte existe ou non ; un courriel part seulement pour un compte actif, non anonymisé, hors démo, avec une adresse. Lien valable **1 heure**, à usage unique, un seul actif par compte ; 3 liens par compte et 10 demandes par adresse IP et par heure, sans jamais bloquer la connexion.
+- Nouveau mot de passe : anciennes sessions fermées, accès aux applications connectées coupé, connexion directe, journal (`lien_mot_de_passe_envoye`, `mot_de_passe_reinitialise`) sans le jeton. Lien expiré, utilisé, annulé ou inconnu : même message (410).
+- **Alerte** par courriel à chaque changement de mot de passe (par lien, par la personne, mot de passe provisoire), sans lien ni mot de passe.
+- Le lien est effacé de `courriels_sortants` dès l'envoi (ou la retenue, l'abandon) ; pages en `no-store` et `no-referrer` ; chemin masqué dans les logs du portail et ligne d'accès sans chemin dans les VirtualHost Apache fournis (aussi pour `/cron/…`). Désactivation, anonymisation et mot de passe provisoire annulent les liens.
+- Comptes : repère « Sans adresse de courriel ». Tâche quotidienne `core.jetons.purger` (liens de plus de 30 jours).
+- Migration `core/0024_jetons_reinitialisation` (table `jetons_reinitialisation`, `tentatives_connexion.nature`).
+- Aide : Mot de passe oublié (nouvel article), Changer son mot de passe, Utilisateurs, Courriels. Version : noyau 1.29.0.
+
 ### WIK-03 — Connexion unique à BookStack (Wiki 1.1.0)
 - Les membres se connectent à BookStack avec leur compte du portail. **Administration › Wiki › Créer la connexion unique** propose l'application connectée « BookStack » (profil `wiki.bookstack`, CORE-53) : le noyau récapitule, l'administrateur valide, puis le bloc à recopier dans le `.env` de BookStack s'affiche une seule fois (OpenID Connect, connexion automatique dans le cadre, groupes, `ALLOWED_IFRAME_HOSTS`).
 - Les groupes du portail (rôles et groupes libres, avec le préfixe) arrivent dans BookStack en liste de noms : ils donnent les rôles BookStack du même nom.

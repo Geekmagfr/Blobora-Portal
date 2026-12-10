@@ -16,6 +16,7 @@
         <div><dt>{{ t('core.entretien.informations.base') }}</dt><dd>{{ informations.base }}</dd></div>
         <div><dt>{{ t('core.entretien.informations.fichiers') }}</dt><dd>{{ t('core.entretien.informations.fichiers_valeur', {nombre: informations.fichiers, taille: (informations.octets / 1048576)|number_format(1, ',', ' ')}) }}</dd></div>
         {% if informations.libre is not null %}<div><dt>{{ t('core.entretien.informations.libre') }}</dt><dd>{{ t('core.entretien.informations.go', {taille: (informations.libre / 1073741824)|number_format(1, ',', ' ')}) }}</dd></div>{% endif %}
+        <div><dt>{{ t('core.entretien.informations.mot_de_passe_oublie') }}</dt><dd>{% if informations.oubli_indisponible %}{{ t('core.entretien.informations.oubli_masque', {raison: t('core.mot_de_passe_oublie.indisponible.' ~ informations.oubli_indisponible)}) }}{% else %}{{ t('core.entretien.informations.oubli_propose') }}{% endif %}</dd></div>
     </dl>
 </section>
 

@@ -16,7 +16,11 @@
         {% include 'composants/champ.html.twig' with {nom: 'mot_de_passe', libelle: 'core.connexion.mot_de_passe', type: 'password', autocomplete: 'current-password'} only %}
         <button type="submit" class="bouton bouton--large"><span aria-hidden="true">→</span> {{ t('core.connexion.action') }}</button>
     </form>
-    <p class="note">{{ t('core.connexion.oubli') }}</p>
+    {% if oubli_disponible %}
+        <p><a href="/mot-de-passe/oublie"><span aria-hidden="true">🔑</span> {{ t('core.connexion.oubli_lien') }}</a></p>
+    {% else %}
+        <p class="note">{{ t('core.connexion.oubli') }}</p>
+    {% endif %}
     {% for catalogue in catalogues %}
         <p><a href="{{ catalogue.url }}"><span aria-hidden="true">👁</span> {{ t('core.public.voir_catalogue', {catalogue: t(catalogue.libelle)}) }}</a></p>
     {% endfor %}

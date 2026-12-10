@@ -1,6 +1,6 @@
 # ROADMAP.md — Roadmap maître de Blobora
 
-**Version du noyau :** 1.28.0 · **Mise à jour :** 10/12/2026  
+**Version du noyau :** 1.29.0 · **Mise à jour :** 10/12/2026  
 Vue d'ensemble seulement. Le détail des tâches est dans la roadmap de chaque composant ; les tâches actives dans `CURRENT_SPRINT.md` ; les idées dans `IDEES.md`. Historique complet des phases 0 à 66 et correspondance phase → identifiant : `docs/historique/`. Règles de travail : `CLAUDE.md`.
 
 Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
@@ -11,7 +11,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 
 | Composant | Pilotage | Code | Préfixe | Statut | Progression |
 |---|---|---|---|---|---|
-| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours (jalon 13) | 43/61 |
+| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours (jalon 13) | 44/61 |
 | **Stock** | [`modules/stock/`](modules/stock/ROADMAP.md) | `src/Modules/Stock/` | `STK` | Stable | 10/13 |
 | **Adhérents** | [`modules/adherents/`](modules/adherents/ROADMAP.md) | `src/Modules/Adherents/` | `ADH` | Stable, conformité à faire (ADH-05) | 3/5 |
 | **Caisse** | [`modules/caisse/`](modules/caisse/ROADMAP.md) | `src/Modules/Caisse/` | `CAI` | Stable | 2/2 |
@@ -31,12 +31,12 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 ## Jalons ouverts
 
 ### Jalon 13 — Mot de passe oublié et invitations
-Progression : 1/3  
+Progression : 2/3  
 Quand les courriels sont actifs, chacun peut recevoir un lien pour choisir un nouveau mot de passe ; une alerte part à chaque changement ; l'administrateur peut inviter une personne à choisir elle-même son premier mot de passe. Spéc. `docs/specifications/mot-de-passe-oublie.md`, ADR 0044.
 
 - ☑ **CORE-42** Spécification
-- ☐ **CORE-43** Mot de passe oublié — *Dépend de : CORE-42 ☑*
-- ☐ **CORE-44** Invitations — *Dépend de : CORE-43*
+- ☑ **CORE-43** Mot de passe oublié (1.29.0)
+- ☐ **CORE-44** Invitations — *Dépend de : CORE-43 ☑*
 
 
 ### Jalon 14 — Le catalogue se gère depuis le portail

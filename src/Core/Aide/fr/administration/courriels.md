@@ -43,6 +43,13 @@ Le tableau **Derniers courriels** montre les messages récents, leur destinatair
 
 Les courriels sont envoyés juste après l'action qui les déclenche, puis par la tâche automatique **Courriels** (visible dans **Maintenance**). Ils sont effacés de la liste après 30 jours.
 
+## Courriels du portail lui-même
+
+Une fois l'envoi activé, le portail envoie aussi ses propres courriels :
+
+- **Mot de passe oublié** : le lien pour choisir un nouveau mot de passe, demandé depuis la page de connexion. Il est valable 1 heure, ne sert qu'une fois, et il est **effacé** du message conservé dès l'envoi : le tableau ne garde jamais un lien utilisable. Ce lien n'est proposé que si l'adresse du portail est connue, et en HTTPS en production ; **Maintenance** indique pourquoi il est masqué sinon.
+- **Votre mot de passe a été changé** : une alerte, sans lien ni mot de passe, à chaque changement de mot de passe d'un compte qui a une adresse.
+
 ## Réglage par la configuration du serveur
 
 Si la personne qui a installé le portail a défini l'envoi dans le fichier de configuration (`var/config.php`) ou par des variables d'environnement, l'écran l'indique et n'est plus modifiable : changez alors ce fichier.

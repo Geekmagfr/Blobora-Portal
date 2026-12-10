@@ -15,6 +15,7 @@ use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\Authentification;
 use Blobora\Core\Service\ConsultationPublique;
 use Blobora\Core\Service\Publications;
+use Blobora\Core\Service\ReinitialisationMotDePasse;
 use Blobora\Core\Taches\Planificateur;
 use Psr\Log\LoggerInterface;
 
@@ -29,6 +30,7 @@ final class ConnexionController extends ControleurAbstrait
         private readonly Publications $publications,
         private readonly RouteCollection $routes,
         private readonly ApplicationDepot $applications,
+        private readonly ReinitialisationMotDePasse $reinitialisation,
     ) {
     }
 
@@ -83,6 +85,7 @@ final class ConnexionController extends ControleurAbstrait
 
         return $this->avecOrigineApplication($this->vues->reponse('connexion/formulaire.html.twig', [
             'catalogues' => $this->catalogues(),
+            'oubli_disponible' => $this->reinitialisation->disponible(),
             'retour' => $retour,
             'deconnecte' => '1' === $requete->query('deconnecte'),
             'identifiant' => '',
@@ -102,6 +105,7 @@ final class ConnexionController extends ControleurAbstrait
         if (!$resultat->estReussie() || null === $resultat->utilisateur || null === $resultat->session || null === $resultat->jeton) {
             return $this->avecOrigineApplication($this->vues->reponse('connexion/formulaire.html.twig', [
                 'catalogues' => $this->catalogues(),
+                'oubli_disponible' => $this->reinitialisation->disponible(),
                 'retour' => $retour,
                 'deconnecte' => false,
                 'identifiant' => $identifiant,

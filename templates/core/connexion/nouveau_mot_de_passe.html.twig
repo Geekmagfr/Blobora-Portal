@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.mot_de_passe_oublie.nouveau.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit">
+    <h1>{{ t('core.mot_de_passe_oublie.nouveau.titre') }}</h1>
+    <p>{{ t('core.mot_de_passe_oublie.nouveau.compte', {identifiant: identifiant}) }}</p>
+    <form method="post" action="/mot-de-passe/nouveau/{{ jeton }}" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {# Champ invisible pour les gestionnaires de mots de passe : ils rattachent le nouveau mot de passe au bon compte. #}
+        <input type="text" name="identifiant" value="{{ identifiant }}" autocomplete="username" hidden>
+        {% include 'composants/champ.html.twig' with {nom: 'nouveau', libelle: 'core.mot_de_passe.nouveau', aide: 'core.mot_de_passe.aide', parametres: {minimum: minimum}, type: 'password', autocomplete: 'new-password', erreur: erreurs.nouveau ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'confirmation', libelle: 'core.mot_de_passe.confirmation', type: 'password', autocomplete: 'new-password', erreur: erreurs.confirmation ?? null} only %}
+        <button type="submit" class="bouton bouton--large"><span aria-hidden="true">💾</span> {{ t('core.mot_de_passe.action') }}</button>
+    </form>
+</div>
+{% endblock %}

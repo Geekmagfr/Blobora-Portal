@@ -59,13 +59,16 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
 
         $reponse->avecEntete('Content-Security-Policy', $csp)
             ->avecEntete('X-Content-Type-Options', 'nosniff')
-            ->avecEntete('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->avecEntete('Permissions-Policy', null === $cadre ? 'camera=(self), geolocation=(), microphone=()'
                 : sprintf('camera=(self "%1$s"), microphone=("%1$s"), display-capture=("%1$s"), fullscreen=(self "%1$s"), autoplay=(self "%1$s"), geolocation=()', $cadre))
             ->avecEntete('Cross-Origin-Opener-Policy', 'same-origin');
 
         if ($this->noindex) {
             $reponse->avecEntete('X-Robots-Tag', 'noindex, nofollow');
+        }
+        // Une page peut durcir sa politique (lien « Mot de passe oublié » : no-referrer, CORE-43).
+        if (!$reponse->aEntete('Referrer-Policy')) {
+            $reponse->avecEntete('Referrer-Policy', 'strict-origin-when-cross-origin');
         }
         if (!$reponse->aEntete('X-Frame-Options')) {
             $reponse->avecEntete('X-Frame-Options', 'DENY');

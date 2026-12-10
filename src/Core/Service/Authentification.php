@@ -37,6 +37,7 @@ final class Authentification
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
         private readonly LoggerInterface $logger,
+        private readonly AlertesMotDePasse $alertes,
     ) {
     }
 
@@ -96,7 +97,8 @@ final class Authentification
     }
 
     /**
-     * Changement de son propre mot de passe : les autres sessions de l'utilisateur sont fermées.
+     * Changement de son propre mot de passe : les autres sessions de l'utilisateur sont fermées,
+     * une alerte part à son adresse de courriel (CORE-43).
      *
      * @return array<string, string> erreurs par champ (clés de traduction) ; vide si réussi
      */
@@ -117,6 +119,7 @@ final class Authentification
             $this->utilisateurs->definirMotDePasse($utilisateur->id, password_hash($nouveau, PASSWORD_DEFAULT), false);
             $this->sessions->revoquerPourUtilisateur($utilisateur->id, $sessionCourante);
             $this->journal->ecrire($utilisateur, 'utilisateur', 'mot_de_passe_change', ['entite_id' => $utilisateur->id]);
+            $this->alertes->programmerAlerte($utilisateur, AlertesMotDePasse::PAR_LA_PERSONNE);
         });
         $this->logger->info('Mot de passe changé par {identifiant}.', ['identifiant' => $utilisateur->identifiant]);
 

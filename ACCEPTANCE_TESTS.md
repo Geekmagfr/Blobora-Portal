@@ -526,6 +526,20 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | WIK-03.2 | Groupes en liste de noms pour un profil `noms` (`ProfilsApplicationsTest`, CORE-53) | AUTO |
 | WIK-03.3 | VPS : un membre ouvre `/wiki` et se retrouve connecté à BookStack dans le cadre avec ses rôles ; un compte désactivé ne peut plus s'y connecter — validé par Eric le 10/12/2026 | VPS |
 
+## CORE-43 — Mot de passe oublié (ADR 0044)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-43.1 | Compte existant, inexistant, sans adresse ou désactivé : même réponse ; un courriel programmé dans le premier cas seulement (`MotDePasseOublieTest::testMemeReponsePourTousLesComptesEtCourrielSeulementPourUnCompteValable`) | AUTO |
+| CORE-43.2 | Lien valable : mot de passe changé, anciennes sessions fermées, jetons des applications révoqués (`FinAcces`), journal, alerte programmée, connexion directe (`testLienValableMotDePasseChangeConnexionDirecteEtAutresAppareilsDeconnectes`, `testAlerteAChaqueChangementDeMotDePasseSansJamaisLeMotDePasse`) | AUTO |
+| CORE-43.3 | Enregistrement en échec : aucune session ouverte (`testEnregistrementEnEchecAucuneSessionOuverte`) | AUTO |
+| CORE-43.4 | Lien expiré, réutilisé, annulé ou inconnu : même message ; deux envois simultanés → un seul réussit (`testLienExpireReutiliseAnnuleOuInconnuMemeMessage`, `testDeuxEnvoisSimultanesUnSeulReussit`) | AUTO |
+| CORE-43.5 | Le jeton n'apparaît ni dans `courriels_sortants` après envoi, ni dans les logs, ni dans le journal (`testLeJetonNApparaitNiDansLaBoiteDEnvoiNiDansLesLogsNiDansLeJournal`) | AUTO |
+| CORE-43.6 | Courriels désactivés, ou production sans HTTPS : lien masqué, `/mot-de-passe/oublie` répond 404 (`testLienMasqueEt404QuandLaFonctionEstIndisponible`) | AUTO |
+| CORE-43.7 | Limites par compte et par IP sans bloquer la connexion ; désactivation et anonymisation annulent les liens ; purge (`testLimitesParCompteEtParAdresseIpSansBloquerLaConnexion`, `testDesactivationEtAnonymisationAnnulentLesLiensPuisPurge`, `JetonUniqueTest`) | AUTO |
+| CORE-43.8 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
+| CORE-43.9 | VPS : lien reçu, mot de passe changé, connecté directement, autre appareil déconnecté, alerte reçue — validé par Eric le 10/12/2026 | VPS |
+
 ## Critères transversaux (toutes tâches)
 
 | # | Critère | Vérif. |

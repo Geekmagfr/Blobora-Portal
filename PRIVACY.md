@@ -26,7 +26,7 @@ Les modèles sont à adapter : ils ne remplacent pas l'avis d'un conseil juridiq
 
 ### Les comptes utilisateurs (bénévoles et responsables)
 
-Identifiant, nom affiché, e-mail facultatif, mot de passe **haché** (jamais lisible), rôle, dates de connexion. Les adresses IP ne servent qu'à bloquer les essais de mot de passe répétés et sont effacées après 30 jours.
+Identifiant, nom affiché, e-mail facultatif, mot de passe **haché** (jamais lisible), rôle, dates de connexion. Les adresses IP ne servent qu'à bloquer les essais de mot de passe et les demandes de lien « Mot de passe oublié » répétés, et sont effacées après 30 jours. Un lien « Mot de passe oublié » n'est conservé que sous forme d'empreinte, avec l'adresse IP de la demande, 30 jours au plus ; le lien est effacé de la boîte d'envoi dès que le courriel est parti. Chaque changement de mot de passe envoie une alerte (date et heure, sans lien ni mot de passe) à l'adresse du compte.
 
 ### Applications connectées (Nextcloud…)
 

@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('core.mot_de_passe_oublie.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="etroit">
+    <h1>{{ t('core.mot_de_passe_oublie.titre') }}</h1>
+    {% if envoye %}
+        <div class="alerte alerte--succes" role="status">
+            <p>{{ t('core.mot_de_passe_oublie.envoye') }}</p>
+            <p>{{ t('core.mot_de_passe_oublie.rien_recu') }}</p>
+        </div>
+        <p><a href="/connexion"><span aria-hidden="true">←</span> {{ t('core.mot_de_passe_oublie.retour_connexion') }}</a></p>
+    {% else %}
+        <p>{{ t('core.mot_de_passe_oublie.explication') }}</p>
+        <form method="post" action="/mot-de-passe/oublie" class="carte">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% include 'composants/champ.html.twig' with {nom: 'identifiant', libelle: 'core.mot_de_passe_oublie.identifiant', autocomplete: 'username'} only %}
+            <button type="submit" class="bouton bouton--large"><span aria-hidden="true">✉</span> {{ t('core.mot_de_passe_oublie.action') }}</button>
+        </form>
+        <p><a href="/connexion"><span aria-hidden="true">←</span> {{ t('core.mot_de_passe_oublie.retour_connexion') }}</a></p>
+    {% endif %}
+</div>
+{% endblock %}
