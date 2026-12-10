@@ -8,6 +8,7 @@ use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Infrastructure\Courriel\TransportEnregistre;
 use Blobora\Core\Infrastructure\Persistence\JetonReinitialisationDepot;
 use Blobora\Core\Taches\PurgeJetons;
+use Blobora\Tests\Support\BaseDeTest;
 use Blobora\Tests\Support\Navigateur;
 use Blobora\Tests\Support\PortailInstalle;
 
@@ -212,5 +213,47 @@ final class InvitationsTest extends PortailInstalle
         self::assertSame(1, $this->compter('SELECT COUNT(*) FROM jetons_reinitialisation'), 'seule l\'invitation en attente est gardée');
         self::assertSame(1, $this->compter("SELECT COUNT(*) FROM jetons_reinitialisation WHERE utilisateur_id = $dominique AND ip IS NULL"));
         self::assertStringContainsString('Invitation expirée', $admin->get('/admin/utilisateurs')->corps());
+    }
+
+    public function testRenvoiPendantLAcceptationNeRemplacePasUneInvitationAcceptee(): void
+    {
+        $this->activerCourriels();
+        $admin = $this->admin();
+        self::assertSame(303, $this->creer($admin, [])->statut());
+        $id = $this->idDe('camille');
+
+        $admin->oublierJeton();
+        $admin->get('/admin/utilisateurs/'.$id); // jeton du formulaire pris avant, pour que le renvoi parte aussitôt
+
+        // Un autre processus accepte l'invitation et garde sa transaction ouverte 3 s.
+        $script = '$p = new PDO($argv[1], $argv[2], $argv[3], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);'
+            .'$p->beginTransaction();'
+            .'$p->exec("UPDATE jetons_reinitialisation SET utilise_le = UTC_TIMESTAMP() WHERE utilisateur_id = ".(int) $argv[4]." AND nature = \'invitation\' AND utilise_le IS NULL AND annule_le IS NULL");'
+            .'fwrite(STDERR, "pret\n"); usleep(3000000); $p->commit(); fwrite(STDERR, "fini\n");';
+        $processus = proc_open([PHP_BINARY, '-r', $script, BaseDeTest::dsn(), BaseDeTest::utilisateur(), BaseDeTest::motDePasse(), (string) $id], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $tubes);
+        self::assertIsResource($processus);
+        self::assertSame("pret\n", fgets($tubes[2]), 'le processus a pris le verrou');
+
+        // Renvoi au même moment : il attend l'acceptation, puis la constate et refuse.
+        $reponse = $admin->post('/admin/utilisateurs/'.$id.'/invitation', [], true, '/admin/utilisateurs/'.$id);
+        self::assertSame("fini\n", fgets($tubes[2]));
+        proc_close($processus);
+        self::assertSame(303, $reponse->statut());
+        self::assertStringContainsString('pas d&#039;invitation en attente', $admin->get('/admin/utilisateurs/'.$id)->corps());
+        self::assertSame(1, $this->compter("SELECT COUNT(*) FROM jetons_reinitialisation WHERE utilisateur_id = $id"), 'aucun nouveau lien');
+        self::assertSame(1, $this->compter("SELECT COUNT(*) FROM journal WHERE type_evenement = 'invitation_envoyee' AND entite_id = $id"));
+    }
+
+    public function testAdresseTropLonguePourLEnvoiRefuseeDansLeFormulaire(): void
+    {
+        $this->activerCourriels();
+        $admin = $this->admin();
+        $adresse = str_repeat('a', 60).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.fr';
+        self::assertGreaterThan(190, mb_strlen($adresse));
+        self::assertNotFalse(filter_var($adresse, FILTER_VALIDATE_EMAIL), 'adresse bien formée');
+        $reponse = $this->creer($admin, ['email' => $adresse]);
+        self::assertSame(422, $reponse->statut(), 'refus sur le champ, pas d\'erreur serveur');
+        self::assertStringContainsString('Adresse e-mail invalide.', $reponse->corps());
+        self::assertSame(0, $this->compter("SELECT COUNT(*) FROM utilisateurs WHERE identifiant = 'camille'"));
     }
 }

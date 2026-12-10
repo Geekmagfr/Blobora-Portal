@@ -75,10 +75,15 @@ final class Invitations
         if (!$cible->actif || $cible->estAnonymise() || null === $cible->email || '' === $cible->email) {
             throw new OperationRefusee('core.invitations.erreurs.compte');
         }
-        if (null === $this->enAttente($cible->id)) {
-            throw new OperationRefusee('core.invitations.erreurs.aucune');
-        }
-        $this->connexion->transaction(fn () => $this->programmer($cible, $auteur));
+        // Vérification et remplacement dans la même transaction, l'invitation en attente
+        // verrouillée : si la personne accepte au même moment, l'une des deux opérations
+        // attend l'autre ; une invitation déjà acceptée n'est jamais remplacée.
+        $this->connexion->transaction(function () use ($cible, $auteur): void {
+            if (!$this->jetons->verrouillerInvitationEnAttente($cible->id)) {
+                throw new OperationRefusee('core.invitations.erreurs.aucune');
+            }
+            $this->programmer($cible, $auteur);
+        });
         $this->logger->info('Invitation renvoyée au compte #{id} par {auteur}.', ['id' => $cible->id, 'auteur' => $auteur->identifiant]);
     }
 

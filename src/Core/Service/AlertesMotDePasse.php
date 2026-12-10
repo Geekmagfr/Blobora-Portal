@@ -47,7 +47,7 @@ final class AlertesMotDePasse
     /** Courriel qui porte le lien « Choisir un nouveau mot de passe ». */
     public function programmerLien(Utilisateur $utilisateur, string $adresseLien): bool
     {
-        if (null === $utilisateur->email || '' === $utilisateur->email) {
+        if (!self::peutEcrireA($utilisateur)) {
             return false;
         }
         $portail = $this->nomPortail();
@@ -67,7 +67,7 @@ final class AlertesMotDePasse
     /** Invitation « Votre compte sur … » : identifiant et lien valable 7 jours (CORE-44). */
     public function programmerInvitation(Utilisateur $utilisateur, string $adresseLien): bool
     {
-        if (null === $utilisateur->email || '' === $utilisateur->email) {
+        if (!self::peutEcrireA($utilisateur)) {
             return false;
         }
         $portail = $this->nomPortail();
@@ -91,7 +91,7 @@ final class AlertesMotDePasse
      */
     public function programmerAlerte(Utilisateur $utilisateur, string $origine): bool
     {
-        if (null === $utilisateur->email || '' === $utilisateur->email) {
+        if (!self::peutEcrireA($utilisateur)) {
             return false;
         }
         $portail = $this->nomPortail();
@@ -107,6 +107,15 @@ final class AlertesMotDePasse
                 'heure' => $maintenant->format('H:i'),
             ]),
         ), $utilisateur->estDemo);
+    }
+
+    /**
+     * Adresse utilisable par la boîte d'envoi. Une adresse enregistrée avant la règle des
+     * 190 caractères ne doit pas faire échouer la transaction (ni trahir l'existence du compte).
+     */
+    private static function peutEcrireA(Utilisateur $utilisateur): bool
+    {
+        return null !== $utilisateur->email && Courriel::adresseValide($utilisateur->email);
     }
 
     private function nomPortail(): string

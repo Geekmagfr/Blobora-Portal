@@ -133,6 +133,21 @@ final class JetonReinitialisationDepot
     }
 
     /**
+     * Verrouille l'invitation en attente d'un compte (`SELECT … FOR UPDATE`), à appeler dans
+     * la transaction qui la remplace. La lecture verrouillante voit la dernière version
+     * validée : une invitation acceptée entre-temps n'est plus en attente.
+     */
+    public function verrouillerInvitationEnAttente(int $utilisateurId): bool
+    {
+        $requete = $this->connexion->pdo()->prepare(
+            "SELECT id FROM jetons_reinitialisation WHERE utilisateur_id = :utilisateur AND nature = 'invitation' AND utilise_le IS NULL AND annule_le IS NULL FOR UPDATE",
+        );
+        $requete->execute(['utilisateur' => $utilisateurId]);
+
+        return false !== $requete->fetchColumn();
+    }
+
+    /**
      * Supprime les jetons créés depuis plus de $jours jours. Une invitation encore en attente
      * (ni utilisée ni annulée, même expirée) est gardée pour que l'écran Comptes la signale et
      * propose de la renvoyer ; son adresse IP est tout de même effacée.

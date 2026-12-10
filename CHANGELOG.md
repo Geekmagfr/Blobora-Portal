@@ -9,6 +9,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Courriel « Votre compte sur … » : identifiant et lien valable **7 jours**, à usage unique, effacé de la boîte d'envoi après l'envoi. La page du lien est celle de « Mot de passe oublié », titrée « Choisir votre mot de passe » ; ensuite, connexion directe, sans alerte.
 - Le compte invité ne peut pas se connecter avant d'avoir choisi son mot de passe (empreinte d'un mot de passe aléatoire que personne ne connaît).
 - **Comptes** : « Invitation envoyée le … » ou « Invitation expirée », dans la liste et sur la fiche ; **Renvoyer l'invitation** (l'ancien lien ne fonctionne plus). Un mot de passe provisoire, une désactivation ou une anonymisation annulent l'invitation.
+- **Renvoyer l'invitation** vérifie et remplace l'invitation en attente dans une seule transaction, l'invitation verrouillée : si la personne accepte au même moment, le renvoi est refusé, jamais un second lien pour un compte déjà accepté.
+- Adresse e-mail d'un compte : 190 caractères au plus, la limite de l'envoi des courriels (une adresse plus longue faisait échouer la création par invitation) ; une adresse plus longue déjà enregistrée ne reçoit ni lien ni alerte, sans erreur.
 - Journal : `invitation_envoyee` (l'administrateur), `invitation_acceptee` (le compte). La purge des liens garde une invitation en attente (sans son adresse IP).
 - Aide : Gérer les comptes, Courriels. Version : noyau 1.30.0.
 

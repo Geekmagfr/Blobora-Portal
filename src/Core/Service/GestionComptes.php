@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Service;
 
+use Blobora\Core\Domain\Courriel\Courriel;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Identite\GroupeDepot;
@@ -266,7 +267,9 @@ final class GestionComptes
         }
         $email = self::texte($saisie, 'email');
         if ('' !== $email) {
-            if (false === filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 255) {
+            // Même règle que l'envoi des courriels (190 caractères au plus) : une adresse acceptée
+            // ici doit pouvoir recevoir une invitation ou un lien « Mot de passe oublié ».
+            if (!Courriel::adresseValide($email)) {
                 $erreurs['email'] = 'core.utilisateurs.erreurs.email_invalide';
             } elseif ($this->utilisateurs->emailExiste($email, $id)) {
                 $erreurs['email'] = 'core.utilisateurs.erreurs.email_pris';
