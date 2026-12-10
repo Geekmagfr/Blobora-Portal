@@ -2,7 +2,8 @@
 
 **Auteur des propositions initiales :** Eric, sauf provenance explicitement indiquée dans une fiche.  
 **Règles de pilotage :** voir [Gouvernance et pilotage](docs/IDEES-GOUVERNANCE.md). Une idée n'est ni une spécification, ni une décision d'architecture, ni une tâche. Les identifiants historiques sont stables ; maturité, priorité, destination et réalisation sont suivies séparément.  
-**Séparation des contributions :** les propositions spontanées de l'assistant sont conservées dans [IDEES_IA.md](IDEES_IA.md), jamais dans ce fichier par défaut.
+**Séparation des contributions :** les propositions spontanées de l'assistant sont conservées dans [IDEES_IA.md](IDEES_IA.md), jamais dans ce fichier par défaut.  
+Les agents consultent ce registre lorsque leur tâche touche aux idées, ressources ou décisions qu'il contient ; ils préservent les règles propres à Portal et proposent l'archivage des connaissances durables pertinentes.
 
 **Légende historique :** ☐ en réflexion · ☑ basculée en développement · ⊘ écartée. Les statuts détaillés de maturité et de priorité sont définis dans la gouvernance commune.
 
@@ -1471,3 +1472,26 @@ Ces précisions complètent l'idée sans figer le format d'archive, les API, le 
 
 - ☐ **ID-46** — [Fiche originale : Portail web de gestion pour Apple Containers](docs/idees/ID-46-portail-apple-containers.md).
 - **Origine :** fiche transmise par Eric le 09/12/2026. **Maturité :** exploration. **Priorité :** non arbitrée.
+
+---
+
+## Gouvernance complémentaire — provenance, veille et enseignements
+
+Cette boîte à idées conserve aussi la mémoire des ressources étudiées et des enseignements utiles ; elle n'est pas uniquement un backlog de fonctionnalités. Les règles communes sont définies dans [Blobora Project Template — gouvernance des idées et connaissances](https://github.com/Geekmagfr/Blobora-Project-Template/blob/main/docs/IDEAS-AND-KNOWLEDGE.md).
+
+- Préserver les identifiants, le texte historique et les statuts existants ; ne pas renuméroter ni réécrire rétroactivement l'origine d'une idée.
+- Pour toute nouvelle entrée, distinguer la proposition initiale, les compléments, les faits vérifiés et la décision du mainteneur.
+- Indiquer l'origine lorsqu'elle est connue : mainteneur, contributeur, agent IA, co-construction, projet tiers ou expérimentation. Si elle est inconnue, le signaler plutôt que la deviner.
+- Une idée convertie reste archivée avec un lien vers sa spécification, sa roadmap, son issue ou sa PR.
+- Conserver les projets open source intéressants même s'ils ne sont pas adoptés ; documenter leur source officielle, date d'étude, licence et maintenance lorsqu'elles sont vérifiées, ainsi que l'usage envisagé ou le motif de non-adoption.
+- Les analyses détaillées et les audits de licence restent dans des fiches de recherche dédiées ; ce registre pointe vers elles au lieu de dupliquer leur contenu.
+- Les décisions et enseignements importants doivent pointer vers les ADR, spécifications ou tests qui les étayent.
+- Ne pas archiver de secrets, données personnelles ou informations de sécurité exploitables.
+
+### Veille et ressources open source
+
+Aucune fiche de ressource tierce n'est ajoutée à ce stade. Pour chaque ressource pertinente, créer une entrée identifiée et relier sa fiche d'étude détaillée si nécessaire. Ne pas inventer d'évaluation ni considérer une ressource comme validée sans vérification.
+
+### Décisions et enseignements
+
+Les décisions structurantes sont conservées dans les ADR et spécifications ; ajouter ici un résumé et un lien lorsqu'un enseignement est utile à plusieurs projets. Ne pas dupliquer les décisions déjà documentées.
