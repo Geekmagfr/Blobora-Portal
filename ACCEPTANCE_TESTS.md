@@ -551,7 +551,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-44.4 bis | Renvoi pendant une acceptation (deux processus) : le renvoi attend puis refuse, aucun nouveau lien (`testRenvoiPendantLAcceptationNeRemplacePasUneInvitationAcceptee`) | AUTO |
 | CORE-44.5 | Un mot de passe provisoire annule l'invitation ; la purge garde une invitation en attente, sans son adresse IP (`testMotDePasseProvisoireAnnuleLInvitationEtLaPurgeGardeUneInvitationEnAttente`) | AUTO |
 | CORE-44.6 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
-| CORE-44.7 | VPS : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse | VPS |
+| CORE-44.7 | VPS : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse — validé par Eric le 10/12/2026 | VPS |
 
 ## Critères transversaux (toutes tâches)
 
