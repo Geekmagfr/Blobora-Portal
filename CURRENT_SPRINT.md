@@ -79,3 +79,19 @@ Spécification `modules/git/SPECIFICATION.md` · ADR 0045 · contrat `docs/GIT-C
 - [ ] Fixtures conformes au contrat Git Core v1 (AUTO)
 - [ ] `composer test`, `composer analyse`, `composer cs` verts (AUTO)
 - [ ] Relecture de l'interface et du parcours dans un Portal local (VPS / environnement local)
+
+## CLD-02 — Module Auto Cloud et première maquette · ◐
+Branche `cld-02-portal-integration` · module `cloud` 0.1.0 · *Dépend de : CLD-01 ☑ dans Blobora-Automotive*
+Source fonctionnelle : `Blobora-Automotive/docs/components/cloud/README.md` §1 et §3, Jalon Cloud 1
+
+**Fichiers prévus**
+- `src/Modules/Cloud/` : manifeste, icône autoradio, permissions, route, contrôleur, gabarit, traductions, aide et notes de version
+- `modules/cloud/` : `MODULE.md`, `SPECIFICATION.md`, `ROADMAP.md`
+- `tests/Integration/Cloud/CloudTest.php`, `CURRENT_SPRINT.md`, `ROADMAP.md`, `CHANGELOG.md`, versions du noyau
+
+**Fini quand**
+- [ ] La page `/cloud` est privée et refuse côté serveur les rôles sans `cloud.acceder` (AUTO)
+- [ ] Hello World s'affiche dans Portal et le Mode Autoradio s'ouvre en plein écran puis revient au portail (AUTO / revue navigateur)
+- [ ] L'icône SVG, les traductions françaises, le manifeste et l'aide en ligne respectent les contrats Portal (AUTO)
+- [ ] Aucune donnée véhicule, API, stockage ou connexion Cloud indépendante n'est ajoutée (DOC)
+- [ ] `composer test` (dont `ContenuAideTest`), `composer analyse`, `composer cs` et `bin/console modules:verifier` réussissent (AUTO)
