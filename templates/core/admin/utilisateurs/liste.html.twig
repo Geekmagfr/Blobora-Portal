@@ -17,6 +17,12 @@
                     <span class="pastille pastille--neutre">{{ t('core.utilisateurs.etats.anonymise') }}</span>
                 {% elseif not compte.actif %}
                     <span class="pastille pastille--alerte">{{ t('core.utilisateurs.etats.desactive') }}</span>
+                {% elseif invitations[compte.id] is defined %}
+                    {% if invitations[compte.id].expiree %}
+                        <span class="pastille pastille--alerte">{{ t('core.invitations.etats.expiree') }}</span>
+                    {% else %}
+                        <span class="pastille pastille--info">{{ t('core.invitations.etats.envoyee', {date: invitations[compte.id].envoyee_le|date('d/m/Y')}) }}</span>
+                    {% endif %}
                 {% elseif compte.doitChangerMotDePasse %}
                     <span class="pastille pastille--info">{{ t('core.utilisateurs.etats.provisoire') }}</span>
                 {% endif %}

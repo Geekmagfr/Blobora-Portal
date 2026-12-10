@@ -48,6 +48,7 @@ Les courriels sont envoyés juste après l'action qui les déclenche, puis par l
 Une fois l'envoi activé, le portail envoie aussi ses propres courriels :
 
 - **Mot de passe oublié** : le lien pour choisir un nouveau mot de passe, demandé depuis la page de connexion. Il est valable 1 heure, ne sert qu'une fois, et il est **effacé** du message conservé dès l'envoi : le tableau ne garde jamais un lien utilisable. Ce lien n'est proposé que si l'adresse du portail est connue, et en HTTPS en production ; **Maintenance** indique pourquoi il est masqué sinon.
+- **Votre compte sur …** : l'invitation d'un nouveau compte, avec son identifiant et un lien valable 7 jours pour choisir son mot de passe. Comme le lien « Mot de passe oublié », il ne sert qu'une fois et il est effacé du message conservé dès l'envoi.
 - **Votre mot de passe a été changé** : une alerte, sans lien ni mot de passe, à chaque changement de mot de passe d'un compte qui a une adresse.
 
 ## Réglage par la configuration du serveur

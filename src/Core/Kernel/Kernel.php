@@ -129,7 +129,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.29.0';
+    public const VERSION = '1.30.0';
 
     private readonly Container $conteneur;
 
@@ -589,7 +589,7 @@ final class Kernel
             $r->post('/admin/utilisateurs', [UtilisateursController::class, 'creer'], ['nom' => 'core.utilisateurs.creer'] + $gerer);
             $r->get('/admin/utilisateurs/{id:\d+}', [UtilisateursController::class, 'fiche'], ['nom' => 'core.utilisateurs.fiche'] + $gerer);
             $r->post('/admin/utilisateurs/{id:\d+}', [UtilisateursController::class, 'modifier'], ['nom' => 'core.utilisateurs.modifier'] + $gerer);
-            foreach (['desactiver', 'reactiver', 'mot-de-passe', 'sessions', 'anonymiser'] as $action) {
+            foreach (['desactiver', 'reactiver', 'mot-de-passe', 'sessions', 'anonymiser', 'invitation'] as $action) {
                 $r->post('/admin/utilisateurs/{id:\d+}/'.$action, [UtilisateursController::class, str_replace('-', '', lcfirst(ucwords($action, '-')))], ['nom' => 'core.utilisateurs.'.str_replace('-', '_', $action)] + $gerer);
             }
 

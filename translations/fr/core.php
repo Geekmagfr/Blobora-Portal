@@ -539,6 +539,43 @@ return [
             'https' => 'l\'adresse du portail (app.url) n\'est pas en HTTPS',
         ],
     ],
+    'invitations' => [
+        'titre' => 'Invitation',
+        'acceptee' => 'Bienvenue ! Votre mot de passe est enregistré et vous êtes connecté.',
+        'mode' => [
+            'libelle' => 'Premier mot de passe',
+            'aide' => 'Avec une invitation, la personne reçoit un lien valable 7 jours et choisit elle-même son mot de passe : vous n\'avez rien à lui transmettre.',
+            'invitation' => 'Envoyer une invitation par courriel',
+            'provisoire' => 'Mot de passe provisoire',
+            'seulement_provisoire' => 'À remplir seulement si vous choisissez un mot de passe provisoire.',
+            'indisponible' => 'L\'invitation par courriel n\'est pas proposée : l\'envoi des courriels est désactivé ou l\'adresse du portail n\'est pas configurée (voir Maintenance). Choisissez un mot de passe provisoire.',
+        ],
+        'etats' => [
+            'envoyee' => 'Invitation envoyée le {date}',
+            'expiree' => 'Invitation expirée',
+            'envoyee_detail' => 'Invitation envoyée le {date}, valable 7 jours. La personne ne peut pas se connecter avant d\'avoir choisi son mot de passe.',
+            'expiree_detail' => 'L\'invitation a expiré sans être acceptée : la personne ne peut pas se connecter. Renvoyez-la, ou attribuez un mot de passe provisoire.',
+        ],
+        'actions' => ['renvoyer' => 'Renvoyer l\'invitation'],
+        'messages' => [
+            'cree' => 'Compte créé. Une invitation a été envoyée à la personne : elle choisira elle-même son mot de passe.',
+            'renvoyee' => 'Invitation renvoyée : le lien précédent ne fonctionne plus.',
+        ],
+        'erreurs' => [
+            'indisponible' => 'L\'invitation par courriel n\'est pas disponible : choisissez un mot de passe provisoire.',
+            'adresse_requise' => 'Une invitation a besoin d\'une adresse e-mail.',
+            'compte' => 'Ce compte ne peut pas recevoir d\'invitation (désactivé, supprimé ou sans adresse e-mail).',
+            'aucune' => 'Ce compte n\'a pas d\'invitation en attente.',
+        ],
+        'page' => [
+            'titre' => 'Choisir votre mot de passe',
+            'explication' => 'Bienvenue ! Choisissez le mot de passe de votre compte. Vous serez ensuite connecté.',
+        ],
+        'courriel' => [
+            'sujet' => 'Votre compte sur {portail}',
+            'texte' => "Bonjour {nom},\n\nUn compte a été créé pour vous sur {portail}.\n\nVotre identifiant : {identifiant}\n\nPour choisir votre mot de passe, ouvrez ce lien dans les 7 jours :\n{lien}\n\nLe lien ne sert qu'une fois. Si vous ne vous attendiez pas à ce message, ignorez-le.\n",
+        ],
+    ],
     'utilisateurs' => [
         'titre' => 'Utilisateurs',
         'retour_liste' => 'Tous les utilisateurs',
@@ -839,6 +876,8 @@ return [
             'mot_de_passe_change' => 'Mot de passe changé',
             'lien_mot_de_passe_envoye' => 'Lien « Mot de passe oublié » envoyé',
             'mot_de_passe_reinitialise' => 'Mot de passe changé par le lien reçu',
+            'invitation_envoyee' => 'Invitation envoyée',
+            'invitation_acceptee' => 'Invitation acceptée',
             'sessions_fermees' => 'Appareils déconnectés',
             'connexion' => 'Connexion',
             'deconnexion' => 'Déconnexion',

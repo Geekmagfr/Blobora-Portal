@@ -11,19 +11,6 @@
 
 ---
 
-## CORE-44 — Invitations des nouveaux comptes · ☐
-Branche `core-44-invitations` · version mineure suivante du noyau · *Dépend de : CORE-43 ☑*  
-Spéc. `docs/specifications/mot-de-passe-oublie.md` §5
-
-**Fichiers prévus**
-- Création d'un compte : choix « invitation » ou « mot de passe provisoire »
-- Courriel d'invitation (lien valable 7 jours) ; Comptes : état de l'invitation et **Renvoyer l'invitation**
-- Aide, traductions, `CHANGELOG.md`, tests
-
-**Fini quand**
-- [ ] Invitation envoyée ; le compte invité ne peut pas se connecter avant acceptation ; acceptation ; renvoi ; expiration (AUTO)
-- [ ] Une personne invitée choisit son mot de passe sans que l'administrateur le connaisse (VPS)
-
 ## CTL-01 — Module Gestion du catalogue 1.0.0 · ◐
 Branche `ctl-01-module-catalogue` · module 1.0.0 · *Dépend de : CORE-46 ☑*  
 Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0045 à 0047 · cadre `modules/catalogue_blobora/MODULE.md`

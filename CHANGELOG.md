@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CORE-44 — Invitations des nouveaux comptes (noyau 1.30.0, ADR 0044)
+- **Nouvel utilisateur** : choix du premier mot de passe, **Envoyer une invitation par courriel** (par défaut quand les courriels sont actifs et l'adresse du portail connue) ou **Mot de passe provisoire** (seul choix sinon, ou sans adresse). L'administrateur ne connaît jamais le mot de passe d'un compte invité.
+- Courriel « Votre compte sur … » : identifiant et lien valable **7 jours**, à usage unique, effacé de la boîte d'envoi après l'envoi. La page du lien est celle de « Mot de passe oublié », titrée « Choisir votre mot de passe » ; ensuite, connexion directe, sans alerte.
+- Le compte invité ne peut pas se connecter avant d'avoir choisi son mot de passe (empreinte d'un mot de passe aléatoire que personne ne connaît).
+- **Comptes** : « Invitation envoyée le … » ou « Invitation expirée », dans la liste et sur la fiche ; **Renvoyer l'invitation** (l'ancien lien ne fonctionne plus). Un mot de passe provisoire, une désactivation ou une anonymisation annulent l'invitation.
+- **Renvoyer l'invitation** vérifie et remplace l'invitation en attente dans une seule transaction, l'invitation verrouillée : si la personne accepte au même moment, le renvoi est refusé, jamais un second lien pour un compte déjà accepté.
+- Adresse e-mail d'un compte : 190 caractères au plus, la limite de l'envoi des courriels (une adresse plus longue faisait échouer la création par invitation) ; une adresse plus longue déjà enregistrée ne reçoit ni lien ni alerte, sans erreur.
+- Journal : `invitation_envoyee` (l'administrateur), `invitation_acceptee` (le compte). La purge des liens garde une invitation en attente (sans son adresse IP).
+- Aide : Gérer les comptes, Courriels. Version : noyau 1.30.0.
+
 ### CORE-43 — Mot de passe oublié (noyau 1.29.0, ADR 0044)
 - **Mot de passe oublié ?** sur la page de connexion, quand les courriels sont actifs, l'adresse du portail (`app.url`) connue et, en production, le portail en HTTPS ; sinon la page répond 404 et la page de connexion renvoie vers un administrateur. **Maintenance › Informations** dit si la fonction est proposée et pourquoi.
 - Identifiant ou adresse saisi : même réponse que le compte existe ou non ; un courriel part seulement pour un compte actif, non anonymisé, hors démo, avec une adresse. Lien valable **1 heure**, à usage unique, un seul actif par compte ; 3 liens par compte et 10 demandes par adresse IP et par heure, sans jamais bloquer la connexion.

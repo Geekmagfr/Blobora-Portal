@@ -15,12 +15,13 @@ use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\Authentification;
 use Blobora\Core\Service\GestionComptes;
+use Blobora\Core\Service\Invitations;
 use Blobora\Core\Service\OperationRefusee;
 
 /** Administration des comptes (permission core.utilisateur.gerer, vérifiée par le noyau). */
 final class UtilisateursController extends ControleurAbstrait
 {
-    private const CHAMPS_FICHE = ['identifiant', 'nom_affiche', 'email', 'role', 'version'];
+    private const CHAMPS_FICHE = ['identifiant', 'nom_affiche', 'email', 'role', 'mode', 'version'];
 
     public function __construct(
         private readonly Vues $vues,
@@ -28,6 +29,7 @@ final class UtilisateursController extends ControleurAbstrait
         private readonly SessionDepot $sessions,
         private readonly GestionComptes $comptes,
         private readonly JournalLecteur $journal,
+        private readonly Invitations $invitations,
     ) {
     }
 
@@ -35,12 +37,16 @@ final class UtilisateursController extends ControleurAbstrait
     {
         return $this->vues->reponse('admin/utilisateurs/liste.html.twig', [
             'comptes' => $this->utilisateurs->tous(),
+            'invitations' => $this->invitations->toutesEnAttente(),
         ], $requete);
     }
 
     public function nouveau(Request $requete): Response
     {
-        return $this->formulaireCreation($requete, ['role' => Role::Contributeur->value], []);
+        // Invitation proposée par défaut quand elle est possible (mot-de-passe-oublie.md §5).
+        $mode = $this->invitations->disponible() ? GestionComptes::MODE_INVITATION : GestionComptes::MODE_PROVISOIRE;
+
+        return $this->formulaireCreation($requete, ['role' => Role::Contributeur->value, 'mode' => $mode], []);
     }
 
     public function creer(Request $requete): Response
@@ -51,7 +57,15 @@ final class UtilisateursController extends ControleurAbstrait
             return $this->formulaireCreation($requete, array_intersect_key($saisie, array_flip(self::CHAMPS_FICHE)), $erreurs, 422);
         }
 
-        return $this->rediriger($requete, '/admin/utilisateurs/'.$id, 'core.utilisateurs.messages.cree');
+        $message = GestionComptes::MODE_INVITATION === ($saisie['mode'] ?? null) ? 'core.invitations.messages.cree' : 'core.utilisateurs.messages.cree';
+
+        return $this->rediriger($requete, '/admin/utilisateurs/'.$id, $message);
+    }
+
+    /** **Renvoyer l'invitation** : nouveau lien de 7 jours, l'ancien est annulé (CORE-44). */
+    public function invitation(Request $requete, string $id): Response
+    {
+        return $this->action($requete, $id, fn (Utilisateur $c, Utilisateur $a) => $this->invitations->renvoyer($c, $a), 'core.invitations.messages.renvoyee');
     }
 
     public function fiche(Request $requete, string $id): Response
@@ -169,6 +183,8 @@ final class UtilisateursController extends ControleurAbstrait
             'historique' => $this->journal->historique(GestionComptes::TYPE, $cible->id, 30),
             'est_soi' => $cible->id === $this->utilisateur($requete)->id,
             'minimum' => Authentification::MOT_DE_PASSE_MINIMUM,
+            'invitation' => $this->invitations->enAttente($cible->id),
+            'invitation_disponible' => $this->invitations->disponible(),
         ], $requete, $statut);
     }
 
@@ -183,6 +199,7 @@ final class UtilisateursController extends ControleurAbstrait
             'erreurs' => $erreurs,
             'roles' => Role::cases(),
             'minimum' => Authentification::MOT_DE_PASSE_MINIMUM,
+            'invitation_disponible' => $this->invitations->disponible(),
         ], $requete, $statut);
     }
 }
