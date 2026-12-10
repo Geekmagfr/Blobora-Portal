@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.1.0",
+        "date": "2026-12-05",
+        "notes": "Connexion à BookStack avec le compte du portail : le module crée l'application connectée et donne la configuration à recopier ; les groupes deviennent des rôles BookStack."
+    },
+    {
         "version": "1.0.0",
         "date": "2026-12-05",
         "notes": "Wiki BookStack affiché dans le portail ; réglages de l'adresse et du jeton d'API, essai de connexion."

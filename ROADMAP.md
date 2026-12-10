@@ -21,7 +21,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | En cours (GIT-01) | 0/3 |
 | **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/Catalogue_blobora/` (à créer) | `CTL` | En cours (jalon 14) | 0/2 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
-| **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.0.0 (WIK-03 à suivre) | 2/4 |
+| **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.1.0, WIK-04 à placer | 3/4 |
 | **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 5/34 basculées |
 | **Sécurité et maintenance des composants** | [`modules/securite/`](modules/securite/ROADMAP.md) | `src/Modules/Securite/` (à créer) | `SEC` | SEC-01 validée ; SEC-02 en spécification | 1/7 |
 | **Classification et découverte des applications** | [`modules/id-34/`](modules/id-34/ROADMAP.md) | Noyau, manifestes, catalogue, Workspace | `ID-34` | Spécification en cours | 0/1 |
@@ -101,7 +101,7 @@ Candidats parmi les tâches « à placer » des composants, à ordonner par Eric
 
 - Personnalisations sans code, à la manière de Brindille : CORE-35, puis CORE-36.
 - Aide en ligne, lots 2 et 3 : AID-02, AID-03.
-- Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02 livré, CORE-53 livré (1.28.0), WIK-03 en revue (connexion unique) ; WIK-04 à placer.
+- Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02, CORE-53 (1.28.0) et WIK-03 (connexion unique, Wiki 1.1.0) livrés ; WIK-04 à placer.
 - Documents PDF : CORE-47, puis STK-12 ; Dons : DON-01, DON-02.
 - Rappels par courriel : STK-11 (retours de prêt), ADH-04 (cotisations).
 - Mise en conformité Adhérents → Caisse : ADH-05.
