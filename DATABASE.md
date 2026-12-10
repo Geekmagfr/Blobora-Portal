@@ -400,12 +400,13 @@ id, identifiant VARCHAR(50) UNIQUE, email VARCHAR(255) NULL UNIQUE, nom_affiche 
 *Créée par `core/0003_sessions_connexions` (phase 3, ADR 0015).*
 id, jeton_hash CHAR(64) UNIQUE (SHA-256 du jeton du cookie, jamais le jeton lui-même), utilisateur_id FK `ON DELETE CASCADE`, jeton_csrf CHAR(64), donnees JSON NULL (messages flash), cree_le, derniere_activite_le (réécrite au plus toutes les 5 minutes), revoquee_le NULL, agent VARCHAR(255) NULL.
 
-### `jetons_reinitialisation` *(prévue en phase 61, `docs/specifications/mot-de-passe-oublie.md` §7)*
-id, utilisateur_id FK `ON DELETE CASCADE`, nature ENUM('reinitialisation','invitation'), jeton_hash CHAR(64) UNIQUE (SHA-256, jamais le jeton), cree_le, expire_le (1 heure ; 7 jours pour une invitation), utilise_le NULL, annule_le NULL, ip VARBINARY(16) NULL. Index (utilisateur_id, nature, cree_le). Un seul jeton actif par compte et par nature. Purge > 30 jours (tâche `core.jetons.purger`) ; l'anonymisation d'un compte annule ses jetons.
+### `jetons_reinitialisation`
+*Créée par `core/0024_jetons_reinitialisation` (CORE-43, `docs/specifications/mot-de-passe-oublie.md` §7, ADR 0044).*
+id, utilisateur_id FK `ON DELETE CASCADE`, nature ENUM('reinitialisation','invitation') (la seconde sert à CORE-44), jeton_hash CHAR(64) UNIQUE (SHA-256, jamais le jeton), cree_le, expire_le (1 heure ; 7 jours pour une invitation), utilise_le NULL, annule_le NULL, ip VARBINARY(16) NULL (adresse de la demande, même format que `tentatives_connexion`). Index (utilisateur_id, nature, cree_le). Invariants : un seul jeton actif par compte et par nature (en créer un annule les précédents) ; usage unique par `UPDATE … WHERE utilise_le IS NULL AND annule_le IS NULL AND expire_le > UTC_TIMESTAMP()` (une ligne attendue) ; un mot de passe provisoire attribué, une désactivation ou une anonymisation annulent les jetons du compte. Purge des lignes de plus de 30 jours (tâche `core.jetons.purger`).
 
 ### `tentatives_connexion`
-*Créée par `core/0003_sessions_connexions` (phase 3).*
-id, identifiant VARCHAR(50) (minuscules), ip VARBINARY(16), reussie TINYINT(1), le DATETIME. Index (identifiant, le) et (ip, le). Purge > 30 jours (tâche planifiée, phase 4). Phase 61 (prévue) : colonne `nature` ENUM('connexion','reinitialisation') DEFAULT 'connexion', pour compter à part les demandes de lien.
+*Créée par `core/0003_sessions_connexions` (phase 3) ; colonne `nature` ajoutée par `core/0024` (CORE-43).*
+id, identifiant VARCHAR(50) (minuscules ; vide pour une demande de lien, la saisie n'est pas conservée), ip VARBINARY(16), reussie TINYINT(1), nature ENUM('connexion','reinitialisation') DEFAULT 'connexion', le DATETIME. Index (identifiant, le), (ip, le) et (nature, ip, le). Les demandes de lien (`reinitialisation`) sont comptées à part : elles ne bloquent jamais la connexion, et les échecs de connexion ne bloquent pas les demandes de lien. Purge > 30 jours (tâche planifiée, phase 4).
 
 ### `jetons_api` *(évolution)*
 id, utilisateur_id FK, libelle, jeton_hash CHAR(64), dernier_usage_le, expire_le NULL, revoque_le NULL.
