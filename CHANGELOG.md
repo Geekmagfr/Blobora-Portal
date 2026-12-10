@@ -9,7 +9,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Identifiant ou adresse saisi : même réponse que le compte existe ou non ; un courriel part seulement pour un compte actif, non anonymisé, hors démo, avec une adresse. Lien valable **1 heure**, à usage unique, un seul actif par compte ; 3 liens par compte et 10 demandes par adresse IP et par heure, sans jamais bloquer la connexion.
 - Nouveau mot de passe : anciennes sessions fermées, accès aux applications connectées coupé, connexion directe, journal (`lien_mot_de_passe_envoye`, `mot_de_passe_reinitialise`) sans le jeton. Lien expiré, utilisé, annulé ou inconnu : même message (410).
 - **Alerte** par courriel à chaque changement de mot de passe (par lien, par la personne, mot de passe provisoire), sans lien ni mot de passe.
-- Le lien est effacé de `courriels_sortants` dès l'envoi (ou la retenue, l'abandon) ; pages en `no-store` et `no-referrer`. Désactivation, anonymisation et mot de passe provisoire annulent les liens.
+- Le lien est effacé de `courriels_sortants` dès l'envoi (ou la retenue, l'abandon) ; pages en `no-store` et `no-referrer` ; chemin masqué dans les logs du portail et ligne d'accès sans chemin dans les VirtualHost Apache fournis (aussi pour `/cron/…`). Désactivation, anonymisation et mot de passe provisoire annulent les liens.
 - Comptes : repère « Sans adresse de courriel ». Tâche quotidienne `core.jetons.purger` (liens de plus de 30 jours).
 - Migration `core/0024_jetons_reinitialisation` (table `jetons_reinitialisation`, `tentatives_connexion.nature`).
 - Aide : Mot de passe oublié (nouvel article), Changer son mot de passe, Utilisateurs, Courriels. Version : noyau 1.29.0.

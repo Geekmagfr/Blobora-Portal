@@ -992,6 +992,17 @@ final class Kernel
         return Response::redirection('/install', 302)->avecEntete('Cache-Control', 'no-store');
     }
 
+    /**
+     * Chemin d'une requête tel qu'il peut figurer dans un log : les jetons portés
+     * par le chemin (cron, lien « Mot de passe oublié ») sont masqués. Un lien de
+     * réinitialisation non consommé reste utilisable : il ne doit jamais être loggé
+     * (ACCEPTANCE_TESTS 4.11, CORE-43).
+     */
+    public static function cheminSansSecret(string $chemin): string
+    {
+        return (string) preg_replace('#^/(cron|mot-de-passe/nouveau)/.+#', '/$1/***', $chemin);
+    }
+
     private function reponseErreur(Request $requete, \Throwable $e): Response
     {
         $statut = $e instanceof HttpException ? $e->statut() : 500;
@@ -1002,8 +1013,7 @@ final class Kernel
             $this->logger()->error('Erreur {statut} sur {methode} {chemin} : {message}', [
                 'statut' => $statut,
                 'methode' => $requete->methode(),
-                // Le jeton de cron figure dans le chemin : jamais dans les logs (ACCEPTANCE_TESTS 4.11).
-                'chemin' => (string) preg_replace('#^/cron/.+#', '/cron/***', $requete->chemin()),
+                'chemin' => self::cheminSansSecret($requete->chemin()),
                 'message' => $e->getMessage(),
                 'exception' => $e,
             ]);
