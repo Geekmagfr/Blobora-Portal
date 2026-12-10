@@ -121,22 +121,33 @@ final class ReinitialisationMotDePasse
         $this->connexion->transaction(function () use ($utilisateur, $jeton, $ip): void {
             $this->jetons->creer($utilisateur->id, NatureJeton::Reinitialisation, $jeton->empreinte(), $ip);
             $this->journal->ecrire(null, GestionComptes::TYPE, 'lien_mot_de_passe_envoye', ['entite_id' => $utilisateur->id]);
-            $this->alertes->programmerLien($utilisateur, $this->adressePortail().self::CHEMIN_LIEN.$jeton->valeur);
+            $this->alertes->programmerLien($utilisateur, $this->adresseDuLien($jeton));
         });
         $this->logger->info('Lien « Mot de passe oublié » programmé pour le compte #{id}.', ['id' => $utilisateur->id]);
     }
 
-    /** Compte d'un lien encore valable, sans le consommer ; null pour tout lien inutilisable. */
-    public function compteDuLien(string $jeton): ?Utilisateur
+    /** Adresse complète d'un lien à usage unique, construite depuis `app.url` (jamais depuis l'en-tête Host). */
+    public function adresseDuLien(JetonUnique $jeton): string
+    {
+        return $this->adressePortail().self::CHEMIN_LIEN.$jeton->valeur;
+    }
+
+    /**
+     * Compte et nature d'un lien encore valable (réinitialisation ou invitation, CORE-44),
+     * sans le consommer ; null pour tout lien inutilisable.
+     *
+     * @return array{0: Utilisateur, 1: NatureJeton}|null
+     */
+    public function lienValable(string $jeton): ?array
     {
         $empreinte = JetonUnique::empreinteSiValide($jeton);
         $trouve = null === $empreinte ? null : $this->jetons->valide($empreinte);
-        if (null === $trouve || NatureJeton::Reinitialisation !== $trouve['nature']) {
+        if (null === $trouve) {
             return null;
         }
         $utilisateur = $this->utilisateurs->parId($trouve['utilisateur_id']);
 
-        return null !== $utilisateur && $utilisateur->actif && !$utilisateur->estAnonymise() ? $utilisateur : null;
+        return null !== $utilisateur && $utilisateur->actif && !$utilisateur->estAnonymise() ? [$utilisateur, $trouve['nature']] : null;
     }
 
     /**
@@ -144,6 +155,9 @@ final class ReinitialisationMotDePasse
      * transaction : jeton consommé, autres jetons annulés, mot de passe changé, toutes les
      * sessions fermées, journal, alerte, puis nouvelle session pour cet appareil. La fin
      * d'accès aux applications connectées suit la transaction.
+     *
+     * Une invitation (CORE-44, §5) suit le même chemin, mais le journal note
+     * `invitation_acceptee` et aucune alerte ne part : c'est le premier mot de passe.
      */
     public function reinitialiser(string $jeton, string $nouveau, string $confirmation, ?string $agent): ResultatReinitialisation
     {
@@ -157,33 +171,36 @@ final class ReinitialisationMotDePasse
         }
         $empreinteMotDePasse = password_hash($nouveau, PASSWORD_DEFAULT);
         try {
-            /** @var array{0: Utilisateur, 1: string, 2: \Blobora\Core\Domain\Securite\Session} $ouvert */
+            /** @var array{0: Utilisateur, 1: string, 2: \Blobora\Core\Domain\Securite\Session, 3: NatureJeton} $ouvert */
             $ouvert = $this->connexion->transaction(function () use ($empreinte, $empreinteMotDePasse, $agent): array {
                 $reclame = $this->jetons->reclamer($empreinte);
                 $utilisateur = null === $reclame ? null : $this->utilisateurs->parId($reclame['utilisateur_id']);
-                if (null === $reclame || NatureJeton::Reinitialisation !== $reclame['nature'] || null === $utilisateur || !$utilisateur->actif || $utilisateur->estAnonymise()) {
+                if (null === $reclame || null === $utilisateur || !$utilisateur->actif || $utilisateur->estAnonymise()) {
                     throw new OperationRefusee('core.mot_de_passe_oublie.lien_invalide');
                 }
+                $invitation = NatureJeton::Invitation === $reclame['nature'];
                 $this->jetons->annulerPourUtilisateur($utilisateur->id);
                 $this->utilisateurs->definirMotDePasse($utilisateur->id, $empreinteMotDePasse, false);
                 $this->sessions->revoquerPourUtilisateur($utilisateur->id);
-                $this->journal->ecrire($utilisateur, GestionComptes::TYPE, 'mot_de_passe_reinitialise', ['entite_id' => $utilisateur->id]);
-                $this->alertes->programmerAlerte($utilisateur, AlertesMotDePasse::PAR_LIEN);
+                $this->journal->ecrire($utilisateur, GestionComptes::TYPE, $invitation ? 'invitation_acceptee' : 'mot_de_passe_reinitialise', ['entite_id' => $utilisateur->id]);
+                if (!$invitation) {
+                    $this->alertes->programmerAlerte($utilisateur, AlertesMotDePasse::PAR_LIEN);
+                }
                 // Connexion directe sur cet appareil, comme une connexion réussie : session neuve.
                 $this->utilisateurs->noterConnexion($utilisateur->id);
                 [$jetonSession, $session] = $this->sessions->creer($utilisateur->id, $agent);
                 $this->journal->ecrire($utilisateur, GestionComptes::TYPE, 'connexion', ['entite_id' => $utilisateur->id]);
 
-                return [$utilisateur, $jetonSession, $session];
+                return [$utilisateur, $jetonSession, $session, $reclame['nature']];
             });
         } catch (OperationRefusee) {
             return ResultatReinitialisation::lienInvalide();
         }
-        [$utilisateur, $jetonSession, $session] = $ouvert;
-        $this->logger->info('Mot de passe réinitialisé par le lien pour {identifiant}.', ['identifiant' => $utilisateur->identifiant]);
+        [$utilisateur, $jetonSession, $session, $nature] = $ouvert;
+        $this->logger->info(NatureJeton::Invitation === $nature ? 'Invitation acceptée par {identifiant}.' : 'Mot de passe réinitialisé par le lien pour {identifiant}.', ['identifiant' => $utilisateur->identifiant]);
         $this->finAcces->couper($utilisateur->id);
 
-        return ResultatReinitialisation::reussie($this->utilisateurs->parId($utilisateur->id) ?? $utilisateur, $session, $jetonSession);
+        return ResultatReinitialisation::reussie($this->utilisateurs->parId($utilisateur->id) ?? $utilisateur, $session, $jetonSession, $nature);
     }
 
     private function adressePortail(): string

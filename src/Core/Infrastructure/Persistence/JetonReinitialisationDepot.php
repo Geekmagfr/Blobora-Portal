@@ -102,10 +102,49 @@ final class JetonReinitialisationDepot
         return $requete->rowCount();
     }
 
-    /** @return int lignes supprimées (créées depuis plus de $jours jours, adresse IP comprise) */
+    /**
+     * Invitations en attente (CORE-44) : la dernière invitation ni utilisée ni annulée de
+     * chaque compte, expirée ou non. Une nouvelle invitation annule la précédente : il y en
+     * a au plus une par compte.
+     *
+     * @return array<int, array{envoyee_le: \DateTimeImmutable, expiree: bool}> par identifiant de compte (dates en UTC)
+     */
+    public function invitationsEnAttente(?int $utilisateurId = null): array
+    {
+        $sql = "SELECT utilisateur_id, cree_le, expire_le <= UTC_TIMESTAMP() AS expiree FROM jetons_reinitialisation WHERE nature = 'invitation' AND utilise_le IS NULL AND annule_le IS NULL";
+        $parametres = [];
+        if (null !== $utilisateurId) {
+            $sql .= ' AND utilisateur_id = :utilisateur';
+            $parametres['utilisateur'] = $utilisateurId;
+        }
+        $requete = $this->connexion->pdo()->prepare($sql.' ORDER BY id');
+        $requete->execute($parametres);
+        $invitations = [];
+        foreach ($requete->fetchAll() as $ligne) {
+            if (\is_array($ligne)) {
+                $invitations[(int) $ligne['utilisateur_id']] = [
+                    'envoyee_le' => new \DateTimeImmutable((string) $ligne['cree_le'], new \DateTimeZone('UTC')),
+                    'expiree' => (bool) $ligne['expiree'],
+                ];
+            }
+        }
+
+        return $invitations;
+    }
+
+    /**
+     * Supprime les jetons créés depuis plus de $jours jours. Une invitation encore en attente
+     * (ni utilisée ni annulée, même expirée) est gardée pour que l'écran Comptes la signale et
+     * propose de la renvoyer ; son adresse IP est tout de même effacée.
+     *
+     * @return int lignes supprimées
+     */
     public function purger(int $jours = 30): int
     {
-        $requete = $this->connexion->pdo()->prepare('DELETE FROM jetons_reinitialisation WHERE cree_le < UTC_TIMESTAMP() - INTERVAL :jours DAY');
+        $enAttente = "nature = 'invitation' AND utilise_le IS NULL AND annule_le IS NULL";
+        $this->connexion->pdo()->prepare('UPDATE jetons_reinitialisation SET ip = NULL WHERE ip IS NOT NULL AND cree_le < UTC_TIMESTAMP() - INTERVAL :jours DAY AND '.$enAttente)
+            ->execute(['jours' => $jours]);
+        $requete = $this->connexion->pdo()->prepare('DELETE FROM jetons_reinitialisation WHERE cree_le < UTC_TIMESTAMP() - INTERVAL :jours DAY AND NOT ('.$enAttente.')');
         $requete->execute(['jours' => $jours]);
 
         return $requete->rowCount();

@@ -11,7 +11,8 @@ use Blobora\Core\Kernel\Traducteur;
 
 /**
  * Courriels du « Mot de passe oublié » (CORE-43, mot-de-passe-oublie.md §3.3 et §4) :
- * le lien à usage unique, et l'alerte envoyée à chaque changement de mot de passe.
+ * le lien à usage unique, l'invitation d'un nouveau compte (CORE-44, §5), et l'alerte
+ * envoyée à chaque changement de mot de passe.
  *
  * Programmés par la boîte d'envoi, **dans la transaction** du changement. L'alerte ne
  * contient ni lien (un courriel d'alerte avec un lien ressemble à de l'hameçonnage)
@@ -23,6 +24,9 @@ final class AlertesMotDePasse
     public const ORIGINE_LIEN = 'core.mot_de_passe.lien';
 
     public const ORIGINE_ALERTE = 'core.mot_de_passe.alerte';
+
+    /** Origine du courriel d'invitation (CORE-44) : son lien est aussi effacé après l'envoi. */
+    public const ORIGINE_INVITATION = 'core.compte.invitation';
 
     /** Changement fait à l'aide du lien reçu par courriel. */
     public const PAR_LIEN = 'lien';
@@ -52,6 +56,26 @@ final class AlertesMotDePasse
             $utilisateur->email,
             $this->traducteur->t('core.mot_de_passe_oublie.courriel.sujet', ['portail' => $portail]),
             $this->traducteur->t('core.mot_de_passe_oublie.courriel.texte', [
+                'nom' => $utilisateur->nomAffiche,
+                'identifiant' => $utilisateur->identifiant,
+                'portail' => $portail,
+                'lien' => $adresseLien,
+            ]),
+        ), $utilisateur->estDemo);
+    }
+
+    /** Invitation « Votre compte sur … » : identifiant et lien valable 7 jours (CORE-44). */
+    public function programmerInvitation(Utilisateur $utilisateur, string $adresseLien): bool
+    {
+        if (null === $utilisateur->email || '' === $utilisateur->email) {
+            return false;
+        }
+        $portail = $this->nomPortail();
+
+        return $this->courriels->programmer(self::ORIGINE_INVITATION, new Courriel(
+            $utilisateur->email,
+            $this->traducteur->t('core.invitations.courriel.sujet', ['portail' => $portail]),
+            $this->traducteur->t('core.invitations.courriel.texte', [
                 'nom' => $utilisateur->nomAffiche,
                 'identifiant' => $utilisateur->identifiant,
                 'portail' => $portail,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Service;
 
+use Blobora\Core\Domain\Securite\NatureJeton;
 use Blobora\Core\Domain\Securite\Session;
 use Blobora\Core\Domain\Securite\Utilisateur;
 
@@ -17,12 +18,13 @@ final class ResultatReinitialisation
         public readonly ?string $jeton,
         public readonly array $erreurs,
         public readonly bool $lienInvalide,
+        public readonly ?NatureJeton $nature = null,
     ) {
     }
 
-    public static function reussie(Utilisateur $utilisateur, Session $session, string $jeton): self
+    public static function reussie(Utilisateur $utilisateur, Session $session, string $jeton, NatureJeton $nature = NatureJeton::Reinitialisation): self
     {
-        return new self($utilisateur, $session, $jeton, [], false);
+        return new self($utilisateur, $session, $jeton, [], false, $nature);
     }
 
     /** @param array<string, string> $erreurs */
