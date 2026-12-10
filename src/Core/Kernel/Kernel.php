@@ -62,6 +62,7 @@ use Blobora\Core\Infrastructure\Persistence\CatalogueDepot;
 use Blobora\Core\Infrastructure\Persistence\ChampDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\EtatModulesDepot;
+use Blobora\Core\Infrastructure\Persistence\JetonReinitialisationDepot;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
 use Blobora\Core\Infrastructure\Persistence\Migrateur;
@@ -115,6 +116,7 @@ use Blobora\Core\Taches\EnvoiEvenements;
 use Blobora\Core\Taches\Maintenance;
 use Blobora\Core\Taches\Planificateur;
 use Blobora\Core\Taches\PurgeCorbeille;
+use Blobora\Core\Taches\PurgeJetons;
 use Blobora\Core\Taches\PurgeSessions;
 use Blobora\Core\Taches\PurgeTentatives;
 use Blobora\Core\Taches\VerificationVersionsTache;
@@ -423,7 +425,7 @@ final class Kernel
         });
         $c->definir(Planificateur::class, static fn (Container $c): Planificateur => new Planificateur(
             $c->get(Connexion::class),
-            [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
+            [new PurgeSessions($c->get(Connexion::class)), new PurgeTentatives($c->get(TentativeDepot::class)), new PurgeJetons($c->get(JetonReinitialisationDepot::class)), new PurgeCorbeille($c->get(GestionCorbeille::class)),
                 new Maintenance($c->get(GestionMaintenance::class)), new EnvoiEvenements($c->get(EvenementsDiffuses::class)), new EnvoiCourriels($c->get(Courriels::class)),
                 new VerificationVersionsTache($c->get(VerificationVersions::class)), new EntretienMisesAJour($c->get(MisesAJour::class)), ...$registre->taches($c)],
             $c->get(LoggerInterface::class),

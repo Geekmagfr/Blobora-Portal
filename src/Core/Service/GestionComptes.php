@@ -8,6 +8,7 @@ use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Identite\GroupeDepot;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JetonReinitialisationDepot;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Infrastructure\Persistence\SessionDepot;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
@@ -19,7 +20,8 @@ use Psr\Log\LoggerInterface;
  *
  * - Le dernier administrateur actif ne peut être ni rétrogradé, ni désactivé, ni anonymisé.
  * - Un administrateur ne peut ni se désactiver ni s'anonymiser lui-même.
- * - Désactiver, anonymiser, imposer un mot de passe provisoire : toutes les sessions du compte sont fermées.
+ * - Désactiver, anonymiser, imposer un mot de passe provisoire : toutes les sessions du compte sont fermées
+ *   et ses liens « Mot de passe oublié » encore valables annulés (CORE-43).
  * - Suppression = anonymisation : aucune ligne n'est effacée.
  * - Chaque opération est journalisée dans la même transaction ; nom, e-mail et
  *   identifiant sont des données personnelles : leur changement est noté sans les valeurs.
@@ -38,6 +40,8 @@ final class GestionComptes
         private readonly LoggerInterface $logger,
         private readonly FinAcces $finAcces,
         private readonly GroupeDepot $groupes,
+        private readonly JetonReinitialisationDepot $jetons,
+        private readonly AlertesMotDePasse $alertes,
     ) {
     }
 
@@ -130,6 +134,7 @@ final class GestionComptes
         $this->connexion->transaction(function () use ($cible, $auteur): void {
             $this->utilisateurs->definirActif($cible->id, false);
             $this->sessions->revoquerPourUtilisateur($cible->id);
+            $this->jetons->annulerPourUtilisateur($cible->id);
             $groupes = $this->groupes->retirerDeTous($cible->id);
             $this->journal->ecrire($auteur, self::TYPE, 'desactivation', ['entite_id' => $cible->id, 'contexte' => ['groupes_quittes' => $groupes]]);
         });
@@ -169,7 +174,11 @@ final class GestionComptes
         $this->connexion->transaction(function () use ($cible, $saisie, $auteur): void {
             $this->utilisateurs->definirMotDePasse($cible->id, password_hash(self::texteBrut($saisie, 'mot_de_passe'), PASSWORD_DEFAULT), true);
             $this->sessions->revoquerPourUtilisateur($cible->id);
+            // Un lien « Mot de passe oublié » encore valable est annulé (mot-de-passe-oublie.md §5).
+            $this->jetons->annulerPourUtilisateur($cible->id);
             $this->journal->ecrire($auteur, self::TYPE, 'mot_de_passe_provisoire', ['entite_id' => $cible->id]);
+            // Alerte sans le mot de passe (mot-de-passe-oublie.md §4).
+            $this->alertes->programmerAlerte($cible, AlertesMotDePasse::PAR_PROVISOIRE);
         });
         $this->logger->info('Mot de passe provisoire défini pour {identifiant} par {auteur}.', ['identifiant' => $cible->identifiant, 'auteur' => $auteur->identifiant]);
         $this->finAcces->couper($cible->id);
@@ -204,6 +213,7 @@ final class GestionComptes
         $this->connexion->transaction(function () use ($cible, $auteur): void {
             $this->utilisateurs->anonymiser($cible->id);
             $this->sessions->revoquerPourUtilisateur($cible->id);
+            $this->jetons->annulerPourUtilisateur($cible->id);
             $this->groupes->retirerDeTous($cible->id);
             $this->journal->ecrire($auteur, self::TYPE, 'anonymisation', ['entite_id' => $cible->id]);
         });

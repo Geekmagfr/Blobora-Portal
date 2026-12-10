@@ -39,6 +39,23 @@ final class UtilisateurDepot
         return \is_array($ligne) ? [self::hydrater($ligne), (string) $ligne['mot_de_passe_hash']] : null;
     }
 
+    /**
+     * « Mot de passe oublié » (mot-de-passe-oublie.md §3.2) : d'abord un identifiant identique (même
+     * règle que la connexion), sinon une adresse de courriel, sans tenir compte des majuscules.
+     */
+    public function parIdentifiantOuEmail(string $saisie): ?Utilisateur
+    {
+        $trouve = $this->avecEmpreinte($saisie);
+        if (null !== $trouve) {
+            return $trouve[0];
+        }
+        $requete = $this->connexion->pdo()->prepare('SELECT '.self::COLONNES.' FROM utilisateurs WHERE LOWER(email) = :email AND anonymise_le IS NULL');
+        $requete->execute(['email' => mb_strtolower($saisie)]);
+        $ligne = $requete->fetch();
+
+        return \is_array($ligne) ? self::hydrater($ligne) : null;
+    }
+
     public function empreinte(int $id): ?string
     {
         $requete = $this->connexion->pdo()->prepare('SELECT mot_de_passe_hash FROM utilisateurs WHERE id = :id');

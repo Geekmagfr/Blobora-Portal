@@ -30,6 +30,14 @@ final class Courriels
 
     public const PURGE_JOURS = 30;
 
+    /**
+     * Origines dont le courriel porte un lien à usage unique (ADR 0044) : le lien est effacé
+     * du texte conservé dès que le courriel est envoyé, abandonné ou retenu.
+     */
+    public const ORIGINES_A_LIEN_UNIQUE = ['core.mot_de_passe.lien', 'core.compte.invitation'];
+
+    public const LIEN_RETIRE = '[lien retiré après envoi]';
+
     private bool $aEnvoyer = false;
 
     public function __construct(
@@ -68,6 +76,27 @@ final class Courriels
         $this->aEnvoyer = true;
 
         return true;
+    }
+
+    /**
+     * Lien à usage unique retiré du texte conservé (mot-de-passe-oublie.md §3.3, §6) : la boîte
+     * d'envoi garde les messages 30 jours, un lien de connexion n'y reste pas lisible.
+     *
+     * @param array<string, mixed> $ligne
+     */
+    private function effacerLienUnique(int $id, array $ligne): void
+    {
+        if (!\in_array($ligne['origine'] ?? null, self::ORIGINES_A_LIEN_UNIQUE, true)) {
+            return;
+        }
+        $this->connexion->pdo()->prepare('UPDATE courriels_sortants SET corps = :corps WHERE id = :id')
+            ->execute(['id' => $id, 'corps' => self::sansLienUnique((string) $ligne['corps'])]);
+    }
+
+    /** Texte d'un courriel sans ses liens « /mot-de-passe/nouveau/{jeton} ». */
+    public static function sansLienUnique(string $texte): string
+    {
+        return (string) preg_replace('#\S*/mot-de-passe/nouveau/\S+#u', self::LIEN_RETIRE, $texte);
     }
 
     /** Des courriels ont été programmés pendant cette requête (envoi après la réponse). */
@@ -120,6 +149,7 @@ final class Courriels
             if (ModeEffet::Bloque === $mode || (ModeEffet::Simule === $mode && null === $controle)) {
                 $this->connexion->pdo()->prepare("UPDATE courriels_sortants SET statut = 'retenu', derniere_erreur = :raison WHERE id = :id")
                     ->execute(['id' => $id, 'raison' => 'retenu : environnement '.$this->garde->environnement()->value.(ModeEffet::Simule === $mode ? ' sans adresse de contrôle' : '')]);
+                $this->effacerLienUnique($id, $ligne);
                 ++$bilan['retenus'];
                 $this->logger->info('Courriel n° {id} ({origine}) retenu : environnement {environnement}.', ['id' => $id, 'origine' => $ligne['origine'], 'environnement' => $this->garde->environnement()->value]);
                 continue;
@@ -135,6 +165,7 @@ final class Courriels
             }
             if (null === $erreur) {
                 $this->connexion->pdo()->prepare("UPDATE courriels_sortants SET statut = 'envoye', tentatives = tentatives + 1, envoye_le = UTC_TIMESTAMP(), derniere_erreur = NULL WHERE id = :id")->execute(['id' => $id]);
+                $this->effacerLienUnique($id, $ligne);
                 ++$bilan['envoyes'];
                 continue;
             }
@@ -143,6 +174,9 @@ final class Courriels
             $this->connexion->pdo()->prepare(
                 'UPDATE courriels_sortants SET tentatives = tentatives + 1, derniere_erreur = :erreur, statut = :statut, prochain_essai = UTC_TIMESTAMP() + INTERVAL :attente SECOND WHERE id = :id',
             )->execute(['id' => $id, 'erreur' => mb_substr($erreur, 0, 255), 'statut' => $abandon ? 'abandonne' : 'attente', 'attente' => $attente]);
+            if ($abandon) {
+                $this->effacerLienUnique($id, $ligne);
+            }
             ++$bilan[$abandon ? 'abandons' : 'echecs'];
             // Jamais l'adresse ni le texte dans les journaux techniques : l'origine et l'identifiant suffisent.
             $this->logger->warning('Courriel n° {id} ({origine}) : {erreur}{abandon}', ['id' => $id, 'origine' => $ligne['origine'], 'erreur' => $erreur, 'abandon' => $abandon ? ' — abandonné' : '']);

@@ -31,4 +31,13 @@ final class Utilisateur
     {
         return null !== $this->anonymiseLe;
     }
+
+    /**
+     * Le compte peut-il recevoir un lien « Mot de passe oublié » (mot-de-passe-oublie.md §3.2) ?
+     * Actif, non anonymisé, hors démonstration, avec une adresse de courriel ; administrateurs compris.
+     */
+    public function peutRecevoirUnLien(): bool
+    {
+        return $this->actif && !$this->estAnonymise() && !$this->estDemo && null !== $this->email && '' !== $this->email;
+    }
 }
