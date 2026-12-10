@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 44/61 · **Statut :** en cours (jalon 13) · **Version :** noyau 1.29.0  
+**Progression :** 45/61 · **Statut :** en cours · **Version :** noyau 1.30.0  
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -12,8 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-- ◐ **CORE-44** Invitations des nouveaux comptes — `core-44-invitations` · mineure suivante · jalon 13 · ex-phase 62 · *Dépend de : CORE-43 ☑*
-  Choix « invitation » ou « mot de passe provisoire », courriel valable 7 jours, **Renvoyer l'invitation** dans Comptes, aide. Critère : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse. Spéc. §5.
+Aucune tâche du noyau en cours.
 
 ## Planifiées
 
@@ -104,4 +103,5 @@ Détail de chaque phase : `docs/historique/ROADMAP-jusqu-a-1.26.md` ; critères 
 - ☑ **CORE-45** Spécification de la Gestion du catalogue, ADR 0045–0047 — phase 63 · jalon 14
 - ☑ **CORE-46** Modules réservés à certains environnements, revue Blobora, versions retirées — phase 64 · 1.26.0 · jalon 14
 - ☑ **CORE-43** Mot de passe oublié : lien à usage unique par courriel, alerte à chaque changement, connexion directe — 1.29.0 · ADR 0044 · jalon 13 · ex-phase 61 (validé sur le VPS le 10/12/2026)
+- ☑ **CORE-44** Invitations des nouveaux comptes : lien de 7 jours, état et **Renvoyer l'invitation** dans Comptes — 1.30.0 · ADR 0044 · jalon 13 · ex-phase 62
 - ☑ **CORE-53** Profils d'application connectée fournis par les modules, création d'une application proposée par un module — 1.28.0 · ADR 0049 (validé sur le VPS le 10/12/2026)

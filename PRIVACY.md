@@ -26,7 +26,7 @@ Les modèles sont à adapter : ils ne remplacent pas l'avis d'un conseil juridiq
 
 ### Les comptes utilisateurs (bénévoles et responsables)
 
-Identifiant, nom affiché, e-mail facultatif, mot de passe **haché** (jamais lisible), rôle, dates de connexion. Les adresses IP ne servent qu'à bloquer les essais de mot de passe et les demandes de lien « Mot de passe oublié » répétés, et sont effacées après 30 jours. Un lien « Mot de passe oublié » n'est conservé que sous forme d'empreinte, avec l'adresse IP de la demande, 30 jours au plus ; le lien est effacé de la boîte d'envoi dès que le courriel est parti. Chaque changement de mot de passe envoie une alerte (date et heure, sans lien ni mot de passe) à l'adresse du compte.
+Identifiant, nom affiché, e-mail facultatif, mot de passe **haché** (jamais lisible), rôle, dates de connexion. Les adresses IP ne servent qu'à bloquer les essais de mot de passe et les demandes de lien « Mot de passe oublié » répétés, et sont effacées après 30 jours. Un lien « Mot de passe oublié » n'est conservé que sous forme d'empreinte, avec l'adresse IP de la demande, 30 jours au plus ; le lien est effacé de la boîte d'envoi dès que le courriel est parti. Chaque changement de mot de passe envoie une alerte (date et heure, sans lien ni mot de passe) à l'adresse du compte. Quand un administrateur crée un compte par **invitation**, la personne reçoit son identifiant et un lien valable 7 jours ; tant qu'elle ne l'a pas utilisé, le portail garde l'empreinte du lien et sa date (sans adresse IP), pour que l'administrateur voie que l'invitation attend.
 
 ### Applications connectées (Nextcloud…)
 
