@@ -28,7 +28,7 @@ final class PurgeJetons implements TacheInterface
 
     public function icone(): string
     {
-        return '🔑';
+        return '🔗';
     }
 
     public function intervalle(): int

@@ -38,6 +38,7 @@ use Blobora\Core\Http\Controller\MiseAJourController;
 use Blobora\Core\Http\Controller\MisesAJourController;
 use Blobora\Core\Http\Controller\ModulesController;
 use Blobora\Core\Http\Controller\MotDePasseController;
+use Blobora\Core\Http\Controller\MotDePasseOublieController;
 use Blobora\Core\Http\Controller\ParametresController;
 use Blobora\Core\Http\Controller\PwaController;
 use Blobora\Core\Http\Controller\RechercheController;
@@ -555,6 +556,12 @@ final class Kernel
             $r->post('/deconnexion', [ConnexionController::class, 'deconnecter'], ['nom' => 'core.deconnexion', 'permission' => PermissionsNoyau::COMPTE_PERSONNEL]);
             $r->get('/mot-de-passe', [MotDePasseController::class, 'formulaire'], ['nom' => 'core.mot_de_passe', 'permission' => PermissionsNoyau::COMPTE_PERSONNEL]);
             $r->post('/mot-de-passe', [MotDePasseController::class, 'changer'], ['nom' => 'core.mot_de_passe.changer', 'permission' => PermissionsNoyau::COMPTE_PERSONNEL]);
+            // Mot de passe oublié (CORE-43) : pages publiques, 404 quand la fonction est indisponible. Tout jeton mal
+            // formé (lien tronqué par une messagerie) mène au même message « lien plus valable ».
+            $r->get('/mot-de-passe/oublie', [MotDePasseOublieController::class, 'formulaire'], ['nom' => 'core.mot_de_passe_oublie', 'public' => true]);
+            $r->post('/mot-de-passe/oublie', [MotDePasseOublieController::class, 'demander'], ['nom' => 'core.mot_de_passe_oublie.demander', 'public' => true]);
+            $r->get('/mot-de-passe/nouveau/{jeton:[^/]{1,200}}', [MotDePasseOublieController::class, 'lien'], ['nom' => 'core.mot_de_passe_oublie.lien', 'public' => true]);
+            $r->post('/mot-de-passe/nouveau/{jeton:[^/]{1,200}}', [MotDePasseOublieController::class, 'enregistrer'], ['nom' => 'core.mot_de_passe_oublie.enregistrer', 'public' => true]);
 
             // Réauthentification dans l'écran lui-même : fonctionne même si la mise à jour crée les tables de session.
             $r->get('/mise-a-jour', [MiseAJourController::class, 'afficher'], ['nom' => 'core.mise_a_jour', 'public' => true]);

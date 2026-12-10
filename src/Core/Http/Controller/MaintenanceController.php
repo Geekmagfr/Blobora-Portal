@@ -28,6 +28,7 @@ use Blobora\Core\Service\Maintenance\GestionOrphelins;
 use Blobora\Core\Service\MiseAJour\MisesAJour;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\Reauthentification;
+use Blobora\Core\Service\ReinitialisationMotDePasse;
 use Blobora\Core\Service\VerificationVersions;
 use Blobora\Core\Taches\Planificateur;
 
@@ -57,6 +58,7 @@ final class MaintenanceController extends ControleurAbstrait
         private readonly GardeEnvironnement $garde,
         private readonly GestionEnvironnement $environnement,
         private readonly CatalogueDepot $catalogue,
+        private readonly ReinitialisationMotDePasse $reinitialisation,
     ) {
     }
 
@@ -81,6 +83,8 @@ final class MaintenanceController extends ControleurAbstrait
                 'fichiers' => $occupation['fichiers'],
                 'octets' => $occupation['octets'],
                 'libre' => false === $libre ? null : (int) $libre,
+                // Pourquoi « Mot de passe oublié ? » est masqué sur la page de connexion (CORE-43).
+                'oubli_indisponible' => $this->reinitialisation->raisonIndisponible(),
             ],
             'controles' => $this->maintenance->etat(),
             'orphelins' => $orphelins,

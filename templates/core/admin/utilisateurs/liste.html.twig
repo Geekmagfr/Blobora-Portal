@@ -20,6 +20,10 @@
                 {% elseif compte.doitChangerMotDePasse %}
                     <span class="pastille pastille--info">{{ t('core.utilisateurs.etats.provisoire') }}</span>
                 {% endif %}
+                {% if compte.actif and not compte.estAnonymise and not compte.email %}
+                    {# Ne pourra pas recevoir de lien « Mot de passe oublié » (CORE-43). #}
+                    <span class="pastille pastille--neutre" title="{{ t('core.utilisateurs.etats.sans_adresse_aide') }}"><span aria-hidden="true">✉̸</span> {{ t('core.utilisateurs.etats.sans_adresse') }}</span>
+                {% endif %}
             </a>
         </li>
     {% endfor %}
