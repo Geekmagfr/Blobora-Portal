@@ -1,0 +1,27 @@
+{
+  "schema_version": "blobora.security-report/1.0",
+  "report_id": "018f5c2e-7a11-7c31-a95e-4e31b6d38b23",
+  "project_id": "blobora-portal",
+  "report_type": "sbom",
+  "subject": {
+    "repository": "https://github.com/Geekmagfr/Blobora-Portal",
+    "ref": "refs/heads/main",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "generated_at": "2026-12-08T12:00:00Z",
+  "producer": {
+    "name": "fixture",
+    "version": "0.1"
+  },
+  "scope": {
+    "included": [],
+    "excluded": [],
+    "completeness": "unknown"
+  },
+  "payload_format": "cyclonedx-json",
+  "payload_version": "2.3",
+  "payload": {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.6"
+  }
+}

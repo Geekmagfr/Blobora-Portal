@@ -1,6 +1,6 @@
 # CURRENT_SPRINT.md — Tâches actives
 
-**Sprint ouvert le :** 05/12/2026 · **Objectif :** finaliser la connexion unique à BookStack (CORE-53 et WIK-03 en revue), puis clore le jalon 13 (mot de passe oublié, invitations), le module Gestion du catalogue (jalon 14) et la spécification ID-34.
+**Sprint ouvert le :** 05/12/2026 · **Objectif :** connexion unique à BookStack livrée (CORE-53, WIK-03) ; clore le jalon 13 (mot de passe oublié, invitations), le module Gestion du catalogue (jalon 14) et la spécification ID-34.
 
 **Règles**
 - 3 à 6 tâches. Une tâche n'entre ici qu'avec ses fichiers prévus et ses critères « fini quand ».
@@ -58,17 +58,6 @@ Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0
 - [ ] Publication d'une version (GitHub et SFTP) avec vérification et reprise après coupure (AUTO pour la logique, poste local pour le réel)
 - [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
 - [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
-
-## WIK-03 — Connexion unique à BookStack · ◐
-Branche `wik-03-connexion-unique` · module 1.1.0 · *Dépend de : WIK-02 ☑, CORE-53 ◐* (PR empilées) · **priorité**  
-Spéc. `modules/wiki/SPECIFICATION.md` §4
-
-**Fichiers prévus**
-- Profil `wiki.bookstack` dans `src/Modules/Wiki/` ; bouton **Créer la connexion unique** ; bloc `.env` BookStack (OIDC, `ALLOWED_IFRAME_HOSTS`, `AUTH_AUTO_INITIATE`, groupes) ; état de l'application dans les réglages ; aide ; `MODULE.md` ; `CHANGELOG.md` ; tests
-
-**Fini quand**
-- [ ] L'application créée porte le profil `wiki.bookstack` et l'origine « module Wiki » ; groupes en liste de noms (AUTO)
-- [ ] VPS : un membre ouvre `/wiki` et se retrouve connecté à BookStack dans le cadre avec ses rôles ; un compte désactivé ne peut plus s'y connecter (VPS)
 
 ---
 

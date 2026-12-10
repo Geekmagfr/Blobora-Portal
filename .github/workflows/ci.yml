@@ -168,6 +168,14 @@ jobs:
       - name: Droits SQL du test « journal en ajout seul » (création d'un compte restreint)
         run: mysql -h 127.0.0.1 -uroot -pracine -e "GRANT CREATE USER ON *.* TO 'portail'@'%'; GRANT ALL PRIVILEGES ON portail_test.* TO 'portail'@'%' WITH GRANT OPTION;"
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Installer le validateur JSON Schema épinglé
+        run: python -m pip install --disable-pip-version-check 'jsonschema==4.23.0'
+      - name: Valider les contrats et fixtures SBOM SEC-02.1
+        run: python3 tests/test_security_contracts.py
+
       - run: composer validate --strict
       - run: composer install --no-interaction --no-progress
       - name: Audit de sécurité des dépendances
