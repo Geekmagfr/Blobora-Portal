@@ -120,6 +120,7 @@ final class CloudController
 
     /**
      * @param array<string, mixed> $donnees
+     *
      * @return array{commandId: string, baseRevision: int, type: string, value?: int|float}|null
      */
     private function normaliserCommande(array $donnees, string $sessionId): ?array
