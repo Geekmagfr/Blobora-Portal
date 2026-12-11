@@ -1,6 +1,6 @@
 # ROADMAP.md — Roadmap maître de Blobora
 
-**Version du noyau :** 1.35.0 · **Mise à jour :** 11/12/2026
+**Version du noyau :** 1.36.0 · **Mise à jour :** 11/12/2026
 Vue d'ensemble seulement. Le détail des tâches est dans la roadmap de chaque composant ; les tâches actives dans `CURRENT_SPRINT.md` ; les idées dans `IDEES.md`. Historique complet des phases 0 à 66 et correspondance phase → identifiant : `docs/historique/`. Règles de travail : `CLAUDE.md`.
 
 Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
@@ -18,7 +18,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Messagerie** | [`modules/messagerie/`](modules/messagerie/ROADMAP.md) | `src/Modules/Messagerie/` | `MSG` | Stable | 3/3 |
 | **Aide** | [`modules/aide/`](modules/aide/ROADMAP.md) | `src/Modules/Aide/` | `AID` | Stable, lots 2 et 3 à placer | 1/3 |
 | **Vestiaire des enfants** | [`modules/vestiaire_enfants/`](modules/vestiaire_enfants/ROADMAP.md) | `src/Modules/Vestiaire_enfants/` | `VDE` | Stable | 2/2 |
-| **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | En cours (GIT-01) | 0/3 |
+| **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | 0.3.0, consultation en lecture seule ; GIT-02 planifiée | 1/3 |
 | **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/Catalogue_blobora/` (à créer) | `CTL` | En cours (jalon 14) | 0/2 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.1.0, WIK-04 à placer | 3/4 |

@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### GIT-01C — Consultation des dépôts Git dans le portail (noyau 1.36.0, Gestion Git 0.3.0)
+- Nouvel espace **Gestion Git**, réservé aux administrateurs et aux environnements hors production : page **Dépôts** (dépôts déclarés et leur disponibilité), page d'un dépôt avec les onglets **État**, **Branches**, **Historique** et **Modifications**, et page **Diagnostic** (validité de la configuration serveur, code de chaque dépôt indisponible). Tout est en lecture seule.
+- Le service `AccesGit` revérifie `git.consulter` ou `git.diagnostiquer` avant tout lancement de Git, même appelé hors d'une route : un refus ne lance aucun processus.
+- Verrou applicatif par dépôt (`var/git/verrous/`, hors du dépôt et de la racine Web) : les lectures se croisent sans s'attendre ; une opération exclusive (GIT-02) les fait attendre, puis renoncer après 3 secondes (`OPERATION_TIMEOUT`, raison `repository_locked`).
+- Journal : chaque consultation, chaque diagnostic et chaque refus (type `git.depot`), avec l'acteur, l'identifiant de requête, l'opération, le dépôt, l'environnement, le résultat, le code d'erreur et la durée ; jamais de chemin, de commande, de sortie ni de contenu du dépôt.
+- Une configuration absente ou invalide n'empêche plus l'affichage : les pages le signalent et le diagnostic en donne la raison, sans chemin.
+- Aide : « Consulter un dépôt Git », « Diagnostiquer la configuration Git » ; présentation du module mise à jour.
+- Version : noyau 1.36.0, Gestion Git 0.3.0.
+
 ### CORE-63 — Nouvelle clé de signature du catalogue (noyau 1.35.0)
 - La phrase secrète de la clé du catalogue (empreinte 3791 2DB0 CF9B 8EBD 10D0 8707 5337 E79E) est perdue : une nouvelle paire Ed25519 la remplace. `noyau.json` livre la nouvelle clé publique, empreinte **FC75 E868 47DB 17B9 2187 20CE 1EB5 E3A3**.
 - **À faire sur chaque portail installé en 1.34.1 ou avant** : il refuse désormais le catalogue officiel (signature inconnue). Une mise à jour par remplacement des fichiers (archive 1.35.0, ou `git pull` puis `./deploy.sh`) lui apporte la nouvelle clé ; les mises à jour automatiques reprennent ensuite.
