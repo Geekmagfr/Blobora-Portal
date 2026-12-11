@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CORE-63 — Nouvelle clé de signature du catalogue (noyau 1.35.0)
+- La phrase secrète de la clé du catalogue (empreinte 3791 2DB0 CF9B 8EBD 10D0 8707 5337 E79E) est perdue : une nouvelle paire Ed25519 la remplace. `noyau.json` livre la nouvelle clé publique, empreinte **FC75 E868 47DB 17B9 2187 20CE 1EB5 E3A3**.
+- **À faire sur chaque portail installé en 1.34.1 ou avant** : il refuse désormais le catalogue officiel (signature inconnue). Une mise à jour par remplacement des fichiers (archive 1.35.0, ou `git pull` puis `./deploy.sh`) lui apporte la nouvelle clé ; les mises à jour automatiques reprennent ensuite.
+- L'ancienne clé privée est retirée du serveur maître et n'est plus utilisée. La clé de revue des modules (`cle_revue`) ne change pas.
+- Aide « Catalogue des versions » : nouvelle empreinte et consigne de mise à jour.
+- Version : noyau 1.35.0.
+
 - **CLD-04 en cours** : API Portal du simulateur synthétique multi-appareils selon J2-02 ; aucune donnée véhicule réelle. PR et CI à suivre.
 - **CLD-03 livré** (Portal PR #144, commit `a845c0f`) : UI commune intégrée au Mode Autoradio ; CI PHP et revue visuelle locale Safari réussies le 11/12/2026.
 

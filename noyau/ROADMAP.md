@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 46/62 · **Statut :** en cours · **Version :** noyau 1.34.1
+**Progression :** 47/63 · **Statut :** en cours · **Version :** noyau 1.35.0
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -58,6 +58,7 @@ Aucune tâche du noyau planifiée.
 
 ## Livrées
 
+- ☑ **CORE-63** Nouvelle clé de signature du catalogue : phrase secrète de l'ancienne clé perdue, nouvelle clé publique dans `noyau.json`, mise à jour manuelle des portails 1.34.1 et antérieurs — 1.35.0
 - ☑ **CORE-62** Qualités des tiers fournies par les modules : champ `qualites_tiers` du manifeste, le noyau ne garde que partenaire et fournisseur (touche aussi STK, ADH) — 1.33.0 · ADR 0055 · migration `core/0025`
 Détail de chaque phase : `docs/historique/ROADMAP-jusqu-a-1.26.md` ; critères : `ACCEPTANCE_TESTS.md`.
 

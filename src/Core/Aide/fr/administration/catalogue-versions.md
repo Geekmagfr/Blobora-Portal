@@ -333,7 +333,7 @@ Elle repose sur une **paire de clés Ed25519** :
 | Clé | Rôle | Où elle vit |
 |---|---|---|
 | **Clé privée** | **signe** le catalogue | **sur le poste du mainteneur uniquement**, dans `~/.blobora/catalogue-cle-privee.json`, chiffrée par une phrase secrète, plus une sauvegarde hors ligne |
-| **Clé publique** | **vérifie** la signature | sur **chaque serveur client** : elle est livrée dans `src/Core/noyau.json` (champ `cle_publique`) depuis la version 1.17 ; empreinte du projet : **3791 2DB0 CF9B 8EBD 10D0 8707 5337 E79E** |
+| **Clé publique** | **vérifie** la signature | sur **chaque serveur client** : elle est livrée dans `src/Core/noyau.json` (champ `cle_publique`) depuis la version 1.17 ; empreinte du projet depuis la version 1.35.0 : **FC75 E868 47DB 17B9 2187 20CE 1EB5 E3A3** (de 1.17 à 1.34.1 : 3791 2DB0 CF9B 8EBD 10D0 8707 5337 E79E, clé retirée) |
 
 ::: attention
 La clé privée ne va **jamais** sur le serveur maître, ni dans GitHub (dépôt, secrets de GitHub Actions), ni dans un courriel ou une messagerie. Quiconque la possède, avec sa phrase secrète, peut annoncer une fausse version à tous les serveurs clients.
@@ -407,6 +407,7 @@ gh release upload v1.18.0 catalogue.json catalogue.json.sig --clobber
 - **Fichier ou phrase secrète perdus** : vous ne pouvez plus signer. Créez une nouvelle paire (`php bin/catalogue cles --remplacer`) et publiez la nouvelle clé publique dans `noyau.json`, avec une nouvelle version du portail.
   - Les serveurs clients déjà installés ne connaissent que l'ancienne clé : ils refuseront le nouveau catalogue jusqu'à leur mise à jour par remplacement des fichiers.
   - Annoncez-le aux utilisateurs de Blobora.
+  - C'est arrivé le 11 décembre 2026 (phrase secrète perdue) : un portail en version 1.34.1 ou antérieure ne reconnaît plus le catalogue officiel. Mettez-le à jour une fois par remplacement des fichiers (archive `blobora-1.35.0.zip` ou plus récente, ou `git pull` suivi de `./deploy.sh`) ; il retrouve ensuite les mises à jour automatiques.
 - **Clé volée**, ou phrase secrète découverte : même démarche, **au plus vite**. La date d'expiration et le numéro de séquence limitent ce que l'on peut faire avec d'anciens catalogues. En revanche, un catalogue nouvellement signé avec la clé volée serait accepté jusqu'au changement de clé.
 
 ## Questions fréquentes

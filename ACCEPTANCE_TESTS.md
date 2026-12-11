@@ -586,6 +586,15 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-44.6 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
 | CORE-44.7 | VPS : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse — validé par Eric le 10/12/2026 | VPS |
 
+## CORE-63 — Nouvelle clé de signature du catalogue
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-63.1 | `noyau.json` livre la nouvelle clé publique ; `php bin/catalogue empreinte` affiche FC75 E868 47DB 17B9 2187 20CE 1EB5 E3A3 (`CleCatalogueTest`) | AUTO |
+| CORE-63.2 | Un catalogue signé avec la nouvelle clé privée est vérifié avec la clé de `noyau.json` (`bin/catalogue verifier`) | MANUEL |
+| CORE-63.3 | Aide et CHANGELOG donnent la nouvelle empreinte et la consigne de mise à jour manuelle des portails 1.34.1 et antérieurs | MANUEL |
+| CORE-63.4 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
+
 ## CORE-62 — Qualités des tiers fournies par les modules (ADR 0055)
 
 | # | Critère | Vérif. |

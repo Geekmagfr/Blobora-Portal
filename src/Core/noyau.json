@@ -1,6 +1,6 @@
 {
     "id": "core",
-    "version": "1.34.1",
+    "version": "1.35.0",
     "nom": "core.module.nom",
     "description": "core.module.description",
     "icone": "icone.svg",
@@ -19,7 +19,7 @@
         "https://blobora.geekmag.fr/catalogue.json",
         "https://github.com/Geekmagfr/Blobora-Portal/releases/latest/download/catalogue.json"
     ],
-    "cle_publique": "g858+bbY0pBYo4yorP7Tecw8+Tr/iyUh1lwBkKUUN9c=",
+    "cle_publique": "wiuLsaoaHD+CLqly+nEA7mTbMSNsPl5+mm4LmKmcQ1o=",
     "cle_revue": "pDldGhRSjreAr38LPHCCZH4af2Z/0s24aQeRISKQdlo=",
     "composants": [
         {
