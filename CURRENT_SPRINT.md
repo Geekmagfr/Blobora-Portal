@@ -50,6 +50,7 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 ## GIT-01 — Adaptateur Portal en lecture seule · ◐
 Branche `git-01-adaptateur-lecture` · module `git` · noyau `>=1.26 <2` · *Dépend de : Blobora Git Core G0–G2 (Local Manager), G4 (contrat Portal), CORE-46 ☑*
 Spécification `modules/git/SPECIFICATION.md` · ADR 0045 · contrat `docs/GIT-CORE-CONTRACT.md` du dépôt Local Manager
+Tranches : ☑ GIT-01A socle (PR #95) · ☑ GIT-01B exécuteur et lectures (`git-01b-executeur-lecture`) · ☐ GIT-01C interface, permissions, audit, verrous
 
 **Fichiers prévus**
 - `src/Modules/Git/` : manifeste, module, permissions, service d'exécution Git, résolveur de configuration et chemins, contrôleur(s), gabarits et traductions

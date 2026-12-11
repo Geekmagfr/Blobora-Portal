@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### GIT-01B — Exécuteur Git et opérations de lecture (noyau 1.34.0, Gestion Git 0.2.0)
+- Le module **Gestion Git** sait désormais consulter, côté serveur, les dépôts déclarés : `repository.list`, `repository.inspect`, `branch.list`, `history.list` et `diff.summary` du contrat Blobora Git Core v1 (service `ConsultationGit`). Aucune page n'est encore proposée : l'interface, les permissions vérifiées à chaque action, le journal et les verrous arrivent avec GIT-01C.
+- Exécution sans shell : `proc_open` avec un tableau d'arguments issus d'une table blanche par opération ; entrée standard fermée ; sorties lues sans blocage et plafonnées ; délai strict, surveillé jusqu'à la fin du processus même s'il a fermé ses sorties ; processus tué au-delà (`OPERATION_TIMEOUT`, `OUTPUT_LIMIT_EXCEEDED`).
+- Environnement reconstruit de zéro (aucune variable du portail transmise) ; configuration système et globale de Git ignorées ; pager, hooks, fsmonitor, verrous facultatifs, maintenance automatique et protocoles réseau désactivés ; `--no-ext-diff`, `--no-textconv`, `--no-show-signature`. Les filtres de contenu (`filter.<nom>.clean`, `smudge`, `process`) du dépôt, y compris dans un fichier inclus, sont vidés avant chaque lecture ; un nom de filtre impossible à neutraliser fait refuser la lecture. Des tests vérifient qu'un `core.fsmonitor`, un `core.pager`, un `diff.external`, un filtre ou un hook piégés dans le dépôt ne lancent rien.
+- Requêtes et réponses conformes à l'enveloppe v1 ; codes d'erreur stables ; aucun chemin absolu, commande, sortie brute ni contenu de diff dans les réponses. Les noms de branches et de fichiers, auteurs et messages sont traités comme des données non fiables (UTF-8 vérifié, caractères de contrôle retirés, longueur bornée) ; l'adresse électronique des auteurs n'est pas reprise.
+- Configuration : option par dépôt `accept_foreign_owner` (booléen, faux par défaut) quand le compte PHP n'est pas propriétaire du dépôt ; sinon Git refuse le dépôt (« dubious ownership »). Git 2.32 ou plus récent requis.
+- Version : noyau 1.34.0, Gestion Git 0.2.0.
+
 ### CLD-03 — UI commune dans le Mode Autoradio (Cloud 0.2.0)
 - Réutilise les styles et la structure sémantique livrés par Launcher LCH-03 dans le Mode Autoradio de Portal.
 - Affiche clairement l'état non connecté du véhicule et garde vitesse, carburant et ouvrants indisponibles sans source autorisée.

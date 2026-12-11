@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.2.0",
+        "date": "2026-12-11",
+        "notes": "GIT-01B : exécuteur Git sans shell (délai, sorties plafonnées, environnement minimal, configuration du dépôt neutralisée) et opérations de lecture du contrat Git Core v1 : liste des dépôts, inspection, branches, historique et résumé des différences. Interface à venir (GIT-01C)."
+    },
+    {
         "version": "0.1.0",
         "date": "2026-12-08",
         "notes": "GIT-01A : socle sécurisé du module Gestion Git, configuration d'exploitation hors racine Web, racines et dépôts explicitement autorisés, validation des chemins et limites d'exécution."

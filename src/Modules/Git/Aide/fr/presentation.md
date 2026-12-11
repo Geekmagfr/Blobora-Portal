@@ -10,13 +10,15 @@ Le module **Gestion Git** prépare les opérations d'administration des dépôts
 
 ## État actuel
 
-Cette première tranche pose uniquement le socle de sécurité et de configuration. **Aucune opération Git n'est encore proposée dans l'interface** : les fonctions de consultation et de gestion arriveront dans les tâches suivantes.
+Le socle de sécurité, la configuration et les opérations de consultation (état d'un dépôt, branches, historique, résumé des modifications) sont prêts côté serveur. **Aucune page n'est encore proposée dans l'interface** : elle arrivera dans la tâche suivante.
 
 Le module ne fonctionne que dans les environnements de développement, de qualification, de recette et de préproduction. Il est volontairement indisponible en production.
 
 ## Configuration d'exploitation
 
 L'administrateur système déclare les dépôts autorisés dans un fichier PHP situé hors de la racine Web et non modifiable par le compte du serveur Web. La variable d'environnement `BLOBORA_GIT_CONFIG` indique le chemin absolu de ce fichier.
+
+Git 2.32 ou plus récent est nécessaire. Si le compte du serveur Web n'est pas propriétaire d'un dépôt, Git le refuse par prudence : confiez le dépôt à ce compte ou, si vous faites confiance à sa configuration, ajoutez `accept_foreign_owner => true` à sa déclaration.
 
 Les dépôts sont identifiés par des identifiants logiques. Le navigateur ne fournit jamais de chemin, de binaire, d'argument ou de nom de dépôt distant.
 

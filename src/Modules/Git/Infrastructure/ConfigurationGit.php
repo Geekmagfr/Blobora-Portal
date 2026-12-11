@@ -16,12 +16,14 @@ final class ConfigurationGit
      * @param list<string> $racinesAutorisees
      * @param array<string, string> $depots id logique => chemin canonique
      * @param array{timeout_seconds: int, max_stdout_bytes: int, max_stderr_bytes: int, max_history_entries: int, max_diff_files: int} $execution
+     * @param list<string> $proprietairesAcceptes ids des dépôts dont le propriétaire système peut différer du compte PHP
      */
     private function __construct(
         private readonly string $binaireGit,
         private readonly array $racinesAutorisees,
         private readonly array $depots,
         private readonly array $execution,
+        private readonly array $proprietairesAcceptes = [],
     ) {
     }
 
@@ -92,6 +94,7 @@ final class ConfigurationGit
             throw new \InvalidArgumentException('repositories doit être une table d’identifiants logiques.');
         }
         $depotsValides = [];
+        $proprietairesAcceptes = [];
         foreach ($depots as $id => $entree) {
             if (!\is_string($id) || 1 !== preg_match('/^[a-z][a-z0-9_-]{1,63}$/', $id)
                 || !\is_array($entree) || !\is_string($entree['path'] ?? null)) {
@@ -114,6 +117,13 @@ final class ConfigurationGit
                 }
             }
             $depotsValides[$id] = $reel;
+            $accepte = $entree['accept_foreign_owner'] ?? false;
+            if (!\is_bool($accepte)) {
+                throw new \InvalidArgumentException('accept_foreign_owner doit être un booléen.');
+            }
+            if ($accepte) {
+                $proprietairesAcceptes[] = $id;
+            }
         }
 
         $limites = $valeurs['execution'] ?? [];
@@ -128,7 +138,7 @@ final class ConfigurationGit
             'max_diff_files' => self::limite($limites, 'max_diff_files', 100, 1, 500),
         ];
 
-        return new self($binaireReel, $racinesReelles, $depotsValides, $execution);
+        return new self($binaireReel, $racinesReelles, $depotsValides, $execution, $proprietairesAcceptes);
     }
 
     public function binaireGit(): string
@@ -151,6 +161,18 @@ final class ConfigurationGit
     public function cheminDepot(string $id): string
     {
         return $this->depots[$id] ?? throw new \InvalidArgumentException('Dépôt inconnu.');
+    }
+
+    /**
+     * L'exploitant a-t-il accepté que ce dépôt appartienne à un autre compte système ?
+     *
+     * Git refuse par défaut un dépôt dont le propriétaire diffère de l'utilisateur
+     * du processus (« dubious ownership »), parce que la configuration d'un tel
+     * dépôt peut lancer des programmes. Cette acceptation est explicite, par dépôt.
+     */
+    public function accepteAutreProprietaire(string $id): bool
+    {
+        return \in_array($id, $this->proprietairesAcceptes, true);
     }
 
     /** @return array{timeout_seconds: int, max_stdout_bytes: int, max_stderr_bytes: int, max_history_entries: int, max_diff_files: int} */
