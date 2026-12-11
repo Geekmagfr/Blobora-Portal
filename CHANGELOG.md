@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+- **CLD-04 en cours** : API Portal du simulateur synthétique multi-appareils selon J2-02 ; aucune donnée véhicule réelle. PR et CI à suivre.
+- **CLD-03 livré** (Portal PR #144, commit `a845c0f`) : UI commune intégrée au Mode Autoradio ; CI PHP et revue visuelle locale Safari réussies le 11/12/2026.
+
+
 ### Correctif — Construction des archives avec un dossier de module sans manifeste (noyau 1.34.1)
 - `bin/construire-archive` écarte, avec un avertissement, un dossier de `src/Modules/` qui n'a pas de `module.json` : il n'a pas d'archive et ne reste pas dans celle du noyau. Le dossier `src/Modules/Securite/` (persistance SEC-02.2, manifeste prévu avec SEC-02.3) faisait échouer la publication de `v1.33.0` et `v1.34.0` (« Securite/module.json sans id ni version »).
 - Le chargeur de modules, `bin/console modules:verifier`, le générateur du catalogue et `bin/essai-mise-a-jour` ne partent que de `Module.php` ou de `module.json` : ils ignoraient déjà ce dossier.
