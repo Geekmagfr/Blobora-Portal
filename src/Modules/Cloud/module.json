@@ -1,0 +1,19 @@
+{
+    "id": "cloud",
+    "version": "0.1.0",
+    "nom": "cloud.module.nom",
+    "description": "cloud.module.description",
+    "icone": "icone.svg",
+    "auteur": {
+        "nom": "Eric Fourchon",
+        "url": "https://geekmag.fr"
+    },
+    "licence": "AGPL-3.0-or-later",
+    "noyau": ">=1.30 <2",
+    "contrat": 1,
+    "liens": {
+        "depot": "https://github.com/Geekmagfr/Blobora-Portal",
+        "documentation": "https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md",
+        "signaler": "https://github.com/Geekmagfr/Blobora-Automotive/issues"
+    }
+}

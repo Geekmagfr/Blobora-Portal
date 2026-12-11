@@ -14,6 +14,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Journal : `invitation_envoyee` (l'administrateur), `invitation_acceptee` (le compte). La purge des liens garde une invitation en attente (sans son adresse IP).
 - Aide : Gérer les comptes, Courriels. Version : noyau 1.30.0.
 
+### CLD-02 — Première maquette Blobora Auto Cloud (noyau 1.31.0, Cloud 0.1.0)
+- Nouveau module officiel **Auto Cloud** (`cloud`) intégré à la navigation de Portal, avec accès par `cloud.acceder` contrôlé côté serveur et accordé à Contributeur et aux rôles supérieurs.
+- Page privée **Hello World**, bouton **Mode Autoradio** plein écran et retour au portail ; repli dans une boîte de dialogue si le navigateur refuse l'API plein écran.
+- Icône autoradio, traductions françaises, aide contextuelle et spécification de périmètre livrées avec le module.
+- Aucun compte Cloud distinct, rôle véhicule, donnée véhicule, stockage ou API n'est ajouté.
+
 ### CORE-43 — Mot de passe oublié (noyau 1.29.0, ADR 0044)
 - **Mot de passe oublié ?** sur la page de connexion, quand les courriels sont actifs, l'adresse du portail (`app.url`) connue et, en production, le portail en HTTPS ; sinon la page répond 404 et la page de connexion renvoie vers un administrateur. **Maintenance › Informations** dit si la fonction est proposée et pourquoi.
 - Identifiant ou adresse saisi : même réponse que le compte existe ou non ; un courriel part seulement pour un compte actif, non anonymisé, hors démo, avec une adresse. Lien valable **1 heure**, à usage unique, un seul actif par compte ; 3 liens par compte et 10 demandes par adresse IP et par heure, sans jamais bloquer la connexion.

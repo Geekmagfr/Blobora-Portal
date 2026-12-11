@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('cloud.module.nom') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<section class="cloud-page" aria-labelledby="cloud-titre">
+    <p class="cloud-page__sur-titre">{{ t('cloud.accueil.sur_titre') }}</p>
+    <h1 id="cloud-titre">{{ t('cloud.module.nom') }}</h1>
+    <div class="cloud-carte">
+        <div class="cloud-carte__marque" aria-hidden="true">
+            <svg viewBox="0 0 64 64" focusable="false"><path d="M16 20h32v24H16z"/><path d="M21 25h22v14H21z"/><circle cx="48" cy="26" r="2"/><circle cx="48" cy="32" r="2"/><circle cx="48" cy="38" r="2"/></svg>
+        </div>
+        <p class="cloud-carte__salut">{{ t('cloud.accueil.hello') }}</p>
+        <p>{{ t('cloud.accueil.description') }}</p>
+        <button class="bouton cloud-bouton" type="button" data-cloud-ouvrir>
+            <span aria-hidden="true">▣</span> {{ t('cloud.accueil.mode_autoradio') }}
+        </button>
+    </div>
+</section>
+
+<dialog class="cloud-autoradio" aria-labelledby="cloud-autoradio-titre" data-cloud-dialog>
+    <div class="cloud-autoradio__cadre">
+        <p class="cloud-autoradio__marque">{{ t('cloud.module.nom') }}</p>
+        <h2 id="cloud-autoradio-titre">{{ t('cloud.accueil.hello') }}</h2>
+        <button class="bouton cloud-bouton cloud-bouton--retour" type="button" data-cloud-fermer>
+            <span aria-hidden="true">↩</span> {{ t('cloud.accueil.retour_portail') }}
+        </button>
+    </div>
+</dialog>
+
+<style nonce="{{ csp_nonce }}">
+    .cloud-page { max-width: 62rem; margin-inline: auto; padding: clamp(1.5rem, 5vw, 4rem) 1rem; }
+    .cloud-page__sur-titre, .cloud-autoradio__marque { color: #557568; font-size: .82rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .cloud-page h1 { margin-block: .35rem 1.5rem; font-size: clamp(2rem, 5vw, 3.2rem); }
+    .cloud-carte { display: grid; justify-items: start; gap: .75rem; max-width: 34rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid #d5e0dc; border-radius: 1.25rem; background: linear-gradient(135deg, #fff, #f1f7f4); box-shadow: 0 1rem 2.5rem #14392a12; }
+    .cloud-carte__marque { display: grid; width: 3.75rem; aspect-ratio: 1; place-items: center; border-radius: 1rem; background: #19372c; }
+    .cloud-carte__marque svg { width: 2.7rem; fill: #d7f0e2; stroke: #d7f0e2; stroke-width: 1.2; }
+    .cloud-carte__salut { margin: .25rem 0 0; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; }
+    .cloud-bouton { min-height: 3rem; margin-top: .5rem; }
+    .cloud-autoradio { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; color: #f3f8f5; background: #101916; }
+    .cloud-autoradio::backdrop { background: #101916; }
+    .cloud-autoradio__cadre { display: grid; min-height: 100%; align-content: center; justify-items: center; gap: 1.25rem; padding: 2rem; text-align: center; }
+    .cloud-autoradio__marque { color: #a9c5b7; }
+    .cloud-autoradio h2 { margin: 0; font-size: clamp(3rem, 10vw, 7rem); letter-spacing: -.04em; }
+    .cloud-bouton--retour { font-size: 1.1rem; }
+    @media (prefers-reduced-motion: no-preference) { .cloud-carte { animation: cloud-entree .45s ease-out both; } @keyframes cloud-entree { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } } }
+</style>
+<script nonce="{{ csp_nonce }}">
+    (() => {
+        const dialog = document.querySelector('[data-cloud-dialog]');
+        const ouvrir = document.querySelector('[data-cloud-ouvrir]');
+        const fermer = document.querySelector('[data-cloud-fermer]');
+        if (!(dialog instanceof HTMLDialogElement) || !(ouvrir instanceof HTMLButtonElement) || !(fermer instanceof HTMLButtonElement)) return;
+
+        ouvrir.addEventListener('click', async () => {
+            dialog.showModal();
+            try {
+                if (typeof dialog.requestFullscreen === 'function') await dialog.requestFullscreen();
+            } catch {
+                // La boîte de dialogue reste utilisable si le navigateur refuse le plein écran.
+            }
+            fermer.focus();
+        });
+
+        const retour = async () => {
+            if (document.fullscreenElement) {
+                try { await document.exitFullscreen(); } catch { /* La fermeture de la maquette reste prioritaire. */ }
+            }
+            if (dialog.open) dialog.close();
+            ouvrir.focus();
+        };
+
+        fermer.addEventListener('click', retour);
+        dialog.addEventListener('cancel', () => {
+            if (document.fullscreenElement) document.exitFullscreen();
+        });
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && dialog.open) dialog.close();
+            if (!dialog.open) ouvrir.focus();
+        });
+    })();
+</script>
+{% endblock %}

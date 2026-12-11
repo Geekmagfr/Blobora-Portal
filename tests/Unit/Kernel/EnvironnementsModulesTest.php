@@ -105,6 +105,7 @@ final class EnvironnementsModulesTest extends TestCase
             self::assertStringContainsString('cle_revue', implode(' ; ', $e->erreurs));
         }
         self::assertContains('catalogue_blobora', Manifeste::IDENTIFIANTS_RESERVES);
+        self::assertContains('cloud', Manifeste::IDENTIFIANTS_RESERVES);
     }
 
     public function testChampComposantsDuManifeste(): void
