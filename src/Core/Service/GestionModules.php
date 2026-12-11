@@ -27,6 +27,7 @@ final class GestionModules
         private readonly ParametreDepot $parametres,
         private readonly EtatModulesDepot $etats,
         private readonly Connexion $connexion,
+        private readonly QualitesTiers $qualitesTiers,
     ) {
     }
 
@@ -72,6 +73,8 @@ final class GestionModules
             $this->parametres->ecrire('modules.actifs', $demandes, $auteur);
             $this->etats->enregistrerChangements($nouveaux, $retires, $auteur);
         });
+        // Qualités des tiers des modules activés : créées tout de suite, pour Listes et Paramètres (ADR 0055).
+        $this->qualitesTiers->synchroniser($ids);
 
         return $nouveaux;
     }

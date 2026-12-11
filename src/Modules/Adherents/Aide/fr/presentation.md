@@ -15,7 +15,7 @@ Le module **Adhérents** suit les adhésions à l'association :
 
 ## Ce que le module ajoute
 
-L'espace **Adhérents**, l'action rapide **Adhérer**, une tuile et un « À faire » (adhésions à renouveler) sur l'accueil, et la page de réglages des **tarifs** en administration.
+L'espace **Adhérents**, l'action rapide **Adhérer**, une tuile et un « À faire » (adhésions à renouveler) sur l'accueil, et la page de réglages des **tarifs** en administration. Sur les fiches des tiers, il apporte les qualités *Adhérent* et *Bénévole*.
 
 ## Avant de l'activer
 

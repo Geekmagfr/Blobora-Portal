@@ -20,7 +20,7 @@ Le nom du portail (celui de votre association, de votre famille ou de votre orga
 ## Données et confidentialité
 
 - **Corbeille** : durée pendant laquelle une fiche supprimée peut être restaurée.
-- **Durées de conservation des personnes** : un tableau donne, pour chaque qualité (adhérent, emprunteur…), la durée pendant laquelle les coordonnées sont gardées après la dernière interaction. Passé ce délai, la personne est proposée à l'anonymisation.
+- **Durées de conservation des personnes** : un tableau donne, pour chaque qualité (partenaire, fournisseur, et celles des modules actifs), la durée pendant laquelle les coordonnées sont gardées après la dernière interaction. Passé ce délai, la personne est proposée à l'anonymisation.
 
 ## Connexion et exports
 

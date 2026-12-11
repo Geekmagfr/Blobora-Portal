@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.7.0",
+        "date": "2026-12-11",
+        "notes": "Apporte au portail les qualités de tiers adhérent et bénévole : elles ne sont proposées que lorsque le module est actif."
+    },
+    {
         "version": "1.6.0",
         "date": "2026-12-03",
         "notes": "Tout le module tient dans son propre dossier et peut être publié dans sa propre archive, signée par le projet."

@@ -77,9 +77,11 @@ Référentiel générique pour les listes administrables.
 
 *Créées par `core/0005_listes` (phase 5), qui livre aussi `core.qualite_tiers` ; les listes `stock.*` et leurs valeurs sont livrées par `stock/0002_valeurs_par_defaut`.*
 
-Colonnes effectives : `listes` (id, code UNIQUE, libelle, aide NULL, composant, systeme, ordre, cree_le) ; `listes_valeurs` (id, liste_id, code, libelle, couleur CHAR(7) NULL `#rrggbb`, ordre, actif, systeme, fusionne_dans_id NULL, **version**, is_demo, cree_le, modifie_le), UNIQUE (liste_id, code).
+Colonnes effectives : `listes` (id, code UNIQUE, libelle, aide NULL, composant, systeme, ordre, cree_le) ; `listes_valeurs` (id, liste_id, code, libelle, couleur CHAR(7) NULL `#rrggbb`, ordre, actif, systeme, **fournie_par_module** TINYINT(1) DEFAULT 0, fusionne_dans_id NULL, **version**, is_demo, cree_le, modifie_le), UNIQUE (liste_id, code).
 
-Règles (`GestionListes`, ADR 0017) : une valeur `systeme` se renomme mais ne se désactive, ne se supprime ni ne se fusionne ; une valeur utilisée (compté par les modules via `ReferencesListesInterface`) ou cible d'une fusion ne se supprime pas ; la fusion remplace les références dans la même transaction, désactive la valeur et renseigne `fusionne_dans_id` ; une valeur fusionnée ne se réactive pas.
+`fournie_par_module` (`core/0025`, CORE-62, ADR 0055) : qualité des tiers apportée par un module (`qualites_tiers` de son `module.json`). Elle n'est proposée que si un module actif la déclare ; elle reste sur les fiches qui la portent et compte pour la durée de conservation. Le noyau garde partenaire et fournisseur ; `core/0025` marque adhérent, bénévole, donateur, emprunteur et acquéreur, créés par `core/0005`. Le noyau crée les qualités déclarées manquantes, sans jamais modifier une valeur existante.
+
+Règles (`GestionListes`, ADR 0017) : une valeur `systeme` se renomme mais ne se désactive, ne se supprime ni ne se fusionne ; une valeur `fournie_par_module` ne se supprime pas (le module la recréerait) ; une valeur utilisée (compté par les modules via `ReferencesListesInterface`) ou cible d'une fusion ne se supprime pas ; la fusion remplace les références dans la même transaction, désactive la valeur et renseigne `fusionne_dans_id` ; une valeur fusionnée ne se réactive pas.
 
 Valeurs système livrées : `stock.etat/a_verifier` (état par défaut de l'ajout rapide, `stock/0013`), `stock.etat/hors_service`, `stock.destination/indeterminee`, `stock.mode_entree/confie`, `stock.type_sortie/vendu`, `stock.type_sortie/rendu_proprietaire`, `stock.unite/piece` (utilisées par la logique des phases 6 à 12).
 

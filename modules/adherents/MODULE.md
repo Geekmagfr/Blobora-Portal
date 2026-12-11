@@ -1,12 +1,12 @@
 # MODULE.md — Adhérents (`adherents`, préfixe ADH)
 
-**Version :** 1.6.0 · **Noyau :** >=1.18 <2 · **Dépend de :** `caisse` >=1.3 (ADR 0032) · **Code :** `src/Modules/Adherents/` · **Tables :** `adherents_*`
+**Version :** 1.7.0 · **Noyau :** >=1.33 <2 · **Dépend de :** `caisse` >=1.3 (ADR 0032) · **Code :** `src/Modules/Adherents/` · **Tables :** `adherents_*`
 Rôle : tarifs, adhésions et renouvellements, annuaire des membres consenti. Spéc. : `SPECIFICATION.md` (ce dossier, commune avec la Caisse).
 
 ## Expose au noyau (`Module.php`)
 - Espace « Adhérents » ; routes `/adherents`, `/annuaire`, réglages sous `/admin`.
 - Permissions `adherents.*` : voir, adherer, exporter, annuaire.voir, annuaire.gerer, configurer.
-- Implémente le contrat du noyau `AdhesionsInterface` (statut d'adhésion, lu par le Stock pour l'alerte de prêt) ; liaisons de la Caisse (`liaisonsCaisse()`) ; tuiles, « À faire », actions rapides, tâches planifiées, liens depuis la fiche Tiers ; vocabulaire associatif (« Bénévole », « Membre »).
+- Implémente le contrat du noyau `AdhesionsInterface` (statut d'adhésion, lu par le Stock pour l'alerte de prêt) ; liaisons de la Caisse (`liaisonsCaisse()`) ; tuiles, « À faire », actions rapides, tâches planifiées, liens depuis la fiche Tiers ; vocabulaire associatif (« Bénévole », « Membre ») ; qualités des tiers adhérent et bénévole (`qualites_tiers` du manifeste, ADR 0055), la première attribuée par `GestionTiers::ajouterQualite()` à chaque adhésion.
 
 ## Consomme
 - Du noyau : Policy, JournalWriter, TiersDepot / GestionTiers, ParametreDepot, courriels.

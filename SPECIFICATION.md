@@ -291,9 +291,11 @@ Lecteurs et bénévoles choisissent dans les listes sans les modifier.
 
 Un tiers est une **personne physique** ou une **organisation** (association, collectivité, entreprise, école, événement).
 
-Champs : type, nom, prénom (personne), e-mail, téléphone, adresse, **qualités** (liste de valeurs, plusieurs possibles ; valeurs initiales actuelles : adhérent, bénévole, donateur, emprunteur, acquéreur, partenaire, fournisseur), identifiant externe (pour un futur lien avec un outil d'adhésion), compte utilisateur lié (optionnel), notes, consentement et date de collecte, date d'anonymisation.
+Champs : type, nom, prénom (personne), e-mail, téléphone, adresse, **qualités** (liste de valeurs, plusieurs possibles ; voir ci-dessous), identifiant externe (pour un futur lien avec un outil d'adhésion), compte utilisateur lié (optionnel), notes, consentement et date de collecte, date d'anonymisation.
 
 Le noyau ne connaît aucun usage particulier du tiers : ce sont les **modules actifs** qui le référencent (clé étrangère vers `tiers`) et qui déclarent, par le contrat `LiensTiersInterface`, ce que sa fiche en montre et les engagements en cours qui retardent son anonymisation (§21). Avec le module Stock, par exemple : provenance d'une entrée, propriétaire d'un objet confié, emprunteur, demandeur d'une intervention, acquéreur, destinataire d'un don ou d'un transfert. Un module désactivé ne montre plus ses références, sans que les données disparaissent.
+
+**Qualités (CORE-62, décisions du 11/12/2026, ADR 0055) :** le noyau ne propose que des qualités neutres, **partenaire** et **fournisseur** ; chaque module actif ajoute les siennes (champ `qualites_tiers` de son manifeste) : Stock apporte emprunteur, acquéreur et donateur, Adhérents apporte adhérent et bénévole, Dons apportera donateur. Une qualité dont le module est désactivé n'est plus proposée à la saisie, mais elle reste sur les fiches qui la portent, figure dans l'export des données et compte toujours pour la durée de conservation (§21). L'administrateur peut renommer, désactiver ou fusionner une qualité apportée par un module, pas la supprimer ; il peut aussi créer les siennes.
 
 **Droits (décision du 20/11/2026) :** le **contributeur** (« bénévole » quand un module associatif est actif, §17 bis) consulte, recherche, crée et modifie les tiers (il accueille les personnes, par exemple à l'atelier) ; le **gestionnaire** peut en plus les **anonymiser** et les **exporter** ; le **lecteur** n'y a pas accès. Lier un compte à un tiers est réservé à l'administrateur (gestion des comptes).
 
