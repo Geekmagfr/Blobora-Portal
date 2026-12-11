@@ -61,3 +61,21 @@ Le manifeste déclare `environnements` avec les seules valeurs `preproduction`, 
 - [ ] Audit et verrouillage testés.
 - [ ] Les fixtures de requêtes/réponses restent conformes aux schémas Git Core v1.
 - [ ] `composer test`, `composer analyse`, `composer cs` passent.
+
+## 8. Opérations de lecture réalisées (GIT-01B)
+
+Service `ConsultationGit`. Toute requête passe par `RequeteGit` (champs du schéma v1 seulement ; champ inconnu → `INVALID_REQUEST`, version ≠ `1` → `UNSUPPORTED_CONTRACT_VERSION`, opération inconnue ou hors GIT-01 → `UNSUPPORTED_OPERATION`, sans lancer Git). Un `repository_id` absent de la configuration donne `REPOSITORY_NOT_FOUND` avant tout accès au disque.
+
+Options globales de chaque appel : `--no-pager --no-optional-locks` et `-c core.pager=cat core.fsmonitor=false core.hooksPath=/dev/null core.quotePath=false core.untrackedCache=false color.ui=false log.showSignature=false gc.auto=0 maintenance.auto=false protocol.allow=never`. Environnement complet : `PATH=/usr/bin:/bin`, `HOME` temporaire, `LC_ALL=C`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_TERMINAL_PROMPT=0`, `GIT_OPTIONAL_LOCKS=0`, `GIT_CEILING_DIRECTORIES` = dossier parent du dépôt. `-c safe.directory=<dépôt>` seulement si l'exploitant a posé `accept_foreign_owner`.
+
+| Opération | Arguments (table blanche) | Résultat |
+|---|---|---|
+| `repository.list` | aucun processus | `repositories[]` : `repository_id`, `available`, `error_code` |
+| `repository.inspect` | `status --porcelain=v2 --branch --untracked-files=normal --ignore-submodules=all -z` | `branch`, `head`, `detached`, `upstream`, `ahead`, `behind`, `worktree` (`clean`/`dirty`), `changes` (`staged`, `unstaged`, `untracked`, `conflicted`) |
+| `branch.list` | `for-each-ref --count=501 --sort=refname --format=… refs/heads/` | `branches[]` : `name`, `head`, `upstream`, `current` ; `truncated` (au-delà de 500 → `warning`) |
+| `history.list` | `rev-parse --verify --quiet HEAD^{commit}` puis `log --no-color --no-decorate --no-show-signature --max-count=N+1 --format=… HEAD --` | `commits[]` : `hash`, `short_hash`, `author` (nom seul, sans adresse), `date` (ISO 8601), `subject` ; `has_more`. N = `limit` (défaut 20) borné par `max_history_entries` |
+| `diff.summary` | `diff --numstat -z --no-renames --no-ext-diff --no-textconv --no-color --ignore-submodules=all HEAD --` | `base` (`HEAD`, ou `null` sans commit), `files[]` : `path`, `added`, `deleted`, `binary` ; `totals` ; `truncated` (au-delà de `max_diff_files` → `warning`). Fichiers suivis seulement, aucun contenu |
+
+Toute donnée textuelle issue de Git passe par `TexteGit` (UTF-8 vérifié, caractères de contrôle retirés, 255 caractères pour un nom, 1 024 pour un chemin, 500 pour un message). Un échec de Git ne renvoie jamais sa sortie : « dubious ownership » → `GIT_OPERATION_FAILED` avec `details.reason = repository_owner_mismatch`, « not a git repository » → `REPOSITORY_NOT_GIT`, autre cas → `GIT_OPERATION_FAILED` avec le code de sortie.
+
+La forme des résultats ci-dessus n'est pas encore décrite dans le contrat Git Core (dépôt Local Manager), qui ne donne que l'exemple de `repository.inspect` : elle est à y reporter pour que les deux adaptateurs restent alignés.
