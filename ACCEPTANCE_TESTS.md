@@ -20,6 +20,16 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 
 ---
 
+## CLD-03 — UI commune dans le Mode Autoradio · ☑
+
+- [x] Le Mode Autoradio reprend les classes/styles communs LCH-03 et conserve une interface tactile/clavier (AUTO / revue navigateur).
+- [x] Ouverture plein écran à la demande, bouton Retour Portal et repli utilisable si le navigateur refuse le plein écran (AUTO).
+- [x] Vitesse, carburant et ouvrants restent indisponibles ; aucun accès direct à une API ou donnée véhicule (AUTO / DOC).
+- [x] Styles chargés depuis une feuille de même origine ; scripts/styles inline conservent leur nonce CSP (AUTO).
+- [x] CI Portal verte sur la PR #144 ; revue Safari locale du 11/12/2026 : zone Cloud et retour souris/clavier vérifiés (VPS/local). Aucun essai tactile sur téléphone ni autoradio réel n'est revendiqué.
+
+PR #144 fusionnée : [CLD-03 — UI commune dans le Mode Autoradio](https://github.com/Geekmagfr/Blobora-Portal/pull/144), commit `a845c0f`.
+
 ## Jalon 1 — Le portail et le stock existent
 
 ### CORE-01 (phase 1) — Socle technique (`phase-01-socle`)

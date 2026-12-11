@@ -1,6 +1,6 @@
 # Spécification Portal — Blobora Auto Cloud
 
-**Version :** 0.2 · **Tâches :** CLD-02 et CLD-03 · **Source fonctionnelle :** `Blobora-Automotive/docs/components/cloud/README.md` §1 et §3, Jalon Cloud 1 ; `Blobora-Automotive/apps/launcher/ui/`.
+**Version :** 0.3 · **Tâches :** CLD-02 à CLD-04 · **Source fonctionnelle :** `Blobora-Automotive/docs/components/cloud/README.md` §1 et §3, Jalon Cloud 1 ; `Blobora-Automotive/apps/launcher/ui/`.
 
 ## Périmètre livré par CLD-02
 
@@ -19,3 +19,15 @@ Cette permission ne donne accès à aucune donnée véhicule. CLD-02 ne crée pa
 ## Limites
 
 CLD-03 intègre les styles et composants sémantiques communs du Launcher dans le dialogue Mode Autoradio. Les widgets véhicule restent indisponibles, sans valeur fictive ni requête vers une source véhicule. L'accès aux véhicules et leur isolation, le simulateur et les données simulées appartiennent aux jalons suivants. Le plein écran dépend du navigateur ; la boîte de dialogue native reste utilisable si son API est refusée.
+
+## CLD-04 — Simulateur en ligne
+
+- Le compte Portal connecté crée une session synthétique ; un autre appareil du même compte ouvre les liens Contrôle et Mode Autoradio.
+- Les routes JSON sont de même origine sous `/cloud/api/v1/`, utilisent la session Portal et exigent `cloud.acceder` et le jeton CSRF pour les mutations.
+- La session appartient au compte créateur. Son identifiant est un identifiant opaque, pas un secret d'accès ; propriétaire et permission sont vérifiés à chaque requête. Une session absente, expirée ou appartenant à un autre compte répond de façon privée sans révéler son existence.
+- Le serveur ne stocke que les états synthétiques `speedKph`, `rpm`, `fuelPercent` avec origine `SIMULATED`. Aucune connexion au Data Hub, à un véhicule ou au matériel n'existe.
+- Les commandes `setSpeed`, `setRpm` et `reset` sont validées strictement, bornées, limitées à 4 KiB et 10/s par session. Elles portent un UUID `commandId` et une révision attendue ; le rejeu retourne le résultat initial et une révision périmée retourne 409.
+- La session expire après 15 minutes sans activité et au plus tard après quatre heures. Le Mode Autoradio interroge un snapshot au plus une fois par seconde quand il est visible ; réponse privée en `no-store`, arrêt en arrière-plan.
+- Les réponses utilisent l'enveloppe d'erreur v1. Le client ne réessaie une commande ambiguë qu'avec le même UUID.
+
+Le contrat normatif reste [simulator-control v1](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/contracts/simulator-control/v1/README.md). CLD-04 est une démonstration ; elle ne constitue ni une télémétrie live ni une télécommande du véhicule.

@@ -1,6 +1,6 @@
 # CURRENT_SPRINT.md — Tâches actives
 
-**Sprint ouvert le :** 05/12/2026 · **Objectif :** connexion unique à BookStack livrée (CORE-53, WIK-03) ; clore le jalon 13 (mot de passe oublié, invitations), le module Gestion du catalogue (jalon 14), la spécification ID-34 et démarrer CLD-03 dans Portal.
+**Sprint ouvert le :** 05/12/2026 · **Objectif :** connexion unique à BookStack livrée (CORE-53, WIK-03) ; clore le jalon 13 (mot de passe oublié, invitations), le module Gestion du catalogue (jalon 14), la spécification ID-34 et livrer CLD-04, le simulateur Cloud multi-appareils.
 
 **Règles**
 - 3 à 6 tâches. Une tâche n'entre ici qu'avec ses fichiers prévus et ses critères « fini quand ».
@@ -68,18 +68,21 @@ Tranches : ☑ GIT-01A socle (PR #95) · ☑ GIT-01B exécuteur et lectures (`gi
 - [ ] `composer test`, `composer analyse`, `composer cs` verts (AUTO)
 - [ ] Relecture de l'interface et du parcours dans un Portal local (VPS / environnement local)
 
-## CLD-03 — UI commune dans le Mode Autoradio · ◐
-Branche `cld-03-cloud-ui` · module Cloud 0.2.0 · *Dépend de : LCH-03 ☑, CLD-02 ☑*
-Spéc. `modules/cloud/SPECIFICATION.md` · sources UI `Blobora-Automotive/apps/launcher/ui/`
+## CLD-04 — Simulateur en ligne et télécommande · ◐
+Branche `cld-04-cloud-simulator` · module Cloud 0.3.0 · *Dépend de : CLD-03 ☑, SIM-01 ☑, contrats J2-01/02 ☑*
+Contrat [simulateur en ligne v1](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/contracts/simulator-control/v1/README.md) · API HTTPS/JSON same-origin · session Portal existante.
 
 **Fichiers prévus**
-- `src/Modules/Cloud/` : accueil, traductions, manifeste, versions et aide
-- `public/assets/css/cloud/launcher-ui.css` : bundle visuel commun, contenu dans le dialogue Cloud
-- `tests/Integration/Cloud/CloudTest.php`, `modules/cloud/`, `CHANGELOG.md`, `ROADMAP.md`, `CURRENT_SPRINT.md`
+- `src/Modules/Cloud/` : API session/état/commandes, pages contrôleur et Mode Autoradio, service de persistance et migration
+- `public/assets/js/cloud/simulateur.js`, traductions, aide et manifeste Cloud
+- `tests/Integration/Cloud/CloudTest.php`, `modules/cloud/`, `ACCEPTANCE_TESTS.md`, `CURRENT_SPRINT.md`, `CHANGELOG.md`
 
 **Fini quand**
-- [ ] Le Mode Autoradio reprend les composants et styles communs LCH-03 ; affichage utilisable au toucher et au clavier (AUTO / revue navigateur)
-- [ ] Ouverture plein écran à la demande et retour au portail ; repli accessible si plein écran indisponible (AUTO)
-- [ ] Vitesse, carburant et ouvrants restent indisponibles ; aucun accès direct à une API ou donnée véhicule (AUTO / DOC)
-- [ ] `composer test`, `composer analyse`, `composer cs`, `bin/console modules:verifier` verts en CI (AUTO)
-- [ ] Aide, spécification, version Cloud, roadmap, changelog et critères d'acceptation reflètent CLD-03 (DOC)
+- [ ] Deux appareils connectés au même compte Portal contrôlent et affichent la session propriétaire (AUTO)
+- [ ] États bornés, provenance `SIMULATED`, expiration 15 min d'inactivité / 4 h maximum et réponses privées non cachées (AUTO)
+- [ ] CSRF, droits, confidentialité 404, schéma strict, limite taille/cadence, révision et rejeu idempotent testés (AUTO)
+- [ ] Le polling s'arrête hors visibilité et reprend avec temporisation bornée ; les commandes rejouent le même UUID après réseau ambigu (AUTO)
+- [ ] Aucune donnée ni commande véhicule réelle ; `composer test`, `composer analyse`, `composer cs`, `bin/console modules:verifier` verts en CI (AUTO)
+- [ ] Aide, spécification, version, roadmap, changelog et critères reflètent le résultat réel (DOC)
+
+---

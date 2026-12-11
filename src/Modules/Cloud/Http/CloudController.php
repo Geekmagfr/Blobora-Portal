@@ -4,20 +4,178 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Cloud\Http;
 
-use Blobora\Core\Http\Controller\ControleurAbstrait;
+use Blobora\Core\Http\ContexteSession;
+use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Modules\Cloud\Service\SimulateurEnLigne;
 
-/** Page de maquette Hello World et parcours Mode Autoradio (CLD-02). */
-final class CloudController extends ControleurAbstrait
+/** Pages Cloud et API du simulateur synthétique CLD-04. */
+final class CloudController
 {
-    public function __construct(private readonly Vues $vues)
-    {
+    public function __construct(
+        private readonly Vues $vues,
+        private readonly SimulateurEnLigne $simulateur,
+    ) {
     }
 
     public function accueil(Request $requete): Response
     {
         return $this->vues->reponse('@cloud/accueil.html.twig', [], $requete);
+    }
+
+    public function controle(Request $requete, string $sessionId): Response
+    {
+        return $this->pageSimulateur($requete, $sessionId, 'controle');
+    }
+
+    public function autoradio(Request $requete, string $sessionId): Response
+    {
+        return $this->pageSimulateur($requete, $sessionId, 'autoradio');
+    }
+
+    public function creerSession(Request $requete): Response
+    {
+        $utilisateurId = $this->utilisateurId($requete);
+        if (null === $utilisateurId) {
+            return $this->jsonErreur('UNAUTHENTICATED', 401);
+        }
+
+        return $this->privee(Response::json($this->simulateur->creer($utilisateurId), 201));
+    }
+
+    public function etat(Request $requete, string $sessionId): Response
+    {
+        $utilisateurId = $this->utilisateurId($requete);
+        if (null === $utilisateurId) {
+            return $this->jsonErreur('UNAUTHENTICATED', 401);
+        }
+        $apres = $requete->query('afterRevision');
+        if (null !== $apres && ((!\is_string($apres) && !\is_int($apres)) || 1 !== preg_match('/^(0|[1-9][0-9]{0,9})$/', (string) $apres))) {
+            return $this->jsonErreur('INVALID_INPUT', 400);
+        }
+        $instantane = $this->simulateur->lire($utilisateurId, $sessionId);
+        if (null === $instantane) {
+            return $this->jsonErreur('ACCESS_DENIED', 404);
+        }
+        if (null !== $apres && (int) $apres === $instantane['revision']) {
+            return $this->privee(new Response('', 204));
+        }
+
+        return $this->privee(Response::json($instantane));
+    }
+
+    public function commande(Request $requete, string $sessionId): Response
+    {
+        $utilisateurId = $this->utilisateurId($requete);
+        if (null === $utilisateurId) {
+            return $this->jsonErreur('UNAUTHENTICATED', 401);
+        }
+        $corps = $requete->corps();
+        if (strlen($corps) > 4096) {
+            return $this->jsonErreur('INVALID_INPUT', 413);
+        }
+        if (!str_starts_with(strtolower($requete->entete('content-type', '')), 'application/json')) {
+            return $this->jsonErreur('INVALID_INPUT', 415);
+        }
+        try {
+            $donnees = json_decode($corps, true, 16, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return $this->jsonErreur('INVALID_INPUT', 400);
+        }
+        if (!\is_array($donnees)) {
+            return $this->jsonErreur('INVALID_INPUT', 400);
+        }
+        $commande = $this->normaliserCommande($donnees, $sessionId);
+        if (null === $commande) {
+            return $this->jsonErreur('INVALID_INPUT', 400);
+        }
+        $resultat = $this->simulateur->executer($utilisateurId, $sessionId, $commande);
+
+        return $this->privee(Response::json($resultat['body'], $resultat['status']));
+    }
+
+    private function pageSimulateur(Request $requete, string $sessionId, string $mode): Response
+    {
+        $utilisateurId = $this->utilisateurId($requete);
+        $instantane = null === $utilisateurId ? null : $this->simulateur->lire($utilisateurId, $sessionId);
+        if (null === $instantane) {
+            throw HttpException::introuvable();
+        }
+
+        return $this->vues->reponse('@cloud/simulateur.html.twig', [
+            'mode' => $mode,
+            'session_id' => $sessionId,
+            'instantane' => $instantane,
+        ], $requete);
+    }
+
+    private function utilisateurId(Request $requete): ?int
+    {
+        $contexte = $requete->attribut(ContexteSession::ATTRIBUT);
+
+        return $contexte instanceof ContexteSession ? $contexte->utilisateur()?->id : null;
+    }
+
+    /**
+     * @param array<string, mixed> $donnees
+     *
+     * @return array{commandId: string, baseRevision: int, type: string, value?: int|float}|null
+     */
+    private function normaliserCommande(array $donnees, string $sessionId): ?array
+    {
+        $clesAttendues = ['protocolVersion', 'sessionId', 'commandId', 'baseRevision', 'type'];
+        if (array_key_exists('value', $donnees)) {
+            $clesAttendues[] = 'value';
+        }
+        $cles = array_keys($donnees);
+        sort($cles);
+        sort($clesAttendues);
+        if ($cles !== $clesAttendues
+            || 1 !== ($donnees['protocolVersion'] ?? null)
+            || $sessionId !== ($donnees['sessionId'] ?? null)
+            || !\is_string($donnees['commandId'] ?? null)
+            || 1 !== preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $donnees['commandId'])
+            || !\is_int($donnees['baseRevision'] ?? null)
+            || $donnees['baseRevision'] < 0
+            || !\is_string($donnees['type'] ?? null)) {
+            return null;
+        }
+        $commande = [
+            'commandId' => $donnees['commandId'],
+            'baseRevision' => $donnees['baseRevision'],
+            'type' => $donnees['type'],
+        ];
+        if ('reset' === $commande['type']) {
+            return array_key_exists('value', $donnees) ? null : $commande;
+        }
+        if (!in_array($commande['type'], ['setSpeed', 'setRpm'], true)
+            || !array_key_exists('value', $donnees)
+            || (!\is_int($donnees['value']) && !\is_float($donnees['value']))
+            || !is_finite((float) $donnees['value'])) {
+            return null;
+        }
+        $limite = 'setSpeed' === $commande['type'] ? 250 : 9000;
+        if ($donnees['value'] < 0 || $donnees['value'] > $limite) {
+            return null;
+        }
+
+        $commande['value'] = $donnees['value'];
+
+        return $commande;
+    }
+
+    private function jsonErreur(string $code, int $statut): Response
+    {
+        return $this->privee(Response::json(['errorSchemaVersion' => 1, 'code' => $code], $statut));
+    }
+
+    private function privee(Response $reponse): Response
+    {
+        return $reponse
+            ->avecEntete('Cache-Control', 'private, no-store')
+            ->avecEntete('Pragma', 'no-cache')
+            ->avecEntete('X-Content-Type-Options', 'nosniff');
     }
 }

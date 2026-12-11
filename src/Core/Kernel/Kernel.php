@@ -1025,7 +1025,25 @@ final class Kernel
             'trace' => $e->getTraceAsString(),
         ] : null;
 
-        if ($requete->attendJson()) {
+        $simulateurApi = str_starts_with($requete->chemin(), '/cloud/api/v1/simulator/');
+        if ($simulateurApi) {
+            $code = match ($statut) {
+                401 => 'UNAUTHENTICATED',
+                403, 404 => 'ACCESS_DENIED',
+                409 => 'CONFLICT',
+                400, 413, 415, 422 => 'INVALID_INPUT',
+                429 => 'UNAVAILABLE',
+                default => $statut >= 500 ? 'INTERNAL' : 'UNAVAILABLE',
+            };
+            // Une route privée du simulateur ne révèle ni l'existence de la session ni les détails internes.
+            if (403 === $statut) {
+                $statut = 404;
+            }
+            $reponse = Response::json(['errorSchemaVersion' => 1, 'code' => $code], $statut)
+                ->avecEntete('Cache-Control', 'private, no-store')
+                ->avecEntete('Pragma', 'no-cache')
+                ->avecEntete('X-Content-Type-Options', 'nosniff');
+        } elseif ($requete->attendJson()) {
             $corps = ['erreur' => ['code' => (string) $statut, 'message' => $this->messageErreur($statut)]];
             if (null !== $detail) {
                 $corps['erreur']['detail'] = $detail;

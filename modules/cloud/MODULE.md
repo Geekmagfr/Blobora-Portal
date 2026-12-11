@@ -1,11 +1,11 @@
 # Module Blobora Auto Cloud
 
-**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.2.0
+**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.3.0
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
 
 ## Rôle
 
-Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. CLD-02 livre la maquette Hello World ; CLD-03 y intègre l'UI commune du Launcher et son parcours Mode Autoradio. Le module ne lit, ne stocke et ne transmet aucune donnée véhicule.
+Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. CLD-02 livre la maquette Hello World ; CLD-03 y intègre l'UI commune du Launcher et son parcours Mode Autoradio. CLD-04 stocke uniquement un état de simulation synthétique dans une session privée ; aucune donnée véhicule n'est lue, stockée ou transmise.
 
 ## Contrats Portal
 
@@ -14,6 +14,13 @@ Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. CLD-02 livr
 - La matrice accorde cette permission à Contributeur et aux rôles supérieurs du portail.
 - Le module déclare l'espace et le menu **Auto Cloud** ; le noyau filtre ces entrées selon la permission.
 - L'aide contextuelle est livrée dans `src/Modules/Cloud/Aide/fr/`.
+
+## CLD-04 — Simulateur synthétique
+
+- Les routes `/cloud/api/v1/simulator/` réutilisent l'identité Portal, la permission `cloud.acceder` et le contrôle CSRF.
+- Les commandes et snapshots suivent `contracts/simulator-control/v1/README.md` ; chaque session est limitée à son compte propriétaire.
+- Les états gardent l'origine `SIMULATED`, avec révision, déduplication, limites et expiration.
+- Les pages de contrôle et d'affichage fonctionnent entre deux appareils, sans service externe ni canal persistant.
 
 ## Hors périmètre de CLD-02
 
