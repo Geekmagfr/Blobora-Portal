@@ -12,7 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+- ◐ **FAM-01** Module Famille 1.0.0 et contrat du noyau des enfants (`EnfantsInterface`, implémentation neutre, `LiensEnfantsInterface`) — touche aussi CORE (noyau 1.37.0) · branche `fam-01-module-famille`
 
 ## Planifiées
 
@@ -20,7 +20,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## À placer
 
-- — **FAM-01** Module Famille 1.0.0 et contrat du noyau des enfants (`EnfantsInterface`, implémentation neutre, `LiensEnfantsInterface`) — touche aussi CORE — *Dépend de : CORE-64*
+(aucune)
 
 ## Abandonnées
 

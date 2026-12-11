@@ -21,7 +21,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | 0.3.0, consultation en lecture seule ; GIT-02 planifiée | 1/3 |
 | **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/Catalogue_blobora/` | `CTL` | 1.0.0 ; CTL-02 planifiée (jalon 14) | 1/2 |
 | **Coffre à jouets** | [`modules/coffre_jouets/`](modules/coffre_jouets/ROADMAP.md) | `src/Modules/Coffre_jouets/` (à créer) | `JOU` | Spécifié (JOU-01 ☑) ; JOU-02 dépend de FAM-01 | 1/5 |
-| **Famille** (référentiel des enfants) | [`modules/famille/`](modules/famille/ROADMAP.md) | `src/Modules/Famille/` (à créer) | `FAM` | Spécifié (CORE-64 ☑) ; FAM-01 à placer | 0/1 |
+| **Famille** (référentiel des enfants) | [`modules/famille/`](modules/famille/ROADMAP.md) | `src/Modules/Famille/` (à créer) | `FAM` | FAM-01 en cours (module 1.0.0, noyau 1.37.0) | 0/1 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.1.0, WIK-04 à placer | 3/4 |
 | **Blobora Auto Cloud** | [`modules/cloud/`](modules/cloud/ROADMAP.md) | `src/Modules/Cloud/` | `CLD` | CLD-03 : intégration de l'UI commune en cours | 1/3 |

@@ -15,6 +15,25 @@
 - **CTL-02** Revue de modules d'autres auteurs — CTL-01 ☑, peut être placée au prochain sprint.
 
 
+## FAM-01 — Module Famille 1.0.0 et contrat du noyau des enfants · ◐
+Branche `fam-01-module-famille` · code · noyau 1.37.0, Famille 1.0.0 · ouverte sur décision d'Eric du 12/12/2026 · *Dépend de : CORE-64 ☑* · *Préalable à : JOU-02, VDE-03*  
+Spécifications `docs/specifications/referentiel-enfants.md` et `modules/famille/SPECIFICATION.md` · ADR 0056
+
+**Fichiers prévus**
+- Noyau : `src/Core/Domain/Enfant/` (`EnfantsInterface`, `Enfant`, `AucunReferentielEnfants`, `LiensEnfantsInterface`), `ModuleInterface::liensEnfants()`, `ModuleAbstrait`, `ModuleRegistry`, `Kernel` (implémentation neutre)
+- Module : `src/Modules/Famille/` (manifeste, migration `famille/0001`, domaine, dépôt, services, contrôleurs, gabarits, traductions, tuile, recherche, corbeille, démonstration, aide)
+- Tests : `tests/Unit/Famille/`, `tests/Integration/Famille/`
+- Documentation : `DATABASE.md`, `PRIVACY.md`, `MODULE.md`, `docs/DEVELOPPER_UN_MODULE.md`, `CHANGELOG.md`, roadmaps
+
+**Fini quand**
+- [ ] Sans module Famille, le contrat est vide et rien ne change pour les modules existants (AUTO)
+- [ ] Un parent ajoute un enfant et y est rattaché d'office ; il ne voit ni ne trouve les enfants des autres foyers, y compris par le contrat (AUTO)
+- [ ] Le gestionnaire voit tous les enfants et choisit le compte de l'enfant (un compte pour un seul enfant) (AUTO)
+- [ ] Corbeille refusée quand un module déclare une utilisation ; suppression définitive par la corbeille du portail (AUTO)
+- [ ] Photo jamais publique ; journal sans prénom ni date de naissance (AUTO)
+- [ ] Démonstration chargée et supprimée sans toucher au réel ; aide complète (AUTO)
+- [ ] `composer test`, `composer analyse`, `bin/console aide:verifier` verts (AUTO)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)
