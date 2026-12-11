@@ -98,6 +98,9 @@ return [
         'messages' => ['compte' => 'Compte de {prenom} enregistré.'],
         'erreurs' => ['compte_pris' => 'Ce compte est déjà celui d\'un autre enfant.'],
     ],
+    'taches' => [
+        'rattrapage' => 'Famille : détacher les comptes anonymisés',
+    ],
     'tuile' => [
         'aucun' => 'Aucun enfant pour l\'instant.',
     ],

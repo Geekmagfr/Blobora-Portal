@@ -9,7 +9,7 @@ Rôle : liste commune des enfants du portail, fournie aux modules familiaux par 
 - Permissions : `famille.consulter` (Lecteur+), `famille.enfants` ([[Contributeur]]+), `famille.gerer` (Gestionnaire+).
 - Services : remplace `EnfantsInterface` par `ReferentielFamille` ; définit `LiensEnfants` (agrège les `liensEnfants()` des modules actifs).
 - Événements diffusés : `famille.enfant.archive`, `famille.enfant.reactive`, `famille.enfant.supprime` (données : `E-{id}` et le lien, sans donnée personnelle).
-- Tuile « Famille », action rapide « Ajouter un enfant », recherche globale (prénom, enfants visibles), corbeille `famille.enfant`, jeu de démonstration préalable (`JeuDemoPrealableInterface`), suite d'anonymisation (`anonymisationComptes()`).
+- Tuile « Famille », action rapide « Ajouter un enfant », recherche globale (prénom, enfants visibles), corbeille `famille.enfant`, jeu de démonstration préalable (`JeuDemoPrealableInterface`), suite d'anonymisation (`anonymisationComptes()`) ; tâche planifiée `famille.rattrapage_anonymisations` (quotidienne : détache les comptes anonymisés pendant que le module était désactivé).
 - Vocabulaire : [[contributeur]] = « parent ». Aide : `src/Modules/Famille/Aide/fr/`.
 
 ## Consomme du noyau

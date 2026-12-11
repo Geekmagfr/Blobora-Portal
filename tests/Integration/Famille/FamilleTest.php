@@ -185,6 +185,20 @@ final class FamilleTest extends StockInstalle
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'famille.enfant' AND type_evenement = 'rattachements' AND contexte LIKE '%anonymisation%'"));
     }
 
+    public function testUnCompteAnonymiseModuleDesactiveEstDetacheEnsuite(): void
+    {
+        $lina = $this->lina($this->connecte('maman', '192.0.2.185'));
+        // Anonymisation pendant que Famille est désactivé : la suite du module n'est pas appelée.
+        $this->pdo->prepare('UPDATE utilisateurs SET anonymise_le = UTC_TIMESTAMP(), actif = 0 WHERE id = ?')->execute([$this->papa]);
+        $kernel = $this->navigateur(ip: '192.0.2.186')->kernel();
+        $contrat = $kernel->conteneur()->get(EnfantsInterface::class);
+        self::assertFalse($contrat->estRattache($lina, $this->papa), 'ignoré à la lecture');
+        $tache = $kernel->conteneur()->get(\Blobora\Modules\Famille\Taches\RattrapageAnonymisations::class);
+        self::assertStringContainsString('1 compte anonymisé', $tache->executer()->texte);
+        self::assertSame([$this->maman], array_map('intval', $this->pdo->query("SELECT utilisateur_id FROM famille_rattachements WHERE enfant_id = {$lina}")->fetchAll(\PDO::FETCH_COLUMN)));
+        self::assertStringContainsString('Aucun', $tache->executer()->texte);
+    }
+
     public function testLaPhotoNEstServieQuAuxComptesQuiVoientLEnfant(): void
     {
         $maman = $this->connecte('maman', '192.0.2.190');

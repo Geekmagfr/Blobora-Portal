@@ -8,6 +8,7 @@ use Blobora\Core\Domain\Enfant\Enfant;
 use Blobora\Core\Domain\Enfant\EnfantsInterface;
 use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Famille\Domain\Visibilite;
 use Blobora\Modules\Famille\Infrastructure\EnfantDepot;
@@ -26,6 +27,7 @@ final class ReferentielFamille implements EnfantsInterface
         private readonly EnfantDepot $enfants,
         private readonly Policy $policy,
         private readonly PhotoService $photos,
+        private readonly UtilisateurDepot $utilisateurs,
     ) {
     }
 
@@ -57,12 +59,18 @@ final class ReferentielFamille implements EnfantsInterface
 
     public function estRattache(int $id, int $utilisateurId): bool
     {
-        return \in_array($utilisateurId, $this->enfants->parId($id)['rattaches'] ?? [], true);
+        return \in_array($utilisateurId, $this->enfants->parId($id)['rattaches'] ?? [], true) && !$this->anonymise($utilisateurId);
     }
 
     public function enfantDuCompte(int $utilisateurId): ?int
     {
-        return $this->enfants->parCompte($utilisateurId);
+        return $this->anonymise($utilisateurId) ? null : $this->enfants->parCompte($utilisateurId);
+    }
+
+    /** Un compte anonymisé n'a plus aucun lien, même si le module était désactivé lors de l'anonymisation (rattrapage planifié). */
+    private function anonymise(int $utilisateurId): bool
+    {
+        return $this->utilisateurs->parId($utilisateurId)?->estAnonymise() ?? true;
     }
 
     public function adresseGestion(): string

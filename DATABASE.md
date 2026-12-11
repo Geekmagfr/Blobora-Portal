@@ -684,7 +684,7 @@ id, prenom VARCHAR(60), date_naissance DATE NULL (jamais publique, jamais dans l
 
 #### `famille_rattachements` (`famille/0001`)
 enfant_id FK `famille_enfants` (ON DELETE CASCADE), utilisateur_id FK `utilisateurs`, cree_le. PK (enfant_id, utilisateur_id), index sur utilisateur_id.
-- Un compte désactivé reste rattaché ; un compte **anonymisé** perd ses rattachements et son lien de compte d'enfant, dans la transaction de l'anonymisation (`AnonymisationCompteInterface`).
+- Un compte désactivé reste rattaché ; un compte **anonymisé** perd ses rattachements et son lien de compte d'enfant, dans la transaction de l'anonymisation (`AnonymisationCompteInterface`) ; si le module était désactivé, la tâche quotidienne `famille.rattrapage_anonymisations` les retire ensuite et le contrat ignore déjà ces comptes.
 
 ## 17. Module Messagerie (préfixe `messagerie_`)
 

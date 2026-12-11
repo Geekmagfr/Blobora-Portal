@@ -144,6 +144,12 @@ final class EnfantDepot
         return ['rattachements' => $rattachements, 'compte_de' => $compteDe];
     }
 
+    /** @return list<int> comptes rattachés ou comptes d'enfant (corbeille comprise) */
+    public function comptesLies(): array
+    {
+        return array_map('intval', $this->connexion->pdo()->query('SELECT utilisateur_id FROM famille_rattachements UNION SELECT compte_id FROM famille_enfants WHERE compte_id IS NOT NULL')->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
     public function mettreALaCorbeille(int $id, int $version): bool
     {
         $requete = $this->connexion->pdo()->prepare('UPDATE famille_enfants SET supprime_le = UTC_TIMESTAMP(), version = version + 1 WHERE id = :id AND version = :version AND supprime_le IS NULL');

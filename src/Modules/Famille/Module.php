@@ -18,6 +18,7 @@ use Blobora\Modules\Famille\Service\AnonymisationFamille;
 use Blobora\Modules\Famille\Service\CorbeilleEnfants;
 use Blobora\Modules\Famille\Service\LiensEnfants;
 use Blobora\Modules\Famille\Service\ReferentielFamille;
+use Blobora\Modules\Famille\Taches\RattrapageAnonymisations;
 
 /**
  * Module Famille — « Blobora: Famille » (modules/famille/SPECIFICATION.md) : la liste
@@ -96,6 +97,11 @@ final class Module extends ModuleAbstrait
     public function anonymisationComptes(Container $conteneur): array
     {
         return [$conteneur->get(AnonymisationFamille::class)];
+    }
+
+    public function taches(Container $conteneur): array
+    {
+        return [$conteneur->get(RattrapageAnonymisations::class)];
     }
 
     public function evenements(): array
