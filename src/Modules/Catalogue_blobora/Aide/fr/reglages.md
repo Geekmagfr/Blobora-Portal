@@ -46,9 +46,10 @@ Match User blobora-catalogue
     PasswordAuthentication no
     AllowTcpForwarding no
     PermitTTY no
+Match all
 ```
 
-Vérifiez avec `sshd -t`, rechargez SSH, et placez la ligne affichée par le portail dans `/etc/ssh/authorized_keys/blobora-catalogue`. Dans les Paramètres, indiquez alors l'utilisateur `blobora-catalogue` et le dossier `/catalogue`. Le dossier servi par le serveur Web ne change pas.
+La dernière ligne, `Match all`, referme le bloc : Debian lit ce dossier au début de `sshd_config`, et sans elle, une version ancienne d'OpenSSH appliquerait la suite du fichier principal à ce seul compte. Vérifiez avec `sshd -t`, puis avec `sshd -T -C user=root,host=x,addr=127.0.0.1 | grep -i forcecommand`, qui doit répondre `forcecommand none` : vos autres comptes ne sont pas touchés. Rechargez ensuite SSH, et placez la ligne affichée par le portail dans `/etc/ssh/authorized_keys/blobora-catalogue`. Dans les Paramètres, indiquez alors l'utilisateur `blobora-catalogue` et le dossier `/catalogue`. Le dossier servi par le serveur Web ne change pas.
 
 Une clé SSH perdue n'est pas grave : générez-en une nouvelle, mettez la nouvelle ligne sur le serveur et retirez l'ancienne (repérable à sa date, à la fin de la ligne).
 
