@@ -49,6 +49,7 @@ final class GestionComptes
         private readonly JetonReinitialisationDepot $jetons,
         private readonly AlertesMotDePasse $alertes,
         private readonly Invitations $invitations,
+        private readonly SuitesAnonymisation $suitesAnonymisation,
     ) {
     }
 
@@ -241,6 +242,7 @@ final class GestionComptes
             $this->sessions->revoquerPourUtilisateur($cible->id);
             $this->jetons->annulerPourUtilisateur($cible->id);
             $this->groupes->retirerDeTous($cible->id);
+            $this->suitesAnonymisation->appliquer($cible->id, $auteur);
             $this->journal->ecrire($auteur, self::TYPE, 'anonymisation', ['entite_id' => $cible->id]);
         });
         $this->logger->info('Compte #{id} anonymisé par {auteur}.', ['id' => $cible->id, 'auteur' => $auteur->identifiant]);

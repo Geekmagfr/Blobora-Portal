@@ -9,6 +9,8 @@ use Blobora\Core\Domain\Adhesion\AucuneAdhesion;
 use Blobora\Core\Domain\Aide\AucuneAide;
 use Blobora\Core\Domain\Aide\FournisseurAideInterface;
 use Blobora\Core\Domain\Aide\SourcesAide;
+use Blobora\Core\Domain\Enfant\AucunReferentielEnfants;
+use Blobora\Core\Domain\Enfant\EnfantsInterface;
 use Blobora\Core\Domain\Environnement\Effet;
 use Blobora\Core\Domain\Environnement\Politique;
 use Blobora\Core\Domain\Paiement\AucunEncaissement;
@@ -110,6 +112,7 @@ use Blobora\Core\Service\Navigation;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Core\Service\Publications;
 use Blobora\Core\Service\RevueBlobora;
+use Blobora\Core\Service\SuitesAnonymisation;
 use Blobora\Core\Service\VerificationVersions;
 use Blobora\Core\Taches\EntretienMisesAJour;
 use Blobora\Core\Taches\EnvoiCourriels;
@@ -129,7 +132,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.36.0';
+    public const VERSION = '1.37.0';
 
     private readonly Container $conteneur;
 
@@ -247,6 +250,8 @@ final class Kernel
         $c->definir(EncaissementsInterface::class, static fn (): EncaissementsInterface => new AucunEncaissement());
         // Statut d'adhésion pour un autre module (alerte du prêt) : sans module d'adhésions, rien.
         $c->definir(AdhesionsInterface::class, static fn (): AdhesionsInterface => new AucuneAdhesion());
+        // Référentiel commun des enfants (ADR 0056) : sans module qui le fournit, aucun enfant.
+        $c->definir(EnfantsInterface::class, static fn (): EnfantsInterface => new AucunReferentielEnfants());
         // Aide en ligne (ADR 0035) : sans module Aide, aucun bouton ni lien d'aide.
         $c->definir(FournisseurAideInterface::class, static fn (): FournisseurAideInterface => new AucuneAide());
         // Requêtes sortantes : jamais de réseau pendant les tests (fichier var/http-sortant.jsonl).
@@ -325,6 +330,7 @@ final class Kernel
             $c->get(JournalWriter::class),
             $registre->ciblesChamps($c),
         ));
+        $c->definir(SuitesAnonymisation::class, static fn (Container $c): SuitesAnonymisation => new SuitesAnonymisation($registre->anonymisationComptes($c)));
         $c->definir(ConservationDonnees::class, static fn (Container $c): ConservationDonnees => new ConservationDonnees(
             $c->get(TiersDepot::class),
             $c->get(ParametreDepot::class),
