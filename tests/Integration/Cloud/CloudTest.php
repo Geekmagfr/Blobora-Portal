@@ -213,6 +213,7 @@ final class CloudTest extends PortailInstalle
         $navigateur = $this->connecte('contributeur');
         $page = $navigateur->get('/cloud')->corps();
         self::assertSame(1, preg_match('/data-csrf="([a-f0-9]{64})"/', $page, $correspondance));
+        self::assertArrayHasKey(1, $correspondance);
         $jeton = $correspondance[1];
 
         $creation = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions', [], true, $jeton);
@@ -237,6 +238,9 @@ final class CloudTest extends PortailInstalle
             ];
             $reponse = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $commande, true, $jeton);
             self::assertSame(200, $reponse->statut());
+            // Fige les événements dans la fenêtre glissante sans attendre l'horloge réelle du test.
+            $this->pdo->prepare('UPDATE cloud_simulator_commands SET created_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 SECOND) WHERE session_id = :id')
+                ->execute(['id' => $id]);
         }
 
         $commande['commandId'] = '00000000-0000-4000-8000-000000000111';
