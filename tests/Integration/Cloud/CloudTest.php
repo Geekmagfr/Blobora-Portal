@@ -218,11 +218,36 @@ final class CloudTest extends PortailInstalle
 
         $creation = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions', [], true, $jeton);
         self::assertSame(201, $creation->statut());
-        $idExpire = json_decode($creation->corps(), true, 16, JSON_THROW_ON_ERROR)['sessionId'];
+        $etatInitial = json_decode($creation->corps(), true, 16, JSON_THROW_ON_ERROR);
+        $idExpire = $etatInitial['sessionId'];
+        $expirationInitiale = new \\DateTimeImmutable($etatInitial['expiresAt'], new \\DateTimeZone('UTC'));
+        $secondesAvantExpiration = $expirationInitiale->getTimestamp() - time();
+        self::assertGreaterThan(13 * 60, $secondesAvantExpiration);
+        self::assertLessThan(16 * 60, $secondesAvantExpiration);
         $this->pdo->prepare('UPDATE cloud_simulator_sessions SET expires_at = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 SECOND) WHERE session_id = :id')
             ->execute(['id' => $idExpire]);
         $expiree = $this->apiJson($navigateur, 'GET', '/cloud/api/v1/simulator/sessions/'.$idExpire.'/state', null, true, $jeton);
         self::assertSame(404, $expiree->statut());
+
+        $creationBorne = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions', [], true, $jeton);
+        $etatBorne = json_decode($creationBorne->corps(), true, 16, JSON_THROW_ON_ERROR);
+        $idBorne = $etatBorne['sessionId'];
+        $this->pdo->prepare('UPDATE cloud_simulator_sessions SET created_at = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 239 MINUTE) WHERE session_id = :id')
+            ->execute(['id' => $idBorne]);
+        $commandeBorne = [
+            'protocolVersion' => 1,
+            'sessionId' => $idBorne,
+            'commandId' => '00000000-0000-4000-8000-000000000099',
+            'baseRevision' => 0,
+            'type' => 'setSpeed',
+            'value' => 1,
+        ];
+        $reponseBorne = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions/'.$idBorne.'/commands', $commandeBorne, true, $jeton);
+        self::assertSame(200, $reponseBorne->statut());
+        $instantaneBorne = json_decode($reponseBorne->corps(), true, 16, JSON_THROW_ON_ERROR);
+        $secondesAvantPlafond = (new \\DateTimeImmutable($instantaneBorne['expiresAt'], new \\DateTimeZone('UTC')))->getTimestamp() - time();
+        self::assertGreaterThan(0, $secondesAvantPlafond);
+        self::assertLessThan(120, $secondesAvantPlafond);
 
         $creation = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions', [], true, $jeton);
         self::assertSame(201, $creation->statut());
