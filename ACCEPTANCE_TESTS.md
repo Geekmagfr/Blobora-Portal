@@ -563,6 +563,19 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-44.6 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
 | CORE-44.7 | VPS : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse — validé par Eric le 10/12/2026 | VPS |
 
+## CORE-62 — Qualités des tiers fournies par les modules (ADR 0055)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-62.1 | Noyau seul : seules « Partenaire » et « Fournisseur » sont proposées ; les cinq qualités associatives existent, marquées `fournie_par_module` (`QualitesTiersTest::testLeNoyauSeulNeProposeQueDesQualitesNeutres`) | AUTO |
+| CORE-62.2 | Stock actif : emprunteur, acquéreur, donateur en plus ; Stock et Adhérents : toutes (`testChaqueModuleActifAjouteSesQualites`) | AUTO |
+| CORE-62.3 | Module désactivé : la qualité reste sur la fiche et cochée dans le formulaire de ce tiers, n'est plus proposée à un nouveau tiers, est refusée à la saisie (`testUneQualiteDUnModuleInactifResteSurLaFicheSansEtreProposee`) | AUTO |
+| CORE-62.4 | Qualité déclarée absente recréée ; libellé renommé et désactivation respectés (`testUneQualiteDeclareeAbsenteEstCreeeEtLesChoixDeLAdministrateurSontGardes`, `testActiverUnModuleCreeSesQualitesTouteDeSuite`) | AUTO |
+| CORE-62.5 | Listes : pastille « Module », suppression refusée, désactivation possible (`testUneQualiteFournieParUnModuleNeSeSupprimePas`) | AUTO |
+| CORE-62.6 | Manifeste : `qualites_tiers` validé (code, libellé, champ inconnu), Stock et Adhérents déclarent les leurs (`ManifesteTest::testQualitesTiers`, `testLesModulesOfficielsDeclarentLeursQualitesTiers`) | AUTO |
+| CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
+| CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
+
 ## Critères transversaux (toutes tâches)
 
 | # | Critère | Vérif. |

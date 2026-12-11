@@ -71,6 +71,7 @@ Le manifeste se lit **sans exécuter le code** du module. La page Modules, le ca
 | `environnements` | non | environnements où le module a le droit d'exister : liste non vide parmi `production`, `preproduction`, `recette`, `qualification`, `developpement` (§8). Absent : tous. Exige `noyau` ≥ 1.26 |
 | `distribue` | non | `false` : module officiel sans archive ni entrée au catalogue publié (outil du mainteneur). Refusé pour un module d'un autre auteur. Exige `noyau` ≥ 1.26 |
 | `vocabulaire` | non | mots du noyau que votre module propose quand il est actif : `contributeur` et `personne`, chacun avec `singulier`, `pluriel` et `un` (ex. « bénévole », « bénévoles », « un bénévole »). L'administrateur garde le dernier mot (Paramètres › Vocabulaire) |
+| `qualites_tiers` | non | qualités des tiers que votre module apporte : `{ "parrain": { "libelle": "Parrain" } }` (code en minuscules, 50 caractères au plus ; libellé de 100 caractères au plus). Le noyau crée la qualité si elle manque et ne la propose que quand votre module est actif ; elle reste sur les fiches qui la portent après sa désactivation. Pour l'attribuer depuis votre code : `GestionTiers::ajouterQualite()`. Exige `noyau` ≥ 1.33 (ADR 0055) |
 | `espace_de_noms`, `cle_publique` | modules tiers | racine PSR-4 et clé de signature de l'auteur (phase 43) |
 
 Un champ inconnu est une erreur : cela protège des fautes de frappe.

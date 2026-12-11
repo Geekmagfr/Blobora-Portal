@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CORE-62 — Qualités des tiers fournies par les modules (noyau 1.33.0, Stock 1.12.0, Adhérents 1.7.0, ADR 0055)
+- Le noyau ne propose plus que des qualités neutres : **Partenaire** et **Fournisseur**. Chaque module actif ajoute les siennes : Stock apporte *Emprunteur*, *Acquéreur* et *Donateur* ; Adhérents apporte *Adhérent* et *Bénévole*.
+- Nouveau champ facultatif `qualites_tiers` du manifeste (`{ code: { libelle } }`) ; un module qui l'emploie exige le noyau ≥ 1.33. Le noyau crée les qualités déclarées qui manquent, à l'activation du module et avant chaque saisie, sans jamais modifier un libellé renommé ni une valeur désactivée ou fusionnée.
+- Une qualité dont le module est désactivé n'est plus proposée pour un nouveau tiers, mais reste sur les fiches qui la portent, dans l'export des données et dans le calcul de la durée de conservation. La démonstration n'attribue que les qualités proposées.
+- **Listes** : pastille « Module » ; une qualité apportée par un module se renomme, se désactive et se fusionne, mais ne se supprime pas.
+- Migration `core/0025` : colonne `listes_valeurs.fournie_par_module` ; adhérent, bénévole, donateur, emprunteur et acquéreur, créés jusqu'ici par le noyau, sont marqués comme apportés par les modules. Rien n'est supprimé.
+- Aide : Tiers (nouvelle section « Les qualités »), Listes et champs, Paramètres ; présentations du Stock et des Adhérents.
+
 ### Documentation — Tiers dans le noyau neutre
 - SPECIFICATION.md §2, §8 et §21 : le tiers est défini sans vocabulaire associatif ; ses références (prêts, objets confiés…) sont présentées comme déclarées par les modules actifs (`LiensTiersInterface`) ; les droits parlent du contributeur ; la finalité RGPD et les engagements qui retardent l'anonymisation dépendent des modules actifs. Aucun changement de code.
 

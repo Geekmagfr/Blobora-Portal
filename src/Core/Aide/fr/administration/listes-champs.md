@@ -8,7 +8,7 @@ mots_cles: [liste, valeur, fusionner, champ, caractéristique]
 ---
 ## Listes de valeurs (gestionnaires)
 
-États, destinations, types d'intervention, qualités des tiers, modes de caution… Vous pouvez ajouter une valeur, la renommer, changer son ordre ou sa couleur. Une valeur utilisée ne se supprime pas : **désactivez-la**, ou **fusionnez**-la dans une autre (toutes les fiches sont mises à jour). Les valeurs système sont protégées.
+États, destinations, types d'intervention, qualités des tiers, modes de caution… Vous pouvez ajouter une valeur, la renommer, changer son ordre ou sa couleur. Une valeur utilisée ne se supprime pas : **désactivez-la**, ou **fusionnez**-la dans une autre (toutes les fiches sont mises à jour). Les valeurs système sont protégées. Une valeur marquée **Module** est apportée par un module (par exemple une qualité des tiers) : elle n'est proposée que si ce module est actif ; vous pouvez la renommer, la désactiver ou la fusionner, mais pas la supprimer.
 
 ## Champs personnalisés (administrateurs)
 

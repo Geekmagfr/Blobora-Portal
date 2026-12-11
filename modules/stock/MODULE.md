@@ -1,6 +1,6 @@
 # MODULE.md — Stock (`stock`, préfixe STK)
 
-**Version :** 1.11.0 · **Noyau :** >=1.24 <2 · **Dépend de :** aucun module · **Code :** `src/Modules/Stock/` · **Tables :** `stock_*`
+**Version :** 1.12.0 · **Noyau :** >=1.33 <2 · **Dépend de :** aucun module · **Code :** `src/Modules/Stock/` · **Tables :** `stock_*`
 Rôle : vélos, accessoires, pièces, prêts, interventions, atelier participatif, ventes. Spéc. : `SPECIFICATION.md` §4–§6, §9–§14 (racine).
 
 ## Expose au noyau (`Module.php`)
@@ -8,6 +8,7 @@ Rôle : vélos, accessoires, pièces, prêts, interventions, atelier participati
 - Permissions `stock.*` : objet (consulter, creer, modifier, deplacer, exporter), photo.gerer, confie (gerer, don), pret, intervention, article, sortie.gerer, regroupement, inventaire (pointer, cloturer), referentiel.gerer, statistiques.consulter.
 - Accueil : tuiles, widgets, « À faire », actions rapides ; recherche globale ; liens depuis la fiche Tiers ; corbeilles ; contrôles de Maintenance ; commandes console ; cibles des champs personnalisés ; listes de valeurs (`referencesListes()`) ; jeu de démonstration ; publications (consultation publique, extension WordPress).
 - Événement diffusé : `stock.objet.confie` (repris par la Messagerie).
+- Qualités des tiers (`qualites_tiers` du manifeste, ADR 0055) : emprunteur, acquéreur, donateur ; proposées seulement quand le module est actif.
 
 ## Consomme du noyau
 Policy, JournalWriter, TiersDepot / liens Tiers, ListeDepot (listes de valeurs), PhotoService, champs personnalisés, corbeille, consultation publique, contrats `EncaissementsInterface` (encaisser une vente quand la Caisse est active, ADR 0031) et `AdhesionsInterface` (alerte d'adhésion dans le prêt, quand Adhérents est actif), environnement (objets de test).
