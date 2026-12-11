@@ -60,6 +60,14 @@ Une personne n'y figure qu'avec **son accord**. Elle le donne elle-même depuis 
 
 Le module concerne des **enfants** : il ne garde que leur **prénom** et, si on l'indique, leur **date de naissance** (pour afficher l'âge). Ces informations ne sont visibles que des comptes connectés du portail, **jamais en public** ; la consultation publique, désactivée par défaut, ne montre qu'une fiche minimale du vêtement (photo, nom ou catégorie, taille, couleur), sans enfant, foyer ni historique. Les photos sont ré-encodées sans métadonnées ; photographiez le vêtement seul, sans l'enfant. Archiver un enfant le retire des choix ; ses vêtements et leur historique restent tant qu'ils ne sont pas supprimés de la corbeille.
 
+### Enfants (module Blobora: Famille)
+
+Le module Famille tient la liste commune des **enfants** du portail, utilisée par les modules familiaux. Pour chaque enfant : son **prénom**, et si on les indique sa **date de naissance** (pour afficher l'âge), une couleur de repère et une **photo** ; les comptes des adultes qui lui sont rattachés ; éventuellement le compte qu'il utilise lui-même. Finalité : proposer l'enfant dans les modules familiaux sans le ressaisir.
+
+- **Visibilité** : seulement les comptes rattachés à l'enfant, son propre compte et les gestionnaires. Jamais de consultation publique ni d'API publique ; la photo n'est servie qu'à ces comptes et elle est ré-encodée sans métadonnées (dont la position GPS).
+- **Journal** : l'enfant y est désigné par un identifiant (`E-12`), jamais par son prénom ni sa date de naissance.
+- **Suppression** : archiver un enfant le retire des choix des modules. La mise à la corbeille, puis la suppression définitive par un gestionnaire, effacent sa fiche, sa photo, ses rattachements et le lien avec son compte ; elle est refusée tant qu'un module l'utilise encore. Un compte anonymisé perd ses rattachements.
+
 ### Vérification des versions disponibles
 
 Une fois par jour, le portail télécharge le catalogue des versions du projet (`blobora.geekmag.fr`, puis GitHub en secours). Aucune donnée du portail n'est envoyée ; ces serveurs voient seulement l'adresse IP du serveur, comme pour toute page web. La vérification se coupe dans la configuration (`'mises_a_jour' => ['verifier' => false]`).

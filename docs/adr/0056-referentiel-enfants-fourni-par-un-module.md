@@ -36,3 +36,12 @@ Option 4 (choix d'Eric du 11/12/2026).
 - Le noyau porte un nom technique « enfant » dans un contrat, jamais dans un écran : même compromis que `AdhesionsInterface`.
 - Les références sans clé étrangère demandent aux modules de traiter un enfant absent (supprimé ou module désactivé) comme « Enfant supprimé ».
 - L'ordre de chargement des démonstrations doit placer le fournisseur d'un contrat avant ses consommateurs (FAM-01).
+
+## Mise en œuvre (FAM-01, noyau 1.37.0)
+
+Détails techniques choisis à la réalisation, sans changement fonctionnel :
+
+- **Ordre des démonstrations** : un jeu qui fournit un contrat implémente `JeuDemoPrealableInterface` ; `ModuleRegistry::jeuxDemo()` le place en tête, les autres gardent leur ordre.
+- **Anonymisation d'un compte** : nouveau point d'extension `ModuleInterface::anonymisationComptes()` (`AnonymisationCompteInterface`, valeur neutre `[]` dans `ModuleAbstrait`), appelé par `GestionComptes::anonymiser()` dans sa transaction. Famille y retire les rattachements et le lien de compte d'enfant ; tout module qui rattache des données à un compte peut s'en servir.
+- **Âge** : `Enfant::age()` renvoie une clé de traduction du noyau (`core.dates.age.ans|mois|jours`) et un nombre, pas un texte.
+- **Photo** : `Enfant::$photo` est l'adresse protégée de la miniature (`/famille/enfants/{id}/miniature`), servie aux seuls comptes qui voient l'enfant ; l'identifiant du fichier n'est jamais montré.

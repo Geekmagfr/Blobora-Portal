@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### FAM-01 — Module Famille 1.0.0 et contrat du noyau des enfants (noyau 1.37.0)
+- **Nouveau module Blobora: Famille 1.0.0** : la liste commune des enfants. Un parent ajoute ses enfants (prénom, date de naissance, couleur, ordre, photo), y est rattaché d'office et rattache d'autres comptes ; il ne voit que les enfants auxquels il est rattaché. Les gestionnaires voient tout et choisissent le compte de l'enfant (Administration → Famille). Archivage, corbeille refusée tant qu'un module utilise l'enfant, suppression définitive par la corbeille du portail. Tuile, action rapide, recherche globale, démonstration (deux enfants), aide en ligne (six articles), vocabulaire « parent ».
+- **Noyau** : contrat `EnfantsInterface` (valeur `Enfant`, implémentation neutre `AucunReferentielEnfants`) et `LiensEnfantsInterface` déclarée par `ModuleInterface::liensEnfants()` (ADR 0056) ; point d'extension `anonymisationComptes()` appelé dans la transaction d'anonymisation d'un compte ; `JeuDemoPrealableInterface` pour charger la démonstration du fournisseur d'un contrat avant les autres ; traductions `core.dates.age.*`.
+- Sécurité : enfant non visible = 404 ; photo servie aux seuls comptes qui le voient (jamais publique) ; journal sans prénom ni date de naissance (`E-12`).
+- Documentation : `DATABASE.md` §22, `PRIVACY.md` (Enfants), `docs/DEVELOPPER_UN_MODULE.md`, ADR 0056 (mise en œuvre), `modules/famille/MODULE.md`.
+
 ### CORE-64 — Référentiel commun des enfants : spécification et ADR 0056 (documentation, validée le 11/12/2026)
 - Décisions d'Eric du 11/12/2026 : un nouveau module **Famille** (`famille`, préfixe `FAM`) tient la liste commune des enfants derrière un contrat du noyau en lecture seule (`EnfantsInterface`, implémentation neutre sans enfant, `LiensEnfantsInterface`) ; les parents gèrent leurs enfants, le gestionnaire tous ; 0 à n comptes rattachés ; prénom, date de naissance, couleur, photo et compte de l'enfant.
 - `docs/specifications/referentiel-enfants.md`, `modules/famille/` (spécification, `MODULE.md`, `ROADMAP.md` avec FAM-01), ADR 0056.

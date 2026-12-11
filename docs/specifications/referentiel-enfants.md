@@ -36,7 +36,7 @@ Interface du noyau (`src/Core/Domain/Enfant/`), enregistrée dans le conteneur. 
 | `enfantDuCompte(int $utilisateurId): ?int` | enfant dont ce compte est le compte personnel (§3.2) |
 | `adresseGestion(): ?string` | page où l'on gère les enfants (pour le lien « Gérer les enfants » d'un module) ; `null` sans référentiel |
 
-**Valeur `Enfant`** (lecture seule) : identifiant, prénom, date de naissance (`?DateTimeImmutable`), couleur (code hexadécimal de la palette), actif, démonstration, identifiant de la photo (`?string`, servie par `/media/{uuid}` selon les droits), identifiants des comptes rattachés, identifiant du compte de l'enfant. Méthode `age(DateTimeImmutable $le): ?string` (« 8 mois », « 2 ans »), règle du domaine reprise du Vestiaire.
+**Valeur `Enfant`** (lecture seule) : identifiant, prénom, date de naissance (`?DateTimeImmutable`), couleur (code hexadécimal de la palette), actif, démonstration, adresse de la photo (`?string`, miniature servie par le module fournisseur aux seuls comptes qui voient l'enfant, FAM-01), identifiants des comptes rattachés, identifiant du compte de l'enfant. Méthode `age(DateTimeImmutable $le): ?array` : clé de traduction du noyau (`core.dates.age.ans|mois|jours`) et nombre, rendus « 8 mois », « 2 ans » (règle du domaine reprise du Vestiaire ; le domaine ne renvoie pas de texte, FAM-01).
 
 Le contrat **ne permet pas d'écrire** : créer, modifier, archiver ou rattacher un enfant se fait dans les écrans du module Famille.
 
