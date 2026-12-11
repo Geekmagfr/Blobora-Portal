@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ mode == 'controle' ? t('cloud.simulateur.controle') : t('cloud.simulateur.autoradio') }} — {{ t('cloud.module.nom') }}{% endblock %}
+
+{% block contenu %}
+<main class="cloud-sim-page" data-sim-mode="{{ mode }}" data-session-id="{{ session_id }}"
+      data-state-url="/cloud/api/v1/simulator/sessions/{{ session_id }}/state"
+      data-command-url="/cloud/api/v1/simulator/sessions/{{ session_id }}/commands"
+      data-csrf="{{ csrf.jeton }}">
+    <p><a href="/cloud">{{ t('cloud.accueil.retour_portail') }}</a></p>
+    <p class="cloud-page__sur-titre">{{ t('cloud.simulateur.surtitre') }}</p>
+    <h1>{{ mode == 'controle' ? t('cloud.simulateur.controle') : t('cloud.simulateur.autoradio') }}</h1>
+    <p>{{ t('cloud.simulateur.note_synthetique') }}</p>
+    <p data-sim-status role="status" aria-live="polite">{{ t('cloud.simulateur.connecte') }}</p>
+    {% if mode == 'controle' %}
+        <section class="cloud-sim-controls" aria-label="{{ t('cloud.simulateur.controle') }}">
+            <label for="cloud-sim-speed">{{ t('cloud.ui.vitesse') }} <output data-sim-speed-output>{{ instantane.state.speedKph }}</output> km/h</label>
+            <input id="cloud-sim-speed" data-sim-speed type="range" min="0" max="250" step="1" value="{{ instantane.state.speedKph }}">
+            <label for="cloud-sim-rpm">{{ t('cloud.simulateur.regime') }} <output data-sim-rpm-output>{{ instantane.state.rpm }}</output> tr/min</label>
+            <input id="cloud-sim-rpm" data-sim-rpm type="range" min="0" max="9000" step="100" value="{{ instantane.state.rpm }}">
+            <button type="button" data-sim-reset>{{ t('cloud.simulateur.reinitialiser') }}</button>
+        </section>
+    {% else %}
+        <section class="cloud-sim-display" aria-label="{{ t('cloud.simulateur.autoradio') }}">
+            <article><h2>{{ t('cloud.ui.vitesse') }}</h2><p><strong data-sim-speed-value>{{ instantane.state.speedKph }}</strong> km/h</p></article>
+            <article><h2>{{ t('cloud.simulateur.regime') }}</h2><p><strong data-sim-rpm-value>{{ instantane.state.rpm }}</strong> tr/min</p></article>
+            <article><h2>{{ t('cloud.ui.carburant') }}</h2><p><strong data-sim-fuel-value>{{ instantane.state.fuelPercent }}</strong> %</p></article>
+            <p>{{ t('cloud.simulateur.origine') }}: <strong data-sim-origin>{{ instantane.state.origin }}</strong></p>
+        </section>
+    {% endif %}
+</main>
+<script src="{{ ressource('/assets/js/cloud/simulateur.js') }}" defer></script>
+{% endblock %}
