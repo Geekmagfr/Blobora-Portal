@@ -1,16 +1,16 @@
 # Roadmap — Blobora Auto Cloud dans Portal
 
-**Préfixe :** CLD · **Progression :** 2/3
+**Préfixe :** CLD · **Progression :** 3/3
 
 | Jalon | Objectif | Tâche | Progression |
 |---|---|---|---:|
 | CLD-J1 | Accès et première maquette | CLD-02 | 1/1 |
-| CLD-J2 | UI commune autoradio et simulateur en ligne | CLD-03 à CLD-04 | 1/2 |
+| CLD-J2 | UI commune autoradio et simulateur en ligne | CLD-03 à CLD-04 | 2/2 |
 
 ## Tâches
 
 - ☑ **CLD-02 — Intégration à Blobora Portal et première maquette** : module privé `cloud`, cadre visuel, icône autoradio, aide en ligne, Hello World et aller/retour du Mode Autoradio. Tests CI et revue visuelle locale réussis.
 - ☑ **CLD-03 — UI commune et Mode Autoradio** : bundle LCH-03 intégré, navigation tactile/clavier, plein écran et retour Portal ; widgets véhicule indisponibles. PR #144 fusionnée et revue visuelle Safari locale le 11/12/2026.
-- ◐ **CLD-04 — Simulateur en ligne** : session propriétaire Portal, commandes synthétiques depuis un second appareil et snapshot versionné au Mode Autoradio, selon les contrats J2. Aucune donnée réelle.
+- ☑ **CLD-04 — Simulateur en ligne** : session propriétaire Portal, commandes synthétiques depuis un second appareil et snapshot versionné au Mode Autoradio, selon les contrats J2. Aucune donnée réelle. PR #147 fusionnée après CI verte.
 
 La roadmap fonctionnelle complète et l'état des tâches Cloud communs sont suivis dans [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/ROADMAP.md).
