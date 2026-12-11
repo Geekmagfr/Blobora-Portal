@@ -1473,6 +1473,11 @@ Ces précisions complètent l'idée sans figer le format d'archive, les API, le 
 - ☐ **ID-46** — [Fiche originale : Portail web de gestion pour Apple Containers](docs/idees/ID-46-portail-apple-containers.md).
 - **Origine :** fiche transmise par Eric le 09/12/2026. **Maturité :** exploration. **Priorité :** non arbitrée.
 
+## ID-47 — Application « Coffre à jouet »
+
+- ☐ **ID-47** — [Fiche originale : Application « Coffre à jouet » (Version 2)](docs/idees/ID-47-coffre-a-jouet.md) — inventaire des jouets par coffre d'enfant (saisie mobile en deux champs obligatoires), donateurs et occasions, médias et notices, filtres multicritères, tableau de bord comparant les contributions des proches par enfant, export CSV/ZIP. Prolonge et détaille **ID-08 Jouets**.
+- **Origine :** cahier des charges transmis par Eric le 11/12/2026, conservé intégralement. **Maturité :** cahier des charges brut, non qualifié. **Priorité :** non arbitrée.
+
 ---
 
 ## Gouvernance complémentaire — provenance, veille et enseignements
