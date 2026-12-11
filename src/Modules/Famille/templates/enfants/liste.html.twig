@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('famille.enfants.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<div class="titre-actions">
+    <h1>{{ t('famille.enfants.titre') }}</h1>
+    {% if peut('famille.enfants') %}<a class="bouton" href="/famille/enfants/nouveau"><span aria-hidden="true">＋</span> {{ t('famille.enfants.nouveau') }}</a>{% endif %}
+    {% if gestionnaire %}<a class="bouton bouton--secondaire" href="/admin/famille"><span aria-hidden="true">⚙</span> {{ t('famille.navigation.reglages_espace') }}</a>{% endif %}
+</div>
+<p class="note">{{ t(gestionnaire ? 'famille.enfants.explication_gestionnaire' : 'famille.enfants.explication_parent') }}</p>
+<p><a href="/famille{{ archives ? '' : '?archives=1' }}">{{ t(archives ? 'famille.enfants.masquer_archives' : 'famille.enfants.afficher_archives') }}</a></p>
+
+{% if enfants is empty %}
+    <p class="note">{{ t('famille.enfants.vide') }}</p>
+{% else %}
+    <ul class="liste-simple">
+        {% for e in enfants %}
+            <li>{% include '@famille/_pastille.html.twig' with {e: e, taille: 32} only %}
+                <a href="/famille/enfants/{{ e.id }}">{{ e.prenom }}</a>
+                {% if e.age %}<span class="note">{{ t(e.age[0], {nombre: e.age[1]}) }}</span>{% endif %}
+                {% if not e.actif %}<span class="pastille pastille--neutre">{{ t('famille.enfants.archive') }}</span>{% endif %}
+                {% if e.rattaches is not empty %}<span class="note">{{ t('famille.enfants.rattaches_court') }} {% for id in e.rattaches %}{{ noms[id] ?? '' }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

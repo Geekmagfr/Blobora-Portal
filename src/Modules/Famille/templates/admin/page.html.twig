@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('famille.admin.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('famille.admin.titre') }}</h1>
+<p class="note">{{ t('famille.admin.explication') }}</p>
+<p class="alerte alerte--info">{{ t('famille.admin.role_conseil') }}</p>
+
+{% if enfants is empty %}
+    <p class="note">{{ t('famille.enfants.vide') }}</p>
+{% else %}
+    <table class="tableau">
+        <caption class="visuellement-cache">{{ t('famille.admin.titre') }}</caption>
+        <thead><tr><th scope="col">{{ t('famille.enfants.prenom') }}</th><th scope="col">{{ t('famille.enfants.rattaches') }}</th><th scope="col">{{ t('famille.enfants.compte_enfant') }}</th></tr></thead>
+        <tbody>
+        {% for e in enfants %}
+            <tr>
+                <td><a href="/famille/enfants/{{ e.id }}">{{ e.prenom }}</a>{% if not e.actif %} <span class="pastille pastille--neutre">{{ t('famille.enfants.archive') }}</span>{% endif %}</td>
+                <td>{% for id in e.rattaches %}{{ noms[id] ?? '' }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td>
+                <td>
+                    <form method="post" action="/admin/famille/enfants/{{ e.id }}/compte" class="formulaire-ligne">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <input type="hidden" name="version" value="{{ e.version }}">
+                        <label for="compte-{{ e.id }}" class="visuellement-cache">{{ t('famille.admin.compte_de', {prenom: e.prenom}) }}</label>
+                        <select id="compte-{{ e.id }}" name="compte">
+                            <option value="0">{{ t('famille.enfants.aucun_compte') }}</option>
+                            {% for id, nom in proposes %}<option value="{{ id }}"{% if id == e.compte_id %} selected{% endif %}>{{ nom }}</option>{% endfor %}
+                        </select>
+                        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ enfant.prenom }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/famille">← {{ t('famille.enfants.titre') }}</a></p>
+<div class="titre-actions">
+    <h1>{% include '@famille/_pastille.html.twig' with {e: {prenom: enfant.prenom, couleur: enfant.couleur, photo: photo}, taille: 48} only %} {{ enfant.prenom }}</h1>
+    {% if peut_modifier %}<a class="bouton" href="/famille/enfants/{{ enfant.id }}/modifier"><span aria-hidden="true">✎</span> {{ t('core.actions.modifier') }}</a>{% endif %}
+</div>
+{% if not enfant.actif %}<p class="alerte alerte--alerte">{{ t('famille.enfants.archive_explication') }}</p>{% endif %}
+
+<section class="carte" aria-labelledby="titre-enfant-infos">
+    <h2 id="titre-enfant-infos">{{ t('famille.enfants.informations') }}</h2>
+    <dl class="fiche">
+        <dt>{{ t('famille.enfants.naissance') }}</dt>
+        <dd>{% if enfant.date_naissance %}{{ enfant.date_naissance|date('d/m/Y') }}{% if age %} ({{ t(age[0], {nombre: age[1]}) }}){% endif %}{% else %}{{ t('famille.enfants.non_renseignee') }}{% endif %}</dd>
+        <dt>{{ t('famille.enfants.couleur') }}</dt>
+        <dd><svg width="14" height="14" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5" fill="{{ enfant.couleur }}"/></svg> {{ t('famille.palette.' ~ enfant.couleur|slice(1)) }}</dd>
+        <dt>{{ t('famille.enfants.rattaches') }}</dt>
+        <dd>{% for id in enfant.rattaches %}{{ noms[id] ?? '' }}{% if not loop.last %}, {% endif %}{% else %}{{ t('famille.enfants.aucun_rattache') }}{% endfor %}</dd>
+        <dt>{{ t('famille.enfants.compte_enfant') }}</dt>
+        <dd>{{ enfant.compte_id ? (noms[enfant.compte_id] ?? '') : t('famille.enfants.aucun_compte') }}</dd>
+    </dl>
+</section>
+
+<section class="carte" aria-labelledby="titre-enfant-liens">
+    <h2 id="titre-enfant-liens">{{ t('famille.enfants.dans_les_modules') }}</h2>
+    {% for groupe in liens %}
+        <h3>{{ t(groupe.titre) }}</h3>
+        <ul class="liste-simple">{% for l in groupe.elements %}<li><a href="{{ l.url }}">{{ l.libelle }}</a>{% if l.detail is defined %} <span class="note">{{ l.detail }}</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}
+        <p class="note">{{ t('famille.enfants.aucun_lien') }}</p>
+    {% endfor %}
+</section>
+{% endblock %}

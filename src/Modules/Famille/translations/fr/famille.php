@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'module' => [
+        'nom' => 'Blobora: Famille',
+        'description' => 'La liste commune des enfants du portail, partagée par les modules familiaux.',
+        'description_longue' => 'Chaque parent ajoute ses enfants (prénom, date de naissance, couleur, photo) et y rattache les autres adultes qui s\'en occupent. Les modules familiaux (coffre à jouets, vestiaire…) proposent ensuite ces enfants sans les ressaisir. Chacun ne voit que les enfants auxquels il est rattaché ; les gestionnaires les voient tous.',
+    ],
+    'espace' => [
+        'libelle' => 'Famille',
+        'court' => 'Famille',
+    ],
+    'navigation' => [
+        'enfants' => 'Enfants',
+        'reglages_espace' => 'Réglages',
+        'reglages' => 'Famille',
+        'reglages_resume' => 'Tous les enfants et le compte que chacun utilise lui-même.',
+    ],
+    'actions_rapides' => [
+        'enfant' => 'Ajouter un enfant',
+    ],
+    'permissions' => [
+        'consulter' => 'Voir les enfants auxquels on est rattaché',
+        'enfants' => 'Ajouter des enfants, modifier, rattacher d\'autres comptes, archiver ou mettre à la corbeille ses enfants',
+        'gerer' => 'Voir et gérer tous les enfants, choisir le compte de l\'enfant',
+    ],
+    'erreurs' => [
+        'conflit' => 'Cette fiche vient d\'être modifiée par quelqu\'un d\'autre. Rechargez la page et recommencez.',
+    ],
+    'palette' => [
+        '2f6f5e' => 'Vert sapin', '1d4b7a' => 'Bleu nuit', '0e7490' => 'Bleu canard', '6d28d9' => 'Violet', 'be185d' => 'Framboise',
+        'b42318' => 'Rouge', '9a4d00' => 'Orange brûlé', '7c6400' => 'Moutarde', '5b4636' => 'Brun', '4b5563' => 'Ardoise',
+    ],
+    'enfants' => [
+        'titre' => 'Enfants',
+        'nouveau' => 'Ajouter un enfant',
+        'modifier' => 'Modifier {prenom}',
+        'explication_parent' => 'Les enfants auxquels votre compte est rattaché. Les modules familiaux du portail les proposent sans qu\'il faille les ressaisir.',
+        'explication_gestionnaire' => 'Vous voyez tous les enfants du portail.',
+        'afficher_archives' => 'Afficher aussi les enfants archivés',
+        'masquer_archives' => 'Masquer les enfants archivés',
+        'vide' => 'Aucun enfant pour l\'instant.',
+        'archive' => 'Archivé',
+        'archive_explication' => 'Cet enfant est archivé : les modules ne le proposent plus, mais sa fiche reste lisible.',
+        'informations' => 'Informations',
+        'prenom' => 'Prénom',
+        'naissance' => 'Date de naissance',
+        'naissance_aide' => 'Facultative ; sert à afficher l\'âge. Jamais publique.',
+        'non_renseignee' => 'Non renseignée',
+        'couleur' => 'Couleur',
+        'couleur_aide' => 'Repère l\'enfant dans les listes des modules.',
+        'ordre' => 'Ordre',
+        'ordre_aide' => 'Les enfants sont classés par ordre croissant, puis par prénom.',
+        'rattaches' => 'Comptes rattachés',
+        'rattaches_court' => 'Rattaché à :',
+        'rattaches_aide_parent' => 'Votre compte reste toujours rattaché. Ajoutez les autres adultes qui s\'occupent de l\'enfant (co-parent, beau-parent, grand-parent).',
+        'rattaches_aide_gestionnaire' => 'Les comptes qui voient l\'enfant et peuvent le modifier.',
+        'aucun_rattache' => 'Aucun compte',
+        'compte_desactive' => 'compte désactivé',
+        'compte_enfant' => 'Compte de l\'enfant',
+        'aucun_compte' => 'Aucun',
+        'photo' => 'Photo',
+        'photo_actuelle' => 'Photo actuelle',
+        'photo_aide' => 'Facultative. JPEG, PNG ou WebP, {maximum} Mo au plus ; la position GPS et les autres métadonnées sont retirées. Jamais publique.',
+        'photo_remplacer' => 'Choisissez une nouvelle photo pour remplacer l\'actuelle ({maximum} Mo au plus).',
+        'retirer_photo' => 'Retirer la photo',
+        'actif' => 'Enfant actif',
+        'actif_aide' => 'Décochez pour archiver : les modules ne le proposeront plus, sa fiche reste lisible.',
+        'dans_les_modules' => 'Dans les modules',
+        'aucun_lien' => 'Aucun module n\'utilise encore cet enfant.',
+        'retirer_titre' => 'Retirer cet enfant',
+        'corbeille_aide' => 'L\'enfant ira dans la corbeille du portail ; un gestionnaire pourra le restaurer ou le supprimer définitivement.',
+        'mettre_corbeille' => 'Mettre à la corbeille',
+        'archiver_plutot' => 'Des modules utilisent encore cet enfant : archivez-le plutôt (case « Enfant actif »).',
+        'messages' => [
+            'cree' => 'Enfant ajouté.',
+            'enregistre' => 'Enfant enregistré.',
+            'corbeille' => '{prenom} est dans la corbeille.',
+            'photo_retiree' => 'Photo retirée.',
+        ],
+        'erreurs' => [
+            'introuvable' => 'Cet enfant n\'existe pas ou plus.',
+            'prenom' => 'Indiquez un prénom (60 caractères au plus).',
+            'naissance' => 'Indiquez une date valide, qui ne soit pas dans le futur.',
+            'couleur' => 'Choisissez une couleur de la liste.',
+            'comptes' => 'Un des comptes choisis n\'existe pas, est désactivé ou anonymisé.',
+            'soi_meme' => 'Votre compte doit rester rattaché à l\'enfant.',
+            'utilise' => '{prenom} est encore utilisé par un module : archivez-le plutôt.',
+        ],
+    ],
+    'admin' => [
+        'titre' => 'Famille',
+        'explication' => 'Tous les enfants du portail. Pour chacun, vous pouvez choisir le compte que l\'enfant utilise lui-même : il verra alors sa propre fiche dans les modules familiaux.',
+        'role_conseil' => 'Ne donnez pas au compte d\'un enfant un rôle plus élevé que nécessaire : le rôle Lecteur suffit le plus souvent.',
+        'compte_de' => 'Compte de {prenom}',
+        'messages' => ['compte' => 'Compte de {prenom} enregistré.'],
+        'erreurs' => ['compte_pris' => 'Ce compte est déjà celui d\'un autre enfant.'],
+    ],
+    'tuile' => [
+        'aucun' => 'Aucun enfant pour l\'instant.',
+    ],
+    'corbeille' => [
+        'libelle' => 'Enfants',
+    ],
+    'evenements' => [
+        'archive' => ['libelle' => 'Enfant archivé', 'message' => 'Enfant {code} archivé. Fiche : {lien}'],
+        'reactive' => ['libelle' => 'Enfant réactivé', 'message' => 'Enfant {code} réactivé. Fiche : {lien}'],
+        'supprime' => ['libelle' => 'Enfant supprimé définitivement', 'message' => 'Enfant {code} supprimé définitivement.'],
+    ],
+    'demo' => [
+        'reelles' => ['enfants' => 'enfants'],
+        'liens' => ['enfants' => '{nombre} enfant(s) réel(s) sont rattachés à un compte de la démonstration.'],
+    ],
+    'journal' => [
+        'entites' => ['enfant' => 'Enfant'],
+        'types' => [
+            'rattachements' => 'Comptes rattachés modifiés',
+            'compte_enfant' => 'Compte de l\'enfant modifié',
+        ],
+    ],
+];
