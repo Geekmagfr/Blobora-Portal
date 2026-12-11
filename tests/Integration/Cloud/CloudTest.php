@@ -35,7 +35,11 @@ final class CloudTest extends PortailInstalle
         return $navigateur;
     }
 
-    /** Envoie un appel JSON avec une session navigateur indépendante. */
+    /**
+     * Envoie un appel JSON avec une session navigateur indépendante.
+     *
+     * @param array<string, mixed>|null $donnees
+     */
     private function apiJson(Navigateur $navigateur, string $methode, string $uri, ?array $donnees = null, bool $avecCsrf = true): Response
     {
         $parties = parse_url($uri);
