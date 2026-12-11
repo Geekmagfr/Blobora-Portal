@@ -19,7 +19,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Aide** | [`modules/aide/`](modules/aide/ROADMAP.md) | `src/Modules/Aide/` | `AID` | Stable, lots 2 et 3 à placer | 1/3 |
 | **Vestiaire des enfants** | [`modules/vestiaire_enfants/`](modules/vestiaire_enfants/ROADMAP.md) | `src/Modules/Vestiaire_enfants/` | `VDE` | Stable | 2/2 |
 | **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | 0.3.0, consultation en lecture seule ; GIT-02 planifiée | 1/3 |
-| **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/Catalogue_blobora/` (à créer) | `CTL` | En cours (jalon 14) | 0/2 |
+| **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/Catalogue_blobora/` | `CTL` | 1.0.0 ; CTL-02 planifiée (jalon 14) | 1/2 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.1.0, WIK-04 à placer | 3/4 |
 | **Blobora Auto Cloud** | [`modules/cloud/`](modules/cloud/ROADMAP.md) | `src/Modules/Cloud/` | `CLD` | CLD-03 : intégration de l'UI commune en cours | 1/3 |
@@ -32,12 +32,12 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 ## Jalons ouverts
 
 ### Jalon 14 — Le catalogue se gère depuis le portail
-Progression : 2/4  
+Progression : 3/4  
 Module **Gestion du catalogue**, non distribué et indisponible en production : publier et renouveler le catalogue officiel depuis le Blobora local du mainteneur, contresigner les modules d'autres auteurs (« Vérifié par Blobora »). Spéc. `docs/specifications/catalogue-blobora.md`, ADR 0045–0047.
 
 - ☑ **CORE-45** Spécification
 - ☑ **CORE-46** Modules réservés à certains environnements, revue Blobora, versions retirées (1.26.0)
-- ◐ **CTL-01** Module Gestion du catalogue 1.0.0 — *Dépend de : CORE-46 ☑*
+- ☑ **CTL-01** Module Gestion du catalogue 1.0.0 — *Dépend de : CORE-46 ☑*
 - ☐ **CTL-02** Revue de modules d'autres auteurs — *Dépend de : CTL-01*
 
 ### Jalon 15 — Les applications se découvrent et s'organisent

@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CTL-01 — Clôture du module Gestion du catalogue 1.0.0 (documentation)
+- Tâche close sur décision d'Eric : le module (PR #79, portail 1.27.0) est branché sur un compte SFTP dédié du serveur du catalogue, connexion vérifiée ; la première publication réelle par le module reste à faire.
+- Aide « Clés et accès » : préparer sur le serveur un compte réservé au dépôt du catalogue (SFTP seul, enfermé dans le dossier du catalogue), plutôt que `root`.
+
 ### GIT-01C — Consultation des dépôts Git dans le portail (noyau 1.36.0, Gestion Git 0.3.0)
 - Nouvel espace **Gestion Git**, réservé aux administrateurs et aux environnements hors production : page **Dépôts** (dépôts déclarés et leur disponibilité), page d'un dépôt avec les onglets **État**, **Branches**, **Historique** et **Modifications**, et page **Diagnostic** (validité de la configuration serveur, code de chaque dépôt indisponible). Tout est en lecture seule.
 - Le service `AccesGit` revérifie `git.consulter` ou `git.diagnostiquer` avant tout lancement de Git, même appelé hors d'une route : un refus ne lance aucun processus.

@@ -586,6 +586,15 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-44.6 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
 | CORE-44.7 | VPS : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse — validé par Eric le 10/12/2026 | VPS |
 
+## CTL-01 — Module Gestion du catalogue 1.0.0
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CTL-01.1 | En production, le module est Indisponible et rien n'en est chargé (`GestionCatalogueTest`, tests noyau CORE-46) | AUTO |
+| CTL-01.2 | Publication d'une version vers GitHub et SFTP, vérification des deux adresses et reprise après coupure, contre des transports enregistrés (`GestionCatalogueTest`, `CatalogueBloboraTest`) | AUTO |
+| CTL-01.3 | Renouvellement automatique dès J-10, « À faire » sans secrets mémorisés ou en cas d'échec, urgent à J-3 (`GestionCatalogueTest`) | AUTO |
+| CTL-01.4 | Poste d'Eric : réglages du serveur enregistrés, clé SSH dédiée générée par le module, installée sur un compte SFTP enfermé du VPS, **Tester la connexion** réussi (catalogue en ligne trouvé). Publication et renouvellement réels **par le module** non exécutés : clé du projet et jeton GitHub non saisis ; la 1.36.0 a été publiée le même jour en ligne de commande. Critère déclaré validé par Eric le 11/12/2026 | POSTE |
+
 ## GIT-01 — Module Gestion Git : adaptateur Portal en lecture seule
 
 | # | Critère | Vérif. |
