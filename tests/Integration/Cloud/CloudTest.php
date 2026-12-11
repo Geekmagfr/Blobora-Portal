@@ -98,7 +98,6 @@ final class CloudTest extends PortailInstalle
         self::assertMatchesRegularExpression('/<script nonce="[^"]+">/', $page->corps());
     }
 
-
     public function testSessionPartageeEntreDeuxAppareilsEtCommandesIdempotentes(): void
     {
         $controle = $this->connecte('contributeur');
