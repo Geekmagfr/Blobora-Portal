@@ -11,7 +11,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 
 | Composant | Pilotage | Code | Préfixe | Statut | Progression |
 |---|---|---|---|---|---|
-| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours | 47/64 |
+| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours | 47/65 |
 | **Stock** | [`modules/stock/`](modules/stock/ROADMAP.md) | `src/Modules/Stock/` | `STK` | Stable | 10/13 |
 | **Adhérents** | [`modules/adherents/`](modules/adherents/ROADMAP.md) | `src/Modules/Adherents/` | `ADH` | Stable, conformité à faire (ADH-05) | 3/5 |
 | **Caisse** | [`modules/caisse/`](modules/caisse/ROADMAP.md) | `src/Modules/Caisse/` | `CAI` | Stable | 2/2 |
@@ -20,7 +20,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Vestiaire des enfants** | [`modules/vestiaire_enfants/`](modules/vestiaire_enfants/ROADMAP.md) | `src/Modules/Vestiaire_enfants/` | `VDE` | Stable, VDE-03 à placer | 2/3 |
 | **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | 0.3.0, consultation en lecture seule ; GIT-02 planifiée | 1/3 |
 | **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/Catalogue_blobora/` | `CTL` | 1.0.0 ; CTL-02 planifiée (jalon 14) | 1/2 |
-| **Coffre à jouets** | [`modules/coffre_jouets/`](modules/coffre_jouets/ROADMAP.md) | `src/Modules/Coffre_jouets/` (à créer) | `JOU` | À spécifier (JOU-01 planifiée) | 0/5 |
+| **Coffre à jouets** | [`modules/coffre_jouets/`](modules/coffre_jouets/ROADMAP.md) | `src/Modules/Coffre_jouets/` (à créer) | `JOU` | Spécifié (JOU-01 ☑) ; JOU-02 dépend de CORE-64 | 1/5 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.1.0, WIK-04 à placer | 3/4 |
 | **Blobora Auto Cloud** | [`modules/cloud/`](modules/cloud/ROADMAP.md) | `src/Modules/Cloud/` | `CLD` | CLD-03 : intégration de l'UI commune en cours | 1/3 |
@@ -97,7 +97,7 @@ Candidats parmi les tâches « à placer » des composants, à ordonner par Eric
 - Aide en ligne, lots 2 et 3 : AID-02, AID-03.
 - Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02, CORE-53 (1.28.0) et WIK-03 (connexion unique, Wiki 1.1.0) livrés ; WIK-04 à placer.
 - Documents PDF : CORE-47, puis STK-12 ; Dons : DON-01, DON-02.
-- Coffre à jouets (idées ID-47 et ID-08, converties le 11/12/2026) : JOU-01 (spécification) planifiée ; référentiel commun des enfants CORE-64, préalable à JOU-02 ; puis JOU-02 à JOU-05 ; reprise des enfants du Vestiaire VDE-03.
+- Coffre à jouets (idées ID-47 et ID-08, converties le 11/12/2026) : JOU-01 (spécification) ☑ ; référentiel commun des enfants CORE-64, préalable à JOU-02 ; documents PDF CORE-65 pour les notices ; puis JOU-02 à JOU-05 ; reprise des enfants du Vestiaire VDE-03.
 - Rappels par courriel : STK-11 (retours de prêt), ADH-04 (cotisations).
 - Mise en conformité Adhérents → Caisse : ADH-05.
 - Noyau : détection d'une base copiée (CORE-41), import CSV (CORE-48), rôle par module (CORE-49), API d'écriture (CORE-50), plusieurs organisations (CORE-51) ; Stock : statistiques environnementales (STK-13).

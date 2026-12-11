@@ -633,6 +633,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## JOU-01 — Spécification du module Coffre à jouets
+
+| # | Critère | Vérif. |
+|---|---|---|
+| JOU-01.1 | Toutes les fonctions de la fiche ID-47 sont spécifiées, sans technologie ni nom de table hors de `DATABASE.md` (`modules/coffre_jouets/SPECIFICATION.md` §4) | DOC |
+| JOU-01.2 | Les arbitrages d'Eric du 11/12/2026 sont appliqués (§1.1), avec trois de plus : PDF par CORE-65, parts des proches égales par défaut et saisissables, proches = personnes et « Achat direct » | DOC |
+| JOU-01.3 | Prise en charge par le noyau, permissions, vocabulaire, données prévues, courriels, aide, démonstration et découpage JOU-02 à JOU-05 décrits (§2, §3, §5 à §9, §12) | DOC |
+| JOU-01.4 | Sécurité, données personnelles et critères d'acceptation de JOU-02 à JOU-05 rédigés (§10, §11, §13) ; fiche publique sans aucun montant (décision 7, revue de la PR #155) | DOC |
+| JOU-01.5 | Spécification validée explicitement par Eric le 11/12/2026 | DOC |
+
 ## Critères transversaux (toutes tâches)
 
 | # | Critère | Vérif. |

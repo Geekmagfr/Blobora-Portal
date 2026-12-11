@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### JOU-01 — Spécification du module Coffre à jouets (documentation, validée le 11/12/2026)
+- `modules/coffre_jouets/SPECIFICATION.md` : coffres par enfant ou « Commun », jouets en deux champs obligatoires avec fiche « à compléter », proches (tiers « Proche ») et répartition du prix entre eux, photos, visuels et notices, transferts, sorties, corbeille, prêts avec rappels, filtres ET / OU, tableau de bord et comparateur des proches par enfant (règles de calcul), consultation publique minimale, export CSV, droits (montants réservés aux parents et plus), sécurité, données personnelles, critères d'acceptation de JOU-02 à JOU-05.
+- Nouvelle tâche noyau **CORE-65** (documents PDF dans le service de fichiers), pour les notices.
+
 ### JOU-01 — Ouverture de la spécification du module Coffre à jouets (documentation)
 - Idées ID-47 (cahier des charges « Coffre à jouet ») et ID-08 (Jouets) converties en module **Coffre à jouets** (`coffre_jouets`, préfixe `JOU`) : `modules/coffre_jouets/MODULE.md` (provisoire) et `ROADMAP.md` (JOU-01 à JOU-05) ; JOU-01 entre au sprint.
 - Arbitrages d'Eric du 11/12/2026 consignés dans la fiche ID-47 (§9) : référentiel commun des enfants au noyau, coffre par enfant ou « Commun », proches en tiers de qualité « Proche », montants réservés aux parents et plus, prêts avec rappels, fiche « à compléter », liste publique minimale ouvrable, export CSV.
