@@ -51,15 +51,15 @@ final class CloudController
         if (null === $utilisateurId) {
             return $this->jsonErreur('UNAUTHENTICATED', 401);
         }
-        $apres = $requete->query('afterRevision', '0');
-        if ((!\is_string($apres) && !\is_int($apres)) || 1 !== preg_match('/^(0|[1-9][0-9]{0,9})$/', (string) $apres)) {
+        $apres = $requete->query('afterRevision');
+        if (null !== $apres && ((!\is_string($apres) && !\is_int($apres)) || 1 !== preg_match('/^(0|[1-9][0-9]{0,9})$/', (string) $apres))) {
             return $this->jsonErreur('INVALID_INPUT', 400);
         }
         $instantane = $this->simulateur->lire($utilisateurId, $sessionId);
         if (null === $instantane) {
             return $this->jsonErreur('ACCESS_DENIED', 404);
         }
-        if ((int) $apres === $instantane['revision']) {
+        if (null !== $apres && (int) $apres === $instantane['revision']) {
             return $this->privee(new Response('', 204));
         }
 
