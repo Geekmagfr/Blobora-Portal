@@ -1,6 +1,6 @@
 # Roadmap — Module Gestion du catalogue (`CTL`)
 
-**Progression :** 0/2 · **Statut :** en cours (jalon 14) · **Version :** 1.0.0 (en revue)  
+**Progression :** 1/2 · **Statut :** 1.0.0 livrée ; CTL-02 planifiée (jalon 14) · **Version :** 1.0.0  
 **Code :** `src/Modules/Catalogue_blobora/` · **Branches :** `ctl-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `docs/specifications/catalogue-blobora.md`, ADR 0045–0047.
 
@@ -12,8 +12,6 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-- ◐ **CTL-01** Module Gestion du catalogue 1.0.0 — `ctl-01-module-catalogue` · module 1.0.0 · jalon 14 · ex-phase 65 · *Dépend de : CORE-46 ☑*
-  Paramètres (clés, accès, mémorisation en option), tableau de bord, Publier une version (GitHub et SFTP, vérification, reprise), Renouveler et tâche quotidienne dès J-10, « À faire », Clés, journal, aide. Critère : publication réelle et renouvellement automatique depuis le poste ; les deux adresses identiques et vérifiées. Spéc. `docs/specifications/catalogue-blobora.md` §4.
 - ☐ **CTL-02** Revue de modules d'autres auteurs — `ctl-02-revue-modules` · module 1.1.0 · jalon 14 · ex-phase 66 · *Dépend de : CTL-01*
   Rapport, différences, essai, contresignature, refus ; Auteurs revus ; Versions publiées et retrait ; Compatibilité et simulation. Critère : module d'un autre auteur contresigné puis installé « Vérifié par Blobora » sur le VPS ; version retirée signalée. Spéc. §4.6–§4.8.
 
@@ -32,4 +30,5 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 Détail de chaque phase : `docs/historique/ROADMAP-jusqu-a-1.26.md` ; critères : `ACCEPTANCE_TESTS.md`.
 
-(aucune)
+- ☑ **CTL-01** Module Gestion du catalogue 1.0.0 — PR #79 (code, portail 1.27.0) et `ctl-01-cloture` (validation) · jalon 14 · ex-phase 65 · *Dépend de : CORE-46 ☑*
+  Paramètres (clés, accès, mémorisation en option), tableau de bord, Publier une version (GitHub et SFTP, vérification, reprise), Renouveler et tâche quotidienne dès J-10, « À faire », Clés, journal, aide. Validée par Eric le 11/12/2026 : connexion SFTP au compte dédié et enfermé du VPS vérifiée ; première publication réelle par le module encore à faire.

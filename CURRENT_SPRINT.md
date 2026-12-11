@@ -11,24 +11,8 @@
 
 ---
 
-## CTL-01 — Module Gestion du catalogue 1.0.0 · ◐
-Branche `ctl-01-module-catalogue` · module 1.0.0 · *Dépend de : CORE-46 ☑*  
-Spéc. `docs/specifications/catalogue-blobora.md` §4.1 à §4.5, §4.9 · ADR 0045 à 0047 · cadre `modules/catalogue_blobora/MODULE.md`
-
-**Fichiers prévus**
-- `src/Modules/Catalogue_blobora/` : `module.json` (`environnements` hors production, `distribue: false`, effet `publication_catalogue`), `Module.php`, `Permissions.php`, migrations, écrans Paramètres, Tableau de bord, Publier une version, Renouveler, Clés ; tâche quotidienne ; « À faire » ; `Aide/fr/`
-- `modules/catalogue_blobora/MODULE.md` (de « à créer » à l'état réel), `CHANGELOG.md`, tests
-
-**Fini quand**
-- [ ] En production, le module est Indisponible et rien n'en est chargé (AUTO)
-- [ ] Publication d'une version (GitHub et SFTP) avec vérification et reprise après coupure (AUTO pour la logique, poste local pour le réel)
-- [ ] Renouvellement automatique dès J-10, signalé dans « À faire » (AUTO)
-- [ ] Publication réelle et renouvellement depuis le poste d'Eric ; les deux adresses du catalogue identiques et vérifiées (VPS / poste)
-
----
-
 ## Ensuite (hors sprint)
-- **CTL-02** Revue de modules d'autres auteurs — dépend de CTL-01.
+- **CTL-02** Revue de modules d'autres auteurs — CTL-01 ☑, peut être placée au prochain sprint.
 
 
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
