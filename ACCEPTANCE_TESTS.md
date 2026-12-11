@@ -30,6 +30,19 @@ Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suiv
 
 PR #144 fusionnée : [CLD-03 — UI commune dans le Mode Autoradio](https://github.com/Geekmagfr/Blobora-Portal/pull/144), commit `a845c0f`.
 
+## CLD-04 — Simulateur en ligne multi-appareils · ☑
+
+- [x] Deux navigateurs connectés au même compte créent, lisent et modifient une session commune ; le second reçoit la révision actualisée (AUTO : `testSessionPartageeEntreDeuxAppareilsEtCommandesIdempotentes`).
+- [x] L'état initial est marqué `SIMULATED`, les commandes restent dans les bornes, le snapshot initial et les réponses sont `private, no-store` (AUTO).
+- [x] L'expiration inactive est de 15 minutes, une session expirée est masquée en 404 et l'expiration est plafonnée à quatre heures depuis la création (AUTO : `testSessionExpireEtLimiteLesCommandes`).
+- [x] CSRF, droits, confidentialité entre comptes, format strict des commandes, corps de plus de 4096 octets (413) et cadence supérieure à 10 commandes/s (429) sont vérifiés (AUTO).
+- [x] Révision obsolète (409), rejeu idempotent du même UUID et lecture conditionnelle sans changement (204) sont vérifiés (AUTO).
+- [x] Le client suspend son polling quand l'onglet est masqué, reprend à son retour avec temporisation plafonnée à 8 s, et réutilise le même UUID après échec réseau ambigu (DOC : revue de `public/assets/js/cloud/simulateur.js`; aucun essai sur autoradio réel).
+- [x] Aucune valeur ni commande ne rejoint le Data Hub ou un véhicule : le service Cloud persiste seulement l'état synthétique (AUTO / DOC).
+- [x] Aide, spécification Cloud, manifeste, version, changelog, roadmap et critères reflètent l'implémentation (DOC).
+
+CI de la PR #147 : tests et analyse PHP 8.2/8.4, PHP-CS-Fixer, PHPStan, `bin/console modules:verifier`, contrôles de stack, documentation, syntaxe WordPress et recette Nextcloud réussis. PR fusionnée : [CLD-04 — Simulateur Cloud multi-appareils](https://github.com/Geekmagfr/Blobora-Portal/pull/147), commit `8bf01bb`. Les cas limites ajoutés au test d'intégration sont suivis dans la PR de clôture liée.
+
 ## Jalon 1 — Le portail et le stock existent
 
 ### CORE-01 (phase 1) — Socle technique (`phase-01-socle`)
