@@ -58,12 +58,13 @@ final class SimulateurEnLigne
         if (!\is_array($etat)) {
             return null;
         }
+        /** @var array<string, mixed> $etat */
 
         return $this->instantane($id, (int) $ligne['revision'], $etat, new \DateTimeImmutable((string) $expirationLecture->fetchColumn(), new \DateTimeZone('UTC')));
     }
 
     /** @param array{commandId: string, baseRevision: int, type: string, value?: int|float} $commande
-     *  @return array{status: int, body: array<string, mixed>}
+     * @return array{status: int, body: array<string, mixed>}
      */
     public function executer(int $proprietaireId, string $id, array $commande): array
     {
@@ -71,7 +72,7 @@ final class SimulateurEnLigne
         $pdo->beginTransaction();
         try {
             $requete = $pdo->prepare(
-                'SELECT revision, state_json, created_at FROM cloud_simulator_sessions '
+                'SELECT revision, state_json FROM cloud_simulator_sessions '
                 .'WHERE session_id = :id AND owner_id = :owner AND expires_at > UTC_TIMESTAMP() FOR UPDATE',
             );
             $requete->execute(['id' => $id, 'owner' => $proprietaireId]);
@@ -111,12 +112,15 @@ final class SimulateurEnLigne
             if (!\is_array($etat)) {
                 throw new \UnexpectedValueException('État synthétique illisible.');
             }
+            /** @var array<string, mixed> $etat */
             if ('reset' === $commande['type']) {
                 $etat = ['origin' => 'SIMULATED', 'speedKph' => 0, 'rpm' => 800, 'fuelPercent' => 65];
-            } elseif ('setSpeed' === $commande['type']) {
+            } elseif ('setSpeed' === $commande['type'] && isset($commande['value'])) {
                 $etat['speedKph'] = $commande['value'];
-            } else {
+            } elseif ('setRpm' === $commande['type'] && isset($commande['value'])) {
                 $etat['rpm'] = $commande['value'];
+            } else {
+                throw new \InvalidArgumentException('Commande synthétique non conforme.');
             }
             $nouvelleRevision = $revision + 1;
             $miseAJour = $pdo->prepare(
@@ -154,7 +158,7 @@ final class SimulateurEnLigne
     }
 
     /** @param array<string, mixed> $etat
-     *  @return array<string, mixed>
+     * @return array<string, mixed>
      */
     private function instantane(string $id, int $revision, array $etat, \DateTimeImmutable $expiration): array
     {
