@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.3.0",
+        "date": "2026-12-11",
+        "notes": "Ajoute le simulateur Cloud synthétique multi-appareils selon le contrat simulator-control v1."
+    },
+    {
         "version": "0.2.0",
         "date": "2026-12-11",
         "notes": "Intègre l'interface commune du Launcher et ses états véhicule indisponibles dans le Mode Autoradio Cloud."
