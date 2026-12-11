@@ -4,13 +4,24 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### GIT-01B — Exécuteur Git et opérations de lecture (noyau 1.32.0, Gestion Git 0.2.0)
+### GIT-01B — Exécuteur Git et opérations de lecture (noyau 1.34.0, Gestion Git 0.2.0)
 - Le module **Gestion Git** sait désormais consulter, côté serveur, les dépôts déclarés : `repository.list`, `repository.inspect`, `branch.list`, `history.list` et `diff.summary` du contrat Blobora Git Core v1 (service `ConsultationGit`). Aucune page n'est encore proposée : l'interface, les permissions vérifiées à chaque action, le journal et les verrous arrivent avec GIT-01C.
 - Exécution sans shell : `proc_open` avec un tableau d'arguments issus d'une table blanche par opération ; entrée standard fermée ; sorties lues sans blocage et plafonnées ; délai strict ; processus tué au-delà (`OPERATION_TIMEOUT`, `OUTPUT_LIMIT_EXCEEDED`).
 - Environnement reconstruit de zéro (aucune variable du portail transmise) ; configuration système et globale de Git ignorées ; pager, hooks, fsmonitor, verrous facultatifs, maintenance automatique et protocoles réseau désactivés ; `--no-ext-diff`, `--no-textconv`, `--no-show-signature`. Un test vérifie qu'un `core.fsmonitor`, un `core.pager`, un `diff.external` ou un hook piégés dans le dépôt ne lancent rien.
 - Requêtes et réponses conformes à l'enveloppe v1 ; codes d'erreur stables ; aucun chemin absolu, commande, sortie brute ni contenu de diff dans les réponses. Les noms de branches et de fichiers, auteurs et messages sont traités comme des données non fiables (UTF-8 vérifié, caractères de contrôle retirés, longueur bornée) ; l'adresse électronique des auteurs n'est pas reprise.
 - Configuration : option par dépôt `accept_foreign_owner` (booléen, faux par défaut) quand le compte PHP n'est pas propriétaire du dépôt ; sinon Git refuse le dépôt (« dubious ownership »). Git 2.32 ou plus récent requis.
-- Version : noyau 1.32.0, Gestion Git 0.2.0.
+- Version : noyau 1.34.0, Gestion Git 0.2.0.
+
+### CORE-62 — Qualités des tiers fournies par les modules (noyau 1.33.0, Stock 1.12.0, Adhérents 1.7.0, ADR 0055)
+- Le noyau ne propose plus que des qualités neutres : **Partenaire** et **Fournisseur**. Chaque module actif ajoute les siennes : Stock apporte *Emprunteur*, *Acquéreur* et *Donateur* ; Adhérents apporte *Adhérent* et *Bénévole*.
+- Nouveau champ facultatif `qualites_tiers` du manifeste (`{ code: { libelle } }`) ; un module qui l'emploie exige le noyau ≥ 1.33. Le noyau crée les qualités déclarées qui manquent, à l'activation du module et avant chaque saisie, sans jamais modifier un libellé renommé ni une valeur désactivée ou fusionnée.
+- Une qualité dont le module est désactivé n'est plus proposée pour un nouveau tiers, mais reste sur les fiches qui la portent, dans l'export des données et dans le calcul de la durée de conservation. La démonstration n'attribue que les qualités proposées.
+- **Listes** : pastille « Module » ; une qualité apportée par un module se renomme, se désactive et se fusionne, mais ne se supprime pas.
+- Migration `core/0025` : colonne `listes_valeurs.fournie_par_module` ; adhérent, bénévole, donateur, emprunteur et acquéreur, créés jusqu'ici par le noyau, sont marqués comme apportés par les modules. Rien n'est supprimé.
+- Aide : Tiers (nouvelle section « Les qualités »), Listes et champs, Paramètres ; présentations du Stock et des Adhérents.
+
+### Documentation — Tiers dans le noyau neutre
+- SPECIFICATION.md §2, §8 et §21 : le tiers est défini sans vocabulaire associatif ; ses références (prêts, objets confiés…) sont présentées comme déclarées par les modules actifs (`LiensTiersInterface`) ; les droits parlent du contributeur ; la finalité RGPD et les engagements qui retardent l'anonymisation dépendent des modules actifs. Aucun changement de code.
 
 ### CORE-44 — Invitations des nouveaux comptes (noyau 1.30.0, ADR 0044)
 - **Nouvel utilisateur** : choix du premier mot de passe, **Envoyer une invitation par courriel** (par défaut quand les courriels sont actifs et l'adresse du portail connue) ou **Mot de passe provisoire** (seul choix sinon, ou sans adresse). L'administrateur ne connaît jamais le mot de passe d'un compte invité.

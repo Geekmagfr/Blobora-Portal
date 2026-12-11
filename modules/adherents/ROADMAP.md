@@ -1,6 +1,6 @@
 # Roadmap — Module Adhérents (`ADH`)
 
-**Progression :** 3/5 · **Statut :** stable, mise en conformité à faire (ADH-05) · **Version :** module 1.6.0  
+**Progression :** 3/5 · **Statut :** stable, mise en conformité à faire (ADH-05) · **Version :** module 1.7.0  
 **Code :** `src/Modules/Adherents/` · **Branches :** `adh-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier, commune avec la Caisse).
 

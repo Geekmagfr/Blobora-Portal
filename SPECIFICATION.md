@@ -69,7 +69,7 @@ Hors périmètre de cette version : comptabilité, adhésions, dons et reçus fi
 |---|---|
 | **Objet** | Un vélo ou un accessoire suivi **individuellement**, avec son propre identifiant, sa fiche et son historique. |
 | **Article** | Une référence suivie **en quantité** (chambres à air 26", câbles de frein, patins…), sans fiche individuelle par unité. |
-| **Tiers** | Toute personne physique ou organisation en relation avec l'association : adhérent, bénévole, donateur, emprunteur, acquéreur, partenaire, autre association. |
+| **Tiers** | Toute personne physique ou organisation en relation avec les utilisateurs du portail. Notion du noyau (§8) ; ce sont les modules qui lui donnent un rôle : emprunteur ou propriétaire d'un objet confié (Stock), adhérent (Adhérents), donateur (Dons)… |
 | **Lieu** | Un emplacement physique de stockage. |
 | **Prêt** | Mise à disposition temporaire d'un ou plusieurs objets à un tiers. |
 | **Intervention** | Travail de contrôle, réparation ou entretien sur un objet (de l'association ou confié). |
@@ -291,11 +291,13 @@ Lecteurs et bénévoles choisissent dans les listes sans les modifier.
 
 Un tiers est une **personne physique** ou une **organisation** (association, collectivité, entreprise, école, événement).
 
-Champs : type, nom, prénom (personne), e-mail, téléphone, adresse, **qualités** (plusieurs possibles : adhérent, bénévole, donateur, emprunteur, acquéreur, partenaire, fournisseur), identifiant externe (pour un futur lien avec un outil d'adhésion), compte utilisateur lié (optionnel), notes, consentement et date de collecte, date d'anonymisation.
+Champs : type, nom, prénom (personne), e-mail, téléphone, adresse, **qualités** (liste de valeurs, plusieurs possibles ; voir ci-dessous), identifiant externe (pour un futur lien avec un outil d'adhésion), compte utilisateur lié (optionnel), notes, consentement et date de collecte, date d'anonymisation.
 
-Le tiers est référencé par : provenance d'une entrée, propriétaire d'un objet confié, emprunteur, demandeur d'une intervention, acquéreur, destinataire d'un don ou d'un transfert. Sa fiche montre tout cela.
+Le noyau ne connaît aucun usage particulier du tiers : ce sont les **modules actifs** qui le référencent (clé étrangère vers `tiers`) et qui déclarent, par le contrat `LiensTiersInterface`, ce que sa fiche en montre et les engagements en cours qui retardent son anonymisation (§21). Avec le module Stock, par exemple : provenance d'une entrée, propriétaire d'un objet confié, emprunteur, demandeur d'une intervention, acquéreur, destinataire d'un don ou d'un transfert. Un module désactivé ne montre plus ses références, sans que les données disparaissent.
 
-**Droits (décision du 20/11/2026) :** le **bénévole** consulte, recherche, crée et modifie les tiers (il accueille les personnes à l'atelier) ; le **gestionnaire** peut en plus les **anonymiser** et les **exporter** ; le **lecteur** n'y a pas accès. Lier un compte à un tiers est réservé à l'administrateur (gestion des comptes).
+**Qualités (CORE-62, décisions du 11/12/2026, ADR 0055) :** le noyau ne propose que des qualités neutres, **partenaire** et **fournisseur** ; chaque module actif ajoute les siennes (champ `qualites_tiers` de son manifeste) : Stock apporte emprunteur, acquéreur et donateur, Adhérents apporte adhérent et bénévole, Dons apportera donateur. Une qualité dont le module est désactivé n'est plus proposée à la saisie, mais elle reste sur les fiches qui la portent, figure dans l'export des données et compte toujours pour la durée de conservation (§21). L'administrateur peut renommer, désactiver ou fusionner une qualité apportée par un module, pas la supprimer ; il peut aussi créer les siennes.
+
+**Droits (décision du 20/11/2026) :** le **contributeur** (« bénévole » quand un module associatif est actif, §17 bis) consulte, recherche, crée et modifie les tiers (il accueille les personnes, par exemple à l'atelier) ; le **gestionnaire** peut en plus les **anonymiser** et les **exporter** ; le **lecteur** n'y a pas accès. Lier un compte à un tiers est réservé à l'administrateur (gestion des comptes).
 
 **Information RGPD (décision du 20/11/2026) :** à la création d'une **personne**, la case « La personne a été informée de l'usage de ses données » est **obligatoire** ; sa date est enregistrée (`consentement_le`). Elle est facultative pour une organisation.
 
@@ -580,13 +582,13 @@ Phase 27 : ces widgets forment le **tableau de bord de l'espace Stock** (`/espac
 
 ## 21. Protection des données personnelles (RGPD)
 
-- Les données personnelles concernent les **tiers** et les **utilisateurs**. Finalité : gestion des prêts, dons, ventes et interventions de l'association ; base légale : exécution du contrat (prêt, dépôt) et intérêt légitime (traçabilité du matériel).
+- Les données personnelles concernent les **tiers** et les **utilisateurs**. Finalité : celle des modules actifs, que chacun décrit (avec le module Stock, par exemple : gestion des prêts, dons, ventes et interventions de la structure qui exploite le portail) ; base légale selon le traitement (avec Stock : exécution du contrat pour un prêt ou un dépôt, intérêt légitime pour la traçabilité du matériel). Le registre des traitements tient compte des modules activés (`PRIVACY.md`).
 - **Minimisation** : seuls nom, prénom, e-mail, téléphone, adresse sont prévus ; l'administrateur peut masquer les champs inutiles.
 - **Durées de conservation** paramétrables par qualité de tiers (par défaut : 3 ans après la dernière interaction), avec liste des tiers « à anonymiser » sur le tableau de bord des gestionnaires.
 - **Anonymisation** : remplace les données identifiantes par « Tiers anonymisé #n » ; les prêts, ventes et l'historique restent cohérents.
 - **Droit d'accès** : export de toutes les données d'un tiers en un clic (gestionnaire).
 - Mention d'information affichée à la création d'un tiers ; `PRIVACY.md` fournit un modèle de mention et de registre des traitements.
-- Phase 17 : durées réglables par qualité (1, 2, 3, 5 ou 10 ans ; la plus longue des qualités d'un tiers s'applique ; sans qualité : 3 ans) ; la page « Tiers à anonymiser » propose l'anonymisation (jamais automatique, confirmation exigée) et met à part les tiers encore engagés (prêt ou réservation, objet confié, intervention ouverte, compte actif) ; l'export des données est un fichier JSON (fiche, qualités, liens, historique), journalisé.
+- Phase 17 : durées réglables par qualité (1, 2, 3, 5 ou 10 ans ; la plus longue des qualités d'un tiers s'applique ; sans qualité : 3 ans) ; la page « Tiers à anonymiser » propose l'anonymisation (jamais automatique, confirmation exigée) et met à part les tiers encore engagés : compte actif (noyau) et engagements déclarés par les modules actifs (`LiensTiersInterface`), par exemple prêt ou réservation, objet confié, intervention ouverte avec le Stock ; l'export des données est un fichier JSON (fiche, qualités, liens, historique), journalisé.
 - Les photos sont débarrassées de leurs métadonnées (§16) ; les journaux ne contiennent pas d'adresse IP au-delà de la détection d'abus de connexion (conservation 30 jours).
 
 ---

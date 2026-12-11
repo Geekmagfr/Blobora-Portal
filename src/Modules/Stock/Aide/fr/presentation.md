@@ -15,7 +15,7 @@ Le module **Stock** suit tout ce que l'atelier possède ou accueille :
 
 ## Ce que le module ajoute
 
-L'espace **Stock et atelier**, avec son tableau de bord. Sur l'accueil : ses tuiles, ses « À faire » (retards, urgences de l'atelier, pièces à commander) et les actions rapides **Enregistrer un objet** et **Nouveau prêt**. Il ajoute aussi la page **Référentiels du stock** en administration, le **catalogue public** des vélos à prêter ou à vendre (avec l'extension WordPress), et ses tâches automatiques.
+L'espace **Stock et atelier**, avec son tableau de bord. Sur l'accueil : ses tuiles, ses « À faire » (retards, urgences de l'atelier, pièces à commander) et les actions rapides **Enregistrer un objet** et **Nouveau prêt**. Il ajoute aussi la page **Référentiels du stock** en administration, le **catalogue public** des vélos à prêter ou à vendre (avec l'extension WordPress), et ses tâches automatiques. Sur les fiches des tiers, il apporte les qualités *Emprunteur*, *Acquéreur* et *Donateur*.
 
 ## Avant de l'activer
 

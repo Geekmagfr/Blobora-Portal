@@ -8,6 +8,7 @@
 {% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
 {% if fusionnee_dans %}<p class="alerte alerte--info">{{ t('core.listes.fusionnee_dans', {cible: fusionnee_dans.libelle}) }}</p>{% endif %}
 <p class="note">{{ t('core.listes.utilisations', {nombre: utilisations}) }}</p>
+{% if valeur.fournieParModule %}<p class="note">{{ t('core.listes.etats.module_aide') }}</p>{% endif %}
 
 <form method="post" action="/admin/listes/{{ liste.code }}/valeurs/{{ valeur.id }}" class="carte">
     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
@@ -53,7 +54,7 @@
 </section>
 {% endif %}
 
-{% if not valeur.systeme and utilisations == 0 %}
+{% if not valeur.systeme and not valeur.fournieParModule and utilisations == 0 %}
 <section class="carte carte--danger" aria-labelledby="titre-suppression">
     <h2 id="titre-suppression">{{ t('core.listes.sections.suppression') }}</h2>
     <p class="note">{{ t('core.listes.aides.supprimer') }}</p>

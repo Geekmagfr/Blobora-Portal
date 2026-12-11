@@ -33,6 +33,7 @@ final class Manifeste
      * @param list<array{nom: string, licence: string, url: string, usage: string, version: ?string}> $composants
      *                                                                                                            logiciels tiers que le composant embarque ou utilise hors de Composer (script, outil du système,
      *                                                                                                            bibliothèque C) : crédités dans À propos ; les bibliothèques Composer le sont automatiquement
+     * @param array<string, string> $qualitesTiers qualités des tiers que le module apporte : code => libellé (ADR 0055)
      */
     public function __construct(
         public readonly string $id,
@@ -60,6 +61,7 @@ final class Manifeste
         public readonly bool $distribue = true,
         public readonly ?string $cleRevue = null,
         public readonly array $composants = [],
+        public readonly array $qualitesTiers = [],
     ) {
     }
 

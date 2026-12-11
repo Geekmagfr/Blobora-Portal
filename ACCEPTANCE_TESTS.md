@@ -6,6 +6,16 @@ Chaque tâche (`CORE-43`, `STK-11`…, voir `CLAUDE.md §2.1`) est acceptée qua
 
 Convention des scénarios : *Étant donné* (état de départ) — *Quand* (action) — *Alors* (résultat observable).
 
+## CLD-02 — Module Auto Cloud et première maquette · ☑
+
+- [x] La page `/cloud` est privée et refuse côté serveur les rôles sans `cloud.acceder` (AUTO).
+- [x] Hello World s'affiche dans Portal ; le Mode Autoradio s'ouvre en plein écran et son bouton revient au portail (AUTO / revue navigateur locale le 11/12/2026).
+- [x] L'icône SVG, les traductions françaises, le manifeste et l'aide en ligne respectent les contrats Portal (AUTO).
+- [x] Aucune donnée véhicule, API, stockage ou connexion Cloud indépendante n'est ajoutée (DOC).
+- [x] `composer test`, `composer analyse`, `composer cs` et `bin/console modules:verifier` sont verts en CI sur la révision finale.
+
+Contrôles ciblés rapportés dans la PR : 26 tests / 257 assertions avant intégration de CORE-44 ; `composer validate --strict`, `composer cs`, `composer analyse`, `bin/console modules:verifier` et `composer audit` réussis. CI finale : [PR #139](https://github.com/Geekmagfr/Blobora-Portal/pull/139), tests/analyse PHP 8.2 et 8.4, qualification des changements, contrôles documentaires, stack locale et recette OIDC réussis ; validation syntaxique des workflows ignorée car non applicable. Revue visuelle Safari sur Portal local : page, Mode Autoradio et retour vérifiés le 11/12/2026. Aucune validation sur autoradio réel.
+
 Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suivants sont résumés et seront détaillés au début de chaque jalon, avant la première phase concernée.
 
 ---
@@ -552,6 +562,19 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-44.5 | Un mot de passe provisoire annule l'invitation ; la purge garde une invitation en attente, sans son adresse IP (`testMotDePasseProvisoireAnnuleLInvitationEtLaPurgeGardeUneInvitationEnAttente`) | AUTO |
 | CORE-44.6 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
 | CORE-44.7 | VPS : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse — validé par Eric le 10/12/2026 | VPS |
+
+## CORE-62 — Qualités des tiers fournies par les modules (ADR 0055)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-62.1 | Noyau seul : seules « Partenaire » et « Fournisseur » sont proposées ; les cinq qualités associatives existent, marquées `fournie_par_module` (`QualitesTiersTest::testLeNoyauSeulNeProposeQueDesQualitesNeutres`) | AUTO |
+| CORE-62.2 | Stock actif : emprunteur, acquéreur, donateur en plus ; Stock et Adhérents : toutes (`testChaqueModuleActifAjouteSesQualites`) | AUTO |
+| CORE-62.3 | Module désactivé : la qualité reste sur la fiche et cochée dans le formulaire de ce tiers, n'est plus proposée à un nouveau tiers, est refusée à la saisie (`testUneQualiteDUnModuleInactifResteSurLaFicheSansEtreProposee`) | AUTO |
+| CORE-62.4 | Qualité déclarée absente recréée ; libellé renommé et désactivation respectés (`testUneQualiteDeclareeAbsenteEstCreeeEtLesChoixDeLAdministrateurSontGardes`, `testActiverUnModuleCreeSesQualitesTouteDeSuite`) | AUTO |
+| CORE-62.5 | Listes : pastille « Module », suppression refusée, désactivation possible (`testUneQualiteFournieParUnModuleNeSeSupprimePas`) | AUTO |
+| CORE-62.6 | Manifeste : `qualites_tiers` validé (code, libellé, champ inconnu), Stock et Adhérents déclarent les leurs (`ManifesteTest::testQualitesTiers`, `testLesModulesOfficielsDeclarentLeursQualitesTiers`) | AUTO |
+| CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
+| CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
 ## Critères transversaux (toutes tâches)
 

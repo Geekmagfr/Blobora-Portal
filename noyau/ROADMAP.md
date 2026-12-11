@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 45/61 · **Statut :** en cours · **Version :** noyau 1.32.0
+**Progression :** 46/62 · **Statut :** en cours · **Version :** noyau 1.34.0
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -58,6 +58,7 @@ Aucune tâche du noyau planifiée.
 
 ## Livrées
 
+- ☑ **CORE-62** Qualités des tiers fournies par les modules : champ `qualites_tiers` du manifeste, le noyau ne garde que partenaire et fournisseur (touche aussi STK, ADH) — 1.33.0 · ADR 0055 · migration `core/0025`
 Détail de chaque phase : `docs/historique/ROADMAP-jusqu-a-1.26.md` ; critères : `ACCEPTANCE_TESTS.md`.
 
 - ☑ **CORE-00** Analyse et architecture (spécification, architecture, base, règles de travail) — phase 0 · jalon 0

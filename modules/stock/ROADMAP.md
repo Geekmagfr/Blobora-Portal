@@ -1,6 +1,6 @@
 # Roadmap — Module Stock (`STK`)
 
-**Progression :** 10/13 · **Statut :** stable · **Version :** module 1.11.0  
+**Progression :** 10/13 · **Statut :** stable · **Version :** module 1.12.0  
 **Code :** `src/Modules/Stock/` · **Branches :** `stk-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` §4–§6, §9–§14.
 

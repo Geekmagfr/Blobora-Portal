@@ -129,7 +129,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.32.0';
+    public const VERSION = '1.34.0';
 
     private readonly Container $conteneur;
 
@@ -336,7 +336,6 @@ final class Kernel
             $c->get(ParametreDepot::class),
             $c->get(UtilisateurDepot::class),
             $c->get(GestionTiers::class),
-            $c->get(ListeDepot::class),
             $c->get(PhotoService::class),
             $c->get(JournalWriter::class),
             $registre->jeuxDemo($c),

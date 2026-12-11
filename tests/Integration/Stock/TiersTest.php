@@ -114,8 +114,9 @@ final class TiersTest extends StockInstalle
     public function testRechercheFiltresEtDroitsDuLecteur(): void
     {
         $nav = $this->benevole();
-        $benevole = (string) $this->valeurId('core.qualite_tiers', 'benevole');
-        $this->creer($nav, ['nom' => 'Lemoine', 'prenom' => 'Marc', 'qualites' => [$benevole]]);
+        // Qualité apportée par le Stock (« bénévole » vient du module Adhérents, inactif ici : ADR 0055).
+        $emprunteur = (string) $this->valeurId('core.qualite_tiers', 'emprunteur');
+        $this->creer($nav, ['nom' => 'Lemoine', 'prenom' => 'Marc', 'qualites' => [$emprunteur]]);
         $this->creer($nav, ['nom' => 'Garnier', 'prenom' => 'Sophie', 'email' => 'sophie@exemple.fr']);
         $this->creer($nav, ['type' => 'organisation', 'nom' => 'Recyclerie du Sud', 'informee' => '']);
 
@@ -127,7 +128,7 @@ final class TiersTest extends StockInstalle
         $organisations = $trouves($nav, 'type=organisation');
         self::assertStringContainsString('Recyclerie du Sud', $organisations);
         self::assertStringNotContainsString('Lemoine', $organisations);
-        $qualite = $trouves($nav, 'qualite='.$benevole);
+        $qualite = $trouves($nav, 'qualite='.$emprunteur);
         self::assertStringContainsString('Lemoine', $qualite);
         self::assertStringNotContainsString('Garnier', $qualite);
         self::assertStringContainsString('href="/tiers"', $nav->get('/')->corps(), 'entrée de menu');
@@ -242,18 +243,18 @@ final class TiersTest extends StockInstalle
     {
         $nav = $this->benevole();
         $donateur = (string) $this->valeurId('core.qualite_tiers', 'donateur');
-        $benevole = (string) $this->valeurId('core.qualite_tiers', 'benevole');
-        $les2 = $this->creer($nav, ['nom' => 'Roux', 'prenom' => 'Eve', 'qualites' => [$donateur, $benevole]]);
+        $partenaire = (string) $this->valeurId('core.qualite_tiers', 'partenaire'); // qualité du noyau, toujours proposée
+        $les2 = $this->creer($nav, ['nom' => 'Roux', 'prenom' => 'Eve', 'qualites' => [$donateur, $partenaire]]);
         $un = $this->creer($nav, ['nom' => 'Blanc', 'prenom' => 'Luc', 'qualites' => [$donateur]]);
 
         $gestion = $this->gestionnaire('/admin/listes/core.qualite_tiers');
         $page = $gestion->get('/admin/listes/core.qualite_tiers');
         self::assertSame(200, $page->statut());
         self::assertStringContainsString('Donateur', $page->corps());
-        $fusion = $gestion->post('/admin/listes/core.qualite_tiers/valeurs/'.$donateur.'/fusionner', ['cible' => $benevole, 'confirmation' => '1'], true, '/admin/listes/core.qualite_tiers');
+        $fusion = $gestion->post('/admin/listes/core.qualite_tiers/valeurs/'.$donateur.'/fusionner', ['cible' => $partenaire, 'confirmation' => '1'], true, '/admin/listes/core.qualite_tiers');
         self::assertContains($fusion->statut(), [200, 303], self::texte($fusion->corps()));
         self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM tiers_qualites WHERE qualite_id = ?', [(int) $donateur]));
         self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM tiers_qualites WHERE tiers_id = ?', [$les2]));
-        self::assertSame((int) $benevole, $this->nombre('SELECT qualite_id FROM tiers_qualites WHERE tiers_id = ?', [$un]));
+        self::assertSame((int) $partenaire, $this->nombre('SELECT qualite_id FROM tiers_qualites WHERE tiers_id = ?', [$un]));
     }
 }

@@ -13,7 +13,7 @@ use Blobora\Core\Domain\Listes\ValeurListe;
  */
 final class ListeDepot
 {
-    private const COLONNES_VALEUR = 'id, liste_id, code, libelle, couleur, ordre, actif, systeme, fusionne_dans_id, version';
+    private const COLONNES_VALEUR = 'id, liste_id, code, libelle, couleur, ordre, actif, systeme, fusionne_dans_id, version, fournie_par_module';
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -61,7 +61,7 @@ final class ListeDepot
      */
     public function valeursActives(string $codeListe): array
     {
-        $requete = $this->connexion->pdo()->prepare('SELECT v.id, v.liste_id, v.code, v.libelle, v.couleur, v.ordre, v.actif, v.systeme, v.fusionne_dans_id, v.version '
+        $requete = $this->connexion->pdo()->prepare('SELECT v.id, v.liste_id, v.code, v.libelle, v.couleur, v.ordre, v.actif, v.systeme, v.fusionne_dans_id, v.version, v.fournie_par_module '
             .'FROM listes_valeurs v JOIN listes l ON l.id = v.liste_id WHERE l.code = :code AND v.actif = 1 ORDER BY v.ordre, v.id');
         $requete->execute(['code' => $codeListe]);
 
@@ -80,7 +80,7 @@ final class ListeDepot
     /** Valeur d'une liste donnée par son code (ex. « stock.etat », « hors_service »). */
     public function valeurParCode(string $codeListe, string $code): ?ValeurListe
     {
-        $requete = $this->connexion->pdo()->prepare('SELECT v.id, v.liste_id, v.code, v.libelle, v.couleur, v.ordre, v.actif, v.systeme, v.fusionne_dans_id, v.version '
+        $requete = $this->connexion->pdo()->prepare('SELECT v.id, v.liste_id, v.code, v.libelle, v.couleur, v.ordre, v.actif, v.systeme, v.fusionne_dans_id, v.version, v.fournie_par_module '
             .'FROM listes_valeurs v JOIN listes l ON l.id = v.liste_id WHERE l.code = :liste AND v.code = :code');
         $requete->execute(['liste' => $codeListe, 'code' => $code]);
         $ligne = $requete->fetch();
@@ -112,6 +112,17 @@ final class ListeDepot
         $requete->execute(['liste' => $listeId, 'liste2' => $listeId, 'code' => $code, 'libelle' => $libelle, 'couleur' => $couleur]);
 
         return (int) $pdo->lastInsertId();
+    }
+
+    /**
+     * Ajoute une valeur fournie par un module (ADR 0055) ; sans effet si le code existe
+     * déjà dans la liste (une valeur désactivée ou fusionnée le reste).
+     */
+    public function ajouterFournieParModule(int $listeId, string $code, string $libelle): void
+    {
+        $this->connexion->pdo()->prepare('INSERT IGNORE INTO listes_valeurs (liste_id, code, libelle, ordre, systeme, fournie_par_module) '
+            .'SELECT :liste, :code, :libelle, COALESCE(MAX(ordre), 0) + 10, 0, 1 FROM listes_valeurs WHERE liste_id = :liste2')
+            ->execute(['liste' => $listeId, 'liste2' => $listeId, 'code' => $code, 'libelle' => $libelle]);
     }
 
     /** @return bool false si la version ne correspond plus (modification concurrente) */
@@ -153,7 +164,7 @@ final class ListeDepot
 
     public function supprimer(int $id): void
     {
-        $this->connexion->pdo()->prepare('DELETE FROM listes_valeurs WHERE id = :id AND systeme = 0')->execute(['id' => $id]);
+        $this->connexion->pdo()->prepare('DELETE FROM listes_valeurs WHERE id = :id AND systeme = 0 AND fournie_par_module = 0')->execute(['id' => $id]);
     }
 
     /** @param array<string, mixed> $l */
@@ -176,6 +187,7 @@ final class ListeDepot
             (bool) $v['systeme'],
             null === $v['fusionne_dans_id'] ? null : (int) $v['fusionne_dans_id'],
             (int) $v['version'],
+            (bool) ($v['fournie_par_module'] ?? false),
         );
     }
 }

@@ -22,9 +22,11 @@ final class LecteurManifeste
     private const ICONE = '/^[a-z0-9_-]+\.svg$/';
     private const ESPACE_NOMS = '/^[A-Z][A-Za-z0-9]*(?:\\\\[A-Z][A-Za-z0-9]*)*\\\\$/';
     private const LIENS = ['site', 'depot', 'signaler', 'documentation'];
+    /** Code d'une qualité des tiers : celui d'une valeur de liste (50 caractères au plus). */
+    private const CODE_QUALITE = '/^[a-z][a-z0-9_]{1,49}$/';
     private const CHAMPS = ['id', 'version', 'nom', 'description', 'description_longue', 'icone', 'auteur', 'licence', 'noyau', 'contrat',
         'dependances', 'desactivable', 'aide', 'liens', 'catalogue', 'services_externes', 'espace_de_noms', 'cle_publique', 'vocabulaire', 'effets',
-        'environnements', 'distribue', 'cle_revue', 'composants'];
+        'environnements', 'distribue', 'cle_revue', 'composants', 'qualites_tiers'];
 
     /** @var array<string, Manifeste> */
     private static array $cache = [];
@@ -263,6 +265,8 @@ final class LecteurManifeste
             }
         }
 
+        $qualites = self::qualitesTiers($donnees, $erreurs);
+
         if ([] !== $erreurs) {
             throw new ManifesteInvalide($source, $erreurs);
         }
@@ -292,8 +296,42 @@ final class LecteurManifeste
             distribue: $distribue,
             cleRevue: $cleRevue,
             composants: $composants,
+            qualitesTiers: $qualites,
             descriptionLongue: isset($donnees['description_longue']) && \is_string($donnees['description_longue']) ? trim($donnees['description_longue']) : null,
         );
+    }
+
+    /**
+     * `qualites_tiers` : { code: { libelle } } (ADR 0055).
+     *
+     * @param array<mixed> $donnees
+     * @param list<string> $erreurs
+     *
+     * @return array<string, string> code => libellé
+     */
+    private static function qualitesTiers(array $donnees, array &$erreurs): array
+    {
+        if (!isset($donnees['qualites_tiers'])) {
+            return [];
+        }
+        if (!\is_array($donnees['qualites_tiers']) || array_is_list($donnees['qualites_tiers'])) {
+            $erreurs[] = 'qualites_tiers : objet { code: { libelle } } attendu';
+
+            return [];
+        }
+        $qualites = [];
+        foreach ($donnees['qualites_tiers'] as $code => $qualite) {
+            $libelle = \is_array($qualite) && \is_string($qualite['libelle'] ?? null) ? trim($qualite['libelle']) : '';
+            if (1 !== preg_match(self::CODE_QUALITE, (string) $code)) {
+                $erreurs[] = sprintf('qualites_tiers : code « %s » invalide (minuscules, chiffres et _, 2 à 50 caractères)', $code);
+            } elseif ('' === $libelle || mb_strlen($libelle) > 100 || [] !== array_diff(array_keys($qualite), ['libelle'])) {
+                $erreurs[] = sprintf('qualites_tiers.%s : libellé de 100 caractères au plus attendu, et rien d\'autre', $code);
+            } else {
+                $qualites[(string) $code] = $libelle;
+            }
+        }
+
+        return $qualites;
     }
 
     /**

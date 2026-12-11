@@ -59,6 +59,7 @@ Toutes les métadonnées descriptives d'un module quittent le PHP pour un **fich
 | `services_externes` | non | `["Paheko"]`, `["Nextcloud Talk"]` | panneau Détails (transparence, RGPD) |
 | `composants` | non | `[{"nom": "OpenSSH", "licence": "BSD", "url": "https://www.openssh.com", "usage": "Dépôt du catalogue"}]` | logiciels tiers hors Composer, crédités dans À propos (ajouté en 1.27, phase 65) ; `noyau.json` a le même champ |
 | `vocabulaire` | non | `{ "contributeur": { "singulier": "bénévole", "pluriel": "bénévoles", "un": "un bénévole" } }` | mots du noyau que le module propose de remplacer quand il est actif (phase 45, SPECIFICATION.md §17 bis) |
+| `qualites_tiers` | non | `{ "emprunteur": { "libelle": "Emprunteur" } }` | qualités des tiers que le module apporte, proposées seulement quand il est actif (CORE-62, ADR 0055, SPECIFICATION.md §8) ; exige `noyau` ≥ 1.33 |
 | `espace_de_noms` | tiers seulement | `Rustine\\Parrainage\\` | racine PSR-4 du module tiers (§4.2) |
 
 Exemple :
