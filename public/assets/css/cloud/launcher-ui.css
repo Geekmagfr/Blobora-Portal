@@ -1,0 +1,99 @@
+.app-shell {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #0a1612;
+  color: #f3f7f4;
+}
+
+* { box-sizing: border-box; }
+.app-shell { min-width: 280px; min-height: 100vh; display: flex; flex-direction: column; }
+.app-shell a { color: inherit; }
+.topbar {
+  min-height: 68px; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px; border-bottom: 1px solid #2b493b;
+  background: #0e1d17;
+}
+@supports (padding: clamp(18px, 4vw, 56px)) {
+  .topbar { padding-right: clamp(18px, 4vw, 56px); padding-left: clamp(18px, 4vw, 56px); }
+}
+.brand { display: inline-flex; align-items: center; text-decoration: none; }
+.brand__mark {
+  width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-right: 12px; border-radius: 13px;
+  background: #a7db51; color: #102017; font-size: 24px; font-weight: 850;
+}
+.brand__name { color: #f3f7f4; font-size: 14px; font-weight: 800; letter-spacing: .03em; }
+.topbar__label { margin-left: auto; color: #a7db51; font-size: 11px; font-weight: 750; letter-spacing: .18em; }
+.content { width: 100%; max-width: 1120px; margin: 0 auto; padding: 38px 18px 36px; }
+@supports (padding: clamp(32px, 6vh, 68px)) {
+  .content { padding-top: clamp(32px, 6vh, 68px); padding-right: clamp(18px, 4vw, 56px); padding-left: clamp(18px, 4vw, 56px); }
+}
+.eyebrow { margin: 0 0 12px; color: #a7db51; font-size: 11px; font-weight: 750; letter-spacing: .2em; }
+.app-shell h1 { margin: 0; font-size: clamp(34px, 6vw, 58px); line-height: 1.05; letter-spacing: -.04em; }
+.intro { margin: 14px 0 30px; color: #a7b9ae; font-size: 16px; }
+@supports (font-size: clamp(15px, 2vw, 18px)) { .intro { font-size: clamp(15px, 2vw, 18px); } }
+.status-card {
+  display: flex; align-items: flex-start;
+  padding: 20px; border: 1px solid #2b493b; border-radius: 18px; background: #11221c;
+}
+.status-card__icon { width: 48px; height: 48px; flex: 0 0 48px; display: flex; align-items: center; justify-content: center; border-radius: 15px; background: #254537; color: #a7db51; font-size: 24px; }
+.status-card__copy { flex: 1 1 auto; min-width: 0; margin-left: 16px; }
+.status-card__label, .status-card__value, .status-card__state, .status-card__detail { margin: 0; }
+.status-card__label { color: #a7b9ae; font-size: 13px; }
+.status-card__value { margin-top: 5px; font-size: 19px; font-weight: 750; }
+.status-card__state { margin-top: 3px; color: #a7db51; font-size: 13px; font-weight: 700; }
+.status-card__detail { margin-top: 8px; color: #a7b9ae; font-size: 13px; line-height: 1.45; }
+.status-card__badge { flex: 0 0 auto; margin-left: 16px; padding: 6px 9px; border: 1px solid #456a4d; border-radius: 99px; color: #a7db51; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+.section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-top: 30px; }
+.section-heading h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+.section-heading p { margin: 0; color: #a7b9ae; font-size: 12px; }
+.vehicle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 13px; }
+.data-widget { min-width: 0; min-height: 132px; padding: 16px; border: 1px solid #2b493b; border-radius: 16px; background: #11221c; }
+.data-widget__icon { color: #a7db51; font-size: 20px; }
+.data-widget h3 { margin: 8px 0 0; color: #a7b9ae; font-size: 12px; font-weight: 650; }
+.data-widget__value { margin: 5px 0 0; font-size: 17px; font-weight: 750; }
+.data-widget__detail { margin: 4px 0 0; color: #a7b9ae; font-size: 11px; line-height: 1.4; }
+.widgets { display: flex; flex-wrap: wrap; margin: 13px -7px 0; }
+.widget {
+  min-height: 190px; flex: 1 1 220px; display: flex; flex-direction: column; align-items: flex-start; margin: 7px; padding: 18px;
+  border: 1px solid #2b493b; border-radius: 18px; background: #172d25;
+  text-decoration: none; transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.widget:hover, .widget:focus { background: #1d392d; border-color: #a7db51; transform: translateY(-2px); }
+.widget:focus, .brand:focus { outline: 3px solid #f1c84b; outline-offset: 3px; }
+@supports selector(:focus-visible) {
+  .widget:focus:not(:focus-visible), .brand:focus:not(:focus-visible) { outline: none; }
+}
+.widget__icon { color: #a7db51; font-size: 25px; line-height: 1; }
+.widget__title { margin-top: 16px; font-size: 17px; font-weight: 750; }
+.widget__detail { margin-top: 7px; color: #a7b9ae; font-size: 13px; line-height: 1.4; }
+.widget__action { display: flex; justify-content: space-between; width: 100%; margin-top: auto; padding-top: 16px; color: #a7db51; font-size: 13px; font-weight: 750; }
+.local-note { margin: 25px 0 0; color: #a7b9ae; font-size: 12px; }
+.local-note span { margin-right: 7px; color: #a7db51; font-size: 9px; }
+
+@supports (display: grid) {
+  .brand__mark, .status-card__icon { display: grid; place-items: center; }
+  .status-card { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; }
+  .widgets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0 0; }
+  .widget { margin: 0; }
+}
+
+@media (max-width: 700px) {
+  .content { padding-top: 24px; }
+  .intro { margin-bottom: 20px; }
+  .vehicle-grid { grid-template-columns: 1fr; gap: 9px; }
+  .data-widget { min-height: 106px; }
+  .widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .widget { min-height: 84px; padding: 12px; }
+  .widget__title { margin-top: 8px; font-size: 14px; }
+  .widget__detail, .widget__action { display: none; }
+}
+@media (max-width: 400px) {
+  .status-card { padding: 15px; }
+  @supports (display: grid) { .status-card { grid-template-columns: 42px minmax(0, 1fr); } }
+  .status-card__icon { width: 40px; height: 40px; flex-basis: 40px; }
+  .status-card__badge { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

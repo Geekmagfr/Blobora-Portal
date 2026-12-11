@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.2.0",
+        "date": "2026-12-11",
+        "notes": "Intègre l'interface commune du Launcher et ses états véhicule indisponibles dans le Mode Autoradio Cloud."
+    },
+    {
         "version": "0.1.0",
         "date": "2026-12-11",
         "notes": "Première maquette Hello World intégrée à Blobora Portal avec le Mode Autoradio en plein écran."
