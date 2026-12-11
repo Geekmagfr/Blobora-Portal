@@ -9,7 +9,7 @@ use Blobora\Modules\Cloud\Module as ModuleCloud;
 use Blobora\Tests\Support\Navigateur;
 use Blobora\Tests\Support\PortailInstalle;
 
-/** CLD-02 — route privée, maquette Hello World et parcours de plein écran. */
+/** CLD-02/03 — route privée, UI commune Launcher et parcours de plein écran. */
 final class CloudTest extends PortailInstalle
 {
     /** @return list<ModuleCloud> */
@@ -48,6 +48,11 @@ final class CloudTest extends PortailInstalle
         self::assertStringContainsString('Mode Autoradio', $page->corps());
         self::assertStringContainsString('Retour au portail', $page->corps());
         self::assertStringContainsString('<dialog', $page->corps());
+        self::assertStringContainsString('/assets/css/cloud/launcher-ui.css', $page->corps());
+        self::assertStringContainsString('id="cloud-dashboard"', $page->corps());
+        self::assertStringContainsString('État du véhicule', $page->corps());
+        self::assertSame(3, substr_count($page->corps(), 'Aucune source connectée'));
+        self::assertStringContainsString('Aucune connexion directe au véhicule.', $page->corps());
         self::assertStringContainsString('requestFullscreen', $page->corps());
 
         $csp = (string) $page->entete('Content-Security-Policy');

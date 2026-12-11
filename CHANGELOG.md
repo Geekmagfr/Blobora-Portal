@@ -12,6 +12,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Configuration : option par dépôt `accept_foreign_owner` (booléen, faux par défaut) quand le compte PHP n'est pas propriétaire du dépôt ; sinon Git refuse le dépôt (« dubious ownership »). Git 2.32 ou plus récent requis.
 - Version : noyau 1.34.0, Gestion Git 0.2.0.
 
+### CLD-03 — UI commune dans le Mode Autoradio (Cloud 0.2.0)
+- Réutilise les styles et la structure sémantique livrés par Launcher LCH-03 dans le Mode Autoradio de Portal.
+- Affiche clairement l'état non connecté du véhicule et garde vitesse, carburant et ouvrants indisponibles sans source autorisée.
+- Conserve le dialogue plein écran avec ouverture utilisateur, retour clavier/tactile et repli utilisable si l'API plein écran n'est pas disponible.
+
 ### CORE-62 — Qualités des tiers fournies par les modules (noyau 1.33.0, Stock 1.12.0, Adhérents 1.7.0, ADR 0055)
 - Le noyau ne propose plus que des qualités neutres : **Partenaire** et **Fournisseur**. Chaque module actif ajoute les siennes : Stock apporte *Emprunteur*, *Acquéreur* et *Donateur* ; Adhérents apporte *Adhérent* et *Bénévole*.
 - Nouveau champ facultatif `qualites_tiers` du manifeste (`{ code: { libelle } }`) ; un module qui l'emploie exige le noyau ≥ 1.33. Le noyau crée les qualités déclarées qui manquent, à l'activation du module et avant chaque saisie, sans jamais modifier un libellé renommé ni une valeur désactivée ou fusionnée.

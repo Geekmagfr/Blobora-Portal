@@ -1,6 +1,6 @@
 # CURRENT_SPRINT.md — Tâches actives
 
-**Sprint ouvert le :** 05/12/2026 · **Objectif :** connexion unique à BookStack livrée (CORE-53, WIK-03) ; clore le jalon 13 (mot de passe oublié, invitations), le module Gestion du catalogue (jalon 14) et la spécification ID-34.
+**Sprint ouvert le :** 05/12/2026 · **Objectif :** connexion unique à BookStack livrée (CORE-53, WIK-03) ; clore le jalon 13 (mot de passe oublié, invitations), le module Gestion du catalogue (jalon 14), la spécification ID-34 et démarrer CLD-03 dans Portal.
 
 **Règles**
 - 3 à 6 tâches. Une tâche n'entre ici qu'avec ses fichiers prévus et ses critères « fini quand ».
@@ -67,3 +67,19 @@ Tranches : ☑ GIT-01A socle (PR #95) · ☑ GIT-01B exécuteur et lectures (`gi
 - [ ] Fixtures conformes au contrat Git Core v1 (AUTO)
 - [ ] `composer test`, `composer analyse`, `composer cs` verts (AUTO)
 - [ ] Relecture de l'interface et du parcours dans un Portal local (VPS / environnement local)
+
+## CLD-03 — UI commune dans le Mode Autoradio · ◐
+Branche `cld-03-cloud-ui` · module Cloud 0.2.0 · *Dépend de : LCH-03 ☑, CLD-02 ☑*
+Spéc. `modules/cloud/SPECIFICATION.md` · sources UI `Blobora-Automotive/apps/launcher/ui/`
+
+**Fichiers prévus**
+- `src/Modules/Cloud/` : accueil, traductions, manifeste, versions et aide
+- `public/assets/css/cloud/launcher-ui.css` : bundle visuel commun, contenu dans le dialogue Cloud
+- `tests/Integration/Cloud/CloudTest.php`, `modules/cloud/`, `CHANGELOG.md`, `ROADMAP.md`, `CURRENT_SPRINT.md`
+
+**Fini quand**
+- [ ] Le Mode Autoradio reprend les composants et styles communs LCH-03 ; affichage utilisable au toucher et au clavier (AUTO / revue navigateur)
+- [ ] Ouverture plein écran à la demande et retour au portail ; repli accessible si plein écran indisponible (AUTO)
+- [ ] Vitesse, carburant et ouvrants restent indisponibles ; aucun accès direct à une API ou donnée véhicule (AUTO / DOC)
+- [ ] `composer test`, `composer analyse`, `composer cs`, `bin/console modules:verifier` verts en CI (AUTO)
+- [ ] Aide, spécification, version Cloud, roadmap, changelog et critères d'acceptation reflètent CLD-03 (DOC)

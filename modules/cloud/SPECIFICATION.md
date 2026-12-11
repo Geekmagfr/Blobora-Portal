@@ -1,6 +1,6 @@
 # Spécification Portal — Blobora Auto Cloud
 
-**Version :** 0.1 · **Tâche :** CLD-02 · **Source fonctionnelle :** `Blobora-Automotive/docs/components/cloud/README.md` §1 et §3, Jalon Cloud 1.
+**Version :** 0.2 · **Tâches :** CLD-02 et CLD-03 · **Source fonctionnelle :** `Blobora-Automotive/docs/components/cloud/README.md` §1 et §3, Jalon Cloud 1 ; `Blobora-Automotive/apps/launcher/ui/`.
 
 ## Périmètre livré par CLD-02
 
@@ -18,4 +18,4 @@ Cette permission ne donne accès à aucune donnée véhicule. CLD-02 ne crée pa
 
 ## Limites
 
-Le Mode Autoradio livré ici est un parcours de maquette. L'UI commune avec Launcher et Companion, le simulateur, la navigation de conduite et les données simulées appartiennent aux tâches suivantes ; aucune identité d'interface commune n'est revendiquée par CLD-02.
+CLD-03 intègre les styles et composants sémantiques communs du Launcher dans le dialogue Mode Autoradio. Les widgets véhicule restent indisponibles, sans valeur fictive ni requête vers une source véhicule. L'accès aux véhicules et leur isolation, le simulateur et les données simulées appartiennent aux jalons suivants. Le plein écran dépend du navigateur ; la boîte de dialogue native reste utilisable si son API est refusée.

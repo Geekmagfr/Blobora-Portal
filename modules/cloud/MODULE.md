@@ -1,11 +1,11 @@
 # Module Blobora Auto Cloud
 
-**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version initiale :** 0.1.0
+**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.2.0
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
 
 ## Rôle
 
-Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. CLD-02 livre uniquement une maquette Hello World et son parcours Mode Autoradio. Le module ne lit, ne stocke et ne transmet aucune donnée véhicule.
+Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. CLD-02 livre la maquette Hello World ; CLD-03 y intègre l'UI commune du Launcher et son parcours Mode Autoradio. Le module ne lit, ne stocke et ne transmet aucune donnée véhicule.
 
 ## Contrats Portal
 
@@ -18,3 +18,10 @@ Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. CLD-02 livr
 ## Hors périmètre de CLD-02
 
 Aucun compte Cloud distinct, rôle propriétaire/éditeur/lecteur de véhicule, données privées, stockage, simulateur, API véhicule ou interaction CAN/VAN/OBD. Le modèle d'accès véhicule reste défini par CLD-01 dans Blobora-Automotive ; son application arrivera avec les futures routes et données.
+
+## CLD-03 — Interface commune
+
+- `public/assets/css/cloud/launcher-ui.css` reprend les styles de `apps/launcher/ui/ui.css` ; les classes de l'interface partagée restent communes et l'enveloppe est limitée au dialogue Cloud.
+- La maquette affiche l'état Cloud et les widgets véhicule comme indisponibles jusqu'à l'existence d'une source autorisée.
+- L'ouverture du Mode Autoradio reste déclenchée par l'utilisateur ; la boîte de dialogue propose le plein écran quand il est pris en charge et un retour clavier/tactile au portail.
+- L'interface Portal n'appelle aucune API véhicule et ne présente aucune mesure comme réelle.
