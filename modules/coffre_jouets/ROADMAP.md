@@ -1,6 +1,6 @@
 # Roadmap — Module Coffre à jouets (`JOU`)
 
-**Progression :** 0/5 · **Statut :** à spécifier · **Version :** non créé  
+**Progression :** 1/5 · **Statut :** spécifié, JOU-02 dépend de CORE-64 · **Version :** non créé  
 **Code :** `src/Modules/Coffre_jouets/` (à créer) · **Branches :** `jou-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idées **ID-47** (cahier des charges, [`docs/idees/ID-47-coffre-a-jouet.md`](../../docs/idees/ID-47-coffre-a-jouet.md)) et **ID-08** (Jouets), converties le 11/12/2026.
 
@@ -12,8 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-- ◐ **JOU-01** Spécification du module Coffre à jouets
-  `modules/coffre_jouets/SPECIFICATION.md`, `MODULE.md` complété ; part de la fiche ID-47 et des arbitrages d'Eric du 11/12/2026. Critère : spécification validée par Eric avant tout code. Branche `jou-01-specification-coffre-jouets`.
+(aucune)
 
 ## Planifiées
 
@@ -34,4 +33,6 @@ Découpage détaillé : `SPECIFICATION.md §12`.
 
 ## Livrées
 
-(aucune)
+Critères : `ACCEPTANCE_TESTS.md`.
+
+- ☑ **JOU-01** Spécification du module Coffre à jouets — `SPECIFICATION.md`, validée par Eric le 11/12/2026 (PR #155) ; crée CORE-64 et CORE-65
