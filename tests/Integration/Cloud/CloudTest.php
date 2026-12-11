@@ -220,7 +220,7 @@ final class CloudTest extends PortailInstalle
         self::assertSame(201, $creation->statut());
         $etatInitial = json_decode($creation->corps(), true, 16, JSON_THROW_ON_ERROR);
         $idExpire = $etatInitial['sessionId'];
-        $expirationInitiale = new \\DateTimeImmutable($etatInitial['expiresAt'], new \\DateTimeZone('UTC'));
+        $expirationInitiale = new \DateTimeImmutable($etatInitial['expiresAt'], new \DateTimeZone('UTC'));
         $secondesAvantExpiration = $expirationInitiale->getTimestamp() - time();
         self::assertGreaterThan(13 * 60, $secondesAvantExpiration);
         self::assertLessThan(16 * 60, $secondesAvantExpiration);
@@ -245,7 +245,7 @@ final class CloudTest extends PortailInstalle
         $reponseBorne = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions/'.$idBorne.'/commands', $commandeBorne, true, $jeton);
         self::assertSame(200, $reponseBorne->statut());
         $instantaneBorne = json_decode($reponseBorne->corps(), true, 16, JSON_THROW_ON_ERROR);
-        $secondesAvantPlafond = (new \\DateTimeImmutable($instantaneBorne['expiresAt'], new \\DateTimeZone('UTC')))->getTimestamp() - time();
+        $secondesAvantPlafond = (new \DateTimeImmutable($instantaneBorne['expiresAt'], new \DateTimeZone('UTC')))->getTimestamp() - time();
         self::assertGreaterThan(0, $secondesAvantPlafond);
         self::assertLessThan(120, $secondesAvantPlafond);
 
