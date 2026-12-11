@@ -52,7 +52,7 @@ final class QualitesTiersTest extends PortailInstalle
     {
         $nav = $this->connecter([], '192.0.2.201');
         self::assertSame(['Partenaire', 'Fournisseur'], self::proposees($nav->get('/tiers/nouveau')->corps()));
-        self::assertSame(5, (int) $this->pdo->query("SELECT COUNT(*) FROM listes_valeurs WHERE fournie_par_module = 1")->fetchColumn(), 'les qualités associatives existent, réservées aux modules');
+        self::assertSame(5, (int) $this->pdo->query('SELECT COUNT(*) FROM listes_valeurs WHERE fournie_par_module = 1')->fetchColumn(), 'les qualités associatives existent, réservées aux modules');
     }
 
     public function testChaqueModuleActifAjouteSesQualites(): void

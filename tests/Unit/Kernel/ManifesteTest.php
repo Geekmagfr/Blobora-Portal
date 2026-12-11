@@ -68,8 +68,8 @@ final class ManifesteTest extends TestCase
 
     public function testLesModulesOfficielsDeclarentLeursQualitesTiers(): void
     {
-        self::assertSame(['emprunteur', 'acquereur', 'donateur'], array_keys((new ModuleStock())->manifeste()?->qualitesTiers ?? []));
-        self::assertSame(['adherent', 'benevole'], array_keys((new ModuleAdherents())->manifeste()?->qualitesTiers ?? []));
+        self::assertSame(['emprunteur', 'acquereur', 'donateur'], array_keys((new ModuleStock())->manifeste()->qualitesTiers ?? []));
+        self::assertSame(['adherent', 'benevole'], array_keys((new ModuleAdherents())->manifeste()->qualitesTiers ?? []));
     }
 
     public function testToutesLesErreursSontReunies(): void
