@@ -42,6 +42,36 @@ final class ManifesteTest extends TestCase
         self::assertSame(['nom' => 'La Rustine', 'url' => 'https://larustine.example'], $m->auteur);
     }
 
+    /** CORE-62 — qualités des tiers apportées par un module (ADR 0055). */
+    public function testQualitesTiers(): void
+    {
+        $donnees = self::VALIDE + ['qualites_tiers' => ['parrain' => ['libelle' => ' Parrain ou marraine ']]];
+        self::assertSame(['parrain' => 'Parrain ou marraine'], LecteurManifeste::lire((string) json_encode($donnees), 'essai')->qualitesTiers);
+        self::assertSame([], LecteurManifeste::lire((string) json_encode(self::VALIDE), 'essai')->qualitesTiers, 'facultatif');
+
+        foreach ([
+            [['Parrain'], 'objet { code: { libelle } } attendu'],
+            [['Parrain' => ['libelle' => 'Parrain']], 'code « Parrain » invalide'],
+            [['parrain' => ['libelle' => '']], 'qualites_tiers.parrain : libellé'],
+            [['parrain' => ['libelle' => str_repeat('x', 101)]], 'qualites_tiers.parrain : libellé'],
+            [['parrain' => ['libelle' => 'Parrain', 'duree' => 3]], 'et rien d\'autre'],
+            [['parrain' => 'Parrain'], 'qualites_tiers.parrain : libellé'],
+        ] as [$qualites, $attendu]) {
+            try {
+                LecteurManifeste::lire((string) json_encode(self::VALIDE + ['qualites_tiers' => $qualites]), 'essai');
+                self::fail('qualités invalides acceptées : '.json_encode($qualites));
+            } catch (ManifesteInvalide $e) {
+                self::assertStringContainsString($attendu, implode("\n", $e->erreurs));
+            }
+        }
+    }
+
+    public function testLesModulesOfficielsDeclarentLeursQualitesTiers(): void
+    {
+        self::assertSame(['emprunteur', 'acquereur', 'donateur'], array_keys((new ModuleStock())->manifeste()?->qualitesTiers ?? []));
+        self::assertSame(['adherent', 'benevole'], array_keys((new ModuleAdherents())->manifeste()?->qualitesTiers ?? []));
+    }
+
     public function testToutesLesErreursSontReunies(): void
     {
         $donnees = self::VALIDE;
@@ -98,7 +128,7 @@ final class ManifesteTest extends TestCase
         self::assertSame('stock', $stock->id());
         self::assertSame('stock.module.nom', $stock->libelle());
         self::assertSame($stock->manifeste()?->version, $stock->version());
-        self::assertSame('>=1.24 <2', $stock->dependances()['core']);
+        self::assertSame('>=1.33 <2', $stock->dependances()['core'], 'qualites_tiers exige le noyau 1.33 (CORE-62)');
         self::assertSame('bénévole', $stock->manifeste()?->vocabulaire['contributeur']['singulier'], 'vocabulaire proposé par le module (§17 bis)');
         self::assertArrayHasKey('caisse', (new ModuleAdherents())->dependances(), 'la dépendance à la Caisse vient du manifeste');
     }
