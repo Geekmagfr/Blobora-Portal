@@ -276,7 +276,7 @@ Règles du domaine, testées unitairement :
 
 - Désactivée par défaut. Elle exige la consultation publique du portail **et** le réglage du module (administrateur, journalisé).
 - L'administrateur choisit **quels statuts** sont publiés : aucun par défaut ; au choix « Jouets marqués à donner ou à vendre » (case « Proposer au public » sur la fiche, réservée au [[contributeur]] et plus).
-- Fiche publique minimale, par liste blanche : **photo principale, nom commercial, catégorie, état**, et, si l'administrateur l'autorise, le prix de vente demandé. **Jamais** : coffre, enfant, proches, prix d'acquisition, prix indicatif, valeur, notes, notices, historique, prêts, visuels.
+- Fiche publique minimale, par liste blanche : **photo principale, nom commercial, catégorie, état**. **Jamais** : aucun montant (prix d'acquisition, prix indicatif, valeur, prix de vente), coffre, enfant, proches, notes, notices, historique, prêts, visuels (décision 7 d'Eric, §1.1).
 - Liens courts stables `/cj/j/{code}` ; sans consultation publique, ils mènent à la connexion.
 - Indexation par les moteurs de recherche interdite par défaut (`noindex`), comme le reste du portail.
 
@@ -391,4 +391,4 @@ Le module ne déclare **aucune dépendance** envers un autre module : il n'utili
 **JOU-05**
 - [ ] Un second prêt du même jouet est refusé, même en concurrence.
 - [ ] Un prêt en retard apparaît dans « À faire » et donne au plus un courriel par semaine à son auteur.
-- [ ] Publication publique désactivée : toute adresse publique mène à la connexion ; activée : seuls photo principale, nom, catégorie, état (et prix demandé si autorisé) des jouets proposés sont visibles.
+- [ ] Publication publique désactivée : toute adresse publique mène à la connexion ; activée : seuls photo principale, nom, catégorie et état des jouets proposés sont visibles, sans aucun montant.
