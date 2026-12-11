@@ -1651,6 +1651,8 @@ return [
             'fusionnee' => 'Fusionnée',
             'systeme' => 'Système',
             'systeme_aide' => 'Valeur utilisée par le fonctionnement du portail : elle peut être renommée, pas désactivée ni supprimée.',
+            'module' => 'Module',
+            'module_aide' => 'Valeur proposée par un module : elle n\'apparaît dans les formulaires que si ce module est actif. Vous pouvez la renommer, la désactiver ou la fusionner, pas la supprimer.',
         ],
         'actions' => [
             'ajouter' => 'Ajouter',
@@ -1675,6 +1677,7 @@ return [
             'couleur' => 'Couleur au format #rrggbb, par exemple #2e7d32.',
             'conflit' => 'Cette valeur a été modifiée entre-temps par quelqu\'un d\'autre. Vérifiez puis enregistrez à nouveau.',
             'systeme' => 'Valeur système : elle ne peut être ni désactivée, ni supprimée, ni fusionnée.',
+            'fournie_par_module' => 'Valeur proposée par un module : désactivez-la plutôt que de la supprimer, le module la recréerait.',
             'utilisee' => 'Cette valeur est utilisée : désactivez-la ou fusionnez-la plutôt que de la supprimer.',
             'fusionnee' => 'Une valeur fusionnée ne peut pas être réactivée.',
             'cible' => 'Choisissez une autre valeur de la même liste.',

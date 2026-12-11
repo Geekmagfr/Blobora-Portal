@@ -2,3 +2,4 @@
 {% if valeur.estFusionnee %}<span class="pastille pastille--neutre">{{ t('core.listes.etats.fusionnee') }}</span>
 {% elseif not valeur.actif %}<span class="pastille pastille--alerte">{{ t('core.listes.etats.inactive') }}</span>{% endif %}
 {% if valeur.systeme %}<span class="pastille pastille--info" title="{{ t('core.listes.etats.systeme_aide') }}">{{ t('core.listes.etats.systeme') }}</span>{% endif %}
+{% if valeur.fournieParModule %}<span class="pastille pastille--info" title="{{ t('core.listes.etats.module_aide') }}">{{ t('core.listes.etats.module') }}</span>{% endif %}
