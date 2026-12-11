@@ -119,11 +119,14 @@ final class GestionListes
         });
     }
 
-    /** @throws OperationRefusee valeur système ou utilisée */
+    /** @throws OperationRefusee valeur système, fournie par un module ou utilisée */
     public function supprimer(Liste $liste, ValeurListe $valeur, Utilisateur $auteur): void
     {
         if ($valeur->systeme) {
             throw new OperationRefusee('core.listes.erreurs.systeme');
+        }
+        if ($valeur->fournieParModule) {
+            throw new OperationRefusee('core.listes.erreurs.fournie_par_module');
         }
         $this->connexion->transaction(function () use ($liste, $valeur, $auteur): void {
             if ($this->utilisations($valeur) > 0 || $this->estCibleDeFusion($liste, $valeur)) {

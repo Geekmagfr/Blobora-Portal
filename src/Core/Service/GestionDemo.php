@@ -10,7 +10,6 @@ use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
-use Blobora\Core\Infrastructure\Persistence\ListeDepot;
 use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
 
@@ -58,7 +57,6 @@ final class GestionDemo
         private readonly ParametreDepot $parametres,
         private readonly UtilisateurDepot $utilisateurs,
         private readonly GestionTiers $tiers,
-        private readonly ListeDepot $listes,
         private readonly PhotoService $photos,
         private readonly JournalWriter $journal,
         private readonly array $jeux,
@@ -241,7 +239,8 @@ final class GestionDemo
     private function creerTiers(Utilisateur $auteur): array
     {
         $qualites = [];
-        foreach ($this->listes->valeursActives(GestionTiers::LISTE_QUALITES) as $v) {
+        // Seules les qualités proposées : celles d'un module inactif ne sont pas attribuées (ADR 0055).
+        foreach ($this->tiers->qualitesProposees() as $v) {
             $qualites[$v->code] = (string) $v->id;
         }
         $ids = [];

@@ -25,7 +25,7 @@ final class GestionTiers
 {
     public const TYPE = 'tiers';
 
-    public const LISTE_QUALITES = 'core.qualite_tiers';
+    public const LISTE_QUALITES = QualitesTiers::LISTE;
 
     /** Champs personnels : valeurs jamais recopiées dans le journal. */
     public const CHAMPS_PERSONNELS = ['nom', 'prenom', 'email', 'telephone', 'adresse', 'identifiant_externe', 'notes'];
@@ -36,6 +36,7 @@ final class GestionTiers
         private readonly UtilisateurDepot $utilisateurs,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
+        private readonly QualitesTiers $qualites,
     ) {
     }
 
@@ -151,6 +152,7 @@ final class GestionTiers
      */
     public function ajouterQualite(int $tiersId, string $code, Utilisateur $auteur): void
     {
+        $this->qualites->synchroniser();
         $this->connexion->transaction(function () use ($tiersId, $code, $auteur): void {
             if ($this->tiers->ajouterQualite($tiersId, $code)) {
                 $this->journal->ecrire($auteur, self::TYPE, 'qualite_ajoutee', ['entite_id' => $tiersId, 'entite_code' => self::code($tiersId), 'contexte' => ['qualite' => $code]]);
@@ -159,17 +161,20 @@ final class GestionTiers
     }
 
     /**
-     * Qualités proposées : actives, plus celles que le tiers a déjà.
+     * Qualités proposées : actives, neutres ou déclarées par un module actif (ADR 0055),
+     * plus celles que le tiers a déjà.
      *
      * @return list<ValeurListe>
      */
     public function qualitesProposees(?Tiers $tiers = null): array
     {
+        $this->qualites->synchroniser();
         $liste = $this->listes->liste(self::LISTE_QUALITES);
+        $declarees = $this->qualites->declarees();
 
         return array_values(array_filter(
             null === $liste ? [] : $this->listes->valeurs($liste->id),
-            static fn (ValeurListe $v): bool => $v->actif || \in_array($v->id, $tiers->qualites ?? [], true),
+            static fn (ValeurListe $v): bool => QualitesTiers::proposable($v, $declarees) || \in_array($v->id, $tiers->qualites ?? [], true),
         ));
     }
 
