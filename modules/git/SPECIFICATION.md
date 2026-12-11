@@ -68,6 +68,10 @@ Service `ConsultationGit`. Toute requête passe par `RequeteGit` (champs du sch�
 
 Options globales de chaque appel : `--no-pager --no-optional-locks` et `-c core.pager=cat core.fsmonitor=false core.hooksPath=/dev/null core.quotePath=false core.untrackedCache=false color.ui=false log.showSignature=false gc.auto=0 maintenance.auto=false protocol.allow=never`. Environnement complet : `PATH=/usr/bin:/bin`, `HOME` temporaire, `LC_ALL=C`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_TERMINAL_PROMPT=0`, `GIT_OPTIONAL_LOCKS=0`, `GIT_CEILING_DIRECTORIES` = dossier parent du dépôt. `-c safe.directory=<dépôt>` seulement si l'exploitant a posé `accept_foreign_owner`.
 
+Filtres de contenu : avant chaque opération, `git config --includes --null --name-only --get-regexp '^filter\.'` (qui n'exécute rien) liste les filtres de la configuration effective du dépôt ; chacun est vidé par `-c filter.<nom>.clean= -c filter.<nom>.smudge= -c filter.<nom>.process= -c filter.<nom>.required=false`, sans quoi `status` et `diff` lanceraient le programme déclaré pour comparer l'arbre de travail. Un nom contenant « = » (impossible à passer par `-c`) ou plus de 100 filtres → `GIT_OPERATION_FAILED` avec `details.reason` (`unsupported_filter_name`, `too_many_filters`), sans lecture.
+
+Le délai s'applique jusqu'à la fin du processus, même s'il a fermé ses sorties : au-delà, il est tué (`OPERATION_TIMEOUT`).
+
 | Opération | Arguments (table blanche) | Résultat |
 |---|---|---|
 | `repository.list` | aucun processus | `repositories[]` : `repository_id`, `available`, `error_code` |

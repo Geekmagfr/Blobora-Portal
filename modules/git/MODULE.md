@@ -29,7 +29,7 @@ Rôle : consulter l'état des dépôts Git explicitement autorisés sur le serve
 - Le navigateur ne fournit jamais de chemin, de binaire, d'argument Git, de remote ou de commande.
 - Exécution du binaire Git de confiance avec arguments séparés, répertoire courant explicite, environnement minimal, délai et sorties bornés. Git 2.32 ou plus récent.
 - Option `accept_foreign_owner` par dépôt, à n'utiliser que si le compte PHP n'est pas propriétaire du dépôt et que l'exploitant fait confiance à sa configuration.
-- Aucun shell, aucune commande construite par concaténation, aucun hook/helper/pager/diff externe.
+- Aucun shell, aucune commande construite par concaténation, aucun hook/helper/pager/diff externe ni filtre de contenu (`filter.*`) du dépôt.
 - G5 n'effectue ni fetch, ni clone, ni checkout, ni commit, ni push, ni fast-forward.
 - Ne jamais afficher de chemin absolu, de secret, de sortie brute ou de diff complet dans l'interface.
 
