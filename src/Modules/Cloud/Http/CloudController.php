@@ -84,10 +84,14 @@ final class CloudController
         } catch (\JsonException) {
             return $this->jsonErreur('INVALID_INPUT', 400);
         }
-        if (!\is_array($donnees) || !$this->commandeValide($donnees, $sessionId)) {
+        if (!\is_array($donnees)) {
             return $this->jsonErreur('INVALID_INPUT', 400);
         }
-        $resultat = $this->simulateur->executer($utilisateurId, $sessionId, $donnees);
+        $commande = $this->normaliserCommande($donnees, $sessionId);
+        if (null === $commande) {
+            return $this->jsonErreur('INVALID_INPUT', 400);
+        }
+        $resultat = $this->simulateur->executer($utilisateurId, $sessionId, $commande);
 
         return $this->privee(Response::json($resultat['body'], $resultat['status']));
     }
@@ -114,17 +118,20 @@ final class CloudController
         return $contexte instanceof ContexteSession ? $contexte->utilisateur()?->id : null;
     }
 
-    /** @param array<string, mixed> $donnees */
-    private function commandeValide(array $donnees, string $sessionId): bool
+    /**
+     * @param array<string, mixed> $donnees
+     * @return array{commandId: string, baseRevision: int, type: string, value?: int|float}|null
+     */
+    private function normaliserCommande(array $donnees, string $sessionId): ?array
     {
-        $clésAttendues = ['protocolVersion', 'sessionId', 'commandId', 'baseRevision', 'type'];
-        if (isset($donnees['value'])) {
-            $clésAttendues[] = 'value';
+        $clesAttendues = ['protocolVersion', 'sessionId', 'commandId', 'baseRevision', 'type'];
+        if (array_key_exists('value', $donnees)) {
+            $clesAttendues[] = 'value';
         }
         $cles = array_keys($donnees);
         sort($cles);
-        sort($clésAttendues);
-        if ($cles !== $clésAttendues
+        sort($clesAttendues);
+        if ($cles !== $clesAttendues
             || 1 !== ($donnees['protocolVersion'] ?? null)
             || $sessionId !== ($donnees['sessionId'] ?? null)
             || !\is_string($donnees['commandId'] ?? null)
@@ -132,21 +139,30 @@ final class CloudController
             || !\is_int($donnees['baseRevision'] ?? null)
             || $donnees['baseRevision'] < 0
             || !\is_string($donnees['type'] ?? null)) {
-            return false;
+            return null;
         }
-        if ('reset' === $donnees['type']) {
-            return !array_key_exists('value', $donnees);
+        $commande = [
+            'commandId' => $donnees['commandId'],
+            'baseRevision' => $donnees['baseRevision'],
+            'type' => $donnees['type'],
+        ];
+        if ('reset' === $commande['type']) {
+            return array_key_exists('value', $donnees) ? null : $commande;
         }
-        if (!in_array($donnees['type'], ['setSpeed', 'setRpm'], true)
-            || !isset($donnees['value'])
+        if (!in_array($commande['type'], ['setSpeed', 'setRpm'], true)
+            || !array_key_exists('value', $donnees)
             || (!\is_int($donnees['value']) && !\is_float($donnees['value']))
             || !is_finite((float) $donnees['value'])) {
-            return false;
+            return null;
+        }
+        $limite = 'setSpeed' === $commande['type'] ? 250 : 9000;
+        if ($donnees['value'] < 0 || $donnees['value'] > $limite) {
+            return null;
         }
 
-        return 'setSpeed' === $donnees['type']
-            ? $donnees['value'] >= 0 && $donnees['value'] <= 250
-            : $donnees['value'] >= 0 && $donnees['value'] <= 9000;
+        $commande['value'] = $donnees['value'];
+
+        return $commande;
     }
 
     private function jsonErreur(string $code, int $statut): Response
