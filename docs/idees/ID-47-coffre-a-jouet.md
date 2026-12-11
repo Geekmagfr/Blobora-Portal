@@ -1,147 +1,239 @@
-# ID-47 — Application « Coffre à jouet » (Version 2)
+# ID-47 — Module « Coffre à jouets » (Version 2, adaptée aux standards Blobora Portal)
 
-> **Fiche originale transmise par Eric le 11/12/2026, conservée intégralement.**
-> Seule la mise en forme Markdown (titres, listes) a été ajoutée ; le texte est inchangé.
-> **Maturité :** cahier des charges brut, non qualifié. **Priorité :** non arbitrée.
+> **Origine :** cahier des charges « Coffre à jouet » (Version 2) transmis par Eric le 11/12/2026. Sa version d'origine, intégrale, reste consultable dans l'historique du dépôt : [`docs/idees/ID-47-coffre-a-jouet.md` au commit 39d770a](https://github.com/Geekmagfr/Blobora-Portal/blob/39d770a375209eb1e55de60f12caa6930eec3550/docs/idees/ID-47-coffre-a-jouet.md).
+> **Adaptation :** réécrite le 11/12/2026 à la demande d'Eric. Les choix de technologies et les noms de tables de la fiche d'origine sont retirés. Ils sont remplacés par les standards de Blobora Portal (`CLAUDE.md §3`, `SPECIFICATION.md`, `docs/DEVELOPPER_UN_MODULE.md`). Le module suit la même logique d'intégration et de rôles que les modules **Stock** et **Vestiaire des enfants**, avec un vocabulaire propre au coffre à jouets. Toutes les fonctions de la fiche d'origine sont conservées.
+> **Nature pressentie :** `MODULE` (module natif du portail). **Maturité :** `CLARIFY` — à préciser (questions ouvertes au §9). **Priorité :** `UNSET` — non arbitrée.
 > **Lien :** prolonge et détaille l'idée historique **ID-08 Jouets** (`IDEES.md`, jalon d'idées 3).
-> Les choix techniques du §5 (React / Vue / Next.js, PostgreSQL ou SQLite…) sont ceux de la fiche d'origine ; ils devront être confrontés à `ARCHITECTURE.md` (rendu serveur + htmx, MariaDB, module `src/Modules/`) avant toute spécification.
 
 ---
 
-Application « Coffre à jouet » (Version 2)
+## 1. Présentation et objectifs
 
-## 1. Présentation et objectifs du projet
+- **Nom proposé :** « Blobora: Coffre à jouets ». L'identifiant du module (proposition : `coffre_jouets`) et le préfixe de ses tâches (proposition : `JOU`, sans ambiguïté avec `CAI`, `STK`, `VDE`…) restent à valider par Eric.
+- **Nature :** **module de gestion de stock** du portail, spécialisé dans l'inventaire, la documentation et l'analyse des jouets d'une famille. Comme le Stock (vélos, pièces) et le Vestiaire des enfants (vêtements), il suit des objets, leur emplacement, leurs mouvements, leurs prêts et leurs sorties. Il réutilise tous les services communs du noyau au lieu de les réécrire.
+- **Objectifs :**
+  - enregistrer un jouet en quelques secondes, notamment depuis un smartphone, avec un formulaire progressif ;
+  - centraliser l'identité, l'état, les médias (photos, boîtes, publicités) et les notices de chaque jouet ;
+  - suivre l'historique d'affectation entre les coffres des enfants et les statuts de possession ;
+  - comparer les dépenses réelles aux prix indicatifs et montrer d'un coup d'œil ce que chaque proche a offert à chaque enfant.
 
-* Nom de l'application : Coffre à jouet
-* Nature : Application web responsive d'inventaire, de gestion documentaire et d'analyse statistique de jouets.
-* Objectifs principaux :
-   * Permettre un enregistrement ultra-rapide (notamment depuis un smartphone) grâce à un formulaire progressif.
-   * Centraliser l'identité, l'état, les médias (photos, boîtes, publicités) et les notices de chaque jouet.
-   * Suivre l'historique d'affectation entre les coffres des enfants et les statuts de possession.
-   * Comparer les dépenses réelles aux prix indicatifs et visualiser en un coup d'œil les contributions financières de chaque proche par enfant.
+## 2. Intégration au portail (standards communs aux modules de stock)
 
-## 2. Périmètre fonctionnel
+### 2.1. Ce que le noyau prend en charge
 
-### 2.1 Gestion des coffres à jouets, donateurs et référentiels
+Comme pour le Vestiaire des enfants (`modules/vestiaire_enfants/SPECIFICATION.md §2`), le module ne réécrit aucune fonction du noyau :
 
-* Coffres à jouets : création, édition et archivage des coffres associés à un enfant ou à un espace Commun / Partagé.
-* Historique d'affectation : possibilité de transférer un jouet d'un coffre à un autre (ex. de l'aîné au cadet) tout en conservant la trace du bénéficiaire initial et actuel.
-* Donateurs / Sources : référentiel évolutif de personnes ou groupes (Papa, Maman, Tonton, Tata, Papi, Mamie, Achat famille…) permettant de regrouper les orthographes et d'analyser les contributions par personne.
-* Occasions : liste personnalisable (Anniversaire, Noël, Pâques, Récompense, Sans occasion…).
+| Besoin du Coffre à jouets | Pris en charge par |
+|---|---|
+| Connexion, comptes, sessions, rôles | Noyau (connexion unique, rôles globaux, `Policy`) |
+| Donateurs (Papa, Maman, Tonton, Papi & Mamie…) | **Tiers du noyau**, avec une qualité apportée par le module (par exemple « Donateur » ou « Proche »), comme le Stock apporte emprunteur, acquéreur et donateur (ADR 0055) |
+| Occasions, catégories, états, motifs de sortie | **Listes de valeurs** du noyau : administrables, triables, désactivables, fusionnables (`SPECIFICATION.md §7.2`) |
+| Champs supplémentaires propres à une famille | **Champs personnalisés** du noyau (`SPECIFICATION.md §7.1`) |
+| Photos des jouets et visuels de référence | **Service de photos** du noyau : type vérifié, ré-encodage, suppression des métadonnées (dont GPS), miniature et grande taille, visionneuse plein écran |
+| Notices (PDF, images) | **Service de fichiers** du noyau : stockage hors racine web, servi selon les droits |
+| Historique de chaque fiche | **Journal** du noyau, en ajout seul, écrit dans la même transaction que l'opération |
+| Suppression | **Corbeille** du noyau (restauration et suppression définitive réservées aux gestionnaires) |
+| Démonstration | **Jeu de démonstration** du noyau, marqué comme tel et supprimable sans toucher aux données réelles |
+| Accueil | **Espace** du module, **tuile**, **« À faire »**, **actions rapides** et **recherche globale** du portail |
+| Installation sur smartphone | **Application installable** du portail |
+| Export, sauvegarde | Export CSV des listes filtrées et sauvegarde du portail ; export autonome des données du module avec leurs fichiers : voir **ID-43** |
+| Aide en ligne | Articles dans le dossier d'aide du module, au vouvoiement |
 
-### 2.2 Fiche d'inventaire d'un jouet (saisie minimale et progressive)
+### 2.2. Règles d'architecture
 
-#### Champs obligatoires (validation immédiate)
+- Le module déclare tout dans sa classe de module et son manifeste, et le résume dans son `MODULE.md`. Il ne lit jamais les données d'un autre composant : il passe par les services du noyau ou, le cas échéant, par l'API publique d'un module déclaré comme dépendance (ADR 0048).
+- Les règles métier (écart de prix, statut de possession, transferts, calculs du tableau de bord) vivent dans la couche domaine du module et sont testées unitairement.
+- Le **statut « Prêté »** n'est jamais saisi : il se **déduit** d'un prêt en cours, comme la disponibilité du Stock et le statut « prêté » du Vestiaire des enfants.
+- Verrouillage optimiste sur toute fiche éditable : en cas de conflit, un message clair.
+- Toutes les données du module portent la marque de démonstration et la colonne de version requises par les standards ; leur schéma est décrit dans `DATABASE.md` lors de la spécification, pas dans cette fiche.
+
+### 2.3. Vocabulaire
+
+Le noyau reste neutre ; le module propose ses propres mots :
+
+- **[[contributeur]]** : « parent » (comme le Vestiaire des enfants) ;
+- **objet suivi** : « jouet » ; **emplacement** : « coffre » ; **déplacement** : « transfert » ;
+- **tiers** : « proche » ou « donateur » (libellé de la qualité à choisir) ;
+- **sortie définitive** : « donné », « vendu » ; **mise de côté** : « archivé ».
+
+### 2.4. Rôles et permissions
+
+Permissions préfixées par l'identifiant du module, vérifiées côté serveur, sur le modèle du Stock et du Vestiaire des enfants :
+
+| Permission (proposition) | Accordée à | Usage |
+|---|---|---|
+| `<module>.consulter` | Lecteur et plus | consulter, rechercher, filtrer |
+| `<module>.creer` | [[Contributeur]] et plus | ajouter un jouet |
+| `<module>.modifier` | [[Contributeur]] et plus | compléter une fiche, gérer ses photos et notices |
+| `<module>.transferer` | [[Contributeur]] et plus | changer un jouet de coffre |
+| `<module>.preter` | [[Contributeur]] et plus | prêter un jouet, enregistrer son retour |
+| `<module>.sortie` | [[Contributeur]] et plus | déclarer un jouet donné, vendu ou archivé |
+| `<module>.corbeille` | [[Contributeur]] et plus | mettre un jouet à la corbeille |
+| `<module>.statistiques` | à arbitrer (le Stock les réserve aux gestionnaires) | tableau de bord, comparateur des donateurs, export |
+| `<module>.exporter` | à arbitrer | export CSV |
+| `<module>.gerer` | Gestionnaire et plus | coffres, listes de valeurs, réglages |
+
+Les montants (prix payés, contributions des proches) sont des données familiales sensibles. Qui les voit (tous les comptes, les parents seulement, les enfants jamais…) est une question ouverte (§9).
+
+## 3. Périmètre fonctionnel
+
+### 3.1. Coffres à jouets, donateurs et référentiels
+
+- **Coffres à jouets :** création, modification et archivage des coffres. Un coffre est associé à un enfant ou à un espace **Commun / Partagé**.
+- **Historique d'affectation :** un jouet peut être **transféré** d'un coffre à un autre (par exemple de l'aîné au cadet). Le module garde la trace du bénéficiaire initial et du bénéficiaire actuel ; chaque transfert est un mouvement nommé de l'historique de la fiche, comme les déplacements du Vestiaire des enfants.
+- **Donateurs / Sources :** référentiel évolutif de personnes ou de groupes (Papa, Maman, Tonton, Tata, Papi, Mamie, Achat famille…), qui permet de regrouper les variantes d'orthographe (fusion de tiers ou de valeurs) et d'analyser les contributions de chaque personne.
+- **Occasions :** liste de valeurs personnalisable (Anniversaire, Noël, Pâques, Récompense, Sans occasion…).
+
+### 3.2. Fiche d'un jouet (saisie minimale et progressive)
+
+#### Champs obligatoires
 
 Seuls deux champs sont requis pour créer et enregistrer un jouet :
 
-1. Nom commercial du jouet (texte obligatoire)
-2. Coffre à jouet / Enfant associé (sélection obligatoire, incluant l'option « Commun »)
+1. **Nom commercial du jouet** (texte) ;
+2. **Coffre à jouets / enfant associé** (choix, option « Commun » comprise).
 
-Tous les autres champs sont strictement facultatifs lors de la création et peuvent être ajoutés, complétés ou modifiés à tout moment.
+Tous les autres champs sont facultatifs à la création et peuvent être ajoutés, complétés ou modifiés à tout moment. Comme dans l'ajout rapide du Stock (`SPECIFICATION.md §4.6`), une fiche peu renseignée peut être signalée « à compléter » (à arbitrer, §9).
 
-#### Champs facultatifs (éditables ultérieurement)
+#### Champs facultatifs (modifiables ensuite)
 
-* Identification & caractéristiques :
-   * Marque
-   * Modèle
-   * Référence / Code (ex. N° de set Lego, référence fabricant, code-barres EAN)
-   * Année de fabrication
-   * Catégorie / Type de jouet (Construction, Société, Figurines, Éveil, Plein air…)
-   * État général & complétude (Neuf, Très bon état, Complet, Pièces manquantes, À réparer)
-* Origine & cycle de vie :
-   * Mode d'acquisition : Neuf ou Occasion
-   * Offert par (sélection d'un ou plusieurs donateurs / achat direct)
-   * Occasion (Noël, Anniversaire, etc.) et date/année d'obtention
-   * Statut de possession : En possession (actif), Prêté, Donné, Vendu, Archivé
-* Données financières :
-   * Prix d'acquisition (montant réellement payé)
-   * Prix indicatif (prix neuf catalogue / valeur de référence)
-   * Valeur actuelle / de revente estimée (utile pour assurance ou revente)
-   * Calcul automatique : $\text{Écart acquisition vs indicatif} = \text{Prix indicatif} - \text{Prix d'acquisition}$
-* Pièces jointes & documentation :
-   * Photos réelles du jouet (galerie multi-photos, prise de photo directe sur mobile)
-   * Illustrations / Visuels de référence (photo de boîte, visuel catalogue, manuel ou encart publicitaire)
-   * Notices / Plans de montage (fichiers PDF/images et/ou lien URL externe vers la notice fabricant)
-   * Notes libres (liste de pièces manquantes, anecdotes, historique)
+- **Identification et caractéristiques :**
+  - marque ;
+  - modèle ;
+  - référence / code (numéro de set de briques, référence fabricant, code-barres EAN) ;
+  - année de fabrication ;
+  - catégorie / type de jouet (Construction, Société, Figurines, Éveil, Plein air…) — liste de valeurs ;
+  - état général et complétude (Neuf, Très bon état, Complet, Pièces manquantes, À réparer) — liste de valeurs.
+- **Origine et cycle de vie :**
+  - mode d'acquisition : Neuf ou Occasion ;
+  - offert par : un ou plusieurs donateurs (tiers), ou achat direct ;
+  - occasion (Noël, Anniversaire…) et date ou année d'obtention ;
+  - statut de possession : En possession (actif), Prêté (déduit d'un prêt en cours), Donné, Vendu, Archivé.
+- **Données financières :**
+  - prix d'acquisition (montant réellement payé) ;
+  - prix indicatif (prix neuf catalogue / valeur de référence) ;
+  - valeur actuelle / de revente estimée (utile pour l'assurance ou la revente) ;
+  - **calcul automatique :** écart acquisition / indicatif = prix indicatif − prix d'acquisition. Cette valeur est calculée, jamais saisie.
+- **Pièces jointes et documentation :**
+  - photos réelles du jouet (galerie de plusieurs photos, photo principale, prise directe depuis le smartphone) ;
+  - illustrations / visuels de référence (photo de la boîte, visuel du catalogue, manuel ou encart publicitaire) ;
+  - notices / plans de montage (fichiers PDF ou images, et/ou adresse de la notice du fabricant) ;
+  - notes libres (pièces manquantes, anecdotes, historique).
 
-### 2.3 Ergonomie adaptative Mobile vs Desktop
+### 3.3. Ergonomie : mobile d'abord
 
-* Sur Smartphone (mode saisie rapide) :
-   * Par défaut, seuls les champs essentiels sont visibles à l'écran : Nom du jouet, Enfant (coffre), Prix d'acquisition, Offert par, et Ajout rapide de photo(s).
-   * L'ensemble des autres critères (marque, modèle, référence, année, prix indicatif, valeur revente, notice, visuels boîte/pub, état, notes…) est regroupé dans un volet accordéon fermé par défaut (« + Afficher tous les détails »), dépliable d'un geste.
-* Sur Ordinateur / Tablette :
-   * Affichage structuré en blocs logiques (Identité, Origine & Finance, Médias & Notices) permettant une saisie complète sans navigation superflue.
+Selon les standards d'interface du portail (mobile d'abord, icône **et** libellé sur les boutons, vouvoiement, accessibilité RGAA, fonctionnement sans script pour l'essentiel) :
 
-### 2.4 Consultation, recherche et filtrage multicritère
+- **Sur smartphone (saisie rapide) :**
+  - par défaut, seuls les champs essentiels sont visibles : nom du jouet, enfant (coffre), prix d'acquisition, offert par, et ajout rapide de photos ;
+  - tous les autres critères (marque, modèle, référence, année, prix indicatif, valeur de revente, notice, visuels boîte / publicité, état, notes…) sont regroupés dans un volet replié par défaut (« + Afficher tous les détails »), dépliable d'un geste, comme « Plus de détails » dans l'ajout rapide du Stock ;
+  - « Enregistrer + un autre » pour enchaîner les saisies (à arbitrer, §9).
+- **Sur ordinateur / tablette :**
+  - affichage en blocs logiques (Identité, Origine et finances, Médias et notices), pour une saisie complète sans navigation superflue.
 
-* Vues : bascule entre vue Grille (cartes visuelles avec photo principale, nom, badge enfant, badge neuf/occasion, prix) et vue Liste (tableau synthétique).
-* Recherche instantanée : sur le nom commercial, la marque, le modèle et la référence.
-* Moteur de filtres combinables :
-   * Logique ET entre critères différents, logique OU au sein d'un même critère (ex. Enfant A ET (Noël OU Anniversaire)).
-   * Filtrage disponible sur chaque champ : enfant/coffre, donateur (« offert par »), neuf/occasion, occasion, marque, modèle, année, référence, catégorie, état, statut de possession, fourchettes de prix, et présence de notice ou photo.
-   * Compteur dynamique de résultats et bouton « Réinitialiser les filtres ».
+### 3.4. Consultation, recherche et filtres
 
-## 3. Tableau de bord statistique et visualisations dynamiques
+- **Vues :** bascule entre une vue **Grille** (cartes avec photo principale, nom, badge enfant, badge neuf / occasion, prix) et une vue **Liste** (tableau synthétique).
+- **Recherche instantanée** sur le nom commercial, la marque, le modèle et la référence ; les jouets apparaissent aussi dans la **recherche globale** du portail.
+- **Filtres combinables :**
+  - logique **ET** entre critères différents, logique **OU** au sein d'un même critère (exemple : Enfant A ET (Noël OU Anniversaire)) ;
+  - filtres sur chaque champ : enfant / coffre, donateur (« offert par »), neuf / occasion, occasion, marque, modèle, année, référence, catégorie, état, statut de possession, fourchettes de prix, présence d'une notice ou d'une photo ; les champs personnalisés filtrables s'y ajoutent ;
+  - compteur de résultats mis à jour et bouton « Réinitialiser les filtres » ;
+  - **vues enregistrées**, personnelles ou partagées, comme pour les listes du Stock (`SPECIFICATION.md §14`).
 
-### 3.1 Principe de dynamisme (pilotage par critères cochés)
+## 4. Tableau de bord statistique et visualisations
 
-L'intégralité du tableau de bord est dynamique et réactive :
+Le tableau de bord forme l'accueil de l'**espace** du module, comme celui du Stock (`SPECIFICATION.md §20.2`).
 
-* Une barre de critères cochables / sélecteurs rapides permet d'inclure ou d'exclure instantanément des segments de données sans recharger la page.
-* Critères cochables proposés :
-   * Par Enfant / Coffre : cases à cocher par enfant (Enfant 1, Enfant 2, Commun…) pour isoler un enfant ou comparer deux enfants côte à côte.
-   * Par Période / Année : sélection d'une ou plusieurs années d'acquisition (ex. 2025, 2026, Tout).
-   * Par Occasion : cases à cocher (Noël, Anniversaire, Autres occasions, Achats hors occasion).
-   * Par Mode d'acquisition : Neuf / Occasion.
-   * Par Statut : Inclure uniquement les jouets en possession / Inclure les jouets donnés ou vendus.
-* Chaque case cochée ou décochée recalcule en temps réel tous les compteurs, classements et graphiques.
+### 4.1. Pilotage par critères cochés
 
-### 3.2 Vue « Coup d'œil » : Comparateur des donateurs par enfant
+Tout le tableau de bord réagit aux critères choisis :
 
-Pour répondre au besoin de savoir immédiatement qui a dépensé le plus pour chaque enfant (ex. comparer ce que Tonton a mis pour ses neveux/nièces par rapport aux parents ou grands-parents) :
+- une barre de critères à cocher et de sélecteurs rapides inclut ou exclut des segments de données **sans recharger toute la page** (mise à jour partielle, selon les standards d'interface du portail) ;
+- critères proposés :
+  - **par enfant / coffre :** une case par enfant (Enfant 1, Enfant 2, Commun…) pour isoler un enfant ou en comparer deux côte à côte ;
+  - **par période / année :** une ou plusieurs années d'acquisition (2025, 2026, Tout) ;
+  - **par occasion :** Noël, Anniversaire, Autres occasions, Achats hors occasion ;
+  - **par mode d'acquisition :** Neuf / Occasion ;
+  - **par statut :** seulement les jouets en possession, ou aussi les jouets donnés ou vendus ;
+- chaque case cochée ou décochée recalcule tous les compteurs, classements et graphiques.
 
-* Bloc « Podium & Duel des contributeurs » :
-   * Affiche en tête le Top donateur global et le Top donateur pour l'enfant sélectionné (en montant total et en nombre de jouets).
-   * Indicateur d'écart direct : affiche automatiquement la différence en euros (€) et en pourcentage (%) entre chaque contributeur et le contributeur n°1 (ou entre deux proches sélectionnés, ex. « Tonton : 340 € — soit +95 € (+39 %) par rapport à Maman (245 €) pour Léo »).
-* Graphique en barres groupées ou empilées (Donateurs × Enfants) :
-   * Axe horizontal : chaque donateur (Tonton, Papa, Maman, Papi & Mamie…).
-   * Barres par enfant (code couleur distinct par enfant) : permet de voir d'un seul regard le montant dépensé par chaque personne pour chaque enfant, ainsi que le cumul total par personne.
-   * Bascule d'affichage en un clic : Montant réel dépensé (€) / Valeur indicative (€) / Nombre de jouets.
+### 4.2. Vue « Coup d'œil » : comparateur des donateurs par enfant
 
-### 3.3 Autres visualisations visuelles proposées
+Pour savoir immédiatement qui a le plus dépensé pour chaque enfant (par exemple comparer ce que Tonton a offert à ses neveux et nièces avec ce qu'ont offert les parents ou les grands-parents) :
 
-* Cartes KPI (bandeau supérieur) :
-   * Nombre total de jouets filtrés.
-   * Somme totale dépensée (Prix d'acquisition).
-   * Valeur totale indicative.
-   * Économie / Écart global (affiché en vert si le prix payé est inférieur au prix indicatif, avec pourcentage de remise moyenne).
-* Graphique comparatif « Dépensé vs Prix indicatif » (Barres côte à côte ou jauge) :
-   * Visualisation de l'écart entre le budget réel et la valeur catalogue par donateur, par enfant ou par mode d'achat (Neuf vs Occasion).
-* Anneau (Donut chart) — Répartition par Occasion & Mode d'achat :
-   * Part des dépenses entre Noël, Anniversaire, et autres occasions, ainsi que le ratio Neuf vs Occasion.
-* Courbe chronologique — Évolution des dépenses et entrées :
-   * Suivi mois par mois ou année par année des montants investis et du volume de jouets acquis par enfant.
+- **bloc « Podium et duel des contributeurs » :**
+  - en tête, le premier donateur de tous les enfants et le premier donateur de l'enfant choisi (en montant total et en nombre de jouets) ;
+  - **écart direct :** la différence en euros et en pourcentage entre chaque contributeur et le premier (ou entre deux proches choisis), par exemple « Tonton : 340 € — soit +95 € (+39 %) par rapport à Maman (245 €) pour Léo » ;
+- **graphique en barres groupées ou empilées (donateurs × enfants) :**
+  - axe horizontal : chaque donateur (Tonton, Papa, Maman, Papi & Mamie…) ;
+  - une barre par enfant, d'une couleur propre à chaque enfant : on voit d'un regard ce que chaque personne a dépensé pour chaque enfant, et le total par personne ;
+  - bascule en un clic : montant réellement dépensé (€) / valeur indicative (€) / nombre de jouets.
 
-## 4. Exigences non fonctionnelles et techniques
+### 4.3. Autres visualisations
 
-* Mobile-First & Responsive : interface tactile fluide sur smartphone (boutons larges, accès direct à l'appareil photo, tiroirs accordéons) et écran large optimisé sur ordinateur.
-* Performance & Médias : compression automatique des photos à l'envoi (conservation d'une miniature légère pour les listes/filtres et d'une version haute définition pour la consultation), visionneuse intégrée pour les PDF (notices) et images.
-* Sécurité & Confidentialité : authentification requise pour protéger les données familiales et financières, isolation des données, contrôle des formats de fichiers téléversés (JPG, PNG, WebP, PDF).
-* Sauvegarde & Portabilité : export des données filtrées ou complètes au format CSV / Excel (pour bilan assurance ou revente) et sauvegarde complète (archive ZIP comprenant base JSON + médias).
+- **Indicateurs clés (bandeau du haut) :**
+  - nombre de jouets filtrés ;
+  - somme dépensée (prix d'acquisition) ;
+  - valeur indicative totale ;
+  - économie / écart global (en vert si le prix payé est inférieur au prix indicatif, avec le pourcentage de remise moyen).
+- **Graphique « Dépensé / Prix indicatif »** (barres côte à côte ou jauge) : écart entre le budget réel et la valeur catalogue, par donateur, par enfant ou par mode d'achat (neuf / occasion).
+- **Anneau — répartition par occasion et par mode d'achat :** part des dépenses entre Noël, Anniversaire et les autres occasions, et proportion neuf / occasion.
+- **Courbe chronologique — évolution des dépenses et des entrées :** montants investis et nombre de jouets acquis par enfant, mois par mois ou année par année.
 
-## 5. Architecture et jalons de réalisation
+Chaque graphique est **accessible** (RGAA) : titre, libellés lisibles et équivalent textuel (tableau des valeurs) ; la couleur n'est jamais la seule information. Les graphiques sont produits avec les moyens d'affichage retenus par le portail. Tout composant tiers éventuel est justifié dans la PR qui l'ajoute et crédité dans « À propos ».
 
-* Frontend : application web moderne réactive (React / Vue / Next.js) couplée à une bibliothèque de graphiques interactifs (ex. Recharts, Chart.js ou ApexCharts).
-* Backend & Base de données : base relationnelle (PostgreSQL ou SQLite) modélisant les tables `Enfants_Coffres`, `Jouets`, `Donateurs`, `Occasions`, `Medias_Notices` et `Historique_Affectation`.
-* Jalons :
-   1. Phase 1 (MVP Mobile & Inventaire) : gestion des coffres enfants, création rapide (Nom + Enfant obligatoire, accordéon mobile), upload photos/notices.
-   2. Phase 2 (Filtrage complet) : moteur de recherche et filtres multicritères combinés.
-   3. Phase 3 (Dashboard & Comparateur) : critères dynamiques cochables, comparateur des donateurs par enfant avec calcul des écarts, et graphiques interactifs.
-   4. Phase 4 (Export & Finitions) : export CSV/ZIP, historique des transferts entre coffres et optimisations.
+### 4.4. Accueil du portail
 
----
+- **Tuile** : nombre de jouets par enfant, derniers jouets ajoutés.
+- **« À faire »** : fiches à compléter, prêts en retard (si les prêts sont retenus, §9).
+- **Actions rapides** : « Ajouter un jouet », éventuellement « Prêter un jouet ».
 
-*Question finale figurant dans la fiche d'origine :*
+## 5. Prêts, transferts et sorties
 
-> Souhaites-tu passer à l'étape suivante : concevoir le schéma de base de données détaillé, dessiner les maquettes des écrans (fiche mobile + dashboard comparateur), ou générer directement un premier prototype fonctionnel de l'application ?
+Repris de la logique commune du Stock et du Vestiaire des enfants, adaptée aux jouets :
+
+- **Transfert entre coffres :** mouvement historisé (coffre d'avant → coffre d'après), qui conserve le bénéficiaire initial ; possible pour un jouet seul ou une sélection.
+- **Prêt :** un jouet prêté à un proche (tiers) ; statut « Prêté » déduit du prêt en cours ; date de retour prévue et retour enregistré. Rappels et prêts en retard comme dans les autres modules (à arbitrer, §9).
+- **Sortie :** Donné, Vendu, Archivé, avec date, motif et, pour une vente, le montant. Un jouet sorti reste consultable et compte dans les statistiques selon le critère « statut » du tableau de bord. L'encaissement d'une vente par la Caisse n'a pas d'objet dans un usage familial et n'est pas prévu.
+
+## 6. Exigences non fonctionnelles
+
+- **Mobile d'abord :** interface tactile fluide sur smartphone (boutons larges, accès direct à l'appareil photo, volets repliables) et écran large exploité sur ordinateur.
+- **Médias :** photos compressées à l'envoi par le service de photos du noyau, avec une miniature légère pour les listes et les filtres et une grande version pour la consultation ; visionneuse intégrée pour les images et les notices PDF.
+- **Sécurité et confidentialité** (`SECURITY.md`) :
+  - connexion obligatoire : les données familiales et financières ne sont **jamais** publiées par défaut ; la consultation publique du noyau reste fermée pour ce module, sauf décision contraire (§9) ;
+  - chaque écriture est contrôlée côté serveur (permission, protection contre la falsification de requête, validation de toute entrée) et journalisée ;
+  - téléversements limités aux formats JPG, PNG, WebP et PDF, type réellement vérifié, taille limitée ;
+  - données personnelles des proches (tiers) traitées selon `PRIVACY.md` : information, durée de conservation, anonymisation, export des données d'une personne.
+- **Sauvegarde et portabilité :**
+  - export CSV des listes filtrées ou complètes (bilan pour l'assurance ou la revente), comme les autres listes du portail ; un export tableur reste à arbitrer (§9) ;
+  - sauvegarde complète : sauvegarde du portail, et export autonome des données du module avec leurs photos et notices, dans le cadre de **ID-43**.
+
+## 7. Documentation et livrables attendus lors de la spécification
+
+- `modules/<id>/SPECIFICATION.md`, `MODULE.md` et `ROADMAP.md` ; une ligne dans le tableau des composants de `ROADMAP.md` ;
+- schéma décrit dans `DATABASE.md` avec ses migrations, dans la séquence propre au module ;
+- articles d'aide au vouvoiement pour chaque écran ;
+- traductions de toutes les chaînes ; vocabulaire déclaré dans le manifeste ;
+- jeu de démonstration (deux enfants, un coffre commun, quelques proches, jouets variés) pour illustrer le tableau de bord.
+
+## 8. Jalons envisagés
+
+1. **Jalon 1 — Inventaire mobile :** coffres, création rapide (nom + coffre obligatoires, volet replié sur mobile), photos et notices, fiche, liste, intégration au portail (espace, tuile, recherche globale, corbeille, démonstration, aide).
+2. **Jalon 2 — Recherche et filtres complets :** recherche, filtres combinés ET / OU, vues Grille / Liste, vues enregistrées.
+3. **Jalon 3 — Tableau de bord et comparateur :** critères à cocher, comparateur des donateurs par enfant avec calcul des écarts, graphiques.
+4. **Jalon 4 — Export et finitions :** export CSV, historique des transferts entre coffres, prêts et sorties, optimisations.
+
+## 9. Questions ouvertes (à arbitrer par Eric avant la spécification)
+
+1. **Enfants :** le module gère-t-il ses propres enfants (comme le Vestiaire des enfants), ou partage-t-il ceux d'un autre module familial, ce qui suppose une dépendance déclarée ou un contrat du noyau (ADR 0048) ? Un référentiel commun des enfants pour tous les modules familiaux (Vestiaire, Coffre à jouets, idées ID-01, ID-09, ID-12…) serait-il préférable ?
+2. **Coffres et foyers :** un coffre est-il seulement rattaché à un enfant, ou aussi à un foyer (garde alternée, comme le Vestiaire) ?
+3. **Donateurs :** tiers du noyau avec une qualité du module (proposition de cette fiche), ou comptes du portail pour les proches qui se connectent ? Libellé de la qualité : « Donateur » (déjà apporté par le Stock) ou « Proche » ?
+4. **Visibilité des montants :** qui voit les prix et le comparateur des donateurs (Lecteur, [[contributeur]], gestionnaire) ? Un enfant qui a un compte doit-il voir les jouets sans les montants ?
+5. **Prêts :** les prêts de jouets à des proches sont-ils retenus, avec rappels et « À faire » ?
+6. **Fiche « à compléter » et « Enregistrer + un autre » :** reprendre ces mécanismes de l'ajout rapide du Stock ?
+7. **Consultation publique :** toujours fermée, ou ouvrable pour une liste minimale (par exemple des jouets à donner ou à vendre) ?
+8. **Export tableur :** le CSV suffit-il, ou faut-il aussi un format tableur ?
+9. **Identifiant et préfixe :** `coffre_jouets` et `JOU` conviennent-ils ?
+10. **Lien avec ID-08 :** ID-47 remplace-t-elle ID-08 (qui deviendrait « convertie » ou « regroupée »), ou les deux restent-elles distinctes ?
