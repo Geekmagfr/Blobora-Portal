@@ -16,6 +16,15 @@ use Blobora\Modules\Git\Domain\ErreurGit;
  * système et globale. L'environnement est reconstruit de zéro : aucune
  * variable du processus PHP (secrets, GIT_DIR…) n'est transmise.
  *
+ * Les filtres de contenu (`filter.<nom>.clean`, `smudge`, `process`) déclarés
+ * dans la configuration du dépôt, ou dans un fichier qu'elle inclut, sont
+ * neutralisés avant chaque lecture : Git les lancerait sinon pour comparer
+ * l'arbre de travail à l'index (status, diff). Leur liste est lue par
+ * `git config`, qui n'exécute rien, puis chaque filtre est vidé par une
+ * option `-c`, prioritaire sur la configuration du dépôt. (Une variable
+ * GIT_CONFIG_VALUE_n vide ne convient pas : proc_open ne transmet pas les
+ * variables d'environnement vides.)
+ *
  * Git 2.32 ou plus récent est requis (GIT_CONFIG_GLOBAL).
  */
 final class ExecuteurGit
@@ -35,6 +44,12 @@ final class ExecuteurGit
         '-c', 'maintenance.auto=false',
         '-c', 'protocol.allow=never',
     ];
+
+    /** Au-delà, le dépôt est refusé plutôt que lu avec des filtres non neutralisés. */
+    private const MAX_FILTRES = 100;
+
+    /** Clés vidées pour chaque filtre : plus aucun programme, plus d'échec exigé. */
+    private const CLES_FILTRE = ['clean' => '', 'smudge' => '', 'process' => '', 'required' => 'false'];
 
     private readonly ExecuteurProcessus $processus;
 
@@ -64,7 +79,10 @@ final class ExecuteurGit
             $commande[] = 'safe.directory='.$depot;
         }
 
-        $resultat = $this->processus->executer([...$commande, ...$arguments], $depot, self::environnement($depot));
+        $environnement = self::environnement($depot);
+        $commande = [...$commande, ...self::neutralisationFiltres($this->filtresDeclares($commande, $depot, $environnement))];
+
+        $resultat = $this->processus->executer([...$commande, ...$arguments], $depot, $environnement);
         if ($resultat->reussi() || ($tolererEchec && !str_contains(strtolower($resultat->erreurs), 'dubious ownership'))) {
             return $resultat;
         }
@@ -92,6 +110,68 @@ final class ExecuteurGit
             'PAGER' => 'cat',
             'GIT_CEILING_DIRECTORIES' => \dirname($depot),
         ];
+    }
+
+    /**
+     * Options `-c` qui vident chacun des filtres nommés.
+     *
+     * @param list<string> $filtres noms sans « = » (vérifié par filtresDeclares)
+     *
+     * @return list<string>
+     */
+    public static function neutralisationFiltres(array $filtres): array
+    {
+        $options = [];
+        foreach ($filtres as $filtre) {
+            foreach (self::CLES_FILTRE as $cle => $valeur) {
+                $options[] = '-c';
+                $options[] = 'filter.'.$filtre.'.'.$cle.'='.$valeur;
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * Noms des filtres présents dans la configuration effective du dépôt.
+     *
+     * @param non-empty-list<string> $commande binaire et options de sûreté
+     * @param array<string, string> $environnement
+     *
+     * @return list<string>
+     *
+     * @throws ErreurGit
+     */
+    private function filtresDeclares(array $commande, string $depot, array $environnement): array
+    {
+        $resultat = $this->processus->executer(
+            [...$commande, 'config', '--includes', '--null', '--name-only', '--get-regexp', '^filter\\.'],
+            $depot,
+            $environnement,
+        );
+        // Code 1 : aucun filtre déclaré. Tout autre échec est traité comme celui de l'opération.
+        if (!$resultat->reussi() && 1 !== $resultat->codeSortie) {
+            throw self::classer($resultat);
+        }
+
+        $filtres = [];
+        foreach (explode("\0", $resultat->sortie) as $cle) {
+            $fin = strrpos($cle, '.');
+            if (!str_starts_with($cle, 'filter.') || false === $fin || $fin <= 7) {
+                continue;
+            }
+            $nom = substr($cle, 7, $fin - 7);
+            // Git coupe l'option -c au premier « = » : un tel nom ne pourrait pas être neutralisé.
+            if (str_contains($nom, '=')) {
+                throw new ErreurGit(CodeErreurGit::EchecGit, null, ['reason' => 'unsupported_filter_name']);
+            }
+            $filtres[$nom] = true;
+        }
+        if (\count($filtres) > self::MAX_FILTRES) {
+            throw new ErreurGit(CodeErreurGit::EchecGit, null, ['reason' => 'too_many_filters']);
+        }
+
+        return array_map('strval', array_keys($filtres));
     }
 
     /** Traduit un échec de Git en code stable, sans jamais reprendre sa sortie. */

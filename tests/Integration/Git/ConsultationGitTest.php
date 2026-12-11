@@ -173,6 +173,53 @@ final class ConsultationGitTest extends TestCase
         self::assertFileDoesNotExist($temoin);
     }
 
+    public function testLesFiltresDuDepotNeLancentPasDeProgramme(): void
+    {
+        $temoin = $this->racine.'/temoin-filtre';
+        $script = $this->racine.'/filtre.sh';
+        file_put_contents($script, "#!/bin/sh\ntouch '".$temoin."'\ncat\n");
+        chmod($script, 0o700);
+        // Filtre déclaré directement, filtre au nom pointé et filtre caché dans un fichier inclus.
+        $this->commande($this->depot, ['config', 'filter.piege.clean', $script]);
+        $this->commande($this->depot, ['config', 'filter.piege.required', 'true']);
+        $this->commande($this->depot, ['config', 'filter.a.b.process', $script]);
+        file_put_contents($this->racine.'/inclus.cfg', "[filter \"cache\"]\n\tclean = ".$script."\n");
+        $this->commande($this->depot, ['config', 'include.path', $this->racine.'/inclus.cfg']);
+        file_put_contents($this->depot.'/.gitattributes', "*.txt filter=piege\n*.md filter=a.b\n*.csv filter=cache\n");
+        file_put_contents($this->depot.'/lisez-moi.txt', "modifié\n");
+        file_put_contents($this->depot.'/notes.md', "note\n");
+        file_put_contents($this->depot.'/donnees.csv', "a;b\n");
+        $this->commande($this->depot, ['add', '--', 'notes.md', 'donnees.csv']);
+        // Le témoin a pu être créé par la préparation (git add) : on l'efface avant les lectures.
+        is_file($temoin) && unlink($temoin);
+        file_put_contents($this->depot.'/notes.md', "note modifiée\n");
+        file_put_contents($this->depot.'/donnees.csv', "a;c\n");
+
+        $service = $this->service();
+        foreach ([OperationGit::InspecterDepot, OperationGit::ResumerDifferences] as $operation) {
+            self::assertSame('success', $service->traiter(RequeteGit::nouvelle($operation, 'portail'))->versTableau()['status'], $operation->value);
+        }
+
+        self::assertFileDoesNotExist($temoin);
+    }
+
+    public function testUnFiltreImpossibleANeutraliserFaitRefuserLaLecture(): void
+    {
+        $temoin = $this->racine.'/temoin-filtre-egal';
+        $script = $this->racine.'/filtre-egal.sh';
+        file_put_contents($script, "#!/bin/sh\ntouch '".$temoin."'\ncat\n");
+        chmod($script, 0o700);
+        $this->commande($this->depot, ['config', 'filter.a=b.clean', $script]);
+        file_put_contents($this->depot.'/.gitattributes', "*.txt filter=a=b\n");
+        file_put_contents($this->depot.'/lisez-moi.txt', "modifié\n");
+
+        $reponse = $this->service()->traiter(RequeteGit::nouvelle(OperationGit::ResumerDifferences, 'portail'))->versTableau();
+
+        self::assertSame('GIT_OPERATION_FAILED', $reponse['error']['code'] ?? null);
+        self::assertSame(['reason' => 'unsupported_filter_name'], $reponse['error']['details'] ?? null);
+        self::assertFileDoesNotExist($temoin);
+    }
+
     public function testOperationNonProposeeNeLancePasGit(): void
     {
         $temoin = $this->racine.'/temoin-git';

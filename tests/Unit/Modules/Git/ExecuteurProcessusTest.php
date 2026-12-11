@@ -29,6 +29,27 @@ final class ExecuteurProcessusTest extends TestCase
         self::assertLessThan(3.0, microtime(true) - $debut, 'Le processus doit être tué, pas attendu.');
     }
 
+    public function testArreteUnProcessusQuiFermeSesSortiesSansSeTerminer(): void
+    {
+        $debut = microtime(true);
+        try {
+            // Le shell ferme sa sortie et ses erreurs, puis attend : plus rien à lire, mais pas fini.
+            (new ExecuteurProcessus(1, 1024, 1024))->executer([self::programme('sh'), '-c', 'exec >&- 2>&-; sleep 5'], sys_get_temp_dir(), []);
+            self::fail('Le délai aurait dû être dépassé.');
+        } catch (ErreurGit $erreur) {
+            self::assertSame(CodeErreurGit::DelaiDepasse, $erreur->codeErreur());
+        }
+        self::assertLessThan(3.0, microtime(true) - $debut, 'Le processus doit être tué, pas attendu.');
+    }
+
+    public function testRendLeCodeDeSortieDuProcessus(): void
+    {
+        $resultat = (new ExecuteurProcessus(2, 1024, 1024))->executer([self::programme('sh'), '-c', 'echo fin; exit 3'], sys_get_temp_dir(), []);
+
+        self::assertSame(3, $resultat->codeSortie);
+        self::assertSame("fin\n", $resultat->sortie);
+    }
+
     public function testArreteUnProcessusDontLaSortieDepasseLePlafond(): void
     {
         try {

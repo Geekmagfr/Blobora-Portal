@@ -14,11 +14,15 @@ use Blobora\Modules\Git\Domain\ErreurGit;
  * - environnement entièrement fourni par l'appelant (rien n'est hérité du processus PHP) ;
  * - entrée standard fermée dès le démarrage ;
  * - sorties lues sans blocage et plafonnées : au-delà, le processus est tué ;
- * - délai strict : au-delà, le processus est tué.
+ * - délai strict : au-delà, le processus est tué, y compris s'il a fermé
+ *   ses sorties sans se terminer.
  */
 final class ExecuteurProcessus
 {
     private const TAILLE_BLOC = 8192;
+
+    /** Intervalle de surveillance d'un processus qui a fermé ses sorties (microsecondes). */
+    private const ATTENTE_FIN = 10_000;
 
     public function __construct(
         private readonly int $delaiSecondes,
@@ -97,9 +101,36 @@ final class ExecuteurProcessus
             }
         }
 
-        $code = proc_close($processus);
+        $code = self::attendreFin($processus, $echeance);
 
         return new ResultatProcessus($code, $sorties[1], $sorties[2], intdiv(hrtime(true) - $debut, 1_000_000));
+    }
+
+    /**
+     * Attend la fin d'un processus dont les sorties sont closes, sans dépasser l'échéance :
+     * proc_close() seul attendrait sans limite.
+     *
+     * @param resource $processus
+     *
+     * @throws ErreurGit OPERATION_TIMEOUT
+     */
+    private static function attendreFin($processus, int $echeance): int
+    {
+        while (true) {
+            $etat = proc_get_status($processus);
+            if (!$etat['running']) {
+                // Le code n'est lu qu'une fois : proc_close() rendrait ensuite -1.
+                $code = $etat['signaled'] ? 128 + $etat['termsig'] : $etat['exitcode'];
+                proc_close($processus);
+
+                return $code;
+            }
+            if (hrtime(true) >= $echeance) {
+                self::arreter($processus, []);
+                throw new ErreurGit(CodeErreurGit::DelaiDepasse);
+            }
+            usleep(self::ATTENTE_FIN);
+        }
     }
 
     /**
