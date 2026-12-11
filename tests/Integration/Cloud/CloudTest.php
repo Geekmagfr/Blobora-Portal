@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Blobora\Tests\Integration\Cloud;
 
 use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Kernel\Http\Response;
 use Blobora\Modules\Cloud\Module as ModuleCloud;
 use Blobora\Tests\Support\Navigateur;
 use Blobora\Tests\Support\PortailInstalle;
@@ -33,6 +35,41 @@ final class CloudTest extends PortailInstalle
         return $navigateur;
     }
 
+
+    /** Envoie un appel JSON avec une session navigateur indépendante. */
+    private function apiJson(Navigateur $navigateur, string $methode, string $uri, ?array $donnees = null, bool $avecCsrf = true): Response
+    {
+        $parties = parse_url($uri);
+        $query = [];
+        if (isset($parties['query'])) {
+            parse_str($parties['query'], $query);
+        }
+        $entetes = ['host' => 'portail.test', 'accept' => 'application/json'];
+        if (null !== $donnees) {
+            $entetes['content-type'] = 'application/json';
+        }
+        if ($avecCsrf) {
+            $entetes['x-csrf-token'] = $navigateur->jeton();
+        }
+        $corps = null === $donnees ? '' : json_encode($donnees, JSON_THROW_ON_ERROR);
+        $requete = new Request(
+            $methode,
+            Request::normaliserChemin((string) ($parties['path'] ?? '/')),
+            $query,
+            [],
+            $entetes,
+            $navigateur->cookies,
+            [],
+            ['REMOTE_ADDR' => $navigateur->ip],
+            $corps,
+        );
+        $kernel = $navigateur->kernel();
+        $reponse = $kernel->handle($requete);
+        $kernel->terminer();
+
+        return $reponse;
+    }
+
     public function testLaMaquetteEstPriveeEtAccessibleAvecLaPermissionCloud(): void
     {
         self::assertSame(302, $this->navigateur()->get('/cloud')->statut(), 'une personne non connectée est redirigée vers la connexion');
@@ -45,6 +82,7 @@ final class CloudTest extends PortailInstalle
         $page = $contributeur->get('/cloud');
         self::assertSame(200, $page->statut());
         self::assertStringContainsString('Hello World', $page->corps());
+        self::assertStringContainsString('Simulateur en ligne', $page->corps());
         self::assertStringContainsString('Mode Autoradio', $page->corps());
         self::assertStringContainsString('Retour au portail', $page->corps());
         self::assertStringContainsString('<dialog', $page->corps());
@@ -59,5 +97,89 @@ final class CloudTest extends PortailInstalle
         self::assertStringContainsString("'nonce-", $csp);
         self::assertMatchesRegularExpression('/<style nonce="[^"]+">/', $page->corps());
         self::assertMatchesRegularExpression('/<script nonce="[^"]+">/', $page->corps());
+    }
+    public function testSessionPartageeEntreDeuxAppareilsEtCommandesIdempotentes(): void
+    {
+        $controle = $this->connecte('contributeur');
+        $creation = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions', []);
+        self::assertSame(201, $creation->statut());
+        self::assertSame('private, no-store', $creation->entete('Cache-Control'));
+        $initial = json_decode($creation->corps(), true, 16, JSON_THROW_ON_ERROR);
+        self::assertSame(1, $initial['protocolVersion']);
+        self::assertSame(0, $initial['revision']);
+        self::assertSame('SIMULATED', $initial['state']['origin']);
+        $id = $initial['sessionId'];
+
+        $autoradio = $this->connecte('contributeur');
+        $lecture = $this->apiJson($autoradio, 'GET', '/cloud/api/v1/simulator/sessions/'.$id.'/state');
+        self::assertSame(200, $lecture->statut());
+        self::assertSame('private, no-store', $lecture->entete('Cache-Control'));
+        $pageAutoradio = $autoradio->get('/cloud/simulateur/'.$id.'/autoradio');
+        self::assertSame(200, $pageAutoradio->statut());
+        self::assertStringContainsString('Mode Autoradio', $pageAutoradio->corps());
+        self::assertStringContainsString('data-sim-mode="autoradio"', $pageAutoradio->corps());
+
+        $commande = [
+            'protocolVersion' => 1,
+            'sessionId' => $id,
+            'commandId' => '00000000-0000-4000-8000-000000000001',
+            'baseRevision' => 0,
+            'type' => 'setSpeed',
+            'value' => 42,
+        ];
+        $miseAJour = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $commande);
+        self::assertSame(200, $miseAJour->statut());
+        $instantane = json_decode($miseAJour->corps(), true, 16, JSON_THROW_ON_ERROR);
+        self::assertSame(1, $instantane['revision']);
+        self::assertSame(42, $instantane['state']['speedKph']);
+        self::assertSame('SIMULATED', $instantane['state']['origin']);
+
+        $rejeu = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $commande);
+        self::assertSame(200, $rejeu->statut());
+        self::assertSame($miseAJour->corps(), $rejeu->corps(), 'un commandId rejoué renvoie le résultat initial');
+
+        $perimee = $commande;
+        $perimee['commandId'] = '00000000-0000-4000-8000-000000000002';
+        $perimee['value'] = 99;
+        $conflit = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $perimee);
+        self::assertSame(409, $conflit->statut());
+        self::assertSame('CONFLICT', json_decode($conflit->corps(), true, 16, JSON_THROW_ON_ERROR)['code']);
+
+        $sansJeton = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $commande, false);
+        self::assertSame(404, $sansJeton->statut());
+        self::assertSame('ACCESS_DENIED', json_decode($sansJeton->corps(), true, 16, JSON_THROW_ON_ERROR)['code']);
+
+        $sansChangement = $this->apiJson($autoradio, 'GET', '/cloud/api/v1/simulator/sessions/'.$id.'/state?afterRevision=1');
+        self::assertSame(204, $sansChangement->statut());
+        self::assertSame('private, no-store', $sansChangement->entete('Cache-Control'));
+    }
+
+    public function testSessionPriveeEntreComptesEtCommandesStrictementBornees(): void
+    {
+        $this->creerCompte('autre_contributeur', Role::Contributeur);
+        $controle = $this->connecte('contributeur');
+        $creation = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions', []);
+        $id = json_decode($creation->corps(), true, 16, JSON_THROW_ON_ERROR)['sessionId'];
+
+        $autreCompte = $this->connecte('autre_contributeur');
+        $lecture = $this->apiJson($autreCompte, 'GET', '/cloud/api/v1/simulator/sessions/'.$id.'/state');
+        self::assertSame(404, $lecture->statut(), 'une session privée reste indétectable pour un autre compte');
+
+        $lecteur = $this->connecte('lecteur');
+        $sansPermission = $this->apiJson($lecteur, 'GET', '/cloud/api/v1/simulator/sessions/'.$id.'/state');
+        self::assertSame(404, $sansPermission->statut());
+        self::assertSame('ACCESS_DENIED', json_decode($sansPermission->corps(), true, 16, JSON_THROW_ON_ERROR)['code']);
+
+        $commande = [
+            'protocolVersion' => 1,
+            'sessionId' => $id,
+            'commandId' => '00000000-0000-4000-8000-000000000003',
+            'baseRevision' => 0,
+            'type' => 'setSpeed',
+            'value' => 251,
+        ];
+        $invalide = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $commande);
+        self::assertSame(400, $invalide->statut());
+        self::assertSame('INVALID_INPUT', json_decode($invalide->corps(), true, 16, JSON_THROW_ON_ERROR)['code']);
     }
 }
