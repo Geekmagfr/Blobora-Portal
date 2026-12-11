@@ -69,7 +69,7 @@ Hors périmètre de cette version : comptabilité, adhésions, dons et reçus fi
 |---|---|
 | **Objet** | Un vélo ou un accessoire suivi **individuellement**, avec son propre identifiant, sa fiche et son historique. |
 | **Article** | Une référence suivie **en quantité** (chambres à air 26", câbles de frein, patins…), sans fiche individuelle par unité. |
-| **Tiers** | Toute personne physique ou organisation en relation avec l'association : adhérent, bénévole, donateur, emprunteur, acquéreur, partenaire, autre association. |
+| **Tiers** | Toute personne physique ou organisation en relation avec les utilisateurs du portail. Notion du noyau (§8) ; ce sont les modules qui lui donnent un rôle : emprunteur ou propriétaire d'un objet confié (Stock), adhérent (Adhérents), donateur (Dons)… |
 | **Lieu** | Un emplacement physique de stockage. |
 | **Prêt** | Mise à disposition temporaire d'un ou plusieurs objets à un tiers. |
 | **Intervention** | Travail de contrôle, réparation ou entretien sur un objet (de l'association ou confié). |
@@ -291,11 +291,11 @@ Lecteurs et bénévoles choisissent dans les listes sans les modifier.
 
 Un tiers est une **personne physique** ou une **organisation** (association, collectivité, entreprise, école, événement).
 
-Champs : type, nom, prénom (personne), e-mail, téléphone, adresse, **qualités** (plusieurs possibles : adhérent, bénévole, donateur, emprunteur, acquéreur, partenaire, fournisseur), identifiant externe (pour un futur lien avec un outil d'adhésion), compte utilisateur lié (optionnel), notes, consentement et date de collecte, date d'anonymisation.
+Champs : type, nom, prénom (personne), e-mail, téléphone, adresse, **qualités** (liste de valeurs, plusieurs possibles ; valeurs initiales actuelles : adhérent, bénévole, donateur, emprunteur, acquéreur, partenaire, fournisseur), identifiant externe (pour un futur lien avec un outil d'adhésion), compte utilisateur lié (optionnel), notes, consentement et date de collecte, date d'anonymisation.
 
-Le tiers est référencé par : provenance d'une entrée, propriétaire d'un objet confié, emprunteur, demandeur d'une intervention, acquéreur, destinataire d'un don ou d'un transfert. Sa fiche montre tout cela.
+Le noyau ne connaît aucun usage particulier du tiers : ce sont les **modules actifs** qui le référencent (clé étrangère vers `tiers`) et qui déclarent, par le contrat `LiensTiersInterface`, ce que sa fiche en montre et les engagements en cours qui retardent son anonymisation (§21). Avec le module Stock, par exemple : provenance d'une entrée, propriétaire d'un objet confié, emprunteur, demandeur d'une intervention, acquéreur, destinataire d'un don ou d'un transfert. Un module désactivé ne montre plus ses références, sans que les données disparaissent.
 
-**Droits (décision du 20/11/2026) :** le **bénévole** consulte, recherche, crée et modifie les tiers (il accueille les personnes à l'atelier) ; le **gestionnaire** peut en plus les **anonymiser** et les **exporter** ; le **lecteur** n'y a pas accès. Lier un compte à un tiers est réservé à l'administrateur (gestion des comptes).
+**Droits (décision du 20/11/2026) :** le **contributeur** (« bénévole » quand un module associatif est actif, §17 bis) consulte, recherche, crée et modifie les tiers (il accueille les personnes, par exemple à l'atelier) ; le **gestionnaire** peut en plus les **anonymiser** et les **exporter** ; le **lecteur** n'y a pas accès. Lier un compte à un tiers est réservé à l'administrateur (gestion des comptes).
 
 **Information RGPD (décision du 20/11/2026) :** à la création d'une **personne**, la case « La personne a été informée de l'usage de ses données » est **obligatoire** ; sa date est enregistrée (`consentement_le`). Elle est facultative pour une organisation.
 
