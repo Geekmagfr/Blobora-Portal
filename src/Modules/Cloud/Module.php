@@ -35,6 +35,12 @@ final class Module extends ModuleAbstrait
 
     public function routes(RouteCollection $routes): void
     {
+
         $routes->get('/cloud', [CloudController::class, 'accueil'], ['nom' => 'cloud.accueil', 'permission' => Permissions::ACCEDER]);
+        $routes->post('/cloud/api/v1/simulator/sessions', [CloudController::class, 'creerSession'], ['nom' => 'cloud.simulateur.creer', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/api/v1/simulator/sessions/{sessionId:sim_[A-Za-z0-9_-]{20,64}}/state', [CloudController::class, 'etat'], ['nom' => 'cloud.simulateur.etat', 'permission' => Permissions::ACCEDER]);
+        $routes->post('/cloud/api/v1/simulator/sessions/{sessionId:sim_[A-Za-z0-9_-]{20,64}}/commands', [CloudController::class, 'commande'], ['nom' => 'cloud.simulateur.commande', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/simulateur/{sessionId:sim_[A-Za-z0-9_-]{20,64}}/controle', [CloudController::class, 'controle'], ['nom' => 'cloud.simulateur.controle', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/simulateur/{sessionId:sim_[A-Za-z0-9_-]{20,64}}/autoradio', [CloudController::class, 'autoradio'], ['nom' => 'cloud.simulateur.autoradio', 'permission' => Permissions::ACCEDER]);
     }
 }
