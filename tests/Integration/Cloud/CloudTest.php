@@ -35,7 +35,6 @@ final class CloudTest extends PortailInstalle
         return $navigateur;
     }
 
-
     /** Envoie un appel JSON avec une session navigateur indépendante. */
     private function apiJson(Navigateur $navigateur, string $methode, string $uri, ?array $donnees = null, bool $avecCsrf = true): Response
     {
@@ -98,6 +97,8 @@ final class CloudTest extends PortailInstalle
         self::assertMatchesRegularExpression('/<style nonce="[^"]+">/', $page->corps());
         self::assertMatchesRegularExpression('/<script nonce="[^"]+">/', $page->corps());
     }
+
+
     public function testSessionPartageeEntreDeuxAppareilsEtCommandesIdempotentes(): void
     {
         $controle = $this->connecte('contributeur');
@@ -133,6 +134,10 @@ final class CloudTest extends PortailInstalle
         self::assertSame(1, $instantane['revision']);
         self::assertSame(42, $instantane['state']['speedKph']);
         self::assertSame('SIMULATED', $instantane['state']['origin']);
+
+        $snapshotSecondAppareil = $this->apiJson($autoradio, 'GET', '/cloud/api/v1/simulator/sessions/'.$id.'/state?afterRevision=0');
+        self::assertSame(200, $snapshotSecondAppareil->statut());
+        self::assertSame(1, json_decode($snapshotSecondAppareil->corps(), true, 16, JSON_THROW_ON_ERROR)['revision']);
 
         $rejeu = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $commande);
         self::assertSame(200, $rejeu->statut());
