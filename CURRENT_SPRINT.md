@@ -15,6 +15,21 @@
 - **CTL-02** Revue de modules d'autres auteurs — CTL-01 ☑, peut être placée au prochain sprint.
 
 
+## CORE-64 — Référentiel commun des enfants : spécification et ADR · ◐
+Branche `core-64-referentiel-enfants` · documentation · ouverte sur décision d'Eric du 11/12/2026 · *Préalable à : FAM-01, puis JOU-02 et VDE-03*  
+Spécifications `docs/specifications/referentiel-enfants.md` (contrat du noyau) et `modules/famille/SPECIFICATION.md` (module Famille) · ADR 0056 proposée
+
+**Fichiers prévus**
+- `docs/specifications/referentiel-enfants.md`, `docs/adr/0056-referentiel-enfants-fourni-par-un-module.md`
+- `modules/famille/SPECIFICATION.md`, `MODULE.md`, `ROADMAP.md` (nouveau composant `FAM`)
+- Mises à jour de `ARCHITECTURE.md`, `ROADMAP.md`, `noyau/ROADMAP.md`, `CURRENT_SPRINT.md`, `CHANGELOG.md`, et des dépendances du Coffre à jouets et du Vestiaire
+
+**Fini quand**
+- [x] Les décisions d'Eric du 11/12/2026 sont appliquées : module Famille derrière un contrat du noyau, gestion par les parents pour leurs enfants, 0 à n comptes rattachés, prénom, date de naissance, couleur, photo, compte de l'enfant (DOC)
+- [x] Contrat en lecture seule, règle de visibilité, déclarations des modules, événements, références sans clé étrangère et comportement sans module Famille décrits (DOC)
+- [x] Écrans, droits, sécurité, données personnelles, démonstration et critères d'acceptation de FAM-01 décrits ; ADR 0056 et ligne d'`ARCHITECTURE.md` (DOC)
+- [ ] Eric valide explicitement la spécification et l'ADR avant toute implémentation (DOC)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)

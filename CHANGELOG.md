@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CORE-64 — Référentiel commun des enfants : spécification et ADR 0056 (documentation, en revue)
+- Décisions d'Eric du 11/12/2026 : un nouveau module **Famille** (`famille`, préfixe `FAM`) tient la liste commune des enfants derrière un contrat du noyau en lecture seule (`EnfantsInterface`, implémentation neutre sans enfant, `LiensEnfantsInterface`) ; les parents gèrent leurs enfants, le gestionnaire tous ; 0 à n comptes rattachés ; prénom, date de naissance, couleur, photo et compte de l'enfant.
+- `docs/specifications/referentiel-enfants.md`, `modules/famille/` (spécification, `MODULE.md`, `ROADMAP.md` avec FAM-01), ADR 0056.
+- Le Coffre à jouets (JOU-02) et la reprise du Vestiaire (VDE-03) dépendent désormais de FAM-01.
+
 ### JOU-01 — Spécification du module Coffre à jouets (documentation, validée le 11/12/2026)
 - `modules/coffre_jouets/SPECIFICATION.md` : coffres par enfant ou « Commun », jouets en deux champs obligatoires avec fiche « à compléter », proches (tiers « Proche ») et répartition du prix entre eux, photos, visuels et notices, transferts, sorties, corbeille, prêts avec rappels, filtres ET / OU, tableau de bord et comparateur des proches par enfant (règles de calcul), consultation publique minimale, export CSV, droits (montants réservés aux parents et plus), sécurité, données personnelles, critères d'acceptation de JOU-02 à JOU-05.
 - Nouvelle tâche noyau **CORE-65** (documents PDF dans le service de fichiers), pour les notices.

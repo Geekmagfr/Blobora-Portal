@@ -12,7 +12,8 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-Aucune tâche du noyau en cours.
+- ◐ **CORE-64** Référentiel commun des enfants : spécification et ADR — touche aussi FAM, JOU, VDE · branche `core-64-referentiel-enfants`
+  Décisions d'Eric du 11/12/2026 : un module **Famille** (`FAM`) tient les enfants derrière un contrat du noyau (`EnfantsInterface`, implémentation neutre, `LiensEnfantsInterface`), ADR 0056. Spécification `docs/specifications/referentiel-enfants.md` et `modules/famille/SPECIFICATION.md`. Le code (contrat et module) est livré par FAM-01. Critère : spécification et ADR validées par Eric.
 
 ## Planifiées
 
@@ -50,8 +51,6 @@ Aucune tâche du noyau planifiée.
   Création/renommage/suppression de bureaux, déplacement de fenêtres, mémorisation des fenêtres et géométries, préférence de restauration automatique ou sans relance. Critère : restauration cohérente après reconnexion et traitement des applications/modules devenus indisponibles.
 - — **CORE-61** Workspace mobile, accessibilité et durcissement — *Dépend de : CORE-56 à CORE-60*
   Navigation mobile plein écran, commandes clavier alternatives au glisser-déposer, focus et annonces accessibles, réduction des animations, limites de performance, sécurité et tests de non-régression. Critère : parcours complet mobile/clavier, mode classique toujours disponible et revue sécurité/performance concluante.
-- — **CORE-64** Référentiel commun des enfants (contrat du noyau) — touche aussi JOU, VDE
-  Décision d'Eric du 11/12/2026 (arbitrage de l'idée ID-47) : les modules familiaux partagent un même référentiel des enfants au lieu d'en tenir chacun un. Spécifier puis livrer le contrat du noyau (interface, implémentation neutre, droits, vocabulaire neutre, RGPD : date de naissance jamais publique), sans lecture de table entre modules (ADR 0048 ; ADR à écrire). Utilisé par le Coffre à jouets (JOU-02) puis par le Vestiaire des enfants (VDE-03). Critère : spécification et ADR validées par Eric, puis contrat livré et testé.
 - — **CORE-65** Documents PDF dans le service de fichiers — touche aussi JOU
   Décision d'Eric du 11/12/2026 (spécification JOU-01) : le service de fichiers n'accepte que des images ; ajouter les documents PDF (type vérifié par le contenu, taille limitée, nom aléatoire, stockage hors racine, toujours servis à un compte connecté en téléchargement avec `nosniff`, jamais publics), sans ré-encodage possible : risques et parade décrits dans une ADR. Utilisé pour les notices du Coffre à jouets. Distinct de CORE-47 (génération de PDF). Critère : ADR validée, PDF piégé refusé ou neutralisé, tests de droits.
 

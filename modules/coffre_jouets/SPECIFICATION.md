@@ -17,7 +17,7 @@ Cette spécification décrit le comportement ; le schéma des données sera écr
 | Sujet | Décision |
 |---|---|
 | Identité | Module **`coffre_jouets`**, nom « Blobora: Coffre à jouets », tâches `JOU`, adresses `/coffre-jouets/…`, dossier `src/Modules/Coffre_jouets/` |
-| Enfants | **Référentiel commun des enfants**, contrat du noyau (**CORE-64**), partagé par les modules familiaux. Le module ne tient pas sa propre liste d'enfants. Le Vestiaire des enfants y sera repris plus tard (**VDE-03**) |
+| Enfants | **Référentiel commun des enfants**, contrat du noyau spécifié par **CORE-64** et fourni par le module **Famille** (**FAM-01**, ADR 0056), partagé par les modules familiaux. Le module ne tient pas sa propre liste d'enfants. Le Vestiaire des enfants y sera repris plus tard (**VDE-03**) |
 | Coffres | Un coffre appartient à **un enfant** ou à l'espace **« Commun »** ; pas de rattachement à un foyer |
 | Proches | **Tiers du noyau** de qualité **« Proche »**, apportée par le module (`qualites_tiers`, ADR 0055) |
 | Montants | Visibles du **[[contributeur]] et au-dessus** ; un Lecteur voit les jouets sans aucun montant ni le comparateur |
@@ -45,7 +45,7 @@ Le module ne réécrit aucune fonction du noyau.
 | Besoin | Pris en charge par |
 |---|---|
 | Comptes, connexion, rôles, contrôle des droits | Noyau (`Policy`, rôles Lecteur, [[Contributeur]], Gestionnaire, Administrateur) |
-| Enfants | **Référentiel commun des enfants** (CORE-64) : le module lit les enfants actifs et leur prénom par le contrat du noyau, jamais par une table |
+| Enfants | **Référentiel commun des enfants** (`EnfantsInterface`, fourni par le module Famille) : le module lit les enfants visibles, leur prénom et leur couleur par le contrat du noyau, jamais par une table ; sans module Famille, il invite à l'activer (`docs/specifications/referentiel-enfants.md §3.7`) |
 | Proches | **Tiers** du noyau, qualité « Proche » ; création rapide d'un proche dans le formulaire du jouet et du prêt, avec la case d'information obligatoire et le signalement des doublons (`SPECIFICATION.md §8`) |
 | Occasions, catégories, états, motifs de sortie | **Listes de valeurs** du module déclarées au noyau (`referencesListes()`), gérées par les gestionnaires : ajout, renommage, ordre, désactivation, fusion (`SPECIFICATION.md §7.2`) |
 | Champs propres à une famille | **Champs personnalisés** du noyau sur la fiche du jouet (`ciblesChamps()`) |
@@ -327,7 +327,7 @@ présentation ; ajouter un jouet (saisie rapide sur smartphone) ; fiche d'un jou
 
 ## 9. Démonstration
 
-Jeu de démonstration (`is_demo`, supprimable sans toucher aux données réelles), refusé sur une base qui contient des données réelles (règle du noyau) : deux enfants de démonstration dans le référentiel commun (par CORE-64), leurs coffres et « Commun », cinq proches (Papa, Maman, Tonton, Papi, Mamie), une trentaine de jouets sur deux années, neufs et d'occasion, dont certains offerts à plusieurs, un transfert, un prêt en retard, une sortie et deux fiches « à compléter » ; photos d'illustration fournies par l'application.
+Jeu de démonstration (`is_demo`, supprimable sans toucher aux données réelles), refusé sur une base qui contient des données réelles (règle du noyau) : deux enfants de démonstration du module Famille (sa démonstration est chargée avant celle du Coffre), leurs coffres et « Commun », cinq proches (Papa, Maman, Tonton, Papi, Mamie), une trentaine de jouets sur deux années, neufs et d'occasion, dont certains offerts à plusieurs, un transfert, un prêt en retard, une sortie et deux fiches « à compléter » ; photos d'illustration fournies par l'application.
 
 ## 10. Sécurité (`SECURITY.md`)
 
@@ -343,7 +343,7 @@ Jeu de démonstration (`is_demo`, supprimable sans toucher aux données réelles
 
 ## 11. Données personnelles (`PRIVACY.md`)
 
-- **Enfants** : traités par le référentiel commun (CORE-64) ; le module n'affiche que le prénom, jamais en public. Photographier le jouet seul, sans l'enfant (rappel dans l'aide et sous le champ photo).
+- **Enfants** : traités par le module Famille (référentiel commun) ; le module n'affiche que le prénom, jamais en public. Photographier le jouet seul, sans l'enfant (rappel dans l'aide et sous le champ photo).
 - **Proches** : tiers du noyau ; information obligatoire à la création d'une personne, durée de conservation réglable pour la qualité « Proche » (3 ans par défaut après la dernière interaction), anonymisation, export de leurs données. Le module déclare par `LiensTiersInterface` ce que la fiche du tiers montre (jouets offerts, prêts) et les engagements qui retardent l'anonymisation (prêt en cours).
 - **Montants** : donnée familiale, réservée aux comptes qui ont `coffre_jouets.montants`.
 - `PRIVACY.md` reçoit une section « Coffre à jouets » dans la tâche JOU-02 (texte proposé : traitement des proches et des montants, absence de publication par défaut).
@@ -352,9 +352,10 @@ Jeu de démonstration (`is_demo`, supprimable sans toucher aux données réelles
 
 | Tâche | Contenu | Dépend de |
 |---|---|---|
-| **CORE-64** | Référentiel commun des enfants (contrat du noyau) | — |
+| **CORE-64** | Référentiel commun des enfants : spécification et ADR 0056 | — |
+| **FAM-01** | Module Famille 1.0.0 et contrat du noyau des enfants | CORE-64 |
 | **CORE-65** | Documents PDF dans le service de fichiers du noyau | — |
-| **JOU-02** | Module 1.0.0 : coffres, listes, jouets (création rapide, fiche, « à compléter », champs, parts), photos, visuels, notices (adresse et images ; PDF si CORE-65 est livrée), transfert, sortie, corbeille, historique, liste Grille / Liste avec recherche simple, espace, tuile, « À faire », actions rapides, recherche globale, démonstration, aide, `PRIVACY.md` | JOU-01, CORE-64 |
+| **JOU-02** | Module 1.0.0 : coffres, listes, jouets (création rapide, fiche, « à compléter », champs, parts), photos, visuels, notices (adresse et images ; PDF si CORE-65 est livrée), transfert, sortie, corbeille, historique, liste Grille / Liste avec recherche simple, espace, tuile, « À faire », actions rapides, recherche globale, démonstration, aide, `PRIVACY.md` | JOU-01, FAM-01 |
 | **JOU-03** | Filtres complets ET / OU, fourchettes de prix, vues enregistrées, export CSV | JOU-02 |
 | **JOU-04** | Tableau de bord : critères à cocher, indicateurs, comparateur, graphiques accessibles, export des valeurs | JOU-03 |
 | **JOU-05** | Prêts avec rappels, consultation publique minimale, notices PDF (si CORE-65 n'était pas livrée avant JOU-02) | JOU-02 (et CORE-65 pour les PDF) |
@@ -373,7 +374,7 @@ Le module ne déclare **aucune dépendance** envers un autre module : il n'utili
 - [ ] Une sortie est refusée pour un jouet prêté ; son annulation exige un motif et ramène le jouet dans son coffre.
 - [ ] Un fichier autre que JPEG, PNG, WebP (et PDF avec CORE-65) est refusé ; les métadonnées des photos sont retirées.
 - [ ] Un Lecteur ne voit aucun montant, ni dans les pages, ni dans la recherche globale ; ses écritures sont refusées (403).
-- [ ] Le module ne lit aucune table d'un autre composant ; les enfants viennent du contrat CORE-64.
+- [ ] Le module ne lit aucune table d'un autre composant ; les enfants viennent du contrat `EnfantsInterface` (module Famille).
 - [ ] La démonstration se charge et se supprime sans toucher aux données réelles.
 - [ ] Chaque écran a son article d'aide (`ContenuAideTest`).
 

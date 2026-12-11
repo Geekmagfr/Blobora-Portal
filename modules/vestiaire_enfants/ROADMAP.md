@@ -20,7 +20,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## À placer
 
-- — **VDE-03** Enfants du vestiaire repris dans le référentiel commun du noyau, sans perte de données (migration de rétention documentée) — *Dépend de : CORE-64* · décision d'Eric du 11/12/2026
+- — **VDE-03** Enfants et foyers du vestiaire repris dans le module Famille (référentiel commun, ADR 0056), sans perte de données (migration de rétention documentée) — *Dépend de : FAM-01* · décision d'Eric du 11/12/2026
 
 ## Abandonnées
 
