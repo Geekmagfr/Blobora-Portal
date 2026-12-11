@@ -52,7 +52,12 @@ final class CloudTest extends PortailInstalle
             $entetes['content-type'] = 'application/json';
         }
         if ($avecCsrf) {
-            $entetes['x-csrf-token'] = $navigateur->jeton();
+            $page = $navigateur->get('/cloud')->corps();
+            $jeton = $navigateur->jeton();
+            if (1 === preg_match('/data-csrf="([a-f0-9]{64})"/', $page, $correspondance)) {
+                $jeton = $correspondance[1];
+            }
+            $entetes['x-csrf-token'] = $jeton;
         }
         $corps = null === $donnees ? '' : json_encode($donnees, JSON_THROW_ON_ERROR);
         $requete = new Request(
