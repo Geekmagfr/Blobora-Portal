@@ -5,7 +5,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 ## [Non publié]
 
 ### Documentation — Tiers dans le noyau neutre
-- SPECIFICATION.md §2 et §8 : le tiers est défini sans vocabulaire associatif ; ses références (prêts, objets confiés…) sont présentées comme déclarées par les modules actifs (`LiensTiersInterface`) ; les droits parlent du contributeur. Aucun changement de code.
+- SPECIFICATION.md §2, §8 et §21 : le tiers est défini sans vocabulaire associatif ; ses références (prêts, objets confiés…) sont présentées comme déclarées par les modules actifs (`LiensTiersInterface`) ; les droits parlent du contributeur ; la finalité RGPD et les engagements qui retardent l'anonymisation dépendent des modules actifs. Aucun changement de code.
 
 ### CORE-44 — Invitations des nouveaux comptes (noyau 1.30.0, ADR 0044)
 - **Nouvel utilisateur** : choix du premier mot de passe, **Envoyer une invitation par courriel** (par défaut quand les courriels sont actifs et l'adresse du portail connue) ou **Mot de passe provisoire** (seul choix sinon, ou sans adresse). L'administrateur ne connaît jamais le mot de passe d'un compte invité.

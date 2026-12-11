@@ -580,13 +580,13 @@ Phase 27 : ces widgets forment le **tableau de bord de l'espace Stock** (`/espac
 
 ## 21. Protection des données personnelles (RGPD)
 
-- Les données personnelles concernent les **tiers** et les **utilisateurs**. Finalité : gestion des prêts, dons, ventes et interventions de l'association ; base légale : exécution du contrat (prêt, dépôt) et intérêt légitime (traçabilité du matériel).
+- Les données personnelles concernent les **tiers** et les **utilisateurs**. Finalité : celle des modules actifs, que chacun décrit (avec le module Stock, par exemple : gestion des prêts, dons, ventes et interventions de la structure qui exploite le portail) ; base légale selon le traitement (avec Stock : exécution du contrat pour un prêt ou un dépôt, intérêt légitime pour la traçabilité du matériel). Le registre des traitements tient compte des modules activés (`PRIVACY.md`).
 - **Minimisation** : seuls nom, prénom, e-mail, téléphone, adresse sont prévus ; l'administrateur peut masquer les champs inutiles.
 - **Durées de conservation** paramétrables par qualité de tiers (par défaut : 3 ans après la dernière interaction), avec liste des tiers « à anonymiser » sur le tableau de bord des gestionnaires.
 - **Anonymisation** : remplace les données identifiantes par « Tiers anonymisé #n » ; les prêts, ventes et l'historique restent cohérents.
 - **Droit d'accès** : export de toutes les données d'un tiers en un clic (gestionnaire).
 - Mention d'information affichée à la création d'un tiers ; `PRIVACY.md` fournit un modèle de mention et de registre des traitements.
-- Phase 17 : durées réglables par qualité (1, 2, 3, 5 ou 10 ans ; la plus longue des qualités d'un tiers s'applique ; sans qualité : 3 ans) ; la page « Tiers à anonymiser » propose l'anonymisation (jamais automatique, confirmation exigée) et met à part les tiers encore engagés (prêt ou réservation, objet confié, intervention ouverte, compte actif) ; l'export des données est un fichier JSON (fiche, qualités, liens, historique), journalisé.
+- Phase 17 : durées réglables par qualité (1, 2, 3, 5 ou 10 ans ; la plus longue des qualités d'un tiers s'applique ; sans qualité : 3 ans) ; la page « Tiers à anonymiser » propose l'anonymisation (jamais automatique, confirmation exigée) et met à part les tiers encore engagés : compte actif (noyau) et engagements déclarés par les modules actifs (`LiensTiersInterface`), par exemple prêt ou réservation, objet confié, intervention ouverte avec le Stock ; l'export des données est un fichier JSON (fiche, qualités, liens, historique), journalisé.
 - Les photos sont débarrassées de leurs métadonnées (§16) ; les journaux ne contiennent pas d'adresse IP au-delà de la détection d'abus de connexion (conservation 30 jours).
 
 ---
