@@ -16,6 +16,21 @@
             <span aria-hidden="true">▣</span> {{ t('cloud.accueil.mode_autoradio') }}
         </button>
     </div>
+    <section class="cloud-simulation" aria-labelledby="cloud-simulation-title">
+        <h2 id="cloud-simulation-title">{{ t('cloud.simulateur.titre') }}</h2>
+        <p>{{ t('cloud.simulateur.description') }}</p>
+        <button class="bouton cloud-bouton" type="button" data-cloud-creer-session data-csrf="{{ csrf.jeton }}">
+            {{ t('cloud.simulateur.creer') }}
+        </button>
+        <p data-cloud-session-status role="status" aria-live="polite"></p>
+        <div data-cloud-session-liens hidden>
+            <p>{{ t('cloud.simulateur.liens') }}</p>
+            <ul>
+                <li><a data-cloud-lien-controle href="#">{{ t('cloud.simulateur.controle') }}</a></li>
+                <li><a data-cloud-lien-autoradio href="#">{{ t('cloud.simulateur.autoradio') }}</a></li>
+            </ul>
+        </div>
+    </section>
 </section>
 
 <dialog class="cloud-autoradio" aria-labelledby="cloud-autoradio-titre" data-cloud-dialog>
@@ -145,4 +160,6 @@
         });
     })();
 </script>
+<script src="{{ ressource('/assets/js/cloud/simulateur.js') }}" defer></script>
+
 {% endblock %}
