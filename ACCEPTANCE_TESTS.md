@@ -6,6 +6,16 @@ Chaque tâche (`CORE-43`, `STK-11`…, voir `CLAUDE.md §2.1`) est acceptée qua
 
 Convention des scénarios : *Étant donné* (état de départ) — *Quand* (action) — *Alors* (résultat observable).
 
+## CLD-02 — Module Auto Cloud et première maquette · ☑
+
+- [x] La page `/cloud` est privée et refuse côté serveur les rôles sans `cloud.acceder` (AUTO).
+- [x] Hello World s'affiche dans Portal ; le Mode Autoradio s'ouvre en plein écran et son bouton revient au portail (AUTO / revue navigateur locale le 11/12/2026).
+- [x] L'icône SVG, les traductions françaises, le manifeste et l'aide en ligne respectent les contrats Portal (AUTO).
+- [x] Aucune donnée véhicule, API, stockage ou connexion Cloud indépendante n'est ajoutée (DOC).
+- [x] `composer test`, `composer analyse`, `composer cs` et `bin/console modules:verifier` sont verts en CI sur la révision finale.
+
+Contrôles ciblés rapportés dans la PR : 26 tests / 257 assertions avant intégration de CORE-44 ; `composer validate --strict`, `composer cs`, `composer analyse`, `bin/console modules:verifier` et `composer audit` réussis. CI finale : [PR #139](https://github.com/Geekmagfr/Blobora-Portal/pull/139), tests/analyse PHP 8.2 et 8.4, qualification des changements, contrôles documentaires, stack locale et recette OIDC réussis ; validation syntaxique des workflows ignorée car non applicable. Revue visuelle Safari sur Portal local : page, Mode Autoradio et retour vérifiés le 11/12/2026. Aucune validation sur autoradio réel.
+
 Les critères des phases 1 à 7 (jalon 1) sont détaillés. Ceux des jalons suivants sont résumés et seront détaillés au début de chaque jalon, avant la première phase concernée.
 
 ---
