@@ -1,6 +1,6 @@
 {
     "id": "adherents",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "nom": "adherents.module.nom",
     "description": "adherents.module.description",
     "icone": "icone.svg",
@@ -9,7 +9,7 @@
         "url": "https://geekmag.fr"
     },
     "licence": "AGPL-3.0-or-later",
-    "noyau": ">=1.18 <2",
+    "noyau": ">=1.33 <2",
     "contrat": 1,
     "dependances": {
         "caisse": ">=1.3"
@@ -28,6 +28,14 @@
             "singulier": "membre",
             "pluriel": "membres",
             "un": "un membre"
+        }
+    },
+    "qualites_tiers": {
+        "adherent": {
+            "libelle": "Adhérent"
+        },
+        "benevole": {
+            "libelle": "Bénévole"
         }
     }
 }
