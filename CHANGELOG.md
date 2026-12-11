@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### JOU-01 — Ouverture de la spécification du module Coffre à jouets (documentation)
+- Idées ID-47 (cahier des charges « Coffre à jouet ») et ID-08 (Jouets) converties en module **Coffre à jouets** (`coffre_jouets`, préfixe `JOU`) : `modules/coffre_jouets/MODULE.md` (provisoire) et `ROADMAP.md` (JOU-01 à JOU-05) ; JOU-01 entre au sprint.
+- Arbitrages d'Eric du 11/12/2026 consignés dans la fiche ID-47 (§9) : référentiel commun des enfants au noyau, coffre par enfant ou « Commun », proches en tiers de qualité « Proche », montants réservés aux parents et plus, prêts avec rappels, fiche « à compléter », liste publique minimale ouvrable, export CSV.
+- Nouvelles tâches à placer : **CORE-64** (référentiel commun des enfants, préalable à JOU-02) et **VDE-03** (reprise des enfants du Vestiaire dans ce référentiel).
+
 ### CTL-01 — Clôture du module Gestion du catalogue 1.0.0 (documentation)
 - Tâche close sur décision d'Eric : le module (PR #79, portail 1.27.0) est branché sur un compte SFTP dédié du serveur du catalogue, connexion vérifiée ; la première publication réelle par le module reste à faire.
 - Aide « Clés et accès » : préparer sur le serveur un compte réservé au dépôt du catalogue (SFTP seul, enfermé dans le dossier du catalogue), plutôt que `root`.

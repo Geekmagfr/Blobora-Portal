@@ -1,6 +1,6 @@
 # Roadmap — Module Vestiaire des enfants (`VDE`)
 
-**Progression :** 2/2 · **Statut :** stable · **Version :** module 1.1.0  
+**Progression :** 2/3 · **Statut :** stable · **Version :** module 1.1.0  
 **Code :** `src/Modules/Vestiaire_enfants/` · **Branches :** `vde-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier).
 
@@ -20,7 +20,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## À placer
 
-(aucune)
+- — **VDE-03** Enfants du vestiaire repris dans le référentiel commun du noyau, sans perte de données (migration de rétention documentée) — *Dépend de : CORE-64* · décision d'Eric du 11/12/2026
 
 ## Abandonnées
 

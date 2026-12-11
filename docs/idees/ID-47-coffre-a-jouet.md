@@ -2,7 +2,7 @@
 
 > **Origine :** cahier des charges « Coffre à jouet » (Version 2) transmis par Eric le 11/12/2026. Sa version d'origine, intégrale, reste consultable dans l'historique du dépôt : [`docs/idees/ID-47-coffre-a-jouet.md` au commit 39d770a](https://github.com/Geekmagfr/Blobora-Portal/blob/39d770a375209eb1e55de60f12caa6930eec3550/docs/idees/ID-47-coffre-a-jouet.md).
 > **Adaptation :** réécrite le 11/12/2026 à la demande d'Eric. Les choix de technologies et les noms de tables de la fiche d'origine sont retirés. Ils sont remplacés par les standards de Blobora Portal (`CLAUDE.md §3`, `SPECIFICATION.md`, `docs/DEVELOPPER_UN_MODULE.md`). Le module suit la même logique d'intégration et de rôles que les modules **Stock** et **Vestiaire des enfants**, avec un vocabulaire propre au coffre à jouets. Toutes les fonctions de la fiche d'origine sont conservées.
-> **Nature pressentie :** `MODULE` (module natif du portail). **Maturité :** `CLARIFY` — à préciser (questions ouvertes au §9). **Priorité :** `UNSET` — non arbitrée.
+> **Nature :** `MODULE` (module natif du portail, `modules/coffre_jouets/`). **Maturité :** `CONVERTED` — convertie le 11/12/2026 en tâche **JOU-01** (spécification, [`modules/coffre_jouets/ROADMAP.md`](../../modules/coffre_jouets/ROADMAP.md)), après arbitrage d'Eric des questions du §9. **Priorité :** fixée par Eric (réalisation lancée).
 > **Lien :** prolonge et détaille l'idée historique **ID-08 Jouets** (`IDEES.md`, jalon d'idées 3).
 
 ---
@@ -225,15 +225,19 @@ Repris de la logique commune du Stock et du Vestiaire des enfants, adaptée aux 
 3. **Jalon 3 — Tableau de bord et comparateur :** critères à cocher, comparateur des donateurs par enfant avec calcul des écarts, graphiques.
 4. **Jalon 4 — Export et finitions :** export CSV, historique des transferts entre coffres, prêts et sorties, optimisations.
 
-## 9. Questions ouvertes (à arbitrer par Eric avant la spécification)
+## 9. Arbitrages d'Eric (11/12/2026)
 
-1. **Enfants :** le module gère-t-il ses propres enfants (comme le Vestiaire des enfants), ou partage-t-il ceux d'un autre module familial, ce qui suppose une dépendance déclarée ou un contrat du noyau (ADR 0048) ? Un référentiel commun des enfants pour tous les modules familiaux (Vestiaire, Coffre à jouets, idées ID-01, ID-09, ID-12…) serait-il préférable ?
-2. **Coffres et foyers :** un coffre est-il seulement rattaché à un enfant, ou aussi à un foyer (garde alternée, comme le Vestiaire) ?
-3. **Donateurs :** tiers du noyau avec une qualité du module (proposition de cette fiche), ou comptes du portail pour les proches qui se connectent ? Libellé de la qualité : « Donateur » (déjà apporté par le Stock) ou « Proche » ?
-4. **Visibilité des montants :** qui voit les prix et le comparateur des donateurs (Lecteur, [[contributeur]], gestionnaire) ? Un enfant qui a un compte doit-il voir les jouets sans les montants ?
-5. **Prêts :** les prêts de jouets à des proches sont-ils retenus, avec rappels et « À faire » ?
-6. **Fiche « à compléter » et « Enregistrer + un autre » :** reprendre ces mécanismes de l'ajout rapide du Stock ?
-7. **Consultation publique :** toujours fermée, ou ouvrable pour une liste minimale (par exemple des jouets à donner ou à vendre) ?
-8. **Export tableur :** le CSV suffit-il, ou faut-il aussi un format tableur ?
-9. **Identifiant et préfixe :** `coffre_jouets` et `JOU` conviennent-ils ?
-10. **Lien avec ID-08 :** ID-47 remplace-t-elle ID-08 (qui deviendrait « convertie » ou « regroupée »), ou les deux restent-elles distinctes ?
+Les dix questions ouvertes de la fiche ont été tranchées par Eric le 11/12/2026, au moment d'ouvrir la tâche de spécification **JOU-01**. Ces décisions priment sur les propositions des sections précédentes.
+
+| # | Question | Décision |
+|---|---|---|
+| 1 | Origine des enfants | **Référentiel commun au noyau**, partagé par les modules familiaux. Tâche noyau dédiée **CORE-64** (contrat du noyau), préalable à JOU-02 ; le Vestiaire des enfants y sera repris plus tard (**VDE-03**, sans perte de données). |
+| 2 | Coffres et foyers | Un coffre appartient à **un enfant ou à l'espace « Commun »** seulement, pas à un foyer. |
+| 3 | Donateurs | **Tiers du noyau** avec une qualité apportée par le module, libellée **« Proche »** (distincte de « Donateur » du Stock et du module Dons). |
+| 4 | Visibilité des montants | **[[Contributeur]] (« parent »), Gestionnaire, Administrateur.** Un Lecteur (par exemple un enfant qui a un compte) voit les jouets sans aucun montant ni le comparateur. |
+| 5 | Prêts | **Retenus, avec rappels** : prêt à un proche, date de retour prévue, retour, « Prêté » déduit, retards dans « À faire » et rappel par courriel. |
+| 6 | Mécanismes de l'ajout rapide | **Fiche « à compléter » retenue.** « Enregistrer + un autre » **non retenu**. |
+| 7 | Consultation publique | **Liste minimale ouvrable** par l'administrateur, fermée par défaut : photo, nom, état des jouets choisis (par exemple à donner ou à vendre) ; jamais l'enfant, les prix ni les proches. |
+| 8 | Export | **CSV seulement**, comme les autres listes du portail. |
+| 9 | Identifiant et préfixe | Module **`coffre_jouets`**, tâches **`JOU`**. |
+| 10 | Lien avec ID-08 | **ID-08 est convertie avec ID-47** dans la tâche JOU-01. |

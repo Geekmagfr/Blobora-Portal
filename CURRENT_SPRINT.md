@@ -15,6 +15,21 @@
 - **CTL-02** Revue de modules d'autres auteurs — CTL-01 ☑, peut être placée au prochain sprint.
 
 
+## JOU-01 — Spécification du module Coffre à jouets · ☐
+Branche `jou-01-specification-coffre-jouets` · documentation · ouverte sur décision d'Eric du 11/12/2026 · *Origine : ID-47, ID-08*  
+Point de départ : fiche [`docs/idees/ID-47-coffre-a-jouet.md`](docs/idees/ID-47-coffre-a-jouet.md) et ses arbitrages (§9) · module de gestion de stock familial, sur le modèle du Stock et du Vestiaire des enfants
+
+**Fichiers prévus**
+- `modules/coffre_jouets/SPECIFICATION.md` (à créer), `MODULE.md` et `ROADMAP.md` (complétés)
+- Mises à jour de `ROADMAP.md`, `CURRENT_SPRINT.md`, `ACCEPTANCE_TESTS.md`, `CHANGELOG.md`, `IDEES.md` ; `PRIVACY.md` si le traitement des proches l'exige
+
+**Fini quand**
+- [ ] Toutes les fonctions de la fiche ID-47 sont spécifiées, sans technologie ni nom de table hors de `DATABASE.md` (DOC)
+- [ ] Les arbitrages d'Eric du 11/12/2026 sont appliqués : identifiant `coffre_jouets`, enfants du référentiel commun (CORE-64), coffre par enfant ou « Commun », proches en tiers de qualité « Proche », montants réservés aux parents et plus, prêts avec rappels, fiche « à compléter », liste publique minimale ouvrable, export CSV seul (DOC)
+- [ ] Ce que le noyau prend en charge, les permissions, le vocabulaire, les données prévues, les courriels, l'aide et le découpage JOU-02 à JOU-05 sont décrits (DOC)
+- [ ] Sécurité (`SECURITY.md`) et données personnelles des proches (`PRIVACY.md`) sont traitées ; critères d'acceptation rédigés (DOC)
+- [ ] Eric valide explicitement la spécification avant toute implémentation (DOC)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)
