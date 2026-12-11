@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 47/63 · **Statut :** en cours · **Version :** noyau 1.36.0
+**Progression :** 47/64 · **Statut :** en cours · **Version :** noyau 1.36.0
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -50,6 +50,8 @@ Aucune tâche du noyau planifiée.
   Création/renommage/suppression de bureaux, déplacement de fenêtres, mémorisation des fenêtres et géométries, préférence de restauration automatique ou sans relance. Critère : restauration cohérente après reconnexion et traitement des applications/modules devenus indisponibles.
 - — **CORE-61** Workspace mobile, accessibilité et durcissement — *Dépend de : CORE-56 à CORE-60*
   Navigation mobile plein écran, commandes clavier alternatives au glisser-déposer, focus et annonces accessibles, réduction des animations, limites de performance, sécurité et tests de non-régression. Critère : parcours complet mobile/clavier, mode classique toujours disponible et revue sécurité/performance concluante.
+- — **CORE-64** Référentiel commun des enfants (contrat du noyau) — touche aussi JOU, VDE
+  Décision d'Eric du 11/12/2026 (arbitrage de l'idée ID-47) : les modules familiaux partagent un même référentiel des enfants au lieu d'en tenir chacun un. Spécifier puis livrer le contrat du noyau (interface, implémentation neutre, droits, vocabulaire neutre, RGPD : date de naissance jamais publique), sans lecture de table entre modules (ADR 0048 ; ADR à écrire). Utilisé par le Coffre à jouets (JOU-02) puis par le Vestiaire des enfants (VDE-03). Critère : spécification et ADR validées par Eric, puis contrat livré et testé.
 
 ## Abandonnées
 

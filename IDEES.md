@@ -27,10 +27,10 @@ Les agents consultent ce registre lorsque leur tâche touche aux idées, ressour
 - ☐ **ID-06 Défi photo de la semaine** (`defi_photo`) — thème lancé chaque lundi (« une grimace », « quelque chose de bleu »…), une photo par membre, album de la semaine. — *Dépend de : CORE (photos, tâches planifiées)*
 - ☐ **ID-07 Énigmes et chasse au trésor** (`enigmes`) — énigme ou code secret glissé sur l'accueil ; le premier qui trouve gagne un bonus ou un indice. — *Dépend de : CORE (tuiles d'accueil), MSG (annonce du gagnant, facultatif), ID-12 (bonus, facultatif)*
 
-## Jalon d'idées 3 — Organisation de la maison (`0/4`)
+## Jalon d'idées 3 — Organisation de la maison (`1/4`)
 *Modules pratiques du quotidien, certains liés au planning de garde alternée.*
 
-- ☐ **ID-08 Jouets** (`jouets`) — inventaire : prix, neuf ou d'occasion, occasion de la réception (Noël, anniversaire…), offert par (papa, mamie…), enfant rattaché, catégorie (jeux de société, briques…), date d'acquisition, date et cause de sortie (cassé, perdu, désintérêt) ; galerie, recherche, statistiques. — *Dépend de : CORE (photos, champs personnalisés), VDE (enfants)*
+- ☑ **ID-08 Jouets** (`jouets`) — inventaire : prix, neuf ou d'occasion, occasion de la réception (Noël, anniversaire…), offert par (papa, mamie…), enfant rattaché, catégorie (jeux de société, briques…), date d'acquisition, date et cause de sortie (cassé, perdu, désintérêt) ; galerie, recherche, statistiques. — *Dépend de : CORE (photos, champs personnalisés), VDE (enfants)* → convertie avec ID-47 le 11/12/2026 : JOU-01 ([`modules/coffre_jouets/`](modules/coffre_jouets/ROADMAP.md))
 - ☐ **ID-09 Pass'Pass — Mission Départ** — liste des affaires à emporter au changement de maison (doudou, cahier de liaison, médicaments, chargeur, devoirs), liée au planning de garde ; l'enfant coche lui-même, animation à 100 %, points gagnés. — *Dépend de : VDE (foyers, planning), ID-12 (points, facultatif)*
 - ☐ **ID-10 Menus et liste de courses** — chacun propose un plat de la semaine ; choisir un repas ajoute les ingrédients manquants à une liste de courses partagée.
 - ☐ **ID-11 Coffre-fort administratif et santé** — espace protégé : carnets de vaccination, tailles actuelles (lien avec le Vestiaire), numéros d'urgence, assurance scolaire, ordonnances. — *Dépend de : CORE (fichiers, droits), VDE (tailles) ; données de santé : `PRIVACY.md` à compléter*
@@ -1475,8 +1475,8 @@ Ces précisions complètent l'idée sans figer le format d'archive, les API, le 
 
 ## ID-47 — Module « Coffre à jouets »
 
-- ☐ **ID-47** — [Fiche : Module « Coffre à jouets », adaptée aux standards Blobora Portal](docs/idees/ID-47-coffre-a-jouet.md) — module de gestion de stock familial, sur le modèle d'intégration et de rôles du Stock et du Vestiaire des enfants : inventaire des jouets par coffre d'enfant (saisie mobile en deux champs obligatoires), proches donateurs (tiers du noyau), occasions et catégories (listes de valeurs), photos et notices, transferts entre coffres, prêts et sorties, filtres multicritères, tableau de bord comparant les contributions des proches par enfant, export. Prolonge et détaille **ID-08 Jouets**.
-- **Origine :** cahier des charges transmis par Eric le 11/12/2026 (version d'origine intégrale au commit 39d770a), adapté le même jour à sa demande aux standards du portail. **Nature pressentie :** `MODULE`. **Maturité :** à préciser (dix questions ouvertes dans la fiche). **Priorité :** non arbitrée.
+- ☑ **ID-47** — [Fiche : Module « Coffre à jouets », adaptée aux standards Blobora Portal](docs/idees/ID-47-coffre-a-jouet.md) — module de gestion de stock familial, sur le modèle d'intégration et de rôles du Stock et du Vestiaire des enfants : inventaire des jouets par coffre d'enfant (saisie mobile en deux champs obligatoires), proches donateurs (tiers du noyau), occasions et catégories (listes de valeurs), photos et notices, transferts entre coffres, prêts et sorties, filtres multicritères, tableau de bord comparant les contributions des proches par enfant, export. Prolonge et détaille **ID-08 Jouets**. → JOU-01 ([`modules/coffre_jouets/`](modules/coffre_jouets/ROADMAP.md))
+- **Origine :** cahier des charges transmis par Eric le 11/12/2026 (version d'origine intégrale au commit 39d770a), adapté le même jour à sa demande aux standards du portail. **Nature :** `MODULE`. **Maturité :** convertie le 11/12/2026 en tâche JOU-01, après arbitrage d'Eric des dix questions (fiche, §9). **Priorité :** réalisation lancée par Eric.
 
 ---
 
