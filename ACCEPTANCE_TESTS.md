@@ -633,6 +633,15 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## CORE-64 — Référentiel commun des enfants : spécification et ADR 0056
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-64.1 | Décisions d'Eric du 11/12/2026 appliquées : module Famille derrière un contrat du noyau, gestion par les parents pour leurs enfants, 0 à n comptes rattachés, prénom, date de naissance, couleur, photo, compte de l'enfant (`docs/specifications/referentiel-enfants.md` §2) | DOC |
+| CORE-64.2 | Contrat en lecture seule, visibilité, `LiensEnfantsInterface`, événements, références sans clé étrangère, comportement sans Famille (§3) | DOC |
+| CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
+| CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
+
 ## JOU-01 — Spécification du module Coffre à jouets
 
 | # | Critère | Vérif. |

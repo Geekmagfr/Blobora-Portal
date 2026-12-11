@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 47/65 · **Statut :** en cours · **Version :** noyau 1.36.0
+**Progression :** 48/65 · **Statut :** en cours · **Version :** noyau 1.36.0
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -12,8 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-- ◐ **CORE-64** Référentiel commun des enfants : spécification et ADR — touche aussi FAM, JOU, VDE · branche `core-64-referentiel-enfants`
-  Décisions d'Eric du 11/12/2026 : un module **Famille** (`FAM`) tient les enfants derrière un contrat du noyau (`EnfantsInterface`, implémentation neutre, `LiensEnfantsInterface`), ADR 0056. Spécification `docs/specifications/referentiel-enfants.md` et `modules/famille/SPECIFICATION.md`. Le code (contrat et module) est livré par FAM-01. Critère : spécification et ADR validées par Eric.
+Aucune tâche du noyau en cours.
 
 ## Planifiées
 
@@ -61,6 +60,7 @@ Aucune tâche du noyau planifiée.
 
 ## Livrées
 
+- ☑ **CORE-64** Référentiel commun des enfants : spécification et ADR — module Famille derrière le contrat `EnfantsInterface` (touche aussi FAM, JOU, VDE) · ADR 0056 · validée par Eric le 11/12/2026 · code livré par FAM-01
 - ☑ **CORE-63** Nouvelle clé de signature du catalogue : phrase secrète de l'ancienne clé perdue, nouvelle clé publique dans `noyau.json`, mise à jour manuelle des portails 1.34.1 et antérieurs — 1.35.0
 - ☑ **CORE-62** Qualités des tiers fournies par les modules : champ `qualites_tiers` du manifeste, le noyau ne garde que partenaire et fournisseur (touche aussi STK, ADH) — 1.33.0 · ADR 0055 · migration `core/0025`
 Détail de chaque phase : `docs/historique/ROADMAP-jusqu-a-1.26.md` ; critères : `ACCEPTANCE_TESTS.md`.

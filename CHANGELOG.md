@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CORE-64 — Référentiel commun des enfants : spécification et ADR 0056 (documentation, en revue)
+### CORE-64 — Référentiel commun des enfants : spécification et ADR 0056 (documentation, validée le 11/12/2026)
 - Décisions d'Eric du 11/12/2026 : un nouveau module **Famille** (`famille`, préfixe `FAM`) tient la liste commune des enfants derrière un contrat du noyau en lecture seule (`EnfantsInterface`, implémentation neutre sans enfant, `LiensEnfantsInterface`) ; les parents gèrent leurs enfants, le gestionnaire tous ; 0 à n comptes rattachés ; prénom, date de naissance, couleur, photo et compte de l'enfant.
 - `docs/specifications/referentiel-enfants.md`, `modules/famille/` (spécification, `MODULE.md`, `ROADMAP.md` avec FAM-01), ADR 0056.
 - Le Coffre à jouets (JOU-02) et la reprise du Vestiaire (VDE-03) dépendent désormais de FAM-01.

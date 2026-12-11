@@ -1,6 +1,6 @@
 # Module Famille — « Blobora: Famille »
 
-**Version visée :** 1.0.0 · **Identifiant :** `famille` · **Préfixe des tâches :** `FAM` · **Statut :** spécification en revue (CORE-64), décisions d'Eric du 11/12/2026
+**Version visée :** 1.0.0 · **Identifiant :** `famille` · **Préfixe des tâches :** `FAM` · **Statut :** spécification validée par Eric le 11/12/2026 (CORE-64)
 
 Le module Famille tient la **liste commune des enfants** du portail et la fournit aux autres modules familiaux (Coffre à jouets, puis Vestiaire des enfants et les idées familiales) par le contrat du noyau `EnfantsInterface`. Contrat, règles de visibilité et références : [`docs/specifications/referentiel-enfants.md`](../../docs/specifications/referentiel-enfants.md) ; décision : ADR 0056.
 

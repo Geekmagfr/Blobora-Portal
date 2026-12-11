@@ -1,6 +1,6 @@
 # Roadmap — Module Famille (`FAM`)
 
-**Progression :** 0/1 · **Statut :** spécification en revue (CORE-64) · **Version :** non créé  
+**Progression :** 0/1 · **Statut :** spécifié (CORE-64 ☑, validée par Eric le 11/12/2026) · **Version :** non créé  
 **Code :** `src/Modules/Famille/` (à créer) · **Branches :** `fam-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier) et `docs/specifications/referentiel-enfants.md` (contrat du noyau, ADR 0056). Créé le 11/12/2026 par CORE-64, sur décision d'Eric.
 

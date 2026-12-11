@@ -1,6 +1,6 @@
 # ADR 0056 — Référentiel des enfants fourni par un module, derrière un contrat du noyau
 
-- **Statut :** proposé (CORE-64, décisions d'Eric du 11/12/2026)
+- **Statut :** accepté (CORE-64, décisions d'Eric du 11/12/2026)
 - **Date :** 11 décembre 2026
 - **Spécification :** `docs/specifications/referentiel-enfants.md`, `modules/famille/SPECIFICATION.md`
 

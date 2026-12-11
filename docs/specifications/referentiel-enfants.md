@@ -1,6 +1,6 @@
 # Référentiel commun des enfants : contrat du noyau et module Famille
 
-État : **décisions d'Eric du 11/12/2026 intégrées (§2) ; à valider dans la pull request de CORE-64**. Composants : **noyau** (contrat) et nouveau module **Famille** (`famille`, préfixe `FAM`, qui fournit le référentiel). ADR : **0056 « Référentiel des enfants fourni par un module, derrière un contrat du noyau »**. Le comportement du module Famille est décrit dans `modules/famille/SPECIFICATION.md`.
+État : **décisions d'Eric du 11/12/2026 intégrées (§2) ; validée par Eric le 11/12/2026 (CORE-64, PR #156)**. Composants : **noyau** (contrat) et nouveau module **Famille** (`famille`, préfixe `FAM`, qui fournit le référentiel). ADR : **0056 « Référentiel des enfants fourni par un module, derrière un contrat du noyau »**. Le comportement du module Famille est décrit dans `modules/famille/SPECIFICATION.md`.
 
 ---
 
