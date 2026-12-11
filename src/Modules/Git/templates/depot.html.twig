@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ depot }} — {{ t('git.liste.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/git"><span aria-hidden="true">←</span> {{ t('git.depot.retour') }}</a></p>
+<h1>{{ t('git.depot.titre', {depot: depot}) }}</h1>
+<nav class="onglets" aria-label="{{ t('git.depot.onglets') }}">
+    {% for code in vues %}
+        <a href="/git/depots/{{ depot|url_encode }}{{ code == 'etat' ? '' : '?vue=' ~ code }}"{% if vue == code %} aria-current="page"{% endif %}>{{ t('git.depot.vues.' ~ code) }}</a>
+    {% endfor %}
+</nav>
+<p class="note">{{ t('git.depot.lecture_seule') }}</p>
+
+{% if reponse.error %}
+    {% include '@git/_erreur.html.twig' %}
+{% else %}
+    {% set r = reponse.result %}
+    {% if reponse.status == 'warning' %}<p class="alerte alerte--info" role="status">{{ t('git.depot.tronque') }}</p>{% endif %}
+
+    {% if vue == 'etat' %}
+        <dl class="details">
+            <dt>{{ t('git.etat.branche') }}</dt>
+            <dd>{% if r.detached %}{{ t('git.etat.detache') }}{% else %}<code>{{ r.branch ?? '—' }}</code>{% endif %}</dd>
+            <dt>{{ t('git.etat.head') }}</dt>
+            <dd>{% if r.head %}<code>{{ r.head|slice(0, 12) }}</code>{% else %}{{ t('git.etat.aucun_commit') }}{% endif %}</dd>
+            <dt>{{ t('git.etat.upstream') }}</dt>
+            <dd>{% if r.upstream %}<code>{{ r.upstream }}</code> — {{ t('git.etat.avance_retard', {avance: r.ahead ?? 0, retard: r.behind ?? 0}) }}{% else %}{{ t('git.etat.sans_upstream') }}{% endif %}</dd>
+            <dt>{{ t('git.etat.arbre') }}</dt>
+            <dd>{% if r.worktree == 'clean' %}<span class="pastille">{{ t('git.etat.propre') }}</span>{% else %}<span class="pastille pastille--alerte">{{ t('git.etat.modifie') }}</span>{% endif %}</dd>
+        </dl>
+        <table class="tableau">
+            <caption>{{ t('git.etat.changements') }}</caption>
+            <tbody>
+                {% for cle in ['staged', 'unstaged', 'untracked', 'conflicted'] %}
+                    <tr><th scope="row">{{ t('git.etat.' ~ cle) }}</th><td>{{ r.changes[cle] }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% elseif vue == 'branches' %}
+        {% if r.branches is empty %}<p class="note">{{ t('git.branches.vide') }}</p>{% else %}
+        <table class="tableau">
+            <caption class="visuellement-cache">{{ t('git.depot.vues.branches') }}</caption>
+            <thead><tr><th scope="col">{{ t('git.branches.nom') }}</th><th scope="col">{{ t('git.branches.commit') }}</th><th scope="col">{{ t('git.branches.upstream') }}</th></tr></thead>
+            <tbody>
+                {% for b in r.branches %}
+                    <tr>
+                        <th scope="row"><code>{{ b.name }}</code>{% if b.current %} <span class="pastille">{{ t('git.branches.courante') }}</span>{% endif %}</th>
+                        <td><code>{{ b.head|slice(0, 12) }}</code></td>
+                        <td>{% if b.upstream %}<code>{{ b.upstream }}</code>{% else %}—{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+    {% elseif vue == 'historique' %}
+        {% if r.commits is empty %}<p class="note">{{ t('git.etat.aucun_commit') }}</p>{% else %}
+        <table class="tableau">
+            <caption class="visuellement-cache">{{ t('git.depot.vues.historique') }}</caption>
+            <thead><tr><th scope="col">{{ t('git.historique.commit') }}</th><th scope="col">{{ t('git.historique.date') }}</th><th scope="col">{{ t('git.historique.auteur') }}</th><th scope="col">{{ t('git.historique.message') }}</th></tr></thead>
+            <tbody>
+                {% for c in r.commits %}
+                    <tr>
+                        <th scope="row"><code title="{{ c.hash }}">{{ c.short_hash }}</code></th>
+                        <td><time datetime="{{ c.date }}">{{ c.date|date('d/m/Y H:i') }}</time></td>
+                        <td>{{ c.author }}</td>
+                        <td>{{ c.subject }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if r.has_more %}<p class="note">{{ t('git.historique.plus') }}</p>{% endif %}
+        {% endif %}
+
+    {% elseif vue == 'modifications' %}
+        {% if r.base is null %}<p class="note">{{ t('git.etat.aucun_commit') }}</p>
+        {% elseif r.files is empty %}<p class="note">{{ t('git.modifications.aucune') }}</p>
+        {% else %}
+        <p>{{ t('git.modifications.totaux', {fichiers: r.totals.files, ajouts: r.totals.added, suppressions: r.totals.deleted}) }}</p>
+        <table class="tableau">
+            <caption class="visuellement-cache">{{ t('git.depot.vues.modifications') }}</caption>
+            <thead><tr><th scope="col">{{ t('git.modifications.fichier') }}</th><th scope="col">{{ t('git.modifications.ajouts') }}</th><th scope="col">{{ t('git.modifications.suppressions') }}</th></tr></thead>
+            <tbody>
+                {% for f in r.files %}
+                    <tr>
+                        <th scope="row"><code>{{ f.path }}</code></th>
+                        {% if f.binary %}<td colspan="2">{{ t('git.modifications.binaire') }}</td>{% else %}<td>+{{ f.added }}</td><td>−{{ f.deleted }}</td>{% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    {% endif %}
+{% endif %}
+{% endblock %}

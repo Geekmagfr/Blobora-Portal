@@ -1,0 +1,9 @@
+{# Erreur d'une réponse du contrat Git : message générique ; code et raison réservés au diagnostic. #}
+{% set erreur = reponse.error %}
+<div class="alerte alerte--alerte" role="alert">
+    <p>{{ erreur.message }}</p>
+    {% if erreur.retryable %}<p>{{ t('git.erreur.reessayer') }}</p>{% endif %}
+    {% if peut('git.diagnostiquer') %}
+        <p class="note">{{ t('git.erreur.code', {code: erreur.code}) }}{% if erreur.details.reason is defined %} · {{ t('git.erreur.raison', {raison: erreur.details.reason}) }}{% endif %}</p>
+    {% endif %}
+</div>
