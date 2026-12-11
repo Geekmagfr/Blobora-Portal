@@ -241,3 +241,5 @@ Les dix questions ouvertes de la fiche ont été tranchées par Eric le 11/12/20
 | 8 | Export | **CSV seulement**, comme les autres listes du portail. |
 | 9 | Identifiant et préfixe | Module **`coffre_jouets`**, tâches **`JOU`**. |
 | 10 | Lien avec ID-08 | **ID-08 est convertie avec ID-47** dans la tâche JOU-01. |
+
+La suite est dans la spécification du module : [`modules/coffre_jouets/SPECIFICATION.md`](../../modules/coffre_jouets/SPECIFICATION.md).
