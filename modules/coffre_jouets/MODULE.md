@@ -1,6 +1,6 @@
 # MODULE.md — Coffre à jouets (`coffre_jouets`, préfixe JOU)
 
-**Version :** non créé · **Noyau :** à fixer (contrat des enfants, CORE-64) · **Dépend de :** aucun module · **Code :** `src/Modules/Coffre_jouets/` (à créer) · **Tables :** `coffre_jouets_*`
+**Version :** non créé · **Noyau :** à fixer (contrat des enfants, FAM-01) · **Dépend de :** aucun module · **Code :** `src/Modules/Coffre_jouets/` (à créer) · **Tables :** `coffre_jouets_*`
 Rôle : gestion de stock familiale des jouets — inventaire par coffre d'enfant, proches qui les offrent, médias et notices, transferts, prêts et sorties, tableau de bord des dépenses et des contributions. Spéc. : `SPECIFICATION.md` (ce dossier). Origine : idées ID-47 et ID-08.
 
 > Déclarations **prévues** par la spécification (JOU-01) ; le module n'existe pas encore. Ce fichier devient la référence à JOU-02, puis suit chaque tâche qui change une déclaration du module.
@@ -14,7 +14,7 @@ Rôle : gestion de stock familiale des jouets — inventaire par coffre d'enfant
 - Vocabulaire (`vocabulaire`) : [[contributeur]] = « parent ».
 
 ## Consomme du noyau — prévu
-Policy et rôles, JournalWriter, TiersService (proches), listes de valeurs, champs personnalisés, PhotoService et FichierService (photos, visuels, notices ; PDF avec CORE-65), corbeille, consultation publique, courriels, planificateur, démonstration, aide, **référentiel commun des enfants** (contrat du noyau, CORE-64).
+Policy et rôles, JournalWriter, TiersService (proches), listes de valeurs, champs personnalisés, PhotoService et FichierService (photos, visuels, notices ; PDF avec CORE-65), corbeille, consultation publique, courriels, planificateur, démonstration, aide, **référentiel commun des enfants** (contrat du noyau `EnfantsInterface`, fourni par le module Famille, ADR 0056 ; aucune dépendance déclarée).
 
 ## Règles propres — arbitrées
 - Seuls le nom commercial et le coffre sont obligatoires ; une fiche sans photo, catégorie, prix ni origine est « à compléter ».
