@@ -47,7 +47,7 @@ jobs:
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
             case "$file" in
-              *.md|tools/check_markdown_links.py|docs/*.png|docs/*.jpg|docs/*.jpeg|docs/*.webp|docs/*.svg)
+              *.md|tools/check_markdown_links.py|tests/test_check_markdown_links.py|docs/*.png|docs/*.jpg|docs/*.jpeg|docs/*.webp|docs/*.svg)
                 docs=true
                 ;;
               .github/workflows/*.yml|.github/workflows/*.yaml)
@@ -79,6 +79,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python3 -m py_compile tools/check_markdown_links.py
+          python3 -m unittest discover -s tests -p 'test_check_markdown_links.py' -v
           python3 tools/check_markdown_links.py "$BASE_SHA" "$HEAD_SHA"
 
   workflow-validation:
