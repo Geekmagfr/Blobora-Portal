@@ -30,7 +30,7 @@ Interface du noyau (`src/Core/Domain/Enfant/`), enregistrée dans le conteneur. 
 |---|---|
 | `disponible(): bool` | un module fournit-il le référentiel ? (faux avec l'implémentation neutre) |
 | `visibles(Utilisateur $compte, bool $archives = false): list<Enfant>` | enfants que ce compte peut voir (§3.3), triés par ordre puis prénom ; actifs seulement par défaut |
-| `enfant(int $id): ?Enfant` | un enfant par son identifiant, actif ou archivé ; `null` s'il n'existe pas ou est à la corbeille |
+| `enfant(Utilisateur $compte, int $id): ?Enfant` | un enfant par son identifiant, actif ou archivé, **s'il est visible de ce compte** (règle du §3.3) ; `null` s'il n'existe pas, est à la corbeille ou n'est pas visible. Le compte demandeur est celui de la requête (contexte de session), passé explicitement par le module : le contrat ne le devine jamais |
 | `peutVoir(Utilisateur $compte, int $id): bool` | même règle que `visibles` |
 | `estRattache(int $id, int $utilisateurId): bool` | le compte est-il rattaché à cet enfant ? |
 | `enfantDuCompte(int $utilisateurId): ?int` | enfant dont ce compte est le compte personnel (§3.2) |
@@ -72,8 +72,8 @@ Le module Famille diffuse (ADR 0024) : `famille.enfant.archive`, `famille.enfant
 
 ### 3.6. Références depuis les modules
 
-- Un module garde l'**identifiant** de l'enfant, **sans clé étrangère** vers les tables du module Famille (ADR 0048 : pas de lien entre les tables de deux modules). Il revérifie l'enfant par `enfant()` avant toute écriture qui le désigne.
-- Un enfant **archivé** reste lisible par `enfant()` : les données des modules qui le citent restent cohérentes. Il n'est plus proposé dans les choix.
+- Un module garde l'**identifiant** de l'enfant, **sans clé étrangère** vers les tables du module Famille (ADR 0048 : pas de lien entre les tables de deux modules). Il revérifie l'enfant par `enfant($compte, $id)`, avec le compte qui fait la demande, avant toute écriture qui le désigne : un enfant non visible de ce compte est refusé comme absent.
+- Un enfant **archivé** reste lisible par `enfant()` pour les comptes qui le voient : les données des modules qui le citent restent cohérentes. Pour un compte qui ne voit pas l'enfant, le module affiche ses propres données (par exemple le nom du coffre) sans rien demander au contrat. Il n'est plus proposé dans les choix.
 - Un enfant **supprimé définitivement** n'est possible que si `utilisations()` est vide pour tous les modules actifs ; un module désactivé qui en garde la trace affiche « Enfant supprimé » (comme un tiers anonymisé).
 
 ### 3.7. Sans module Famille
@@ -99,6 +99,6 @@ Le module Famille diffuse (ADR 0024) : `famille.enfant.archive`, `famille.enfant
 
 - [ ] Sans module Famille, `disponible()` est faux et `visibles()` vide ; aucun module existant ne change de comportement.
 - [ ] Un module existant qui ne déclare pas `liensEnfants()` reste compatible (valeur neutre de `ModuleAbstrait`).
-- [ ] Un parent ne voit, par le contrat, que les enfants auxquels il est rattaché et son propre enfant ; un gestionnaire les voit tous ; un enfant d'un autre foyer est « absent ».
+- [ ] Un parent ne voit, par le contrat, que les enfants auxquels il est rattaché et son propre enfant ; un gestionnaire les voit tous ; un enfant d'un autre foyer est « absent », y compris par `enfant($compte, $id)` avec son identifiant.
 - [ ] La suppression définitive d'un enfant est refusée tant qu'un module actif déclare une utilisation.
 - [ ] Le noyau ne contient aucun texte d'écran parlant d'enfant.

@@ -21,11 +21,11 @@ Le noyau est neutre (ADR 0039) : une notion d'« enfant » n'y a pas sa place, p
 
 Option 4 (choix d'Eric du 11/12/2026).
 
-- **Contrat** `EnfantsInterface` (lecture seule) : disponibilité, enfants visibles d'un compte, enfant par identifiant, droits de voir, rattachement, compte personnel de l'enfant, adresse de gestion. Valeur `Enfant` : prénom, date de naissance, couleur, photo, comptes rattachés, compte de l'enfant, actif, démonstration.
+- **Contrat** `EnfantsInterface` (lecture seule) : disponibilité, enfants visibles d'un compte, enfant par identifiant **pour un compte donné** (la règle de visibilité s'applique à chaque lecture), droits de voir, rattachement, compte personnel de l'enfant, adresse de gestion. Valeur `Enfant` : prénom, date de naissance, couleur, photo, comptes rattachés, compte de l'enfant, actif, démonstration.
 - **Implémentation neutre** `AucunReferentielEnfants` : `disponible()` faux, aucun enfant.
 - **Visibilité** : le gestionnaire voit tous les enfants ; un compte voit ceux auxquels il est rattaché et celui dont il est le compte personnel ; personne d'autre.
 - **Déclarations des modules** `LiensEnfantsInterface` par une nouvelle méthode `liensEnfants()` de `ModuleInterface`, avec une valeur neutre dans `ModuleAbstrait` (contrat de module inchangé) : ce que la fiche de l'enfant montre, et les utilisations qui empêchent sa suppression définitive.
-- **Références** : un module garde l'identifiant de l'enfant **sans clé étrangère** vers les tables de Famille et le revérifie par le contrat avant d'écrire.
+- **Références** : un module garde l'identifiant de l'enfant **sans clé étrangère** vers les tables de Famille et le revérifie par le contrat, avec le compte demandeur, avant d'écrire.
 - **Événements diffusés** (ADR 0024) : archivage, réactivation, suppression définitive.
 - Aucun module ne déclare de dépendance envers Famille : sans lui, le contrat est vide et le module consommateur l'indique.
 
