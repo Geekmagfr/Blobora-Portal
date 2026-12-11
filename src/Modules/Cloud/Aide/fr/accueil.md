@@ -1,13 +1,15 @@
 ---
 titre: Ouvrir Auto Cloud
-resume: Accéder à la première maquette Cloud et essayer son mode plein écran.
+resume: Ouvrir la maquette Cloud et parcourir son interface commune au Launcher.
 ordre: 10
 role_min: contributeur
 routes: [cloud.accueil]
 mots_cles: [automobile, autoradio, cloud, hello world]
 ---
-Depuis la navigation, ouvrez **Auto Cloud**. La maquette affiche seulement **Hello World** et ne contient aucune donnée de véhicule.
+Depuis la navigation, ouvrez **Auto Cloud**. La page d'accueil présente la maquette Cloud. Elle n'est associée à aucun véhicule et n'affiche aucune mesure réelle.
 
-Choisissez **Mode Autoradio** pour ouvrir la présentation plein écran. Le bouton **Retour au portail** quitte ce mode et revient à la page Auto Cloud. Si le navigateur refuse le plein écran, la maquette reste ouverte dans une boîte de dialogue que vous pouvez fermer avec le même bouton.
+Choisissez **Mode Autoradio** pour afficher le tableau de bord commun au Launcher. Les tuiles de vitesse, carburant et ouvrants restent **Indisponible** tant qu'aucune source autorisée n'est connectée. La configuration du Launcher et le diagnostic Android ne sont pas encore disponibles dans Portal.
 
-L'accès à cette page exige une session Blobora Portal et la permission `cloud.acceder`. Les rôles propres aux véhicules et l'accès à des données véhicule ne sont pas encore implémentés.
+Le bouton portant la marque **Blobora Automotive** ferme le mode et revient à la page Auto Cloud. Le clavier permet d'activer ce bouton ; **Échap** ferme aussi la boîte de dialogue. Si le navigateur refuse le plein écran, l'interface reste utilisable dans cette boîte de dialogue.
+
+L'accès à cette page exige une session Blobora Portal et la permission `cloud.acceder`. Cette maquette ne lit aucune donnée véhicule et ne se connecte ni au bus CAN/VAN ni à OBD.
