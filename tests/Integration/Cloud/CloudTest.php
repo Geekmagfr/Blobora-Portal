@@ -40,7 +40,7 @@ final class CloudTest extends PortailInstalle
      *
      * @param array<string, mixed>|null $donnees
      */
-    private function apiJson(Navigateur $navigateur, string $methode, string $uri, ?array $donnees = null, bool $avecCsrf = true): Response
+    private function apiJson(Navigateur $navigateur, string $methode, string $uri, ?array $donnees = null, bool $avecCsrf = true, ?string $jetonCsrf = null): Response
     {
         $parties = parse_url($uri);
         $query = [];
@@ -52,10 +52,12 @@ final class CloudTest extends PortailInstalle
             $entetes['content-type'] = 'application/json';
         }
         if ($avecCsrf) {
-            $page = $navigateur->get('/cloud')->corps();
-            $jeton = $navigateur->jeton();
-            if (1 === preg_match('/data-csrf="([a-f0-9]{64})"/', $page, $correspondance)) {
-                $jeton = $correspondance[1];
+            $jeton = $jetonCsrf ?? $navigateur->jeton();
+            if (null === $jetonCsrf) {
+                $page = $navigateur->get('/cloud')->corps();
+                if (1 === preg_match('/data-csrf="([a-f0-9]{64})"/', $page, $correspondance)) {
+                    $jeton = $correspondance[1];
+                }
             }
             $entetes['x-csrf-token'] = $jeton;
         }
@@ -194,5 +196,53 @@ final class CloudTest extends PortailInstalle
         $invalide = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $commande);
         self::assertSame(400, $invalide->statut());
         self::assertSame('INVALID_INPUT', json_decode($invalide->corps(), true, 16, JSON_THROW_ON_ERROR)['code']);
+
+        $extra = $commande;
+        $extra['commandId'] = '00000000-0000-4000-8000-000000000004';
+        $extra['value'] = 1;
+        $extra['unexpected'] = true;
+        $schemaStrict = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $extra);
+        self::assertSame(400, $schemaStrict->statut());
+
+        $tropGrand = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', ['padding' => str_repeat('x', 5000)]);
+        self::assertSame(413, $tropGrand->statut());
+    }
+
+    public function testSessionExpireEtLimiteLesCommandes(): void
+    {
+        $navigateur = $this->connecte('contributeur');
+        $page = $navigateur->get('/cloud')->corps();
+        self::assertSame(1, preg_match('/data-csrf="([a-f0-9]{64})"/', $page, $correspondance));
+        $jeton = $correspondance[1];
+
+        $creation = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions', [], true, $jeton);
+        self::assertSame(201, $creation->statut());
+        $idExpire = json_decode($creation->corps(), true, 16, JSON_THROW_ON_ERROR)['sessionId'];
+        $this->pdo->prepare('UPDATE cloud_simulator_sessions SET expires_at = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 SECOND) WHERE session_id = :id')
+            ->execute(['id' => $idExpire]);
+        $expiree = $this->apiJson($navigateur, 'GET', '/cloud/api/v1/simulator/sessions/'.$idExpire.'/state', null, true, $jeton);
+        self::assertSame(404, $expiree->statut());
+
+        $creation = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions', [], true, $jeton);
+        self::assertSame(201, $creation->statut());
+        $id = json_decode($creation->corps(), true, 16, JSON_THROW_ON_ERROR)['sessionId'];
+        for ($index = 0; $index < 10; ++$index) {
+            $commande = [
+                'protocolVersion' => 1,
+                'sessionId' => $id,
+                'commandId' => sprintf('00000000-0000-4000-8000-%012d', 100 + $index),
+                'baseRevision' => $index,
+                'type' => 'setSpeed',
+                'value' => $index,
+            ];
+            $reponse = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $commande, true, $jeton);
+            self::assertSame(200, $reponse->statut());
+        }
+
+        $commande['commandId'] = '00000000-0000-4000-8000-000000000111';
+        $commande['baseRevision'] = 10;
+        $limitee = $this->apiJson($navigateur, 'POST', '/cloud/api/v1/simulator/sessions/'.$id.'/commands', $commande, true, $jeton);
+        self::assertSame(429, $limitee->statut());
+        self::assertSame('UNAVAILABLE', json_decode($limitee->corps(), true, 16, JSON_THROW_ON_ERROR)['code']);
     }
 }
