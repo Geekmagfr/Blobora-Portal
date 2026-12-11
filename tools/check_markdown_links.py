@@ -11,11 +11,38 @@ from urllib.parse import unquote, urlsplit
 LINK = re.compile(r"!?(?:\[[^\]]*\])\((<[^>]+>|[^)]+)\)")
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 
+# ADR 0035, Compilateur::article() et ModuleAbstrait::dossierAide().
+# Une aide appartient au noyau, à un module officiel ou à une extension ;
+# les articles sont à la racine de la langue ou dans une seule rubrique.
+HELP_ARTICLE = re.compile(
+    r"(?P<root>(?:src/Core|src/Modules/[^/]+|extensions/[^/]+)/Aide/[^/]+)/"
+    r"(?:[^/]+/)?[^/]+\.md$"
+)
+HELP_IMAGE = re.compile(r"images/[a-z0-9][a-z0-9._-]{0,80}\.(?:webp|png|jpe?g)$")
+CHECKER_FILES = {"tools/check_markdown_links.py", "tests/test_check_markdown_links.py"}
+
+def help_image_root(path: Path, target: str) -> Path | None:
+    """Racine de langue d'une image canonique du moteur Aide, sinon None."""
+    if not HELP_IMAGE.fullmatch(target):
+        return None
+    repo = Path.cwd().resolve()
+    try:
+        relative = path.absolute().relative_to(repo)
+    except ValueError:
+        return None
+    article = HELP_ARTICLE.fullmatch(relative.as_posix())
+    if article is None:
+        return None
+    return repo / article.group("root")
+
 def changed_markdown(base: str, head: str) -> list[Path]:
     if not base or not head or set(base) == {"0"}:
         raw = subprocess.check_output(["git", "ls-files"], text=True)
     else:
         raw = subprocess.check_output(["git", "diff", "--name-only", base, head], text=True)
+        if CHECKER_FILES.intersection(raw.splitlines()):
+            # Une évolution du contrôle doit aussi vérifier les documents inchangés.
+            raw = subprocess.check_output(["git", "ls-files"], text=True)
     return [Path(line) for line in raw.splitlines()
             if line.lower().endswith(".md") and Path(line).is_file()]
 
@@ -53,8 +80,13 @@ def check(path: Path) -> list[str]:
             destination = unquote(parsed.path)
             if not destination:
                 continue
-            resolved = (path.parent / destination).resolve()
-            if not resolved.exists():
+            root = help_image_root(path, target) if match.group(0).startswith("!") else None
+            if root is not None:
+                # Pas de repli vers la rubrique, une autre langue ou un autre module.
+                exists = (root / destination).is_file()
+            else:
+                exists = (path.parent / destination).resolve().exists()
+            if not exists:
                 errors.append(f"{path}:{number}: cible Markdown introuvable : {destination}")
     return errors
 
