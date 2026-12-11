@@ -5,6 +5,7 @@
 #     .gitattributes ; vendor/ sans dépendances de développement ; var/ réduit à sa
 #     protection ; src/Modules/ sans aucun module) ;
 #   - blobora-<id>-<version du module>.zip : un module officiel, dossier <Nom>/ seul.
+# Un dossier de src/Modules/ sans module.json est écarté avec un avertissement.
 # Les signatures (signature.json) sont ajoutées ensuite sur le poste du mainteneur
 # (php bin/catalogue publier).
 # Usage : bin/construire-archive <version du noyau> [dossier de sortie]   (depuis un commit propre)
@@ -35,6 +36,13 @@ git -C "$racine" archive --format=tar --prefix="${nom}/" HEAD | tar -x -C "$trav
     # Modules officiels : chacun son archive (ADR 0041). src/Modules/ ne garde que son README.
     mkdir -p ../modules
     for module in src/Modules/*/; do
+        # Dossier sans manifeste (module en cours de construction, comme Securite/ avant
+        # SEC-02.3) : ce n'est pas encore un module ; ni archive, ni place dans le noyau.
+        if [[ ! -f "$module/module.json" ]]; then
+            echo "⚠ $(basename "$module") sans module.json : dossier ignoré, pas d'archive." >&2
+            rm -rf "$module"
+            continue
+        fi
         # Module non distribué (« distribue »: false, ADR 0047) : outil du mainteneur, sans archive.
         if [[ "$(php -r 'echo var_export(json_decode(file_get_contents($argv[1]), true)["distribue"] ?? true, true);' "$module/module.json")" == "false" ]]; then
             echo "• $(basename "$module") non distribué : pas d'archive."

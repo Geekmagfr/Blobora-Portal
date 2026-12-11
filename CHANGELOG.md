@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Correctif — Construction des archives avec un dossier de module sans manifeste (noyau 1.34.1)
+- `bin/construire-archive` écarte, avec un avertissement, un dossier de `src/Modules/` qui n'a pas de `module.json` : il n'a pas d'archive et ne reste pas dans celle du noyau. Le dossier `src/Modules/Securite/` (persistance SEC-02.2, manifeste prévu avec SEC-02.3) faisait échouer la publication de `v1.33.0` et `v1.34.0` (« Securite/module.json sans id ni version »).
+- Le chargeur de modules, `bin/console modules:verifier`, le générateur du catalogue et `bin/essai-mise-a-jour` ne partent que de `Module.php` ou de `module.json` : ils ignoraient déjà ce dossier.
+- Version : noyau 1.34.1.
+
 ### GIT-01B — Exécuteur Git et opérations de lecture (noyau 1.34.0, Gestion Git 0.2.0)
 - Le module **Gestion Git** sait désormais consulter, côté serveur, les dépôts déclarés : `repository.list`, `repository.inspect`, `branch.list`, `history.list` et `diff.summary` du contrat Blobora Git Core v1 (service `ConsultationGit`). Aucune page n'est encore proposée : l'interface, les permissions vérifiées à chaque action, le journal et les verrous arrivent avec GIT-01C.
 - Exécution sans shell : `proc_open` avec un tableau d'arguments issus d'une table blanche par opération ; entrée standard fermée ; sorties lues sans blocage et plafonnées ; délai strict, surveillé jusqu'à la fin du processus même s'il a fermé ses sorties ; processus tué au-delà (`OPERATION_TIMEOUT`, `OUTPUT_LIMIT_EXCEEDED`).
