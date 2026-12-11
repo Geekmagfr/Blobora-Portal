@@ -22,6 +22,8 @@ return [
         'retour_portail' => 'Retour au portail',
     ],
     'ui' => [
+        'marque' => 'Blobora Automotive',
+        'badge_cloud' => 'CLOUD',
         'surtitre' => 'Votre espace de conduite',
         'tableau_de_bord' => 'Tableau de bord',
         'introduction' => 'L’interface commune du Launcher, présentée dans Auto Cloud.',

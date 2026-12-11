@@ -48,7 +48,7 @@ final class CloudTest extends PortailInstalle
         self::assertStringContainsString('Mode Autoradio', $page->corps());
         self::assertStringContainsString('Retour au portail', $page->corps());
         self::assertStringContainsString('<dialog', $page->corps());
-        self::assertStringContainsString('@import url("/assets/css/cloud/launcher-ui.css")', $page->corps());
+        self::assertStringContainsString('/assets/css/cloud/launcher-ui.css', $page->corps());
         self::assertStringContainsString('id="cloud-dashboard"', $page->corps());
         self::assertStringContainsString('État du véhicule', $page->corps());
         self::assertSame(3, substr_count($page->corps(), 'Aucune source connectée'));

@@ -20,10 +20,10 @@
 
 <dialog class="cloud-autoradio" aria-labelledby="cloud-autoradio-titre" data-cloud-dialog>
     <div class="app-shell" id="cloud-dashboard">
-        <header class="topbar" aria-label="Blobora Automotive">
+        <header class="topbar" aria-label="{{ t('cloud.ui.marque') }}">
             <button class="brand cloud-retour" type="button" data-cloud-fermer aria-label="{{ t('cloud.accueil.retour_portail') }}">
                 <span class="brand__mark" aria-hidden="true">B</span>
-                <span class="brand__name">Blobora Automotive</span>
+                <span class="brand__name">{{ t('cloud.ui.marque') }}</span>
             </button>
             <span class="topbar__label">{{ t('cloud.accueil.mode_autoradio') }}</span>
         </header>
@@ -41,7 +41,7 @@
                     <p class="status-card__state">{{ t('cloud.ui.sans_vehicule') }}</p>
                     <p class="status-card__detail">{{ t('cloud.ui.detail_sans_vehicule') }}</p>
                 </div>
-                <span class="status-card__badge">CLOUD</span>
+                <span class="status-card__badge">{{ t('cloud.ui.badge_cloud') }}</span>
             </section>
 
             <section class="widgets" aria-label="{{ t('cloud.ui.actions') }}">
