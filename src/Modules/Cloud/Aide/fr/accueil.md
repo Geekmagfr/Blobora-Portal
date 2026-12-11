@@ -3,7 +3,7 @@ titre: Ouvrir Auto Cloud
 resume: Ouvrir la maquette Cloud et parcourir son interface commune au Launcher.
 ordre: 10
 role_min: contributeur
-routes: [cloud.accueil]
+routes: [cloud.accueil, cloud.simulateur.etat, cloud.simulateur.controle, cloud.simulateur.autoradio]
 mots_cles: [automobile, autoradio, cloud, hello world]
 ---
 Depuis la navigation, ouvrez **Auto Cloud**. La page d'accueil présente la maquette Cloud. Elle n'est associée à aucun véhicule et n'affiche aucune mesure réelle.
