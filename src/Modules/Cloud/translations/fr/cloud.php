@@ -60,6 +60,8 @@ return [
         'note_synthetique' => 'Toutes les valeurs sont synthétiques. Aucune connexion au véhicule.',
         'connecte' => 'Synchronisation de la session…',
         'regime' => 'Régime moteur',
+        'unite_vitesse' => 'km/h',
+        'unite_regime' => 'tr/min',
         'reinitialiser' => 'Réinitialiser la simulation',
         'origine' => 'Origine des données',
     ],
