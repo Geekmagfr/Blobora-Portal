@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('git.liste.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('git.liste.titre') }}</h1>
+<p>{{ t('git.liste.introduction') }}</p>
+{% if reponse.error %}
+    {% include '@git/_erreur.html.twig' %}
+{% elseif reponse.result.repositories is empty %}
+    <p class="note">{{ t('git.liste.vide') }}</p>
+{% else %}
+    <table class="tableau">
+        <caption class="visuellement-cache">{{ t('git.liste.titre') }}</caption>
+        <thead><tr><th scope="col">{{ t('git.liste.depot') }}</th><th scope="col">{{ t('git.liste.etat') }}</th></tr></thead>
+        <tbody>
+            {% for depot in reponse.result.repositories %}
+                <tr>
+                    <th scope="row">
+                        {% if depot.available %}<a href="/git/depots/{{ depot.repository_id|url_encode }}">{{ depot.repository_id }}</a>{% else %}{{ depot.repository_id }}{% endif %}
+                    </th>
+                    <td>
+                        {% if depot.available %}<span class="pastille">{{ t('git.liste.disponible') }}</span>
+                        {% else %}<span class="pastille pastille--alerte">{{ t('git.liste.indisponible') }}</span>{% if peut('git.diagnostiquer') %} <code>{{ depot.error_code }}</code>{% endif %}{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% if peut('git.diagnostiquer') %}
+    <p><a class="bouton bouton--secondaire bouton--petit" href="/git/diagnostic"><span aria-hidden="true">🩺</span> {{ t('git.navigation.diagnostic') }}</a></p>
+{% endif %}
+{% endblock %}

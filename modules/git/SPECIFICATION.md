@@ -1,6 +1,6 @@
 # Spécification — Module Gestion Git
 
-**Version :** 0.1 · **Tâche :** GIT-01 · **Contrat :** Blobora Git Core v1 · **Statut :** première implémentation en cours.
+**Version :** 0.1 · **Tâche :** GIT-01 · **Contrat :** Blobora Git Core v1 · **Statut :** GIT-01 livrée (module 0.3.0).
 
 ## 1. Objectif et frontière d'exécution
 
@@ -50,17 +50,17 @@ Le manifeste déclare `environnements` avec les seules valeurs `preproduction`, 
 
 ## 7. Critères d'acceptation GIT-01
 
-- [ ] Le manifeste est valide et le module n'est jamais chargé en production (tests noyau/intégration).
-- [ ] Dépôts listés exclusivement depuis la configuration serveur explicite.
-- [ ] Liste, inspection, branches, historique et résumé de différences bornés et fonctionnels.
-- [ ] Permission refusée : aucun processus Git ne démarre.
-- [ ] Chemins inconnus, absolus non canoniques, liens symboliques et sorties de racine refusés.
-- [ ] Aucun argument ou chemin contrôlé par le navigateur.
-- [ ] Aucun shell ; tests des arguments, du délai, des tailles stdout/stderr et de l'environnement.
-- [ ] Données hostiles échappées ; aucune fuite de chemin absolu ou de secret.
-- [ ] Audit et verrouillage testés.
-- [ ] Les fixtures de requêtes/réponses restent conformes aux schémas Git Core v1.
-- [ ] `composer test`, `composer analyse`, `composer cs` passent.
+- [x] Le manifeste est valide et le module n'est jamais chargé en production (tests noyau/intégration).
+- [x] Dépôts listés exclusivement depuis la configuration serveur explicite.
+- [x] Liste, inspection, branches, historique et résumé de différences bornés et fonctionnels.
+- [x] Permission refusée : aucun processus Git ne démarre.
+- [x] Chemins inconnus, absolus non canoniques, liens symboliques et sorties de racine refusés.
+- [x] Aucun argument ou chemin contrôlé par le navigateur.
+- [x] Aucun shell ; tests des arguments, du délai, des tailles stdout/stderr et de l'environnement.
+- [x] Données hostiles échappées ; aucune fuite de chemin absolu ou de secret.
+- [x] Audit et verrouillage testés.
+- [x] Les fixtures de requêtes/réponses restent conformes aux schémas Git Core v1.
+- [x] `composer test`, `composer analyse`, `composer cs` passent.
 
 ## 8. Opérations de lecture réalisées (GIT-01B)
 
@@ -83,3 +83,15 @@ Le délai s'applique jusqu'à la fin du processus, même s'il a fermé ses sorti
 Toute donnée textuelle issue de Git passe par `TexteGit` (UTF-8 vérifié, caractères de contrôle retirés, 255 caractères pour un nom, 1 024 pour un chemin, 500 pour un message). Un échec de Git ne renvoie jamais sa sortie : « dubious ownership » → `GIT_OPERATION_FAILED` avec `details.reason = repository_owner_mismatch`, « not a git repository » → `REPOSITORY_NOT_GIT`, autre cas → `GIT_OPERATION_FAILED` avec le code de sortie.
 
 La forme des résultats ci-dessus n'est pas encore décrite dans le contrat Git Core (dépôt Local Manager), qui ne donne que l'exemple de `repository.inspect` : elle est à y reporter pour que les deux adaptateurs restent alignés.
+
+## 9. Interface, permissions, journal et verrou (GIT-01C)
+
+**Pages.** `/git` liste les dépôts (`repository.list`) ; `/git/depots/{id}` montre un dépôt, un onglet par opération : `etat` (`repository.inspect`, par défaut), `branches` (`branch.list`), `historique` (`history.list`, 20 commits) et `modifications` (`diff.summary`). L'identifiant est contraint par la route au format de la configuration (`[a-z][a-z0-9_-]{1,63}`) ; un onglet inconnu ramène à `etat`. `/git/diagnostic` montre la validité de la configuration et le code de chaque dépôt indisponible. Une seule opération Git par affichage. Codes et raisons d'erreur ne sont affichés qu'avec `git.diagnostiquer` ; sinon, seul le message générique du code.
+
+**Permissions.** Chaque route exige `git.consulter` (diagnostic : `git.diagnostiquer`). Le service `AccesGit` revérifie la permission avant de charger la configuration ou de lancer quoi que ce soit : sans elle, la réponse est `OPERATION_FORBIDDEN` et aucun processus ne démarre.
+
+**Configuration.** Elle n'est lue qu'à la première consultation. Absente ou invalide : `GIT_UNAVAILABLE` (`details.reason = configuration_invalid`) ; le diagnostic affiche le message de `ConfigurationGit`, qui ne contient jamais de chemin.
+
+**Verrou.** Un fichier par dépôt dans `var/git/verrous/<id>.lock` (dossier 0700, hors du dépôt et de la racine Web), `flock` partagé pour les lectures et exclusif pour les opérations avec effets (GIT-02). Les lectures se croisent sans s'attendre : Git y est lancé avec `--no-optional-locks` et n'écrit rien dans le dépôt (démontré par `VerrouDepotTest` et les tests d'intégration). L'attente est bornée à 3 secondes, puis `OPERATION_TIMEOUT` avec `details.reason = repository_locked`, sans lancer Git. La liste des dépôts ne pose pas de verrou.
+
+**Journal.** Une ligne par consultation, diagnostic ou refus, dans une transaction : `entite_type = git.depot`, `type_evenement = git.consultation` ou `git.diagnostic`, `entite_code` = identifiant logique du dépôt, auteur = utilisateur. `contexte` : `request_id`, `operation`, `repository_id`, `environment`, `status`, `duration_ms`, et en cas d'échec `error_code` et `reason`. Jamais de chemin, de commande, d'argument, de sortie ni de contenu du dépôt.

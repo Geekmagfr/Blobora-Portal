@@ -586,6 +586,22 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-44.6 | `composer test`, `composer analyse`, aide (`ContenuAideTest`) verts | AUTO |
 | CORE-44.7 | VPS : une personne invitée choisit son mot de passe sans que l'administrateur le connaisse — validé par Eric le 10/12/2026 | VPS |
 
+## GIT-01 — Module Gestion Git : adaptateur Portal en lecture seule
+
+| # | Critère | Vérif. |
+|---|---|---|
+| GIT-01.1 | Le module n'est pas chargé en production et l'est en recette (`testLeModuleNEstPasChargeEnProduction`, tests noyau ADR 0045) | AUTO |
+| GIT-01.2 | Dépôts listés exclusivement depuis la configuration serveur ; liste, état, branches, historique et résumé des modifications bornés et fonctionnels (`ConsultationGitTest`, `testLAdministrateurConsulteChaqueVueDuDepot`) | AUTO |
+| GIT-01.3 | Permission refusée (Contributeur, Gestionnaire, appel direct du service sans permission) : 403 et aucun lancement de Git ; refus journalisés (`testSansPermissionAucunProcessusGitNeDemarre`) | AUTO |
+| GIT-01.4 | Identifiants inconnus ou mal formés, chemins hors racine et liens symboliques refusés sans lancer Git (`testUnDepotInconnuOuMalFormeNeLancePasGit`, `ConfigurationGitTest`) | AUTO |
+| GIT-01.5 | Aucun shell ; arguments en table blanche ; délai, sorties et environnement bornés ; configuration piégée du dépôt neutralisée (`ExecuteurProcessusTest`, `ConsultationGitTest`) | AUTO |
+| GIT-01.6 | Noms de branches, de fichiers, auteurs et messages hostiles échappés ; ni chemin absolu ni adresse électronique dans les pages (`testLAdministrateurConsulteChaqueVueDuDepot`) | AUTO |
+| GIT-01.7 | Chaque consultation journalisée (acteur, identifiant de requête, opération, dépôt, environnement, résultat, durée), sans chemin ni contenu (`testChaqueConsultationEstJournaliseeSansChemin`) | AUTO |
+| GIT-01.8 | Verrou par dépôt : lectures simultanées sans attente, écriture exclusive, attente bornée puis `OPERATION_TIMEOUT` / `repository_locked` sans lancer Git (`VerrouDepotTest`, `testUnDepotVerrouilleEnEcritureFaitAttendrePuisRenoncer`) | AUTO |
+| GIT-01.9 | Configuration absente : pages affichées sans erreur serveur, raison donnée par le diagnostic (`testUneConfigurationAbsenteEstSignaleeSansErreurServeur`) | AUTO |
+| GIT-01.10 | `composer test`, `composer analyse`, `composer cs`, aide (`ContenuAideTest`) verts | AUTO |
+| GIT-01.11 | Relecture de l'interface et du parcours sur un portail hors production | VPS |
+
 ## CORE-63 — Nouvelle clé de signature du catalogue
 
 | # | Critère | Vérif. |

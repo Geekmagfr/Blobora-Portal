@@ -1,8 +1,8 @@
-# GIT-01A — Socle sécurisé du module Gestion Git
+# Module Gestion Git — documentation d'exploitation
 
 ## État
 
-GIT-01A a posé le socle (configuration, résolution des dépôts). GIT-01B ajoute l'exécuteur Git sans shell et les opérations de lecture (service `ConsultationGit`, détail dans `modules/git/SPECIFICATION.md` §8). Aucune page n'est encore exposée : l'interface, la vérification des permissions, le journal et les verrous arrivent avec GIT-01C.
+GIT-01 est livrée (module 0.3.0) : consultation en lecture seule des dépôts déclarés, depuis l'espace **Gestion Git** (pages Dépôts et Diagnostic), réservée aux administrateurs. Le service `AccesGit` vérifie la permission, pose le verrou du dépôt et journalise chaque consultation ; détail dans `modules/git/SPECIFICATION.md` §8 et §9.
 
 ## Environnement autorisé
 
@@ -68,3 +68,15 @@ Les chemins réels et détails de configuration ne doivent pas être renvoyés �
 `tests/Unit/Modules/Git/ConfigurationGitTest.php` vérifie la configuration valide, l'identifiant inconnu, la sortie de racine, les liens symboliques, les dépôts non Git, le binaire non exécutable et les limites invalides.
 
 `tests/Unit/Modules/Git/` couvre aussi l'analyse des sorties Git, la validation des requêtes et les bornes de l'exécuteur (délai, plafond de sortie, entrée fermée, arguments sans shell, environnement sans héritage). `tests/Integration/Git/ConsultationGitTest.php` exécute les cinq opérations sur de vrais dépôts temporaires, dont un dépôt piégé (fsmonitor, pager, diff externe, hook) : aucun programme ne doit être lancé.
+
+`tests/Unit/Modules/Git/VerrouDepotTest.php` vérifie le verrou par dépôt ; `tests/Integration/Git/InterfaceGitTest.php` parcourt les pages avec un binaire Git témoin (permissions refusées sans lancement de Git, données hostiles échappées, journal sans chemin, dépôt verrouillé, configuration absente, module absent en production).
+
+## Mise en service
+
+1. Créer le fichier de configuration (exemple ci-dessus), propriété de root, en `0640` ou `0600`, lisible par le compte PHP, hors de la racine Web.
+2. Déclarer la variable `BLOBORA_GIT_CONFIG` pour PHP : `SetEnv BLOBORA_GIT_CONFIG /etc/blobora/git.php` dans le VirtualHost Apache, ou `env[BLOBORA_GIT_CONFIG]` dans le pool PHP-FPM ; redémarrer le service.
+3. Vérifier que le portail déclare un environnement hors production (`environnement.nom` dans `var/config.php`) : en production, le module n'est pas chargé.
+4. Activer le module, puis ouvrir **Gestion Git → Diagnostic** : la configuration doit être valide et chaque dépôt **Disponible**.
+
+Le dossier `var/git/verrous/` est créé au premier accès (droits 0700). Les consultations apparaissent au journal sous le type `git.depot`.
+

@@ -4,13 +4,16 @@ resume: Périmètre actuel, disponibilité et précautions du module Git.
 ordre: 95
 role_min: admin
 routes: []
+voir_aussi: [git.consulter-depots, git.diagnostic]
 mots_cles: [module, git, dépôt, administration, présentation]
 ---
-Le module **Gestion Git** prépare les opérations d'administration des dépôts du projet Blobora.
+Le module **Gestion Git** permet aux administrateurs de consulter les dépôts Git présents sur le serveur du portail.
 
 ## État actuel
 
-Le socle de sécurité, la configuration et les opérations de consultation (état d'un dépôt, branches, historique, résumé des modifications) sont prêts côté serveur. **Aucune page n'est encore proposée dans l'interface** : elle arrivera dans la tâche suivante.
+La consultation est en **lecture seule** : état d'un dépôt, branches, historique et résumé des modifications (voir « Consulter un dépôt Git »). Une page **Diagnostic** vérifie la configuration. Aucune opération ne modifie un dépôt ni ne contacte un dépôt distant : ces opérations arriveront plus tard, avec leurs propres confirmations.
+
+Seuls les administrateurs ont accès au module. Chaque consultation est inscrite au journal.
 
 Le module ne fonctionne que dans les environnements de développement, de qualification, de recette et de préproduction. Il est volontairement indisponible en production.
 

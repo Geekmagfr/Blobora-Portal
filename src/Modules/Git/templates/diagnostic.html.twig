@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('git.diagnostic.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/git"><span aria-hidden="true">←</span> {{ t('git.depot.retour') }}</a></p>
+<h1>{{ t('git.diagnostic.titre') }}</h1>
+<p>{{ t('git.diagnostic.introduction') }}</p>
+<h2>{{ t('git.diagnostic.configuration') }}</h2>
+{% if configuration %}
+    <div class="alerte alerte--alerte" role="alert"><p>{{ configuration }}</p><p>{{ t('git.diagnostic.configuration_aide') }}</p></div>
+{% elseif reponse.error %}
+    {% include '@git/_erreur.html.twig' %}
+{% else %}
+    <p class="alerte alerte--succes" role="status">{{ t('git.diagnostic.configuration_valide') }}</p>
+    <h2>{{ t('git.diagnostic.depots') }}</h2>
+    {% if reponse.result.repositories is empty %}<p class="note">{{ t('git.liste.vide') }}</p>{% else %}
+    <table class="tableau">
+        <caption class="visuellement-cache">{{ t('git.diagnostic.depots') }}</caption>
+        <thead><tr><th scope="col">{{ t('git.liste.depot') }}</th><th scope="col">{{ t('git.liste.etat') }}</th><th scope="col">{{ t('git.diagnostic.code') }}</th></tr></thead>
+        <tbody>
+            {% for depot in reponse.result.repositories %}
+                <tr>
+                    <th scope="row">{{ depot.repository_id }}</th>
+                    <td>{{ depot.available ? t('git.liste.disponible') : t('git.liste.indisponible') }}</td>
+                    <td>{% if depot.error_code %}<code>{{ depot.error_code }}</code>{% else %}—{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+{% endif %}
+{% endblock %}

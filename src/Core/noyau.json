@@ -1,6 +1,6 @@
 {
     "id": "core",
-    "version": "1.35.0",
+    "version": "1.36.0",
     "nom": "core.module.nom",
     "description": "core.module.description",
     "icone": "icone.svg",
