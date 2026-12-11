@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Git\Infrastructure;
 
+use Blobora\Modules\Git\Domain\CodeErreurGit;
+use Blobora\Modules\Git\Domain\ErreurGit;
+
 /** Résout uniquement les identifiants déclarés dans la configuration de confiance. */
 final class DepotAutorise
 {
@@ -15,32 +18,32 @@ final class DepotAutorise
      * Retourne le chemin canonique d'un dépôt Git explicitement déclaré.
      *
      * @throws \InvalidArgumentException pour tout identifiant inconnu
-     * @throws \RuntimeException si le dépôt a changé depuis le chargement de la configuration
+     * @throws ErreurGit si le dépôt a changé depuis le chargement de la configuration (code du contrat)
      */
     public function resoudre(string $id): string
     {
         $cheminConfigure = $this->configuration->cheminDepot($id);
         if (is_link($cheminConfigure)) {
-            throw new \RuntimeException('Le dépôt configuré n’est plus accessible de manière sûre.');
+            throw new ErreurGit(CodeErreurGit::LienSymboliqueRefuse);
         }
         $chemin = realpath($cheminConfigure);
         if (false === $chemin || !is_dir($chemin)) {
-            throw new \RuntimeException('Le dépôt configuré n’est plus accessible.');
+            throw new ErreurGit(CodeErreurGit::DepotNonGit);
         }
         foreach ($this->configuration->racinesAutorisees() as $racine) {
             if ($chemin === $racine || str_starts_with($chemin, rtrim($racine, '/').'/')) {
                 if (self::contientLienDepuis($chemin, $racine)) {
-                    throw new \RuntimeException('Le dépôt configuré contient un lien symbolique sous une racine autorisée.');
+                    throw new ErreurGit(CodeErreurGit::LienSymboliqueRefuse);
                 }
                 if (!is_dir($chemin.'/.git') || is_link($chemin.'/.git')) {
-                    throw new \RuntimeException('Le chemin déclaré ne correspond pas à un dépôt Git standard.');
+                    throw new ErreurGit(CodeErreurGit::DepotNonGit);
                 }
 
                 return $chemin;
             }
         }
 
-        throw new \RuntimeException('Le dépôt configuré sort des racines autorisées.');
+        throw new ErreurGit(CodeErreurGit::CheminNonAutorise);
     }
 
     private static function contientLienDepuis(string $chemin, string $racine): bool
