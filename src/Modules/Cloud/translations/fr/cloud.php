@@ -49,4 +49,18 @@ return [
         'aucune_source' => 'Aucune source connectée',
         'note_mode' => 'Maquette Cloud. Aucune connexion directe au véhicule.',
     ],
+    'simulateur' => [
+        'titre' => 'Simulateur en ligne',
+        'description' => 'Pilotez un tableau de bord synthétique depuis un autre appareil connecté au même compte Portal.',
+        'creer' => 'Créer une session',
+        'liens' => 'Ouvrez ces liens dans deux appareils connectés au même compte Portal :',
+        'controle' => 'Contrôle du simulateur',
+        'autoradio' => 'Mode Autoradio',
+        'surtitre' => 'Démonstration multi-appareils',
+        'note_synthetique' => 'Toutes les valeurs sont synthétiques. Aucune connexion au véhicule.',
+        'connecte' => 'Synchronisation de la session…',
+        'regime' => 'Régime moteur',
+        'reinitialiser' => 'Réinitialiser la simulation',
+        'origine' => 'Origine des données',
+    ],
 ];
