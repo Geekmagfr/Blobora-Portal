@@ -41,3 +41,15 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 - [ ] Les responsabilités du noyau, de la boutique et du Desktop sont séparées ; les états calculés et les capacités sont définis (DOC)
 - [ ] Sécurité, migration, tests, critères d'acceptation et découpage futur couvrent l'intégralité d'ID-34 (DOC)
 - [ ] Eric valide explicitement la spécification avant toute implémentation (DOC)
+
+
+## CLD-13 — Sous-navigation et maquette Auto Cloud alignée · ◐
+Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.
+
+**Fini quand**
+- [ ] L’espace Cloud propose Vue d’ensemble, Mode Autoradio, Simulateur et Paramètres Cloud sans ajouter une arborescence au menu global Portal.
+- [ ] Mode Autoradio ouvre le prototype Automotive versionné ; l’ancien écran vert est préservé dans une archive.
+- [ ] Le Mode Autoradio d’une session simulateur utilise ce même prototype et reçoit les snapshots synthétiques par message de même origine ; les commandes restent dans l’API authentifiée/CSRF.
+- [ ] Paramètres Cloud expose les catégories Launcher/Companion attendues et marque clairement les fonctions non livrées.
+- [ ] La provenance, la synchronisation Automotive → Portal et la dépendance à FEATURE_CHECKLIST.md sont documentées.
+- [ ] CI PHP et rendu navigateur local réussis ; aucun test matériel revendiqué.
