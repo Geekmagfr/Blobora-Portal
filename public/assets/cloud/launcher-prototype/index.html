@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Prototype Launcher — Blobora Automotive</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7fafb;
+      --muted: #c1ccd3;
+      --line: rgb(255 255 255 / 22%);
+      --glass: rgb(14 26 39 / 76%);
+      --glass-strong: rgb(10 19 30 / 90%);
+      --accent: #55c8fa;
+      --scale: 1;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: calc(16px * var(--scale));
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background:
+        radial-gradient(ellipse at 60% 40%, rgb(78 114 142 / 70%), transparent 50%),
+        linear-gradient(130deg, #10243a 0%, #30495c 47%, #111a26 100%);
+      overflow: hidden;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .system-bar { position: absolute; z-index: 3; top: 0; right: 0; display: flex; gap: 16px; padding: 8px 18px; color: #eef7ff; font-size: .78rem; }
+    .shell { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 14px; height: 100dvh; padding: 14px; }
+    .rail, .hero, .dock-card { border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 16px 40px rgb(0 0 0 / 22%); }
+    .rail { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 10px; border-radius: 30px; }
+    .clock-mini { width: 100%; text-align: center; font-size: 1.15rem; font-weight: 750; }
+    .wifi { font-size: .9rem; color: #c5eaff; }
+    .rail-spacer { flex: 1; }
+    .rail-button { display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid rgb(255 255 255 / 17%); border-radius: 19px; background: rgb(255 255 255 / 12%); font-size: 1.35rem; cursor: pointer; }
+    .rail-button.active { background: linear-gradient(145deg, #5ed1ff, #168fda); box-shadow: 0 8px 20px rgb(23 169 231 / 32%); }
+    .rail-button.apps { border-radius: 50%; }
+    .screen { display: grid; grid-template-rows: minmax(0, 1fr) 120px; gap: 14px; min-width: 0; min-height: 0; }
+    .hero { position: relative; overflow: hidden; min-height: 0; border-radius: 30px; padding: 22px 26px; }
+    .hero::before { content: ""; position: absolute; inset: 30% 4% 0; background: radial-gradient(ellipse, rgb(8 14 21 / 10%), rgb(5 10 16 / 58%)); pointer-events: none; }
+    .hero-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .vehicle-name { margin: 0; font-size: clamp(1.7rem, 3vw, 2.7rem); line-height: 1.05; letter-spacing: -.04em; }
+    .vehicle-caption { margin: 7px 0 0; color: var(--muted); font-size: .88rem; }
+    .head-actions { display: flex; gap: 10px; }
+    .pill { min-height: 46px; padding: 0 18px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 999px; background: rgb(255 255 255 / 12%); cursor: pointer; }
+    .pill:hover, .rail-button:hover, .dock-action:hover { background-color: rgb(255 255 255 / 23%); }
+    .car-stage { position: absolute; inset: 90px 6% 10px; display: grid; place-items: center; }
+    .pedestal { position: absolute; bottom: 3%; width: min(88%, 960px); height: 22%; border-radius: 50%; background: linear-gradient(#6f7678, #202326); border: 3px solid rgb(255 255 255 / 65%); box-shadow: 0 20px 34px rgb(0 0 0 / 44%); transform: perspective(650px) rotateX(58deg); }
+    .car-illustration { position: relative; z-index: 1; width: min(90%, 1000px); max-height: 88%; filter: drop-shadow(0 28px 25px rgb(0 0 0 / 52%)); }
+    .simulator-status { position: absolute; z-index: 4; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 18px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--glass-strong); box-shadow: 0 14px 28px rgb(0 0 0 / 30%); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .simulator-status[hidden] { display: none; }
+    .simulator-status__value { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 4px; min-width: 88px; }
+    .simulator-status__value strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .simulator-status__value span { color: var(--muted); font-size: .75rem; }
+    .simulator-status__source { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    .maintenance { position: absolute; z-index: 2; left: 18%; bottom: 8%; display: flex; align-items: center; gap: 12px; max-width: 270px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--glass-strong); box-shadow: 0 14px 28px rgb(0 0 0 / 30%); }
+    .maintenance-icon { font-size: 1.4rem; }
+    .maintenance strong, .maintenance span { display: block; }
+    .maintenance span { color: var(--muted); font-size: .85rem; }
+    .dock { display: grid; grid-template-columns: minmax(175px, .75fr) minmax(300px, 1.6fr) minmax(230px, .9fr); gap: 12px; min-width: 0; }
+    .dock-card { display: flex; align-items: center; min-width: 0; padding: 14px 18px; border-radius: 26px; }
+    .time-card { display: block; align-content: center; font-size: clamp(1.8rem, 3vw, 3rem); font-variant-numeric: tabular-nums; font-weight: 650; }
+    .time-card small { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; font-weight: 500; }
+    .media-card { gap: 14px; }
+    .media-cover { display: grid; place-items: center; width: 68px; height: 68px; flex: 0 0 68px; border-radius: 15px; background: linear-gradient(145deg, #ef54ad, #7a4dff); font-size: 1.8rem; }
+    .media-copy { min-width: 0; flex: 1; }
+    .media-copy strong { display: block; font-size: 1.08rem; }
+    .media-copy span { display: block; overflow: hidden; margin-top: 4px; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+    .transport { display: flex; gap: 7px; }
+    .transport button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+    .transport .play { width: 54px; height: 54px; background: rgb(255 255 255 / 17%); font-size: 1.2rem; }
+    .quick-card { justify-content: space-around; gap: 8px; }
+    .dock-action { display: grid; place-items: center; width: 60px; height: 60px; border: 0; border-radius: 18px; background: #fa931f; font-size: 1.35rem; cursor: pointer; }
+    .dock-action:nth-child(2) { background: #9c4df1; }
+    .dock-action:nth-child(3) { background: #9caf00; }
+    .dock-action:nth-child(4) { background: #73777f; }
+    .demo-badge { position: absolute; z-index: 2; right: 18px; bottom: 16px; color: rgb(255 255 255 / 70%); font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; }
+    .drawer-backdrop { position: fixed; z-index: 5; inset: 0; background: rgb(2 8 15 / 52%); }
+    .drawer-backdrop[hidden], .drawer[hidden] { display: none; }
+    .drawer { position: fixed; z-index: 6; top: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; width: min(530px, calc(100vw - 120px)); padding: 24px; overflow: auto; border: 1px solid var(--line); border-radius: 28px; background: var(--glass-strong); backdrop-filter: blur(28px); box-shadow: 0 25px 70px rgb(0 0 0 / 55%); }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .drawer-head h2 { margin: 0; font-size: 1.45rem; }
+    .close-button { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; }
+    .drawer-intro { margin: 0 0 18px; color: var(--muted); line-height: 1.45; }
+    .setting { padding: 16px 0; border-top: 1px solid var(--line); }
+    .setting label, .setting legend { display: block; margin-bottom: 10px; font-size: .92rem; font-weight: 650; }
+    .setting input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choice { min-height: 42px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 13px; background: rgb(255 255 255 / 8%); cursor: pointer; }
+    .choice[aria-pressed="true"] { border-color: var(--accent); background: rgb(85 200 250 / 20%); }
+    .app-grid { display: grid; grid-template-rows: repeat(var(--app-rows, 3), minmax(82px, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(85px, 1fr); gap: 10px; min-height: 280px; overflow-x: auto; padding: 3px 2px 14px; }
+    .app-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 82px; padding: 9px; border: 1px solid var(--line); border-radius: 18px; background: rgb(255 255 255 / 9%); text-align: center; }
+    .app-tile .icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(145deg, #4dbcf0, #1d5ac4); font-size: 1.5rem; }
+    .app-tile:nth-child(3n) .icon { background: linear-gradient(145deg, #f8a635, #de4c18); }
+    .app-tile:nth-child(3n + 1) .icon { background: linear-gradient(145deg, #b451ef, #6c36cb); }
+    .layout-apps .hero { padding-bottom: 270px; }
+    .layout-apps .car-stage { bottom: 230px; }
+    .home-apps { position: absolute; z-index: 2; right: 24px; bottom: 24px; left: 24px; display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .home-apps button { min-height: 54px; border: 1px solid var(--line); border-radius: 14px; background: var(--glass-strong); cursor: pointer; }
+    .layout-apps .home-apps { display: grid; }
+    .layout-apps .dock { grid-template-columns: 1fr 1fr 1fr; }
+    .compact .shell { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 8px; }
+    .compact .rail { padding: 12px 4px; border-radius: 22px; }
+    .compact .rail-button { width: 46px; height: 46px; border-radius: 15px; }
+    .compact .screen { grid-template-rows: minmax(0, 1fr) 90px; gap: 8px; }
+    .compact .hero { padding: 16px; border-radius: 22px; }
+    .compact .dock { grid-template-columns: minmax(115px, .7fr) minmax(180px, 1.4fr) minmax(150px, .8fr); gap: 7px; }
+    .compact .dock-card { padding: 8px; border-radius: 18px; }
+    .compact .media-cover { width: 48px; height: 48px; flex-basis: 48px; }
+    .compact .dock-action { width: 42px; height: 42px; border-radius: 13px; }
+    .compact .transport button { width: 32px; height: 36px; }
+    .compact .transport .play { width: 42px; height: 42px; }
+    .no-glass .rail, .no-glass .hero, .no-glass .dock-card, .no-glass .drawer { backdrop-filter: none; -webkit-backdrop-filter: none; background: #172635; }
+    .no-system .system-bar { display: none; }
+    .theme-light { color-scheme: light; --ink: #172633; --muted: #506575; --line: rgb(14 31 45 / 22%); --glass: rgb(248 251 252 / 78%); --glass-strong: rgb(249 252 253 / 96%); }
+    body.theme-light { background: radial-gradient(ellipse at 60% 40%, #d2e4ec, transparent 52%), linear-gradient(130deg, #dceaf0, #839bab 60%, #506576); }
+    .theme-light .system-bar { color: #1a2e3b; }
+    .theme-light .pill, .theme-light .rail-button, .theme-light .choice, .theme-light .app-tile { background-color: rgb(30 55 70 / 9%); }
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 66px minmax(0,1fr); gap: 8px; padding: 8px; }
+      .rail { gap: 8px; padding: 12px 5px; border-radius: 22px; }
+      .rail-button { width: 46px; height: 46px; border-radius: 15px; }
+      .screen { grid-template-rows: minmax(0,1fr) 90px; gap: 8px; }
+      .hero { padding: 16px; border-radius: 22px; }
+      .dock { grid-template-columns: minmax(105px,.7fr) minmax(160px,1.3fr) minmax(125px,.8fr); gap: 7px; }
+      .dock-card { padding: 8px; border-radius: 18px; }
+      .media-cover { width: 48px; height: 48px; flex-basis: 48px; }
+      .dock-action { width: 42px; height: 42px; border-radius: 13px; }
+      .transport button { width: 32px; height: 36px; }
+      .transport .play { width: 42px; height: 42px; }
+      .maintenance { left: 10%; bottom: 6%; }
+    }
+    @media (max-width: 700px) {
+      body { overflow: auto; }
+      .shell { min-height: 100dvh; height: auto; grid-template-columns: 1fr; grid-template-rows: 64px minmax(640px,1fr); }
+      .rail { flex-direction: row; justify-content: flex-start; overflow-x: auto; }
+      .clock-mini, .wifi, .rail-spacer { display: none; }
+      .screen { grid-template-rows: minmax(420px,1fr) auto; }
+      .head-actions .pill { min-height: 40px; padding: 0 10px; font-size: .78rem; }
+      .dock { grid-template-columns: 1fr 1.4fr; grid-template-rows: 76px 76px; }
+      .quick-card { grid-column: 1 / -1; }
+      .time-card { font-size: 1.7rem; }
+      .maintenance { left: 16px; bottom: 16px; }
+      .car-stage { inset: 105px 0 48px; }
+      .car-illustration { width: 96%; }
+      .drawer { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; }
+      .system-bar { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="system-bar" aria-label="État système simulé"><span>21:00</span><span>◉ Wi-Fi</span><span>▰ 82 %</span></div>
+  <div class="shell">
+    <nav class="rail" aria-label="Navigation Launcher">
+      <div class="clock-mini">21:00</div><div class="wifi" aria-hidden="true">◉</div>
+      <button class="rail-button" aria-label="Musique" title="Musique">♫</button>
+      <button class="rail-button active" aria-label="Bibliothèque d’applications" title="Bibliothèque" data-open="apps">▦</button>
+      <button class="rail-button" aria-label="Photos" title="Photos">▣</button>
+      <button class="rail-button" aria-label="Luminosité" title="Luminosité">☼</button>
+      <div class="rail-spacer"></div>
+      <button class="rail-button apps" aria-label="Disposition et affichage" title="Disposition" data-open="layout">⠿</button>
+    </nav>
+
+    <main class="screen" id="home">
+      <section class="hero" aria-labelledby="vehicle-name">
+        <header class="hero-head">
+          <div><h1 class="vehicle-name" id="vehicle-name">307 SW</h1><p class="vehicle-caption">Pack sélectionné · Peugeot · 2004</p></div>
+          <div class="head-actions">
+            <button class="pill" data-open="layout">✎ &nbsp;Personnaliser</button>
+            <button class="pill" data-open="vehicle">♧ &nbsp;Véhicule</button>
+          </div>
+        </header>
+        <div class="car-stage" aria-hidden="true">
+          <div class="pedestal"></div>
+          <svg class="car-illustration" viewBox="0 0 900 440" role="img" aria-label="Illustration générique de break, visuel provisoire">
+            <defs>
+              <linearGradient id="body" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#f5f6f4"/><stop offset=".42" stop-color="#9ba5a8"/><stop offset=".75" stop-color="#657176"/><stop offset="1" stop-color="#d7dddc"/></linearGradient>
+              <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#15212a"/><stop offset="1" stop-color="#4d6574"/></linearGradient>
+              <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#68777d" stop-opacity=".45"/></linearGradient>
+            </defs>
+            <ellipse cx="453" cy="371" rx="330" ry="28" fill="#000" opacity=".38"/>
+            <path d="M113 293 153 240q19-22 61-31l126-31 80-103q15-18 45-18h153q29 1 50 24l80 95 52 24q23 10 31 35l12 51-18 24-37 5H142l-31-12z" fill="url(#body)" stroke="#d8e0df" stroke-width="5"/>
+            <path d="m347 177 72-91q12-14 40-14h132q26 0 43 20l64 81z" fill="url(#glass)" stroke="#d6dddc" stroke-width="8"/>
+            <path d="m430 83-71 95h112V71h-1q-25 0-40 12zm56-12v107h104V71z" fill="url(#roof)" opacity=".35"/>
+            <path d="m659 75 68 98h-91V71h2q12 0 21 4z" fill="url(#glass)" stroke="#d6dddc" stroke-width="7"/>
+            <path d="M159 240h563M482 70v107M607 72v104" stroke="#d0d7d6" stroke-width="7" opacity=".8"/>
+            <path d="m122 271 80-7-10 34-88 5 18-32zM757 255l63 11 8 30-58-4z" fill="#f2f0dc" stroke="#cfd8d7" stroke-width="5"/>
+            <path d="M151 311h615" stroke="#37444a" stroke-width="15" stroke-linecap="round"/>
+            <path d="M116 298h72v21h-72zM770 294h52v23h-52z" fill="#212a2d"/>
+            <circle cx="258" cy="321" r="58" fill="#161a1c" stroke="#70787b" stroke-width="8"/><circle cx="258" cy="321" r="31" fill="#c4cbcc"/><circle cx="258" cy="321" r="12" fill="#5b666a"/>
+            <circle cx="670" cy="321" r="58" fill="#161a1c" stroke="#70787b" stroke-width="8"/><circle cx="670" cy="321" r="31" fill="#c4cbcc"/><circle cx="670" cy="321" r="12" fill="#5b666a"/>
+            <path d="m348 180-15 93M735 194l-16 70" stroke="#647075" stroke-width="5"/>
+            <path d="M514 287h47" stroke="#3d494e" stroke-width="8" stroke-linecap="round"/><path d="M397 287h30" stroke="#3d494e" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="home-apps" aria-label="Aperçu des applications prioritaires"><button>♫ &nbsp;Musique</button><button>⌖ &nbsp;Navigation</button><button>◉ &nbsp;Radio</button><button>▤ &nbsp;Diagnostic</button></div>
+        <div class="maintenance"><span class="maintenance-icon" aria-hidden="true">🔧</span><div><strong>Entretien</strong><span>À renseigner</span></div></div>
+        <section class="simulator-status" data-simulator-status hidden aria-label="Données du simulateur"><div class="simulator-status__value"><strong data-simulator-speed>—</strong><span>km/h</span></div><div class="simulator-status__value"><strong data-simulator-rpm>—</strong><span>tr/min</span></div><span class="simulator-status__source" data-simulator-origin></span></section>
+        <span class="demo-badge">Prototype · véhicule illustratif</span>
+      </section>
+
+      <section class="dock" aria-label="Widgets de l’accueil">
+        <div class="dock-card time-card"><time>21:00</time><small>Vendredi · mode nuit</small></div>
+        <div class="dock-card media-card"><div class="media-cover" aria-hidden="true">♫</div><div class="media-copy"><strong>Aucune lecture</strong><span>Touchez une source pour choisir</span></div><div class="transport" aria-label="Commandes média simulées"><button aria-label="Précédent">◀◀</button><button class="play" aria-label="Lecture">▶</button><button aria-label="Suivant">▶▶</button></div></div>
+        <div class="dock-card quick-card" aria-label="Raccourcis"><button class="dock-action" aria-label="Radio">◉</button><button class="dock-action" aria-label="Égaliseur">☷</button><button class="dock-action" aria-label="Véhicule" data-open="vehicle">♧</button><button class="dock-action" aria-label="Luminosité">☼</button></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="apps" role="dialog" aria-modal="true" aria-labelledby="apps-title" hidden>
+    <div class="drawer-head"><h2 id="apps-title">Bibliothèque d’applications</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <p class="drawer-intro">Aperçu de navigation uniquement. Ces tuiles sont fictives et ne lancent aucune application installée.</p>
+    <div class="setting"><label for="row-count">Nombre de lignes <output id="row-value">3</output></label><input id="row-count" type="range" min="2" max="5" value="3"></div>
+    <div class="app-grid" aria-label="Exemples d’applications">
+      <div class="app-tile"><span class="icon">♫</span><span>Musique</span></div><div class="app-tile"><span class="icon">⌖</span><span>Navigation</span></div><div class="app-tile"><span class="icon">◉</span><span>Radio</span></div><div class="app-tile"><span class="icon">▣</span><span>Photos</span></div><div class="app-tile"><span class="icon">☼</span><span>Éclairage</span></div><div class="app-tile"><span class="icon">♧</span><span>Véhicule</span></div><div class="app-tile"><span class="icon">⚙</span><span>Réglages</span></div><div class="app-tile"><span class="icon">▤</span><span>Diagnostic</span></div><div class="app-tile"><span class="icon">◌</span><span>Bluetooth</span></div><div class="app-tile"><span class="icon">▧</span><span>Fichiers</span></div>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="layout" role="dialog" aria-modal="true" aria-labelledby="layout-title" hidden>
+    <div class="drawer-head"><h2 id="layout-title">Personnaliser l’accueil</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <p class="drawer-intro">Choisissez une disposition et vérifiez le rendu dans cette maquette locale.</p>
+    <fieldset class="setting"><legend>Disposition</legend><div class="choices"><button class="choice" data-layout-choice="showcase" aria-pressed="true">Véhicule au centre</button><button class="choice" data-layout-choice="apps" aria-pressed="false">Apps prioritaires</button><button class="choice" data-layout-choice="compact" aria-pressed="false">Compact</button></div></fieldset>
+    <div class="setting"><label for="scale-range">Taille de l’interface <output id="scale-value">100 %</output></label><input id="scale-range" type="range" min="85" max="115" value="100"></div>
+    <div class="setting"><label><input id="glass-toggle" type="checkbox" checked> Effet verre</label><label><input id="system-toggle" type="checkbox" checked> Afficher la barre système simulée</label></div>
+    <div class="setting"><label for="theme-choice">Thème</label><div class="choices"><button class="choice" data-theme-choice="dark" aria-pressed="true">Sombre</button><button class="choice" data-theme-choice="light" aria-pressed="false">Clair</button></div><p class="drawer-intro">Le mode automatique selon soleil/phares est suivi dans les réglages Android du Launcher ; cette maquette montre les variantes visuelles.</p></div>
+  </aside>
+
+  <aside class="drawer" id="vehicle" role="dialog" aria-modal="true" aria-labelledby="vehicle-title" hidden>
+    <div class="drawer-head"><h2 id="vehicle-title">Véhicule sélectionné</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <p class="drawer-intro">Peugeot 307 SW · 2004. Identité de démonstration issue d’un exemple de pack, pas d’une détection réelle.</p>
+    <div class="setting"><label>Marque affichée</label><div class="choices"><button class="choice" aria-pressed="true">Déclarée par le pack</button><button class="choice" aria-pressed="false">Choix manuel</button></div></div>
+    <div class="setting"><label for="pack-file">Charger un exemple JSON</label><input id="pack-file" type="file" accept="application/json,.json"><p class="drawer-intro" id="pack-state">Aucun fichier lu ; le contenu ne quitte pas cet appareil.</p></div>
+  </aside>
+
+  <script>
+    const body = document.body;
+    const backdrop = document.querySelector('.drawer-backdrop');
+    let activeDrawer = null;
+    const closeDrawer = () => {
+      if (!activeDrawer) return;
+      activeDrawer.hidden = true;
+      backdrop.hidden = true;
+      activeDrawer = null;
+    };
+    document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => {
+      closeDrawer();
+      activeDrawer = document.getElementById(button.dataset.open);
+      activeDrawer.hidden = false;
+      backdrop.hidden = false;
+      activeDrawer.querySelector('.close-button').focus();
+    }));
+    document.querySelectorAll('.close-button').forEach(button => button.addEventListener('click', closeDrawer));
+    backdrop.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDrawer(); });
+
+    const rows = document.getElementById('row-count');
+    rows.addEventListener('input', () => {
+      document.querySelector('.app-grid').style.setProperty('--app-rows', rows.value);
+      document.getElementById('row-value').value = rows.value;
+      document.getElementById('row-value').textContent = rows.value;
+    });
+    document.getElementById('scale-range').addEventListener('input', event => {
+      document.documentElement.style.setProperty('--scale', event.target.value / 100);
+      document.getElementById('scale-value').value = `${event.target.value} %`;
+      document.getElementById('scale-value').textContent = `${event.target.value} %`;
+    });
+    document.getElementById('glass-toggle').addEventListener('change', event => body.classList.toggle('no-glass', !event.target.checked));
+    document.getElementById('system-toggle').addEventListener('change', event => body.classList.toggle('no-system', !event.target.checked));
+    document.querySelectorAll('[data-layout-choice]').forEach(button => button.addEventListener('click', () => {
+      body.classList.remove('layout-apps', 'compact');
+      if (button.dataset.layoutChoice === 'apps') body.classList.add('layout-apps');
+      if (button.dataset.layoutChoice === 'compact') body.classList.add('compact');
+      document.querySelectorAll('[data-layout-choice]').forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+    }));
+    document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
+      body.classList.toggle('theme-light', button.dataset.themeChoice === 'light');
+      document.querySelectorAll('[data-theme-choice]').forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+    }));
+    document.getElementById('pack-file').addEventListener('change', event => {
+      const file = event.target.files?.[0];
+      document.getElementById('pack-state').textContent = file ? `${file.name} sélectionné pour cette maquette ; aucun schéma n’est appliqué.` : 'Aucun fichier lu ; le contenu ne quitte pas cet appareil.';
+    window.addEventListener('message', event => {
+      if (event.origin !== window.location.origin || event.source !== window.parent || !event.data || event.data.type !== 'blobora.simulator.snapshot.v1') return;
+      const snapshot = event.data;
+      if (snapshot.protocolVersion !== 1 || typeof snapshot.sessionId !== 'string' || !Number.isInteger(snapshot.revision) || !snapshot.state || snapshot.state.origin !== 'SIMULATED') return;
+      if (!Number.isFinite(snapshot.state.speedKph) || !Number.isFinite(snapshot.state.rpm)) return;
+      document.querySelector('[data-simulator-speed]').textContent = String(snapshot.state.speedKph);
+      document.querySelector('[data-simulator-rpm]').textContent = String(snapshot.state.rpm);
+      document.querySelector('[data-simulator-origin]').textContent = snapshot.state.origin;
+      document.querySelector('[data-simulator-status]').hidden = false;
+    });
+    });
+  </script>
+</body>
+</html>
