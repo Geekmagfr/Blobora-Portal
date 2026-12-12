@@ -40,9 +40,26 @@
     const stateUrl = page.dataset.stateUrl || '';
     const commandUrl = page.dataset.commandUrl || '';
     const csrf = page.dataset.csrf || '';
-    let revision = 0;
+    let revision = Number(page.dataset.initialRevision || 0);
+    let derniereSnapshot = null;
+    const frame = page.querySelector('[data-sim-frame]');
     let stopped = false;
     let retryDelay = 1000;
+
+    const diffuser = snapshot => {
+        derniereSnapshot = snapshot;
+        if (mode === 'autoradio' && frame instanceof HTMLIFrameElement && frame.contentWindow) {
+            frame.contentWindow.postMessage({
+                type: 'blobora.simulator.snapshot.v1',
+                protocolVersion: 1,
+                sessionId,
+                revision: snapshot.revision,
+                state: snapshot.state,
+            }, window.location.origin);
+        }
+    };
+
+    frame?.addEventListener('load', () => { if (derniereSnapshot) diffuser(derniereSnapshot); });
 
     const afficher = snapshot => {
         revision = snapshot.revision;
@@ -60,7 +77,18 @@
         if (speedInput instanceof HTMLInputElement && document.activeElement !== speedInput) speedInput.value = String(snapshot.state.speedKph);
         if (rpmInput instanceof HTMLInputElement && document.activeElement !== rpmInput) rpmInput.value = String(snapshot.state.rpm);
         if (status) status.textContent = 'Révision ' + snapshot.revision + ' · SIMULATED';
+        diffuser(snapshot);
     };
+
+    if (mode === 'autoradio') afficher({
+        revision,
+        state: {
+            speedKph: Number(page.dataset.initialSpeed || 0),
+            rpm: Number(page.dataset.initialRpm || 0),
+            fuelPercent: Number(page.dataset.initialFuel || 0),
+            origin: page.dataset.initialOrigin || 'SIMULATED',
+        },
+    });
 
     const lire = async () => {
         if (stopped || document.visibilityState !== 'visible') return;
