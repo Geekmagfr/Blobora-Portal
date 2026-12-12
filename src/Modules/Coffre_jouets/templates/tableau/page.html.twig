@@ -1,0 +1,127 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('coffre_jouets.tableau.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@coffre_jouets/_styles.html.twig' %}
+{% import '@coffre_jouets/tableau/_graphiques.html.twig' as g %}
+{% set c = criteres %}
+<div class="titre-actions">
+    <h1>{{ t('coffre_jouets.tableau.titre') }}</h1>
+    <span class="cj-badges">
+        <a class="bouton bouton--secondaire" href="/coffre-jouets/jouets"><span aria-hidden="true">🧸</span> {{ t('coffre_jouets.navigation.jouets') }}</a>
+        {% if peut('coffre_jouets.creer') %}<a class="bouton" href="/coffre-jouets/jouets/nouveau"><span aria-hidden="true">＋</span> {{ t('coffre_jouets.jouets.nouveau') }}</a>{% endif %}
+    </span>
+</div>
+
+<form method="get" action="{{ chemin }}" class="carte cj-criteres" data-cj-criteres>
+    <fieldset class="champ"><legend>{{ t('coffre_jouets.tableau.criteres.coffres') }}</legend>
+        {% for co in coffres %}{% if co.actif %}<label class="case"><input type="checkbox" name="coffre[]" value="{{ co.id }}"{% if co.id in c.coffres %} checked{% endif %}> {% include '@coffre_jouets/_coffre.html.twig' with {nom: co.nom, couleur: co.couleur} only %}</label>{% endif %}{% endfor %}
+    </fieldset>
+    {% if annees is not empty %}
+    <fieldset class="champ"><legend>{{ t('coffre_jouets.tableau.criteres.annees') }}</legend>
+        {% for a in annees %}<label class="case"><input type="checkbox" name="annee[]" value="{{ a }}"{% if a in c.annees %} checked{% endif %}> {{ a == 'inconnue' ? t('coffre_jouets.tableau.date_inconnue') : a }}</label>{% endfor %}
+    </fieldset>
+    {% endif %}
+    <fieldset class="champ"><legend>{{ t('coffre_jouets.tableau.criteres.occasions') }}</legend>
+        {% for o in ['noel', 'anniversaire', 'autres', 'hors'] %}<label class="case"><input type="checkbox" name="occasion[]" value="{{ o }}"{% if o in c.occasions %} checked{% endif %}> {{ t('coffre_jouets.tableau.occasions.' ~ o) }}</label>{% endfor %}
+    </fieldset>
+    <fieldset class="champ"><legend>{{ t('coffre_jouets.jouets.champs.mode_acquisition') }}</legend>
+        {% for mo in ['neuf', 'occasion', 'inconnu'] %}<label class="case"><input type="checkbox" name="mode[]" value="{{ mo }}"{% if mo in c.modes %} checked{% endif %}> {{ t('coffre_jouets.tableau.modes.' ~ mo) }}</label>{% endfor %}
+    </fieldset>
+    <fieldset class="champ"><legend>{{ t('coffre_jouets.jouets.colonnes.statut') }}</legend>
+        <label class="case"><input type="radio" name="statut" value=""{% if not c.tous %} checked{% endif %}> {{ t('coffre_jouets.tableau.criteres.possession') }}</label>
+        <label class="case"><input type="radio" name="statut" value="tous"{% if c.tous %} checked{% endif %}> {{ t('coffre_jouets.tableau.criteres.tous') }}</label>
+    </fieldset>
+    <fieldset class="champ"><legend>{{ t('coffre_jouets.tableau.criteres.mesure') }}</legend>
+        {% for me in ['montant', 'indicatif', 'nombre'] %}<label class="case"><input type="radio" name="mesure" value="{{ me }}"{% if c.mesure == me %} checked{% endif %}> {{ t('coffre_jouets.tableau.mesures.' ~ me) }}</label>{% endfor %}
+        <label class="case"><input type="checkbox" name="empile" value="1"{% if c.empile %} checked{% endif %}> {{ t('coffre_jouets.tableau.criteres.empile') }}</label>
+    </fieldset>
+    {% if c.duel_a %}<input type="hidden" name="duel_a" value="{{ c.duel_a }}">{% endif %}
+    {% if c.duel_b %}<input type="hidden" name="duel_b" value="{{ c.duel_b }}">{% endif %}
+    {% if c.dimension != 'proche' %}<input type="hidden" name="dimension" value="{{ c.dimension }}">{% endif %}
+    {% if c.periode != 'annee' %}<input type="hidden" name="periode" value="{{ c.periode }}">{% endif %}
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">⚲</span> {{ t('coffre_jouets.tableau.appliquer') }}</button>
+        <a class="bouton bouton--secondaire" href="{{ chemin }}"><span aria-hidden="true">✕</span> {{ t('coffre_jouets.jouets.filtres.reinitialiser') }}</a>
+    </div>
+</form>
+
+<div id="tableau" aria-live="polite">
+{% set i = indicateurs %}
+<section aria-labelledby="titre-indicateurs">
+    <h2 id="titre-indicateurs" class="visuellement-cache">{{ t('coffre_jouets.tableau.indicateurs.titre') }}</h2>
+    <ul class="cj-indicateurs">
+        <li class="carte"><span>{{ t('coffre_jouets.tableau.indicateurs.nombre') }}</span> <strong>{{ i.nombre }}</strong></li>
+        <li class="carte"><span>{{ t('coffre_jouets.tableau.indicateurs.depense') }}</span> <strong>{{ g.valeur(i.depense, 'euro') }}</strong>{% if i.sans_prix > 0 %}<small>{{ t('coffre_jouets.tableau.indicateurs.sans_prix', {nombre: i.sans_prix}) }}</small>{% endif %}</li>
+        <li class="carte"><span>{{ t('coffre_jouets.tableau.indicateurs.indicatif') }}</span> <strong>{{ g.valeur(i.indicatif, 'euro') }}</strong>{% if i.sans_indicatif > 0 %}<small>{{ t('coffre_jouets.tableau.indicateurs.sans_indicatif', {nombre: i.sans_indicatif}) }}</small>{% endif %}</li>
+        <li class="carte"><span>{{ t('coffre_jouets.tableau.indicateurs.ecart') }}</span>
+            {% if i.ecart is null %}<strong>—</strong><small>{{ t('coffre_jouets.tableau.indicateurs.sans_ecart') }}</small>
+            {% else %}<strong class="{{ i.ecart >= 0 ? 'cj-economie' : 'cj-surcout' }}">{{ i.ecart >= 0 ? '+' : '−' }}{{ g.valeur(i.ecart|abs, 'euro') }}</strong><small>{{ t('coffre_jouets.tableau.indicateurs.remise', {pourcentage: i.remise ?? 0, nombre: i.comparables}) }}</small>{% endif %}
+        </li>
+    </ul>
+</section>
+
+<section aria-labelledby="titre-podium">
+    <h2 id="titre-podium">{{ t('coffre_jouets.tableau.podium.titre') }}</h2>
+    {% set unite = mesure_classement == 'nombre' ? 'nombre' : 'euro' %}
+    <h3>{{ t('coffre_jouets.tableau.podium.tous') }}</h3>
+    {{ g.podium(podium, noms, unite, t('coffre_jouets.tableau.podium.tous_contexte')) }}
+    {% for id, liste in podiums %}
+        <h3>{% include '@coffre_jouets/_coffre.html.twig' with {nom: coffres[id].nom, couleur: coffres[id].couleur} only %}</h3>
+        {{ g.podium(liste, noms, unite, coffres[id].nom) }}
+    {% endfor %}
+
+    <form method="get" action="{{ chemin }}" class="formulaire-ligne">
+        {% for nom, valeur in adresse %}{% if nom not in ['duel_a', 'duel_b'] %}{% if valeur is iterable %}{% for v in valeur %}<input type="hidden" name="{{ nom }}[]" value="{{ v }}">{% endfor %}{% else %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endif %}{% endif %}{% endfor %}
+        <h3>{{ t('coffre_jouets.tableau.duel.titre') }}</h3>
+        {% for cote in ['duel_a', 'duel_b'] %}
+            <div class="champ"><label for="{{ cote }}">{{ t('coffre_jouets.tableau.duel.' ~ cote) }}</label>
+                <select id="{{ cote }}" name="{{ cote }}"><option value="">—</option>{% for cle, nom in noms %}{% if cle matches '/^\\d+$/' %}<option value="{{ cle }}"{% if c[cote] == cle %} selected{% endif %}>{{ nom }}</option>{% endif %}{% endfor %}</select></div>
+        {% endfor %}
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⚖</span> {{ t('coffre_jouets.tableau.duel.comparer') }}</button>
+    </form>
+    {% if duel %}
+        <table class="tableau tableau--compact">
+            <caption>{{ t('coffre_jouets.tableau.duel.legende', {a: noms[c.duel_a], b: noms[c.duel_b]}) }}</caption>
+            <thead><tr><th scope="col">{{ t('coffre_jouets.tableau.colonnes.coffre') }}</th><th scope="col">{{ noms[c.duel_a] }}</th><th scope="col">{{ noms[c.duel_b] }}</th><th scope="col">{{ t('coffre_jouets.tableau.colonnes.ecart') }}</th></tr></thead>
+            <tbody>{% for d in duel %}<tr><th scope="row">{{ d.coffre is null ? t('coffre_jouets.tableau.colonnes.total') : coffres[d.coffre].nom }}</th><td class="nombre">{{ g.valeur(d.a, unite) }}</td><td class="nombre">{{ g.valeur(d.b, unite) }}</td><td class="nombre">{{ d.ecart >= 0 ? '+' : '−' }}{{ g.valeur(d.ecart|abs, unite) }}{% if d.pourcentage is not null %} ({{ d.pourcentage >= 0 ? '+' : '' }}{{ d.pourcentage }} %){% endif %}</td></tr>{% endfor %}</tbody>
+        </table>
+    {% endif %}
+</section>
+
+{% set export = peut('coffre_jouets.exporter') %}
+<section aria-labelledby="titre-graphiques">
+    <h2 id="titre-graphiques">{{ t('coffre_jouets.tableau.graphiques.titre') }}</h2>
+    {{ g.barres(graphiques.proches, 'proches', parametres, export) }}
+    <nav class="cj-badges" aria-label="{{ t('coffre_jouets.tableau.dimensions.titre') }}">
+        {% for d in ['proche', 'enfant', 'mode'] %}<a class="pastille {{ c.dimension == d ? 'pastille--succes' : 'pastille--info' }}" href="{{ chemin }}?{{ adresse|filter((v, k) => k != 'dimension')|merge(d == 'proche' ? {} : {dimension: d})|url_encode }}#titre-comparaison"{% if c.dimension == d %} aria-current="true"{% endif %}>{{ t('coffre_jouets.tableau.dimensions.' ~ d) }}</a>{% endfor %}
+    </nav>
+    {{ g.barres(graphiques.comparaison, 'comparaison', parametres, export) }}
+    <div class="cj-deux">
+        {{ g.anneau(graphiques.occasions, 'occasions', parametres, export) }}
+        {{ g.anneau(graphiques.modes, 'modes', parametres, export) }}
+    </div>
+    <nav class="cj-badges" aria-label="{{ t('coffre_jouets.tableau.periodes.titre') }}">
+        {% for pe in ['annee', 'mois'] %}<a class="pastille {{ c.periode == pe ? 'pastille--succes' : 'pastille--info' }}" href="{{ chemin }}?{{ adresse|filter((v, k) => k != 'periode')|merge(pe == 'annee' ? {} : {periode: pe})|url_encode }}#titre-chronologie"{% if c.periode == pe %} aria-current="true"{% endif %}>{{ t('coffre_jouets.tableau.periodes.' ~ pe) }}</a>{% endfor %}
+    </nav>
+    {{ g.courbe(graphiques.chronologie, 'chronologie', parametres, export) }}
+</section>
+</div>
+
+{# Mise à jour sans recharger la page entière ; sans script, « Appliquer » suffit. #}
+<script nonce="{{ csp_nonce }}">
+(function () {
+    var form = document.querySelector('[data-cj-criteres]');
+    if (!form || !window.fetch || !window.DOMParser) { return; }
+    form.addEventListener('change', function () {
+        var adresse = form.action + '?' + new URLSearchParams(new FormData(form)).toString();
+        fetch(adresse, {credentials: 'same-origin'}).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (html) {
+            var neuf = new DOMParser().parseFromString(html, 'text/html').getElementById('tableau');
+            var ancien = document.getElementById('tableau');
+            if (neuf && ancien) { ancien.replaceWith(neuf); history.replaceState(null, '', adresse); }
+        }).catch(function () { form.submit(); });
+    });
+})();
+</script>
+{% endblock %}

@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.2.0
+
+Tableau de bord des parents : critères à cocher, indicateurs (dépenses, économie, remise moyenne), podium et duel des proches, graphiques accessibles avec leur tableau des valeurs exportable en CSV.
+
 ## Version 1.1.0
 
 Filtres complets (coffre, proche, occasion, catégorie, état, statut, marque, années, photo, notice ; fourchettes de prix pour les parents), cumulables et partageables par l'adresse, vues enregistrées et export CSV de la liste filtrée.

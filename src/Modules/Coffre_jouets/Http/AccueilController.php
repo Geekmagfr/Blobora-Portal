@@ -15,7 +15,7 @@ use Blobora\Modules\Coffre_jouets\Infrastructure\JouetDepot;
 
 /**
  * Page d'accueil de l'espace (SPECIFICATION §4.7) : coffres, nombre de jouets, derniers
- * jouets ajoutés (le tableau de bord des montants arrive avec JOU-04).
+ * jouets ajoutés ; pour qui voit les montants, le tableau de bord (§4.6) à la place.
  */
 final class AccueilController extends ControleurCoffre
 {
@@ -26,12 +26,16 @@ final class AccueilController extends ControleurCoffre
         private readonly Vues $vues,
         private readonly CoffreDepot $coffres,
         private readonly EnfantsInterface $enfants,
+        private readonly TableauController $tableau,
     ) {
         parent::__construct($policy, $photos, $jouets);
     }
 
     public function page(Request $requete): Response
     {
+        if ($this->montants($requete)) {
+            return $this->tableau->rendu($requete);
+        }
         $recents = $this->jouets->recents(8);
 
         return $this->vues->reponse('@coffre_jouets/accueil/page.html.twig', [

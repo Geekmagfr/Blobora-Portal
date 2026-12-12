@@ -633,6 +633,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## JOU-04 — Coffre à jouets 1.2.0 : tableau de bord et comparateur
+
+| # | Critère | Vérif. |
+|---|---|---|
+| JOU-04.1 | Cocher ou décocher un critère recalcule indicateurs, podium et graphiques ; sans script, « Appliquer » donne le même résultat (critères dans l'adresse) | AUTO + LOCAL |
+| JOU-04.2 | Sur un jeu d'essai connu, les totaux par proche, l'écart direct (€ et %) et la remise moyenne sont exacts au centime et à l'unité (`StatistiquesTest`) | AUTO |
+| JOU-04.3 | Chaque graphique a son tableau des valeurs (exportable en CSV) et reste lisible sans les couleurs (libellés directs, légende textuelle, tirets) | AUTO + LOCAL |
+| JOU-04.4 | Un Lecteur reçoit 403 sur le tableau de bord, ses mises à jour et ses exports ; son accueil ne montre aucun montant (`TableauDeBordTest`) | AUTO |
+| JOU-04.5 | Tests, analyse statique, style et `modules:verifier` verts ; validation visuelle en local par Eric à faire (pilotage automatique) | AUTO + LOCAL |
+
 ## JOU-03 — Coffre à jouets 1.1.0 : filtres, vues enregistrées, export CSV
 
 | # | Critère | Vérif. |
