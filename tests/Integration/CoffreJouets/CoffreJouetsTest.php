@@ -42,7 +42,11 @@ final class CoffreJouetsTest extends StockInstalle
         return $nav;
     }
 
-    /** Crée un jouet par le formulaire ; renvoie son code. */
+    /**
+     * Crée un jouet par le formulaire ; renvoie son code.
+     *
+     * @param array<string, mixed> $saisie
+     */
     private function jouet(Navigateur $nav, array $saisie): string
     {
         $avant = $this->nombre('SELECT COUNT(*) FROM coffre_jouets_jouets');
