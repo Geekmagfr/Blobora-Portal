@@ -1,0 +1,17 @@
+{# Carte d'un jouet (vue Grille). Paramètres : j, miniatures, montants, case (bool). #}
+<li class="cj-carte">
+    {% if case %}<label class="cj-carte__case"><input type="checkbox" name="j[]" value="{{ j.code }}" form="selection"><span class="visuellement-cache"> {{ t('coffre_jouets.jouets.choisir', {nom: j.nom}) }}</span></label>{% endif %}
+    <a class="cj-carte__lien" href="/coffre-jouets/jouets/{{ j.code }}">
+        {% if miniatures[j.id] is defined %}<img class="cj-carte__image" src="/media/{{ miniatures[j.id] }}/miniature" alt="" loading="lazy">{% else %}<span class="cj-carte__image" aria-hidden="true">🧸</span>{% endif %}
+        <span class="cj-carte__corps">
+            <span class="cj-carte__nom">{{ j.nom }}</span>
+            <span class="cj-badges">
+                {% include '@coffre_jouets/_coffre.html.twig' with {nom: j.coffre_nom, couleur: j.coffre_couleur} only %}
+                {% if j.mode_acquisition %}<span class="pastille pastille--neutre">{{ t('coffre_jouets.jouets.modes.' ~ j.mode_acquisition) }}</span>{% endif %}
+                {% if j.statut_cache != 'en_possession' %}<span class="pastille pastille--info">{{ t('coffre_jouets.statuts.' ~ j.statut_cache) }}</span>{% endif %}
+                {% if j.a_completer %}<span class="pastille pastille--alerte">{{ t('coffre_jouets.jouets.a_completer') }}</span>{% endif %}
+            </span>
+            {% if montants and j.prix_acquisition is not null %}<span>{{ j.prix_acquisition|number_format(2, ',', ' ') }} €</span>{% endif %}
+        </span>
+    </a>
+</li>

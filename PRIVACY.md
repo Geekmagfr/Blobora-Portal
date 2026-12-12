@@ -68,6 +68,15 @@ Le module Famille tient la liste commune des **enfants** du portail, utilisée p
 - **Journal** : l'enfant y est désigné par un identifiant (`E-12`), jamais par son prénom ni sa date de naissance.
 - **Suppression** : archiver un enfant le retire des choix des modules. La mise à la corbeille, puis la suppression définitive par un gestionnaire, effacent sa fiche, sa photo, ses rattachements et le lien avec son compte ; elle est refusée tant qu'un module l'utilise encore. Un compte anonymisé perd ses rattachements.
 
+### Jouets (module Blobora: Coffre à jouets)
+
+Le Coffre à jouets tient l'inventaire des jouets de la famille, rangés dans le coffre de chaque enfant. Pour chaque jouet : son nom, ses caractéristiques, ses photos, son prix et sa valeur si on les indique, et les **proches qui l'ont offert** (nom et prénom, enregistrés comme personnes du portail avec la case « personne informée ») avec leur part du prix. Finalité : suivre les jouets, ce qu'ils ont coûté et qui les a offerts.
+
+- **Visibilité** : comptes connectés seulement. Les **montants** (prix, valeurs, parts des proches, prix de vente) sont réservés aux rôles [[contributeur]] et au-dessus : un compte Lecteur (par exemple celui d'un enfant) ne les voit nulle part, ni dans la recherche. Rien n'est public en 1.0.0.
+- **Photos** : ré-encodées sans métadonnées (dont la position GPS). Photographiez le jouet seul, pas l'enfant.
+- **Journal** : les proches y sont désignés par un identifiant (`T-12`), jamais par leur nom.
+- **Suppression** : la corbeille puis la suppression définitive par un gestionnaire effacent la fiche, ses médias, son historique et ses proches. Un proche reste une personne du portail : son anonymisation suit les règles des tiers (retardée tant qu'un jouet lui est prêté).
+
 ### Vérification des versions disponibles
 
 Une fois par jour, le portail télécharge le catalogue des versions du projet (`blobora.geekmag.fr`, puis GitHub en secours). Aucune donnée du portail n'est envoyée ; ces serveurs voient seulement l'adresse IP du serveur, comme pour toute page web. La vérification se coupe dans la configuration (`'mises_a_jour' => ['verifier' => false]`).

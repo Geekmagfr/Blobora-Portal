@@ -1,0 +1,127 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('coffre_jouets.jouets.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@coffre_jouets/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('coffre_jouets.jouets.titre') }}</h1>
+    {% if peut('coffre_jouets.creer') %}<a class="bouton" href="/coffre-jouets/jouets/nouveau"><span aria-hidden="true">＋</span> {{ t('coffre_jouets.jouets.nouveau') }}</a>{% endif %}
+</div>
+
+<nav class="onglets" aria-label="{{ t('coffre_jouets.jouets.vues.titre') }}">
+    {% for v in ['possession', 'sortis', 'tous'] %}
+        <a href="/coffre-jouets/jouets?vue={{ v }}{{ filtres.q ? '&q=' ~ filtres.q|url_encode : '' }}"{% if filtres.vue == v %} aria-current="page"{% endif %}>{{ t('coffre_jouets.jouets.vues.' ~ v) }}</a>
+    {% endfor %}
+</nav>
+
+<form method="get" action="/coffre-jouets/jouets" class="recherche" role="search">
+    <label for="recherche-q" class="visuellement-cache">{{ t('coffre_jouets.jouets.recherche.libelle') }}</label>
+    <input id="recherche-q" name="q" type="search" value="{{ filtres.q }}" placeholder="{{ t('coffre_jouets.jouets.recherche.exemple') }}" autocomplete="off" data-cj-recherche>
+    {% if filtres.vue != 'possession' %}<input type="hidden" name="vue" value="{{ filtres.vue }}">{% endif %}
+    {% for c in filtres.coffre %}<input type="hidden" name="coffre[]" value="{{ c }}">{% endfor %}
+    {% if filtres.a_completer %}<input type="hidden" name="a_completer" value="1">{% endif %}
+    <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('coffre_jouets.jouets.recherche.chercher') }}</button>
+</form>
+
+<details class="carte filtres-objets"{% if filtres_actifs > 0 %} open{% endif %}>
+    <summary>{{ t('coffre_jouets.jouets.filtres.titre') }}{% if filtres_actifs > 0 %} ({{ filtres_actifs }}){% endif %}</summary>
+    <form method="get" action="/coffre-jouets/jouets" class="filtres">
+        {% if filtres.q %}<input type="hidden" name="q" value="{{ filtres.q }}">{% endif %}
+        {% if filtres.vue != 'possession' %}<input type="hidden" name="vue" value="{{ filtres.vue }}">{% endif %}
+        <fieldset class="champ">
+            <legend>{{ t('coffre_jouets.jouets.filtres.coffres') }}</legend>
+            {% for c in coffres %}<label class="case"><input type="checkbox" name="coffre[]" value="{{ c.id }}"{% if c.id in filtres.coffre %} checked{% endif %}> {% include '@coffre_jouets/_coffre.html.twig' with {nom: c.nom ~ (c.actif ? '' : ' (' ~ t('coffre_jouets.coffres.archive') ~ ')'), couleur: c.couleur} only %}</label>{% endfor %}
+        </fieldset>
+        <label class="case"><input type="checkbox" name="a_completer" value="1"{% if filtres.a_completer %} checked{% endif %}> {{ t('coffre_jouets.jouets.filtres.a_completer') }}</label>
+        <div class="actions">
+            <button type="submit" class="bouton"><span aria-hidden="true">⚲</span> {{ t('coffre_jouets.jouets.filtres.appliquer') }}</button>
+            <a class="bouton bouton--secondaire" href="/coffre-jouets/jouets"><span aria-hidden="true">✕</span> {{ t('coffre_jouets.jouets.filtres.reinitialiser') }}</a>
+        </div>
+    </form>
+</details>
+
+<div id="resultats">
+<div class="titre-actions">
+    <p class="note" role="status">{{ t('coffre_jouets.jouets.total', {nombre: total}) }}</p>
+    <nav aria-label="{{ t('coffre_jouets.jouets.affichage.titre') }}" class="cj-badges">
+        <a class="bouton bouton--secondaire" href="/coffre-jouets/jouets?{{ parametres }}{{ parametres ? '&amp;' : '' }}affichage=grille"{% if affichage == 'grille' %} aria-current="true"{% endif %}><span aria-hidden="true">▦</span> {{ t('coffre_jouets.jouets.affichage.grille') }}</a>
+        <a class="bouton bouton--secondaire" href="/coffre-jouets/jouets?{{ parametres }}{{ parametres ? '&amp;' : '' }}affichage=liste"{% if affichage == 'liste' %} aria-current="true"{% endif %}><span aria-hidden="true">☰</span> {{ t('coffre_jouets.jouets.affichage.liste') }}</a>
+    </nav>
+</div>
+{% set selection = peut('coffre_jouets.transferer') %}
+{% if lignes is empty %}
+    <p class="note">{{ filtres_actifs > 0 or filtres.q ? t('coffre_jouets.jouets.aucun_resultat') : t('coffre_jouets.jouets.aucun') }}</p>
+{% elseif affichage == 'grille' %}
+    <ul class="cj-grille">
+        {% for j in lignes %}{% include '@coffre_jouets/jouets/_carte.html.twig' with {j: j, miniatures: miniatures, montants: montants, case: selection and j.sortie_type is null} only %}{% endfor %}
+    </ul>
+{% else %}
+    <div class="tableau-defilant">
+    <table class="tableau tableau--compact">
+        <caption class="visuellement-cache">{{ t('coffre_jouets.jouets.titre') }}</caption>
+        <thead><tr>
+            {% if selection %}<th scope="col"><span class="visuellement-cache">{{ t('coffre_jouets.jouets.selection') }}</span></th>{% endif %}
+            {% for colonne in ['nom', 'coffre', 'marque', 'categorie', 'etat', 'statut', 'origine', 'prix', 'obtention'] %}
+                {% if colonne != 'prix' or montants %}
+                    {% if colonne == 'origine' %}<th scope="col">{{ t('coffre_jouets.jouets.colonnes.origine') }}</th>
+                    {% else %}<th scope="col"{% if tri == colonne %} aria-sort="{{ croissant ? 'ascending' : 'descending' }}"{% endif %}><a href="/coffre-jouets/jouets?{{ parametres_tri }}&amp;tri={{ colonne }}&amp;sens={{ tri == colonne and croissant ? 'desc' : 'asc' }}">{{ t('coffre_jouets.jouets.colonnes.' ~ colonne) }}</a></th>{% endif %}
+                {% endif %}
+            {% endfor %}
+        </tr></thead>
+        <tbody>
+            {% for j in lignes %}
+                <tr>
+                    {% if selection %}<td>{% if j.sortie_type is null %}<input type="checkbox" name="j[]" value="{{ j.code }}" form="selection" aria-label="{{ t('coffre_jouets.jouets.choisir', {nom: j.nom}) }}">{% endif %}</td>{% endif %}
+                    <td><a href="/coffre-jouets/jouets/{{ j.code }}">{{ j.nom }}</a>{% if j.a_completer %} <span class="pastille pastille--alerte">{{ t('coffre_jouets.jouets.a_completer') }}</span>{% endif %}</td>
+                    <td>{% include '@coffre_jouets/_coffre.html.twig' with {nom: j.coffre_nom, couleur: j.coffre_couleur} only %}</td>
+                    <td>{{ j.marque }}</td>
+                    <td>{{ j.categorie }}</td>
+                    <td>{{ j.etat }}</td>
+                    <td>{{ t('coffre_jouets.statuts.' ~ j.statut_cache) }}</td>
+                    <td>{% if j.achat_direct %}{{ t('coffre_jouets.jouets.achat_direct') }}{% elseif montants %}{{ (proches[j.id] ?? [])|map(p => p.nom)|join(', ') }}{% elseif j.nb_proches > 0 %}{{ t('coffre_jouets.jouets.offert') }}{% endif %}</td>
+                    {% if montants %}<td class="nombre">{% if j.prix_acquisition is not null %}{{ j.prix_acquisition|number_format(2, ',', ' ') }} €{% endif %}</td>{% endif %}
+                    <td>{{ j.obtention_date ? (j.obtention_precision == 'annee' ? j.obtention_date|slice(0, 4) : (j.obtention_precision == 'mois' ? j.obtention_date|slice(0, 7) : j.obtention_date)) : '' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+{% endif %}
+{% if selection and lignes is not empty %}
+    <form method="post" action="/coffre-jouets/transferer" id="selection" class="actions actions--collantes">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <label for="selection-coffre">{{ t('coffre_jouets.transfert.selection') }}</label>
+        <select id="selection-coffre" name="coffre_id" required><option value="">{{ t('coffre_jouets.transfert.choisir') }}</option>{% for c in coffres_actifs %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}</select>
+        <button type="submit" class="bouton"><span aria-hidden="true">⇄</span> {{ t('coffre_jouets.transfert.transferer') }}</button>
+    </form>
+{% endif %}
+{% if pages > 1 %}
+    <nav class="pagination" aria-label="{{ t('coffre_jouets.jouets.pagination') }}">
+        {% if page > 1 %}<a class="bouton bouton--secondaire" href="/coffre-jouets/jouets?{{ parametres_tri }}&amp;tri={{ tri }}&amp;sens={{ croissant ? 'asc' : 'desc' }}&amp;page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+        <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+        {% if page < pages %}<a class="bouton bouton--secondaire" href="/coffre-jouets/jouets?{{ parametres_tri }}&amp;tri={{ tri }}&amp;sens={{ croissant ? 'asc' : 'desc' }}&amp;page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+    </nav>
+{% endif %}
+</div>
+{# Recherche pendant la frappe (après une courte pause) ; sans script, le bouton « Chercher » suffit. #}
+<script nonce="{{ csp_nonce }}">
+(function () {
+    var champ = document.querySelector('[data-cj-recherche]');
+    if (!champ || !window.fetch || !window.DOMParser) { return; }
+    var minuterie = null;
+    champ.addEventListener('input', function () {
+        clearTimeout(minuterie);
+        minuterie = setTimeout(function () {
+            var adresse = champ.form.action + '?' + new URLSearchParams(new FormData(champ.form)).toString();
+            fetch(adresse, {credentials: 'same-origin'}).then(function (r) { return r.text(); }).then(function (html) {
+                var neuf = new DOMParser().parseFromString(html, 'text/html').getElementById('resultats');
+                var ancien = document.getElementById('resultats');
+                if (neuf && ancien) { ancien.replaceWith(neuf); history.replaceState(null, '', adresse); }
+            });
+        }, 400);
+    });
+})();
+</script>
+{% if corbeille > 0 and peut('core.corbeille.gerer') %}<p><a href="/corbeille">{{ t('coffre_jouets.jouets.corbeille_lien', {nombre: corbeille}) }}</a></p>{% endif %}
+{% endblock %}

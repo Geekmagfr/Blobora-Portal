@@ -633,6 +633,22 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## JOU-02 — Module Coffre à jouets 1.0.0
+
+| # | Critère | Vérif. |
+|---|---|---|
+| JOU-02.1 | Un jouet se crée avec son seul nom et son coffre ; sans l'un des deux, refus avec message ; la fiche est « à compléter » et apparaît dans « À faire » | AUTO |
+| JOU-02.2 | Sur smartphone, seuls nom, coffre, prix, origine et photos sont visibles ; le reste est replié ; le formulaire marche sans script | AUTO + LOCAL |
+| JOU-02.3 | Trois proches à 60 € donnent trois parts de 20 € ; une répartition saisie dont la somme diffère du prix est refusée ; « Achat direct » et proches sont exclusifs | AUTO |
+| JOU-02.4 | L'écart est calculé, jamais saisi, seulement si les deux prix existent | AUTO |
+| JOU-02.5 | Un transfert garde le coffre initial, crée un mouvement et une ligne de journal ; refusé vers le même coffre ou pour un jouet sorti | AUTO |
+| JOU-02.6 | Une sortie est refusée pour un jouet prêté ; son annulation exige un motif et ramène le jouet dans son coffre | AUTO |
+| JOU-02.7 | Un fichier autre que JPEG, PNG, WebP est refusé ; les métadonnées des photos sont retirées (service du noyau) | AUTO |
+| JOU-02.8 | Un Lecteur ne voit aucun montant, ni dans les pages, ni dans la recherche globale ; ses écritures sont refusées (403) | AUTO |
+| JOU-02.9 | Le module ne lit aucune table d'un autre composant ; les enfants viennent du contrat `EnfantsInterface` | AUTO |
+| JOU-02.10 | La démonstration se charge et se supprime sans toucher aux données réelles ; chaque écran a son article d'aide | AUTO |
+| JOU-02.11 | `composer test` (hors échec préexistant de `FichiersTest`), `composer analyse`, `composer cs`, `modules:verifier` verts ; validation visuelle en local à faire par Eric (fusion en pilotage automatique, décision du 12/12/2026) | AUTO + LOCAL |
+
 ## FAM-01 — Module Famille 1.0.0 et contrat du noyau des enfants
 
 | # | Critère | Vérif. |

@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('coffre_jouets.reglages.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@coffre_jouets/_styles.html.twig' %}
+<h1>{{ t('coffre_jouets.reglages.titre') }}</h1>
+
+<section aria-labelledby="titre-coffres">
+    <h2 id="titre-coffres">{{ t('coffre_jouets.coffres.titre') }}</h2>
+    <p>{{ t('coffre_jouets.coffres.intro') }}</p>
+    {% for c in coffres %}
+        <form method="post" action="/admin/coffre-jouets/coffres/{{ c.id }}" class="carte" id="coffre-{{ c.id }}">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="version" value="{{ c.version }}">
+            <h3>{% include '@coffre_jouets/_coffre.html.twig' with {nom: c.nom, couleur: c.couleur} only %} <span class="note">{{ t('coffre_jouets.accueil.nombre', {nombre: c.nb_jouets}) }}{% if c.commun %} · {{ t('coffre_jouets.coffres.commun') }}{% endif %}{% if not c.actif %} · {{ t('coffre_jouets.coffres.archive') }}{% endif %}</span></h3>
+            <div class="champ"><label for="coffre-{{ c.id }}-nom">{{ t('coffre_jouets.coffres.champs.nom') }}</label><input id="coffre-{{ c.id }}-nom" name="nom" value="{{ c.nom }}" maxlength="80" required></div>
+            <div class="champ"><label for="coffre-{{ c.id }}-couleur">{{ t('coffre_jouets.coffres.champs.couleur') }}</label>
+                <select id="coffre-{{ c.id }}-couleur" name="couleur">{% for p in palette %}<option value="{{ p }}"{% if p == c.couleur %} selected{% endif %}>{{ t('coffre_jouets.palette.' ~ p|slice(1)) }}</option>{% endfor %}</select></div>
+            <div class="champ"><label for="coffre-{{ c.id }}-ordre">{{ t('coffre_jouets.coffres.champs.ordre') }}</label><input id="coffre-{{ c.id }}-ordre" name="ordre" type="number" value="{{ c.ordre }}" min="-999999" max="999999"></div>
+            {% if not c.commun %}<label class="case"><input type="checkbox" name="actif" value="1"{% if c.actif %} checked{% endif %}> {{ t('coffre_jouets.coffres.champs.actif') }}</label>
+                <p class="champ__aide">{{ t('coffre_jouets.coffres.aide_archiver') }}</p>{% endif %}
+            <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+        </form>
+    {% endfor %}
+
+    <h3>{{ t('coffre_jouets.coffres.nouveau') }}</h3>
+    {% if not famille %}
+        <p class="alerte alerte--info">{{ t('coffre_jouets.accueil.sans_famille') }}</p>
+    {% elseif enfants is empty %}
+        <p class="note">{{ t('coffre_jouets.coffres.aucun_enfant') }}</p>
+    {% else %}
+        <form method="post" action="/admin/coffre-jouets/coffres" class="carte">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            {% set options = [{valeur: '', libelle: 'coffre_jouets.coffres.choisir_enfant'}] %}
+            {% for e in enfants %}{% set options = options|merge([{valeur: e.id ~ '', libelle: e.prenom}]) %}{% endfor %}
+            {% include 'composants/champ.html.twig' with {nom: 'enfant_id', libelle: 'coffre_jouets.coffres.champs.enfant', type: 'select', options: options, valeur: valeurs.enfant_id ?? '', erreur: erreurs.enfant_id ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'coffre_jouets.coffres.champs.nom', aide: 'coffre_jouets.coffres.aide_nom', valeur: valeurs.nom ?? '', erreur: erreurs.nom ?? null, requis: false, attributs: {maxlength: 80}} only %}
+            {% set options = [] %}
+            {% for p in palette %}{% set options = options|merge([{valeur: p, libelle: 'coffre_jouets.palette.' ~ p|slice(1)}]) %}{% endfor %}
+            {% include 'composants/champ.html.twig' with {nom: 'couleur', libelle: 'coffre_jouets.coffres.champs.couleur', type: 'select', options: options, valeur: valeurs.couleur ?? suggestion, requis: false} only %}
+            <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('coffre_jouets.coffres.creer') }}</button>
+        </form>
+    {% endif %}
+</section>
+
+<section aria-labelledby="titre-listes">
+    <h2 id="titre-listes">{{ t('coffre_jouets.reglages.listes') }}</h2>
+    <p>{{ t('coffre_jouets.reglages.listes_intro') }}</p>
+    <ul>{% for code in listes %}<li><a href="/admin/listes/{{ code }}">{{ t('coffre_jouets.reglages.liste.' ~ code|split('.')|last) }}</a></li>{% endfor %}</ul>
+</section>
+{% endblock %}

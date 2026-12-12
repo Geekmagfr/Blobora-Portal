@@ -1,0 +1,10 @@
+---
+titre: Nouveautés du module Coffre à jouets
+resume: Ce qui change à chaque version du module Blobora: Coffre à jouets.
+ordre: 99
+routes: []
+mots_cles: [nouveautés, version]
+---
+## Version 1.0.0
+
+Première version : les coffres des enfants et le coffre Commun, la saisie rapide d'un jouet (coffre, prix, proches, photos) puis tous ses détails, la répartition du prix entre proches, trois galeries (photos, visuels, notices), la liste en grille ou en tableau, les transferts, les sorties (donné, vendu, archivé), la corbeille et la démonstration. Les montants restent invisibles d'un compte Lecteur.

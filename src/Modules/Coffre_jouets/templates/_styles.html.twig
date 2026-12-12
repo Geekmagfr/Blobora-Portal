@@ -1,0 +1,23 @@
+<style nonce="{{ csp_nonce }}">
+.cj-grille { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .75rem; }
+.cj-carte { position: relative; display: flex; flex-direction: column; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); background: var(--couleur-fond); overflow: hidden; }
+.cj-carte__lien { display: flex; flex-direction: column; color: inherit; text-decoration: none; flex: 1; }
+.cj-carte__image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--couleur-fond-attenue, #f3f4f6); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+.cj-carte__corps { padding: .5rem .6rem .6rem; display: flex; flex-direction: column; gap: .3rem; }
+.cj-carte__nom { font-weight: 600; }
+.cj-carte__case { position: absolute; top: .35rem; left: .35rem; background: var(--couleur-fond); border-radius: .25rem; padding: .1rem .25rem; }
+.cj-coffre { display: inline-flex; align-items: center; gap: .3rem; font-size: .875rem; }
+.cj-badges { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.cj-economie { color: #166534; font-weight: 600; }
+.cj-surcout { color: #b42318; font-weight: 600; }
+.cj-medias { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.cj-medias li { display: flex; flex-direction: column; gap: .25rem; align-items: flex-start; }
+.cj-medias form { display: inline; }
+.cj-puces { display: flex; flex-wrap: wrap; gap: .4rem; border: 0; padding: 0; margin: 0 0 1rem; }
+.cj-puces legend { font-weight: 600; margin-bottom: .35rem; }
+.cj-puces label { display: inline-flex; align-items: center; gap: .35rem; border: 1px solid var(--couleur-bordure); border-radius: 999px; padding: .3rem .75rem; cursor: pointer; }
+.cj-puces input:checked + span { font-weight: 700; }
+.cj-puces label:has(input:checked) { border-color: currentColor; outline: 2px solid currentColor; }
+.cj-bloc { border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); padding: .75rem 1rem; margin: 0 0 1rem; }
+.cj-bloc legend { font-weight: 600; padding: 0 .25rem; }
+</style>

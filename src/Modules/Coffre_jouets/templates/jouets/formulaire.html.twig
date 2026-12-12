@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ j ? t('coffre_jouets.jouets.modifier', {nom: j.nom}) : t('coffre_jouets.jouets.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% macro erreur(erreurs, champ) %}{% if erreurs[champ] is defined %}<p class="champ__erreur" id="champ-{{ champ }}-erreur">{{ t(erreurs[champ]) }}</p>{% endif %}{% endmacro %}
+
+{% block contenu %}
+{% import _self as f %}
+{% include '@coffre_jouets/_styles.html.twig' %}
+<p><a href="{{ j ? '/coffre-jouets/jouets/' ~ j.code : '/coffre-jouets/jouets' }}">← {{ j ? j.nom : t('coffre_jouets.jouets.titre') }}</a></p>
+<h1>{{ j ? t('coffre_jouets.jouets.modifier', {nom: j.nom}) : t('coffre_jouets.jouets.nouveau') }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'coffre_jouets.jouets.erreurs.formulaire') }}</p>{% endif %}
+
+<form method="post" action="{{ j ? '/coffre-jouets/jouets/' ~ j.code : '/coffre-jouets/jouets' }}" enctype="multipart/form-data" class="carte formulaire-fiche">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if j %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'coffre_jouets.jouets.champs.nom', valeur: valeurs.nom ?? '', erreur: erreurs.nom ?? null, attributs: {maxlength: 150, autocomplete: 'off'}} only %}
+
+    {% if not j %}
+        <fieldset class="cj-puces{{ erreurs.coffre_id is defined ? ' champ--erreur' : '' }}">
+            <legend>{{ t('coffre_jouets.jouets.champs.coffre_id') }} <span aria-hidden="true">*</span></legend>
+            {% for c in coffres %}<label><input type="radio" name="coffre_id" value="{{ c.id }}" required{% if (valeurs.coffre_id ?? '') == c.id ~ '' %} checked{% endif %}> {% include '@coffre_jouets/_coffre.html.twig' with {nom: c.nom, couleur: c.couleur} only %}</label>{% endfor %}
+            {{ f.erreur(erreurs, 'coffre_id') }}
+        </fieldset>
+    {% else %}
+        <p class="note">{{ t('coffre_jouets.jouets.coffre_actuel', {coffre: j.coffre_nom}) }}</p>
+    {% endif %}
+
+    {% include 'composants/champ.html.twig' with {nom: 'prix_acquisition', libelle: 'coffre_jouets.jouets.champs.prix_acquisition', aide: 'coffre_jouets.jouets.aide.prix_acquisition', valeur: valeurs.prix_acquisition ?? '', erreur: erreurs.prix_acquisition ?? null, requis: false, attributs: {inputmode: 'decimal', maxlength: 14}} only %}
+
+    <fieldset class="cj-bloc{{ erreurs.origine is defined or erreurs.proches is defined ? ' champ--erreur' : '' }}">
+        <legend>{{ t('coffre_jouets.jouets.champs.offert_par') }}</legend>
+        <label class="case"><input type="checkbox" name="achat_direct" value="1"{% if (valeurs.achat_direct ?? '') == '1' %} checked{% endif %}> {{ t('coffre_jouets.jouets.achat_direct') }}</label>
+        {% if proches is not empty %}
+            <div class="cj-puces">
+                {% for p in proches %}<label><input type="checkbox" name="proches[]" value="{{ p.id }}"{% if (p.id ~ '') in proches_choisis %} checked{% endif %}> <span>{{ p.nom }}</span></label>{% endfor %}
+            </div>
+        {% else %}
+            <p class="note">{{ t('coffre_jouets.jouets.aucun_proche') }}</p>
+        {% endif %}
+        {{ f.erreur(erreurs, 'origine') }}{{ f.erreur(erreurs, 'proches') }}
+        {% if peut_creer_tiers %}
+            <details{% if erreurs|keys|filter(k => k starts with 'proche_')|length > 0 %} open{% endif %}>
+                <summary>{{ t('coffre_jouets.jouets.nouveau_proche.titre') }}</summary>
+                {% include 'composants/champ.html.twig' with {nom: 'proche_prenom', libelle: 'core.tiers.champs.prenom', valeur: valeurs.proche_prenom ?? '', erreur: erreurs.proche_prenom ?? null, requis: false, attributs: {maxlength: 100}} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'proche_nom', libelle: 'core.tiers.champs.nom', valeur: valeurs.proche_nom ?? '', erreur: erreurs.proche_nom ?? null, requis: false, attributs: {maxlength: 150}} only %}
+                <label class="case"><input type="checkbox" name="proche_informee" value="1"{% if (valeurs.proche_informee ?? '') == '1' %} checked{% endif %}> {{ t('coffre_jouets.jouets.nouveau_proche.informee') }}</label>
+                {{ f.erreur(erreurs, 'proche_informee') }}
+                {% if doublons is not empty %}
+                    <div class="alerte alerte--alerte" role="alert">
+                        <p>{{ t('coffre_jouets.jouets.erreurs.doublon') }}</p>
+                        <ul>{% for d in doublons %}<li>{{ d.nom }}</li>{% endfor %}</ul>
+                        <label class="case"><input type="checkbox" name="proche_confirmer_doublon" value="1"> {{ t('coffre_jouets.jouets.nouveau_proche.confirmer') }}</label>
+                    </div>
+                {% endif %}
+            </details>
+        {% endif %}
+        {% if proches_choisis|length > 1 %}
+            <details{% if (valeurs.repartir ?? '') == '1' or erreurs.parts is defined %} open{% endif %}>
+                <summary>{{ t('coffre_jouets.jouets.repartir.titre') }}</summary>
+                <label class="case"><input type="checkbox" name="repartir" value="1"{% if (valeurs.repartir ?? '') == '1' %} checked{% endif %}> {{ t('coffre_jouets.jouets.repartir.activer') }}</label>
+                {% for p in proches %}{% if (p.id ~ '') in proches_choisis %}
+                    <div class="champ"><label for="champ-part-{{ p.id }}">{{ t('coffre_jouets.jouets.repartir.part', {nom: p.nom}) }}</label>
+                        <input id="champ-part-{{ p.id }}" name="parts[{{ p.id }}]" type="text" inputmode="decimal" maxlength="14" value="{{ parts[p.id ~ ''] ?? '' }}"></div>
+                {% endif %}{% endfor %}
+                {{ f.erreur(erreurs, 'parts') }}
+            </details>
+        {% elseif not j %}
+            <p class="note">{{ t('coffre_jouets.jouets.repartir.apres') }}</p>
+        {% endif %}
+    </fieldset>
+
+    <div class="champ">
+        <label for="champ-photos">{{ t('coffre_jouets.jouets.champs.photos') }}</label>
+        <input id="champ-photos" name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp" capture="environment" aria-describedby="champ-photos-aide">
+        <p class="champ__aide" id="champ-photos-aide">{{ t('coffre_jouets.jouets.aide.photos', {maximum: photos_max, taille: taille_max_mo}) }}</p>
+    </div>
+
+    {# Sans script le volet reste ouvert ; sur un petit écran, le script le replie (saisie rapide). #}
+    <details class="cj-details" open data-cj-details{% if details_ouverts %} data-cj-ouvert{% endif %}>
+        <summary>{{ t('coffre_jouets.jouets.tous_les_details') }}</summary>
+        <fieldset class="cj-bloc">
+            <legend>{{ t('coffre_jouets.jouets.blocs.identite') }}</legend>
+            {% for champ in ['marque', 'modele'] %}
+                {% include 'composants/champ.html.twig' with {nom: champ, libelle: 'coffre_jouets.jouets.champs.' ~ champ, valeur: valeurs[champ] ?? '', erreur: erreurs[champ] ?? null, requis: false, attributs: {maxlength: 80}} only %}
+            {% endfor %}
+            {% include 'composants/champ.html.twig' with {nom: 'reference', libelle: 'coffre_jouets.jouets.champs.reference', aide: 'coffre_jouets.jouets.aide.reference', valeur: valeurs.reference ?? '', erreur: erreurs.reference ?? null, requis: false, attributs: {maxlength: 50}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'annee', libelle: 'coffre_jouets.jouets.champs.annee', type: 'number', valeur: valeurs.annee ?? '', erreur: erreurs.annee ?? null, requis: false, attributs: {min: 1900, max: annee_max, inputmode: 'numeric'}} only %}
+            {% for champ in ['categorie_id', 'etat_id'] %}
+                {% set options = [{valeur: '', libelle: 'coffre_jouets.jouets.non_renseigne'}] %}
+                {% for x in listes[champ] %}{% set options = options|merge([{valeur: x.id ~ '', libelle: x.libelle}]) %}{% endfor %}
+                {% include 'composants/champ.html.twig' with {nom: champ, libelle: 'coffre_jouets.jouets.champs.' ~ champ, type: 'select', options: options, valeur: valeurs[champ] ?? '', erreur: erreurs[champ] ?? null, requis: false} only %}
+            {% endfor %}
+        </fieldset>
+        <fieldset class="cj-bloc">
+            <legend>{{ t('coffre_jouets.jouets.blocs.origine') }}</legend>
+            {% include 'composants/champ.html.twig' with {nom: 'mode_acquisition', libelle: 'coffre_jouets.jouets.champs.mode_acquisition', type: 'select', options: [{valeur: '', libelle: 'coffre_jouets.jouets.non_renseigne'}, {valeur: 'neuf', libelle: 'coffre_jouets.jouets.modes.neuf'}, {valeur: 'occasion', libelle: 'coffre_jouets.jouets.modes.occasion'}], valeur: valeurs.mode_acquisition ?? '', erreur: erreurs.mode_acquisition ?? null, requis: false} only %}
+            {% set options = [{valeur: '', libelle: 'coffre_jouets.jouets.non_renseigne'}] %}
+            {% for x in listes.occasion_id %}{% set options = options|merge([{valeur: x.id ~ '', libelle: x.libelle}]) %}{% endfor %}
+            {% include 'composants/champ.html.twig' with {nom: 'occasion_id', libelle: 'coffre_jouets.jouets.champs.occasion_id', type: 'select', options: options, valeur: valeurs.occasion_id ?? '', erreur: erreurs.occasion_id ?? null, requis: false} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'obtention', libelle: 'coffre_jouets.jouets.champs.obtention', aide: 'coffre_jouets.jouets.aide.obtention', valeur: valeurs.obtention ?? '', erreur: erreurs.obtention ?? null, requis: false, attributs: {maxlength: 10, placeholder: 'AAAA-MM-JJ'}} only %}
+            {% for champ in ['prix_indicatif', 'valeur_actuelle'] %}
+                {% include 'composants/champ.html.twig' with {nom: champ, libelle: 'coffre_jouets.jouets.champs.' ~ champ, aide: 'coffre_jouets.jouets.aide.' ~ champ, valeur: valeurs[champ] ?? '', erreur: erreurs[champ] ?? null, requis: false, attributs: {inputmode: 'decimal', maxlength: 14}} only %}
+            {% endfor %}
+        </fieldset>
+        <fieldset class="cj-bloc">
+            <legend>{{ t('coffre_jouets.jouets.blocs.medias') }}</legend>
+            {% include 'composants/champ.html.twig' with {nom: 'notice_url', libelle: 'coffre_jouets.jouets.champs.notice_url', aide: 'coffre_jouets.jouets.aide.notice_url', type: 'url', valeur: valeurs.notice_url ?? '', erreur: erreurs.notice_url ?? null, requis: false, attributs: {maxlength: 500, placeholder: 'https://'}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'notes', libelle: 'coffre_jouets.jouets.champs.notes', type: 'textarea', valeur: valeurs.notes ?? '', erreur: erreurs.notes ?? null, requis: false, attributs: {maxlength: 5000}} only %}
+            <p class="note">{{ t('coffre_jouets.jouets.aide.medias_fiche') }}</p>
+        </fieldset>
+    </details>
+
+    <div class="actions">
+        <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+    </div>
+</form>
+<script nonce="{{ csp_nonce }}">
+(function () {
+    var volet = document.querySelector('[data-cj-details]');
+    if (volet && !volet.hasAttribute('data-cj-ouvert') && window.matchMedia && window.matchMedia('(max-width: 47.99rem)').matches) { volet.open = false; }
+})();
+</script>
+{% endblock %}

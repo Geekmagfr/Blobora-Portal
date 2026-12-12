@@ -29,7 +29,7 @@ final class ModulesAutonomesTest extends TestCase
     {
         $racine = \dirname(__DIR__, 3);
         $registre = ModuleRegistry::decouvrir($racine.'/src/Modules');
-        self::assertCount(11, $registre->disponibles());
+        self::assertCount(12, $registre->disponibles());
         foreach ($registre->disponibles() as $id => $module) {
             $dossier = realpath(\dirname((string) (new \ReflectionClass($module))->getFileName()));
             foreach ([$module->dossierTemplates(), $module->dossierTraductions(), $module->dossierAide(), $module->dossierMigrations()] as $sousDossier) {

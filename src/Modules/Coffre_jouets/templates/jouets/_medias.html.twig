@@ -1,0 +1,34 @@
+{# Médias d'une nature (photo, visuel, notice). Paramètres : j, nature, medias, gerer (bool), medias_max, taille_max_mo, csrf. #}
+<section id="medias-{{ nature }}" aria-labelledby="titre-medias-{{ nature }}">
+    <h2 id="titre-medias-{{ nature }}">{{ t('coffre_jouets.medias.' ~ nature ~ '.titre') }}</h2>
+    {% if medias is empty %}
+        <p class="note">{{ t('coffre_jouets.medias.' ~ nature ~ '.aucun') }}</p>
+    {% else %}
+        <ul class="cj-medias">
+            {% for m in medias %}
+                <li id="media-{{ m.id }}">
+                    <a href="/media/{{ m.uuid }}"><img src="/media/{{ m.uuid }}/miniature" alt="{{ t('coffre_jouets.medias.alt', {numero: loop.index, nom: j.nom, nature: t('coffre_jouets.medias.' ~ nature ~ '.un')}) }}" width="120" height="90" loading="lazy"></a>
+                    {% if nature == 'photo' and m.principale %}<span class="pastille pastille--info">{{ t('coffre_jouets.medias.principale') }}</span>{% endif %}
+                    {% if gerer %}
+                        <span>
+                            {% if nature == 'photo' and not m.principale %}<form method="post" action="/coffre-jouets/jouets/{{ j.code }}/medias/{{ m.id }}/principale"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button class="bouton bouton--secondaire" type="submit"><span aria-hidden="true">★</span> {{ t('coffre_jouets.medias.choisir_principale') }}</button></form>{% endif %}
+                            {% if not loop.first %}<form method="post" action="/coffre-jouets/jouets/{{ j.code }}/medias/{{ m.id }}/monter"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button class="bouton bouton--secondaire" type="submit"><span aria-hidden="true">←</span> {{ t('coffre_jouets.medias.avant') }}</button></form>{% endif %}
+                            {% if not loop.last %}<form method="post" action="/coffre-jouets/jouets/{{ j.code }}/medias/{{ m.id }}/descendre"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button class="bouton bouton--secondaire" type="submit"><span aria-hidden="true">→</span> {{ t('coffre_jouets.medias.apres') }}</button></form>{% endif %}
+                            <form method="post" action="/coffre-jouets/jouets/{{ j.code }}/medias/{{ m.id }}/supprimer"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button class="bouton bouton--secondaire" type="submit"><span aria-hidden="true">✕</span> {{ t('coffre_jouets.medias.retirer') }}</button></form>
+                        </span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if gerer and medias|length < medias_max %}
+        <form method="post" action="/coffre-jouets/jouets/{{ j.code }}/medias" enctype="multipart/form-data" class="actions">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="nature" value="{{ nature }}">
+            <label for="champ-medias-{{ nature }}">{{ t('coffre_jouets.medias.' ~ nature ~ '.ajouter') }}</label>
+            <input id="champ-medias-{{ nature }}" name="medias[]" type="file" multiple accept="image/jpeg,image/png,image/webp"{% if nature == 'photo' %} capture="environment"{% endif %} required aria-describedby="champ-medias-{{ nature }}-aide">
+            <span class="champ__aide" id="champ-medias-{{ nature }}-aide">{{ t('coffre_jouets.medias.aide', {maximum: medias_max, taille: taille_max_mo}) }}</span>
+            <button class="bouton" type="submit"><span aria-hidden="true">⤒</span> {{ t('coffre_jouets.medias.envoyer') }}</button>
+        </form>
+    {% endif %}
+</section>
