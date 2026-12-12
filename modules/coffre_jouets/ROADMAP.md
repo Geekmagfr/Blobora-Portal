@@ -12,7 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+- ◐ **JOU-02** Module 1.0.0 : coffres, listes, jouets (création rapide, fiche « à compléter », parts des proches), photos, visuels et notices, transfert, sortie, corbeille, historique, liste Grille / Liste, intégration au portail, démonstration, aide, `PRIVACY.md` — *Dépend de : JOU-01 ☑, FAM-01 ☑* · branche `jou-02-module-coffre-jouets`
 
 ## Planifiées
 
@@ -20,7 +20,6 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## À placer
 
-- — **JOU-02** Module 1.0.0 : coffres, listes, jouets (création rapide, fiche « à compléter », parts des proches), photos, visuels et notices, transfert, sortie, corbeille, historique, liste Grille / Liste, intégration au portail, démonstration, aide, `PRIVACY.md` — *Dépend de : JOU-01 ☑, FAM-01 ☑*
 - — **JOU-03** Filtres complets ET / OU, fourchettes de prix, vues enregistrées, export CSV — *Dépend de : JOU-02*
 - — **JOU-04** Tableau de bord : critères à cocher, indicateurs, comparateur des proches, graphiques accessibles — *Dépend de : JOU-03*
 - — **JOU-05** Prêts avec rappels, consultation publique minimale, notices PDF si besoin — *Dépend de : JOU-02 ; CORE-65 pour les PDF*
