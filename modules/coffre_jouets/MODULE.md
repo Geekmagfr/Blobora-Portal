@@ -1,6 +1,6 @@
 # MODULE.md — Coffre à jouets (`coffre_jouets`, préfixe JOU)
 
-**Version :** 1.0.0 · **Noyau :** `>=1.37 <2` (contrat des enfants, FAM-01) · **Dépend de :** aucun module · **Code :** `src/Modules/Coffre_jouets/` · **Tables :** `coffre_jouets_*` (`DATABASE.md §23`)
+**Version :** 1.1.0 · **Noyau :** `>=1.37 <2` (contrat des enfants, FAM-01) · **Dépend de :** aucun module · **Code :** `src/Modules/Coffre_jouets/` · **Tables :** `coffre_jouets_*` (`DATABASE.md §23`)
 Rôle : gestion de stock familiale des jouets — inventaire par coffre d'enfant, proches qui les offrent, médias et notices, transferts, prêts et sorties, tableau de bord des dépenses et des contributions. Spéc. : `SPECIFICATION.md` (ce dossier). Origine : idées ID-47 et ID-08.
 
 ## Expose au noyau (`Module.php`)
@@ -10,7 +10,9 @@ Rôle : gestion de stock familiale des jouets — inventaire par coffre d'enfant
 - **Corbeille** `coffre_jouets.jouet` : restauration, suppression définitive (médias, mouvements, prêts, proches).
 - **Démonstration** `JeuDemoCoffre` : un coffre par enfant de démonstration (par le contrat), 5 proches, 28 jouets illustrés sur deux ans, un transfert, une sortie, deux fiches à compléter.
 - **Routes** :
-  - `GET /coffre-jouets` (accueil), `GET /coffre-jouets/jouets` (liste : vue, q, coffre[], a_completer, affichage, tri, sens, page) ;
+  - `GET /coffre-jouets` (accueil), `GET /coffre-jouets/jouets` (liste : vue, q, coffre[], proche[] (dont `direct`), mode[], occasion[], categorie[], etat[], statut[], marque[], modele, reference, annee_min/max, obtention[], prix|indicatif|valeur_min/max (ignorés sans `montants`), photo, notice, a_completer, affichage, tri, sens, page) ;
+  - `GET /coffre-jouets/jouets/export` (CSV de la liste filtrée, permission `exporter`, montants seulement avec `montants`) ;
+  - vues enregistrées du noyau, cible `coffre_jouets.jouets` ;
   - `GET /coffre-jouets/jouets/nouveau`, `POST /coffre-jouets/jouets`, `POST /coffre-jouets/transferer` (sélection, 100 au plus, tout ou rien) ;
   - `GET|POST /coffre-jouets/jouets/{code}`, `GET …/modifier`, `POST …/transferer|sortir|annuler-sortie|corbeille|medias`, `POST …/medias/{id}/principale|monter|descendre|supprimer` ;
   - `GET /admin/coffre-jouets`, `POST /admin/coffre-jouets/coffres`, `POST /admin/coffre-jouets/coffres/{id}`.
@@ -35,7 +37,6 @@ Policy et rôles, `JournalWriter` / `JournalLecteur`, `GestionTiers` et `TiersDe
 - Export CSV seulement (JOU-03). Aucune lecture d'une table, d'un dépôt (`Infrastructure/`), d'un contrôleur ni d'un gabarit d'un autre composant (`CLAUDE.md §3`).
 
 ## Prévu (tâches suivantes)
-- JOU-03 : filtres ET / OU, fourchettes de prix, vues enregistrées, export CSV.
 - JOU-04 : tableau de bord.
 - JOU-05 : prêts et rappels (tâche planifiée), consultation publique minimale `/cj/j/{code}`, notices PDF avec CORE-65.
 

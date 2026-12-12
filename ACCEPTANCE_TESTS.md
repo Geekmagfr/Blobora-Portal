@@ -633,6 +633,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## JOU-03 — Coffre à jouets 1.1.0 : filtres, vues enregistrées, export CSV
+
+| # | Critère | Vérif. |
+|---|---|---|
+| JOU-03.1 | « Enfant A ET (Noël OU Anniversaire) » renvoie exactement les jouets attendus ; le compteur suit ; « Réinitialiser » vide tous les filtres (`FiltresExportTest`) | AUTO |
+| JOU-03.2 | Un filtre de prix passé par un Lecteur est ignoré ; l'export lui est refusé (403) | AUTO |
+| JOU-03.3 | L'export CSV suit les filtres et les droits (montants seulement avec `coffre_jouets.montants`) | AUTO |
+| JOU-03.4 | Vues enregistrées personnelles et partagées sur la liste des jouets | AUTO |
+| JOU-03.5 | Tests, analyse statique, style et `modules:verifier` verts ; validation visuelle en local par Eric à faire (pilotage automatique) | AUTO + LOCAL |
+
 ## JOU-02 — Module Coffre à jouets 1.0.0
 
 | # | Critère | Vérif. |
