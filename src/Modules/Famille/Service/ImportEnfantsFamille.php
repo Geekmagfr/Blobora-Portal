@@ -39,10 +39,12 @@ final class ImportEnfantsFamille implements ImportEnfantsInterface
     public function chercher(string $prenom, ?string $dateNaissance, array $comptes): ?int
     {
         $cle = self::normaliser($prenom);
-        if ('' === $cle || [] === $comptes) {
+        $naissance = self::date($dateNaissance);
+        // Une date fournie mais invalide n'est pas une date inconnue : aucun rapprochement.
+        if ('' === $cle || [] === $comptes || (null === $naissance && !self::absente($dateNaissance))) {
             return null;
         }
-        foreach ($this->enfants->memeNaissance(self::date($dateNaissance)) as $candidat) {
+        foreach ($this->enfants->memeNaissance($naissance) as $candidat) {
             if (self::normaliser($candidat['prenom']) === $cle && [] !== array_intersect($comptes, $this->enfants->rattaches($candidat['id']))) {
                 return $candidat['id'];
             }
@@ -58,7 +60,7 @@ final class ImportEnfantsFamille implements ImportEnfantsInterface
             throw new ImportRefuse('famille.import.erreurs.prenom');
         }
         $naissance = self::date($enfant->dateNaissance);
-        if (null !== $enfant->dateNaissance && '' !== trim($enfant->dateNaissance) && null === $naissance) {
+        if (null === $naissance && !self::absente($enfant->dateNaissance)) {
             throw new ImportRefuse('famille.import.erreurs.naissance');
         }
         $couleur = null === $enfant->couleur ? null : strtolower(trim($enfant->couleur));
@@ -101,6 +103,11 @@ final class ImportEnfantsFamille implements ImportEnfantsInterface
         $decompose = class_exists(\Normalizer::class) ? \Normalizer::normalize($texte, \Normalizer::FORM_D) : $texte;
 
         return (string) preg_replace('/\p{Mn}/u', '', false === $decompose ? $texte : $decompose);
+    }
+
+    private static function absente(?string $valeur): bool
+    {
+        return null === $valeur || '' === trim($valeur);
     }
 
     /** Date AAAA-MM-JJ valide, pas dans le futur et pas avant 1990 (règles de la fiche), sinon null. */

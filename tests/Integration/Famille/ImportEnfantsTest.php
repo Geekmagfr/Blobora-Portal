@@ -108,6 +108,8 @@ final class ImportEnfantsTest extends StockInstalle
         self::assertNull($import->chercher('Chloé', '2021-05-02', []), 'sans compte, aucun rapprochement');
         self::assertSame($sansDate, $import->chercher(' noe ', null, [$this->papa]), 'toutes deux sans date');
         self::assertNull($import->chercher('Noé', '2020-01-01', [$this->papa]), 'une date d\'un côté seulement');
+        self::assertNull($import->chercher('Noé', '2021-02-30', [$this->papa]), 'une date invalide n\'est pas une date inconnue');
+        self::assertSame($sansDate, $import->chercher('Noé', '  ', [$this->papa]), 'une date vide est inconnue');
     }
 
     public function testRattacherAjouteSansRetirerEtJournalise(): void

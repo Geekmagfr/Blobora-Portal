@@ -25,7 +25,8 @@ interface ImportEnfantsInterface
     /**
      * Enfant existant (hors corbeille) qui correspond : même prénom, sans tenir compte
      * de la casse, des accents ni des espaces ; même date de naissance (ou toutes deux
-     * inconnues) ; au moins un compte en commun. Le plus ancien s'il y en a plusieurs.
+     * inconnues ; une date fournie mais invalide ne correspond à rien) ; au moins un
+     * compte en commun. Le plus ancien s'il y en a plusieurs.
      *
      * @param list<int> $comptes
      *
