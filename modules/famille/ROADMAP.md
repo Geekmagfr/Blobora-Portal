@@ -1,7 +1,7 @@
 # Roadmap — Module Famille (`FAM`)
 
-**Progression :** 0/1 · **Statut :** spécifié (CORE-64 ☑, validée par Eric le 11/12/2026) · **Version :** non créé  
-**Code :** `src/Modules/Famille/` (à créer) · **Branches :** `fam-<nn>-<nom-court>`  
+**Progression :** 1/1 · **Statut :** livré (FAM-01 ☑, validé par Eric le 12/12/2026) · **Version :** 1.0.0  
+**Code :** `src/Modules/Famille/` · **Branches :** `fam-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier) et `docs/specifications/referentiel-enfants.md` (contrat du noyau, ADR 0056). Créé le 11/12/2026 par CORE-64, sur décision d'Eric.
 
 Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
@@ -12,7 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-- ◐ **FAM-01** Module Famille 1.0.0 et contrat du noyau des enfants (`EnfantsInterface`, implémentation neutre, `LiensEnfantsInterface`) — touche aussi CORE (noyau 1.37.0) · branche `fam-01-module-famille`
+(aucune)
 
 ## Planifiées
 
@@ -28,4 +28,4 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## Livrées
 
-(aucune)
+- ☑ **FAM-01** Module Famille 1.0.0 et contrat du noyau des enfants (`EnfantsInterface`, implémentation neutre, `LiensEnfantsInterface`, suites d'anonymisation, démonstration préalable) — touche aussi CORE (noyau 1.37.0) · PR #157 · validée par Eric le 12/12/2026
