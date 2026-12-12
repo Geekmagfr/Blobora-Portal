@@ -1,0 +1,165 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('cloud.module.nom') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<section class="cloud-page" aria-labelledby="cloud-titre">
+    <p class="cloud-page__sur-titre">{{ t('cloud.accueil.sur_titre') }}</p>
+    <h1 id="cloud-titre">{{ t('cloud.module.nom') }}</h1>
+    <div class="cloud-carte">
+        <div class="cloud-carte__marque" aria-hidden="true">
+            <svg viewBox="0 0 64 64" focusable="false"><path d="M16 20h32v24H16z"/><path d="M21 25h22v14H21z"/><circle cx="48" cy="26" r="2"/><circle cx="48" cy="32" r="2"/><circle cx="48" cy="38" r="2"/></svg>
+        </div>
+        <p class="cloud-carte__salut">{{ t('cloud.accueil.hello') }}</p>
+        <p>{{ t('cloud.accueil.description') }}</p>
+        <button class="bouton cloud-bouton" type="button" data-cloud-ouvrir>
+            <span aria-hidden="true">▣</span> {{ t('cloud.accueil.mode_autoradio') }}
+        </button>
+    </div>
+    <section class="cloud-simulation" aria-labelledby="cloud-simulation-title">
+        <h2 id="cloud-simulation-title">{{ t('cloud.simulateur.titre') }}</h2>
+        <p>{{ t('cloud.simulateur.description') }}</p>
+        <button class="bouton cloud-bouton" type="button" data-cloud-creer-session data-csrf="{{ csrf.jeton }}">
+            {{ t('cloud.simulateur.creer') }}
+        </button>
+        <p data-cloud-session-status role="status" aria-live="polite"></p>
+        <div data-cloud-session-liens hidden>
+            <p>{{ t('cloud.simulateur.liens') }}</p>
+            <ul>
+                <li><a data-cloud-lien-controle href="#">{{ t('cloud.simulateur.controle') }}</a></li>
+                <li><a data-cloud-lien-autoradio href="#">{{ t('cloud.simulateur.autoradio') }}</a></li>
+            </ul>
+        </div>
+    </section>
+</section>
+
+<dialog class="cloud-autoradio" aria-labelledby="cloud-autoradio-titre" data-cloud-dialog>
+    <div class="app-shell" id="cloud-dashboard">
+        <header class="topbar" aria-label="{{ t('cloud.ui.marque') }}">
+            <button class="brand cloud-retour" type="button" data-cloud-fermer aria-label="{{ t('cloud.accueil.retour_portail') }}">
+                <span class="brand__mark" aria-hidden="true">B</span>
+                <span class="brand__name">{{ t('cloud.ui.marque') }}</span>
+            </button>
+            <span class="topbar__label">{{ t('cloud.accueil.mode_autoradio') }}</span>
+        </header>
+
+        <section class="content" aria-labelledby="cloud-autoradio-titre">
+            <p class="eyebrow">{{ t('cloud.ui.surtitre') }}</p>
+            <h1 id="cloud-autoradio-titre">{{ t('cloud.ui.tableau_de_bord') }}</h1>
+            <p class="intro">{{ t('cloud.ui.introduction') }}</p>
+
+            <section class="status-card" aria-labelledby="cloud-status-title">
+                <div class="status-card__icon" aria-hidden="true">◉</div>
+                <div class="status-card__copy">
+                    <p class="status-card__label" id="cloud-status-title">{{ t('cloud.ui.etat_cloud') }}</p>
+                    <p class="status-card__value">{{ t('cloud.ui.connecte_portail') }}</p>
+                    <p class="status-card__state">{{ t('cloud.ui.sans_vehicule') }}</p>
+                    <p class="status-card__detail">{{ t('cloud.ui.detail_sans_vehicule') }}</p>
+                </div>
+                <span class="status-card__badge">{{ t('cloud.ui.badge_cloud') }}</span>
+            </section>
+
+            <section class="widgets" aria-label="{{ t('cloud.ui.actions') }}">
+                <a class="widget" href="/" aria-label="{{ t('cloud.accueil.retour_portail') }}">
+                    <span class="widget__icon" aria-hidden="true">⌂</span>
+                    <span class="widget__title">{{ t('cloud.ui.retour_portail') }}</span>
+                    <span class="widget__detail" aria-hidden="true">{{ t('cloud.ui.retour_detail') }}</span>
+                    <span class="widget__action" aria-hidden="true">{{ t('cloud.ui.ouvrir') }} <span aria-hidden="true">→</span></span>
+                </a>
+                <article class="widget widget--indisponible" aria-labelledby="cloud-config-title">
+                    <span class="widget__icon" aria-hidden="true">⚙</span>
+                    <span class="widget__title" id="cloud-config-title">{{ t('cloud.ui.configuration') }}</span>
+                    <span class="widget__detail">{{ t('cloud.ui.configuration_indisponible') }}</span>
+                    <span class="widget__action" aria-hidden="true">{{ t('cloud.ui.bientot') }}</span>
+                </article>
+                <article class="widget widget--indisponible" aria-labelledby="cloud-diagnostic-title">
+                    <span class="widget__icon" aria-hidden="true">⌁</span>
+                    <span class="widget__title" id="cloud-diagnostic-title">{{ t('cloud.ui.diagnostic') }}</span>
+                    <span class="widget__detail">{{ t('cloud.ui.diagnostic_indisponible') }}</span>
+                    <span class="widget__action" aria-hidden="true">{{ t('cloud.ui.bientot') }}</span>
+                </article>
+            </section>
+
+            <section class="vehicle-widgets" aria-labelledby="cloud-vehicle-title">
+                <div class="section-heading">
+                    <h2 id="cloud-vehicle-title">{{ t('cloud.ui.etat_vehicule') }}</h2>
+                    <p>{{ t('cloud.ui.etat_vehicule_detail') }}</p>
+                </div>
+                <div class="vehicle-grid">
+                    {% for widget in ['vitesse', 'carburant', 'ouvrants'] %}
+                        <article class="data-widget" aria-labelledby="cloud-{{ widget }}-title">
+                            <span class="data-widget__icon" aria-hidden="true">{{ widget == 'vitesse' ? '↗' : (widget == 'carburant' ? '◒' : '▱') }}</span>
+                            <h3 id="cloud-{{ widget }}-title">{{ t('cloud.ui.' ~ widget) }}</h3>
+                            <p class="data-widget__value">{{ t('cloud.ui.indisponible') }}</p>
+                            <p class="data-widget__detail">{{ t('cloud.ui.aucune_source') }}</p>
+                        </article>
+                    {% endfor %}
+                </div>
+            </section>
+            <p class="local-note"><span aria-hidden="true">●</span> {{ t('cloud.ui.note_mode') }}</p>
+        </section>
+    </div>
+</dialog>
+
+<style nonce="{{ csp_nonce }}">
+    @import url("{{ ressource('/assets/css/cloud/launcher-ui.css') }}");
+    .cloud-page { max-width: 62rem; margin-inline: auto; padding: clamp(1.5rem, 5vw, 4rem) 1rem; }
+    .cloud-page__sur-titre, .cloud-autoradio__marque { color: #557568; font-size: .82rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .cloud-page h1 { margin-block: .35rem 1.5rem; font-size: clamp(2rem, 5vw, 3.2rem); }
+    .cloud-carte { display: grid; justify-items: start; gap: .75rem; max-width: 34rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid #d5e0dc; border-radius: 1.25rem; background: linear-gradient(135deg, #fff, #f1f7f4); box-shadow: 0 1rem 2.5rem #14392a12; }
+    .cloud-carte__marque { display: grid; width: 3.75rem; aspect-ratio: 1; place-items: center; border-radius: 1rem; background: #19372c; }
+    .cloud-carte__marque svg { width: 2.7rem; fill: #d7f0e2; stroke: #d7f0e2; stroke-width: 1.2; }
+    .cloud-carte__salut { margin: .25rem 0 0; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; }
+    .cloud-bouton { min-height: 3rem; margin-top: .5rem; }
+    .cloud-autoradio { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: auto; border: 0; color: #f3f7f4; background: #0a1612; }
+    .cloud-autoradio::backdrop { background: #0a1612; }
+    .cloud-autoradio .app-shell { min-height: 100%; }
+    .cloud-retour { border: 0; padding: 0; color: inherit; font: inherit; text-align: left; background: transparent; cursor: pointer; }
+    .cloud-autoradio .widgets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cloud-autoradio .widget--indisponible { cursor: default; }
+    .cloud-autoradio .widget--indisponible:hover { border-color: #2b493b; background: #172d25; transform: none; }
+    .cloud-autoradio .widget--indisponible:focus { outline: none; }
+    .cloud-autoradio .widget--indisponible .widget__detail,
+    .cloud-autoradio .widget--indisponible .widget__action { display: block; }
+    .cloud-autoradio .local-note { padding-bottom: max(25px, env(safe-area-inset-bottom)); }
+    @media (max-width: 700px) { .cloud-autoradio .widgets { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: no-preference) { .cloud-carte { animation: cloud-entree .45s ease-out both; } @keyframes cloud-entree { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } } }
+</style>
+<script nonce="{{ csp_nonce }}">
+    (() => {
+        const dialog = document.querySelector('[data-cloud-dialog]');
+        const ouvrir = document.querySelector('[data-cloud-ouvrir]');
+        const fermer = document.querySelector('[data-cloud-fermer]');
+        if (!(dialog instanceof HTMLDialogElement) || !(ouvrir instanceof HTMLButtonElement) || !(fermer instanceof HTMLButtonElement)) return;
+
+        ouvrir.addEventListener('click', async () => {
+            dialog.showModal();
+            try {
+                if (typeof dialog.requestFullscreen === 'function') await dialog.requestFullscreen();
+            } catch {
+                // La boîte de dialogue reste utilisable si le navigateur refuse le plein écran.
+            }
+            fermer.focus();
+        });
+
+        const retour = async () => {
+            if (document.fullscreenElement) {
+                try { await document.exitFullscreen(); } catch { /* La fermeture de la maquette reste prioritaire. */ }
+            }
+            if (dialog.open) dialog.close();
+            ouvrir.focus();
+        };
+
+        fermer.addEventListener('click', retour);
+        dialog.addEventListener('cancel', () => {
+            if (document.fullscreenElement) document.exitFullscreen();
+        });
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && dialog.open) dialog.close();
+            if (!dialog.open) ouvrir.focus();
+        });
+    })();
+</script>
+<script src="{{ ressource('/assets/js/cloud/simulateur.js') }}" defer></script>
+
+{% endblock %}
