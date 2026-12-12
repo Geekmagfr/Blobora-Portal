@@ -11,26 +11,6 @@
 
 ---
 
-## VDE-04 — Migration de rétention 0004 : suppression des anciennes tables des enfants · ◐
-Branche `vde-04-migration-retention` · code · *Dépend de : VDE-03 ☑*  
-Spécification `docs/specifications/reprise-enfants-vestiaire.md` §4 et §7.3 · module Vestiaire 1.3.0 · décisions d'Eric du 12/12/2026 : échec clair si la reprise n'est pas faite ; tout le code de reprise est retiré
-
-**Fichiers prévus**
-- `src/Modules/Vestiaire_enfants/migrations/0004_retention_enfants.php` (contrôle des tables vides, puis `DROP` de `vestiaire_enfants_enfants_foyers`, `vestiaire_enfants_enfants` et de `vestiaire_enfants_vetements.enfant_id`)
-- Retrait : `Service/RepriseEnfants.php`, `Taches/RepriseEnfantsTache.php`, `Console/ReprendreEnfants.php`, `Infrastructure/EnfantDepot.php`, écran de reprise (`ReglagesController`, gabarit), double lecture de `PorteeEnfants` et des dépôts (vêtements, prêts, demandes), déclarations de `Module.php`
-- Tests : `tests/Integration/Vestiaire_enfants/` (migration, lecture par `enfant_ref` seul) ; suppression de `RepriseEnfantsTest.php`
-- `module.json`, `versions.json`, articles d'aide (`reglages.md`, `enfants.md`, `nouveautes.md`), traductions, `DATABASE.md`, `modules/vestiaire_enfants/MODULE.md` et `ROADMAP.md`, `ROADMAP.md`, `CHANGELOG.md`, `ACCEPTANCE_TESTS.md`
-
-**Fini quand**
-- [ ] Sur une base où la reprise est terminée (tables vides), la 0004 supprime les deux tables et la colonne `vetements.enfant_id` (AUTO)
-- [ ] Sur une base où il reste un enfant ou un vêtement lié à un ancien enfant, la 0004 échoue sans rien supprimer, avec un message qui dit d'installer d'abord la version 1.2.x et de laisser la reprise se terminer (AUTO)
-- [ ] Le Vestiaire lit les enfants uniquement par `EnfantsInterface` et `enfant_ref` ; plus aucun code ne lit les anciennes tables ni le paramètre `vestiaire_enfants.enfants_repris` (AUTO)
-- [ ] La tâche, l'écran et la commande de reprise sont retirés ; l'aide est à jour (`bin/console aide:verifier`) (AUTO, DOC)
-- [ ] Installation neuve et démonstration : chargement et suppression sans erreur (AUTO, LOCAL)
-- [ ] `composer test` et `composer analyse` passent (AUTO)
-
----
-
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)
