@@ -12,7 +12,7 @@ declare(strict_types=1);
  *
  * Contrôle d'abord que tout est vide. Sinon (portail passé directement d'une version
  * antérieure à la 1.2.0, ou reprise jamais terminée), elle échoue sans rien supprimer :
- * aucune donnée d'enfant n'est jamais perdue. Elle est rejouable (IF EXISTS).
+ * aucune donnée d'enfant n'est jamais perdue. Elle est rejouable (tests d’existence compatibles MySQL 8.0 et MariaDB).
  */
 
 return static function (PDO $pdo): void {
@@ -48,7 +48,10 @@ return static function (PDO $pdo): void {
     }
 
     // Instructions de structure : chacune valide implicitement la transaction ouverte par le migrateur.
-    $pdo->exec('ALTER TABLE `vestiaire_enfants_vetements` DROP COLUMN IF EXISTS `enfant_id`');
+    // DROP COLUMN IF EXISTS n'existe pas en MySQL 8.0 (pris en charge, INSTALLATION.md) : test préalable.
+    if ($colonneExiste('vestiaire_enfants_vetements', 'enfant_id')) {
+        $pdo->exec('ALTER TABLE `vestiaire_enfants_vetements` DROP COLUMN `enfant_id`');
+    }
     $pdo->exec('DROP TABLE IF EXISTS `vestiaire_enfants_enfants_foyers`');
     $pdo->exec('DROP TABLE IF EXISTS `vestiaire_enfants_enfants`');
 
