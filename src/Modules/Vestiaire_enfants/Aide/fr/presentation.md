@@ -18,7 +18,7 @@ Les enfants sont ceux du module **Famille** (nécessaire depuis la version 1.2.0
 
 ## Ce que le module ajoute
 
-L'espace **Vestiaire des enfants**, les actions rapides **Ajouter un vêtement** et **Prêter**, une tuile et des « À faire » sur l'accueil (demandes, retours à valider, retards), la recherche des vêtements, la page **Administration → Vestiaire des enfants** (foyers, listes, reprise des enfants) et un rappel quotidien des prêts en retard.
+L'espace **Vestiaire des enfants**, les actions rapides **Ajouter un vêtement** et **Prêter**, une tuile et des « À faire » sur l'accueil (demandes, retours à valider, retards), la recherche des vêtements, la page **Administration → Vestiaire des enfants** (foyers, listes, lien vers les enfants de Famille) et un rappel quotidien des prêts en retard.
 
 ## Avant de l'activer
 

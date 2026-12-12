@@ -5,6 +5,11 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.3.0
+
+- Les anciennes fiches des enfants du vestiaire, vidées après leur passage dans Famille, sont **supprimées** ; l'écran et la tâche de reprise disparaissent. Le lien **Gérer les enfants dans Famille** reste dans **Administration → Vestiaire des enfants**.
+- Un portail encore dans une version antérieure à la 1.2.0 doit d'abord passer par la **1.2.x** : voir l'article sur les enfants.
+
 ## Version 1.2.0
 
 - Les **enfants** sont désormais ceux du module **Famille**, qui devient nécessaire : on les ajoute, modifie et archive dans Famille.
