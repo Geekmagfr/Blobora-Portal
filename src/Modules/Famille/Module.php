@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Blobora\Modules\Famille;
 
 use Blobora\Core\Domain\Enfant\EnfantsInterface;
+use Blobora\Core\Domain\Enfant\ImportEnfantsInterface;
 use Blobora\Core\Kernel\Container;
 use Blobora\Core\Kernel\Http\RouteCollection;
 use Blobora\Core\Kernel\Module\ModuleAbstrait;
@@ -16,6 +17,7 @@ use Blobora\Modules\Famille\Http\AdminController;
 use Blobora\Modules\Famille\Http\EnfantsController;
 use Blobora\Modules\Famille\Service\AnonymisationFamille;
 use Blobora\Modules\Famille\Service\CorbeilleEnfants;
+use Blobora\Modules\Famille\Service\ImportEnfantsFamille;
 use Blobora\Modules\Famille\Service\LiensEnfants;
 use Blobora\Modules\Famille\Service\ReferentielFamille;
 use Blobora\Modules\Famille\Taches\RattrapageAnonymisations;
@@ -39,6 +41,8 @@ final class Module extends ModuleAbstrait
     {
         // Le référentiel du module remplace l'implémentation neutre du noyau.
         $conteneur->definir(EnfantsInterface::class, static fn (Container $c): EnfantsInterface => $c->get(ReferentielFamille::class));
+        // Reprise des enfants tenus par un autre module (ADR 0057).
+        $conteneur->definir(ImportEnfantsInterface::class, static fn (Container $c): ImportEnfantsInterface => $c->get(ImportEnfantsFamille::class));
         $conteneur->definir(LiensEnfants::class, static fn (Container $c): LiensEnfants => new LiensEnfants($c->get(ModuleRegistry::class)->liensEnfants($c)));
     }
 
