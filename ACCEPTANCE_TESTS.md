@@ -736,3 +736,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | T.6 | `CHANGELOG.md`, état de la tâche dans la roadmap de son composant, progressions (composant, jalon, `ROADMAP.md`), `CURRENT_SPRINT.md` et `MODULE.md` si besoin mis à jour dans la PR | DOC |
 | T.7 | La liste de contrôle `SECURITY.md §14` est cochée dans la PR | DOC |
 | T.8 | La PR contient la commande de test VPS (`git checkout <branche> && ./deploy.sh`) et ce qu'Eric doit observer | DOC |
+
+
+## CLD-14 — Poste de travail Auto Cloud
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-14.1 | L’accueil affiche la maquette de référence en 16:9 et les commandes de simulation dans le panneau voisin ; aucune action de création de session n’est demandée | LOCAL |
+| CLD-14.2 | Un changement de signal est diffusé à l’iframe de même origine et aux autres onglets ; toutes les valeurs portent `SIMULATED` | AUTO + LOCAL |
+| CLD-14.3 | La console journalise le contenu synthétique transmis ; le diagramme anime le parcours vers la maquette sans inventer d’accusé de réception Android | LOCAL |
+| CLD-14.4 | Les cibles Android et véhicule sont indiquées Non implémentées et n’ouvrent aucun canal réel | AUTO + LOCAL |
+| CLD-14.5 | L’Interface de l’autoradio permet nouvel onglet et plein écran web ; la croix de sortie n’apparaît qu’en plein écran web | LOCAL |
+| CLD-14.6 | Paramètres Cloud expose l’inventaire d’options du cahier Cloud et de la checklist Launcher, avec état Maquette, Non implémenté ou À préciser | DOC + LOCAL |
+| CLD-14.7 | Acronymes BCM, UCH, OBD-II, API, JSON et GPX sont définis dans l’UI et l’aide ; navigation clavier et préférence de mouvement réduit sont respectées | LOCAL |
+| CLD-14.8 | CI et contrôles ciblés du rendu/contrats sont décrits avec leurs vrais résultats ; aucune validation matérielle n’est revendiquée | AUTO + DOC |

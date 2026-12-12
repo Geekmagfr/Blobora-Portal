@@ -3,7 +3,7 @@
 {% block titre %}{{ mode == 'controle' ? t('cloud.simulateur.controle') : t('cloud.simulateur.autoradio') }} — {{ t('cloud.module.nom') }}{% endblock %}
 
 {% block contenu %}
-<main class="cloud-sim-page" data-sim-mode="{{ mode }}" data-session-id="{{ session_id }}"
+<main class="cloud-config-page cloud-sim-page" data-sim-mode="{{ mode }}" data-session-id="{{ session_id }}"
       data-state-url="/cloud/api/v1/simulator/sessions/{{ session_id }}/state"
       data-command-url="/cloud/api/v1/simulator/sessions/{{ session_id }}/commands"
       data-csrf="{{ csrf.jeton }}"
@@ -12,31 +12,28 @@
       data-initial-rpm="{{ instantane.state.rpm }}"
       data-initial-fuel="{{ instantane.state.fuelPercent }}"
       data-initial-origin="{{ instantane.state.origin }}">
-    {% include '@cloud/_sous-navigation.html.twig' %}
-    <p class="cloud-page__sur-titre">{{ t('cloud.simulateur.surtitre') }}</p>
-    <h1>{{ mode == 'controle' ? t('cloud.simulateur.controle') : t('cloud.simulateur.autoradio') }}</h1>
-    <p>{{ t('cloud.simulateur.note_synthetique') }}</p>
-    <p data-sim-status role="status" aria-live="polite">{{ t('cloud.simulateur.connecte') }}</p>
-    {% if mode == 'controle' %}
-        <section class="cloud-sim-controls" aria-label="{{ t('cloud.simulateur.controle') }}">
-            <label for="cloud-sim-speed">{{ t('cloud.ui.vitesse') }} <output data-sim-speed-output>{{ instantane.state.speedKph }}</output> {{ t('cloud.simulateur.unite_vitesse') }}</label>
-            <input id="cloud-sim-speed" data-sim-speed type="range" min="0" max="250" step="1" value="{{ instantane.state.speedKph }}">
-            <label for="cloud-sim-rpm">{{ t('cloud.simulateur.regime') }} <output data-sim-rpm-output>{{ instantane.state.rpm }}</output> {{ t('cloud.simulateur.unite_regime') }}</label>
-            <input id="cloud-sim-rpm" data-sim-rpm type="range" min="0" max="9000" step="100" value="{{ instantane.state.rpm }}">
-            <button type="button" data-sim-reset>{{ t('cloud.simulateur.reinitialiser') }}</button>
-        </section>
-    {% else %}
-        <section class="cloud-sim-display" aria-label="{{ t('cloud.simulateur.autoradio') }}">
-            <iframe data-sim-frame class="cloud-launcher-frame" src="/assets/cloud/launcher-prototype/index.html" title="{{ t('cloud.navigation.autoradio') }}"></iframe>
-            <div hidden aria-hidden="true"><span data-sim-speed-value>{{ instantane.state.speedKph }}</span><span data-sim-rpm-value>{{ instantane.state.rpm }}</span><span data-sim-fuel-value>{{ instantane.state.fuelPercent }}</span><span data-sim-origin>{{ instantane.state.origin }}</span></div>
-        </section>
-    {% endif %}
+    <aside class="cloud-config-page__navigation">{% include '@cloud/_sous-navigation.html.twig' %}</aside>
+    <div class="cloud-config-page__content">
+        <p class="cloud-workbench__eyebrow">{{ t('cloud.simulateur.surtitre') }}</p>
+        <h1>{{ mode == 'controle' ? t('cloud.simulateur.controle') : t('cloud.simulateur.autoradio') }}</h1>
+        <p class="cloud-config-heading__description">{{ t('cloud.simulateur.note_synthetique') }}</p>
+        <p data-sim-status role="status" aria-live="polite">{{ t('cloud.simulateur.connecte') }}</p>
+        {% if mode == 'controle' %}
+            <section class="cloud-sim-controls" aria-label="{{ t('cloud.simulateur.controle') }}">
+                <label for="cloud-sim-speed">{{ t('cloud.ui.vitesse') }} <output data-sim-speed-output>{{ instantane.state.speedKph }}</output> {{ t('cloud.simulateur.unite_vitesse') }}</label>
+                <input id="cloud-sim-speed" data-sim-speed type="range" min="0" max="250" step="1" value="{{ instantane.state.speedKph }}">
+                <label for="cloud-sim-rpm">{{ t('cloud.simulateur.regime') }} <output data-sim-rpm-output>{{ instantane.state.rpm }}</output> {{ t('cloud.simulateur.unite_regime') }}</label>
+                <input id="cloud-sim-rpm" data-sim-rpm type="range" min="0" max="9000" step="100" value="{{ instantane.state.rpm }}">
+                <button type="button" data-sim-reset>{{ t('cloud.simulateur.reinitialiser') }}</button>
+            </section>
+        {% else %}
+            <section class="cloud-sim-display" aria-label="{{ t('cloud.simulateur.autoradio') }}">
+                <iframe data-sim-frame class="cloud-launcher-frame" src="/assets/cloud/launcher-prototype/index.html" title="{{ t('cloud.navigation.autoradio') }}" allow="fullscreen"></iframe>
+                <div hidden aria-hidden="true"><span data-sim-speed-value>{{ instantane.state.speedKph }}</span><span data-sim-rpm-value>{{ instantane.state.rpm }}</span><span data-sim-fuel-value>{{ instantane.state.fuelPercent }}</span><span data-sim-origin>{{ instantane.state.origin }}</span></div>
+            </section>
+        {% endif %}
+    </div>
 </main>
-<style nonce="{{ csp_nonce }}">
-    .cloud-sim-page { min-height: calc(100dvh - 6rem); padding: 1rem; }
-    .cloud-sim-page .cloud-subnav { display: flex; flex-wrap: wrap; gap: .5rem; }
-    .cloud-sim-page .cloud-subnav a { padding: .55rem 1rem; border: 1px solid #71869a66; border-radius: 999px; color: inherit; text-decoration: none; background: #61798b18; }
-    .cloud-launcher-frame { display: block; width: 100%; min-height: min(68dvh, 52rem); border: 0; border-radius: 1rem; background: #10243a; }
-</style>
+<link rel="stylesheet" href="{{ ressource('/assets/css/cloud/workbench.css') }}">
 <script src="{{ ressource('/assets/js/cloud/simulateur.js') }}" defer></script>
 {% endblock %}

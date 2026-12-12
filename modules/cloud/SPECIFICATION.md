@@ -1,6 +1,6 @@
 # Spécification Portal — Blobora Auto Cloud
 
-**Version :** 0.4 · **Tâches :** CLD-02 à CLD-04 et CLD-13.
+**Version :** 0.5 · **Tâches :** CLD-02 à CLD-04 et CLD-13 à CLD-14.
 
 **Référentiels fonctionnels (Automotive) :**
 - [Cahier des charges Auto Cloud](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md) : rôle, parcours et comportements propres à Cloud.
@@ -47,3 +47,16 @@ Auto Cloud conserve son entrée unique dans le menu global Portal et affiche une
 La vue autoradio d’une session de simulateur utilise le même prototype. Le parent Portal envoie les snapshots synthétiques via `postMessage` de même origine, avec `protocolVersion=1`, l’identifiant de session, la révision et l’état. Le prototype rejette les messages d’une autre origine, d’un autre type ou dont l’origine des données n’est pas `SIMULATED`. Les commandes restent sur l’API Cloud authentifiée et CSRF ; aucun message de l’iframe ne commande le véhicule.
 
 Les Paramètres Cloud constituent un point d’entrée vers les réglages partagés Launcher/Companion. Le présent lot expose les domaines attendus, sans prétendre livrer leur stockage/synchronisation : ces règles restent le périmètre de CLD-05. Les fonctions et leur état restent reliés à la [checklist Launcher Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md).
+
+
+## CLD-14 — Poste de travail Auto Cloud et simulation pédagogique
+
+L’accueil est un poste de travail : maquette Launcher de référence à gauche en 16:9, simulateur à droite. Les liens internes passent dans la navigation latérale. La page n’affiche plus de bouton de création de session. Les commandes du simulateur restent dans son panneau de droite. Sur un écran étroit, le panneau de simulation passe sous l’aperçu.
+
+La simulation web locale partage les états synthétiques avec l’iframe de même origine et les onglets Auto Cloud du même profil de navigateur. Les messages réutilisent l’enveloppe visuelle `blobora.simulator.snapshot.v1`, portent `origin=SIMULATED`, et n’atteignent jamais l’API du véhicule. La console conserve un historique local limité aux derniers messages et le diagramme représente la direction réelle des messages observée par la page. Aucun accusé de réception de l’application Android n’est affiché. Le simulateur expose trois cibles : maquette web (active), application Android (non implémentée) et autoradio réel (non implémenté).
+
+L’apparence du simulateur reprend les surfaces vitrées et les accents bleus/cyan du Launcher, indépendamment de la charte Portal. La console reste lisible et utilisable sans animation ; les animations respectent la préférence de réduction des mouvements. Un glossaire visible explique BCM, UCH, OBD-II, API, JSON et GPX.
+
+La page **Interface de l’autoradio** présente les actions d’ouverture dans un nouvel onglet et en plein écran. Le bouton de fermeture par croix n’apparaît que pendant le plein écran web. Les actions de synchronisation vers la voiture et d’export local sont présentes comme objectifs ergonomiques, mais désactivées et étiquetées Non implémenté.
+
+La page **Paramètres Cloud** inventorie les choix d’accueil, bibliothèque, widgets, affichage, thème (manuel clair/sombre ou automatique), horaires solaires/GPS, phares, apparence, marque/pack, données véhicule, entretien, export et synchronisation Companion. Chaque option indique Maquette, Non implémenté ou À préciser. Ce catalogue est un aperçu d’ergonomie ; il ne signifie ni sauvegarde, ni transfert de fichiers, ni intégration véhicule.

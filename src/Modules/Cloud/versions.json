@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.4.0",
+        "date": "2026-12-12",
+        "notes": "Ajoute le poste de travail Auto Cloud, la simulation pédagogique locale et le catalogue d’options."
+    },
+    {
         "version": "0.3.0",
         "date": "2026-12-11",
         "notes": "Ajoute le simulateur Cloud synthétique multi-appareils selon le contrat simulator-control v1."

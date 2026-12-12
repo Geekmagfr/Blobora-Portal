@@ -3,24 +3,56 @@
 {% block titre %}{{ t('cloud.navigation.parametres') }} — {{ t('cloud.module.nom') }}{% endblock %}
 
 {% block contenu %}
-<main class="cloud-page" aria-labelledby="cloud-settings-title">
-    {% include '@cloud/_sous-navigation.html.twig' %}
-    <p class="cloud-page__sur-titre">{{ t('cloud.module.nom') }}</p>
-    <h1 id="cloud-settings-title">{{ t('cloud.navigation.parametres') }}</h1>
-    <p>{{ t('cloud.ui.configuration_indisponible') }}</p>
-    <ul class="cloud-settings-list">
-        <li><strong>{{ t('cloud.parametres.launcher') }}</strong><span>{{ t('cloud.parametres.launcher_detail') }}</span><em>{{ t('cloud.parametres.prevu') }}</em></li>
-        <li><strong>{{ t('cloud.parametres.vehicule') }}</strong><span>{{ t('cloud.parametres.vehicule_detail') }}</span><em>{{ t('cloud.parametres.prevu') }}</em></li>
-        <li><strong>{{ t('cloud.parametres.companion') }}</strong><span>{{ t('cloud.parametres.companion_detail') }}</span><em>{{ t('cloud.parametres.a_preciser') }}</em></li>
-    </ul>
+<main class="cloud-config-page" aria-labelledby="cloud-settings-title">
+    <aside class="cloud-config-page__navigation">{% include '@cloud/_sous-navigation.html.twig' %}</aside>
+    <div class="cloud-config-page__content">
+        <header class="cloud-config-heading"><div><p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }} · {{ t('cloud.ui.maquette') }}</p><h1 id="cloud-settings-title">{{ t('cloud.navigation.parametres') }}</h1><p>{{ t('cloud.parametres.intro') }}</p></div></header>
+        <p class="cloud-status-legend"><span>{{ t('cloud.ui.maquette') }}</span><span>{{ t('cloud.ui.non_implemente') }}</span><span>{{ t('cloud.ui.a_preciser') }}</span></p>
+        {% set groupes = [
+            {titre:'cloud.parametres.accueil', options:[
+                {nom:'cloud.parametres.disposition',detail:'cloud.parametres.disposition_detail',etat:'cloud.ui.maquette'},
+                {nom:'cloud.parametres.lignes',detail:'cloud.parametres.lignes_detail',etat:'cloud.ui.maquette'},
+                {nom:'cloud.parametres.raccourcis',detail:'cloud.parametres.raccourcis_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.widgets',detail:'cloud.parametres.widgets_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.icones',detail:'cloud.parametres.icones_detail',etat:'cloud.ui.non_implemente'}]},
+            {titre:'cloud.parametres.affichage', options:[
+                {nom:'cloud.parametres.taille',detail:'cloud.parametres.taille_detail',etat:'cloud.ui.maquette'},
+                {nom:'cloud.parametres.verre',detail:'cloud.parametres.verre_detail',etat:'cloud.ui.maquette'},
+                {nom:'cloud.parametres.barre_systeme',detail:'cloud.parametres.barre_systeme_detail',etat:'cloud.ui.non_implemente'}]},
+            {titre:'cloud.parametres.apparence', options:[
+                {nom:'cloud.parametres.theme',detail:'cloud.parametres.theme_detail',etat:'cloud.ui.maquette'},
+                {nom:'cloud.parametres.auto_soleil',detail:'cloud.parametres.auto_soleil_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.auto_phares',detail:'cloud.parametres.auto_phares_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.couleur',detail:'cloud.parametres.couleur_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.fond',detail:'cloud.parametres.fond_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.style',detail:'cloud.parametres.style_detail',etat:'cloud.ui.a_preciser'}]},
+            {titre:'cloud.parametres.vehicule', options:[
+                {nom:'cloud.parametres.marque_auto',detail:'cloud.parametres.marque_auto_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.marque_manuelle',detail:'cloud.parametres.marque_manuelle_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.pack',detail:'cloud.parametres.pack_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.aide_pack',detail:'cloud.parametres.aide_pack_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.entretien',detail:'cloud.parametres.entretien_detail',etat:'cloud.ui.non_implemente'}]},
+            {titre:'cloud.parametres.donnees', options:[
+                {nom:'cloud.parametres.trajets',detail:'cloud.parametres.trajets_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.energie',detail:'cloud.parametres.energie_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.statistiques',detail:'cloud.parametres.statistiques_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.frais',detail:'cloud.parametres.frais_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.occupants',detail:'cloud.parametres.occupants_detail',etat:'cloud.ui.non_implemente'}]},
+            {titre:'cloud.parametres.synchronisation', options:[
+                {nom:'cloud.parametres.sauvegarde',detail:'cloud.parametres.sauvegarde_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.export_json',detail:'cloud.parametres.export_json_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.export_pack',detail:'cloud.parametres.export_pack_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.envoi',detail:'cloud.parametres.envoi_detail',etat:'cloud.ui.non_implemente'},
+                {nom:'cloud.parametres.companion',detail:'cloud.parametres.companion_detail',etat:'cloud.ui.non_implemente'}]}
+        ] %}
+        <div class="cloud-settings-grid">
+            {% for groupe in groupes %}
+                <section class="cloud-settings-card"><h2>{{ t(groupe.titre) }}</h2><ul>
+                    {% for option in groupe.options %}<li><div><strong>{{ t(option.nom) }}</strong><p>{{ t(option.detail) }}</p></div><span class="cloud-option-state">{{ t(option.etat) }}</span></li>{% endfor %}
+                </ul></section>
+            {% endfor %}
+        </div>
+    </div>
 </main>
-<style nonce="{{ csp_nonce }}">
-    .cloud-page { max-width: 76rem; margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); }
-    .cloud-subnav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
-    .cloud-subnav a { display: inline-flex; min-height: 2.8rem; align-items: center; padding: .5rem 1rem; border: 1px solid #71869a66; border-radius: 999px; color: inherit; text-decoration: none; background: #61798b18; }
-    .cloud-settings-list { display: grid; gap: .75rem; padding: 0; list-style: none; }
-    .cloud-settings-list li { display: grid; grid-template-columns: minmax(8rem, .7fr) 2fr auto; gap: 1rem; align-items: center; padding: 1rem; border: 1px solid #71869a66; border-radius: 1rem; background: #172838; }
-    .cloud-settings-list em { color: #c5d7e4; font-style: normal; }
-    @media (max-width: 640px) { .cloud-settings-list li { grid-template-columns: 1fr; gap: .35rem; } }
-</style>
+<link rel="stylesheet" href="{{ ressource('/assets/css/cloud/workbench.css') }}">
 {% endblock %}

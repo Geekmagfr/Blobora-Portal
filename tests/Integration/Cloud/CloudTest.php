@@ -92,14 +92,16 @@ final class CloudTest extends PortailInstalle
         $page = $contributeur->get('/cloud');
         self::assertSame(200, $page->statut());
         self::assertStringContainsString('Auto Cloud', $page->corps());
-        self::assertStringContainsString('Vue d’ensemble', $page->corps());
-        self::assertStringContainsString('Mode Autoradio', $page->corps());
-        self::assertStringContainsString('Simulateur', $page->corps());
+        self::assertStringContainsString('Poste de travail', $page->corps());
+        self::assertStringContainsString('Interface de l’autoradio', $page->corps());
+        self::assertStringContainsString('Simuler l’ordinateur de bord', $page->corps());
         self::assertStringContainsString('Paramètres Cloud', $page->corps());
         self::assertStringContainsString('href="/cloud/autoradio"', $page->corps());
         self::assertStringContainsString('href="/cloud/parametres"', $page->corps());
-        self::assertStringContainsString('data-cloud-creer-session', $page->corps());
-        self::assertStringContainsString('/assets/js/cloud/simulateur.js', $page->corps());
+        self::assertStringContainsString('data-cloud-workbench', $page->corps());
+        self::assertStringNotContainsString('data-cloud-creer-session', $page->corps());
+        self::assertStringContainsString('/assets/js/cloud/workbench.js', $page->corps());
+        self::assertStringContainsString('Console d’échanges', $page->corps());
 
         $mode = $contributeur->get('/cloud/autoradio');
         self::assertSame(200, $mode->statut());
@@ -116,7 +118,7 @@ final class CloudTest extends PortailInstalle
 
         $csp = (string) $page->entete('Content-Security-Policy');
         self::assertStringContainsString("'nonce-", $csp);
-        self::assertMatchesRegularExpression('/<style nonce="[^"]+">/', $page->corps());
+        self::assertStringContainsString('/assets/css/cloud/workbench.css', $page->corps());
     }
 
     public function testSessionPartageeEntreDeuxAppareilsEtCommandesIdempotentes(): void
@@ -137,7 +139,7 @@ final class CloudTest extends PortailInstalle
         self::assertSame('private, no-store', $lecture->entete('Cache-Control'));
         $pageAutoradio = $autoradio->get('/cloud/simulateur/'.$id.'/autoradio');
         self::assertSame(200, $pageAutoradio->statut());
-        self::assertStringContainsString('Mode Autoradio', $pageAutoradio->corps());
+        self::assertStringContainsString('Interface de l’autoradio', $pageAutoradio->corps());
         self::assertStringContainsString('data-sim-mode="autoradio"', $pageAutoradio->corps());
 
         $commande = [

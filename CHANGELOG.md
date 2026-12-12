@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-14 — Poste de travail Auto Cloud (Cloud 0.4.0)
+- Accueil à deux panneaux avec maquette Launcher 16:9 et simulateur web local, console des messages et diagramme animé cohérents avec l’esthétique Launcher.
+- Renommage des parcours, navigation latérale, vue Interface de l’autoradio avec actions web, et inventaire visuel des réglages attendus avec leur état d’implémentation.
+- Roadmap des jalons/PR, glossaire technique et canal de test Android prévu dans un jalon distinct non bloquant.
+
 ### CORE-66 — Contrat d'import des enfants (noyau 1.38.0, Famille 1.1.0)
 - Noyau : contrat `ImportEnfantsInterface` (ADR 0057) avec `chercher` (prénom sans casse, accents ni espaces, même date de naissance, un compte commun), `creer` (valeur `EnfantAImporter` : état, corbeille, démonstration, comptes) et `rattacher` (ajout seul) ; implémentation neutre `AucunImportEnfants` qui refuse (`ImportRefuse`, message traduit). Sans permission propre : l'appelant protège sa tâche, sa commande ou son écran.
 - Famille 1.1.0 : `ImportEnfantsFamille` remplace l'implémentation neutre ; mêmes règles que la fiche, première couleur libre, comptes inexistants ou anonymisés ignorés, journal `import` et `rattachements` sans prénom. Famille demande désormais le noyau 1.38.
