@@ -588,8 +588,13 @@ return [
         'liens' => ['jouets' => '{nombre} jouet(s) réel(s) sont rangés dans un coffre de la démonstration ou offerts par un proche de la démonstration.'],
     ],
     'journal' => [
-        'entites' => ['jouet' => 'Jouet', 'coffre' => 'Coffre'],
+        'entites' => ['jouet' => 'Jouet', 'coffre' => 'Coffre', 'pret' => 'Prêt de jouet'],
+        'parametres' => [
+            'pret_duree' => 'durée proposée pour un prêt de jouet (jours)',
+        ],
         'types' => [
+            'retour' => 'Retour de prêt',
+            'prolongation' => 'Prêt prolongé',
             'transfert' => 'Transfert de coffre',
             'sortie' => 'Sortie du coffre',
             'annulation_sortie' => 'Sortie annulée',
@@ -616,6 +621,7 @@ return [
             'couleur' => 'Couleur',
             'ordre' => 'Ordre',
             'actif' => 'Actif',
+            'public' => 'Proposé au public',
         ],
     ],
 ];
