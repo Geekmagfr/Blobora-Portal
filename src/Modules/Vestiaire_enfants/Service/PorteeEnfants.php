@@ -6,17 +6,14 @@ namespace Blobora\Modules\Vestiaire_enfants\Service;
 
 use Blobora\Core\Domain\Enfant\EnfantsInterface;
 use Blobora\Core\Domain\Securite\Utilisateur;
-use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
-use Blobora\Modules\Vestiaire_enfants\Infrastructure\EnfantDepot;
 
 /**
  * Enfants vus par le compte de la requête (VDE-03, docs/specifications/reprise-enfants-vestiaire.md).
  *
- * Avant la fin de la reprise (`vestiaire_enfants.enfants_repris` à 0), le Vestiaire lit
- * encore ses propres enfants (colonne `enfant_id`) et tout compte voit tous les vêtements,
- * comme avant. Après, il lit les enfants du référentiel commun par EnfantsInterface
- * (colonne `enfant_ref`) et, sur décision d'Eric du 12/12/2026, un compte ne voit que
+ * Le Vestiaire lit les enfants du référentiel commun par EnfantsInterface (colonne
+ * `enfant_ref` des vêtements) ; sur décision d'Eric du 12/12/2026, un compte ne voit que
  * les vêtements des enfants qui lui sont visibles (les gestionnaires de Famille : tous).
+ * Les anciens enfants du Vestiaire ont disparu avec la migration de rétention 0004 (VDE-04).
  *
  * La portée est fixée pour la requête par PorteeEnfantsMiddleware (écrans, API) ou par
  * l'appelant (tuiles, recherche). Sans compte fixé (tâches, commandes, consultation
@@ -26,51 +23,25 @@ use Blobora\Modules\Vestiaire_enfants\Infrastructure\EnfantDepot;
  */
 final class PorteeEnfants
 {
-    public const PARAMETRE = 'vestiaire_enfants.enfants_repris';
-
     private ?Utilisateur $compte = null;
-
-    private ?bool $repris = null;
 
     /** @var array<int, EnfantVestiaire>|null */
     private ?array $enfants = null;
 
-    public function __construct(
-        private readonly ParametreDepot $parametres,
-        private readonly EnfantsInterface $referentiel,
-        private readonly EnfantDepot $anciens,
-    ) {
-    }
-
-    /** @phpstan-impure la reprise peut basculer pendant la requête */
-    public function repris(): bool
+    public function __construct(private readonly EnfantsInterface $referentiel)
     {
-        return $this->repris ??= '1' === (string) $this->parametres->lire(self::PARAMETRE, '0');
     }
 
-    /** Après la bascule (même requête) : relire l'état et les enfants. */
-    public function oublier(): void
-    {
-        $this->repris = null;
-        $this->enfants = null;
-    }
-
-    /** Début de requête (ou de traitement pour un compte) : l'état de la reprise est relu. */
+    /** Début de requête (ou de traitement pour un compte) : les enfants visibles sont relus. */
     public function fixer(?Utilisateur $compte): void
     {
         $this->compte = $compte;
-        $this->oublier();
+        $this->enfants = null;
     }
 
     public function compte(): ?Utilisateur
     {
         return $this->compte;
-    }
-
-    /** Colonne du vêtement qui désigne l'enfant. */
-    public function colonne(): string
-    {
-        return $this->repris() ? 'enfant_ref' : 'enfant_id';
     }
 
     /**
@@ -79,7 +50,7 @@ final class PorteeEnfants
      */
     public function condition(string $alias = 'v'): string
     {
-        if (!$this->repris() || null === $this->compte) {
+        if (null === $this->compte) {
             return '1 = 1';
         }
         $ids = array_keys($this->enfants());
@@ -88,8 +59,8 @@ final class PorteeEnfants
     }
 
     /**
-     * Enfants proposés et affichés : avant la reprise, tous ceux du Vestiaire (hors corbeille) ;
-     * après, ceux que le compte voit dans le référentiel (archivés compris).
+     * Enfants proposés et affichés : ceux que le compte voit dans le référentiel (archivés
+     * compris) ; aucun sans compte fixé.
      *
      * @return array<int, EnfantVestiaire> par identifiant, triés par prénom (actifs d'abord)
      */
@@ -99,11 +70,7 @@ final class PorteeEnfants
             return $this->enfants;
         }
         $liste = [];
-        if (!$this->repris()) {
-            foreach ($this->anciens->tous() as $e) {
-                $liste[$e['id']] = ['id' => $e['id'], 'prenom' => $e['prenom'], 'date_naissance' => $e['date_naissance'], 'actif' => $e['actif']];
-            }
-        } elseif (null !== $this->compte) {
+        if (null !== $this->compte) {
             foreach ($this->referentiel->visibles($this->compte, true) as $e) {
                 $liste[$e->id] = ['id' => $e->id, 'prenom' => $e->prenom, 'date_naissance' => $e->dateNaissance?->format('Y-m-d'), 'actif' => $e->actif];
             }
@@ -119,7 +86,7 @@ final class PorteeEnfants
     }
 
     /**
-     * Enfants visibles dont le prénom contient ce mot (recherche après la reprise).
+     * Enfants visibles dont le prénom contient ce mot (recherche).
      *
      * @return list<int>
      */
@@ -132,7 +99,7 @@ final class PorteeEnfants
 
     /**
      * Complète des lignes de vêtements (ou de prêts, de demandes) avec le prénom et la
-     * date de naissance de l'enfant. Avant la reprise, la jointure SQL les a déjà donnés.
+     * date de naissance de l'enfant.
      *
      * @param list<array<mixed>> $lignes
      *
@@ -140,10 +107,6 @@ final class PorteeEnfants
      */
     public function nommer(array $lignes): array
     {
-        if (!$this->repris()) {
-            return $lignes;
-        }
-
         return array_map(fn (array $l): array => $this->nommerUne($l), $lignes);
     }
 
@@ -154,7 +117,7 @@ final class PorteeEnfants
      */
     public function nommerUne(array $ligne): array
     {
-        if (!$this->repris() || !\array_key_exists('enfant_ref', $ligne)) {
+        if (!\array_key_exists('enfant_ref', $ligne)) {
             return $ligne;
         }
         $id = null === $ligne['enfant_ref'] ? 0 : (int) $ligne['enfant_ref'];

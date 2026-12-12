@@ -16,9 +16,8 @@ use Blobora\Modules\Vestiaire_enfants\Domain\Palette;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\ValeurDepot;
 use Blobora\Modules\Vestiaire_enfants\Service\Foyers;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionListes;
-use Blobora\Modules\Vestiaire_enfants\Service\RepriseEnfants;
 
-/** Administration → Vestiaire des enfants : foyers, listes, et reprise des enfants dans Famille (SPECIFICATION §4.1, VDE-03). */
+/** Administration → Vestiaire des enfants : foyers et listes ; lien vers les enfants de Famille (SPECIFICATION §4.1, VDE-03, VDE-04). */
 final class ReglagesController extends ControleurVestiaire
 {
     public function __construct(
@@ -26,7 +25,6 @@ final class ReglagesController extends ControleurVestiaire
         Policy $policy,
         PhotoService $photos,
         private readonly Vues $vues,
-        private readonly RepriseEnfants $reprise,
         private readonly EnfantsInterface $referentiel,
         private readonly ValeurDepot $valeurs,
         private readonly GestionListes $gestionListes,
@@ -46,22 +44,9 @@ final class ReglagesController extends ControleurVestiaire
             'comptes_disponibles' => $this->foyers->comptesDisponibles(),
             'couleur_suggeree' => $this->foyers->couleurSuggeree(),
             'palette' => Palette::COULEURS,
-            'reprise' => $this->reprise->etat(),
             'adresse_famille' => $this->referentiel->adresseGestion(),
             'listes' => $comptes,
         ], $requete);
-    }
-
-    /** Relance la reprise des enfants (VDE-03, §3.3) ; le bilan s'affiche en message. */
-    public function relancerReprise(Request $requete): Response
-    {
-        $bilan = $this->reprise->reprendre($this->utilisateur($requete));
-        if ([] !== $bilan['erreurs']) {
-            return $this->rediriger($requete, '/admin/vestiaire-enfants#reprise', $bilan['erreurs'][0], 'erreur');
-        }
-
-        return $this->rediriger($requete, '/admin/vestiaire-enfants#reprise', 'vestiaire_enfants.reprise.messages.bilan', 'succes',
-            ['crees' => $bilan['crees'], 'rapproches' => $bilan['rapproches']]);
     }
 
     /** Anciennes adresses des enfants du Vestiaire : les enfants se gèrent dans Famille. */

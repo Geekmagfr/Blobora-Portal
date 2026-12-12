@@ -12,11 +12,10 @@ use Blobora\Modules\Vestiaire_enfants\Service\PorteeEnfants;
 final class PretDepot
 {
     public const SELECT = 'SELECT p.*, v.code AS vetement_code, v.nom AS vetement_nom, v.statut AS vetement_statut, v.is_demo AS vetement_demo,
-            cat.libelle AS categorie, e.prenom AS enfant_prenom, v.enfant_ref
+            cat.libelle AS categorie, \'\' AS enfant_prenom, v.enfant_ref
         FROM vestiaire_enfants_prets p
         JOIN vestiaire_enfants_vetements v ON v.id = p.vetement_id
-        JOIN vestiaire_enfants_valeurs cat ON cat.id = v.categorie_id
-        LEFT JOIN vestiaire_enfants_enfants e ON e.id = v.enfant_id';
+        JOIN vestiaire_enfants_valeurs cat ON cat.id = v.categorie_id';
 
     /** La portée des enfants (VDE-03) filtre les prêts sur les vêtements des enfants que le compte voit. */
     public function __construct(private readonly Connexion $connexion, private readonly PorteeEnfants $portee)

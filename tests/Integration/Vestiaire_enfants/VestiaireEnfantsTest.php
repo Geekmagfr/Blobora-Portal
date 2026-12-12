@@ -11,7 +11,6 @@ use Blobora\Modules\Famille\Module as ModuleFamille;
 use Blobora\Modules\Vestiaire_enfants\Domain\Palette;
 use Blobora\Modules\Vestiaire_enfants\Module as ModuleVestiaire;
 use Blobora\Modules\Vestiaire_enfants\Permissions;
-use Blobora\Modules\Vestiaire_enfants\Service\RepriseEnfants;
 use Blobora\Tests\Integration\Stock\StockInstalle;
 use Blobora\Tests\Support\Navigateur;
 
@@ -45,8 +44,6 @@ final class VestiaireEnfantsTest extends StockInstalle
             self::assertSame(303, $gestion->post('/admin/vestiaire-enfants/foyers', ['utilisateur' => (string) $compte, 'couleur' => $couleur], true, '/admin/vestiaire-enfants')->statut());
         }
         self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM vestiaire_enfants_foyers'));
-        // Installation neuve : la reprise (aucun ancien enfant) bascule aussitôt sur Famille.
-        self::assertTrue($this->service(RepriseEnfants::class)->reprendre(null)['termine']);
         $this->enfant = $this->enfantFamille('Lina', [$this->maman, $this->papa], '2022-03-14');
         $gestion->post('/admin/vestiaire-enfants/listes/categorie', ['valeurs' => 'T-shirts, Pantalons, t-shirts', 'grille' => 'vetements'], true, '/admin/vestiaire-enfants/listes/categorie');
         $gestion->post('/admin/vestiaire-enfants/listes/taille', ['valeurs' => '3 ans, 4 ans', 'grille' => 'vetements'], true, '/admin/vestiaire-enfants/listes/taille');
@@ -202,7 +199,6 @@ final class VestiaireEnfantsTest extends StockInstalle
         self::assertStringContainsString('Noé', self::texte($papa->get('/vestiaire-enfants/vetements/nouveau')->corps()), 'proposé au papa');
         $code = $this->vetement($papa, 'Bonnet de Noé', $this->papa, $noe);
         self::assertSame($noe, $this->nombre('SELECT enfant_ref FROM vestiaire_enfants_vetements WHERE code = ?', [$code]), 'enfant du référentiel');
-        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM vestiaire_enfants_vetements WHERE code = ? AND enfant_id IS NOT NULL', [$code]));
         self::assertStringContainsString('Noé', self::texte($papa->get('/vestiaire-enfants/vetements/'.$code)->corps()), 'prénom lu dans Famille');
 
         $maman = $this->connecte('maman', '192.0.2.161', '/vestiaire-enfants/vetements');
@@ -222,7 +218,10 @@ final class VestiaireEnfantsTest extends StockInstalle
         self::assertSame(302, $redirection->statut());
         self::assertStringStartsWith('/famille', (string) $redirection->entete('Location'));
         self::assertArrayNotHasKey('vestiaire_enfants.enfants', Permissions::toutes());
-        self::assertStringContainsString('repris dans le module Famille', self::texte($gestion->get('/admin/vestiaire-enfants')->corps()));
+        $reglages = self::texte($gestion->get('/admin/vestiaire-enfants')->corps());
+        self::assertStringContainsString('Gérer les enfants dans Famille', $reglages);
+        self::assertStringNotContainsString('Relancer la reprise', $reglages, 'écran de reprise retiré (VDE-04)');
+        self::assertSame(404, $gestion->post('/admin/vestiaire-enfants/reprise', [], true, '/admin/vestiaire-enfants')->statut(), 'route de reprise retirée');
     }
 
     public function testDemonstrationChargeeEtSupprimeeSansToucherAuReel(): void
@@ -238,7 +237,7 @@ final class VestiaireEnfantsTest extends StockInstalle
         self::assertSame(200, $charge->statut(), self::texte($charge->corps()));
         self::assertSame(12, $this->nombre('SELECT COUNT(*) FROM vestiaire_enfants_vetements WHERE is_demo = 1'));
         self::assertGreaterThan(0, $this->nombre('SELECT COUNT(*) FROM vestiaire_enfants_prets WHERE is_demo = 1'));
-        $tables = ['vestiaire_enfants_foyers', 'vestiaire_enfants_enfants', 'vestiaire_enfants_valeurs', 'vestiaire_enfants_vetements', 'vestiaire_enfants_prets', 'vestiaire_enfants_mouvements', 'vestiaire_enfants_regroupements', 'vestiaire_enfants_demandes'];
+        $tables = ['vestiaire_enfants_foyers', 'vestiaire_enfants_valeurs', 'vestiaire_enfants_vetements', 'vestiaire_enfants_prets', 'vestiaire_enfants_mouvements', 'vestiaire_enfants_regroupements', 'vestiaire_enfants_demandes'];
         foreach ($tables as $table) {
             self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM `{$table}` WHERE is_demo = 0"), $table.' : rien de réel');
         }

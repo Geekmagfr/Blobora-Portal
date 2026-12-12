@@ -67,7 +67,7 @@ final class GestionVetements
             $erreurs['description'] = 'vestiaire_enfants.vetements.erreurs.description';
         }
         $enfant = $entier('enfant_id');
-        // Enfant proposé au compte (avant la reprise : ceux du Vestiaire ; après : ceux qu'il voit dans Famille).
+        // Enfant proposé au compte : un de ceux qu'il voit dans Famille.
         $fiche = null === $enfant ? null : $this->enfants->enfant($enfant);
         if (null === $fiche || (!$fiche['actif'] && $enfant !== (int) ($actuel['enfant_id'] ?? 0))) {
             $erreurs['enfant_id'] = 'vestiaire_enfants.vetements.erreurs.enfant';

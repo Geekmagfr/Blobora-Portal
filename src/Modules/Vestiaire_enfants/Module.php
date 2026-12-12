@@ -11,7 +11,6 @@ use Blobora\Core\Kernel\Module\ModuleAbstrait;
 use Blobora\Modules\Vestiaire_enfants\Accueil\AFaireVestiaire;
 use Blobora\Modules\Vestiaire_enfants\Accueil\RechercheVestiaire;
 use Blobora\Modules\Vestiaire_enfants\Accueil\TuileVestiaire;
-use Blobora\Modules\Vestiaire_enfants\Console\ReprendreEnfants;
 use Blobora\Modules\Vestiaire_enfants\Demo\JeuDemoVetement;
 use Blobora\Modules\Vestiaire_enfants\Domain\CodePublic;
 use Blobora\Modules\Vestiaire_enfants\Http\AccueilController;
@@ -28,7 +27,6 @@ use Blobora\Modules\Vestiaire_enfants\Service\CataloguePublic;
 use Blobora\Modules\Vestiaire_enfants\Service\CorbeilleVetements;
 use Blobora\Modules\Vestiaire_enfants\Service\LiensEnfantsVestiaire;
 use Blobora\Modules\Vestiaire_enfants\Taches\RappelsPrets;
-use Blobora\Modules\Vestiaire_enfants\Taches\RepriseEnfantsTache;
 
 /**
  * Module Vestiaire des enfants — « Blobora: Vestiaire des enfants » (modules/vestiaire_enfants/SPECIFICATION.md) :
@@ -94,12 +92,7 @@ final class Module extends ModuleAbstrait
 
     public function taches(Container $conteneur): array
     {
-        return [$conteneur->get(RappelsPrets::class), $conteneur->get(RepriseEnfantsTache::class)];
-    }
-
-    public function commandes(Container $conteneur): array
-    {
-        return [$conteneur->get(ReprendreEnfants::class)];
+        return [$conteneur->get(RappelsPrets::class)];
     }
 
     public function liensEnfants(Container $conteneur): array
@@ -219,14 +212,13 @@ final class Module extends ModuleAbstrait
         $routes->get('/vestiaire-enfants/enfants', [ReglagesController::class, 'versFamille'], ['nom' => 'vestiaire_enfants.enfants'] + $voir);
         $routes->get('/vestiaire-enfants/enfants/{suite:.+}', [ReglagesController::class, 'versFamille'], ['nom' => 'vestiaire_enfants.enfants.ancien'] + $voir);
 
-        // Réglages : foyers, listes et reprise des enfants dans Famille.
+        // Réglages : foyers et listes (les enfants se gèrent dans Famille).
         $routes->get('/admin/vestiaire-enfants', [ReglagesController::class, 'page'], ['nom' => 'vestiaire_enfants.reglages'] + $gerer);
         $routes->post('/admin/vestiaire-enfants/foyers', [ReglagesController::class, 'inscrireFoyer'], ['nom' => 'vestiaire_enfants.reglages.foyers.inscrire'] + $gerer);
         $routes->post('/admin/vestiaire-enfants/foyers/{id:\d+}', [ReglagesController::class, 'modifierFoyer'], ['nom' => 'vestiaire_enfants.reglages.foyers.modifier'] + $gerer);
         $routes->get('/admin/vestiaire-enfants/listes/{liste:categorie|taille|age|marque|couleur|etat}', [ReglagesController::class, 'liste'], ['nom' => 'vestiaire_enfants.reglages.liste'] + $gerer);
         $routes->post('/admin/vestiaire-enfants/listes/{liste:categorie|taille|age|marque|couleur|etat}', [ReglagesController::class, 'ajouterValeurs'], ['nom' => 'vestiaire_enfants.reglages.liste.ajouter'] + $gerer);
         $routes->post('/admin/vestiaire-enfants/valeurs/{id:\d+}', [ReglagesController::class, 'modifierValeur'], ['nom' => 'vestiaire_enfants.reglages.valeur.modifier'] + $gerer);
-        $routes->post('/admin/vestiaire-enfants/reprise', [ReglagesController::class, 'relancerReprise'], ['nom' => 'vestiaire_enfants.reglages.reprise'] + $gerer);
         foreach (['monter', 'descendre', 'supprimer'] as $action) {
             $routes->post('/admin/vestiaire-enfants/valeurs/{id:\d+}/'.$action, [ReglagesController::class, $action.'Valeur'], ['nom' => 'vestiaire_enfants.reglages.valeur.'.$action] + $gerer);
         }

@@ -36,7 +36,7 @@ final class Permissions
     /** Valider tout retour, répondre à toute demande ou l'annuler, voir toutes les demandes. */
     public const SUPERVISER = 'vestiaire_enfants.superviser';
 
-    /** Foyers, listes et reprise des enfants dans Famille (les enfants se gèrent dans Famille depuis VDE-03). */
+    /** Foyers et listes (les enfants se gèrent dans Famille depuis VDE-03). */
     public const GERER = 'vestiaire_enfants.gerer';
 
     /** @return array<string, string> */

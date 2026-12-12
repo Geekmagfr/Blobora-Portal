@@ -21,7 +21,7 @@ return [
         'lots' => 'Lots',
         'reglages_espace' => 'Réglages',
         'reglages' => 'Vestiaire des enfants',
-        'reglages_resume' => 'Foyers, catégories, tailles et autres listes ; reprise des enfants dans Famille.',
+        'reglages_resume' => 'Foyers, catégories, tailles et autres listes.',
     ],
     'actions_rapides' => [
         'vetement' => 'Ajouter un vêtement',
@@ -37,7 +37,7 @@ return [
         'corbeille' => 'Mettre un vêtement à la corbeille',
         'demander' => 'Demander des vêtements aux autres foyers',
         'superviser' => 'Valider tout retour, répondre à toute demande ou l\'annuler, voir toutes les demandes',
-        'gerer' => 'Gérer les foyers, les listes et la reprise des enfants',
+        'gerer' => 'Gérer les foyers et les listes',
     ],
     'statuts' => ['actif' => 'Actif', 'perdu' => 'Perdu', 'archive' => 'Archivé'],
     'age' => ['ans' => '{nombre} ans', 'mois' => '{nombre} mois', 'jours' => '{nombre} jour(s)'],
@@ -101,18 +101,10 @@ return [
             'introuvable' => 'Foyer introuvable.',
         ],
     ],
-    'reprise' => [
-        'titre' => 'Enfants : reprise dans Famille',
-        'en_cours' => 'Les enfants du vestiaire passent dans le module Famille : {repris} sur {total} repris. La reprise se poursuit d\'elle-même ; vous pouvez la relancer ici.',
-        'terminee' => 'Les enfants sont repris dans le module Famille : ils s\'ajoutent, se modifient et s\'archivent désormais dans Famille.',
-        'relancer' => 'Relancer la reprise',
+    'enfants_famille' => [
+        'titre' => 'Enfants',
+        'texte' => 'Les enfants s\'ajoutent, se modifient et s\'archivent dans le module Famille ; le vestiaire les reprend tels quels.',
         'vers_famille' => 'Gérer les enfants dans Famille',
-        'messages' => ['bilan' => 'Reprise relancée : {crees} enfant(s) créé(s), {rapproches} rapproché(s) d\'un enfant existant.'],
-        'erreurs' => [
-            'technique' => 'Un enfant n\'a pas pu être repris (erreur technique, détail dans le journal technique). Relancez la reprise ; si l\'erreur persiste, contactez l\'administrateur.',
-            'en_cours' => 'Une reprise des enfants est déjà en cours. Patientez un instant, puis rechargez la page.',
-            'controle' => 'La reprise n\'a pas pu être terminée : des enfants ou des vêtements ne sont pas encore repris. Relancez-la.',
-        ],
     ],
     'liens_enfant' => [
         'titre' => 'Vêtements du vestiaire',
@@ -533,18 +525,17 @@ return [
     ],
     'taches' => [
         'rappels' => 'Vestiaire des enfants : rappel des prêts en retard',
+        // Tâche retirée en 1.3.0 (VDE-04) : libellé gardé pour l'historique des exécutions.
         'reprise_enfants' => 'Vestiaire des enfants : reprise des enfants dans Famille',
     ],
     'demo' => [
         'reelles' => [
             'vetements' => 'vêtements',
-            'enfants' => 'enfants',
             'valeurs' => 'valeurs des listes du vestiaire',
             'regroupements' => 'ensembles et lots',
         ],
         'liens' => [
             'vetements' => '{nombre} vêtement(s) réel(s) utilisent un enfant, un foyer ou une valeur de la démonstration.',
-            'enfants' => '{nombre} enfant(s) réel(s) sont liés à un foyer de la démonstration.',
             'prets' => '{nombre} prêt(s) mêlent démonstration et vêtements réels.',
             'regroupements' => '{nombre} ensemble(s) ou lot(s) mêlent démonstration et vêtements réels.',
             'demandes' => '{nombre} demande(s) mêlent démonstration et vêtements réels.',

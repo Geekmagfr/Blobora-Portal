@@ -15,13 +15,12 @@ final class VetementDepot
 {
     public const PAR_PAGE = 24;
 
-    public const SELECT = 'SELECT v.*, e.prenom AS enfant_prenom, e.date_naissance AS enfant_naissance,
+    public const SELECT = 'SELECT v.*, v.enfant_ref AS enfant_id, \'\' AS enfant_prenom, NULL AS enfant_naissance,
             cat.libelle AS categorie, cat.grille AS categorie_grille, ta.libelle AS taille, ag.libelle AS age,
             ma.libelle AS marque, co.libelle AS couleur, et.libelle AS etat,
             p.id AS pret_id, p.lot_pret AS pret_lot, p.retour_prevu AS pret_retour_prevu, p.retour_signale_le AS pret_signale_le,
             p.emprunteur_id AS pret_emprunteur_id, p.proprietaire_id AS pret_proprietaire_id, p.preteur_id AS pret_preteur_id, p.prete_le AS pret_prete_le
         FROM vestiaire_enfants_vetements v
-        LEFT JOIN vestiaire_enfants_enfants e ON e.id = v.enfant_id
         JOIN vestiaire_enfants_valeurs cat ON cat.id = v.categorie_id
         LEFT JOIN vestiaire_enfants_valeurs ta ON ta.id = v.taille_id
         LEFT JOIN vestiaire_enfants_valeurs ag ON ag.id = v.age_id
@@ -30,11 +29,11 @@ final class VetementDepot
         LEFT JOIN vestiaire_enfants_valeurs et ON et.id = v.etat_id
         LEFT JOIN vestiaire_enfants_prets p ON p.vetement_actif_id = v.id';
 
-    private const CHAMPS = ['nom', 'enfant_id', 'enfant_ref', 'proprietaire_id', 'localisation_id', 'categorie_id', 'taille_id', 'age_id', 'marque_id', 'couleur_id', 'etat_id', 'description'];
+    private const CHAMPS = ['nom', 'enfant_ref', 'proprietaire_id', 'localisation_id', 'categorie_id', 'taille_id', 'age_id', 'marque_id', 'couleur_id', 'etat_id', 'description'];
 
     /**
      * La portée des enfants (VDE-03) filtre chaque lecture sur les enfants que le compte de
-     * la requête voit, et complète le prénom après la reprise dans Famille.
+     * la requête voit, et complète le prénom de l'enfant lu dans le référentiel commun.
      */
     public function __construct(private readonly Connexion $connexion, private readonly PorteeEnfants $portee)
     {
@@ -153,19 +152,16 @@ final class VetementDepot
                     $ou[] = '(v.nom LIKE ? OR cat.libelle LIKE ? OR co.libelle LIKE ? OR ta.libelle LIKE ?)';
                     array_push($p, $comme, $comme, $comme, $comme);
                 } else {
-                    // Prénom : dans l'ancienne table avant la reprise, dans le référentiel ensuite.
-                    $prenoms = $this->portee->repris() ? $this->portee->parPrenom($mot) : [];
-                    $prenom = $this->portee->repris() ? ([] === $prenoms ? '0 = 1' : 'v.enfant_ref IN ('.implode(', ', $prenoms).')') : 'e.prenom LIKE ?';
+                    // Prénom : cherché parmi les enfants visibles du référentiel commun.
+                    $prenoms = $this->portee->parPrenom($mot);
+                    $prenom = [] === $prenoms ? '0 = 1' : 'v.enfant_ref IN ('.implode(', ', $prenoms).')';
                     $ou[] = "(v.nom LIKE ? OR v.description LIKE ? OR cat.libelle LIKE ? OR ma.libelle LIKE ? OR co.libelle LIKE ? OR {$prenom})";
                     array_push($p, $comme, $comme, $comme, $comme, $comme);
-                    if (!$this->portee->repris()) {
-                        $p[] = $comme;
-                    }
                 }
             }
         }
         $colonnes = $public ? ['categorie' => 'v.categorie_id', 'taille' => 'v.taille_id', 'couleur' => 'v.couleur_id']
-            : ['enfant' => 'v.'.$this->portee->colonne(), 'categorie' => 'v.categorie_id', 'taille' => 'v.taille_id', 'proprietaire' => 'v.proprietaire_id', 'localisation' => 'v.localisation_id', 'couleur' => 'v.couleur_id'];
+            : ['enfant' => 'v.enfant_ref', 'categorie' => 'v.categorie_id', 'taille' => 'v.taille_id', 'proprietaire' => 'v.proprietaire_id', 'localisation' => 'v.localisation_id', 'couleur' => 'v.couleur_id'];
         foreach ($colonnes as $cle => $colonne) {
             if ((int) ($f[$cle] ?? 0) > 0) {
                 $ou[] = "{$colonne} = ?";
@@ -281,19 +277,10 @@ final class VetementDepot
     private function valeurs(array $donnees): array
     {
         $valeurs = [];
+        // « enfant_id » du formulaire désigne l'enfant choisi dans le référentiel commun.
+        $donnees['enfant_ref'] = $donnees['enfant_id'] ?? null;
         foreach (self::CHAMPS as $c) {
             $valeurs[$c] = $donnees[$c] ?? null;
-        }
-        // « enfant_id » désigne l'enfant choisi ; après la reprise, il s'écrit dans enfant_ref.
-        if ($this->portee->repris()) {
-            $valeurs['enfant_ref'] = $valeurs['enfant_id'];
-            $valeurs['enfant_id'] = null;
-        } else {
-            // Reprise en cours : garder la correspondance déjà faite pour cet enfant (sinon nulle).
-            $correspondance = $this->connexion->pdo()->prepare('SELECT famille_enfant_id FROM vestiaire_enfants_enfants WHERE id = :id');
-            $correspondance->execute(['id' => (int) $valeurs['enfant_id']]);
-            $famille = $correspondance->fetchColumn();
-            $valeurs['enfant_ref'] = false === $famille || null === $famille ? null : (int) $famille;
         }
 
         return $valeurs;

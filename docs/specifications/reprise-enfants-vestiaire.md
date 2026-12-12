@@ -103,11 +103,13 @@ Le jeu de démonstration du Vestiaire prend les enfants de la démonstration de 
 | Q5 | Permission `vestiaire_enfants.enfants` | Retirée en 1.2.0 ; les écrans des enfants redirigent vers Famille |
 | Q6 | Lancement de la reprise | **Automatique et sans blocage** : tâche planifiée après la migration de schéma, écran de rapport avec « Relancer », commande console |
 | Q7 | Anciennes tables | **Vidées par la reprise** dans VDE-03, après contrôle ; structure supprimée par une migration de rétention dans la version suivante |
+| Q8 | Migration 0004 sur une base où la reprise n'est pas faite (mise à jour directe depuis une version antérieure à 1.2.0) — VDE-04 | **Échec clair sans rien supprimer** : installer d'abord la 1.2.x et laisser la reprise se terminer |
+| Q9 | Code de reprise après la 0004 — VDE-04 | **Tout retiré** en 1.3.0 (service, tâche, écran, commande, double lecture) |
 
 ## 7. Découpage
 
 1. **CORE-66** — contrat `ImportEnfantsInterface` et implémentation dans Famille (évolution du noyau et de Famille).
 2. **VDE-03** — dépendance envers Famille, migration 0003, tâche, écran et commande de reprise, bascule et vidage, lecture par le contrat, retrait des écrans d'enfants et de la permission, démonstration, aide, `PRIVACY.md`, `DATABASE.md`.
-3. **Version suivante du Vestiaire** — migration de rétention 0004 (structure vide des anciennes tables).
+3. **VDE-04 (Vestiaire 1.3.0)** — migration de rétention 0004 (structure vide des anciennes tables) et retrait du code de reprise (Q8, Q9).
 
 VDE-03 dépend de la nouvelle tâche du noyau.

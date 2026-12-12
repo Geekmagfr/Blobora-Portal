@@ -1,6 +1,6 @@
 ---
-titre: Préparer le vestiaire : foyers, listes, reprise des enfants
-resume: Ajouter les foyers et leurs couleurs, les catégories, tailles et autres listes ; suivre la reprise des enfants dans Famille.
+titre: Préparer le vestiaire : foyers et listes
+resume: Ajouter les foyers et leurs couleurs, les catégories, tailles et autres listes ; les enfants se gèrent dans Famille.
 ordre: 80
 role_min: gestionnaire
 routes: [vestiaire_enfants.reglages, vestiaire_enfants.reglages.liste]
@@ -15,7 +15,7 @@ Un foyer est un **compte du portail** chez qui les vêtements peuvent se trouver
 
 ## Enfants
 
-Les enfants se gèrent dans le module **Famille**. La page des réglages montre l'avancement de la **reprise** des anciens enfants du vestiaire dans Famille et permet de la **relancer** : voir l'article sur les enfants.
+Les enfants se gèrent dans le module **Famille** : la page des réglages propose le lien **Gérer les enfants dans Famille**. Voir l'article sur les enfants.
 
 ## Listes
 

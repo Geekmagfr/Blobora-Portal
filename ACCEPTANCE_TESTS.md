@@ -633,6 +633,19 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## VDE-04 — Migration de rétention des anciens enfants du Vestiaire (Vestiaire 1.3.0)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| VDE-04.1 | Reprise terminée (tables vides) : la migration `vestiaire_enfants/0004` supprime `vestiaire_enfants_enfants`, `vestiaire_enfants_enfants_foyers` et `vetements.enfant_id`, garde `enfant_ref`, est enregistrée et plus rien n'est en attente (`RetentionEnfantsTest::testRepriseTermineeLaStructureVideEstSupprimee`) | AUTO |
+| VDE-04.2 | Il reste un ancien enfant : échec clair (reprise non terminée, installer d'abord la 1.2.x), rien supprimé, aucun enfant perdu, migration toujours en attente (`testRepriseInacheveeEchecClairSansRienSupprimer`) | AUTO |
+| VDE-04.3 | Un vêtement encore lié à un ancien enfant bloque aussi la migration sans rien perdre (`testVetementEncoreLieAUnAncienEnfantBloqueAussi`) | AUTO |
+| VDE-04.4 | Installation neuve : les migrations 0001 à 0004 passent, les anciennes tables n'existent pas ; le Vestiaire lit les enfants uniquement par `EnfantsInterface` et `enfant_ref` (`VestiaireEnfantsTest`, suite complète) | AUTO |
+| VDE-04.5 | Tâche, commande, route `POST /admin/vestiaire-enfants/reprise` et écran de reprise retirés ; les réglages gardent le lien vers Famille (`testChacunNeVoitQueLesVetementsDesEnfantsQuIlVoit`) | AUTO |
+| VDE-04.6 | Démonstration chargée puis supprimée sans toucher au réel (`testDemonstrationChargeeEtSupprimeeSansToucherAuReel`) | AUTO |
+| VDE-04.7 | Sur une copie locale d'une base en 1.2.0 (reprise faite) : `bin/console migrate` applique 0004, vêtements et prénoms intacts | LOCAL |
+| VDE-04.8 | Aide (`enfants.md`, `reglages.md`, `presentation.md`, nouveautés 1.3.0), `MODULE.md`, `DATABASE.md`, `CHANGELOG.md` à jour | DOC |
+
 ## VDE-03 — Enfants du Vestiaire repris dans le module Famille (Vestiaire 1.2.0)
 
 | # | Critère | Vérif. |
