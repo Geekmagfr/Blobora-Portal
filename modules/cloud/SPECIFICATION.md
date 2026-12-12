@@ -1,6 +1,6 @@
 # Spécification Portal — Blobora Auto Cloud
 
-**Version :** 0.3 · **Tâches :** CLD-02 à CLD-04.
+**Version :** 0.4 · **Tâches :** CLD-02 à CLD-04 et CLD-13.
 
 **Référentiels fonctionnels (Automotive) :**
 - [Cahier des charges Auto Cloud](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md) : rôle, parcours et comportements propres à Cloud.
