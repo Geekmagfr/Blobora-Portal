@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('cloud.navigation.autoradio') }} — {{ t('cloud.module.nom') }}{% endblock %}
+
+{% block contenu %}
+<main class="cloud-mode" aria-label="{{ t('cloud.navigation.autoradio') }}">
+    {% include '@cloud/_sous-navigation.html.twig' %}
+    <iframe class="cloud-launcher-frame" src="/assets/cloud/launcher-prototype/index.html" title="{{ t('cloud.navigation.autoradio') }}"></iframe>
+</main>
+<style nonce="{{ csp_nonce }}">
+    .cloud-mode { display: flex; height: calc(100dvh - 5.5rem); min-height: 24rem; flex-direction: column; padding: .6rem; }
+    .cloud-mode .cloud-subnav { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: .5rem; margin: 0 0 .45rem; }
+    .cloud-mode .cloud-subnav a { display: inline-flex; min-height: 2.8rem; align-items: center; padding: .5rem 1rem; border: 1px solid #71869a66; border-radius: 999px; color: inherit; text-decoration: none; background: #61798b18; }
+    .cloud-launcher-frame { width: 100%; min-height: 0; flex: 1 1 auto; border: 0; border-radius: 1rem; background: #10243a; }
+</style>
+{% endblock %}
