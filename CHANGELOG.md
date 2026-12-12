@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### VDE-03 — Vestiaire des enfants 1.2.0 : enfants repris dans le module Famille
+- Le Vestiaire dépend désormais de Famille (`famille >=1.1`, noyau 1.38) et lit ses enfants par `EnfantsInterface`. Migration `vestiaire_enfants/0003` de schéma seul (colonne `enfant_ref` sans clé étrangère, ancienne clé étrangère retirée) : elle ne bloque ni la mise à jour ni l'administration.
+- Reprise automatique par la tâche planifiée `vestiaire_enfants.reprise_enfants` (aussi : bouton « Relancer la reprise » dans Administration → Vestiaire des enfants, commande `bin/console vestiaire_enfants:reprendre-enfants`) : une transaction par enfant, rapprochement d'un enfant déjà présent (comptes ajoutés, aucun retiré) ou création par `ImportEnfantsInterface`, journal sans prénom ; puis contrôle, bascule et vidage des anciennes tables. Avant la bascule, le vestiaire fonctionne comme avant.
+- Après la bascule, chacun ne voit que les vêtements des enfants qu'il voit dans Famille (listes, fiches, prêts, demandes, recherche, API, tuile, « À faire ») ; les gestionnaires voient tout. La fiche d'un enfant dans Famille montre ses vêtements, et un enfant qui en a ne peut pas être supprimé.
+- Écrans, corbeille et permission `vestiaire_enfants.enfants` retirés : les anciennes adresses mènent à Famille. Démonstration : enfants de Famille, plus Jade créée par le contrat d'import.
+- Correctif : le formulaire « Ajouter un vêtement » ne plante plus hors production quand des catégories existent.
+- Suite : la migration de rétention `vestiaire_enfants/0004` (suppression des tables vides) viendra avec la version suivante du module.
+
 ### CORE-66 — Contrat d'import des enfants (noyau 1.38.0, Famille 1.1.0)
 - Noyau : contrat `ImportEnfantsInterface` (ADR 0057) avec `chercher` (prénom sans casse, accents ni espaces, même date de naissance, un compte commun), `creer` (valeur `EnfantAImporter` : état, corbeille, démonstration, comptes) et `rattacher` (ajout seul) ; implémentation neutre `AucunImportEnfants` qui refuse (`ImportRefuse`, message traduit). Sans permission propre : l'appelant protège sa tâche, sa commande ou son écran.
 - Famille 1.1.0 : `ImportEnfantsFamille` remplace l'implémentation neutre ; mêmes règles que la fiche, première couleur libre, comptes inexistants ou anonymisés ignorés, journal `import` et `rattachements` sans prénom. Famille demande désormais le noyau 1.38.

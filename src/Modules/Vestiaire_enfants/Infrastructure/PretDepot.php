@@ -6,19 +6,27 @@ namespace Blobora\Modules\Vestiaire_enfants\Infrastructure;
 
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Modules\Vestiaire_enfants\Domain\ReglesPret;
+use Blobora\Modules\Vestiaire_enfants\Service\PorteeEnfants;
 
 /** Prêts (`vestiaire_enfants_prets`), un par vêtement, reliés par leur lot de prêt. */
 final class PretDepot
 {
     public const SELECT = 'SELECT p.*, v.code AS vetement_code, v.nom AS vetement_nom, v.statut AS vetement_statut, v.is_demo AS vetement_demo,
-            cat.libelle AS categorie, e.prenom AS enfant_prenom
+            cat.libelle AS categorie, e.prenom AS enfant_prenom, v.enfant_ref
         FROM vestiaire_enfants_prets p
         JOIN vestiaire_enfants_vetements v ON v.id = p.vetement_id
         JOIN vestiaire_enfants_valeurs cat ON cat.id = v.categorie_id
-        JOIN vestiaire_enfants_enfants e ON e.id = v.enfant_id';
+        LEFT JOIN vestiaire_enfants_enfants e ON e.id = v.enfant_id';
 
-    public function __construct(private readonly Connexion $connexion)
+    /** La portée des enfants (VDE-03) filtre les prêts sur les vêtements des enfants que le compte voit. */
+    public function __construct(private readonly Connexion $connexion, private readonly PorteeEnfants $portee)
     {
+    }
+
+    /** Début de requête : SELECT et condition de portée, à compléter par les conditions propres. */
+    private function choisir(): string
+    {
+        return self::SELECT.' WHERE '.$this->portee->condition().' AND ';
     }
 
     public function creer(string $lot, int $vetementId, ?int $proprietaire, ?int $preteur, int $emprunteur, ?string $retourPrevu, ?string $commentaire, ?int $auteur, bool $demo): int
@@ -34,39 +42,39 @@ final class PretDepot
     /** @return array<string, mixed>|null prêt actif du vêtement */
     public function actifDuVetement(int $vetementId, bool $verrouiller = false): ?array
     {
-        $requete = $this->connexion->pdo()->prepare(self::SELECT." WHERE p.vetement_id = :id AND p.statut = 'actif'".($verrouiller ? ' FOR UPDATE' : ''));
+        $requete = $this->connexion->pdo()->prepare($this->choisir()."p.vetement_id = :id AND p.statut = 'actif'".($verrouiller ? ' FOR UPDATE' : ''));
         $requete->execute(['id' => $vetementId]);
         $l = $requete->fetch();
 
-        return \is_array($l) ? $l : null;
+        return \is_array($l) ? $this->portee->nommerUne($l) : null;
     }
 
     /** @return array<string, mixed>|null */
     public function parId(int $id, bool $verrouiller = false): ?array
     {
-        $requete = $this->connexion->pdo()->prepare(self::SELECT.' WHERE p.id = :id'.($verrouiller ? ' FOR UPDATE' : ''));
+        $requete = $this->connexion->pdo()->prepare($this->choisir().'p.id = :id'.($verrouiller ? ' FOR UPDATE' : ''));
         $requete->execute(['id' => $id]);
         $l = $requete->fetch();
 
-        return \is_array($l) ? $l : null;
+        return \is_array($l) ? $this->portee->nommerUne($l) : null;
     }
 
     /** @return list<array<string, mixed>> prêts du vêtement, du plus récent au plus ancien */
     public function duVetement(int $vetementId): array
     {
-        $requete = $this->connexion->pdo()->prepare(self::SELECT.' WHERE p.vetement_id = :id ORDER BY p.prete_le DESC, p.id DESC');
+        $requete = $this->connexion->pdo()->prepare($this->choisir().'p.vetement_id = :id ORDER BY p.prete_le DESC, p.id DESC');
         $requete->execute(['id' => $vetementId]);
 
-        return array_values(array_filter($requete->fetchAll(), 'is_array'));
+        return $this->portee->nommer(array_values(array_filter($requete->fetchAll(), 'is_array')));
     }
 
     /** @return list<array<string, mixed>> prêts encore actifs d'un lot de prêt */
     public function actifsDuLot(string $lot): array
     {
-        $requete = $this->connexion->pdo()->prepare(self::SELECT." WHERE p.lot_pret = :lot AND p.statut = 'actif' AND v.supprime_le IS NULL ORDER BY v.id");
+        $requete = $this->connexion->pdo()->prepare($this->choisir()."p.lot_pret = :lot AND p.statut = 'actif' AND v.supprime_le IS NULL ORDER BY v.id");
         $requete->execute(['lot' => $lot]);
 
-        return array_values(array_filter($requete->fetchAll(), 'is_array'));
+        return $this->portee->nommer(array_values(array_filter($requete->fetchAll(), 'is_array')));
     }
 
     public function lotExiste(string $lot): bool
@@ -89,10 +97,10 @@ final class PretDepot
             'a_valider' => ' AND p.retour_signale_le IS NOT NULL',
             default => '',
         };
-        $requete = $this->connexion->pdo()->prepare(self::SELECT." WHERE p.statut = 'actif' AND v.supprime_le IS NULL".$ou.' ORDER BY p.prete_le DESC, p.lot_pret, v.id');
+        $requete = $this->connexion->pdo()->prepare($this->choisir()."p.statut = 'actif' AND v.supprime_le IS NULL".$ou.' ORDER BY p.prete_le DESC, p.lot_pret, v.id');
         $requete->execute('en_retard' === $filtre ? ['jour' => $aujourdhui] : []);
         $lots = [];
-        foreach ($requete->fetchAll() as $p) {
+        foreach ($this->portee->nommer(array_values(array_filter($requete->fetchAll(), 'is_array'))) as $p) {
             $cle = (string) $p['lot_pret'];
             $lots[$cle] ??= ['lot' => $cle, 'emprunteur_id' => (int) $p['emprunteur_id'], 'preteur_id' => null !== $p['preteur_id'] ? (int) $p['preteur_id'] : null,
                 'prete_le' => (string) $p['prete_le'], 'retour_prevu' => null !== $p['retour_prevu'] ? (string) $p['retour_prevu'] : null,
@@ -109,7 +117,7 @@ final class PretDepot
     public function compteurs(string $aujourdhui): array
     {
         $requete = $this->connexion->pdo()->prepare("SELECT COUNT(*) AS tous, SUM(p.retour_prevu < :jour AND p.retour_signale_le IS NULL) AS en_retard, SUM(p.retour_signale_le IS NOT NULL) AS a_valider
-            FROM vestiaire_enfants_prets p JOIN vestiaire_enfants_vetements v ON v.id = p.vetement_id WHERE p.statut = 'actif' AND v.supprime_le IS NULL");
+            FROM vestiaire_enfants_prets p JOIN vestiaire_enfants_vetements v ON v.id = p.vetement_id WHERE p.statut = 'actif' AND v.supprime_le IS NULL AND {$this->portee->condition()}");
         $requete->execute(['jour' => $aujourdhui]);
         $l = $requete->fetch();
 
@@ -119,31 +127,31 @@ final class PretDepot
     /** @return list<array<string, mixed>> prêts en retard d'un propriétaire (À faire), ou de tous (null) */
     public function enRetard(string $aujourdhui, ?int $proprietaire = null): array
     {
-        $requete = $this->connexion->pdo()->prepare(self::SELECT." WHERE p.statut = 'actif' AND v.supprime_le IS NULL AND p.retour_prevu < :jour AND p.retour_signale_le IS NULL"
+        $requete = $this->connexion->pdo()->prepare($this->choisir()."p.statut = 'actif' AND v.supprime_le IS NULL AND p.retour_prevu < :jour AND p.retour_signale_le IS NULL"
             .(null === $proprietaire ? '' : ' AND p.proprietaire_id = :proprietaire').' ORDER BY p.retour_prevu');
         $requete->execute(['jour' => $aujourdhui] + (null === $proprietaire ? [] : ['proprietaire' => $proprietaire]));
 
-        return array_values(array_filter($requete->fetchAll(), 'is_array'));
+        return $this->portee->nommer(array_values(array_filter($requete->fetchAll(), 'is_array')));
     }
 
     /** @return list<array<string, mixed>> retours signalés à valider par un propriétaire, ou tous (null) */
     public function aValider(?int $proprietaire = null): array
     {
-        $requete = $this->connexion->pdo()->prepare(self::SELECT." WHERE p.statut = 'actif' AND v.supprime_le IS NULL AND p.retour_signale_le IS NOT NULL"
+        $requete = $this->connexion->pdo()->prepare($this->choisir()."p.statut = 'actif' AND v.supprime_le IS NULL AND p.retour_signale_le IS NOT NULL"
             .(null === $proprietaire ? '' : ' AND p.proprietaire_id = :proprietaire').' ORDER BY p.retour_signale_le');
         $requete->execute(null === $proprietaire ? [] : ['proprietaire' => $proprietaire]);
 
-        return array_values(array_filter($requete->fetchAll(), 'is_array'));
+        return $this->portee->nommer(array_values(array_filter($requete->fetchAll(), 'is_array')));
     }
 
     /** @return list<array<string, mixed>> prêts à rappeler (en retard, réels, pas rappelés depuis une semaine) */
     public function aRappeler(string $aujourdhui, string $limiteUtc): array
     {
-        $requete = $this->connexion->pdo()->prepare(self::SELECT." WHERE p.statut = 'actif' AND v.supprime_le IS NULL AND p.retour_prevu < :jour AND p.is_demo = 0
+        $requete = $this->connexion->pdo()->prepare($this->choisir()."p.statut = 'actif' AND v.supprime_le IS NULL AND p.retour_prevu < :jour AND p.is_demo = 0
             AND p.retour_signale_le IS NULL AND (p.rappele_le IS NULL OR p.rappele_le <= :limite) ORDER BY p.proprietaire_id, p.retour_prevu");
         $requete->execute(['jour' => $aujourdhui, 'limite' => $limiteUtc]);
 
-        return array_values(array_filter($requete->fetchAll(), 'is_array'));
+        return $this->portee->nommer(array_values(array_filter($requete->fetchAll(), 'is_array')));
     }
 
     /** @param list<int> $ids */

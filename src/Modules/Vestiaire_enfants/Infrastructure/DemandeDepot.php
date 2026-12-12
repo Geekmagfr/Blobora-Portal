@@ -6,13 +6,14 @@ namespace Blobora\Modules\Vestiaire_enfants\Infrastructure;
 
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Modules\Vestiaire_enfants\Domain\StatutDemande;
+use Blobora\Modules\Vestiaire_enfants\Service\PorteeEnfants;
 
 /** Demandes de vêtements entre foyers et vêtements demandés. */
 final class DemandeDepot
 {
     private const ORDRE = "FIELD(d.statut, 'attente', 'acceptee', 'refusee', 'apportee', 'annulee'), COALESCE(d.date_souhaitee, '9999-12-31'), d.cree_le DESC";
 
-    public function __construct(private readonly Connexion $connexion)
+    public function __construct(private readonly Connexion $connexion, private readonly PorteeEnfants $portee)
     {
     }
 
@@ -115,17 +116,18 @@ final class DemandeDepot
         }
         $ids = array_map(static fn (array $d): int => (int) $d['id'], $demandes);
         $elements = $this->connexion->pdo()->prepare('SELECT x.*, v.code AS vetement_code, v.nom AS vetement_nom, v.statut AS vetement_statut, v.supprime_le AS vetement_supprime_le,
-                cat.libelle AS categorie, ta.libelle AS taille, e.prenom AS enfant_prenom, v.localisation_id,
+                cat.libelle AS categorie, ta.libelle AS taille, e.prenom AS enfant_prenom, v.enfant_ref, v.localisation_id,
                 (SELECT COUNT(*) FROM vestiaire_enfants_prets p WHERE p.vetement_id = v.id AND p.statut = \'actif\') AS prete
             FROM vestiaire_enfants_demandes_vetements x
             JOIN vestiaire_enfants_vetements v ON v.id = x.vetement_id
             JOIN vestiaire_enfants_valeurs cat ON cat.id = v.categorie_id
             LEFT JOIN vestiaire_enfants_valeurs ta ON ta.id = v.taille_id
-            JOIN vestiaire_enfants_enfants e ON e.id = v.enfant_id
+            LEFT JOIN vestiaire_enfants_enfants e ON e.id = v.enfant_id
             WHERE x.demande_id IN ('.implode(', ', array_fill(0, \count($ids), '?')).') ORDER BY v.id');
         $elements->execute($ids);
         $parDemande = [];
-        foreach ($elements->fetchAll() as $x) {
+        // Prénom de l'enfant (après la reprise : référentiel commun) ; les demandes restent celles des foyers concernés.
+        foreach ($this->portee->nommer(array_values(array_filter($elements->fetchAll(), 'is_array'))) as $x) {
             $parDemande[(int) $x['demande_id']][] = $x;
         }
         foreach ($demandes as &$d) {

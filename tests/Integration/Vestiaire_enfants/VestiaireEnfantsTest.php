@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace Blobora\Tests\Integration\Vestiaire_enfants;
 
+use Blobora\Core\Domain\Enfant\EnfantAImporter;
+use Blobora\Core\Domain\Enfant\ImportEnfantsInterface;
 use Blobora\Core\Domain\Securite\Role;
+use Blobora\Modules\Famille\Module as ModuleFamille;
 use Blobora\Modules\Vestiaire_enfants\Domain\Palette;
 use Blobora\Modules\Vestiaire_enfants\Module as ModuleVestiaire;
+use Blobora\Modules\Vestiaire_enfants\Permissions;
+use Blobora\Modules\Vestiaire_enfants\Service\RepriseEnfants;
 use Blobora\Tests\Integration\Stock\StockInstalle;
 use Blobora\Tests\Support\Navigateur;
 
 /**
  * ACCEPTANCE_TESTS phase 55 — module Blobora: Vestiaire des enfants (modules/vestiaire_enfants/SPECIFICATION.md) :
  * foyers et listes, vêtements, prêt et retour en deux temps, demandes entre foyers,
- * lots exclusifs, corbeille, consultation publique, droits, démonstration.
+ * lots exclusifs, corbeille, consultation publique, droits, démonstration. Depuis VDE-03,
+ * les enfants viennent du module Famille et chacun ne voit que les vêtements des enfants qu'il voit.
  */
 final class VestiaireEnfantsTest extends StockInstalle
 {
@@ -25,7 +31,7 @@ final class VestiaireEnfantsTest extends StockInstalle
 
     protected function modulesInstalles(): array
     {
-        return [new ModuleVestiaire()];
+        return [new ModuleFamille(), new ModuleVestiaire()];
     }
 
     protected function setUp(): void
@@ -39,12 +45,30 @@ final class VestiaireEnfantsTest extends StockInstalle
             self::assertSame(303, $gestion->post('/admin/vestiaire-enfants/foyers', ['utilisateur' => (string) $compte, 'couleur' => $couleur], true, '/admin/vestiaire-enfants')->statut());
         }
         self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM vestiaire_enfants_foyers'));
-        $gestion->post('/vestiaire-enfants/enfants', ['prenom' => 'Lina', 'date_naissance' => '2022-03-14', 'foyers' => [(string) $this->maman, (string) $this->papa], 'actif' => '1'],
-            true, '/vestiaire-enfants/enfants/nouveau');
-        $this->enfant = $this->nombre("SELECT id FROM vestiaire_enfants_enfants WHERE prenom = 'Lina'");
+        // Installation neuve : la reprise (aucun ancien enfant) bascule aussitôt sur Famille.
+        self::assertTrue($this->service(RepriseEnfants::class)->reprendre(null)['termine']);
+        $this->enfant = $this->enfantFamille('Lina', [$this->maman, $this->papa], '2022-03-14');
         $gestion->post('/admin/vestiaire-enfants/listes/categorie', ['valeurs' => 'T-shirts, Pantalons, t-shirts', 'grille' => 'vetements'], true, '/admin/vestiaire-enfants/listes/categorie');
         $gestion->post('/admin/vestiaire-enfants/listes/taille', ['valeurs' => '3 ans, 4 ans', 'grille' => 'vetements'], true, '/admin/vestiaire-enfants/listes/taille');
         self::assertSame(2, $this->nombre("SELECT COUNT(*) FROM vestiaire_enfants_valeurs WHERE liste = 'categorie'"), 'doublon ignoré');
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $classe
+     *
+     * @return T
+     */
+    private function service(string $classe): object
+    {
+        return $this->navigateur()->kernel()->conteneur()->get($classe);
+    }
+
+    /** @param list<int> $comptes */
+    private function enfantFamille(string $prenom, array $comptes, ?string $naissance = null): int
+    {
+        return $this->service(ImportEnfantsInterface::class)->creer(new EnfantAImporter($prenom, $naissance, comptes: $comptes), null);
     }
 
     private function connecte(string $identifiant, string $ip, string $page = '/vestiaire-enfants'): Navigateur
@@ -63,9 +87,9 @@ final class VestiaireEnfantsTest extends StockInstalle
     }
 
     /** Crée un vêtement appartenant à $proprietaire et renvoie son code. */
-    private function vetement(Navigateur $nav, string $nom, int $proprietaire): string
+    private function vetement(Navigateur $nav, string $nom, int $proprietaire, ?int $enfant = null): string
     {
-        $reponse = $nav->post('/vestiaire-enfants/vetements', ['nom' => $nom, 'enfant_id' => (string) $this->enfant, 'categorie_id' => (string) $this->valeur('categorie', 'T-shirts'),
+        $reponse = $nav->post('/vestiaire-enfants/vetements', ['nom' => $nom, 'enfant_id' => (string) ($enfant ?? $this->enfant), 'categorie_id' => (string) $this->valeur('categorie', 'T-shirts'),
             'taille_id' => (string) $this->valeur('taille', '4 ans'), 'proprietaire_id' => (string) $proprietaire], true, '/vestiaire-enfants/vetements/nouveau');
         self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
 
@@ -170,64 +194,35 @@ final class VestiaireEnfantsTest extends StockInstalle
         self::assertStringContainsString('Pull rayé', self::texte($gestion->get('/corbeille')->corps()));
     }
 
-    public function testUnParentGereLesEnfantsDeSonFoyer(): void
+    public function testChacunNeVoitQueLesVetementsDesEnfantsQuIlVoit(): void
     {
-        $this->creerCompte('mamie', Role::Contributeur);
-        $papa = $this->connecte('papa', '192.0.2.160', '/vestiaire-enfants/enfants');
-        self::assertStringContainsString('Lina', self::texte($papa->get('/vestiaire-enfants/enfants')->corps()));
+        // Noé n'est rattaché qu'au papa (VDE-03, vêtements masqués).
+        $noe = $this->enfantFamille('Noé', [$this->papa]);
+        $papa = $this->connecte('papa', '192.0.2.160', '/vestiaire-enfants/vetements/nouveau');
+        self::assertStringContainsString('Noé', self::texte($papa->get('/vestiaire-enfants/vetements/nouveau')->corps()), 'proposé au papa');
+        $code = $this->vetement($papa, 'Bonnet de Noé', $this->papa, $noe);
+        self::assertSame($noe, $this->nombre('SELECT enfant_ref FROM vestiaire_enfants_vetements WHERE code = ?', [$code]), 'enfant du référentiel');
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM vestiaire_enfants_vetements WHERE code = ? AND enfant_id IS NOT NULL', [$code]));
+        self::assertStringContainsString('Noé', self::texte($papa->get('/vestiaire-enfants/vetements/'.$code)->corps()), 'prénom lu dans Famille');
 
-        // Ajout : son foyer doit rester coché.
-        self::assertSame(422, $papa->post('/vestiaire-enfants/enfants', ['prenom' => 'Noé', 'foyers' => [(string) $this->maman]], true, '/vestiaire-enfants/enfants/nouveau')->statut());
-        self::assertSame(303, $papa->post('/vestiaire-enfants/enfants', ['prenom' => 'Noé', 'foyers' => [(string) $this->papa]], true, '/vestiaire-enfants/enfants/nouveau')->statut());
-        $noe = $this->nombre("SELECT id FROM vestiaire_enfants_enfants WHERE prenom = 'Noé'");
-        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'vestiaire_enfants.enfant' AND type_evenement = 'creation' AND entite_id = ?", [$noe]));
+        $maman = $this->connecte('maman', '192.0.2.161', '/vestiaire-enfants/vetements');
+        self::assertStringNotContainsString('Bonnet de Noé', self::texte($maman->get('/vestiaire-enfants/vetements')->corps()), 'hors de la liste');
+        self::assertSame(404, $maman->get('/vestiaire-enfants/vetements/'.$code)->statut(), 'fiche introuvable');
+        self::assertSame(404, $maman->get('/api/v1/vestiaire-enfants/vetements/'.$code)->statut(), 'ni par l\'API');
+        self::assertStringNotContainsString('Noé', self::texte($maman->get('/vestiaire-enfants/vetements/nouveau')->corps()), 'pas proposé');
+        $refus = $maman->post('/vestiaire-enfants/vetements', ['nom' => 'Intrus', 'enfant_id' => (string) $noe, 'categorie_id' => (string) $this->valeur('categorie', 'T-shirts'),
+            'proprietaire_id' => (string) $this->maman], true, '/vestiaire-enfants/vetements/nouveau');
+        self::assertSame(422, $refus->statut(), 'enfant non visible refusé');
 
-        // Un enfant d'un autre foyer n'existe pas pour lui ; la maman ne voit pas Noé.
-        $maman = $this->connecte('maman', '192.0.2.161', '/vestiaire-enfants/enfants');
-        self::assertStringNotContainsString('Noé', self::texte($maman->get('/vestiaire-enfants/enfants')->corps()));
-        self::assertSame(404, $maman->get('/vestiaire-enfants/enfants/'.$noe)->statut());
-        self::assertSame(404, $maman->post('/vestiaire-enfants/enfants/'.$noe.'/corbeille', ['version' => '1'], true, '/vestiaire-enfants/enfants')->statut());
+        $gestion = $this->gestionnaire('/vestiaire-enfants/vetements');
+        self::assertStringContainsString('Bonnet de Noé', self::texte($gestion->get('/vestiaire-enfants/vetements?statut=tous')->corps()), 'le gestionnaire voit tout');
 
-        // Un contributeur qui n'est pas un foyer ne gère aucun enfant ; un lecteur n'a pas accès.
-        $mamie = $this->connecte('mamie', '192.0.2.162', '/vestiaire-enfants/enfants');
-        self::assertStringContainsString('pas un foyer du vestiaire', self::texte($mamie->get('/vestiaire-enfants/enfants')->corps()));
-        self::assertSame(403, $mamie->get('/vestiaire-enfants/enfants/nouveau')->statut());
-        self::assertSame(403, $this->connecte('lea', '192.0.2.163')->get('/vestiaire-enfants/enfants')->statut());
-
-        // Archiver (un parent peut), puis corbeille seulement sans vêtement.
-        $lina = $this->enfant;
-        $this->vetement($papa, 'Bonnet', $this->papa);
-        $version = $this->nombre('SELECT version FROM vestiaire_enfants_enfants WHERE id = ?', [$lina]);
-        $refus = $papa->post('/vestiaire-enfants/enfants/'.$lina.'/corbeille', ['version' => (string) $version], true, '/vestiaire-enfants/enfants/'.$lina);
-        self::assertSame(303, $refus->statut());
-        self::assertNull($this->ligne('SELECT supprime_le FROM vestiaire_enfants_enfants WHERE id = ?', [$lina])['supprime_le'], 'un enfant avec vêtements ne va pas à la corbeille');
-        self::assertSame(303, $papa->post('/vestiaire-enfants/enfants/'.$lina, ['prenom' => 'Lina', 'date_naissance' => '2022-03-14', 'foyers' => [(string) $this->maman, (string) $this->papa],
-            'version' => (string) $version], true, '/vestiaire-enfants/enfants/'.$lina)->statut());
-        self::assertSame(0, $this->nombre('SELECT actif FROM vestiaire_enfants_enfants WHERE id = ?', [$lina]), 'archivé');
-
-        $version = $this->nombre('SELECT version FROM vestiaire_enfants_enfants WHERE id = ?', [$noe]);
-        $papa->get('/vestiaire-enfants/enfants/'.$noe);
-        self::assertSame(303, $papa->post('/vestiaire-enfants/enfants/'.$noe.'/corbeille', ['version' => (string) $version], true, '/vestiaire-enfants/enfants/'.$noe)->statut());
-        self::assertNotNull($this->ligne('SELECT supprime_le FROM vestiaire_enfants_enfants WHERE id = ?', [$noe])['supprime_le']);
-        self::assertStringNotContainsString('href="/vestiaire-enfants/enfants/'.$noe.'"', $papa->get('/vestiaire-enfants/enfants')->corps(), 'sorti de la liste');
-        self::assertStringNotContainsString('Noé', self::texte($papa->get('/vestiaire-enfants/vetements/nouveau')->corps()), 'plus proposé dans les fiches');
-
-        // Le gestionnaire le retrouve dans la corbeille du portail, le restaure puis le supprime.
-        $gestion = $this->gestionnaire('/corbeille');
-        self::assertStringContainsString('Noé', self::texte($gestion->get('/corbeille')->corps()));
-        self::assertStringContainsString('Lina', self::texte($gestion->get('/vestiaire-enfants/enfants')->corps()), 'le gestionnaire voit tous les enfants');
-        self::assertStringContainsString('href="/admin/vestiaire-enfants"', $gestion->get('/vestiaire-enfants')->corps(), 'raccourci Réglages');
-
-        $gestion->post('/corbeille/vestiaire_enfants.enfant/'.$noe.'/restaurer', [], true, '/corbeille');
-        self::assertNull($this->ligne('SELECT supprime_le FROM vestiaire_enfants_enfants WHERE id = ?', [$noe])['supprime_le'], 'restauré');
-        $version = $this->nombre('SELECT version FROM vestiaire_enfants_enfants WHERE id = ?', [$noe]);
-        $papa->post('/vestiaire-enfants/enfants/'.$noe.'/corbeille', ['version' => (string) $version], true, '/vestiaire-enfants/enfants/'.$noe);
-        $gestion->get('/corbeille');
-        $gestion->post('/corbeille/vestiaire_enfants.enfant/'.$noe.'/supprimer', ['confirmer' => '1'], true, '/corbeille');
-        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM vestiaire_enfants_enfants WHERE id = ?', [$noe]), 'supprimé définitivement');
-        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM vestiaire_enfants_enfants_foyers WHERE enfant_id = ?', [$noe]));
-        self::assertSame(['creation', 'corbeille', 'restauration', 'corbeille', 'suppression_definitive'], array_column($this->pdo->query(
-            "SELECT type_evenement FROM journal WHERE entite_type = 'vestiaire_enfants.enfant' AND entite_id = {$noe} ORDER BY id")->fetchAll(\PDO::FETCH_ASSOC), 'type_evenement'));
+        // Les anciens écrans des enfants mènent à Famille ; la permission a disparu.
+        $redirection = $papa->get('/vestiaire-enfants/enfants');
+        self::assertSame(302, $redirection->statut());
+        self::assertStringStartsWith('/famille', (string) $redirection->entete('Location'));
+        self::assertArrayNotHasKey('vestiaire_enfants.enfants', Permissions::toutes());
+        self::assertStringContainsString('repris dans le module Famille', self::texte($gestion->get('/admin/vestiaire-enfants')->corps()));
     }
 
     public function testDemonstrationChargeeEtSupprimeeSansToucherAuReel(): void
@@ -236,7 +231,7 @@ final class VestiaireEnfantsTest extends StockInstalle
         $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
         $admin->oublierJeton();
         // La démo ne se charge que sur une base sans données réelles : on retire celles du setUp.
-        foreach (['vestiaire_enfants_enfants_foyers', 'vestiaire_enfants_enfants', 'vestiaire_enfants_valeurs', 'vestiaire_enfants_foyers'] as $table) {
+        foreach (['famille_rattachements', 'famille_enfants', 'vestiaire_enfants_valeurs', 'vestiaire_enfants_foyers'] as $table) {
             $this->pdo->exec("DELETE FROM `{$table}`");
         }
         $charge = $admin->post('/admin/demo/charger', [], true, '/admin/demo');
@@ -248,6 +243,16 @@ final class VestiaireEnfantsTest extends StockInstalle
             self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM `{$table}` WHERE is_demo = 0"), $table.' : rien de réel');
         }
         self::assertSame(200, $admin->get('/vestiaire-enfants')->statut());
+
+        // Un vêtement réel attaché à un enfant de démo empêche de supprimer la démo.
+        $this->pdo->exec("INSERT INTO vestiaire_enfants_valeurs (liste, libelle) VALUES ('categorie', 'Réelle')");
+        $categorie = (int) $this->pdo->lastInsertId();
+        $enfantDemo = $this->nombre('SELECT enfant_ref FROM vestiaire_enfants_vetements WHERE is_demo = 1 LIMIT 1');
+        $this->pdo->exec("INSERT INTO vestiaire_enfants_vetements (code, nom, enfant_ref, categorie_id) VALUES ('REEL000001', 'Réel', {$enfantDemo}, {$categorie})");
+        $liens = $this->navigateur()->kernel()->conteneur()->get(\Blobora\Modules\Vestiaire_enfants\Demo\JeuDemoVetement::class)->liens([]);
+        self::assertSame(1, array_column($liens, 'nombre', 'cle')['vestiaire_enfants.demo.liens.vetements']);
+        $this->pdo->exec("DELETE FROM vestiaire_enfants_vetements WHERE code = 'REEL000001'");
+        $this->pdo->exec("DELETE FROM vestiaire_enfants_valeurs WHERE id = {$categorie}");
 
         $admin->get('/admin/demo');
         $admin->post('/admin/demo/supprimer', ['confirmer' => '1'], true, '/admin/demo');

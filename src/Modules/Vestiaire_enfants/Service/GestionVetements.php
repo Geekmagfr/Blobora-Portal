@@ -12,7 +12,6 @@ use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Vestiaire_enfants\Domain\CodePublic;
 use Blobora\Modules\Vestiaire_enfants\Domain\Listes;
 use Blobora\Modules\Vestiaire_enfants\Domain\MotifArchivage;
-use Blobora\Modules\Vestiaire_enfants\Infrastructure\EnfantDepot;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\MouvementDepot;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\PretDepot;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\ValeurDepot;
@@ -36,7 +35,7 @@ final class GestionVetements
     public function __construct(
         private readonly VetementDepot $vetements,
         private readonly ValeurDepot $valeurs,
-        private readonly EnfantDepot $enfants,
+        private readonly PorteeEnfants $enfants,
         private readonly PretDepot $prets,
         private readonly MouvementDepot $mouvements,
         private readonly Foyers $foyers,
@@ -68,7 +67,8 @@ final class GestionVetements
             $erreurs['description'] = 'vestiaire_enfants.vetements.erreurs.description';
         }
         $enfant = $entier('enfant_id');
-        $fiche = null === $enfant ? null : $this->enfants->parId($enfant);
+        // Enfant proposé au compte (avant la reprise : ceux du Vestiaire ; après : ceux qu'il voit dans Famille).
+        $fiche = null === $enfant ? null : $this->enfants->enfant($enfant);
         if (null === $fiche || (!$fiche['actif'] && $enfant !== (int) ($actuel['enfant_id'] ?? 0))) {
             $erreurs['enfant_id'] = 'vestiaire_enfants.vetements.erreurs.enfant';
         }
