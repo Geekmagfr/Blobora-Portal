@@ -14,3 +14,5 @@
 - ☑ **CLD-04 — Simulateur en ligne** : session propriétaire Portal, commandes synthétiques depuis un second appareil et snapshot versionné au Mode Autoradio, selon les contrats J2. Aucune donnée réelle. PR #147 fusionnée après CI verte.
 
 La roadmap fonctionnelle complète et l'état des tâches Cloud communs sont suivis dans [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/ROADMAP.md).
+
+Cette roadmap suit uniquement la livraison du module dans Portal. Les fonctions de l’UI Launcher réutilisées par le Mode Autoradio suivent la [checklist fonctionnelle Launcher](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md).
