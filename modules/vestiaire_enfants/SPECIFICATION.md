@@ -15,7 +15,7 @@ Licence : le module est publié sous **AGPL-3.0-or-later** comme le portail ; l'
 | Nom (04/12) | « vêtement » est trop générique : d'autres modules vestimentaires suivront (garde-robe adulte…). Le module porte un nom qui dit sa fonction : partager la garde-robe d'un enfant entre ses foyers en garde alternée. Adresses `/vestiaire-enfants/…`, liens courts `/ve/…`. Dossier `src/Modules/Vestiaire_enfants/` (le noyau impose dossier en minuscules = identifiant). |
 | Nom | **Blobora: Vestiaire des enfants** (identifiant `vestiaire_enfants`), version **1.0.0**, module **officiel** (auteur Eric Fourchon → geekmag.fr) |
 | Parents (« personnes » de Garde-Robe) | Ce sont des **comptes du portail** : ils profitent de la connexion unique et peuvent recevoir **n'importe quel rôle**, jusqu'à Administrateur (ils gèrent aussi les futurs modules familiaux). Le module ne garde d'eux que leur **couleur** et le fait qu'ils sont un **foyer** de la garde-robe |
-| Enfants | Vivent **dans le module** (`vestiaire_enfants_enfants`) |
+| Enfants | Vivent **dans le module** (`vestiaire_enfants_enfants`) — **remplacé en 1.2.0 (VDE-03)** : enfants du module Famille, voir `docs/specifications/reprise-enfants-vestiaire.md` |
 | Droits | Les **rôles de Blobora** remplacent les droits cochés compte par compte (§5) |
 | Courriels | Envoyés par le **noyau** (phase 54, ADR 0042) |
 | Données existantes | **Aucune reprise** : le module part d'une base vide (avec sa démonstration) |
@@ -71,6 +71,8 @@ Toutes les tables ont `is_demo` ; celles éditées par formulaire ont `version` 
 
 
 **Évolution 1.1.0 (phase 56, décision d'Eric du 04/12/2026)** : les enfants se gèrent depuis l'espace du module (`/vestiaire-enfants/enfants`). Permission `vestiaire_enfants.enfants` (Contributeur et plus) : un parent ajoute, modifie, archive ou met à la corbeille les enfants **liés à son foyer**, qui reste toujours coché ; les autres enfants lui sont introuvables. `vestiaire_enfants.gerer` (Gestionnaire) donne accès à tous les enfants. **Corbeille** seulement pour un enfant sans aucun vêtement (corbeille comprise) ; restauration et suppression définitive par la Corbeille du portail. Raccourcis **Enfants** et **Réglages** sur l'accueil et dans le menu du vestiaire.
+
+**Évolution 1.2.0 (VDE-03, décisions d'Eric du 12/12/2026)** : les enfants sont ceux du module **Famille** (dépendance déclarée, accès par les contrats du noyau). Les anciens enfants sont repris automatiquement (rapprochement ou création, foyers devenus comptes rattachés) ; la permission `vestiaire_enfants.enfants`, les écrans et la corbeille des enfants sont retirés (redirection vers Famille). Après la reprise, un compte ne voit que les vêtements des enfants qu'il voit dans Famille ; les gestionnaires voient tout. Les réglages montrent l'avancement de la reprise et permettent de la relancer. Détail : `docs/specifications/reprise-enfants-vestiaire.md`.
 ### 4.2. Vêtements
 
 - **Fiche** : nom court facultatif (titre = nom, sinon catégorie), enfant et catégorie obligatoires, propriétaire, localisation (par défaut le propriétaire), taille (de la grille de la catégorie, contrôlé côté serveur), âge, marque, couleur, état d'usure, description, photo (JPEG, PNG ou WebP).
@@ -126,7 +128,7 @@ Toutes les tables ont `is_demo` ; celles éditées par formulaire ont `version` 
 | `vestiaire_enfants.perte` | [[Contributeur]] et plus | droit « perte » |
 | `vestiaire_enfants.archiver` | [[Contributeur]] et plus | droit « archivage » |
 | `vestiaire_enfants.corbeille` | [[Contributeur]] et plus | droit « corbeille » (mettre à la corbeille) |
-| `vestiaire_enfants.enfants` | [[Contributeur]] et plus | enfants de son foyer : ajouter, modifier, archiver, corbeille (phase 56) |
+| ~~`vestiaire_enfants.enfants`~~ | — | retirée en 1.2.0 (VDE-03) : les enfants se gèrent dans Famille |
 | `vestiaire_enfants.demander` | [[Contributeur]] et plus | demandes (si le compte est un foyer) |
 | `vestiaire_enfants.superviser` | Gestionnaire et plus | ce que l'administrateur de Garde-Robe pouvait toujours : valider tout retour, répondre à toute demande ou l'annuler, voir toutes les demandes |
 | `vestiaire_enfants.gerer` | Gestionnaire et plus | foyers, listes, tous les enfants |

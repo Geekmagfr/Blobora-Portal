@@ -633,6 +633,20 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## VDE-03 — Enfants du Vestiaire repris dans le module Famille (Vestiaire 1.2.0)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| VDE-03.1 | Migration `vestiaire_enfants/0003` de schéma seul, sans condition : `famille_enfant_id`, `vetements.enfant_ref` sans clé étrangère, `enfant_id` facultatif et sans clé étrangère ; le Vestiaire déclare la dépendance `famille >=1.1` (`ManifesteTest`, `modules:verifier`) | AUTO |
+| VDE-03.2 | Reprise sur un jeu connu (3 enfants : un archivé sans date, un à la corbeille, un déjà présent dans Famille ; 2 foyers) : 2 créations, 1 rapprochement qui ajoute le compte manquant sans en retirer, état et corbeille recopiés, première couleur libre, vêtements pointant l'enfant du référentiel, journal `reprise` et `vidage` sans prénom (`RepriseEnfantsTest::testRepriseRapprocheCreeBasculeEtVide`) | AUTO |
+| VDE-03.3 | Fin de reprise : contrôle, paramètre `vestiaire_enfants.enfants_repris` = 1 et anciennes tables vidées dans une transaction ; relancer ne fait plus rien ; la commande `vestiaire_enfants:reprendre-enfants` sort en succès | AUTO |
+| VDE-03.4 | Un refus de Famille laisse la reprise inachevée sans rien vider ni basculer ; le Vestiaire fonctionne comme avant (`testErreurDImportLaisseLaRepriseInacheveeSansRienPerdre`) | AUTO |
+| VDE-03.5 | Écran d'administration : avancement et « Relancer la reprise » pour `vestiaire_enfants.gerer`, 403 pour un parent (`testEcranDAdministrationRelanceLaReprise`) | AUTO |
+| VDE-03.6 | Après la reprise, un compte ne voit que les vêtements des enfants qu'il voit (liste, fiche, API, choix de l'enfant, enregistrement refusé pour un enfant non visible) ; le gestionnaire voit tout ; les anciennes adresses des enfants mènent à Famille ; permission `vestiaire_enfants.enfants` retirée (`VestiaireEnfantsTest::testChacunNeVoitQueLesVetementsDesEnfantsQuIlVoit`) | AUTO |
+| VDE-03.7 | Démonstration : enfants de Famille (Léa, Tom) et Jade créée par le contrat d'import ; chargée puis supprimée sans toucher au réel (`testDemonstrationChargeeEtSupprimeeSansToucherAuReel`) | AUTO |
+| VDE-03.8 | Sur une copie locale d'une base avec des enfants du Vestiaire : mise à jour, reprise automatique (ou relance), vêtements et prénoms intacts, chacun voit les vêtements de ses enfants | LOCAL |
+| VDE-03.9 | Aide (`enfants.md`, `reglages.md`, `presentation.md`, nouveautés 1.2.0), `MODULE.md`, `DATABASE.md`, `PRIVACY.md` à jour | DOC |
+
 ## CORE-66 — Contrat d'import des enfants vers le référentiel commun (noyau 1.38.0, Famille 1.1.0)
 
 | # | Critère | Vérif. |
