@@ -15,6 +15,7 @@ use Blobora\Modules\Coffre_jouets\Infrastructure\CoffreDepot;
 use Blobora\Modules\Coffre_jouets\Infrastructure\JouetDepot;
 use Blobora\Modules\Coffre_jouets\Service\GestionCoffres;
 use Blobora\Modules\Coffre_jouets\Service\GestionJouets;
+use Blobora\Modules\Coffre_jouets\Service\GestionPrets;
 use Blobora\Modules\Coffre_jouets\Service\Proches;
 
 /**
@@ -70,6 +71,7 @@ final class JeuDemoCoffre implements JeuDemoInterface
         private readonly ListeDepot $listes,
         private readonly PhotoService $photos,
         private readonly Connexion $connexion,
+        private readonly GestionPrets $prets,
     ) {
     }
 
@@ -148,6 +150,14 @@ final class JeuDemoCoffre implements JeuDemoInterface
         if (null !== $sorti) {
             $this->jouets->sortir((int) $sorti['id'], ['type' => 'donne', 'motif_id' => (string) ($this->idValeur('coffre_jouets.motif_sortie', 'Trop petit') ?? ''),
                 'commentaire' => 'Donné à la ludothèque.'], $parent);
+        }
+
+        // Un prêt en retard (JOU-05) : visible dans « Prêts », sur l'accueil et dans « À faire ».
+        $prete = $this->depotJouets->parCode($codes[8]);
+        if (null !== $prete) {
+            $aujourdhui = GestionJouets::aujourdhui();
+            $this->prets->preter([$prete], ['tiers_id' => (string) $proches[0], 'date_debut' => $aujourdhui->modify('-40 days')->format('Y-m-d'),
+                'retour_prevu' => $aujourdhui->modify('-10 days')->format('Y-m-d'), 'commentaire' => 'Pour les vacances.'], $parent, false);
         }
     }
 

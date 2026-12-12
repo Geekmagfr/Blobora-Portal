@@ -44,6 +44,21 @@
     {% endif %}
 </section>
 
+<section aria-labelledby="titre-prets" id="prets">
+    <h2 id="titre-prets">{{ t('coffre_jouets.reglages_prets.titre') }}</h2>
+    <form method="post" action="/admin/coffre-jouets/prets" class="formulaire-ligne">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <div class="champ">
+            <label for="pret-duree">{{ t('coffre_jouets.reglages_prets.duree') }}</label>
+            <input id="pret-duree" name="duree" type="number" min="1" max="365" required value="{{ valeurs.duree ?? duree_pret }}" aria-describedby="pret-duree-aide"{% if erreurs.duree is defined %} aria-invalid="true"{% endif %}>
+            <p class="champ__aide" id="pret-duree-aide">{{ t('coffre_jouets.reglages_prets.aide') }}</p>
+            {% if erreurs.duree is defined %}<p class="champ__erreur">{{ t(erreurs.duree) }}</p>{% endif %}
+        </div>
+        <button type="submit" class="bouton"><span aria-hidden="true">✔</span> {{ t('coffre_jouets.reglages_prets.enregistrer') }}</button>
+    </form>
+    <p class="note">{{ t('coffre_jouets.reglages_prets.public') }} <a href="/admin/public">{{ t('coffre_jouets.reglages_prets.public_lien') }}</a></p>
+</section>
+
 <section aria-labelledby="titre-listes">
     <h2 id="titre-listes">{{ t('coffre_jouets.reglages.listes') }}</h2>
     <p>{{ t('coffre_jouets.reglages.listes_intro') }}</p>

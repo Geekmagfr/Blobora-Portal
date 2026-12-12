@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.3.0
+
+Prêts de jouets (un ou plusieurs, retour, prolongation, onglets En cours / En retard / Rendus), retards dans « À faire » et rappel hebdomadaire par courriel à l'auteur du prêt ; action rapide « Prêter un jouet » ; consultation publique minimale des jouets proposés (photo, nom, catégorie, état) et lien court `/cj/j/…`.
+
 ## Version 1.2.0
 
 Tableau de bord des parents : critères à cocher, indicateurs (dépenses, économie, remise moyenne), podium et duel des proches, graphiques accessibles avec leur tableau des valeurs exportable en CSV.

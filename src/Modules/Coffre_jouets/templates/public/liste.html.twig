@@ -1,0 +1,30 @@
+{% extends 'public/base.html.twig' %}
+
+{% block titre %}{{ t('coffre_jouets.public.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('coffre_jouets.public.titre') }}</h1>
+<p role="status">{{ t('coffre_jouets.public.total', {nombre: total}) }}</p>
+{% if fiches is empty %}
+    <p class="note">{{ t('coffre_jouets.public.aucun') }}</p>
+{% else %}
+    <ul class="catalogue">
+        {% for f in fiches %}
+            <li class="catalogue__carte">
+                <a class="catalogue__lien" href="/public/coffre-jouets/{{ f.code }}">
+                    {% if f.photo %}<img class="catalogue__photo" src="/public/coffre-jouets/{{ f.code }}/photo" alt="" loading="lazy" width="320" height="240">{% else %}<span class="catalogue__photo catalogue__photo--absente" aria-hidden="true">🧸</span>{% endif %}
+                    <span class="catalogue__titre">{{ f.nom }}</span>
+                </a>
+                <span class="catalogue__detail">{% if f.categorie %}<span>{{ f.categorie }}</span>{% endif %}{% if f.etat %}<span>{{ f.etat }}</span>{% endif %}</span>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if pages > 1 %}
+        <nav class="pagination" aria-label="{{ t('coffre_jouets.public.pagination') }}">
+            {% if page > 1 %}<a class="bouton bouton--secondaire" href="/public/coffre-jouets?page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+            <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+            {% if page < pages %}<a class="bouton bouton--secondaire" href="/public/coffre-jouets?page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

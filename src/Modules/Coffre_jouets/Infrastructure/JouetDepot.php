@@ -251,6 +251,39 @@ final class JouetDepot
         }
     }
 
+    /**
+     * Jouets qui peuvent être prêtés : en possession, hors corbeille, sans prêt en cours.
+     *
+     * @return list<array{id: int, code: string, nom: string, coffre_nom: string}>
+     */
+    public function pretables(): array
+    {
+        $lignes = $this->connexion->pdo()->query('SELECT j.id, j.code, j.nom, c.nom AS coffre_nom FROM coffre_jouets_jouets j JOIN coffre_jouets_coffres c ON c.id = j.coffre_id
+            WHERE j.supprime_le IS NULL AND j.sortie_type IS NULL AND NOT EXISTS (SELECT 1 FROM coffre_jouets_prets p WHERE p.jouet_id = j.id AND p.en_cours = 1)
+            ORDER BY c.nom, j.nom LIMIT 500')->fetchAll(\PDO::FETCH_ASSOC);
+
+        return array_map(static fn (array $l): array => ['id' => (int) $l['id'], 'code' => (string) $l['code'], 'nom' => (string) $l['nom'], 'coffre_nom' => (string) $l['coffre_nom']], $lignes);
+    }
+
+    /**
+     * Jouets proposés au public : en possession, hors corbeille, sans prêt, case « Proposer au public » cochée.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function publics(int $page, int $parPage = self::PAR_PAGE): array
+    {
+        $requete = $this->connexion->pdo()->prepare(self::SELECT." WHERE j.public = 1 AND j.supprime_le IS NULL AND j.sortie_type IS NULL AND j.statut_cache = 'en_possession'
+            ORDER BY j.nom LIMIT ".$parPage.' OFFSET '.(max(0, $page - 1) * $parPage));
+        $requete->execute();
+
+        return array_values(array_filter($requete->fetchAll(\PDO::FETCH_ASSOC), 'is_array'));
+    }
+
+    public function nombrePublics(): int
+    {
+        return (int) $this->connexion->pdo()->query("SELECT COUNT(*) FROM coffre_jouets_jouets WHERE public = 1 AND supprime_le IS NULL AND sortie_type IS NULL AND statut_cache = 'en_possession'")->fetchColumn();
+    }
+
     /** Vrai si un prêt est en cours pour ce jouet. */
     public function pretEnCours(int $jouetId): bool
     {

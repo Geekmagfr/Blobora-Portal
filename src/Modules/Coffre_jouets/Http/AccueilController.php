@@ -12,6 +12,9 @@ use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Coffre_jouets\Infrastructure\CoffreDepot;
 use Blobora\Modules\Coffre_jouets\Infrastructure\JouetDepot;
+use Blobora\Modules\Coffre_jouets\Infrastructure\PretDepot;
+use Blobora\Modules\Coffre_jouets\Permissions;
+use Blobora\Modules\Coffre_jouets\Service\GestionJouets;
 
 /**
  * Page d'accueil de l'espace (SPECIFICATION §4.7) : coffres, nombre de jouets, derniers
@@ -27,6 +30,7 @@ final class AccueilController extends ControleurCoffre
         private readonly CoffreDepot $coffres,
         private readonly EnfantsInterface $enfants,
         private readonly TableauController $tableau,
+        private readonly PretDepot $prets,
     ) {
         parent::__construct($policy, $photos, $jouets);
     }
@@ -41,6 +45,7 @@ final class AccueilController extends ControleurCoffre
         return $this->vues->reponse('@coffre_jouets/accueil/page.html.twig', [
             'coffres' => $this->coffres->tous(),
             'recents' => $recents,
+            'retards' => $this->policy->autorise($this->utilisateur($requete), Permissions::PRETER) ? $this->prets->nombreEnRetard(GestionJouets::aujourdhui()->format('Y-m-d')) : 0,
             'miniatures' => $this->miniatures($recents),
             'statuts' => $this->jouets->nombresParStatut(),
             'a_completer' => $this->jouets->nombreACompleter(),

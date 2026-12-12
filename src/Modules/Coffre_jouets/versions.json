@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.3.0",
+        "date": "2026-12-12",
+        "notes": "Prêts avec retour, prolongation et rappels hebdomadaires des retards ; action rapide « Prêter un jouet » ; consultation publique minimale des jouets proposés et lien court /cj/j/…"
+    },
+    {
         "version": "1.2.0",
         "date": "2026-12-12",
         "notes": "Tableau de bord des parents : critères à cocher, dépenses et économies, podium et duel des proches, graphiques accessibles avec tableau des valeurs exportable."

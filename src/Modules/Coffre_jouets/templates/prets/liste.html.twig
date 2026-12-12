@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('coffre_jouets.prets.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@coffre_jouets/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('coffre_jouets.prets.titre') }}</h1>
+    <a class="bouton" href="/coffre-jouets/prets/nouveau"><span aria-hidden="true">🤝</span> {{ t('coffre_jouets.prets.nouveau') }}</a>
+</div>
+<nav class="onglets" aria-label="{{ t('coffre_jouets.prets.titre') }}">
+    <ul>{% for o in onglets %}<li><a href="/coffre-jouets/prets?onglet={{ o }}"{% if o == onglet %} aria-current="page"{% endif %}>{{ t('coffre_jouets.prets.onglets.' ~ o) }} ({{ nombres[o] }})</a></li>{% endfor %}</ul>
+</nav>
+{% if prets is empty %}
+    <p class="note">{{ t('coffre_jouets.prets.aucun.' ~ onglet) }}</p>
+{% else %}
+<div class="tableau-defilant">
+<table class="tableau">
+    <caption class="visuellement-cache">{{ t('coffre_jouets.prets.onglets.' ~ onglet) }}</caption>
+    <thead><tr>
+        <th scope="col">{{ t('coffre_jouets.prets.colonnes.jouet') }}</th>
+        <th scope="col">{{ t('coffre_jouets.prets.emprunteur') }}</th>
+        <th scope="col">{{ t('coffre_jouets.prets.date_debut') }}</th>
+        <th scope="col">{{ onglet == 'rendus' ? t('coffre_jouets.prets.date_retour') : t('coffre_jouets.prets.retour_prevu') }}</th>
+        {% if onglet != 'rendus' %}<th scope="col">{{ t('coffre_jouets.prets.colonnes.actions') }}</th>{% else %}<th scope="col">{{ t('coffre_jouets.prets.etat_retour') }}</th>{% endif %}
+    </tr></thead>
+    <tbody>
+    {% for p in prets %}
+        <tr>
+            <th scope="row"><a href="/coffre-jouets/jouets/{{ p.jouet_code }}">{{ p.jouet_nom }}</a><br>{% include '@coffre_jouets/_coffre.html.twig' with {nom: p.coffre_nom, couleur: p.coffre_couleur} only %}</th>
+            <td>{{ p.emprunteur }}</td>
+            <td><time datetime="{{ p.date_debut }}">{{ p.date_debut|date('d/m/Y') }}</time></td>
+            {% if onglet == 'rendus' %}
+                <td><time datetime="{{ p.retour_le }}">{{ p.retour_le|date('d/m/Y') }}</time></td>
+                <td>{{ p.etat_retour ?? '—' }}</td>
+            {% else %}
+                <td><time datetime="{{ p.retour_prevu }}">{{ p.retour_prevu|date('d/m/Y') }}</time>{% if p.retour_prevu < aujourdhui %} <span class="pastille pastille--alerte">{{ t('coffre_jouets.prets.en_retard') }}</span>{% endif %}</td>
+                <td>{% include '@coffre_jouets/prets/_actions.html.twig' with {p: p, etats: etats, aujourdhui: aujourdhui, retour: null, csrf: csrf} only %}</td>
+            {% endif %}
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}
