@@ -285,6 +285,7 @@
     document.getElementById('pack-file').addEventListener('change', event => {
       const file = event.target.files?.[0];
       document.getElementById('pack-state').textContent = file ? `${file.name} sélectionné pour cette maquette ; aucun schéma n’est appliqué.` : 'Aucun fichier lu ; le contenu ne quitte pas cet appareil.';
+    });
     window.addEventListener('message', event => {
       if (event.origin !== window.location.origin || event.source !== window.parent || !event.data || event.data.type !== 'blobora.simulator.snapshot.v1') return;
       const snapshot = event.data;
@@ -294,7 +295,6 @@
       document.querySelector('[data-simulator-rpm]').textContent = String(snapshot.state.rpm);
       document.querySelector('[data-simulator-origin]').textContent = snapshot.state.origin;
       document.querySelector('[data-simulator-status]').hidden = false;
-    });
     });
   </script>
 </body>
