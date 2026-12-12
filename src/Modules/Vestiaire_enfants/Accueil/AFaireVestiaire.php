@@ -14,6 +14,7 @@ use Blobora\Modules\Vestiaire_enfants\Infrastructure\PretDepot;
 use Blobora\Modules\Vestiaire_enfants\Permissions;
 use Blobora\Modules\Vestiaire_enfants\Service\Foyers;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionPrets;
+use Blobora\Modules\Vestiaire_enfants\Service\PorteeEnfants;
 
 /**
  * « À faire » de la vestiaire sur l'accueil : demandes reçues en cours, retours
@@ -22,6 +23,7 @@ use Blobora\Modules\Vestiaire_enfants\Service\GestionPrets;
 final class AFaireVestiaire implements AFaireInterface
 {
     public function __construct(
+        private readonly PorteeEnfants $portee,
         private readonly DemandeDepot $demandes,
         private readonly PretDepot $prets,
         private readonly Foyers $foyers,
@@ -41,6 +43,8 @@ final class AFaireVestiaire implements AFaireInterface
 
     public function elements(Utilisateur $utilisateur): array
     {
+        // Portée des enfants (VDE-03) : seulement les vêtements des enfants que ce compte voit.
+        $this->portee->fixer($utilisateur);
         $foyer = $this->foyers->de($utilisateur);
         $superviseur = $this->policy->autorise($utilisateur, Permissions::SUPERVISER);
         if (null === $foyer && !$superviseur) {
