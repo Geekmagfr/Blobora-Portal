@@ -91,22 +91,32 @@ final class CloudTest extends PortailInstalle
         $contributeur = $this->connecte('contributeur');
         $page = $contributeur->get('/cloud');
         self::assertSame(200, $page->statut());
-        self::assertStringContainsString('Hello World', $page->corps());
-        self::assertStringContainsString('Simulateur en ligne', $page->corps());
+        self::assertStringContainsString('Auto Cloud', $page->corps());
+        self::assertStringContainsString('Vue d’ensemble', $page->corps());
         self::assertStringContainsString('Mode Autoradio', $page->corps());
-        self::assertStringContainsString('Retour au portail', $page->corps());
-        self::assertStringContainsString('<dialog', $page->corps());
-        self::assertStringContainsString('/assets/css/cloud/launcher-ui.css', $page->corps());
-        self::assertStringContainsString('id="cloud-dashboard"', $page->corps());
-        self::assertStringContainsString('État du véhicule', $page->corps());
-        self::assertSame(3, substr_count($page->corps(), 'Aucune source connectée'));
-        self::assertStringContainsString('Aucune connexion directe au véhicule.', $page->corps());
-        self::assertStringContainsString('requestFullscreen', $page->corps());
+        self::assertStringContainsString('Simulateur', $page->corps());
+        self::assertStringContainsString('Paramètres Cloud', $page->corps());
+        self::assertStringContainsString('href="/cloud/autoradio"', $page->corps());
+        self::assertStringContainsString('href="/cloud/parametres"', $page->corps());
+        self::assertStringContainsString('data-cloud-creer-session', $page->corps());
+        self::assertStringContainsString('/assets/js/cloud/simulateur.js', $page->corps());
+
+        $mode = $contributeur->get('/cloud/autoradio');
+        self::assertSame(200, $mode->statut());
+        self::assertStringContainsString('/assets/cloud/launcher-prototype/index.html', $mode->corps());
+
+        $parametres = $contributeur->get('/cloud/parametres');
+        self::assertSame(200, $parametres->statut());
+        self::assertStringContainsString('Launcher', $parametres->corps());
+        self::assertStringContainsString('Companion', $parametres->corps());
+        self::assertStringContainsString('À préciser', $parametres->corps());
+
+        self::assertSame(403, $lecteur->get('/cloud/autoradio')->statut());
+        self::assertSame(403, $lecteur->get('/cloud/parametres')->statut());
 
         $csp = (string) $page->entete('Content-Security-Policy');
         self::assertStringContainsString("'nonce-", $csp);
         self::assertMatchesRegularExpression('/<style nonce="[^"]+">/', $page->corps());
-        self::assertMatchesRegularExpression('/<script nonce="[^"]+">/', $page->corps());
     }
 
     public function testSessionPartageeEntreDeuxAppareilsEtCommandesIdempotentes(): void
