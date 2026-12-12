@@ -43,9 +43,9 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - Dépôt : `github.com/Geekmagfr/Blobora-Portal`. Branche stable : `main`.
 - Une **branche par tâche** : `<préfixe en minuscules>-<nn>-<nom-court>` (ex. `core-43-mot-de-passe-oublie`, `ctl-01-module-catalogue`) ; `docs-<nom>` pour une PR de documentation seule. Les branches `phase-XX-…` existantes gardent leur nom. Titre de PR commençant par l'identifiant : « CORE-43 — Mot de passe oublié ». Jamais de commit direct sur `main`.
 - Commits petits, messages en français à l'impératif : `Ajoute la migration core/0001`, `Corrige le calcul de disponibilité pour les objets confiés`.
-- À la fin d'une tâche : **pull request** vers `main` avec le résumé de fin de tâche (§5), les migrations, les tests exécutés et les points à valider. Eric teste sur le VPS (`git checkout` de la branche + `./deploy.sh`), commente, puis fusionne — ou demande à Claude de le faire.
+- À la fin d'une tâche : **pull request** vers `main` avec le résumé de fin de tâche (§5), les migrations, les tests exécutés et les points à valider. Eric teste **en local** (`git checkout` de la branche, `docker compose up`, `bin/console migrate`), commente, puis fusionne — ou demande à Claude de le faire. Plus aucun test sur le VPS (décision d'Eric du 12/12/2026).
 - Ne jamais réécrire l'historique d'une branche déjà poussée ; ne jamais fusionner soi-même, **sauf demande explicite d'Eric**.
-- **Proposer la fusion** chaque fois qu'elle est possible : dès qu'Eric a validé une PR sur le VPS (ou qu'une PR de documentation ou de correctif est prête), lui demander s'il faut fusionner, en rappelant l'ordre quand des PR sont empilées. Après une fusion, proposer aussi de poser les étiquettes de version (`vX.Y.Z`, `<module>-vX.Y.Z`).
+- **Proposer la fusion** chaque fois qu'elle est possible : dès qu'Eric a validé une PR en local (ou qu'une PR de documentation ou de correctif est prête), lui demander s'il faut fusionner, en rappelant l'ordre quand des PR sont empilées. Après une fusion, proposer aussi de poser les étiquettes de version (`vX.Y.Z`, `<module>-vX.Y.Z`).
 
 ### 2.2 bis. Numéros de version
 - Chaque tâche qui change le code incrémente la version du noyau (`Kernel::VERSION`) et celle des modules touchés : correctif → dernier chiffre (1.9.0 → 1.9.1), évolution → chiffre du milieu (1.9.1 → 1.10.0, puis 1.11.0…).
@@ -108,12 +108,12 @@ En cas de contradiction entre documents : `SPECIFICATION.md` l'emporte sur le fo
 - Points de `SECURITY.md` vérifiés.
 - Documentation mise à jour, dont les articles d'aide.
 - Limites connues et questions en attente.
-- Commande pour tester sur le VPS.
+- Commandes pour tester en local (`docker compose up`, activation du module, `bin/console migrate`, écrans à essayer).
 
 ## 6. Environnements
 
 - **Développement** : `docker compose up` (PHP-Apache 8.4, MariaDB, Mailpit) ; `bin/console migrate`, `bin/console demo:charger`.
-- **VPS de test (Eric)** : Apache + PHP 8.4 natifs, MariaDB ; `git checkout <branche> && ./deploy.sh`.
+- **Validation des branches** : en local uniquement (`git checkout <branche>`, `docker compose up`, `bin/console migrate`) ; le VPS ne sert plus aux tests (décision d'Eric du 12/12/2026).
 - **Cible de distribution** : hébergement mutualisé sans shell ; archive ZIP avec `vendor/` construite par GitHub Actions ; installation par l'assistant web.
 
 ## 8. CI et nature des changements
