@@ -10,9 +10,9 @@ L’ancienne interface verte CLD-03 est conservée dans `templates/archives/mode
 
 ## Navigation Auto Cloud et simulateur pédagogique
 
-Le menu global Portal conserve une entrée Auto Cloud. À l’intérieur du module, les liens sont présentés dans une navigation latérale : Poste de travail, Interface de l’autoradio, Simuler l’ordinateur de bord et Paramètres Cloud.
+Le menu latéral global Portal présente Auto Cloud comme un espace arborescent, avec quatre destinations : Poste de travail, Simuler l’ordinateur de bord, Interface de l’autoradio et Paramètres Cloud. Les pages Cloud n’ajoutent pas de seconde colonne de navigation.
 
-L’accueil réunit l’aperçu de la maquette (rapport 16:9) et le simulateur dans un poste de travail. Le parcours web local ne demande aucune création de session : le panneau transmet les signaux synthétiques directement à l’iframe de même origine et diffuse l’état aux autres onglets Auto Cloud du même navigateur via `BroadcastChannel` et l’événement de stockage de même origine. Le navigateur garde le dernier état synthétique localement pour permettre à un nouvel onglet de le reprendre.
+L’accueil donne à la maquette Launcher tout l’espace de contenu disponible dans Portal au rapport 16:9. Le simulateur suit l’aperçu et dispose aussi de sa propre destination dans le menu latéral pour garder ses commandes, sa console et son diagramme directement accessibles. Le parcours web local ne demande aucune création de session : le panneau transmet les signaux synthétiques directement à l’iframe de même origine et diffuse l’état aux autres onglets Auto Cloud du même navigateur via `BroadcastChannel` et l’événement de stockage de même origine. Le navigateur garde le dernier état synthétique localement pour permettre à un nouvel onglet de le reprendre.
 
 La console montre les messages effectivement envoyés. Le diagramme anime le trajet simulateur → message JSON → maquette. La version web ne prétend pas fournir d’accusé de réception de l’application Android ; l’état local indique seulement que le message a été transmis au rendu. Les cibles Android et autoradio réel restent Non implémentées et n’envoient aucune commande véhicule.
 

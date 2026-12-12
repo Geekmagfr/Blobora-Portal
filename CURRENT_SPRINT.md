@@ -47,7 +47,7 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.
 
 **Fini quand**
-- [ ] L’espace Cloud propose Vue d’ensemble, Mode Autoradio, Simulateur et Paramètres Cloud sans ajouter une arborescence au menu global Portal.
+- [ ] Le menu latéral global Portal présente Auto Cloud en arborescence avec Poste de travail, Simuler l’ordinateur de bord, Interface de l’autoradio et Paramètres Cloud.
 - [ ] Mode Autoradio ouvre le prototype Automotive versionné ; l’ancien écran vert est préservé dans une archive.
 - [ ] Le Mode Autoradio d’une session simulateur utilise ce même prototype et reçoit les snapshots synthétiques par message de même origine ; les commandes restent dans l’API authentifiée/CSRF.
 - [ ] Paramètres Cloud expose les catégories Launcher/Companion attendues et marque clairement les fonctions non livrées.
@@ -59,12 +59,13 @@ Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 
 Branche `cld-14-auto-cloud-workbench` · autorisé par Eric le 12/12/2026 · dépend de : CLD-13, CLD-03, CLD-04, LCH-13.
 
 **Fichiers prévus**
-- `src/Modules/Cloud/templates/accueil.html.twig`, `mode-autoradio.html.twig`, `parametres.html.twig`, `_sous-navigation.html.twig`, `Http/CloudController.php`, `translations/fr/cloud.php`, `Aide/fr/accueil.md`
+- `src/Modules/Cloud/templates/accueil.html.twig`, `simulateur-web.html.twig`, `_simulateur-local.html.twig`, `mode-autoradio.html.twig`, `parametres.html.twig`, `Http/CloudController.php`, `Module.php`, `translations/fr/cloud.php`, `Aide/fr/accueil.md`
 - `public/assets/css/cloud/workbench.css`, `public/assets/js/cloud/workbench.js`, `autoradio-fullscreen.js`
 - `modules/cloud/ROADMAP.md`, `SPECIFICATION.md`, `UI_REFERENCE.md`, `MODULE.md`, `CHANGELOG.md`, `ACCEPTANCE_TESTS.md`, `CURRENT_SPRINT.md`, `src/Modules/Cloud/module.json`, `versions.json`
 
 **Fini quand**
-- [ ] L’accueil présente le Launcher 16:9 et le simulateur sans création de session ; la navigation est latérale.
+- [ ] L’accueil donne au Launcher toute la largeur de contenu Portal au format 16:9 ; le simulateur a une destination dédiée dans la navigation latérale globale et reste relié à la maquette sans création de session.
+- [ ] Aucune page Auto Cloud n’affiche une seconde colonne de navigation interne.
 - [ ] Les onglets du même navigateur reçoivent les états synthétiques ; console et diagramme montrent les échanges réellement émis.
 - [ ] L’apparence du simulateur reprend les couleurs et surfaces de la maquette Launcher, sans dépendance visuelle à Portal.
 - [ ] La page Interface de l’autoradio explique test, configuration, export et synchronisation ; nouvel onglet et plein écran fonctionnent côté web.

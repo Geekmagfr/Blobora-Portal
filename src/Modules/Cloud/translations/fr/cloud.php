@@ -75,7 +75,7 @@ return [
     'simulateur' => [
         'titre' => 'Simuler l’ordinateur de bord',
         'description' => 'Le simulateur envoie des valeurs synthétiques à la maquette Launcher.',
-        'description_locale' => 'Banc de simulation des signaux de carrosserie BCM/UCH et des valeurs de diagnostic OBD-II. Les curseurs mettent à jour la maquette directement, sans créer de session.',
+        'description_locale' => 'Ce banc simule les échanges entre l’autoradio et l’ordinateur de bord du véhicule : signaux de carrosserie via le BCM/UCH et valeurs de diagnostic accessibles en OBD-II.',
         'creer' => 'Créer une session',
         'liens' => 'Ouvrez ces liens dans deux appareils connectés au même compte Portal :',
         'controle' => 'Commandes du simulateur',
