@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.2.0",
+        "date": "2026-12-12",
+        "notes": "Les enfants passent dans le module Famille, désormais nécessaire : reprise automatique des enfants existants (rapprochés de ceux déjà présents dans Famille), et chacun ne voit que les vêtements des enfants qu'il voit. Les écrans Enfants du vestiaire mènent à Famille."
+    },
+    {
         "version": "1.1.0",
         "date": "2026-12-04",
         "notes": "Gestion des enfants depuis le vestiaire : chaque parent gère les enfants de son foyer, les gestionnaires tous ; corbeille pour un enfant sans vêtement ; boutons Enfants et Réglages sur l'accueil et dans le menu."
