@@ -9,8 +9,10 @@ use Blobora\Core\Domain\Listes\ValeurListe;
 use Blobora\Core\Domain\Securite\PermissionsNoyau;
 use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Http\Televersements;
+use Blobora\Core\Infrastructure\Export\Csv;
 use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Core\Kernel\Environnement;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
@@ -49,14 +51,15 @@ final class JouetsController extends ControleurCoffre
         private readonly JournalLecteur $journal,
         private readonly Kernel $kernel,
         private readonly Traducteur $traducteur,
+        private readonly ParametreDepot $parametres,
     ) {
         parent::__construct($policy, $photos, $jouets);
     }
 
     public function liste(Request $requete): Response
     {
-        $filtres = $this->filtres($requete);
         $montants = $this->montants($requete);
+        $filtres = $this->filtres($requete, $montants);
         $affichage = $requete->query('affichage');
         $affichage = \in_array($affichage, ['grille', 'liste'], true) ? $affichage : ($requete->cookie(self::COOKIE_AFFICHAGE) ?? 'grille');
         $affichage = 'liste' === $affichage ? 'liste' : 'grille';
@@ -67,13 +70,13 @@ final class JouetsController extends ControleurCoffre
         $croissant = 'asc' === $requete->query('sens');
         $resultat = $this->jouets->rechercher(FiltresJouets::conditions($filtres), max(1, (int) $requete->query('page', '1')), $tri, $croissant);
         $ids = array_map(static fn (array $j): int => (int) $j['id'], $resultat['elements']);
-        $parametres = array_filter(['q' => $filtres['q'], 'coffre' => $filtres['coffre'], 'vue' => 'possession' === $filtres['vue'] ? '' : $filtres['vue'],
-            'a_completer' => $filtres['a_completer'] ? '1' : ''], static fn (mixed $v): bool => '' !== $v && [] !== $v);
+        $parametres = FiltresJouets::adresse($filtres);
         $reponse = $this->vues->reponse('@coffre_jouets/jouets/liste.html.twig', [
             'filtres' => $filtres,
+            'adresse' => $parametres,
             'parametres' => http_build_query($parametres),
             'parametres_tri' => http_build_query($parametres + ['affichage' => $affichage]),
-            'filtres_actifs' => \count($filtres['coffre']) + ($filtres['a_completer'] ? 1 : 0),
+            'filtres_actifs' => FiltresJouets::actifs($filtres),
             'lignes' => $resultat['elements'],
             'total' => $resultat['total'],
             'page' => $resultat['page'],
@@ -82,6 +85,14 @@ final class JouetsController extends ControleurCoffre
             'proches' => $montants ? $this->jouets->prochesDe($ids) : [],
             'coffres' => $this->coffres->tous(true),
             'coffres_actifs' => $this->coffres->tous(),
+            'choix' => [
+                'proches' => $this->proches->choix(array_map('intval', array_filter($filtres['proche'], 'ctype_digit'))),
+                'occasion' => $this->listes->valeursActives(GestionJouets::LISTES['occasion_id']),
+                'categorie' => $this->listes->valeursActives(GestionJouets::LISTES['categorie_id']),
+                'etat' => $this->listes->valeursActives(GestionJouets::LISTES['etat_id']),
+                'marques' => $this->jouets->marques(),
+                'obtentions' => $this->jouets->anneesObtention(),
+            ],
             'affichage' => $affichage,
             'tri' => $tri,
             'croissant' => $croissant,
@@ -90,6 +101,47 @@ final class JouetsController extends ControleurCoffre
         ], $requete);
 
         return null === $requete->query('affichage') ? $reponse : $reponse->avecCookie(self::COOKIE_AFFICHAGE, $affichage, ['max-age' => 31_536_000, 'path' => '/coffre-jouets']);
+    }
+
+    /**
+     * Export CSV de la liste filtrée (SPECIFICATION §4.9) : colonnes de la vue Liste ;
+     * les montants n'y figurent que pour qui les voit.
+     */
+    public function export(Request $requete): Response
+    {
+        $montants = $this->montants($requete);
+        $csv = Csv::depuisReglage((string) $this->parametres->lire(Csv::PARAMETRE, 'point_virgule'));
+        $colonnes = ['code', 'nom', 'coffre', 'marque', 'modele', 'reference', 'annee', 'categorie', 'etat', 'statut', 'mode', 'occasion', 'origine', 'obtention'];
+        if ($montants) {
+            $colonnes = [...$colonnes, 'prix_acquisition', 'prix_indicatif', 'valeur_actuelle', 'ecart'];
+        }
+        $corps = Csv::BOM.$csv->ligne(array_map(fn (string $c): string => $this->traducteur->t('coffre_jouets.export.colonnes.'.$c), $colonnes));
+        $lignes = $this->jouets->toutes(FiltresJouets::conditions($this->filtres($requete, $montants)));
+        $proches = $this->jouets->prochesDe(array_map(static fn (array $j): int => (int) $j['id'], $lignes));
+        foreach ($lignes as $j) {
+            $origine = 1 === (int) $j['achat_direct'] ? $this->traducteur->t('coffre_jouets.jouets.achat_direct')
+                : implode(', ', array_map(static fn (array $p): string => (string) $p['nom'], $proches[(int) $j['id']] ?? []));
+            $ecart = Ecart::calculer(Montant::depuisBase($j['prix_indicatif']), Montant::depuisBase($j['prix_acquisition']));
+            $valeurs = [
+                'code' => $j['code'], 'nom' => $j['nom'], 'coffre' => $j['coffre_nom'], 'marque' => $j['marque'], 'modele' => $j['modele'],
+                'reference' => $j['reference'], 'annee' => null === $j['annee'] ? null : (string) $j['annee'], 'categorie' => $j['categorie'], 'etat' => $j['etat'],
+                'statut' => $this->traducteur->t('coffre_jouets.statuts.'.$j['statut_cache']),
+                'mode' => null === $j['mode_acquisition'] ? null : $this->traducteur->t('coffre_jouets.jouets.modes.'.$j['mode_acquisition']),
+                'occasion' => $j['occasion'], 'origine' => $origine,
+                'obtention' => DateObtention::saisie($j['obtention_date'], $j['obtention_precision']),
+                'prix_acquisition' => $csv->montant(null === $j['prix_acquisition'] ? null : (string) $j['prix_acquisition']),
+                'prix_indicatif' => $csv->montant(null === $j['prix_indicatif'] ? null : (string) $j['prix_indicatif']),
+                'valeur_actuelle' => $csv->montant(null === $j['valeur_actuelle'] ? null : (string) $j['valeur_actuelle']),
+                'ecart' => null === $ecart ? null : $csv->montant(($ecart['montant'] < 0 ? '-' : '').Montant::versBase(abs($ecart['montant']))),
+            ];
+            $corps .= $csv->ligne(array_map(static fn (string $c): ?string => null === $valeurs[$c] || '' === $valeurs[$c] ? null : (string) $valeurs[$c], $colonnes));
+        }
+
+        return new Response($corps, 200, [
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="jouets-'.(new \DateTimeImmutable('today'))->format('Y-m-d').'.csv"',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 
     public function nouveau(Request $requete): Response
@@ -281,18 +333,10 @@ final class JouetsController extends ControleurCoffre
      *
      * @return array{q: string, coffre: list<int>, vue: string, a_completer: bool}
      */
-    private function filtres(Request $requete): array
+    /** @return array<string, mixed> */
+    private function filtres(Request $requete, bool $montants): array
     {
-        $q = $requete->query('q', '');
-        $coffres = $requete->query('coffre', []);
-        $vue = $requete->query('vue', 'possession');
-
-        return [
-            'q' => \is_string($q) ? mb_substr(trim($q), 0, 100) : '',
-            'coffre' => array_values(array_unique(array_map('intval', array_filter(\is_array($coffres) ? $coffres : [$coffres], static fn (mixed $c): bool => \is_string($c) && ctype_digit($c))))),
-            'vue' => \in_array($vue, FiltresJouets::VUES, true) ? (string) $vue : 'possession',
-            'a_completer' => '1' === $requete->query('a_completer'),
-        ];
+        return FiltresJouets::lire($requete->query(...), $montants);
     }
 
     /**

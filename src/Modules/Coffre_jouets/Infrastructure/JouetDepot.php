@@ -152,6 +152,18 @@ final class JouetDepot
         return $requete->fetchAll(\PDO::FETCH_ASSOC);
     }
 
+    /** @return list<string> marques déjà saisies (hors corbeille), pour le filtre */
+    public function marques(): array
+    {
+        return array_map('strval', $this->connexion->pdo()->query('SELECT DISTINCT marque FROM coffre_jouets_jouets WHERE supprime_le IS NULL AND marque IS NOT NULL ORDER BY marque LIMIT 200')->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /** @return list<int> années d'obtention présentes (hors corbeille), de la plus récente à la plus ancienne */
+    public function anneesObtention(): array
+    {
+        return array_map('intval', $this->connexion->pdo()->query('SELECT DISTINCT YEAR(obtention_date) FROM coffre_jouets_jouets WHERE supprime_le IS NULL AND obtention_date IS NOT NULL ORDER BY 1 DESC')->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
     /** @return list<array<string, mixed>> derniers jouets ajoutés (hors corbeille et sortis) */
     public function recents(int $limite = 6): array
     {

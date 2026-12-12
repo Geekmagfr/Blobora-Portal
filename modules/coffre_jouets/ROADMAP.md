@@ -1,6 +1,6 @@
 # Roadmap — Module Coffre à jouets (`JOU`)
 
-**Progression :** 2/5 · **Statut :** 1.0.0 livrée (JOU-02) · **Version :** 1.0.0  
+**Progression :** 3/5 · **Statut :** 1.1.0 (JOU-03) · **Version :** 1.1.0  
 **Code :** `src/Modules/Coffre_jouets/` · **Branches :** `jou-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idées **ID-47** (cahier des charges, [`docs/idees/ID-47-coffre-a-jouet.md`](../../docs/idees/ID-47-coffre-a-jouet.md)) et **ID-08** (Jouets), converties le 11/12/2026.
 
@@ -20,7 +20,6 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## À placer
 
-- — **JOU-03** Filtres complets ET / OU, fourchettes de prix, vues enregistrées, export CSV — *Dépend de : JOU-02*
 - — **JOU-04** Tableau de bord : critères à cocher, indicateurs, comparateur des proches, graphiques accessibles — *Dépend de : JOU-03*
 - — **JOU-05** Prêts avec rappels, consultation publique minimale, notices PDF si besoin — *Dépend de : JOU-02 ; CORE-65 pour les PDF*
 
@@ -34,5 +33,6 @@ Découpage détaillé : `SPECIFICATION.md §12`.
 
 Critères : `ACCEPTANCE_TESTS.md`.
 
+- ☑ **JOU-03** Filtres complets ET / OU, fourchettes de prix, vues enregistrées, export CSV — module 1.1.0, fusionnée le 12/12/2026 (pilotage automatique)
 - ☑ **JOU-02** Module 1.0.0 : coffres, listes, jouets (création rapide, fiche « à compléter », parts des proches), photos, visuels et notices, transfert, sortie, corbeille, historique, liste Grille / Liste, intégration au portail, démonstration, aide, `PRIVACY.md` — fusionnée le 12/12/2026 (pilotage automatique décidé par Eric)
 - ☑ **JOU-01** Spécification du module Coffre à jouets — `SPECIFICATION.md`, validée par Eric le 11/12/2026 (PR #155) ; crée CORE-64 et CORE-65

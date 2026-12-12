@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### JOU-03 — Coffre à jouets 1.1.0 : filtres, vues enregistrées, export CSV (fusionnée en pilotage automatique le 12/12/2026)
+- Liste des jouets : filtres complets et cumulables (ET entre critères, OU entre valeurs) — coffre, proche ou achat direct, neuf / occasion, occasion, catégorie, état, statut, marque, modèle, référence, année de fabrication, année d'obtention, photo, notice, à compléter ; fourchettes de prix d'acquisition, de prix indicatif et de valeur actuelle pour qui voit les montants (ignorées sinon). Filtres dans l'adresse, compteur, réinitialisation.
+- Vues enregistrées du noyau sur la liste (`coffre_jouets.jouets`).
+- Export CSV de la liste filtrée (UTF-8 avec BOM, séparateur du portail), permission `coffre_jouets.exporter`, montants seulement pour qui les voit.
+
 ### JOU-02 — Module Coffre à jouets 1.0.0 (fusionnée en pilotage automatique le 12/12/2026)
 - **Nouveau module Blobora: Coffre à jouets 1.0.0** : un coffre par enfant (enfants du module Famille, par le contrat du noyau) et un coffre « Commun ». Saisie rapide sur smartphone (nom, coffre, prix, proches ou achat direct, photos avec l'appareil photo), puis tous les détails (marque, modèle, référence, année, catégorie, état, neuf ou occasion, occasion, date d'obtention au jour, au mois ou à l'année, prix indicatif, valeur actuelle, notice, notes). Prix réparti à parts égales entre proches ou saisi ; écart avec le prix indicatif calculé. Fiches « à compléter » dans « À faire ». Trois galeries (photos, visuels, pages de notice). Liste en grille ou en tableau, recherche pendant la frappe, filtres par coffre, tri, sélection. Transferts (tout ou rien), sorties (donné, vendu, archivé) et leur annulation, corbeille, historique. Réglages des coffres et des quatre listes de valeurs. Tuile, action rapide, recherche globale, démonstration illustrée, aide en ligne (douze articles), qualité de tiers « Proche ».
 - Sécurité : montants invisibles d'un Lecteur partout (pages, recherche) ; écritures vérifiées par permission côté serveur ; création d'un proche réservée aux rôles autorisés à créer des tiers ; journal sans nom de proche (`T-12`) ; médias ré-encodés par le service du noyau ; lien de notice en `noopener noreferrer`.

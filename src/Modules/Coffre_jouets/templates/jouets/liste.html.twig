@@ -11,28 +11,92 @@
 
 <nav class="onglets" aria-label="{{ t('coffre_jouets.jouets.vues.titre') }}">
     {% for v in ['possession', 'sortis', 'tous'] %}
-        <a href="/coffre-jouets/jouets?vue={{ v }}{{ filtres.q ? '&q=' ~ filtres.q|url_encode : '' }}"{% if filtres.vue == v %} aria-current="page"{% endif %}>{{ t('coffre_jouets.jouets.vues.' ~ v) }}</a>
+        <a href="/coffre-jouets/jouets?{{ adresse|filter((v2, k) => k != 'vue')|merge(v == 'possession' ? {} : {vue: v})|url_encode }}"{% if filtres.vue == v %} aria-current="page"{% endif %}>{{ t('coffre_jouets.jouets.vues.' ~ v) }}</a>
     {% endfor %}
 </nav>
+
+{% include 'composants/vues_enregistrees.html.twig' with {cible: 'coffre_jouets.jouets'} %}
 
 <form method="get" action="/coffre-jouets/jouets" class="recherche" role="search">
     <label for="recherche-q" class="visuellement-cache">{{ t('coffre_jouets.jouets.recherche.libelle') }}</label>
     <input id="recherche-q" name="q" type="search" value="{{ filtres.q }}" placeholder="{{ t('coffre_jouets.jouets.recherche.exemple') }}" autocomplete="off" data-cj-recherche>
-    {% if filtres.vue != 'possession' %}<input type="hidden" name="vue" value="{{ filtres.vue }}">{% endif %}
-    {% for c in filtres.coffre %}<input type="hidden" name="coffre[]" value="{{ c }}">{% endfor %}
-    {% if filtres.a_completer %}<input type="hidden" name="a_completer" value="1">{% endif %}
+    {% for nom, valeur in adresse %}{% if nom != 'q' %}
+        {% if valeur is iterable %}{% for v in valeur %}<input type="hidden" name="{{ nom }}[]" value="{{ v }}">{% endfor %}{% else %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endif %}
+    {% endif %}{% endfor %}
     <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('coffre_jouets.jouets.recherche.chercher') }}</button>
 </form>
 
+{% macro cases(nom, options, choisis) %}
+    {% for o in options %}<label class="case"><input type="checkbox" name="{{ nom }}[]" value="{{ o.valeur }}"{% if o.valeur in choisis %} checked{% endif %}> {{ o.libelle }}</label>{% endfor %}
+{% endmacro %}
+{% import _self as m %}
 <details class="carte filtres-objets"{% if filtres_actifs > 0 %} open{% endif %}>
     <summary>{{ t('coffre_jouets.jouets.filtres.titre') }}{% if filtres_actifs > 0 %} ({{ filtres_actifs }}){% endif %}</summary>
-    <form method="get" action="/coffre-jouets/jouets" class="filtres">
+    <p class="note">{{ t('coffre_jouets.jouets.filtres.explication') }}</p>
+    <form method="get" action="/coffre-jouets/jouets" class="filtres cj-filtres">
         {% if filtres.q %}<input type="hidden" name="q" value="{{ filtres.q }}">{% endif %}
         {% if filtres.vue != 'possession' %}<input type="hidden" name="vue" value="{{ filtres.vue }}">{% endif %}
         <fieldset class="champ">
             <legend>{{ t('coffre_jouets.jouets.filtres.coffres') }}</legend>
             {% for c in coffres %}<label class="case"><input type="checkbox" name="coffre[]" value="{{ c.id }}"{% if c.id in filtres.coffre %} checked{% endif %}> {% include '@coffre_jouets/_coffre.html.twig' with {nom: c.nom ~ (c.actif ? '' : ' (' ~ t('coffre_jouets.coffres.archive') ~ ')'), couleur: c.couleur} only %}</label>{% endfor %}
         </fieldset>
+        <fieldset class="champ">
+            <legend>{{ t('coffre_jouets.jouets.filtres.proches') }}</legend>
+            <label class="case"><input type="checkbox" name="proche[]" value="direct"{% if 'direct' in filtres.proche %} checked{% endif %}> {{ t('coffre_jouets.jouets.achat_direct') }}</label>
+            {% for p in choix.proches %}<label class="case"><input type="checkbox" name="proche[]" value="{{ p.id }}"{% if (p.id ~ '') in filtres.proche %} checked{% endif %}> {{ p.nom }}</label>{% endfor %}
+        </fieldset>
+        <fieldset class="champ">
+            <legend>{{ t('coffre_jouets.jouets.champs.mode_acquisition') }}</legend>
+            {{ m.cases('mode', [{valeur: 'neuf', libelle: t('coffre_jouets.jouets.modes.neuf')}, {valeur: 'occasion', libelle: t('coffre_jouets.jouets.modes.occasion')}], filtres.mode) }}
+        </fieldset>
+        {% for critere in ['occasion', 'categorie', 'etat'] %}
+            {% if choix[critere] is not empty %}
+            <fieldset class="champ">
+                <legend>{{ t('coffre_jouets.jouets.filtres.' ~ critere) }}</legend>
+                {% for v in choix[critere] %}<label class="case"><input type="checkbox" name="{{ critere }}[]" value="{{ v.id }}"{% if v.id in filtres[critere] %} checked{% endif %}> {{ v.libelle }}</label>{% endfor %}
+            </fieldset>
+            {% endif %}
+        {% endfor %}
+        <fieldset class="champ">
+            <legend>{{ t('coffre_jouets.jouets.colonnes.statut') }}</legend>
+            {% for s in ['en_possession', 'prete', 'donne', 'vendu', 'archive'] %}<label class="case"><input type="checkbox" name="statut[]" value="{{ s }}"{% if s in filtres.statut %} checked{% endif %}> {{ t('coffre_jouets.statuts.' ~ s) }}</label>{% endfor %}
+        </fieldset>
+        {% if choix.marques is not empty %}
+            <fieldset class="champ">
+                <legend>{{ t('coffre_jouets.jouets.champs.marque') }}</legend>
+                {% for marque in choix.marques %}<label class="case"><input type="checkbox" name="marque[]" value="{{ marque }}"{% if marque in filtres.marque %} checked{% endif %}> {{ marque }}</label>{% endfor %}
+            </fieldset>
+        {% endif %}
+        <div class="champ"><label for="filtre-modele">{{ t('coffre_jouets.jouets.champs.modele') }}</label><input id="filtre-modele" name="modele" value="{{ filtres.modele }}" maxlength="80"></div>
+        <div class="champ"><label for="filtre-reference">{{ t('coffre_jouets.jouets.champs.reference') }}</label><input id="filtre-reference" name="reference" value="{{ filtres.reference }}" maxlength="50"></div>
+        <fieldset class="champ">
+            <legend>{{ t('coffre_jouets.jouets.champs.annee') }}</legend>
+            <label for="filtre-annee-min">{{ t('coffre_jouets.jouets.filtres.de') }}</label> <input id="filtre-annee-min" name="annee_min" type="number" min="1900" max="2100" inputmode="numeric" value="{{ filtres.annee_min }}">
+            <label for="filtre-annee-max">{{ t('coffre_jouets.jouets.filtres.a') }}</label> <input id="filtre-annee-max" name="annee_max" type="number" min="1900" max="2100" inputmode="numeric" value="{{ filtres.annee_max }}">
+        </fieldset>
+        {% if choix.obtentions is not empty %}
+            <fieldset class="champ">
+                <legend>{{ t('coffre_jouets.jouets.filtres.obtention') }}</legend>
+                {% for a in choix.obtentions %}<label class="case"><input type="checkbox" name="obtention[]" value="{{ a }}"{% if a in filtres.obtention %} checked{% endif %}> {{ a }}</label>{% endfor %}
+            </fieldset>
+        {% endif %}
+        {% if montants %}
+            {% for f in ['prix', 'indicatif', 'valeur'] %}
+                <fieldset class="champ">
+                    <legend>{{ t('coffre_jouets.jouets.filtres.fourchettes.' ~ f) }}</legend>
+                    <label for="filtre-{{ f }}-min">{{ t('coffre_jouets.jouets.filtres.de') }}</label> <input id="filtre-{{ f }}-min" name="{{ f }}_min" inputmode="decimal" maxlength="14" value="{{ adresse[f ~ '_min'] ?? '' }}">
+                    <label for="filtre-{{ f }}-max">{{ t('coffre_jouets.jouets.filtres.a') }}</label> <input id="filtre-{{ f }}-max" name="{{ f }}_max" inputmode="decimal" maxlength="14" value="{{ adresse[f ~ '_max'] ?? '' }}"> €
+                </fieldset>
+            {% endfor %}
+        {% endif %}
+        {% for critere in ['photo', 'notice'] %}
+            <div class="champ"><label for="filtre-{{ critere }}">{{ t('coffre_jouets.jouets.filtres.' ~ critere) }}</label>
+                <select id="filtre-{{ critere }}" name="{{ critere }}">
+                    <option value="">{{ t('coffre_jouets.jouets.filtres.indifferent') }}</option>
+                    <option value="1"{% if filtres[critere] is same as(true) %} selected{% endif %}>{{ t('coffre_jouets.jouets.filtres.avec') }}</option>
+                    <option value="0"{% if filtres[critere] is same as(false) %} selected{% endif %}>{{ t('coffre_jouets.jouets.filtres.sans') }}</option>
+                </select></div>
+        {% endfor %}
         <label class="case"><input type="checkbox" name="a_completer" value="1"{% if filtres.a_completer %} checked{% endif %}> {{ t('coffre_jouets.jouets.filtres.a_completer') }}</label>
         <div class="actions">
             <button type="submit" class="bouton"><span aria-hidden="true">⚲</span> {{ t('coffre_jouets.jouets.filtres.appliquer') }}</button>
@@ -43,7 +107,7 @@
 
 <div id="resultats">
 <div class="titre-actions">
-    <p class="note" role="status">{{ t('coffre_jouets.jouets.total', {nombre: total}) }}</p>
+    <p class="note" role="status">{{ t('coffre_jouets.jouets.total', {nombre: total}) }}{% if peut('coffre_jouets.exporter') and total > 0 %} · <a href="/coffre-jouets/jouets/export{{ parametres ? '?' ~ parametres : '' }}"><span aria-hidden="true">⤓</span> {{ t('coffre_jouets.export.lien') }}</a>{% endif %}</p>
     <nav aria-label="{{ t('coffre_jouets.jouets.affichage.titre') }}" class="cj-badges">
         <a class="bouton bouton--secondaire" href="/coffre-jouets/jouets?{{ parametres }}{{ parametres ? '&amp;' : '' }}affichage=grille"{% if affichage == 'grille' %} aria-current="true"{% endif %}><span aria-hidden="true">▦</span> {{ t('coffre_jouets.jouets.affichage.grille') }}</a>
         <a class="bouton bouton--secondaire" href="/coffre-jouets/jouets?{{ parametres }}{{ parametres ? '&amp;' : '' }}affichage=liste"{% if affichage == 'liste' %} aria-current="true"{% endif %}><span aria-hidden="true">☰</span> {{ t('coffre_jouets.jouets.affichage.liste') }}</a>

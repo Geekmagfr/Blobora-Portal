@@ -117,6 +117,7 @@ final class Module extends ModuleAbstrait
         $routes->get('/coffre-jouets', [AccueilController::class, 'page'], ['nom' => 'coffre_jouets.accueil'] + $voir);
 
         $routes->get('/coffre-jouets/jouets', [JouetsController::class, 'liste'], ['nom' => 'coffre_jouets.jouets'] + $voir);
+        $routes->get('/coffre-jouets/jouets/export', [JouetsController::class, 'export'], ['nom' => 'coffre_jouets.jouets.export', 'permission' => Permissions::EXPORTER]);
         $routes->get('/coffre-jouets/jouets/nouveau', [JouetsController::class, 'nouveau'], ['nom' => 'coffre_jouets.jouets.nouveau'] + $creer);
         $routes->post('/coffre-jouets/jouets', [JouetsController::class, 'creer'], ['nom' => 'coffre_jouets.jouets.creer'] + $creer);
         $routes->post('/coffre-jouets/transferer', [JouetsController::class, 'transfererSelection'], ['nom' => 'coffre_jouets.jouets.transferer_selection'] + $transferer);
