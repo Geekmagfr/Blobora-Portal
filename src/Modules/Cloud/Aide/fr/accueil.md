@@ -3,14 +3,14 @@ titre: Ouvrir Auto Cloud
 resume: Ouvrir la maquette Cloud et parcourir son interface commune au Launcher.
 ordre: 10
 role_min: contributeur
-routes: [cloud.accueil, cloud.simulateur.etat, cloud.simulateur.controle, cloud.simulateur.autoradio]
-mots_cles: [automobile, autoradio, cloud, hello world]
+routes: [cloud.accueil, cloud.autoradio, cloud.parametres, cloud.simulateur.etat, cloud.simulateur.controle, cloud.simulateur.autoradio]
+mots_cles: [automobile, autoradio, cloud, simulateur]
 ---
-Depuis la navigation, ouvrez **Auto Cloud**. La page d'accueil présente la maquette Cloud. Elle n'est associée à aucun véhicule et n'affiche aucune mesure réelle.
+Depuis la navigation, ouvrez **Auto Cloud**. La vue d'ensemble donne accès au Mode Autoradio, au Simulateur et aux Paramètres Cloud. La maquette n'est associée à aucun véhicule et n'affiche aucune mesure réelle.
 
-Choisissez **Mode Autoradio** pour afficher le tableau de bord commun au Launcher. Les tuiles de vitesse, carburant et ouvrants restent **Indisponible** tant qu'aucune source autorisée n'est connectée. La configuration du Launcher et le diagnostic Android ne sont pas encore disponibles dans Portal.
+Choisissez **Mode Autoradio** pour afficher la maquette commune au Launcher. Ouvrez **Simulateur** pour créer une session de valeurs synthétiques ; elle met à jour le tableau de bord Mode Autoradio dans l'autre appareil. **Paramètres Cloud** présente les familles de réglages prévues et leur état d'avancement.
 
-Le bouton portant la marque **Blobora Automotive** ferme le mode et revient à la page Auto Cloud. Le clavier permet d'activer ce bouton ; **Échap** ferme aussi la boîte de dialogue. Si le navigateur refuse le plein écran, l'interface reste utilisable dans cette boîte de dialogue.
+Les commandes de navigation secondaires permettent de passer entre Vue d'ensemble, Mode Autoradio, Simulateur et Paramètres Cloud.
 
 L'accès à cette page exige une session Blobora Portal et la permission `cloud.acceder`. Cette maquette ne lit aucune donnée véhicule et ne se connecte ni au bus CAN/VAN ni à OBD.
 
