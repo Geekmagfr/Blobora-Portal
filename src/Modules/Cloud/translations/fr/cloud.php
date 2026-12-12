@@ -10,6 +10,10 @@ return [
     'navigation' => [
         'cloud' => 'Auto Cloud',
         'court' => 'Cloud',
+        'vue_ensemble' => 'Vue d’ensemble',
+        'autoradio' => 'Mode Autoradio',
+        'simulateur' => 'Simulateur',
+        'parametres' => 'Paramètres Cloud',
     ],
     'permissions' => [
         'acceder' => 'Accéder à Blobora Auto Cloud',
