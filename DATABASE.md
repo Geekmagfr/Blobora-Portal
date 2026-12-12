@@ -686,6 +686,33 @@ id, prenom VARCHAR(60), date_naissance DATE NULL (jamais publique, jamais dans l
 enfant_id FK `famille_enfants` (ON DELETE CASCADE), utilisateur_id FK `utilisateurs`, cree_le. PK (enfant_id, utilisateur_id), index sur utilisateur_id.
 - Un compte désactivé reste rattaché ; un compte **anonymisé** perd ses rattachements et son lien de compte d'enfant, dans la transaction de l'anonymisation (`AnonymisationCompteInterface`) ; si le module était désactivé, la tâche quotidienne `famille.rattrapage_anonymisations` les retire ensuite et le contrat ignore déjà ces comptes.
 
+## 23. Module Coffre à jouets (préfixe `coffre_jouets_`, JOU-02, `modules/coffre_jouets/SPECIFICATION.md`)
+
+Inventaire familial des jouets. Les enfants viennent du contrat du noyau `EnfantsInterface` (module Famille) : `enfant_id` est gardé **sans clé étrangère** et revérifié par le contrat avant chaque écriture. Les proches sont des `tiers` (clé étrangère, qualité « proche »). Médias dans la table `photos` du noyau. Montants en `DECIMAL(10,2)`, manipulés en centimes dans `Domain/Montant`.
+
+#### `coffre_jouets_coffres` (`coffre_jouets/0001`)
+id, nom VARCHAR(80) (gardé tel quel : lisible même pour qui ne voit pas l'enfant), enfant_id NULL (sans FK), commun TINYINT (une ligne « Commun » créée par la migration, jamais archivée), couleur CHAR(7) (palette du Vestiaire), ordre, actif, version, is_demo, cree_le, modifie_le.
+- Un seul coffre **actif** par enfant (contrôlé par `GestionCoffres`) ; un coffre qui contient un jouet en possession ne s'archive pas ; un coffre empêche la mise à la corbeille de l'enfant (`LiensEnfantsInterface`).
+
+#### `coffre_jouets_jouets` (`coffre_jouets/0001`)
+id, code CHAR(10) UNIQUE (alphanumérique aléatoire, comparé en binaire, futur lien public), nom VARCHAR(150), coffre_id FK, coffre_initial_id FK (jamais modifié), marque, modele, reference, annee SMALLINT, categorie_id / etat_id / occasion_id NULL FK `listes_valeurs`, mode_acquisition ('neuf' | 'occasion' | NULL), achat_direct TINYINT, obtention_date DATE NULL + obtention_precision ('jour' | 'mois' | 'annee'), prix_acquisition / prix_indicatif / valeur_actuelle DECIMAL(10,2) NULL, notice_url, notes TEXT, a_completer TINYINT (dérivé), parts_saisies TINYINT, sortie_type ('donne' | 'vendu' | 'archive' | NULL), sortie_date, sortie_motif_id FK `listes_valeurs`, sortie_tiers_id FK `tiers`, sortie_prix, sortie_commentaire, public TINYINT (JOU-05), statut_cache VARCHAR(16) (dérivé : en_possession, prete, donne, vendu, archive), cree_par FK `utilisateurs`, supprime_le, version, is_demo, cree_le, modifie_le.
+- **Dérivés, jamais saisis** : `a_completer` (ni photo, ni catégorie, ni prix, ni origine), `statut_cache` (sortie, puis prêt en cours), l'écart prix indicatif − prix d'acquisition (calculé à l'affichage).
+- « Achat direct » et proches s'excluent. Une sortie est refusée si un prêt est en cours ; l'annuler exige un motif et vide les colonnes `sortie_*`.
+- **Médias** : `photos.entite_type` = `coffre_jouets.jouet` (photos, une principale), `coffre_jouets.visuel`, `coffre_jouets.notice` ; 20 au plus par sorte.
+- **Journal** : jouet désigné par son code ; proches par `T-{id}` ; coffres par leur nom (transfert) ou `C-{id}`.
+
+#### `coffre_jouets_proches` (`coffre_jouets/0001`)
+jouet_id FK (ON DELETE CASCADE), tiers_id FK `tiers`, part DECIMAL(10,2) NULL (parts égales par défaut, le reste au premier ; somme = prix si saisie), ordre. PK (jouet_id, tiers_id).
+
+#### `coffre_jouets_mouvements` (`coffre_jouets/0001`)
+id, jouet_id FK (CASCADE), type ('creation' | 'transfert' | 'sortie' | 'annulation_sortie' | 'pret' | 'retour'), coffre_avant_id / coffre_apres_id NULL FK, date, auteur_id NULL FK `utilisateurs`, commentaire VARCHAR(500), is_demo, cree_le. Historique visible sur la fiche ; ajout seul.
+
+#### `coffre_jouets_prets` (`coffre_jouets/0001`, écrans en JOU-05)
+id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour_le NULL, etat_retour_id NULL FK `listes_valeurs`, commentaire, en_cours (1 ou NULL : l'index unique (jouet_id, en_cours) garantit **un seul prêt en cours** par jouet), dernier_rappel, auteur_id, version, is_demo, cree_le, modifie_le.
+
+#### Listes de valeurs (`listes`, composant `coffre_jouets`)
+`coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
+
 ## 17. Module Messagerie (préfixe `messagerie_`)
 
 #### `messagerie_diffusions` (`messagerie/0001`, phase 26)
