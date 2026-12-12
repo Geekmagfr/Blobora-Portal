@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### VDE-03 — Proposition : reprise des enfants du Vestiaire dans Famille (en revue)
+- Proposition `docs/specifications/reprise-enfants-vestiaire.md` et ADR 0057 (proposée) : contrat d'import du noyau, commande de reprise idempotente, bascule des vêtements vers l'identifiant Famille sans clé étrangère, rétention des anciennes tables, sept questions pour Eric. Aucun code ni migration dans cette étape.
+
 ### JOU-05 — Coffre à jouets 1.3.0 : prêts, rappels, consultation publique minimale (fusionnée en pilotage automatique le 12/12/2026)
 - Prêts : depuis la fiche ou pour une sélection (tout ou rien), emprunteur existant ou créé à la volée, pas de réservation, durée proposée réglable (30 jours par défaut) ; retour (l'état au retour devient l'état du jouet) et prolongation ; liste « Prêts » avec onglets En cours, En retard, Rendus ; action rapide « Prêter un jouet ». Un seul prêt en cours par jouet (index unique). Le Lecteur voit qu'un jouet est prêté, jamais à qui.
 - Retards dans « À faire » et sur l'accueil de l'espace ; tâche quotidienne `coffre_jouets.rappels` : un courriel par auteur de prêt, au plus une fois par semaine pour un même prêt, par la boîte d'envoi du noyau.
