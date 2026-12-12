@@ -633,6 +633,19 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## JOU-05 — Coffre à jouets 1.3.0 : prêts, rappels, consultation publique minimale
+
+| # | Critère | Vérif. |
+|---|---|---|
+| JOU-05.1 | Prêter un ou plusieurs jouets (tout ou rien) ; date de début future refusée ; durée proposée par le réglage (30 jours par défaut, journalisé) | AUTO |
+| JOU-05.2 | Un second prêt en cours est refusé, même en contournant le service (index unique) | AUTO |
+| JOU-05.3 | Retour (l'état indiqué devient l'état du jouet) et prolongation journalisés ; onglets En cours / En retard / Rendus | AUTO |
+| JOU-05.4 | Un prêt en retard apparaît dans « À faire » et sur l'accueil de l'espace ; la tâche `coffre_jouets.rappels` écrit à l'auteur du prêt au plus une fois par semaine, jamais à l'emprunteur, rien si les courriels sont désactivés | AUTO |
+| JOU-05.5 | Le Lecteur voit « prêté », jamais l'emprunteur ; 403 sur les prêts et leurs écritures | AUTO |
+| JOU-05.6 | Consultation publique fermée par défaut (lien court et fiche publique → connexion) ; ouverte, seuls les jouets proposés en possession sont montrés avec photo, nom, catégorie et état, jamais de montant ni de note ; `noindex` | AUTO |
+| JOU-05.7 | Notices PDF : reportées, *Dépend de : CORE-65* (notices en images) | DOC |
+| JOU-05.8 | Validation visuelle en local par Eric (prêt depuis la fiche et en sélection, retour, consultation publique) | LOCAL |
+
 ## JOU-04 — Coffre à jouets 1.2.0 : tableau de bord et comparateur
 
 | # | Critère | Vérif. |

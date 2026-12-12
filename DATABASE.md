@@ -707,8 +707,8 @@ jouet_id FK (ON DELETE CASCADE), tiers_id FK `tiers`, part DECIMAL(10,2) NULL (p
 #### `coffre_jouets_mouvements` (`coffre_jouets/0001`)
 id, jouet_id FK (CASCADE), type ('creation' | 'transfert' | 'sortie' | 'annulation_sortie' | 'pret' | 'retour'), coffre_avant_id / coffre_apres_id NULL FK, date, auteur_id NULL FK `utilisateurs`, commentaire VARCHAR(500), is_demo, cree_le. Historique visible sur la fiche ; ajout seul.
 
-#### `coffre_jouets_prets` (`coffre_jouets/0001`, écrans en JOU-05)
-id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour_le NULL, etat_retour_id NULL FK `listes_valeurs`, commentaire, en_cours (1 ou NULL : l'index unique (jouet_id, en_cours) garantit **un seul prêt en cours** par jouet), dernier_rappel, auteur_id, version, is_demo, cree_le, modifie_le.
+#### `coffre_jouets_prets` (`coffre_jouets/0001`, écrans depuis JOU-05)
+id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour_le NULL, etat_retour_id NULL FK `listes_valeurs`, commentaire, en_cours (1 ou NULL : l'index unique (jouet_id, en_cours) garantit **un seul prêt en cours** par jouet), dernier_rappel (date du dernier courriel de rappel ; un même prêt au plus une fois par semaine), auteur_id (destinataire du rappel), version, is_demo, cree_le, modifie_le. Paramètre `coffre_jouets.pret_duree` (table `parametres`, 30 jours par défaut) : durée proposée pour un prêt. Aucune migration en JOU-05.
 
 #### Listes de valeurs (`listes`, composant `coffre_jouets`)
 `coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).

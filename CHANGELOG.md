@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### JOU-05 — Coffre à jouets 1.3.0 : prêts, rappels, consultation publique minimale (fusionnée en pilotage automatique le 12/12/2026)
+- Prêts : depuis la fiche ou pour une sélection (tout ou rien), emprunteur existant ou créé à la volée, pas de réservation, durée proposée réglable (30 jours par défaut) ; retour (l'état au retour devient l'état du jouet) et prolongation ; liste « Prêts » avec onglets En cours, En retard, Rendus ; action rapide « Prêter un jouet ». Un seul prêt en cours par jouet (index unique). Le Lecteur voit qu'un jouet est prêté, jamais à qui.
+- Retards dans « À faire » et sur l'accueil de l'espace ; tâche quotidienne `coffre_jouets.rappels` : un courriel par auteur de prêt, au plus une fois par semaine pour un même prêt, par la boîte d'envoi du noyau.
+- Consultation publique minimale, fermée par défaut : case « Proposer au public » sur la fiche ; publication `coffre_jouets.coffre` réglée dans la consultation publique du portail ; fiche par liste blanche (photo principale, nom, catégorie, état) ; lien court stable `/cj/j/{code}`.
+- Notices PDF reportées jusqu'à CORE-65 (les notices restent en images). Démonstration : un prêt en retard.
+
 ### JOU-04 — Coffre à jouets 1.2.0 : tableau de bord et comparateur (fusionnée en pilotage automatique le 12/12/2026)
 - Tableau de bord des parents (accueil de l'espace pour qui voit les montants, `/coffre-jouets/tableau-de-bord`) : critères à cocher (coffres, années d'obtention dont « Date inconnue », occasions groupées, mode, statut), mis à jour sans recharger la page et reflétés dans l'adresse ; indicateurs (jouets, dépensé, valeur indicative, économie et remise moyenne) ; podium des proches, global et par enfant, avec l'écart direct en euros et en pourcentage ; duel de deux proches.
 - Graphiques SVG dessinés par le portail (aucune bibliothèque ajoutée) : proches × enfants (groupés ou empilés, mesure au choix), dépensé / prix indicatif par proche, enfant ou mode, anneaux par occasion et neuf / occasion, chronologie par année ou par mois ; chacun avec libellés directs, tableau des valeurs et export CSV.
