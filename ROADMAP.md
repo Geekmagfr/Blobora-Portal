@@ -17,7 +17,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Caisse** | [`modules/caisse/`](modules/caisse/ROADMAP.md) | `src/Modules/Caisse/` | `CAI` | Stable | 2/2 |
 | **Messagerie** | [`modules/messagerie/`](modules/messagerie/ROADMAP.md) | `src/Modules/Messagerie/` | `MSG` | Stable | 3/3 |
 | **Aide** | [`modules/aide/`](modules/aide/ROADMAP.md) | `src/Modules/Aide/` | `AID` | Stable, lots 2 et 3 à placer | 1/3 |
-| **Vestiaire des enfants** | [`modules/vestiaire_enfants/`](modules/vestiaire_enfants/ROADMAP.md) | `src/Modules/Vestiaire_enfants/` | `VDE` | Stable, 1.2.0 : enfants repris dans Famille (VDE-03 ☑) | 3/3 |
+| **Vestiaire des enfants** | [`modules/vestiaire_enfants/`](modules/vestiaire_enfants/ROADMAP.md) | `src/Modules/Vestiaire_enfants/` | `VDE` | Stable, 1.2.0 : enfants repris dans Famille (VDE-03 ☑) ; VDE-04 ◐ (rétention 0004) | 3/4 |
 | **Gestion Git** | [`modules/git/`](modules/git/ROADMAP.md) | `src/Modules/Git/` | `GIT` | 0.3.0, consultation en lecture seule ; GIT-02 planifiée | 1/3 |
 | **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/Catalogue_blobora/` | `CTL` | 1.0.0 ; CTL-02 planifiée (jalon 14) | 1/2 |
 | **Coffre à jouets** | [`modules/coffre_jouets/`](modules/coffre_jouets/ROADMAP.md) | `src/Modules/Coffre_jouets/` | `JOU` | 1.3.0 (JOU-05 ☑), jalons terminés | 5/5 |

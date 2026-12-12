@@ -1,6 +1,6 @@
 # Roadmap — Module Vestiaire des enfants (`VDE`)
 
-**Progression :** 3/3 · **Statut :** stable · **Version :** module 1.2.0  
+**Progression :** 3/4 · **Statut :** stable · **Version :** module 1.2.0  
 **Code :** `src/Modules/Vestiaire_enfants/` · **Branches :** `vde-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier).
 
@@ -12,7 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+- ◐ **VDE-04** Migration de rétention `0004` : contrôle que les anciennes tables des enfants sont vides (sinon échec clair : installer d'abord la 1.2.x), suppression de `vestiaire_enfants_enfants`, `vestiaire_enfants_enfants_foyers` et `vetements.enfant_id` ; retrait du code de reprise (service, tâche, écran, commande, double lecture) — décisions d'Eric du 12/12/2026 · *Dépend de : VDE-03 ☑* · module 1.3.0
 
 ## Planifiées
 
