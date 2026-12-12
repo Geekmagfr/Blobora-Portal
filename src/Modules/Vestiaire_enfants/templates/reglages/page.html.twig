@@ -50,18 +50,10 @@
     <p class="note">{{ t('vestiaire_enfants.foyers.creer_compte') }}{% if peut('core.utilisateur.gerer') %} <a href="/admin/utilisateurs/nouveau">{{ t('vestiaire_enfants.foyers.nouveau_compte') }}</a>{% endif %}</p>
 </section>
 
-<section class="carte" id="reprise" aria-labelledby="titre-reprise">
-    <h2 id="titre-reprise">{{ t('vestiaire_enfants.reprise.titre') }}</h2>
-    {% if reprise.termine %}
-        <p>{{ t('vestiaire_enfants.reprise.terminee') }}</p>
-    {% else %}
-        <p>{{ t('vestiaire_enfants.reprise.en_cours', {repris: reprise.repris, total: reprise.total}) }}</p>
-        <form method="post" action="/admin/vestiaire-enfants/reprise">
-            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
-            <button type="submit" class="bouton"><span aria-hidden="true">🔄</span> {{ t('vestiaire_enfants.reprise.relancer') }}</button>
-        </form>
-    {% endif %}
-    {% if adresse_famille %}<p><a href="{{ adresse_famille }}"><span aria-hidden="true">🧒</span> {{ t('vestiaire_enfants.reprise.vers_famille') }}</a></p>{% endif %}
+<section class="carte" id="enfants" aria-labelledby="titre-enfants">
+    <h2 id="titre-enfants">{{ t('vestiaire_enfants.enfants_famille.titre') }}</h2>
+    <p>{{ t('vestiaire_enfants.enfants_famille.texte') }}</p>
+    {% if adresse_famille %}<p><a href="{{ adresse_famille }}"><span aria-hidden="true">🧒</span> {{ t('vestiaire_enfants.enfants_famille.vers_famille') }}</a></p>{% endif %}
 </section>
 
 <section class="carte" id="listes" aria-labelledby="titre-listes">

@@ -24,7 +24,6 @@ use Blobora\Modules\Vestiaire_enfants\Service\GestionPrets;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionRegroupements;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionVetements;
 use Blobora\Modules\Vestiaire_enfants\Service\PorteeEnfants;
-use Blobora\Modules\Vestiaire_enfants\Service\RepriseEnfants;
 
 /**
  * Démonstration de la garde-robe (Garde-Robe, phase 9 : SPECIFICATION §22) : trois
@@ -74,7 +73,6 @@ final class JeuDemoVetement implements JeuDemoInterface
         private readonly GestionListes $listes,
         private readonly EnfantsInterface $referentiel,
         private readonly ImportEnfantsInterface $import,
-        private readonly RepriseEnfants $reprise,
         private readonly PorteeEnfants $portee,
         private readonly GestionVetements $gestionVetements,
         private readonly GestionPrets $prets,
@@ -98,8 +96,6 @@ final class JeuDemoVetement implements JeuDemoInterface
             $this->foyers->inscrire($compte->id, ['#1d4b7a', '#be185d', '#2f6f5e'][$n], $gestionnaire);
         }
         $this->creerListes($gestionnaire);
-        // Base sans données réelles : la reprise (sans ancien enfant) bascule aussitôt sur Famille.
-        $this->reprise->reprendre(null);
         $this->portee->fixer($gestionnaire);
         $this->creerEnfants($c, $gestionnaire, $parent, $admin);
         $this->creerVetements($foyers);
