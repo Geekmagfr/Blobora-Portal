@@ -45,3 +45,7 @@ Détails techniques choisis à la réalisation, sans changement fonctionnel :
 - **Anonymisation d'un compte** : nouveau point d'extension `ModuleInterface::anonymisationComptes()` (`AnonymisationCompteInterface`, valeur neutre `[]` dans `ModuleAbstrait`), appelé par `GestionComptes::anonymiser()` dans sa transaction. Famille y retire les rattachements et le lien de compte d'enfant ; tout module qui rattache des données à un compte peut s'en servir.
 - **Âge** : `Enfant::age()` renvoie une clé de traduction du noyau (`core.dates.age.ans|mois|jours`) et un nombre, pas un texte.
 - **Photo** : `Enfant::$photo` est l'adresse protégée de la miniature (`/famille/enfants/{id}/miniature`), servie aux seuls comptes qui voient l'enfant ; l'identifiant du fichier n'est jamais montré.
+
+## Amendement du 12/12/2026 (VDE-03)
+
+Sur décision d'Eric, le Vestiaire des enfants **déclare une dépendance envers Famille** (`dependances` de son `module.json`) : il ne s'active plus sans Famille. C'est la seule exception à « aucun module ne déclare de dépendance envers Famille ». Le Vestiaire n'utilise pour autant que les contrats du noyau : `EnfantsInterface` pour lire, `ImportEnfantsInterface` (ADR 0057) pour reprendre ses enfants. Les autres modules consommateurs (Coffre à jouets) restent sans dépendance.

@@ -15,6 +15,21 @@
 - **CTL-02** Revue de modules d'autres auteurs — CTL-01 ☑, peut être placée au prochain sprint.
 
 
+## VDE-03 — Reprise des enfants du Vestiaire dans Famille · ◐ (spécification validée)
+Branche `vde-03-reprise-enfants-famille` · documentation · *Dépend de : FAM-01 ☑* · lancée en pilotage automatique le 12/12/2026 à la demande d'Eric  
+Spécification `docs/specifications/reprise-enfants-vestiaire.md` · ADR 0057 acceptée, ADR 0056 amendée · décisions d'Eric du 12/12/2026 (Q1 à Q7)
+
+**Fichiers prévus (cette PR)**
+- `docs/specifications/reprise-enfants-vestiaire.md`, `docs/adr/0057-import-des-enfants-vers-le-referentiel.md`, amendement de `docs/adr/0056-referentiel-enfants-fourni-par-un-module.md`
+- Mises à jour de `ARCHITECTURE.md`, `modules/vestiaire_enfants/ROADMAP.md`, `CURRENT_SPRINT.md`, `CHANGELOG.md`
+
+**Fini quand**
+- [x] Constat du code actuel : tables, clés étrangères, écrans et permissions touchés (DOC)
+- [x] Chemin d'écriture vers Famille comparé (trois options) et proposé dans l'ADR 0057 (DOC)
+- [x] Déroulé, rétention, retour arrière et tests prévus décrits (DOC)
+- [x] Eric répond aux questions Q1 à Q7 et valide l'ADR 0057 ; ADR 0056 amendée (DOC, 12/12/2026)
+- [ ] Code : après validation, dans la tâche du noyau puis VDE-03 (hors de cette PR)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)
