@@ -1,6 +1,6 @@
 {
     "id": "coffre_jouets",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "nom": "coffre_jouets.module.nom",
     "description": "coffre_jouets.module.description",
     "description_longue": "coffre_jouets.module.description_longue",

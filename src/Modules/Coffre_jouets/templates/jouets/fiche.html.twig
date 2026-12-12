@@ -57,6 +57,45 @@
 {% include '@coffre_jouets/jouets/_medias.html.twig' with {j: j, nature: 'visuel', medias: visuels, gerer: gerer, medias_max: medias_max, taille_max_mo: taille_max_mo, csrf: csrf} only %}
 {% include '@coffre_jouets/jouets/_medias.html.twig' with {j: j, nature: 'notice', medias: notices, gerer: gerer, medias_max: medias_max, taille_max_mo: taille_max_mo, csrf: csrf} only %}
 
+{% if prete or peut('coffre_jouets.preter') %}
+<section aria-labelledby="titre-pret" id="pret">
+    <h2 id="titre-pret">{{ t('coffre_jouets.prets.titre_fiche') }}</h2>
+    {% if prete %}
+        {% if pret %}
+            <p class="{{ pret.retour_prevu < aujourdhui ? 'alerte alerte--alerte' : 'alerte alerte--info' }}" role="status">{{ t('coffre_jouets.prets.resume', {emprunteur: pret.emprunteur, debut: pret.date_debut|date('d/m/Y'), prevu: pret.retour_prevu|date('d/m/Y')}) }}{% if pret.retour_prevu < aujourdhui %} — {{ t('coffre_jouets.prets.en_retard') }}{% endif %}</p>
+            {% include '@coffre_jouets/prets/_actions.html.twig' with {p: pret, etats: etats, aujourdhui: aujourdhui, retour: 'fiche', csrf: csrf} only %}
+        {% else %}
+            <p class="alerte alerte--info" role="status">{{ t('coffre_jouets.prets.prete_sans_detail') }}</p>
+        {% endif %}
+    {% elseif not sorti %}
+        <details class="carte">
+            <summary>{{ t('coffre_jouets.prets.preter') }}</summary>
+            <form method="post" action="/coffre-jouets/prets">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <input type="hidden" name="j[]" value="{{ j.code }}">
+                <input type="hidden" name="retour" value="fiche">
+                {% include '@coffre_jouets/prets/_emprunteur.html.twig' with {prefixe: 'fiche-pret', tiers: tiers, creer_tiers: creer_tiers, valeurs: pret_valeurs, aujourdhui: aujourdhui} only %}
+                <button type="submit" class="bouton"><span aria-hidden="true">🤝</span> {{ t('coffre_jouets.prets.preter') }}</button>
+            </form>
+        </details>
+    {% endif %}
+    {% if prets is not empty %}
+        <details><summary>{{ t('coffre_jouets.prets.historique', {nombre: prets|length}) }}</summary>
+            <ul>{% for p in prets %}<li>{{ p.emprunteur }} — {{ p.date_debut|date('d/m/Y') }} → {{ p.retour_le ? p.retour_le|date('d/m/Y') : t('coffre_jouets.prets.en_cours') }}{% if p.etat_retour %} ({{ p.etat_retour }}){% endif %}</li>{% endfor %}</ul>
+        </details>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if peut('coffre_jouets.modifier') and (j.public or (not sorti and not prete)) %}
+<form method="post" action="/coffre-jouets/jouets/{{ j.code }}/public" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="public" value="{{ j.public ? '0' : '1' }}">
+    <p>{{ t(j.public ? 'coffre_jouets.public.fiche.propose' : 'coffre_jouets.public.fiche.non_propose') }}</p>
+    <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🌐</span> {{ t(j.public ? 'coffre_jouets.public.fiche.retirer' : 'coffre_jouets.public.fiche.proposer') }}</button>
+</form>
+{% endif %}
+
 <section aria-labelledby="titre-actions">
     <h2 id="titre-actions">{{ t('coffre_jouets.jouets.actions.titre') }}</h2>
     {% if not sorti and peut('coffre_jouets.transferer') and coffres is not empty %}

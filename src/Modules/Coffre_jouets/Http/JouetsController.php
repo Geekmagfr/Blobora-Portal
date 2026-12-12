@@ -24,13 +24,17 @@ use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Coffre_jouets\Domain\DateObtention;
 use Blobora\Modules\Coffre_jouets\Domain\Ecart;
 use Blobora\Modules\Coffre_jouets\Domain\Montant;
+use Blobora\Modules\Coffre_jouets\Domain\ReglesPret;
 use Blobora\Modules\Coffre_jouets\Domain\StatutJouet;
 use Blobora\Modules\Coffre_jouets\Domain\TypeSortie;
 use Blobora\Modules\Coffre_jouets\Infrastructure\CoffreDepot;
 use Blobora\Modules\Coffre_jouets\Infrastructure\FiltresJouets;
 use Blobora\Modules\Coffre_jouets\Infrastructure\JouetDepot;
 use Blobora\Modules\Coffre_jouets\Infrastructure\MouvementDepot;
+use Blobora\Modules\Coffre_jouets\Infrastructure\PretDepot;
+use Blobora\Modules\Coffre_jouets\Permissions;
 use Blobora\Modules\Coffre_jouets\Service\GestionJouets;
+use Blobora\Modules\Coffre_jouets\Service\GestionPrets;
 use Blobora\Modules\Coffre_jouets\Service\Proches;
 
 /** Jouets (SPECIFICATION §4.2, §4.4) : liste Grille / Liste, fiche, ajout, modification, transfert, sortie, corbeille. */
@@ -52,6 +56,8 @@ final class JouetsController extends ControleurCoffre
         private readonly Kernel $kernel,
         private readonly Traducteur $traducteur,
         private readonly ParametreDepot $parametres,
+        private readonly PretDepot $prets,
+        private readonly GestionPrets $gestionPrets,
     ) {
         parent::__construct($policy, $photos, $jouets);
     }
@@ -176,6 +182,8 @@ final class JouetsController extends ControleurCoffre
         $id = (int) $j['id'];
         $montants = $this->montants($requete);
         $statut = StatutJouet::calculer(false, TypeSortie::tryFrom((string) $j['sortie_type']), null !== $j['pret_id']);
+        $preter = $this->policy->autorise($this->utilisateur($requete), Permissions::PRETER);
+        $aujourdhui = GestionJouets::aujourdhui()->format('Y-m-d');
 
         return $this->vues->reponse('@coffre_jouets/jouets/fiche.html.twig', [
             'j' => $j,
@@ -199,8 +207,27 @@ final class JouetsController extends ControleurCoffre
             'tiers' => $this->proches->tousLesTiers(),
             'types_sortie' => array_map(static fn (TypeSortie $t): string => $t->value, TypeSortie::cases()),
             'destinataire' => null === $j['sortie_tiers_id'] ? null : $this->proches->nom((int) $j['sortie_tiers_id']),
-            'aujourdhui' => GestionJouets::aujourdhui()->format('Y-m-d'),
+            'aujourdhui' => $aujourdhui,
+            // Le Lecteur voit qu'un jouet est prêté, jamais à qui (SPECIFICATION §4.5).
+            'pret' => $preter && null !== $j['pret_id'] ? $this->prets->enCoursDuJouet($id) : null,
+            'prets' => $preter ? $this->prets->duJouet($id) : [],
+            'etats' => $preter ? $this->listes->valeursActives(GestionJouets::LISTES['etat_id']) : [],
+            'creer_tiers' => $this->peutCreerTiers($requete),
+            'pret_valeurs' => ['date_debut' => $aujourdhui, 'retour_prevu' => ReglesPret::retourPropose($aujourdhui, $this->gestionPrets->duree())],
         ], $requete);
+    }
+
+    /** Case « Proposer au public » (SPECIFICATION §4.8), réservée à qui peut modifier ; jamais pour un jouet sorti ou prêté. */
+    public function proposer(Request $requete, string $code): Response
+    {
+        $j = $this->trouver($code);
+        try {
+            $public = $this->gestion->proposerAuPublic((int) $j['id'], '1' === $requete->post('public'), $this->utilisateur($requete));
+        } catch (OperationRefusee $e) {
+            return $this->rediriger($requete, '/coffre-jouets/jouets/'.$code, $e->cleMessage, 'erreur', $e->parametres);
+        }
+
+        return $this->rediriger($requete, '/coffre-jouets/jouets/'.$code, $public ? 'coffre_jouets.public.messages.propose' : 'coffre_jouets.public.messages.retire');
     }
 
     public function edition(Request $requete, string $code): Response

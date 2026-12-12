@@ -1,0 +1,21 @@
+{# Retour et prolongation d'un prêt en cours. Variables : p, etats, aujourdhui, retour, csrf. #}
+<details class="cj-pret-actions">
+    <summary>{{ t('coffre_jouets.prets.rendre') }}</summary>
+    <form method="post" action="/coffre-jouets/prets/{{ p.id }}/retour">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% if retour %}<input type="hidden" name="retour" value="{{ retour }}">{% endif %}
+        <div class="champ"><label for="retour-date-{{ p.id }}">{{ t('coffre_jouets.prets.date_retour') }}</label><input id="retour-date-{{ p.id }}" name="date" type="date" min="{{ p.date_debut }}" max="{{ aujourdhui }}" value="{{ aujourdhui }}"></div>
+        <div class="champ"><label for="retour-etat-{{ p.id }}">{{ t('coffre_jouets.prets.etat_retour') }}</label><select id="retour-etat-{{ p.id }}" name="etat_id"><option value="">{{ t('coffre_jouets.prets.etat_inchange') }}</option>{% for e in etats %}<option value="{{ e.id }}">{{ e.libelle }}</option>{% endfor %}</select></div>
+        <div class="champ"><label for="retour-commentaire-{{ p.id }}">{{ t('coffre_jouets.champs.commentaire') }}</label><input id="retour-commentaire-{{ p.id }}" name="commentaire" maxlength="500"></div>
+        <button type="submit" class="bouton"><span aria-hidden="true">↩</span> {{ t('coffre_jouets.prets.enregistrer_retour') }}</button>
+    </form>
+</details>
+<details class="cj-pret-actions">
+    <summary>{{ t('coffre_jouets.prets.prolonger') }}</summary>
+    <form method="post" action="/coffre-jouets/prets/{{ p.id }}/prolonger">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% if retour %}<input type="hidden" name="retour" value="{{ retour }}">{% endif %}
+        <div class="champ"><label for="prolonger-{{ p.id }}">{{ t('coffre_jouets.prets.nouvelle_date') }}</label><input id="prolonger-{{ p.id }}" name="retour_prevu" type="date" min="{{ p.date_debut }}" value="{{ p.retour_prevu }}" required></div>
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⏳</span> {{ t('coffre_jouets.prets.prolonger') }}</button>
+    </form>
+</details>

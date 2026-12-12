@@ -72,9 +72,10 @@ Le module Famille tient la liste commune des **enfants** du portail, utilisée p
 
 Le Coffre à jouets tient l'inventaire des jouets de la famille, rangés dans le coffre de chaque enfant. Pour chaque jouet : son nom, ses caractéristiques, ses photos, son prix et sa valeur si on les indique, et les **proches qui l'ont offert** (nom et prénom, enregistrés comme personnes du portail avec la case « personne informée ») avec leur part du prix. Finalité : suivre les jouets, ce qu'ils ont coûté et qui les a offerts.
 
-- **Visibilité** : comptes connectés seulement. Les **montants** (prix, valeurs, parts des proches, prix de vente) sont réservés aux rôles [[contributeur]] et au-dessus : un compte Lecteur (par exemple celui d'un enfant) ne les voit nulle part, ni dans la recherche. Rien n'est public en 1.0.0.
+- **Visibilité** : comptes connectés seulement. Les **montants** (prix, valeurs, parts des proches, prix de vente) sont réservés aux rôles [[contributeur]] et au-dessus : un compte Lecteur (par exemple celui d'un enfant) ne les voit nulle part, ni dans la recherche. Depuis la version 1.3.0, un jouet peut être « proposé au public » : si un administrateur ouvre la consultation publique et la publication des jouets proposés, n'en sont montrés que la photo principale, le nom, la catégorie et l'état — jamais de montant, de coffre, d'enfant, de proche, de note ni de prêt.
 - **Photos** : ré-encodées sans métadonnées (dont la position GPS). Photographiez le jouet seul, pas l'enfant.
-- **Journal** : les proches y sont désignés par un identifiant (`T-12`), jamais par leur nom.
+- **Prêts** : l'emprunteur est une personne du portail ; seuls les rôles qui prêtent voient à qui un jouet est prêté. Le rappel des retards est envoyé au compte qui a enregistré le prêt, jamais à l'emprunteur.
+- **Journal** : les proches et les emprunteurs y sont désignés par un identifiant (`T-12`), jamais par leur nom.
 - **Suppression** : la corbeille puis la suppression définitive par un gestionnaire effacent la fiche, ses médias, son historique et ses proches. Un proche reste une personne du portail : son anonymisation suit les règles des tiers (retardée tant qu'un jouet lui est prêté).
 
 ### Vérification des versions disponibles

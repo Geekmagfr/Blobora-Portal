@@ -13,7 +13,9 @@ use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Coffre_jouets\Domain\Montant;
 use Blobora\Modules\Coffre_jouets\Infrastructure\JouetDepot;
+use Blobora\Modules\Coffre_jouets\Infrastructure\PretDepot;
 use Blobora\Modules\Coffre_jouets\Permissions;
+use Blobora\Modules\Coffre_jouets\Service\GestionJouets;
 use Blobora\Modules\Coffre_jouets\Service\TableauDeBord;
 
 /**
@@ -29,6 +31,7 @@ final class TableauController extends ControleurCoffre
         private readonly Vues $vues,
         private readonly TableauDeBord $tableau,
         private readonly ParametreDepot $parametres,
+        private readonly PretDepot $prets,
     ) {
         parent::__construct($policy, $photos, $jouets);
     }
@@ -36,6 +39,11 @@ final class TableauController extends ControleurCoffre
     public function page(Request $requete): Response
     {
         return $this->rendu($requete);
+    }
+
+    private function retards(Request $requete): int
+    {
+        return $this->policy->autorise($this->utilisateur($requete), Permissions::PRETER) ? $this->prets->nombreEnRetard(GestionJouets::aujourdhui()->format('Y-m-d')) : 0;
     }
 
     /** Rendu commun à la page dédiée et à l'accueil de l'espace (pour qui voit les montants). */
@@ -48,6 +56,7 @@ final class TableauController extends ControleurCoffre
             'adresse' => $adresse,
             'parametres' => http_build_query($adresse),
             'chemin' => $requete->chemin(),
+            'retards' => $this->retards($requete),
         ], $requete);
     }
 

@@ -15,6 +15,7 @@ use Blobora\Modules\Coffre_jouets\Domain\Palette;
 use Blobora\Modules\Coffre_jouets\Infrastructure\CoffreDepot;
 use Blobora\Modules\Coffre_jouets\Service\GestionCoffres;
 use Blobora\Modules\Coffre_jouets\Service\GestionJouets;
+use Blobora\Modules\Coffre_jouets\Service\GestionPrets;
 
 /** Administration → Coffre à jouets (SPECIFICATION §4.1) : coffres et listes de valeurs. */
 final class ReglagesController extends ControleurAbstrait
@@ -25,6 +26,7 @@ final class ReglagesController extends ControleurAbstrait
         private readonly GestionCoffres $gestion,
         private readonly EnfantsInterface $enfants,
         private readonly Traducteur $traducteur,
+        private readonly GestionPrets $prets,
     ) {
     }
 
@@ -59,6 +61,17 @@ final class ReglagesController extends ControleurAbstrait
         return $this->rediriger($requete, '/admin/coffre-jouets#coffre-'.$id, 'coffre_jouets.coffres.messages.enregistre');
     }
 
+    /** Durée proposée pour un prêt (SPECIFICATION §4.5), journalisée. */
+    public function reglerPrets(Request $requete): Response
+    {
+        $erreurs = $this->prets->reglerDuree($requete->post('duree'), $this->utilisateur($requete));
+        if ([] !== $erreurs) {
+            return $this->afficher($requete, $erreurs, 422);
+        }
+
+        return $this->rediriger($requete, '/admin/coffre-jouets#prets', 'coffre_jouets.reglages_prets.enregistre');
+    }
+
     /** @param array<string, string> $erreurs */
     private function afficher(Request $requete, array $erreurs, int $statut): Response
     {
@@ -78,6 +91,7 @@ final class ReglagesController extends ControleurAbstrait
             'palette' => Palette::COULEURS,
             'suggestion' => Palette::suggerer($this->coffres->couleursUtilisees()),
             'listes' => [...array_values(GestionJouets::LISTES), GestionJouets::LISTE_MOTIFS],
+            'duree_pret' => $this->prets->duree(),
             'erreurs' => $erreurs,
             'valeurs' => array_map(static fn (mixed $x): string => \is_scalar($x) ? (string) $x : '', array_diff_key($requete->toutPost(), ['_csrf' => 1])),
         ], $requete, $statut);

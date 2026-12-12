@@ -430,6 +430,28 @@ final class GestionJouets
         });
     }
 
+    /**
+     * Coche ou décoche « Proposer au public » (SPECIFICATION §4.8).
+     *
+     * @throws OperationRefusee jouet sorti ou prêté
+     */
+    public function proposerAuPublic(int $id, bool $public, Utilisateur $auteur): bool
+    {
+        return $this->connexion->transaction(function () use ($id, $public, $auteur): bool {
+            $j = $this->jouets->parId($id, false, true) ?? throw new OperationRefusee('coffre_jouets.erreurs.introuvable');
+            if ($public && (null !== $j['sortie_type'] || null !== $j['pret_id'])) {
+                throw new OperationRefusee('coffre_jouets.public.erreurs.indisponible');
+            }
+            if ($public !== (1 === (int) $j['public'])) {
+                $this->jouets->mettreAJour($id, ['public' => $public ? 1 : 0]);
+                $this->journal->ecrire($auteur, self::TYPE, 'modification', ['entite_id' => $id, 'entite_code' => (string) $j['code'],
+                    'champ' => 'public', 'ancienne' => $public ? '0' : '1', 'nouvelle' => $public ? '1' : '0']);
+            }
+
+            return $public;
+        });
+    }
+
     /** @throws OperationRefusee jouet prêté */
     public function mettreALaCorbeille(int $id, Utilisateur $auteur): void
     {

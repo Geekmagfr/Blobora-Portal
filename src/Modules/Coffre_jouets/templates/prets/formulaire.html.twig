@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('coffre_jouets.prets.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@coffre_jouets/_styles.html.twig' %}
+<p><a href="/coffre-jouets/prets">← {{ t('coffre_jouets.prets.titre') }}</a></p>
+<h1>{{ t('coffre_jouets.prets.nouveau') }}</h1>
+{% if erreurs is not empty %}
+    <div class="alerte alerte--erreur" role="alert"><ul>{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if pretables is empty %}
+    <p class="note">{{ t('coffre_jouets.prets.aucun_pretable') }}</p>
+{% else %}
+<form method="post" action="/coffre-jouets/prets" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <fieldset class="champ">
+        <legend>{{ t('coffre_jouets.prets.jouets') }} <span aria-hidden="true">*</span></legend>
+        {% set coffre = null %}
+        {% for j in pretables %}
+            {% if j.coffre_nom != coffre %}{% set coffre = j.coffre_nom %}<p><strong>{{ coffre }}</strong></p>{% endif %}
+            <label class="case"><input type="checkbox" name="j[]" value="{{ j.code }}"{% if j.code in codes %} checked{% endif %}> {{ j.nom }}</label>
+        {% endfor %}
+    </fieldset>
+    {% include '@coffre_jouets/prets/_emprunteur.html.twig' with {prefixe: 'pret', tiers: tiers, creer_tiers: creer_tiers, valeurs: valeurs, aujourdhui: aujourdhui} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">🤝</span> {{ t('coffre_jouets.prets.preter') }}</button>
+</form>
+{% endif %}
+{% endblock %}

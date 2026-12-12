@@ -11,6 +11,9 @@
 {% if not famille %}
     <p class="alerte alerte--info">{{ t('coffre_jouets.accueil.sans_famille') }}{% if peut('core.module.gerer') %} <a href="/admin/modules">{{ t('coffre_jouets.accueil.activer_famille') }}</a>{% endif %}</p>
 {% endif %}
+{% if retards > 0 %}
+    <p class="alerte alerte--alerte"><a href="/coffre-jouets/prets?onglet=en_retard">{{ t('coffre_jouets.a_faire.retards', {nombre: retards}) }}</a></p>
+{% endif %}
 {% if a_completer > 0 and peut('coffre_jouets.modifier') %}
     <p class="alerte alerte--alerte"><a href="/coffre-jouets/jouets?a_completer=1">{{ t('coffre_jouets.a_faire.a_completer', {nombre: a_completer}) }}</a></p>
 {% endif %}

@@ -1,0 +1,16 @@
+{# Champs du prêt : emprunteur (ou création rapide), dates, commentaire. Variables : prefixe, tiers, creer_tiers, valeurs, aujourdhui. #}
+<div class="champ">
+    <label for="{{ prefixe }}-tiers">{{ t('coffre_jouets.prets.emprunteur') }}</label>
+    <select id="{{ prefixe }}-tiers" name="tiers_id"><option value="">—</option>{% for x in tiers %}<option value="{{ x.valeur }}"{% if (valeurs.tiers_id ?? '') == x.valeur ~ '' %} selected{% endif %}>{{ x.libelle }}</option>{% endfor %}</select>
+</div>
+{% if creer_tiers %}
+<fieldset class="champ">
+    <legend>{{ t('coffre_jouets.prets.nouvel_emprunteur') }}</legend>
+    <div class="champ"><label for="{{ prefixe }}-prenom">{{ t('core.tiers.champs.prenom') }}</label><input id="{{ prefixe }}-prenom" name="proche_prenom" maxlength="100" value="{{ valeurs.proche_prenom ?? '' }}"></div>
+    <div class="champ"><label for="{{ prefixe }}-nom">{{ t('core.tiers.champs.nom') }}</label><input id="{{ prefixe }}-nom" name="proche_nom" maxlength="100" value="{{ valeurs.proche_nom ?? '' }}"></div>
+    <label class="case"><input type="checkbox" name="proche_informee" value="1"> {{ t('coffre_jouets.jouets.nouveau_proche.informee') }}</label>
+</fieldset>
+{% endif %}
+<div class="champ"><label for="{{ prefixe }}-debut">{{ t('coffre_jouets.prets.date_debut') }}</label><input id="{{ prefixe }}-debut" name="date_debut" type="date" max="{{ aujourdhui }}" value="{{ valeurs.date_debut ?? aujourdhui }}"></div>
+<div class="champ"><label for="{{ prefixe }}-prevu">{{ t('coffre_jouets.prets.retour_prevu') }}</label><input id="{{ prefixe }}-prevu" name="retour_prevu" type="date" value="{{ valeurs.retour_prevu ?? '' }}" aria-describedby="{{ prefixe }}-prevu-aide"><p class="champ__aide" id="{{ prefixe }}-prevu-aide">{{ t('coffre_jouets.prets.aide_retour_prevu') }}</p></div>
+<div class="champ"><label for="{{ prefixe }}-commentaire">{{ t('coffre_jouets.champs.commentaire') }}</label><input id="{{ prefixe }}-commentaire" name="commentaire" maxlength="500" value="{{ valeurs.commentaire ?? '' }}"></div>

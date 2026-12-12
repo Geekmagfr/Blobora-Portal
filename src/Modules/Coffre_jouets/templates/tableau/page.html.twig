@@ -14,6 +14,9 @@
     </span>
 </div>
 
+{% if retards > 0 %}
+    <p class="alerte alerte--alerte"><a href="/coffre-jouets/prets?onglet=en_retard">{{ t('coffre_jouets.a_faire.retards', {nombre: retards}) }}</a></p>
+{% endif %}
 <form method="get" action="{{ chemin }}" class="carte cj-criteres" data-cj-criteres>
     <fieldset class="champ"><legend>{{ t('coffre_jouets.tableau.criteres.coffres') }}</legend>
         {% for co in coffres %}{% if co.actif %}<label class="case"><input type="checkbox" name="coffre[]" value="{{ co.id }}"{% if co.id in c.coffres %} checked{% endif %}> {% include '@coffre_jouets/_coffre.html.twig' with {nom: co.nom, couleur: co.couleur} only %}</label>{% endif %}{% endfor %}

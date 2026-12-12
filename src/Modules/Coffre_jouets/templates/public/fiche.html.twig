@@ -1,0 +1,13 @@
+{% extends 'public/base.html.twig' %}
+
+{% block titre %}{{ fiche.nom }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/public/coffre-jouets"><span aria-hidden="true">←</span> {{ t('coffre_jouets.public.retour') }}</a></p>
+<h1>{{ fiche.nom }}</h1>
+{% if fiche.photo %}<p><img class="photo-fiche" src="/public/coffre-jouets/{{ fiche.code }}/photo" alt="{{ t('coffre_jouets.public.photo_de', {nom: fiche.nom}) }}" width="400" height="400"></p>{% endif %}
+<dl class="consultation">
+    {% if fiche.categorie %}<div><dt>{{ t('coffre_jouets.jouets.libelles.categorie') }}</dt><dd>{{ fiche.categorie }}</dd></div>{% endif %}
+    {% if fiche.etat %}<div><dt>{{ t('coffre_jouets.jouets.libelles.etat') }}</dt><dd>{{ fiche.etat }}</dd></div>{% endif %}
+</dl>
+{% endblock %}
