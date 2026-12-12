@@ -2,6 +2,7 @@
 
 **Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.3.0
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
+**Fonctions d’interface Launcher partagées :** [checklist fonctionnelle](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md) · [source UI](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/ui/)
 
 ## Rôle
 

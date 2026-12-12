@@ -1,6 +1,13 @@
 # Spécification Portal — Blobora Auto Cloud
 
-**Version :** 0.3 · **Tâches :** CLD-02 à CLD-04 · **Source fonctionnelle :** `Blobora-Automotive/docs/components/cloud/README.md` §1 et §3, Jalon Cloud 1 ; `Blobora-Automotive/apps/launcher/ui/`.
+**Version :** 0.3 · **Tâches :** CLD-02 à CLD-04.
+
+**Référentiels fonctionnels (Automotive) :**
+- [Cahier des charges Auto Cloud](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md) : rôle, parcours et comportements propres à Cloud.
+- [Checklist fonctionnelle Launcher](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md) : fonctions attendues et état du socle d’interface réutilisé par le Mode Autoradio.
+- [Source de rendu commune](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/ui/) : HTML/CSS partagé.
+
+Cette spécification décrit l’intégration propre à Portal. La roadmap Cloud Portal suit son état d’intégration ; elle ne redéfinit pas les fonctions Launcher. Toute maquette du Mode Autoradio reflète l’état indiqué par la checklist et signale clairement les fonctions encore absentes.
 
 ## Périmètre livré par CLD-02
 
