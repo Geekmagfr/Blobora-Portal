@@ -22,6 +22,6 @@ Le même jour, Eric a rendu Famille **obligatoire** pour le Vestiaire : celui-ci
 
 ## Conséquences
 
-- Une tâche du noyau (CORE) livre le contrat et son implémentation dans Famille avant VDE-03.
+- La tâche du noyau CORE-66 livre le contrat et son implémentation dans Famille avant VDE-03.
 - `EnfantsInterface` reste en lecture seule ; l'écriture est un contrat à part, plus étroit.
 - La reprise est lancée par une tâche planifiée, jamais par une migration bloquante (voir la spécification, §3).
