@@ -116,11 +116,20 @@ return [
         'reelles' => ['enfants' => 'enfants'],
         'liens' => ['enfants' => '{nombre} enfant(s) réel(s) sont rattachés à un compte de la démonstration.'],
     ],
+    'import' => [
+        'erreurs' => [
+            'prenom' => 'Un enfant à reprendre n\'a pas de prénom, ou un prénom de plus de 60 caractères.',
+            'naissance' => 'Un enfant à reprendre a une date de naissance invalide (dans le futur ou avant 1990).',
+            'couleur' => 'Un enfant à reprendre a une couleur qui n\'est pas dans la palette.',
+            'introuvable' => 'L\'enfant à compléter n\'existe pas ou plus dans Famille.',
+        ],
+    ],
     'journal' => [
         'entites' => ['enfant' => 'Enfant'],
         'types' => [
             'rattachements' => 'Comptes rattachés modifiés',
             'compte_enfant' => 'Compte de l\'enfant modifié',
+            'import' => 'Enfant repris d\'un autre module',
         ],
     ],
 ];

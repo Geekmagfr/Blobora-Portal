@@ -4,8 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CORE-66 — Inscription du contrat d'import des enfants (documentation)
-- Nouvelle tâche du noyau **CORE-66**, planifiée et placée au sprint sur décision d'Eric du 12/12/2026 : contrat `ImportEnfantsInterface` (chercher, créer, rattacher) et son implémentation dans Famille (ADR 0057), préalable au code de VDE-03.
+### CORE-66 — Contrat d'import des enfants (noyau 1.38.0, Famille 1.1.0)
+- Noyau : contrat `ImportEnfantsInterface` (ADR 0057) avec `chercher` (prénom sans casse, accents ni espaces, même date de naissance, un compte commun), `creer` (valeur `EnfantAImporter` : état, corbeille, démonstration, comptes) et `rattacher` (ajout seul) ; implémentation neutre `AucunImportEnfants` qui refuse (`ImportRefuse`, message traduit). Sans permission propre : l'appelant protège sa tâche, sa commande ou son écran.
+- Famille 1.1.0 : `ImportEnfantsFamille` remplace l'implémentation neutre ; mêmes règles que la fiche, première couleur libre, comptes inexistants ou anonymisés ignorés, journal `import` et `rattachements` sans prénom. Famille demande désormais le noyau 1.38.
+- Préalable au code de VDE-03 (reprise des enfants du Vestiaire). Tâche inscrite le même jour sur décision d'Eric.
 
 ### VDE-03 — Spécification : reprise des enfants du Vestiaire dans Famille (validée le 12/12/2026)
 - `docs/specifications/reprise-enfants-vestiaire.md` et ADR 0057 (acceptée) : contrat d'import du noyau `ImportEnfantsInterface` (chercher, créer, rattacher) ; Famille devient obligatoire pour le Vestiaire (ADR 0056 amendée) ; migration de schéma sans condition puis reprise automatique par une tâche planifiée (aucun blocage de la mise à jour ni de l'administration) ; rapprochement d'un enfant existant avec fusion des comptes rattachés ; première couleur libre ; permission `vestiaire_enfants.enfants` retirée ; anciennes tables vidées par la reprise après contrôle, structure supprimée par une migration de rétention à la version suivante. Aucun code ni migration dans cette étape.

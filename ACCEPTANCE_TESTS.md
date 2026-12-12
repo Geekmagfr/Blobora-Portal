@@ -633,6 +633,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## CORE-66 — Contrat d'import des enfants vers le référentiel commun (noyau 1.38.0, Famille 1.1.0)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-66.1 | Sans Famille, `chercher`, `creer` et `rattacher` refusent avec `core.referentiel.import_indisponible` (`Unit\Famille\ImportEnfantsTest`) | AUTO |
+| CORE-66.2 | `chercher` trouve l'enfant par prénom sans casse, accents ni espaces, même date (ou toutes deux vides) et au moins un compte commun ; ignore la corbeille ; rien sans compte commun | AUTO |
+| CORE-66.3 | `creer` recopie état, corbeille, `is_demo`, prend la première couleur libre, ignore les comptes inexistants ou anonymisés, refuse une saisie invalide sans rien écrire, journalise `import` sans prénom ni date | AUTO |
+| CORE-66.4 | `rattacher` ajoute seulement les comptes manquants, n'en retire aucun, journalise ; enfant introuvable refusé | AUTO |
+| CORE-66.5 | Contrat décrit dans `docs/DEVELOPPER_UN_MODULE.md` et `modules/famille/MODULE.md` | DOC |
+
 ## JOU-05 — Coffre à jouets 1.3.0 : prêts, rappels, consultation publique minimale
 
 | # | Critère | Vérif. |

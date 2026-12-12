@@ -1412,6 +1412,9 @@ return [
     'photo' => [
         'prise' => 'Photo prise :',
     ],
+    'referentiel' => [
+        'import_indisponible' => 'Aucun module actif ne fournit ce référentiel : activez-le avant de lancer la reprise.',
+    ],
     'rgpd' => [
         'titre' => 'Tiers à anonymiser',
         'explication' => 'Ces personnes et organisations n\'ont plus eu d\'échange avec vous depuis la durée de conservation prévue pour leurs qualités. Anonymiser remplace leurs coordonnées par « Tiers anonymisé #n » ; les prêts, ventes et l\'historique restent cohérents. Rien n\'est fait automatiquement.',

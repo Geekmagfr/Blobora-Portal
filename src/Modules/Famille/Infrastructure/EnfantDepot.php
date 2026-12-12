@@ -88,6 +88,38 @@ final class EnfantDepot
         return (int) $this->connexion->pdo()->lastInsertId();
     }
 
+    /**
+     * Crée un enfant repris d'un autre module (ImportEnfantsInterface) : état, corbeille et
+     * démonstration recopiés. L'ordre est 0.
+     */
+    public function importer(string $prenom, ?string $naissance, string $couleur, bool $actif, ?\DateTimeImmutable $corbeille, bool $isDemo, ?int $creePar): int
+    {
+        $this->connexion->pdo()->prepare('INSERT INTO famille_enfants (prenom, date_naissance, couleur, actif, supprime_le, is_demo, cree_par)
+            VALUES (:prenom, :naissance, :couleur, :actif, :corbeille, :demo, :cree_par)')
+            ->execute(['prenom' => $prenom, 'naissance' => $naissance, 'couleur' => $couleur, 'actif' => $actif ? 1 : 0,
+                'corbeille' => $corbeille?->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'), 'demo' => $isDemo ? 1 : 0, 'cree_par' => $creePar]);
+
+        return (int) $this->connexion->pdo()->lastInsertId();
+    }
+
+    /**
+     * Candidats à un rapprochement : enfants hors corbeille de même date de naissance
+     * (ou sans date), du plus ancien au plus récent.
+     *
+     * @return list<array{id: int, prenom: string}>
+     */
+    public function memeNaissance(?string $naissance): array
+    {
+        if (null === $naissance) {
+            $requete = $this->connexion->pdo()->query('SELECT id, prenom FROM famille_enfants WHERE supprime_le IS NULL AND date_naissance IS NULL ORDER BY id');
+        } else {
+            $requete = $this->connexion->pdo()->prepare('SELECT id, prenom FROM famille_enfants WHERE supprime_le IS NULL AND date_naissance = :naissance ORDER BY id');
+            $requete->execute(['naissance' => $naissance]);
+        }
+
+        return array_map(static fn (array $l): array => ['id' => (int) $l['id'], 'prenom' => (string) $l['prenom']], $requete->fetchAll());
+    }
+
     public function modifier(int $id, int $version, string $prenom, ?string $naissance, string $couleur, int $ordre, bool $actif): bool
     {
         $requete = $this->connexion->pdo()->prepare('UPDATE famille_enfants SET prenom = :prenom, date_naissance = :naissance, couleur = :couleur, ordre = :ordre, actif = :actif, version = version + 1

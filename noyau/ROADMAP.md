@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 48/66 · **Statut :** en cours · **Version :** noyau 1.36.0
+**Progression :** 49/66 · **Statut :** en cours · **Version :** noyau 1.38.0
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -16,8 +16,7 @@ Aucune tâche du noyau en cours.
 
 ## Planifiées
 
-- ☐ **CORE-66** Contrat d'import des enfants vers le référentiel commun — touche aussi FAM, VDE · ADR 0057 · *Dépend de : CORE-64 ☑, FAM-01 ☑*
-  Décision d'Eric du 12/12/2026 (spécification VDE-03, `docs/specifications/reprise-enfants-vestiaire.md` §2) : interface du noyau `ImportEnfantsInterface` (chercher une correspondance, créer un enfant avec ses comptes rattachés, rattacher des comptes à un enfant existant, en ajout seul), implémentation neutre qui refuse, remplacée par Famille dans `services()` avec ses règles et son journal. Préalable au code de VDE-03. Critère : contrat documenté dans `docs/DEVELOPPER_UN_MODULE.md`, refus clair sans Famille, création et rattachement journalisés par Famille, tests de correspondance (casse, accents, date vide, compte commun).
+Aucune tâche du noyau planifiée.
 
 ## À placer
 
@@ -61,6 +60,7 @@ Aucune tâche du noyau en cours.
 
 ## Livrées
 
+- ☑ **CORE-66** Contrat d'import des enfants vers le référentiel commun : `ImportEnfantsInterface` (chercher, créer, rattacher), implémentation neutre qui refuse, implémentation dans Famille 1.1.0 (touche aussi FAM, VDE) — 1.38.0 · ADR 0057 · préalable à VDE-03
 - ☑ **CORE-64** Référentiel commun des enfants : spécification et ADR — module Famille derrière le contrat `EnfantsInterface` (touche aussi FAM, JOU, VDE) · ADR 0056 · validée par Eric le 11/12/2026 · code livré par FAM-01
 - ☑ **CORE-63** Nouvelle clé de signature du catalogue : phrase secrète de l'ancienne clé perdue, nouvelle clé publique dans `noyau.json`, mise à jour manuelle des portails 1.34.1 et antérieurs — 1.35.0
 - ☑ **CORE-62** Qualités des tiers fournies par les modules : champ `qualites_tiers` du manifeste, le noyau ne garde que partenaire et fournisseur (touche aussi STK, ADH) — 1.33.0 · ADR 0055 · migration `core/0025`

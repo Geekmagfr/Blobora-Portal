@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.1.0",
+        "date": "2026-12-12",
+        "notes": "Famille peut accueillir les enfants qu'un autre module tenait jusque-là (reprise du Vestiaire des enfants) : création avec les comptes rattachés, rapprochement d'un enfant déjà présent, sans perte de comptes."
+    },
+    {
         "version": "1.0.0",
         "date": "2026-12-12",
         "notes": "Première version : la liste commune des enfants du portail. Chaque parent ajoute ses enfants (prénom, date de naissance, couleur, photo) et y rattache d'autres comptes ; les gestionnaires les gèrent tous et choisissent le compte de l'enfant. Les autres modules familiaux s'en servent."

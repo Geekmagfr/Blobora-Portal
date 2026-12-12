@@ -1,6 +1,6 @@
 # Roadmap — Module Famille (`FAM`)
 
-**Progression :** 1/1 · **Statut :** livré (FAM-01 ☑, validé par Eric le 12/12/2026) · **Version :** 1.0.0  
+**Progression :** 1/1 · **Statut :** livré (FAM-01 ☑, validé par Eric le 12/12/2026) · **Version :** 1.1.0 (contrat d'import des enfants, CORE-66 ☑)  
 **Code :** `src/Modules/Famille/` · **Branches :** `fam-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier) et `docs/specifications/referentiel-enfants.md` (contrat du noyau, ADR 0056). Créé le 11/12/2026 par CORE-64, sur décision d'Eric.
 
