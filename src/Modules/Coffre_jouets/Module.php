@@ -17,6 +17,7 @@ use Blobora\Modules\Coffre_jouets\Http\AccueilController;
 use Blobora\Modules\Coffre_jouets\Http\JouetsController;
 use Blobora\Modules\Coffre_jouets\Http\MediasController;
 use Blobora\Modules\Coffre_jouets\Http\ReglagesController;
+use Blobora\Modules\Coffre_jouets\Http\TableauController;
 use Blobora\Modules\Coffre_jouets\Service\CorbeilleJouets;
 use Blobora\Modules\Coffre_jouets\Service\LiensEnfantsCoffre;
 use Blobora\Modules\Coffre_jouets\Service\LiensTiersCoffre;
@@ -51,6 +52,7 @@ final class Module extends ModuleAbstrait
         return [
             ['libelle' => 'coffre_jouets.navigation.accueil', 'route' => 'coffre_jouets.accueil', 'permission' => Permissions::CONSULTER, 'ordre' => 40],
             ['libelle' => 'coffre_jouets.navigation.jouets', 'route' => 'coffre_jouets.jouets', 'permission' => Permissions::CONSULTER, 'ordre' => 41],
+            ['libelle' => 'coffre_jouets.navigation.tableau', 'route' => 'coffre_jouets.tableau', 'permission' => Permissions::MONTANTS, 'ordre' => 42],
             ['libelle' => 'coffre_jouets.navigation.reglages_espace', 'route' => 'coffre_jouets.reglages', 'permission' => Permissions::GERER, 'ordre' => 45],
             ['libelle' => 'coffre_jouets.navigation.reglages', 'route' => 'coffre_jouets.reglages', 'permission' => Permissions::GERER, 'ordre' => 27,
                 'section' => 'administration', 'resume' => 'coffre_jouets.navigation.reglages_resume', 'prefixe' => '/admin/coffre-jouets'],
@@ -116,6 +118,8 @@ final class Module extends ModuleAbstrait
 
         $routes->get('/coffre-jouets', [AccueilController::class, 'page'], ['nom' => 'coffre_jouets.accueil'] + $voir);
 
+        $routes->get('/coffre-jouets/tableau-de-bord', [TableauController::class, 'page'], ['nom' => 'coffre_jouets.tableau', 'permission' => Permissions::MONTANTS]);
+        $routes->get('/coffre-jouets/tableau-de-bord/export', [TableauController::class, 'export'], ['nom' => 'coffre_jouets.tableau.export', 'permission' => Permissions::MONTANTS]);
         $routes->get('/coffre-jouets/jouets', [JouetsController::class, 'liste'], ['nom' => 'coffre_jouets.jouets'] + $voir);
         $routes->get('/coffre-jouets/jouets/export', [JouetsController::class, 'export'], ['nom' => 'coffre_jouets.jouets.export', 'permission' => Permissions::EXPORTER]);
         $routes->get('/coffre-jouets/jouets/nouveau', [JouetsController::class, 'nouveau'], ['nom' => 'coffre_jouets.jouets.nouveau'] + $creer);

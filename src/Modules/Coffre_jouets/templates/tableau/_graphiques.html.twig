@@ -1,0 +1,135 @@
+{# Graphiques du tableau de bord : SVG dessiné côté serveur (attributs, pas de style en ligne), libellés directs et tableau des valeurs. #}
+
+{% macro valeur(v, type) %}{% if type == 'euro' %}{{ (v / 100)|number_format(2, ',', ' ') }} €{% elseif type == 'nombre' %}{{ v }}{% else %}{{ v }}{% endif %}{% endmacro %}
+
+{% macro tableau(g, id, parametres, export) %}
+    {% import _self as m %}
+    <details class="cj-valeurs">
+        <summary>{{ t('coffre_jouets.tableau.voir_valeurs') }}</summary>
+        <div class="tableau-defilant">
+        <table class="tableau tableau--compact">
+            <caption>{{ g.tableau.titre }}</caption>
+            <thead><tr>{% for e in g.tableau.entetes %}<th scope="col">{{ e }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for ligne in g.tableau.lignes %}
+                    <tr>{% for c in ligne %}{% if loop.first %}<th scope="row">{{ c.v }}</th>{% else %}<td class="{{ c.type == 'texte' ? '' : 'nombre' }}">{{ m.valeur(c.v, c.type) }}</td>{% endif %}{% endfor %}</tr>
+                {% else %}
+                    <tr><td colspan="{{ g.tableau.entetes|length }}">{{ t('coffre_jouets.tableau.aucune_valeur') }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% if export %}<p><a href="/coffre-jouets/tableau-de-bord/export?graphique={{ id }}{{ parametres ? '&' ~ parametres : '' }}"><span aria-hidden="true">⤓</span> {{ t('coffre_jouets.tableau.exporter_valeurs') }}</a></p>{% endif %}
+    </details>
+{% endmacro %}
+
+{% macro barres(g, id, parametres, export) %}
+    {% import _self as m %}
+    <figure class="cj-graphique" aria-labelledby="titre-{{ id }}">
+        <figcaption id="titre-{{ id }}"><strong>{{ g.titre }}</strong></figcaption>
+        {% if g.groupes is empty %}
+            <p class="note">{{ t('coffre_jouets.tableau.aucune_valeur') }}</p>
+        {% else %}
+            {% set maximum = 1 %}
+            {% for gr in g.groupes %}{% for b in gr.barres %}{% set maximum = max(maximum, g.empile ? gr.total : b.valeur) %}{% endfor %}{% endfor %}
+            {% set ligne = 22 %}
+            {% if g.empile %}
+                {% set hauteur = g.groupes|length * (ligne + 8) + 4 %}
+                <svg class="cj-svg" viewBox="0 0 640 {{ hauteur }}" width="100%" role="img" aria-labelledby="titre-{{ id }}" focusable="false">
+                    {% for gr in g.groupes %}
+                        {% set y = loop.index0 * (ligne + 8) + 4 %}
+                        <text x="0" y="{{ y + 15 }}" font-size="12" fill="currentColor">{{ (gr.libelle|length > 22 ? gr.libelle|slice(0, 21) ~ '…' : gr.libelle) }}</text>
+                        {% set x = 170 %}
+                        {% for b in gr.barres %}
+                            {% set largeur = b.valeur * 360 / maximum %}
+                            {% if largeur > 0 %}<rect x="{{ x }}" y="{{ y }}" width="{{ largeur|round(2) }}" height="{{ ligne }}" fill="{{ b.couleur }}" stroke="#ffffff" stroke-width="1"><title>{{ b.libelle }} : {{ m.valeur(b.valeur, g.type) }}</title></rect>{% endif %}
+                            {% set x = x + largeur %}
+                        {% endfor %}
+                        <text x="{{ x + 6 }}" y="{{ y + 15 }}" font-size="12" fill="currentColor">{{ m.valeur(gr.total, g.type) }}</text>
+                    {% endfor %}
+                </svg>
+                <ul class="cj-legende">{% for b in g.groupes[0].barres %}<li><svg width="12" height="12" aria-hidden="true" focusable="false"><rect width="12" height="12" fill="{{ b.couleur }}"/></svg> {{ b.libelle }}</li>{% endfor %}</ul>
+            {% else %}
+                {% set rangs = 0 %}{% for gr in g.groupes %}{% set rangs = rangs + gr.barres|length %}{% endfor %}
+                {% set hauteur = rangs * (ligne + 4) + g.groupes|length * 22 + 4 %}
+                <svg class="cj-svg" viewBox="0 0 640 {{ hauteur }}" width="100%" role="img" aria-labelledby="titre-{{ id }}" focusable="false">
+                    {% set y = 4 %}
+                    {% for gr in g.groupes %}
+                        <text x="0" y="{{ y + 14 }}" font-size="13" font-weight="bold" fill="currentColor">{{ (gr.libelle|length > 40 ? gr.libelle|slice(0, 39) ~ '…' : gr.libelle) }}{% if gr.total is not null %} — {{ m.valeur(gr.total, g.type) }}{% endif %}</text>
+                        {% set y = y + 22 %}
+                        {% for b in gr.barres %}
+                            {% set largeur = b.valeur * 360 / maximum %}
+                            <text x="12" y="{{ y + 15 }}" font-size="12" fill="currentColor">{{ (b.libelle|length > 20 ? b.libelle|slice(0, 19) ~ '…' : b.libelle) }}</text>
+                            <rect x="170" y="{{ y }}" width="{{ max(largeur, 0)|round(2) }}" height="{{ ligne }}" fill="{{ b.couleur }}"></rect>
+                            <text x="{{ 176 + largeur }}" y="{{ y + 15 }}" font-size="12" fill="currentColor">{{ m.valeur(b.valeur, g.type) }}</text>
+                            {% set y = y + ligne + 4 %}
+                        {% endfor %}
+                    {% endfor %}
+                </svg>
+            {% endif %}
+        {% endif %}
+        {{ m.tableau(g, id, parametres, export) }}
+    </figure>
+{% endmacro %}
+
+{% macro anneau(g, id, parametres, export) %}
+    {% import _self as m %}
+    <figure class="cj-graphique cj-graphique--anneau" aria-labelledby="titre-{{ id }}">
+        <figcaption id="titre-{{ id }}"><strong>{{ g.titre }}</strong></figcaption>
+        {% if g.total <= 0 %}
+            <p class="note">{{ t('coffre_jouets.tableau.aucune_valeur') }}</p>
+        {% else %}
+            <div class="cj-anneau">
+                <svg viewBox="0 0 42 42" width="160" height="160" role="img" aria-labelledby="titre-{{ id }}" focusable="false">
+                    <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#e5e7eb" stroke-width="6"></circle>
+                    {% for a in g.arcs %}{% if a.longueur > 0 %}
+                        <circle cx="21" cy="21" r="15.9155" fill="none" stroke="{{ a.couleur }}" stroke-width="6" stroke-dasharray="{{ a.longueur }} {{ 100 - a.longueur }}" stroke-dashoffset="{{ 25 - a.debut }}"><title>{{ a.libelle }} : {{ a.pourcentage }} %</title></circle>
+                    {% endif %}{% endfor %}
+                    <text x="21" y="23" font-size="5" text-anchor="middle" fill="currentColor">{{ (g.total / 100)|round }} €</text>
+                </svg>
+                <ul class="cj-legende">{% for a in g.arcs %}<li><svg width="12" height="12" aria-hidden="true" focusable="false"><rect width="12" height="12" fill="{{ a.couleur }}"/></svg> {{ a.libelle }} : {{ m.valeur(a.valeur, 'euro') }} ({{ a.pourcentage }} %, {{ t('coffre_jouets.accueil.nombre', {nombre: a.nombre}) }})</li>{% endfor %}</ul>
+            </div>
+        {% endif %}
+        {{ m.tableau(g, id, parametres, export) }}
+    </figure>
+{% endmacro %}
+
+{% macro courbe(g, id, parametres, export) %}
+    {% import _self as m %}
+    <figure class="cj-graphique" aria-labelledby="titre-{{ id }}">
+        <figcaption id="titre-{{ id }}"><strong>{{ g.titre }}</strong></figcaption>
+        {% if g.periodes is empty or g.series is empty %}
+            <p class="note">{{ t('coffre_jouets.tableau.aucune_valeur') }}</p>
+        {% else %}
+            {% set maximum = 1 %}
+            {% for s in g.series %}{% for v in s.valeurs %}{% set maximum = max(maximum, v) %}{% endfor %}{% endfor %}
+            {% set n = g.periodes|length %}
+            {% set pas = n > 1 ? 480 / (n - 1) : 0 %}
+            <svg class="cj-svg" viewBox="0 0 640 240" width="100%" role="img" aria-labelledby="titre-{{ id }}" focusable="false">
+                <line x1="40" y1="200" x2="530" y2="200" stroke="#9ca3af"></line>
+                {% for p in g.periodes %}<text x="{{ 40 + loop.index0 * pas }}" y="218" font-size="11" text-anchor="middle" fill="currentColor">{{ p }}</text>{% endfor %}
+                <text x="0" y="16" font-size="11" fill="currentColor">{{ m.valeur(maximum, g.type) }}</text>
+                {% for s in g.series %}
+                    {% set points = [] %}
+                    {% for v in s.valeurs %}{% set points = points|merge([(40 + loop.index0 * pas)|round(1) ~ ',' ~ (200 - v * 180 / maximum)|round(1)]) %}{% endfor %}
+                    <polyline points="{{ points|join(' ') }}" fill="none" stroke="{{ s.couleur }}" stroke-width="3" stroke-dasharray="{{ loop.index0 is odd ? '6 4' : 'none' }}"></polyline>
+                    {% for v in s.valeurs %}<circle cx="{{ (40 + loop.index0 * pas)|round(1) }}" cy="{{ (200 - v * 180 / maximum)|round(1) }}" r="4" fill="{{ s.couleur }}"><title>{{ s.libelle }}, {{ g.periodes[loop.index0] }} : {{ m.valeur(v, g.type) }}</title></circle>{% endfor %}
+                    <text x="{{ 40 + (n - 1) * pas + 8 }}" y="{{ (200 - s.valeurs|last * 180 / maximum + 4)|round(1) }}" font-size="12" fill="currentColor">{{ (s.libelle|length > 14 ? s.libelle|slice(0, 13) ~ '…' : s.libelle) }}</text>
+                {% endfor %}
+            </svg>
+        {% endif %}
+        {{ m.tableau(g, id, parametres, export) }}
+    </figure>
+{% endmacro %}
+
+{% macro podium(liste, noms, unite, contexte) %}
+    {% import _self as g %}
+    {% if liste is empty %}<p class="note">{{ t('coffre_jouets.tableau.podium.aucun') }}</p>{% else %}
+    {% set premier = liste[0] %}
+    <ol class="cj-podium">
+        {% for p in liste %}
+            <li>{% if loop.first %}<strong>{{ noms[p.cle] }} : {{ g.valeur(p.valeur, unite) }}</strong>{% else %}{{ t('coffre_jouets.tableau.podium.ecart', {premier: noms[premier.cle], valeur_premier: g.valeur(premier.valeur, unite) ~ '', ecart: g.valeur(p.ecart, unite) ~ '', pourcentage: p.pourcentage is null ? '—' : '+' ~ p.pourcentage ~ ' %', nom: noms[p.cle], valeur: g.valeur(p.valeur, unite) ~ '', contexte: contexte}) }}{% endif %}</li>
+        {% endfor %}
+    </ol>
+    {% endif %}
+{% endmacro %}

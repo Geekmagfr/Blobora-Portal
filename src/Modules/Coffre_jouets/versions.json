@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.2.0",
+        "date": "2026-12-12",
+        "notes": "Tableau de bord des parents : critères à cocher, dépenses et économies, podium et duel des proches, graphiques accessibles avec tableau des valeurs exportable."
+    },
+    {
         "version": "1.1.0",
         "date": "2026-12-12",
         "notes": "Filtres complets et cumulables (coffre, proche, occasion, catégorie, état, statut, marque, années, photo, notice, fourchettes de prix), vues enregistrées et export CSV."

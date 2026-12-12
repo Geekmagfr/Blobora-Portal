@@ -6,7 +6,7 @@ routes: [coffre_jouets.accueil]
 mots_cles: [accueil, coffres, jouets, statut, tuile]
 voir_aussi: [coffre_jouets.rechercher, coffre_jouets.ajouter-jouet]
 ---
-La page **Coffre à jouets** montre :
+Pour les parents, la page **Coffre à jouets** est le **tableau de bord** (voir l'article dédié). Pour un compte Lecteur, elle montre :
 
 - chaque **coffre** avec sa couleur et le nombre de jouets qu'il contient ; un clic ouvre la liste de ses jouets ;
 - le nombre de jouets **par statut** : en possession, prêté, donné, vendu, archivé ;
