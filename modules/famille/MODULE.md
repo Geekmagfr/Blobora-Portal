@@ -1,13 +1,13 @@
 # MODULE.md — Famille (`famille`, préfixe FAM)
 
-**Version :** 1.0.0 · **Noyau :** `>=1.37 <2` (contrat des enfants) · **Dépend de :** aucun module · **Code :** `src/Modules/Famille/` · **Tables :** `famille_enfants`, `famille_rattachements`
+**Version :** 1.1.0 · **Noyau :** `>=1.38 <2` (contrats des enfants et de leur import) · **Dépend de :** aucun module · **Code :** `src/Modules/Famille/` · **Tables :** `famille_enfants`, `famille_rattachements`
 Rôle : liste commune des enfants du portail, fournie aux modules familiaux par le contrat du noyau `EnfantsInterface`. Spéc. : `SPECIFICATION.md` (ce dossier), `docs/specifications/referentiel-enfants.md`, ADR 0056.
 
 ## Expose au noyau (`Module.php`)
 - Espace « Famille » (ordre 20) ; menu Enfants, Réglages ; administration **Famille** (`/admin/famille`).
 - Routes : `/famille` (liste), `/famille/enfants/nouveau`, `/famille/enfants` (POST), `/famille/enfants/{id}` (fiche, POST : enregistrer), `…/modifier`, `…/photo/retirer`, `…/corbeille`, `…/photo` et `…/miniature` (servies aux seuls comptes qui voient l'enfant) ; `/admin/famille`, `/admin/famille/enfants/{id}/compte` (POST).
 - Permissions : `famille.consulter` (Lecteur+), `famille.enfants` ([[Contributeur]]+), `famille.gerer` (Gestionnaire+).
-- Services : remplace `EnfantsInterface` par `ReferentielFamille` ; définit `LiensEnfants` (agrège les `liensEnfants()` des modules actifs).
+- Services : remplace `EnfantsInterface` par `ReferentielFamille` et `ImportEnfantsInterface` par `ImportEnfantsFamille` (reprise des enfants d'un autre module, ADR 0057 : chercher, créer, rattacher ; journal `import` et `rattachements`) ; définit `LiensEnfants` (agrège les `liensEnfants()` des modules actifs).
 - Événements diffusés : `famille.enfant.archive`, `famille.enfant.reactive`, `famille.enfant.supprime` (données : `E-{id}` et le lien, sans donnée personnelle).
 - Tuile « Famille », action rapide « Ajouter un enfant », recherche globale (prénom, enfants visibles), corbeille `famille.enfant`, jeu de démonstration préalable (`JeuDemoPrealableInterface`), suite d'anonymisation (`anonymisationComptes()`) ; tâche planifiée `famille.rattrapage_anonymisations` (quotidienne : détache les comptes anonymisés pendant que le module était désactivé).
 - Vocabulaire : [[contributeur]] = « parent ». Aide : `src/Modules/Famille/Aide/fr/`.
