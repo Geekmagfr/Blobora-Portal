@@ -1,20 +1,24 @@
 ---
 titre: Ouvrir Auto Cloud
-resume: Ouvrir la maquette Cloud et parcourir son interface commune au Launcher.
+resume: Tester la maquette Launcher avec le simulateur et parcourir les réglages attendus.
 ordre: 10
 role_min: contributeur
 routes: [cloud.accueil, cloud.autoradio, cloud.parametres, cloud.simulateur.etat, cloud.simulateur.controle, cloud.simulateur.autoradio]
 mots_cles: [automobile, autoradio, cloud, simulateur]
 ---
-Depuis la navigation, ouvrez **Auto Cloud**. La vue d'ensemble donne accès au Mode Autoradio, au Simulateur et aux Paramètres Cloud. La maquette n'est associée à aucun véhicule et n'affiche aucune mesure réelle.
+Dans la navigation, ouvrez **Auto Cloud**. Le poste de travail présente la maquette Launcher et le simulateur côte à côte. Les valeurs sont synthétiques. Ajustez vitesse, régime moteur ou carburant pour observer la mise à jour de la maquette.
 
-Choisissez **Mode Autoradio** pour afficher la maquette commune au Launcher. Ouvrez **Simulateur** pour créer une session de valeurs synthétiques ; elle met à jour le tableau de bord Mode Autoradio dans l'autre appareil. **Paramètres Cloud** présente les familles de réglages prévues et leur état d'avancement.
+La **Console d’échanges** journalise les messages du navigateur ; le **Diagramme animé** en montre le chemin jusqu’à la maquette. Le mode web fonctionne entre les onglets Auto Cloud de même origine dans ce navigateur. Les connexions vers une application Android ou un autoradio réel ne sont pas encore implémentées.
 
-Les commandes de navigation secondaires permettent de passer entre Vue d'ensemble, Mode Autoradio, Simulateur et Paramètres Cloud.
+**Interface de l’autoradio** ouvre la maquette de référence, avec les commandes web pour un nouvel onglet et le plein écran. **Paramètres Cloud** inventorie les options attendues et leur état. Les réglages, exports et synchronisations indiqués comme non implémentés ne sont pas encore enregistrés ni transférés.
 
-L'accès à cette page exige une session Blobora Portal et la permission `cloud.acceder`. Cette maquette ne lit aucune donnée véhicule et ne se connecte ni au bus CAN/VAN ni à OBD.
+### Légende des acronymes
 
+- **BCM** : *Body Control Module*, calculateur de carrosserie.
+- **UCH** : Unité Centrale d’Habitacle.
+- **OBD-II** : *On-Board Diagnostics*, diagnostic embarqué normalisé.
+- **API** : interface de programmation entre composants.
+- **JSON** : format de données textuelles structurées.
+- **GPX** : format d’échange de traces GPS.
 
-## Simulateur multi-appareils (CLD-04)
-
-Dans Auto Cloud, créez une session de simulation puis partagez les liens **Contrôle** et **Mode Autoradio** avec vos deux appareils. Les deux doivent être connectés au même compte Portal. Les valeurs sont exclusivement synthétiques et marquées `SIMULATED`. La session s'arrête après 15 minutes d'inactivité ou quatre heures au maximum. Ce parcours ne lit ni ne commande le véhicule.
+L’accès exige une session Blobora Portal et la permission `cloud.acceder`. La maquette n’interroge ni le bus CAN/VAN, ni OBD-II, et ne commande pas le véhicule.

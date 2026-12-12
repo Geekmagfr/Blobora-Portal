@@ -8,8 +8,12 @@ Toute évolution de l’écran est faite sur la référence Automotive puis copi
 
 L’ancienne interface verte CLD-03 est conservée dans `templates/archives/mode-autoradio-vert-cld03.html.twig` et dans l’historique Git ; elle ne doit plus être affichée par le parcours courant. La checklist produit et le suivi de ses fonctions restent dans la [roadmap Launcher Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md).
 
-## Navigation Auto Cloud
+## Navigation Auto Cloud et simulateur pédagogique
 
-Le menu global Portal garde une entrée Auto Cloud. La sous-navigation de son espace expose Vue d’ensemble, Mode Autoradio, Simulateur et Paramètres Cloud. Le simulateur crée une session privée comme en CLD-04. Son Mode Autoradio affiche le même fichier de référence ; les états synthétiques ne sont transmis qu’à cette session, sans données véhicule.
+Le menu global Portal conserve une entrée Auto Cloud. À l’intérieur du module, les liens sont présentés dans une navigation latérale : Poste de travail, Interface de l’autoradio, Simuler l’ordinateur de bord et Paramètres Cloud.
 
-Les Paramètres Cloud sont un point d’entrée pour les éléments synchronisables Launcher/Companion : dispositions, applications et raccourcis, widgets, véhicule et pack, apparence, fonds et icônes. Les choix détaillés, permissions, conflits et règles de synchronisation restent à spécifier avant d’implémenter leur stockage dans CLD-05.
+L’accueil réunit l’aperçu de la maquette (rapport 16:9) et le simulateur dans un poste de travail. Le parcours web local ne demande aucune création de session : le panneau transmet les signaux synthétiques directement à l’iframe de même origine et diffuse l’état aux autres onglets Auto Cloud du même navigateur via `BroadcastChannel` et l’événement de stockage de même origine. Le navigateur garde le dernier état synthétique localement pour permettre à un nouvel onglet de le reprendre.
+
+La console montre les messages effectivement envoyés. Le diagramme anime le trajet simulateur → message JSON → maquette. La version web ne prétend pas fournir d’accusé de réception de l’application Android ; l’état local indique seulement que le message a été transmis au rendu. Les cibles Android et autoradio réel restent Non implémentées et n’envoient aucune commande véhicule.
+
+Le panneau de simulation reprend les couleurs bleu/cyan, les surfaces vitrées et les contrastes de la maquette de référence ; il garde une présentation autonome vis-à-vis de Portal. Les réglages Cloud/Launcher sont listés sur la page Paramètres et leur état est explicite. Le stockage, l’export JSON/ZIP et les transferts authentifiés sont des tâches distinctes.

@@ -3,14 +3,31 @@
 {% block titre %}{{ t('cloud.navigation.autoradio') }} — {{ t('cloud.module.nom') }}{% endblock %}
 
 {% block contenu %}
-<main class="cloud-mode" aria-label="{{ t('cloud.navigation.autoradio') }}">
-    {% include '@cloud/_sous-navigation.html.twig' %}
-    <iframe class="cloud-launcher-frame" src="/assets/cloud/launcher-prototype/index.html" title="{{ t('cloud.navigation.autoradio') }}"></iframe>
+<main class="cloud-config-page" aria-labelledby="cloud-autoradio-title">
+    <aside class="cloud-config-page__navigation">{% include '@cloud/_sous-navigation.html.twig' %}</aside>
+    <div class="cloud-config-page__content">
+        <header class="cloud-config-heading">
+            <div><p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }}</p><h1 id="cloud-autoradio-title">{{ t('cloud.navigation.autoradio') }}</h1>
+                <p>{{ t('cloud.autoradio.intro') }}</p></div>
+            <div class="cloud-config-actions">
+                <a class="cloud-action" href="/assets/cloud/launcher-prototype/index.html" target="_blank" rel="noopener">{{ t('cloud.autoradio.nouvel_onglet') }}</a>
+                <button class="cloud-action cloud-action--primary" type="button" data-launcher-fullscreen>{{ t('cloud.autoradio.plein_ecran') }}</button>
+            </div>
+        </header>
+        <section class="cloud-config-screen" data-launcher-screen aria-label="{{ t('cloud.navigation.autoradio') }}">
+            <button type="button" class="cloud-fullscreen-close" data-launcher-fullscreen-close aria-label="{{ t('cloud.autoradio.fermer_plein_ecran') }}" hidden>×</button>
+            <iframe class="cloud-launcher-frame" src="/assets/cloud/launcher-prototype/index.html" title="{{ t('cloud.navigation.autoradio') }}" allow="fullscreen"></iframe>
+        </section>
+        <section class="cloud-config-info" aria-label="{{ t('cloud.autoradio.configuration') }}">
+            <p><strong>{{ t('cloud.ui.maquette') }} :</strong> {{ t('cloud.autoradio.configuration_detail') }}</p>
+            <p>{{ t('cloud.autoradio.export_detail') }}</p>
+            <div class="cloud-config-actions">
+                <button class="cloud-action" type="button" disabled aria-disabled="true">{{ t('cloud.autoradio.synchroniser') }} · {{ t('cloud.ui.non_implemente') }}</button>
+                <button class="cloud-action" type="button" disabled aria-disabled="true">{{ t('cloud.autoradio.exporter') }} · {{ t('cloud.ui.non_implemente') }}</button>
+            </div>
+        </section>
+    </div>
 </main>
-<style nonce="{{ csp_nonce }}">
-    .cloud-mode { display: flex; height: calc(100dvh - 5.5rem); min-height: 24rem; flex-direction: column; padding: .6rem; }
-    .cloud-mode .cloud-subnav { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: .5rem; margin: 0 0 .45rem; }
-    .cloud-mode .cloud-subnav a { display: inline-flex; min-height: 2.8rem; align-items: center; padding: .5rem 1rem; border: 1px solid #71869a66; border-radius: 999px; color: inherit; text-decoration: none; background: #61798b18; }
-    .cloud-launcher-frame { width: 100%; min-height: 0; flex: 1 1 auto; border: 0; border-radius: 1rem; background: #10243a; }
-</style>
+<link rel="stylesheet" href="{{ ressource('/assets/css/cloud/workbench.css') }}">
+<script src="{{ ressource('/assets/js/cloud/autoradio-fullscreen.js') }}" defer></script>
 {% endblock %}
