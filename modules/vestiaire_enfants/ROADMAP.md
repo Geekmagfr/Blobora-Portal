@@ -20,7 +20,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## À placer
 
-- ◐ **VDE-03** Enfants et foyers du vestiaire repris dans le module Famille (référentiel commun, ADR 0056), sans perte de données (migration de rétention documentée) — *Dépend de : FAM-01 ☑* · décision d'Eric du 11/12/2026 · **proposition en revue** (12/12/2026, pilotage automatique) : `docs/specifications/reprise-enfants-vestiaire.md`, ADR 0057 proposée, 7 questions pour Eric ; le code attend ses réponses (découpage proposé : une tâche du noyau pour le contrat d'import, puis VDE-03)
+- ◐ **VDE-03** Enfants et foyers du vestiaire repris dans le module Famille (référentiel commun, ADR 0056), sans perte de données (migration de rétention documentée) — *Dépend de : FAM-01 ☑* · décision d'Eric du 11/12/2026 · **spécification validée par Eric le 12/12/2026** (`docs/specifications/reprise-enfants-vestiaire.md`, ADR 0057 acceptée, ADR 0056 amendée) : contrat d'import du noyau, Famille obligatoire, reprise automatique sans migration bloquante, rapprochement avec fusion des comptes, anciennes tables vidées par la reprise ; le code attend la tâche du noyau du contrat d'import
 
 ## Abandonnées
 
