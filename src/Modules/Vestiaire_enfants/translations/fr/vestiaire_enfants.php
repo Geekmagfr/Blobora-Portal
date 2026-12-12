@@ -110,6 +110,7 @@ return [
         'messages' => ['bilan' => 'Reprise relancée : {crees} enfant(s) créé(s), {rapproches} rapproché(s) d\'un enfant existant.'],
         'erreurs' => [
             'technique' => 'Un enfant n\'a pas pu être repris (erreur technique, détail dans le journal technique). Relancez la reprise ; si l\'erreur persiste, contactez l\'administrateur.',
+            'en_cours' => 'Une reprise des enfants est déjà en cours. Patientez un instant, puis rechargez la page.',
             'controle' => 'La reprise n\'a pas pu être terminée : des enfants ou des vêtements ne sont pas encore repris. Relancez-la.',
         ],
     ],

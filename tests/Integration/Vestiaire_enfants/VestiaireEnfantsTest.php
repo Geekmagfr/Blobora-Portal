@@ -244,6 +244,16 @@ final class VestiaireEnfantsTest extends StockInstalle
         }
         self::assertSame(200, $admin->get('/vestiaire-enfants')->statut());
 
+        // Un vêtement réel attaché à un enfant de démo empêche de supprimer la démo.
+        $this->pdo->exec("INSERT INTO vestiaire_enfants_valeurs (liste, libelle) VALUES ('categorie', 'Réelle')");
+        $categorie = (int) $this->pdo->lastInsertId();
+        $enfantDemo = $this->nombre('SELECT enfant_ref FROM vestiaire_enfants_vetements WHERE is_demo = 1 LIMIT 1');
+        $this->pdo->exec("INSERT INTO vestiaire_enfants_vetements (code, nom, enfant_ref, categorie_id) VALUES ('REEL000001', 'Réel', {$enfantDemo}, {$categorie})");
+        $liens = $this->navigateur()->kernel()->conteneur()->get(\Blobora\Modules\Vestiaire_enfants\Demo\JeuDemoVetement::class)->liens([]);
+        self::assertSame(1, array_column($liens, 'nombre', 'cle')['vestiaire_enfants.demo.liens.vetements']);
+        $this->pdo->exec("DELETE FROM vestiaire_enfants_vetements WHERE code = 'REEL000001'");
+        $this->pdo->exec("DELETE FROM vestiaire_enfants_valeurs WHERE id = {$categorie}");
+
         $admin->get('/admin/demo');
         $admin->post('/admin/demo/supprimer', ['confirmer' => '1'], true, '/admin/demo');
         foreach ($tables as $table) {

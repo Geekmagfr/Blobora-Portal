@@ -51,11 +51,42 @@ final class EnfantDepot
         return ['total' => (int) ($l['total'] ?? 0), 'repris' => (int) ($l['repris'] ?? 0)];
     }
 
-    /** Note l'enfant repris et fait pointer ses vêtements vers l'enfant du référentiel ; rend le nombre de vêtements. */
+    /**
+     * Verrou de la reprise, commun à la tâche, à l'écran et à la commande (verrou nommé
+     * de la base, sans attente) : deux reprises ne tournent jamais en même temps.
+     */
+    public function verrouillerReprise(): bool
+    {
+        return 1 === (int) $this->connexion->pdo()->query("SELECT GET_LOCK('vestiaire_enfants.reprise', 0)")->fetchColumn();
+    }
+
+    public function libererReprise(): void
+    {
+        $this->connexion->pdo()->query("SELECT RELEASE_LOCK('vestiaire_enfants.reprise')")->fetchColumn();
+    }
+
+    /** Dans la transaction de reprise : verrouille la ligne et dit si l'enfant attend encore sa reprise. */
+    public function verrouillerAReprendre(int $id): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT famille_enfant_id FROM vestiaire_enfants_enfants WHERE id = :id FOR UPDATE');
+        $requete->execute(['id' => $id]);
+        $ligne = $requete->fetch();
+
+        return \is_array($ligne) && null === $ligne['famille_enfant_id'];
+    }
+
+    /**
+     * Note l'enfant repris et fait pointer ses vêtements vers l'enfant du référentiel ; rend
+     * le nombre de vêtements. Refuse (LogicException, transaction annulée) un enfant déjà repris.
+     */
     public function noterReprise(int $id, int $familleId): int
     {
         $pdo = $this->connexion->pdo();
-        $pdo->prepare('UPDATE vestiaire_enfants_enfants SET famille_enfant_id = :famille WHERE id = :id AND famille_enfant_id IS NULL')->execute(['id' => $id, 'famille' => $familleId]);
+        $note = $pdo->prepare('UPDATE vestiaire_enfants_enfants SET famille_enfant_id = :famille WHERE id = :id AND famille_enfant_id IS NULL');
+        $note->execute(['id' => $id, 'famille' => $familleId]);
+        if (1 !== $note->rowCount()) {
+            throw new \LogicException('Enfant du Vestiaire déjà repris : E-'.$id);
+        }
         $vetements = $pdo->prepare('UPDATE vestiaire_enfants_vetements SET enfant_ref = :famille WHERE enfant_id = :id');
         $vetements->execute(['id' => $id, 'famille' => $familleId]);
 

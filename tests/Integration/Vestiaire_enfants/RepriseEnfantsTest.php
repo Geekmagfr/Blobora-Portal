@@ -156,6 +156,28 @@ final class RepriseEnfantsTest extends StockInstalle
         self::assertSame(403, $this->connecte('maman', '192.0.2.174')->post('/admin/vestiaire-enfants/reprise', [], true, '/vestiaire-enfants')->statut());
     }
 
+    public function testDeuxReprisesNeTournentJamaisEnMemeTemps(): void
+    {
+        // Une autre exécution (tâche, écran ou commande) tient le verrou : rien n'est repris.
+        self::assertSame(1, (int) $this->pdo->query("SELECT GET_LOCK('vestiaire_enfants.reprise', 0)")->fetchColumn());
+        try {
+            $bilan = $this->reprise()->reprendre(null);
+        } finally {
+            $this->pdo->query("SELECT RELEASE_LOCK('vestiaire_enfants.reprise')")->fetchColumn();
+        }
+        self::assertSame(['vestiaire_enfants.reprise.erreurs.en_cours'], $bilan['erreurs']);
+        self::assertSame(0, $bilan['traites']);
+        self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM famille_enfants'), 'aucune création');
+
+        // Un enfant déjà repris entre-temps est sauté, sans doublon dans Famille.
+        $this->pdo->exec("UPDATE vestiaire_enfants_enfants SET famille_enfant_id = {$this->lina} WHERE prenom = 'Lina'");
+        $this->pdo->exec("UPDATE vestiaire_enfants_vetements SET enfant_ref = {$this->lina} WHERE code = '{$this->tshirt}'");
+        $bilan = $this->reprise()->reprendre(null);
+        self::assertSame(2, $bilan['traites']);
+        self::assertSame(3, $this->nombre('SELECT COUNT(*) FROM famille_enfants'));
+        self::assertTrue($bilan['termine']);
+    }
+
     public function testErreurDImportLaisseLaRepriseInacheveeSansRienPerdre(): void
     {
         // Une date de naissance invraisemblable est refusée par Famille : l'enfant reste à reprendre, rien n'est vidé.

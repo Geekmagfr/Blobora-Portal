@@ -62,14 +62,34 @@ final class RepriseEnfants
         if (!$this->import->disponible()) {
             return ['erreurs' => ['core.referentiel.import_indisponible']] + $bilan;
         }
+        if (!$this->anciens->verrouillerReprise()) {
+            return ['erreurs' => ['vestiaire_enfants.reprise.erreurs.en_cours']] + $bilan;
+        }
+        try {
+            return $this->reprendreSousVerrou($auteur, $bilan);
+        } finally {
+            $this->anciens->libererReprise();
+        }
+    }
+
+    /**
+     * @param array{traites: int, crees: int, rapproches: int, erreurs: list<string>, termine: bool, vides: int} $bilan
+     *
+     * @return array{traites: int, crees: int, rapproches: int, erreurs: list<string>, termine: bool, vides: int}
+     */
+    private function reprendreSousVerrou(?Utilisateur $auteur, array $bilan): array
+    {
         foreach ($this->anciens->aReprendre() as $enfant) {
             try {
-                $rapproche = $this->connexion->transaction(fn (): bool => $this->reprendreUn($enfant, $auteur));
+                $rapproche = $this->connexion->transaction(fn (): ?bool => $this->reprendreUn($enfant, $auteur));
+                if (null === $rapproche) {
+                    continue;
+                }
                 ++$bilan['traites'];
                 ++$bilan[$rapproche ? 'rapproches' : 'crees'];
             } catch (ImportRefuse $e) {
                 $bilan['erreurs'][] = $e->cle;
-            } catch (\PDOException $e) {
+            } catch (\PDOException|\LogicException $e) {
                 $this->logger->error('Reprise d\'un enfant du Vestiaire impossible (E-{id}) : {message}', ['id' => $enfant['id'], 'message' => $e->getMessage()]);
                 $bilan['erreurs'][] = 'vestiaire_enfants.reprise.erreurs.technique';
             }
@@ -89,10 +109,14 @@ final class RepriseEnfants
     /**
      * @param array{id: int, famille_enfant_id: ?int, prenom: string, date_naissance: ?string, actif: bool, is_demo: bool, supprime_le: ?string, foyers: list<int>} $enfant
      *
-     * @return bool vrai si rapproché d'un enfant existant
+     * @return ?bool vrai si rapproché d'un enfant existant ; null si déjà repris entre-temps
      */
-    private function reprendreUn(array $enfant, ?Utilisateur $auteur): bool
+    private function reprendreUn(array $enfant, ?Utilisateur $auteur): ?bool
     {
+        // Ligne verrouillée puis relue : jamais deux créations pour le même enfant.
+        if (!$this->anciens->verrouillerAReprendre($enfant['id'])) {
+            return null;
+        }
         $id = $this->import->chercher($enfant['prenom'], $enfant['date_naissance'], $enfant['foyers']);
         $rapproche = null !== $id;
         if (null !== $id) {
@@ -113,6 +137,10 @@ final class RepriseEnfants
     private function terminer(?Utilisateur $auteur): int
     {
         return $this->connexion->transaction(function () use ($auteur): int {
+            $this->portee->oublier();
+            if ($this->portee->repris()) {
+                return 0;
+            }
             $nombres = $this->anciens->nombres();
             if ($nombres['repris'] !== $nombres['total'] || $this->anciens->vetementsSansReference() > 0) {
                 return 0;

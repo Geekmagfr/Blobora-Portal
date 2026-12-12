@@ -644,6 +644,7 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | VDE-03.5 | Écran d'administration : avancement et « Relancer la reprise » pour `vestiaire_enfants.gerer`, 403 pour un parent (`testEcranDAdministrationRelanceLaReprise`) | AUTO |
 | VDE-03.6 | Après la reprise, un compte ne voit que les vêtements des enfants qu'il voit (liste, fiche, API, choix de l'enfant, enregistrement refusé pour un enfant non visible) ; le gestionnaire voit tout ; les anciennes adresses des enfants mènent à Famille ; permission `vestiaire_enfants.enfants` retirée (`VestiaireEnfantsTest::testChacunNeVoitQueLesVetementsDesEnfantsQuIlVoit`) | AUTO |
 | VDE-03.7 | Démonstration : enfants de Famille (Léa, Tom) et Jade créée par le contrat d'import ; chargée puis supprimée sans toucher au réel (`testDemonstrationChargeeEtSupprimeeSansToucherAuReel`) | AUTO |
+| VDE-03.10 | Deux reprises ne tournent jamais en même temps (verrou nommé commun à la tâche, à l'écran et à la commande) ; un enfant repris entre-temps est sauté sans doublon (`testDeuxReprisesNeTournentJamaisEnMemeTemps`) ; un vêtement réel d'un enfant de démo bloque la suppression de la démo | AUTO |
 | VDE-03.8 | Sur une copie locale d'une base avec des enfants du Vestiaire : mise à jour, reprise automatique (ou relance), vêtements et prénoms intacts, chacun voit les vêtements de ses enfants | LOCAL |
 | VDE-03.9 | Aide (`enfants.md`, `reglages.md`, `presentation.md`, nouveautés 1.2.0), `MODULE.md`, `DATABASE.md`, `PRIVACY.md` à jour | DOC |
 

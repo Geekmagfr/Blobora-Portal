@@ -143,10 +143,13 @@ final class JeuDemoVetement implements JeuDemoInterface
     public function liens(array $tiersDemo): array
     {
         $requetes = [
-            // Fiches réelles qui pointent vers une fiche de démo.
+            // Fiches réelles qui pointent vers une fiche de démo. Enfant de démo (module Famille, dont les
+            // tables ne se lisent pas ici) : reconnu à ce qu'il porte des vêtements de démo, ce qui est le cas
+            // des trois enfants du jeu ; sinon la suppression de la démo laisserait un vêtement réel sans enfant.
             'vestiaire_enfants.demo.liens.vetements' => 'SELECT COUNT(*) FROM vestiaire_enfants_vetements v
                 LEFT JOIN vestiaire_enfants_foyers fp ON fp.utilisateur_id = v.proprietaire_id LEFT JOIN vestiaire_enfants_foyers fl ON fl.utilisateur_id = v.localisation_id
-                WHERE v.is_demo = 0 AND (fp.is_demo = 1 OR fl.is_demo = 1
+                WHERE v.is_demo = 0 AND (fp.is_demo = 1
+                    OR v.enfant_ref IN (SELECT d.enfant_ref FROM vestiaire_enfants_vetements d WHERE d.is_demo = 1 AND d.enfant_ref IS NOT NULL) OR fl.is_demo = 1
                     OR EXISTS (SELECT 1 FROM vestiaire_enfants_valeurs x WHERE x.is_demo = 1 AND x.id IN (v.categorie_id, v.taille_id, v.age_id, v.marque_id, v.couleur_id, v.etat_id)))',
             'vestiaire_enfants.demo.liens.prets' => 'SELECT COUNT(*) FROM vestiaire_enfants_prets p JOIN vestiaire_enfants_vetements v ON v.id = p.vetement_id WHERE p.is_demo <> v.is_demo',
             'vestiaire_enfants.demo.liens.regroupements' => 'SELECT COUNT(*) FROM vestiaire_enfants_regroupements_vetements x JOIN vestiaire_enfants_regroupements g ON g.id = x.regroupement_id JOIN vestiaire_enfants_vetements v ON v.id = x.vetement_id WHERE g.is_demo <> v.is_demo',
