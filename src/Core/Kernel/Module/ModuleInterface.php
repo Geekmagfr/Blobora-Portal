@@ -130,6 +130,22 @@ interface ModuleInterface
     public function liensTiers(Container $conteneur): array;
 
     /**
+     * Ce que le module rattache à un enfant du référentiel commun (ADR 0056) :
+     * montré sur la fiche de l'enfant, et utilisations qui empêchent sa suppression.
+     *
+     * @return list<\Blobora\Core\Domain\Enfant\LiensEnfantsInterface>
+     */
+    public function liensEnfants(Container $conteneur): array;
+
+    /**
+     * Suites de l'anonymisation d'un compte : le module retire ses propres liens
+     * vers ce compte, dans la même transaction.
+     *
+     * @return list<\Blobora\Core\Domain\Securite\AnonymisationCompteInterface>
+     */
+    public function anonymisationComptes(Container $conteneur): array;
+
+    /**
      * Fiches du module qui acceptent des champs personnalisés (SPECIFICATION.md §7.1).
      *
      * @return list<\Blobora\Core\Domain\Champ\CibleChampsInterface>

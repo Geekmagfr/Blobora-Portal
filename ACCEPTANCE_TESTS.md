@@ -2,7 +2,7 @@
 
 **Projet :** Blobora · **Version :** 1.0 — 15 novembre 2026
 
-Chaque tâche (`CORE-43`, `STK-11`…, voir `CLAUDE.md §2.1`) est acceptée quand **tous** ses critères sont vérifiés. Les critères des tâches actives sont rédigés dans `CURRENT_SPRINT.md`, puis recopiés ici sous un titre « IDENTIFIANT — intitulé » quand la tâche passe ☑. Les sections antérieures au 05/12/2026 gardent leur numéro de phase, complété de l'identifiant (`docs/historique/CORRESPONDANCE_PHASES.md`). Chaque critère indique **comment** il se vérifie : `AUTO` (test automatisé dans `tests/`, exécuté par `composer test` et la CI), `VPS` (vérification manuelle par Eric sur le VPS de test), `DOC` (relecture de la documentation). Un critère `AUTO` non couvert par un test nommé dans la pull request n'est pas considéré comme rempli.
+Chaque tâche (`CORE-43`, `STK-11`…, voir `CLAUDE.md §2.1`) est acceptée quand **tous** ses critères sont vérifiés. Les critères des tâches actives sont rédigés dans `CURRENT_SPRINT.md`, puis recopiés ici sous un titre « IDENTIFIANT — intitulé » quand la tâche passe ☑. Les sections antérieures au 05/12/2026 gardent leur numéro de phase, complété de l'identifiant (`docs/historique/CORRESPONDANCE_PHASES.md`). Chaque critère indique **comment** il se vérifie : `AUTO` (test automatisé dans `tests/`, exécuté par `composer test` et la CI), `LOCAL` (vérification manuelle par Eric sur une instance locale ; depuis le 12/12/2026, plus aucun test sur le VPS — les critères antérieurs gardent `VPS`), `DOC` (relecture de la documentation). Un critère `AUTO` non couvert par un test nommé dans la pull request n'est pas considéré comme rempli.
 
 Convention des scénarios : *Étant donné* (état de départ) — *Quand* (action) — *Alors* (résultat observable).
 
@@ -632,6 +632,19 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.6 | Manifeste : `qualites_tiers` validé (code, libellé, champ inconnu), Stock et Adhérents déclarent les leurs (`ManifesteTest::testQualitesTiers`, `testLesModulesOfficielsDeclarentLeursQualitesTiers`) | AUTO |
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
+
+## FAM-01 — Module Famille 1.0.0 et contrat du noyau des enfants
+
+| # | Critère | Vérif. |
+|---|---|---|
+| FAM-01.1 | Sans module Famille, le contrat `EnfantsInterface` est vide (`disponible()` faux) et aucun module existant ne change de comportement | AUTO |
+| FAM-01.2 | Un parent ajoute un enfant et y est rattaché d'office ; il ne peut pas se détacher lui-même ; il ne voit ni ne trouve les enfants des autres foyers (liste, fiche 404, recherche, contrat) | AUTO + LOCAL |
+| FAM-01.3 | Le gestionnaire voit tous les enfants et choisit le compte de l'enfant ; un compte n'est celui que d'un seul enfant ; l'enfant voit sa fiche sans la modifier | AUTO + LOCAL |
+| FAM-01.4 | Archivage et réactivation ; corbeille refusée tant qu'un module déclare une utilisation ; restauration et suppression définitive par la corbeille du portail (photo, rattachements, compte retirés ; journal conservé) | AUTO + LOCAL |
+| FAM-01.5 | L'anonymisation d'un compte retire ses rattachements, y compris si le module était désactivé (lecture du contrat + tâche quotidienne de rattrapage) | AUTO + LOCAL |
+| FAM-01.6 | Photo ré-encodée sans métadonnées, servie seulement aux comptes qui voient l'enfant, jamais publique ; journal sans prénom ni date de naissance (`E-12`) | AUTO + LOCAL |
+| FAM-01.7 | Démonstration chargée avant celle des autres modules et supprimée sans toucher aux données réelles ; aide complète (`ContenuAideTest`) | AUTO |
+| FAM-01.8 | `composer test` (hors échec préexistant de `FichiersTest`), `composer analyse`, `composer cs`, `modules:verifier` verts ; validation fonctionnelle en local par Eric le 12/12/2026 | AUTO + LOCAL |
 
 ## CORE-64 — Référentiel commun des enfants : spécification et ADR 0056
 

@@ -103,6 +103,8 @@ final class Module extends ModuleAbstrait
 - **Étendez toujours `ModuleAbstrait`.** Il lit le manifeste (`id()`, `libelle()`, `version()`, `dependances()` : ne les redéfinissez pas). Il fournit aussi une valeur neutre pour chaque méthode du contrat : si le noyau ajoute une méthode à `ModuleInterface`, votre module reste compatible sans changement.
 - **Rôles** dans `matrice()` : `lecteur`, `contributeur`, `gestionnaire`, `admin` (`contributeur` s'appelait `benevole` avant la version 1.15 du noyau). Dans vos textes, ne nommez pas le rôle en dur : écrivez `[[Contributeur]]`, `[[contributeur:pluriel]]`, `[[personne:un]]`… Le portail affiche le mot en vigueur (« Contributeur », « Bénévole », ou celui choisi par l'administrateur).
 - Le contrat ne passe à `2` qu'en cas de rupture réelle. Le noyau annonce les contrats qu'il accepte (`Manifeste::CONTRATS_ACCEPTES`).
+- **Comptes anonymisés** : si votre module rattache des données à un compte du portail, déclarez `anonymisationComptes()` (une `AnonymisationCompteInterface`) ; elle est appelée dans la transaction de l'anonymisation pour retirer vos propres liens vers ce compte.
+- **Démonstration** : un jeu qui fournit un contrat dont les autres démonstrations ont besoin (le référentiel des enfants) implémente `JeuDemoPrealableInterface` ; il est chargé avant les autres.
 - Règles d'architecture (`CLAUDE.md §3`) : vos tables uniquement (préfixe `<id>_`), jamais celles d'un autre composant. Passez par les services du noyau (`TiersService`, `JournalWriter`, `FichierService`…). Vérifiez chaque permission côté serveur. Toute écriture produit sa ligne de journal dans la même transaction.
 
 ### Relier une application par la connexion unique (profil d'application, ADR 0049)
@@ -134,9 +136,11 @@ Pour proposer la création, envoyez l'administrateur sur `/admin/applications/pr
 
 Trois cas seulement, du préféré au toléré (ADR 0048, `CLAUDE.md §3`) :
 
-1. **Contrat du noyau** : une interface dans `src/Core/`, avec une implémentation neutre par défaut, que votre module remplace dans `services()` (exemples : `EncaissementsInterface` remplacée par la Caisse, `AdhesionsInterface` par Adhérents) ; ou **événement diffusé** (`evenements()`). Aucune dépendance entre modules.
+1. **Contrat du noyau** : une interface dans `src/Core/`, avec une implémentation neutre par défaut, que votre module remplace dans `services()` (exemples : `EncaissementsInterface` remplacée par la Caisse, `AdhesionsInterface` par Adhérents, `EnfantsInterface` par Famille) ; ou **événement diffusé** (`evenements()`). Aucune dépendance entre modules.
 2. **Dépendance déclarée** dans `dependances` : vous n'utilisez que l'**API publique** du module cible — ses services (`Service/`), ses valeurs (`Domain/`), ses interfaces à la racine — jamais son `Infrastructure/`, ses tables, ses contrôleurs ni ses gabarits. Désactiver le module cible désactive le vôtre.
 3. Interdit : lire les tables ou les fichiers internes d'un autre composant, ou utiliser un module non déclaré.
+
+**Enfants** (ADR 0056) : un module familial lit les enfants par `EnfantsInterface` (`visibles()`, `enfant($compte, $id)`…), qui applique déjà la visibilité ; il garde l'identifiant de l'enfant sans clé étrangère et le revérifie avant d'écrire. Sans module Famille, `disponible()` est faux : indiquez-le dans vos écrans. Déclarez `liensEnfants()` (une `LiensEnfantsInterface`) pour montrer ce que vous rattachez à l'enfant sur sa fiche et empêcher sa suppression tant que vous l'utilisez.
 
 ## 4 ter. Fichiers de pilotage (modules officiels)
 

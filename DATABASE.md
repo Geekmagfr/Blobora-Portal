@@ -672,6 +672,20 @@ id, nom VARCHAR(120), cle_publique VARCHAR(64) UNIQUE, empreinte VARCHAR(64), pr
 #### `catalogue_blobora_revues` (`catalogue_blobora/0002`, prévue en phase 66)
 id, auteur_id FK `catalogue_blobora_auteurs`, module_id VARCHAR(30), module_version VARCHAR(20), sha256_recue CHAR(64), sha256_contresignee CHAR(64) NULL, verdict ENUM('acceptee','refusee'), commentaire TEXT, rapport JSON, revu_par FK `utilisateurs`, revu_le. Index (module_id, module_version). Ligne jamais modifiée après sa création.
 
+## 22. Module Famille (préfixe `famille_`, FAM-01, `modules/famille/SPECIFICATION.md`, ADR 0056)
+
+Référentiel commun des enfants, fourni aux autres modules par le contrat du noyau `EnfantsInterface`. Les autres modules gardent l'identifiant d'un enfant **sans clé étrangère** et ne lisent jamais ces tables ; ils revérifient l'enfant par le contrat avant d'écrire. Les comptes sont ceux du noyau (`utilisateurs.id`, clé étrangère) ; le module passe par `UtilisateurDepot`, `PhotoService`, `JournalWriter`.
+
+#### `famille_enfants` (`famille/0001`)
+id, prenom VARCHAR(60), date_naissance DATE NULL (jamais publique, jamais dans le futur), couleur CHAR(7) (palette fixe du Vestiaire, contraste ≥ 4,5:1 avec le blanc), ordre INT, actif, compte_id NULL FK `utilisateurs` **UNIQUE** (compte que l'enfant utilise lui-même : un par enfant, un enfant par compte), cree_par NULL FK `utilisateurs` (marquage de la démonstration), supprime_le (corbeille), version, is_demo, cree_le, modifie_le. Index (supprime_le, actif, ordre, prenom).
+- **Photo** : table `photos` du noyau, `entite_type = 'famille.enfant'`, une seule ; servie par `/famille/enfants/{id}/photo|miniature` aux seuls comptes qui voient l'enfant.
+- **Journal** : l'enfant y est désigné par `E-{id}` ; prénom et date de naissance sont journalisés sans leur valeur.
+- Corbeille refusée tant qu'un module actif déclare une utilisation (`LiensEnfantsInterface::utilisations()`) ; la suppression définitive retire photo, rattachements et lien de compte.
+
+#### `famille_rattachements` (`famille/0001`)
+enfant_id FK `famille_enfants` (ON DELETE CASCADE), utilisateur_id FK `utilisateurs`, cree_le. PK (enfant_id, utilisateur_id), index sur utilisateur_id.
+- Un compte désactivé reste rattaché ; un compte **anonymisé** perd ses rattachements et son lien de compte d'enfant, dans la transaction de l'anonymisation (`AnonymisationCompteInterface`) ; si le module était désactivé, la tâche quotidienne `famille.rattrapage_anonymisations` les retire ensuite et le contrat ignore déjà ces comptes.
+
 ## 17. Module Messagerie (préfixe `messagerie_`)
 
 #### `messagerie_diffusions` (`messagerie/0001`, phase 26)

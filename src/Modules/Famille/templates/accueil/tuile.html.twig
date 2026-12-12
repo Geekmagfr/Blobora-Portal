@@ -1,0 +1,8 @@
+{% if donnees.enfants is empty %}
+    <p class="note">{{ t('famille.tuile.aucun') }}</p>
+{% else %}
+    <ul class="widget-liste">
+        {% for e in donnees.enfants %}<li>{% include '@famille/_pastille.html.twig' with {e: e, taille: 24} only %} <a href="/famille/enfants/{{ e.id }}">{{ e.prenom }}</a>{% if e.age %} <span class="note">{{ t(e.age[0], {nombre: e.age[1]}) }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+{% endif %}
+{% if peut('famille.enfants') %}<p><a class="bouton bouton--secondaire" href="/famille/enfants/nouveau"><span aria-hidden="true">＋</span> {{ t('famille.actions_rapides.enfant') }}</a></p>{% endif %}

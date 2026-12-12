@@ -1,0 +1,26 @@
+{
+    "id": "famille",
+    "version": "1.0.0",
+    "nom": "famille.module.nom",
+    "description": "famille.module.description",
+    "description_longue": "famille.module.description_longue",
+    "icone": "icone.svg",
+    "auteur": {
+        "nom": "Eric Fourchon",
+        "url": "https://geekmag.fr"
+    },
+    "licence": "AGPL-3.0-or-later",
+    "noyau": ">=1.37 <2",
+    "contrat": 1,
+    "liens": {
+        "depot": "https://github.com/Geekmagfr/Blobora-Portal",
+        "signaler": "https://github.com/Geekmagfr/Blobora-Portal/issues"
+    },
+    "vocabulaire": {
+        "contributeur": {
+            "singulier": "parent",
+            "pluriel": "parents",
+            "un": "un parent"
+        }
+    }
+}

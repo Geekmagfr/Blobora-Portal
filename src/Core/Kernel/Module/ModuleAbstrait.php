@@ -116,6 +116,16 @@ abstract class ModuleAbstrait implements ModuleInterface
         return [];
     }
 
+    public function liensEnfants(Container $conteneur): array
+    {
+        return [];
+    }
+
+    public function anonymisationComptes(Container $conteneur): array
+    {
+        return [];
+    }
+
     public function commandes(Container $conteneur): array
     {
         return [];

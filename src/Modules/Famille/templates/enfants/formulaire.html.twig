@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ enfant ? enfant.prenom : t('famille.enfants.nouveau') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ enfant ? '/famille/enfants/' ~ enfant.id : '/famille' }}">← {{ enfant ? enfant.prenom : t('famille.enfants.titre') }}</a></p>
+<h1>{{ enfant ? t('famille.enfants.modifier', {prenom: enfant.prenom}) : t('famille.enfants.nouveau') }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+<form method="post" action="/famille/enfants{{ enfant ? '/' ~ enfant.id : '' }}" enctype="multipart/form-data" class="carte formulaire-fiche">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if enfant %}<input type="hidden" name="version" value="{{ valeurs.version }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'prenom', libelle: 'famille.enfants.prenom', valeur: valeurs.prenom ?? '', erreur: erreurs.prenom ?? null, attributs: {maxlength: 60}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'date_naissance', libelle: 'famille.enfants.naissance', aide: 'famille.enfants.naissance_aide', type: 'date', valeur: valeurs.date_naissance ?? '', erreur: erreurs.date_naissance ?? null, requis: false, attributs: {max: aujourdhui}} only %}
+    <div class="champ{{ erreurs.couleur is defined ? ' champ--erreur' : '' }}">
+        <label for="champ-couleur">{{ t('famille.enfants.couleur') }}</label>
+        <select id="champ-couleur" name="couleur" aria-describedby="champ-couleur-aide">{% for c in palette %}<option value="{{ c }}"{% if c == (valeurs.couleur ?? '') %} selected{% endif %}>{{ t('famille.palette.' ~ c|slice(1)) }}</option>{% endfor %}</select>
+        <p class="champ__aide" id="champ-couleur-aide">{{ t('famille.enfants.couleur_aide') }}</p>
+        {% if erreurs.couleur is defined %}<p class="champ__erreur">{{ t(erreurs.couleur) }}</p>{% endif %}
+    </div>
+    {% include 'composants/champ.html.twig' with {nom: 'ordre', libelle: 'famille.enfants.ordre', aide: 'famille.enfants.ordre_aide', type: 'number', valeur: valeurs.ordre ?? '0', erreur: erreurs.ordre ?? null, requis: false, attributs: {min: -999, max: 999}} only %}
+    <fieldset class="champs-groupe{{ erreurs.comptes is defined ? ' champ--erreur' : '' }}">
+        <legend>{{ t('famille.enfants.rattaches') }}</legend>
+        <p class="note">{{ t(gestionnaire ? 'famille.enfants.rattaches_aide_gestionnaire' : 'famille.enfants.rattaches_aide_parent') }}</p>
+        {% for id, c in comptes %}
+            {% set verrou = not gestionnaire and id == moi %}
+            <label class="case"><input type="checkbox" name="comptes[]" value="{{ id }}"{% if verrou or (id ~ '') in comptes_coches %} checked{% endif %}{% if verrou %} disabled{% endif %}> {{ c.nom }}{% if not c.actif %} <span class="note">({{ t('famille.enfants.compte_desactive') }})</span>{% endif %}</label>
+            {% if verrou %}<input type="hidden" name="comptes[]" value="{{ id }}">{% endif %}
+        {% endfor %}
+        {% if erreurs.comptes is defined %}<p class="champ__erreur">{{ t(erreurs.comptes) }}</p>{% endif %}
+    </fieldset>
+    <div class="champ">
+        <label for="champ-photo">{{ t('famille.enfants.photo') }}</label>
+        {% if photo %}<p><img src="/famille/enfants/{{ enfant.id }}/miniature" alt="{{ t('famille.enfants.photo_actuelle') }}" width="120" height="120"></p>{% endif %}
+        <input id="champ-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="champ-photo-aide">
+        <p class="champ__aide" id="champ-photo-aide">{{ t(photo ? 'famille.enfants.photo_remplacer' : 'famille.enfants.photo_aide', {maximum: taille_max_mo}) }}</p>
+    </div>
+    {% if enfant %}
+        <label class="case"><input type="checkbox" name="actif" value="1"{% if valeurs.actif ?? '' %} checked{% endif %}> {{ t('famille.enfants.actif') }}</label>
+        <p class="note">{{ t('famille.enfants.actif_aide') }}</p>
+    {% endif %}
+    <button type="submit" class="bouton"><span aria-hidden="true">💾</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+
+{% if enfant and photo %}
+    <form method="post" action="/famille/enfants/{{ enfant.id }}/photo/retirer">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✕</span> {{ t('famille.enfants.retirer_photo') }}</button>
+    </form>
+{% endif %}
+
+{% if enfant %}
+    <section class="carte" aria-labelledby="titre-enfant-corbeille">
+        <h2 id="titre-enfant-corbeille">{{ t('famille.enfants.retirer_titre') }}</h2>
+        {% if utilisations is empty %}
+            <p class="note">{{ t('famille.enfants.corbeille_aide') }}</p>
+            <form method="post" action="/famille/enfants/{{ enfant.id }}/corbeille">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <input type="hidden" name="version" value="{{ enfant.version }}">
+                <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('famille.enfants.mettre_corbeille') }}</button>
+            </form>
+        {% else %}
+            <p class="note">{{ t('famille.enfants.archiver_plutot') }}</p>
+            <ul>{% for u in utilisations %}<li>{{ t(u) }}</li>{% endfor %}</ul>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

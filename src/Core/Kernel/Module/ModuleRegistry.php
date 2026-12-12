@@ -619,6 +619,28 @@ final class ModuleRegistry
         return $liens;
     }
 
+    /** @return list<\Blobora\Core\Domain\Enfant\LiensEnfantsInterface> déclarations des modules actifs (ADR 0056) */
+    public function liensEnfants(Container $conteneur): array
+    {
+        $liens = [];
+        foreach ($this->actifs() as $module) {
+            array_push($liens, ...$module->liensEnfants($conteneur));
+        }
+
+        return $liens;
+    }
+
+    /** @return list<\Blobora\Core\Domain\Securite\AnonymisationCompteInterface> suites déclarées par les modules actifs */
+    public function anonymisationComptes(Container $conteneur): array
+    {
+        $suites = [];
+        foreach ($this->actifs() as $module) {
+            array_push($suites, ...$module->anonymisationComptes($conteneur));
+        }
+
+        return $suites;
+    }
+
     /** @return array<string, \Blobora\Core\Domain\Champ\CibleChampsInterface> cibles des modules actifs, par code */
     public function ciblesChamps(Container $conteneur): array
     {
@@ -663,8 +685,10 @@ final class ModuleRegistry
         foreach ($this->actifs() as $module) {
             array_push($jeux, ...$module->jeuxDemo($conteneur));
         }
+        // Les fournisseurs d'un contrat (référentiel des enfants) d'abord ; sinon l'ordre des modules.
+        $prealables = array_filter($jeux, static fn (\Blobora\Core\Domain\Demo\JeuDemoInterface $j): bool => $j instanceof \Blobora\Core\Domain\Demo\JeuDemoPrealableInterface);
 
-        return $jeux;
+        return [...array_values($prealables), ...array_values(array_diff_key($jeux, $prealables))];
     }
 
     /** @return list<\Blobora\Core\Domain\Public\PublicationInterface> publications des modules actifs */
