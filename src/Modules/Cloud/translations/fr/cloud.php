@@ -15,6 +15,16 @@ return [
         'simulateur' => 'Simulateur',
         'parametres' => 'Paramètres Cloud',
     ],
+    'parametres' => [
+        'launcher' => 'Launcher',
+        'launcher_detail' => 'Disposition, raccourcis, bibliothèque, thème, fond et widgets',
+        'vehicule' => 'Véhicule',
+        'vehicule_detail' => 'Véhicule actif et pack voiture partagé',
+        'companion' => 'Companion',
+        'companion_detail' => 'Éléments synchronisés avec l’application mobile',
+        'prevu' => 'Prévu',
+        'a_preciser' => 'À préciser',
+    ],
     'permissions' => [
         'acceder' => 'Accéder à Blobora Auto Cloud',
     ],
