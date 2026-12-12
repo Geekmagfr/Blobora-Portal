@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('cloud.navigation.parametres') }} — {{ t('cloud.module.nom') }}{% endblock %}
+
+{% block contenu %}
+<main class="cloud-page" aria-labelledby="cloud-settings-title">
+    {% include '@cloud/_sous-navigation.html.twig' %}
+    <p class="cloud-page__sur-titre">{{ t('cloud.module.nom') }}</p>
+    <h1 id="cloud-settings-title">{{ t('cloud.navigation.parametres') }}</h1>
+    <p>{{ t('cloud.ui.configuration_indisponible') }}</p>
+    <ul class="cloud-settings-list">
+        <li><strong>Launcher</strong><span>Disposition, raccourcis, bibliothèque, thème, fond et widgets</span><em>Prévu</em></li>
+        <li><strong>Véhicule</strong><span>Véhicule actif et pack voiture partagé</span><em>Prévu</em></li>
+        <li><strong>Companion</strong><span>Éléments synchronisés avec l’application mobile</span><em>À spécifier</em></li>
+    </ul>
+</main>
+<style nonce="{{ csp_nonce }}">
+    .cloud-page { max-width: 76rem; margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+    .cloud-subnav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+    .cloud-subnav a { display: inline-flex; min-height: 2.8rem; align-items: center; padding: .5rem 1rem; border: 1px solid #71869a66; border-radius: 999px; color: inherit; text-decoration: none; background: #61798b18; }
+    .cloud-settings-list { display: grid; gap: .75rem; padding: 0; list-style: none; }
+    .cloud-settings-list li { display: grid; grid-template-columns: minmax(8rem, .7fr) 2fr auto; gap: 1rem; align-items: center; padding: 1rem; border: 1px solid #71869a66; border-radius: 1rem; background: #172838; }
+    .cloud-settings-list em { color: #c5d7e4; font-style: normal; }
+    @media (max-width: 640px) { .cloud-settings-list li { grid-template-columns: 1fr; gap: .35rem; } }
+</style>
+{% endblock %}
