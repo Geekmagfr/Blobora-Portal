@@ -3,7 +3,7 @@
 {% block titre %}{{ t('cloud.module.nom') }} — {{ parent() }}{% endblock %}
 
 {% block contenu %}
-<main class="cloud-workbench" data-cloud-workbench aria-labelledby="cloud-titre">
+<main class="cloud-workbench" data-cloud-workbench data-csrf="{{ csrf.jeton }}" aria-labelledby="cloud-titre">
     <aside class="cloud-workbench__navigation">
         {% include '@cloud/_sous-navigation.html.twig' %}
     </aside>
@@ -54,13 +54,13 @@
                         <button type="button" role="tab" aria-selected="false" aria-controls="cloud-diagram" data-inspector-tab="diagram">{{ t('cloud.simulateur.diagramme') }}</button>
                     </div>
                     <section id="cloud-console" class="cloud-console" role="tabpanel" data-inspector-panel="console" aria-label="{{ t('cloud.simulateur.console') }}">
-                        <div class="cloud-console__bar"><span>{{ t('cloud.simulateur.journal_echanges') }}</span><span>JSON · v1</span></div>
-                        <ol data-local-console aria-live="off"><li><time>--:--:--</time><span>UI · {{ t('cloud.simulateur.attente_message') }}</span></li></ol>
+                        <div class="cloud-console__bar"><span>{{ t('cloud.simulateur.journal_echanges') }}</span><span>{{ t('cloud.simulateur.console_version') }}</span></div>
+                        <ol data-local-console aria-live="off"><li><time>{{ t('cloud.simulateur.attente_timestamp') }}</time><span>{{ t('cloud.simulateur.attente_message') }}</span></li></ol>
                     </section>
                     <section id="cloud-diagram" class="cloud-flow" role="tabpanel" data-inspector-panel="diagram" aria-label="{{ t('cloud.simulateur.diagramme') }}" hidden>
-                        <div class="cloud-flow__node" data-flow-node="simulator"><span>01</span><strong>{{ t('cloud.simulateur.noeud_simulateur') }}</strong><small>SIMULATED</small></div>
-                        <div class="cloud-flow__link" aria-hidden="true"><i></i><span>postMessage · JSON</span><i></i></div>
-                        <div class="cloud-flow__node" data-flow-node="launcher"><span>02</span><strong>{{ t('cloud.simulateur.noeud_launcher') }}</strong><small>{{ t('cloud.simulateur.rendu_local') }}</small></div>
+                        <div class="cloud-flow__node" data-flow-node="simulator"><span>{{ t('cloud.simulateur.etape_simulateur') }}</span><strong>{{ t('cloud.simulateur.noeud_simulateur') }}</strong><small>{{ t('cloud.simulateur.origin_simulated') }}</small></div>
+                        <div class="cloud-flow__link" aria-hidden="true"><i></i><span>{{ t('cloud.simulateur.diagramme_transport') }}</span><i></i></div>
+                        <div class="cloud-flow__node" data-flow-node="launcher"><span>{{ t('cloud.simulateur.etape_launcher') }}</span><strong>{{ t('cloud.simulateur.noeud_launcher') }}</strong><small>{{ t('cloud.simulateur.rendu_local') }}</small></div>
                         <p>{{ t('cloud.simulateur.diagramme_note') }}</p>
                     </section>
                 </div>
