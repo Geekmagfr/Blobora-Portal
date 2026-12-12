@@ -1,0 +1,122 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ j.nom }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@coffre_jouets/_styles.html.twig' %}
+<p><a href="/coffre-jouets/jouets">← {{ t('coffre_jouets.jouets.titre') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ j.nom }}</h1>
+    {% if not sorti and peut('coffre_jouets.modifier') %}<a class="bouton" href="/coffre-jouets/jouets/{{ j.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('coffre_jouets.jouets.actions.modifier') }}</a>{% endif %}
+</div>
+<p class="cj-badges">
+    {% include '@coffre_jouets/_coffre.html.twig' with {nom: j.coffre_nom, couleur: j.coffre_couleur} only %}
+    <span class="pastille pastille--{{ statut == 'en_possession' ? 'succes' : 'info' }}">{{ t('coffre_jouets.statuts.' ~ statut) }}</span>
+    {% if j.mode_acquisition %}<span class="pastille pastille--neutre">{{ t('coffre_jouets.jouets.modes.' ~ j.mode_acquisition) }}</span>{% endif %}
+</p>
+{% if j.coffre_initial_id != j.coffre_id %}<p>{{ t('coffre_jouets.jouets.offert_a', {initial: j.coffre_initial_nom, actuel: j.coffre_nom}) }}</p>{% endif %}
+{% if j.a_completer and not sorti %}
+    <p class="alerte alerte--alerte" role="status">{{ t('coffre_jouets.jouets.bandeau_a_completer') }}{% if peut('coffre_jouets.modifier') %} <a href="/coffre-jouets/jouets/{{ j.code }}/modifier">{{ t('coffre_jouets.jouets.actions.completer') }}</a>{% endif %}</p>
+{% endif %}
+{% if sorti %}
+    <div class="alerte alerte--info" role="status">
+        <p>{{ t('coffre_jouets.sortie.resume.' ~ j.sortie_type, {date: j.sortie_date}) }}{% if j.sortie_motif %} — {{ j.sortie_motif }}{% endif %}{% if destinataire and peut('coffre_jouets.sortir') %} — {{ t('coffre_jouets.sortie.destinataire', {nom: destinataire}) }}{% endif %}{% if montants and j.sortie_prix is not null %} — {{ prix.sortie_prix }}{% endif %}</p>
+        {% if j.sortie_commentaire %}<p>{{ j.sortie_commentaire }}</p>{% endif %}
+    </div>
+{% endif %}
+
+<dl class="fiche">
+    {% for champ in ['marque', 'modele', 'reference', 'annee', 'categorie', 'etat', 'occasion'] %}
+        {% if j[champ] is not null and j[champ] != '' %}<dt>{{ t('coffre_jouets.jouets.libelles.' ~ champ) }}</dt><dd>{{ j[champ] }}</dd>{% endif %}
+    {% endfor %}
+    {% if obtention %}<dt>{{ t('coffre_jouets.jouets.libelles.obtention') }}</dt><dd>{{ obtention }}</dd>{% endif %}
+    <dt>{{ t('coffre_jouets.jouets.libelles.origine') }}</dt>
+    <dd>
+        {% if j.achat_direct %}{{ t('coffre_jouets.jouets.achat_direct') }}
+        {% elseif proches is empty %}{{ t('coffre_jouets.jouets.origine_inconnue') }}
+        {% else %}
+            <ul>{% for p in proches %}<li>{{ p.nom }}{% if montants and p.part is not null %} — {{ (p.part / 100)|number_format(2, ',', ' ') }} €{% endif %}</li>{% endfor %}</ul>
+            {% if montants and j.parts_saisies %}<span class="note">{{ t('coffre_jouets.jouets.parts_saisies') }}</span>{% endif %}
+        {% endif %}
+    </dd>
+    {% if montants %}
+        {% for champ in ['prix_acquisition', 'prix_indicatif', 'valeur_actuelle'] %}
+            {% if prix[champ] %}<dt>{{ t('coffre_jouets.jouets.libelles.' ~ champ) }}</dt><dd>{{ prix[champ] }}</dd>{% endif %}
+        {% endfor %}
+        {% if ecart %}
+            <dt>{{ t('coffre_jouets.jouets.libelles.ecart') }}</dt>
+            <dd class="{{ ecart.montant >= 0 ? 'cj-economie' : 'cj-surcout' }}">{{ t(ecart.montant >= 0 ? 'coffre_jouets.jouets.economie' : 'coffre_jouets.jouets.surcout', {montant: (ecart.montant|abs / 100)|number_format(2, ',', ' ') ~ ' €', pourcentage: ecart.pourcentage is null ? '' : ' (' ~ ecart.pourcentage|abs ~ ' %)'}) }}</dd>
+        {% endif %}
+    {% endif %}
+    {% if j.notice_url %}<dt>{{ t('coffre_jouets.jouets.libelles.notice_url') }}</dt><dd><a href="{{ j.notice_url }}" target="_blank" rel="noopener noreferrer">{{ t('coffre_jouets.jouets.ouvrir_notice') }}</a></dd>{% endif %}
+    {% if j.notes %}<dt>{{ t('coffre_jouets.jouets.libelles.notes') }}</dt><dd>{{ j.notes|nl2br }}</dd>{% endif %}
+</dl>
+
+{% set gerer = not sorti and peut('coffre_jouets.modifier') %}
+{% include '@coffre_jouets/jouets/_medias.html.twig' with {j: j, nature: 'photo', medias: photos, gerer: gerer, medias_max: medias_max, taille_max_mo: taille_max_mo, csrf: csrf} only %}
+{% include '@coffre_jouets/jouets/_medias.html.twig' with {j: j, nature: 'visuel', medias: visuels, gerer: gerer, medias_max: medias_max, taille_max_mo: taille_max_mo, csrf: csrf} only %}
+{% include '@coffre_jouets/jouets/_medias.html.twig' with {j: j, nature: 'notice', medias: notices, gerer: gerer, medias_max: medias_max, taille_max_mo: taille_max_mo, csrf: csrf} only %}
+
+<section aria-labelledby="titre-actions">
+    <h2 id="titre-actions">{{ t('coffre_jouets.jouets.actions.titre') }}</h2>
+    {% if not sorti and peut('coffre_jouets.transferer') and coffres is not empty %}
+        <form method="post" action="/coffre-jouets/jouets/{{ j.code }}/transferer" class="carte">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <h3>{{ t('coffre_jouets.transfert.titre') }}</h3>
+            <div class="champ"><label for="transfert-coffre">{{ t('coffre_jouets.transfert.destination') }}</label>
+                <select id="transfert-coffre" name="coffre_id" required><option value="">{{ t('coffre_jouets.transfert.choisir') }}</option>{% for c in coffres %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}</select></div>
+            <div class="champ"><label for="transfert-commentaire">{{ t('coffre_jouets.champs.commentaire') }}</label><input id="transfert-commentaire" name="commentaire" maxlength="500"></div>
+            <button type="submit" class="bouton"><span aria-hidden="true">⇄</span> {{ t('coffre_jouets.transfert.transferer') }}</button>
+        </form>
+    {% endif %}
+    {% if peut('coffre_jouets.sortir') %}
+        {% if not sorti %}
+            <details id="sortie" class="carte">
+                <summary>{{ t('coffre_jouets.sortie.titre') }}</summary>
+                {% if prete %}<p class="note">{{ t('coffre_jouets.sortie.erreurs.prete') }}</p>{% else %}
+                <form method="post" action="/coffre-jouets/jouets/{{ j.code }}/sortir">
+                    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                    <fieldset class="cj-puces"><legend>{{ t('coffre_jouets.sortie.type') }} <span aria-hidden="true">*</span></legend>
+                        {% for type in types_sortie %}<label><input type="radio" name="type" value="{{ type }}" required> <span>{{ t('coffre_jouets.statuts.' ~ type) }}</span></label>{% endfor %}</fieldset>
+                    <div class="champ"><label for="sortie-date">{{ t('coffre_jouets.sortie.date') }}</label><input id="sortie-date" name="date" type="date" value="{{ aujourdhui }}" max="{{ aujourdhui }}"></div>
+                    <div class="champ"><label for="sortie-motif">{{ t('coffre_jouets.sortie.motif') }}</label><select id="sortie-motif" name="motif_id"><option value="">{{ t('coffre_jouets.jouets.non_renseigne') }}</option>{% for m in motifs %}<option value="{{ m.id }}">{{ m.libelle }}</option>{% endfor %}</select></div>
+                    <div class="champ"><label for="sortie-tiers">{{ t('coffre_jouets.sortie.tiers') }}</label><select id="sortie-tiers" name="tiers_id"><option value="">{{ t('coffre_jouets.jouets.non_renseigne') }}</option>{% for x in tiers %}<option value="{{ x.valeur }}">{{ x.libelle }}</option>{% endfor %}</select></div>
+                    {% if montants %}<div class="champ"><label for="sortie-prix">{{ t('coffre_jouets.sortie.prix_vente') }}</label><input id="sortie-prix" name="prix_vente" inputmode="decimal" maxlength="14" aria-describedby="sortie-prix-aide"><p class="champ__aide" id="sortie-prix-aide">{{ t('coffre_jouets.sortie.aide_prix') }}</p></div>{% endif %}
+                    <div class="champ"><label for="sortie-commentaire">{{ t('coffre_jouets.champs.commentaire') }}</label><input id="sortie-commentaire" name="commentaire" maxlength="500"></div>
+                    <button type="submit" class="bouton"><span aria-hidden="true">📦</span> {{ t('coffre_jouets.sortie.valider') }}</button>
+                </form>
+                {% endif %}
+            </details>
+        {% else %}
+            <form method="post" action="/coffre-jouets/jouets/{{ j.code }}/annuler-sortie" class="carte">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <h3>{{ t('coffre_jouets.sortie.annuler') }}</h3>
+                <div class="champ"><label for="annulation-motif">{{ t('coffre_jouets.sortie.motif_annulation') }} <span aria-hidden="true">*</span></label><input id="annulation-motif" name="motif" required maxlength="500"></div>
+                <button type="submit" class="bouton"><span aria-hidden="true">↩</span> {{ t('coffre_jouets.sortie.annuler') }}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+    {% if peut('coffre_jouets.corbeille') and not prete %}
+        <form method="post" action="/coffre-jouets/jouets/{{ j.code }}/corbeille">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('coffre_jouets.jouets.actions.corbeille') }}</button>
+        </form>
+    {% endif %}
+</section>
+
+<section aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('coffre_jouets.historique.titre') }}</h2>
+    {% if mouvements is not empty %}
+        <ul>
+            {% for m in mouvements %}
+                <li><time datetime="{{ m.date }}">{{ m.date }}</time> — {{ t('coffre_jouets.historique.' ~ m.type, {avant: m.coffre_avant ?? '', apres: m.coffre_apres ?? ''}) }}{% if m.commentaire %} — {{ m.commentaire }}{% endif %}{% if m.auteur %} <span class="note">({{ m.auteur }})</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if peut('core.journal.consulter') %}
+        <details><summary>{{ t('coffre_jouets.historique.journal') }}</summary>
+            {% include 'journal/_evenements.html.twig' with {evenements: evenements} only %}
+        </details>
+    {% endif %}
+</section>
+{% endblock %}

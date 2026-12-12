@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('coffre_jouets.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@coffre_jouets/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('coffre_jouets.espace.libelle') }}</h1>
+    {% if peut('coffre_jouets.creer') %}<a class="bouton" href="/coffre-jouets/jouets/nouveau"><span aria-hidden="true">＋</span> {{ t('coffre_jouets.jouets.nouveau') }}</a>{% endif %}
+</div>
+{% if not famille %}
+    <p class="alerte alerte--info">{{ t('coffre_jouets.accueil.sans_famille') }}{% if peut('core.module.gerer') %} <a href="/admin/modules">{{ t('coffre_jouets.accueil.activer_famille') }}</a>{% endif %}</p>
+{% endif %}
+{% if a_completer > 0 and peut('coffre_jouets.modifier') %}
+    <p class="alerte alerte--alerte"><a href="/coffre-jouets/jouets?a_completer=1">{{ t('coffre_jouets.a_faire.a_completer', {nombre: a_completer}) }}</a></p>
+{% endif %}
+
+<section aria-labelledby="titre-coffres">
+    <h2 id="titre-coffres">{{ t('coffre_jouets.accueil.coffres') }}</h2>
+    <ul class="cartes-liens">
+        {% for c in coffres %}
+            <li><a href="/coffre-jouets/jouets?coffre[]={{ c.id }}">{% include '@coffre_jouets/_coffre.html.twig' with {nom: c.nom, couleur: c.couleur} only %} <span class="note">{{ t('coffre_jouets.accueil.nombre', {nombre: c.nb_jouets}) }}</span></a></li>
+        {% endfor %}
+    </ul>
+    {% if peut('coffre_jouets.gerer') %}<p><a href="/admin/coffre-jouets">{{ t('coffre_jouets.accueil.gerer_coffres') }}</a></p>{% endif %}
+</section>
+
+<section aria-labelledby="titre-statuts">
+    <h2 id="titre-statuts">{{ t('coffre_jouets.accueil.statuts') }}</h2>
+    <ul>
+        {% for s in ['en_possession', 'prete', 'donne', 'vendu', 'archive'] %}
+            <li>{{ t('coffre_jouets.statuts.' ~ s) }} : {{ statuts[s] ?? 0 }}</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section aria-labelledby="titre-recents">
+    <h2 id="titre-recents">{{ t('coffre_jouets.accueil.recents') }}</h2>
+    {% if recents is empty %}
+        <p class="note">{{ t('coffre_jouets.jouets.aucun') }}</p>
+    {% else %}
+        <ul class="cj-grille">
+            {% for j in recents %}{% include '@coffre_jouets/jouets/_carte.html.twig' with {j: j, miniatures: miniatures, montants: false, case: false} only %}{% endfor %}
+        </ul>
+        <p><a href="/coffre-jouets/jouets">{{ t('coffre_jouets.accueil.tous') }}</a></p>
+    {% endif %}
+</section>
+{% endblock %}

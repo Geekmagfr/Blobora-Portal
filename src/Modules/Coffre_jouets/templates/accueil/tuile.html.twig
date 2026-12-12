@@ -1,0 +1,12 @@
+{% if donnees.coffres is empty %}
+    <p class="note">{{ t('coffre_jouets.tuile.aucun') }}</p>
+{% else %}
+    <ul class="widget-liste">
+        {% for c in donnees.coffres %}<li><a href="/coffre-jouets/jouets?coffre[]={{ c.id }}">{% include '@coffre_jouets/_coffre.html.twig' with {nom: c.nom, couleur: c.couleur} only %}</a> <span class="note">{{ t('coffre_jouets.accueil.nombre', {nombre: c.nombre}) }}</span></li>{% endfor %}
+    </ul>
+    {% if donnees.recents is not empty %}
+        <p class="note">{{ t('coffre_jouets.tuile.recents') }}</p>
+        <ul class="widget-liste">{% for j in donnees.recents %}<li><a href="/coffre-jouets/jouets/{{ j.code }}">{{ j.nom }}</a> <span class="note">{{ j.coffre }}</span></li>{% endfor %}</ul>
+    {% endif %}
+{% endif %}
+{% if peut('coffre_jouets.creer') %}<p><a class="bouton bouton--secondaire" href="/coffre-jouets/jouets/nouveau"><span aria-hidden="true">＋</span> {{ t('coffre_jouets.actions_rapides.jouet') }}</a></p>{% endif %}
