@@ -283,6 +283,7 @@
     document.querySelectorAll('[data-layout-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layoutChoice === body.dataset.layout)));
     document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === (body.classList.contains('theme-light') ? 'light' : 'dark'))));
     document.querySelectorAll('[data-layout-choice]').forEach(button => button.addEventListener('click', () => {
+      body.dataset.layout = button.dataset.layoutChoice;
       body.classList.remove('layout-apps', 'compact');
       if (button.dataset.layoutChoice === 'apps') body.classList.add('layout-apps');
       if (button.dataset.layoutChoice === 'compact') body.classList.add('compact');
