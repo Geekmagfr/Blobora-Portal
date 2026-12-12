@@ -25,6 +25,16 @@ final class CloudController
         return $this->vues->reponse('@cloud/accueil.html.twig', [], $requete);
     }
 
+    public function modeAutoradio(Request $requete): Response
+    {
+        return $this->vues->reponse('@cloud/mode-autoradio.html.twig', [], $requete);
+    }
+
+    public function parametres(Request $requete): Response
+    {
+        return $this->vues->reponse('@cloud/parametres.html.twig', [], $requete);
+    }
+
     public function controle(Request $requete, string $sessionId): Response
     {
         return $this->pageSimulateur($requete, $sessionId, 'controle');
