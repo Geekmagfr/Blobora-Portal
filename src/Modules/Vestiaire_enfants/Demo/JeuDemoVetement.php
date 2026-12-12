@@ -6,6 +6,9 @@ namespace Blobora\Modules\Vestiaire_enfants\Demo;
 
 use Blobora\Core\Domain\Demo\ContexteDemo;
 use Blobora\Core\Domain\Demo\JeuDemoInterface;
+use Blobora\Core\Domain\Enfant\EnfantAImporter;
+use Blobora\Core\Domain\Enfant\EnfantsInterface;
+use Blobora\Core\Domain\Enfant\ImportEnfantsInterface;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
@@ -16,15 +19,16 @@ use Blobora\Modules\Vestiaire_enfants\Infrastructure\ValeurDepot;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\VetementDepot;
 use Blobora\Modules\Vestiaire_enfants\Service\Foyers;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionDemandes;
-use Blobora\Modules\Vestiaire_enfants\Service\GestionEnfants;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionListes;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionPrets;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionRegroupements;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionVetements;
+use Blobora\Modules\Vestiaire_enfants\Service\PorteeEnfants;
+use Blobora\Modules\Vestiaire_enfants\Service\RepriseEnfants;
 
 /**
  * Démonstration de la garde-robe (Garde-Robe, phase 9 : SPECIFICATION §22) : trois
- * foyers (les comptes de démonstration), trois enfants, les listes, douze vêtements
+ * foyers (les comptes de démonstration), trois enfants (ceux de Famille, VDE-03), les listes, douze vêtements
  * illustrés, des prêts en cours (dont un en retard et un retour signalé) et rendus,
  * une perte, un archivage, deux ensembles, deux lots, un vêtement à la corbeille et
  * une demande. Tout passe par les services du module, au nom des comptes de démo.
@@ -68,7 +72,10 @@ final class JeuDemoVetement implements JeuDemoInterface
     public function __construct(
         private readonly Foyers $foyers,
         private readonly GestionListes $listes,
-        private readonly GestionEnfants $gestionEnfants,
+        private readonly EnfantsInterface $referentiel,
+        private readonly ImportEnfantsInterface $import,
+        private readonly RepriseEnfants $reprise,
+        private readonly PorteeEnfants $portee,
         private readonly GestionVetements $gestionVetements,
         private readonly GestionPrets $prets,
         private readonly GestionRegroupements $regroupements,
@@ -91,6 +98,9 @@ final class JeuDemoVetement implements JeuDemoInterface
             $this->foyers->inscrire($compte->id, ['#1d4b7a', '#be185d', '#2f6f5e'][$n], $gestionnaire);
         }
         $this->creerListes($gestionnaire);
+        // Base sans données réelles : la reprise (sans ancien enfant) bascule aussitôt sur Famille.
+        $this->reprise->reprendre(null);
+        $this->portee->fixer($gestionnaire);
         $this->creerEnfants($c, $gestionnaire, $parent, $admin);
         $this->creerVetements($foyers);
         $this->creerRegroupements($parent, $gestionnaire);
@@ -106,7 +116,6 @@ final class JeuDemoVetement implements JeuDemoInterface
         $reelles = [];
         foreach ([
             'vestiaire_enfants.demo.reelles.vetements' => 'vestiaire_enfants_vetements',
-            'vestiaire_enfants.demo.reelles.enfants' => 'vestiaire_enfants_enfants',
             'vestiaire_enfants.demo.reelles.valeurs' => 'vestiaire_enfants_valeurs',
             'vestiaire_enfants.demo.reelles.regroupements' => 'vestiaire_enfants_regroupements',
         ] as $cle => $table) {
@@ -135,11 +144,10 @@ final class JeuDemoVetement implements JeuDemoInterface
     {
         $requetes = [
             // Fiches réelles qui pointent vers une fiche de démo.
-            'vestiaire_enfants.demo.liens.vetements' => 'SELECT COUNT(*) FROM vestiaire_enfants_vetements v LEFT JOIN vestiaire_enfants_enfants e ON e.id = v.enfant_id
+            'vestiaire_enfants.demo.liens.vetements' => 'SELECT COUNT(*) FROM vestiaire_enfants_vetements v
                 LEFT JOIN vestiaire_enfants_foyers fp ON fp.utilisateur_id = v.proprietaire_id LEFT JOIN vestiaire_enfants_foyers fl ON fl.utilisateur_id = v.localisation_id
-                WHERE v.is_demo = 0 AND (e.is_demo = 1 OR fp.is_demo = 1 OR fl.is_demo = 1
+                WHERE v.is_demo = 0 AND (fp.is_demo = 1 OR fl.is_demo = 1
                     OR EXISTS (SELECT 1 FROM vestiaire_enfants_valeurs x WHERE x.is_demo = 1 AND x.id IN (v.categorie_id, v.taille_id, v.age_id, v.marque_id, v.couleur_id, v.etat_id)))',
-            'vestiaire_enfants.demo.liens.enfants' => 'SELECT COUNT(*) FROM vestiaire_enfants_enfants_foyers x JOIN vestiaire_enfants_enfants e ON e.id = x.enfant_id JOIN vestiaire_enfants_foyers f ON f.utilisateur_id = x.utilisateur_id WHERE e.is_demo <> f.is_demo AND e.is_demo = 0',
             'vestiaire_enfants.demo.liens.prets' => 'SELECT COUNT(*) FROM vestiaire_enfants_prets p JOIN vestiaire_enfants_vetements v ON v.id = p.vetement_id WHERE p.is_demo <> v.is_demo',
             'vestiaire_enfants.demo.liens.regroupements' => 'SELECT COUNT(*) FROM vestiaire_enfants_regroupements_vetements x JOIN vestiaire_enfants_regroupements g ON g.id = x.regroupement_id JOIN vestiaire_enfants_vetements v ON v.id = x.vetement_id WHERE g.is_demo <> v.is_demo',
             'vestiaire_enfants.demo.liens.demandes' => 'SELECT COUNT(*) FROM vestiaire_enfants_demandes_vetements x JOIN vestiaire_enfants_demandes d ON d.id = x.demande_id JOIN vestiaire_enfants_vetements v ON v.id = x.vetement_id WHERE d.is_demo <> v.is_demo',
@@ -164,9 +172,6 @@ final class JeuDemoVetement implements JeuDemoInterface
             'DELETE FROM vestiaire_enfants_prets WHERE is_demo = 1',
             'DELETE FROM vestiaire_enfants_mouvements WHERE is_demo = 1',
             'DELETE FROM vestiaire_enfants_vetements WHERE is_demo = 1',
-            'DELETE x FROM vestiaire_enfants_enfants_foyers x JOIN vestiaire_enfants_enfants e ON e.id = x.enfant_id WHERE e.is_demo = 1',
-            'DELETE x FROM vestiaire_enfants_enfants_foyers x JOIN vestiaire_enfants_foyers f ON f.utilisateur_id = x.utilisateur_id WHERE f.is_demo = 1',
-            'DELETE FROM vestiaire_enfants_enfants WHERE is_demo = 1',
             'DELETE FROM vestiaire_enfants_valeurs WHERE is_demo = 1',
             'DELETE FROM vestiaire_enfants_foyers WHERE is_demo = 1',
         ] as $sql) {
@@ -192,17 +197,25 @@ final class JeuDemoVetement implements JeuDemoInterface
         $this->connexion->pdo()->exec('UPDATE vestiaire_enfants_valeurs SET is_demo = 1');
     }
 
+    /**
+     * Enfants de la démonstration de Famille (Léa, Tom, chargés avant) ; Jade, propre au
+     * vestiaire, est créée dans Famille par le contrat d'import (VDE-03, §3.6).
+     */
     private function creerEnfants(ContexteDemo $c, Utilisateur $gestionnaire, Utilisateur $parent, Utilisateur $admin): void
     {
-        foreach (['lea' => ['Léa', '-6 years -2 months', [$parent->id, $gestionnaire->id]], 'tom' => ['Tom', '-3 years -5 months', [$parent->id, $gestionnaire->id]],
-            'jade' => ['Jade', '-10 months', [$gestionnaire->id, $admin->id]]] as $cle => [$prenom, $age, $foyers]) {
-            $erreurs = $this->gestionEnfants->enregistrer(null, ['prenom' => $prenom, 'date_naissance' => $c->jour($age), 'foyers' => array_map('strval', $foyers)], $gestionnaire);
-            if ([] !== $erreurs) {
-                throw new \LogicException('Enfant de démo refusé : '.json_encode($erreurs));
+        foreach ($this->referentiel->visibles($gestionnaire) as $enfant) {
+            $cle = ['Léa' => 'lea', 'Tom' => 'tom'][$enfant->prenom] ?? null;
+            if (null !== $cle) {
+                $this->enfants[$cle] = $enfant->id;
             }
-            $this->enfants[$cle] = (int) $this->connexion->pdo()->query('SELECT MAX(id) FROM vestiaire_enfants_enfants')->fetchColumn();
         }
-        $this->connexion->pdo()->exec('UPDATE vestiaire_enfants_enfants SET is_demo = 1 WHERE id IN ('.implode(', ', $this->enfants).')');
+        $this->enfants['jade'] = $this->import->creer(new EnfantAImporter('Jade', $c->jour('-10 months'), null, true, null, true, [$gestionnaire->id, $admin->id]), $gestionnaire);
+        foreach (['lea', 'tom'] as $cle) {
+            if (!isset($this->enfants[$cle])) {
+                throw new \LogicException('Enfant de démo de Famille introuvable : '.$cle);
+            }
+        }
+        $this->portee->fixer($gestionnaire);
     }
 
     /** @param array<string, Utilisateur> $foyers */

@@ -11,12 +11,13 @@ use Blobora\Core\Kernel\Module\ModuleAbstrait;
 use Blobora\Modules\Vestiaire_enfants\Accueil\AFaireVestiaire;
 use Blobora\Modules\Vestiaire_enfants\Accueil\RechercheVestiaire;
 use Blobora\Modules\Vestiaire_enfants\Accueil\TuileVestiaire;
+use Blobora\Modules\Vestiaire_enfants\Console\ReprendreEnfants;
 use Blobora\Modules\Vestiaire_enfants\Demo\JeuDemoVetement;
 use Blobora\Modules\Vestiaire_enfants\Domain\CodePublic;
 use Blobora\Modules\Vestiaire_enfants\Http\AccueilController;
 use Blobora\Modules\Vestiaire_enfants\Http\ApiController;
 use Blobora\Modules\Vestiaire_enfants\Http\DemandesController;
-use Blobora\Modules\Vestiaire_enfants\Http\EnfantsController;
+use Blobora\Modules\Vestiaire_enfants\Http\Middleware\PorteeEnfantsMiddleware;
 use Blobora\Modules\Vestiaire_enfants\Http\PartageController;
 use Blobora\Modules\Vestiaire_enfants\Http\PretsController;
 use Blobora\Modules\Vestiaire_enfants\Http\PublicController;
@@ -24,9 +25,10 @@ use Blobora\Modules\Vestiaire_enfants\Http\ReglagesController;
 use Blobora\Modules\Vestiaire_enfants\Http\RegroupementsController;
 use Blobora\Modules\Vestiaire_enfants\Http\VetementsController;
 use Blobora\Modules\Vestiaire_enfants\Service\CataloguePublic;
-use Blobora\Modules\Vestiaire_enfants\Service\CorbeilleEnfants;
 use Blobora\Modules\Vestiaire_enfants\Service\CorbeilleVetements;
+use Blobora\Modules\Vestiaire_enfants\Service\LiensEnfantsVestiaire;
 use Blobora\Modules\Vestiaire_enfants\Taches\RappelsPrets;
+use Blobora\Modules\Vestiaire_enfants\Taches\RepriseEnfantsTache;
 
 /**
  * Module Vestiaire des enfants — « Blobora: Vestiaire des enfants » (modules/vestiaire_enfants/SPECIFICATION.md) :
@@ -61,7 +63,6 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'vestiaire_enfants.navigation.demandes', 'route' => 'vestiaire_enfants.demandes', 'permission' => Permissions::DEMANDER, 'ordre' => 27],
             ['libelle' => 'vestiaire_enfants.navigation.ensembles', 'route' => 'vestiaire_enfants.ensembles', 'permission' => Permissions::CONSULTER, 'ordre' => 28],
             ['libelle' => 'vestiaire_enfants.navigation.lots', 'route' => 'vestiaire_enfants.lots', 'permission' => Permissions::CONSULTER, 'ordre' => 29],
-            ['libelle' => 'vestiaire_enfants.navigation.enfants', 'route' => 'vestiaire_enfants.enfants', 'permission' => Permissions::ENFANTS, 'ordre' => 30],
             ['libelle' => 'vestiaire_enfants.navigation.reglages_espace', 'route' => 'vestiaire_enfants.reglages', 'permission' => Permissions::GERER, 'ordre' => 31],
             ['libelle' => 'vestiaire_enfants.navigation.reglages', 'route' => 'vestiaire_enfants.reglages', 'permission' => Permissions::GERER, 'ordre' => 25,
                 'section' => 'administration', 'resume' => 'vestiaire_enfants.navigation.reglages_resume', 'prefixe' => '/admin/vestiaire-enfants'],
@@ -93,12 +94,22 @@ final class Module extends ModuleAbstrait
 
     public function taches(Container $conteneur): array
     {
-        return [$conteneur->get(RappelsPrets::class)];
+        return [$conteneur->get(RappelsPrets::class), $conteneur->get(RepriseEnfantsTache::class)];
+    }
+
+    public function commandes(Container $conteneur): array
+    {
+        return [$conteneur->get(ReprendreEnfants::class)];
+    }
+
+    public function liensEnfants(Container $conteneur): array
+    {
+        return [$conteneur->get(LiensEnfantsVestiaire::class)];
     }
 
     public function corbeilles(Container $conteneur): array
     {
-        return [$conteneur->get(CorbeilleVetements::class), $conteneur->get(CorbeilleEnfants::class)];
+        return [$conteneur->get(CorbeilleVetements::class)];
     }
 
     public function jeuxDemo(Container $conteneur): array
@@ -114,13 +125,14 @@ final class Module extends ModuleAbstrait
     public function routes(RouteCollection $routes): void
     {
         $code = '{code:'.CodePublic::MOTIF.'}';
-        $voir = ['permission' => Permissions::CONSULTER];
-        $creer = ['permission' => Permissions::CREER];
-        $modifier = ['permission' => Permissions::MODIFIER];
-        $preter = ['permission' => Permissions::PRETER];
-        $demander = ['permission' => Permissions::DEMANDER];
-        $gerer = ['permission' => Permissions::GERER];
-        $enfants = ['permission' => Permissions::ENFANTS];
+        // Portée des enfants (VDE-03) : chaque lecture de vêtement suit les enfants que le compte voit.
+        $portee = ['middlewares' => [PorteeEnfantsMiddleware::class]];
+        $voir = ['permission' => Permissions::CONSULTER] + $portee;
+        $creer = ['permission' => Permissions::CREER] + $portee;
+        $modifier = ['permission' => Permissions::MODIFIER] + $portee;
+        $preter = ['permission' => Permissions::PRETER] + $portee;
+        $demander = ['permission' => Permissions::DEMANDER] + $portee;
+        $gerer = ['permission' => Permissions::GERER] + $portee;
 
         $routes->get('/vestiaire-enfants', [AccueilController::class, 'page'], ['nom' => 'vestiaire_enfants.accueil'] + $voir);
 
@@ -134,11 +146,11 @@ final class Module extends ModuleAbstrait
         $routes->get($vetement.'/modifier', [VetementsController::class, 'edition'], ['nom' => 'vestiaire_enfants.vetements.edition'] + $modifier);
         $routes->post($vetement, [VetementsController::class, 'enregistrer'], ['nom' => 'vestiaire_enfants.vetements.enregistrer'] + $modifier);
         $routes->post($vetement.'/photo/retirer', [VetementsController::class, 'retirerPhoto'], ['nom' => 'vestiaire_enfants.vetements.photo_retirer'] + $modifier);
-        $routes->post($vetement.'/perdu', [VetementsController::class, 'perdu'], ['nom' => 'vestiaire_enfants.vetements.perdu', 'permission' => Permissions::PERTE]);
-        $routes->post($vetement.'/retrouve', [VetementsController::class, 'retrouve'], ['nom' => 'vestiaire_enfants.vetements.retrouve', 'permission' => Permissions::PERTE]);
-        $routes->post($vetement.'/archiver', [VetementsController::class, 'archiver'], ['nom' => 'vestiaire_enfants.vetements.archiver', 'permission' => Permissions::ARCHIVER]);
-        $routes->post($vetement.'/desarchiver', [VetementsController::class, 'desarchiver'], ['nom' => 'vestiaire_enfants.vetements.desarchiver', 'permission' => Permissions::ARCHIVER]);
-        $routes->post($vetement.'/corbeille', [VetementsController::class, 'corbeille'], ['nom' => 'vestiaire_enfants.vetements.corbeille', 'permission' => Permissions::CORBEILLE]);
+        $routes->post($vetement.'/perdu', [VetementsController::class, 'perdu'], ['nom' => 'vestiaire_enfants.vetements.perdu', 'permission' => Permissions::PERTE] + $portee);
+        $routes->post($vetement.'/retrouve', [VetementsController::class, 'retrouve'], ['nom' => 'vestiaire_enfants.vetements.retrouve', 'permission' => Permissions::PERTE] + $portee);
+        $routes->post($vetement.'/archiver', [VetementsController::class, 'archiver'], ['nom' => 'vestiaire_enfants.vetements.archiver', 'permission' => Permissions::ARCHIVER] + $portee);
+        $routes->post($vetement.'/desarchiver', [VetementsController::class, 'desarchiver'], ['nom' => 'vestiaire_enfants.vetements.desarchiver', 'permission' => Permissions::ARCHIVER] + $portee);
+        $routes->post($vetement.'/corbeille', [VetementsController::class, 'corbeille'], ['nom' => 'vestiaire_enfants.vetements.corbeille', 'permission' => Permissions::CORBEILLE] + $portee);
         $routes->get($vetement.'/etiquette', [PartageController::class, 'etiquetteVetement'], ['nom' => 'vestiaire_enfants.vetements.etiquette'] + $voir);
 
         // Prêts.
@@ -174,14 +186,14 @@ final class Module extends ModuleAbstrait
             $routes->get($fiche.'/modifier', [RegroupementsController::class, 'edition'], ['nom' => 'vestiaire_enfants.'.$pluriel.'.edition'] + $modifier);
             $routes->post($fiche, [RegroupementsController::class, 'enregistrer'], ['nom' => 'vestiaire_enfants.'.$pluriel.'.enregistrer'] + $modifier);
             $routes->post($fiche.'/retirer', [RegroupementsController::class, 'retirer'], ['nom' => 'vestiaire_enfants.'.$pluriel.'.retirer'] + $modifier);
-            $routes->post($fiche.'/archiver', [RegroupementsController::class, 'archiver'], ['nom' => 'vestiaire_enfants.'.$pluriel.'.archiver', 'permission' => Permissions::ARCHIVER]);
-            $routes->post($fiche.'/desarchiver', [RegroupementsController::class, 'desarchiver'], ['nom' => 'vestiaire_enfants.'.$pluriel.'.desarchiver', 'permission' => Permissions::ARCHIVER]);
+            $routes->post($fiche.'/archiver', [RegroupementsController::class, 'archiver'], ['nom' => 'vestiaire_enfants.'.$pluriel.'.archiver', 'permission' => Permissions::ARCHIVER] + $portee);
+            $routes->post($fiche.'/desarchiver', [RegroupementsController::class, 'desarchiver'], ['nom' => 'vestiaire_enfants.'.$pluriel.'.desarchiver', 'permission' => Permissions::ARCHIVER] + $portee);
             $routes->get($fiche.'/etiquette', [PartageController::class, 'etiquetteRegroupement'], ['nom' => 'vestiaire_enfants.'.$pluriel.'.etiquette'] + $voir);
         }
         $routes->post('/vestiaire-enfants/lots/'.$code.'/deplacer', [RegroupementsController::class, 'deplacer'], ['nom' => 'vestiaire_enfants.lots.deplacer'] + $modifier);
 
         // Liens courts (QR codes) : la page décide selon la connexion et la consultation publique.
-        $court = ['public' => true];
+        $court = ['public' => true] + $portee;
         $routes->get('/ve/v/'.$code, [PartageController::class, 'courtVetement'], ['nom' => 'vestiaire_enfants.court.vetement'] + $court);
         $routes->get('/ve/e/'.$code, [PartageController::class, 'courtEnsemble'], ['nom' => 'vestiaire_enfants.court.ensemble'] + $court);
         $routes->get('/ve/l/'.$code, [PartageController::class, 'courtLot'], ['nom' => 'vestiaire_enfants.court.lot'] + $court);
@@ -203,21 +215,18 @@ final class Module extends ModuleAbstrait
         $routes->get('/api/v1/vestiaire-enfants/{type:ensembles|lots}', [ApiController::class, 'regroupements'], ['nom' => 'vestiaire_enfants.api.regroupements'] + $voir);
         $routes->get('/api/v1/vestiaire-enfants/{type:ensembles|lots}/'.$code, [ApiController::class, 'regroupement'], ['nom' => 'vestiaire_enfants.api.regroupement'] + $voir);
 
-        // Enfants : un parent gère ceux de son foyer, un gestionnaire tous (phase 56).
-        $routes->get('/vestiaire-enfants/enfants', [EnfantsController::class, 'liste'], ['nom' => 'vestiaire_enfants.enfants'] + $enfants);
-        $routes->get('/vestiaire-enfants/enfants/nouveau', [EnfantsController::class, 'nouveau'], ['nom' => 'vestiaire_enfants.enfants.nouveau'] + $enfants);
-        $routes->post('/vestiaire-enfants/enfants', [EnfantsController::class, 'creer'], ['nom' => 'vestiaire_enfants.enfants.creer'] + $enfants);
-        $routes->get('/vestiaire-enfants/enfants/{id:\d+}', [EnfantsController::class, 'fiche'], ['nom' => 'vestiaire_enfants.enfants.fiche'] + $enfants);
-        $routes->post('/vestiaire-enfants/enfants/{id:\d+}', [EnfantsController::class, 'enregistrer'], ['nom' => 'vestiaire_enfants.enfants.enregistrer'] + $enfants);
-        $routes->post('/vestiaire-enfants/enfants/{id:\d+}/corbeille', [EnfantsController::class, 'corbeille'], ['nom' => 'vestiaire_enfants.enfants.corbeille'] + $enfants);
+        // Les enfants se gèrent désormais dans Famille (VDE-03) : les anciennes adresses y mènent.
+        $routes->get('/vestiaire-enfants/enfants', [ReglagesController::class, 'versFamille'], ['nom' => 'vestiaire_enfants.enfants'] + $voir);
+        $routes->get('/vestiaire-enfants/enfants/{suite:.+}', [ReglagesController::class, 'versFamille'], ['nom' => 'vestiaire_enfants.enfants.ancien'] + $voir);
 
-        // Réglages : foyers et listes (les enfants sont dans l'espace du module).
+        // Réglages : foyers, listes et reprise des enfants dans Famille.
         $routes->get('/admin/vestiaire-enfants', [ReglagesController::class, 'page'], ['nom' => 'vestiaire_enfants.reglages'] + $gerer);
         $routes->post('/admin/vestiaire-enfants/foyers', [ReglagesController::class, 'inscrireFoyer'], ['nom' => 'vestiaire_enfants.reglages.foyers.inscrire'] + $gerer);
         $routes->post('/admin/vestiaire-enfants/foyers/{id:\d+}', [ReglagesController::class, 'modifierFoyer'], ['nom' => 'vestiaire_enfants.reglages.foyers.modifier'] + $gerer);
         $routes->get('/admin/vestiaire-enfants/listes/{liste:categorie|taille|age|marque|couleur|etat}', [ReglagesController::class, 'liste'], ['nom' => 'vestiaire_enfants.reglages.liste'] + $gerer);
         $routes->post('/admin/vestiaire-enfants/listes/{liste:categorie|taille|age|marque|couleur|etat}', [ReglagesController::class, 'ajouterValeurs'], ['nom' => 'vestiaire_enfants.reglages.liste.ajouter'] + $gerer);
         $routes->post('/admin/vestiaire-enfants/valeurs/{id:\d+}', [ReglagesController::class, 'modifierValeur'], ['nom' => 'vestiaire_enfants.reglages.valeur.modifier'] + $gerer);
+        $routes->post('/admin/vestiaire-enfants/reprise', [ReglagesController::class, 'relancerReprise'], ['nom' => 'vestiaire_enfants.reglages.reprise'] + $gerer);
         foreach (['monter', 'descendre', 'supprimer'] as $action) {
             $routes->post('/admin/vestiaire-enfants/valeurs/{id:\d+}/'.$action, [ReglagesController::class, $action.'Valeur'], ['nom' => 'vestiaire_enfants.reglages.valeur.'.$action] + $gerer);
         }

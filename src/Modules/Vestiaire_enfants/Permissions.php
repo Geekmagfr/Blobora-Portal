@@ -30,23 +30,20 @@ final class Permissions
     /** Mettre à la corbeille (restaurer et supprimer : corbeille du noyau, gestionnaires). */
     public const CORBEILLE = 'vestiaire_enfants.corbeille';
 
-    /** Ajouter, modifier, archiver ou mettre à la corbeille les enfants de son foyer (phase 56). */
-    public const ENFANTS = 'vestiaire_enfants.enfants';
-
     /** Demander des vêtements (si le compte est un foyer). */
     public const DEMANDER = 'vestiaire_enfants.demander';
 
     /** Valider tout retour, répondre à toute demande ou l'annuler, voir toutes les demandes. */
     public const SUPERVISER = 'vestiaire_enfants.superviser';
 
-    /** Foyers, listes, et tous les enfants (pas seulement ceux de son foyer). */
+    /** Foyers, listes et reprise des enfants dans Famille (les enfants se gèrent dans Famille depuis VDE-03). */
     public const GERER = 'vestiaire_enfants.gerer';
 
     /** @return array<string, string> */
     public static function toutes(): array
     {
         $libelles = [];
-        foreach ([self::CONSULTER, self::CREER, self::MODIFIER, self::PRETER, self::PERTE, self::ARCHIVER, self::CORBEILLE, self::ENFANTS, self::DEMANDER, self::SUPERVISER, self::GERER] as $p) {
+        foreach ([self::CONSULTER, self::CREER, self::MODIFIER, self::PRETER, self::PERTE, self::ARCHIVER, self::CORBEILLE, self::DEMANDER, self::SUPERVISER, self::GERER] as $p) {
             $libelles[$p] = 'vestiaire_enfants.permissions.'.substr($p, \strlen('vestiaire_enfants.'));
         }
 
@@ -58,7 +55,7 @@ final class Permissions
     {
         return [
             Role::Lecteur->value => [self::CONSULTER],
-            Role::Contributeur->value => [self::CREER, self::MODIFIER, self::PRETER, self::PERTE, self::ARCHIVER, self::CORBEILLE, self::ENFANTS, self::DEMANDER],
+            Role::Contributeur->value => [self::CREER, self::MODIFIER, self::PRETER, self::PERTE, self::ARCHIVER, self::CORBEILLE, self::DEMANDER],
             Role::Gestionnaire->value => [self::SUPERVISER, self::GERER],
         ];
     }

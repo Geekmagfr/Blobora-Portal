@@ -7,13 +7,13 @@
 <h1>{{ v ? t('vestiaire_enfants.vetements.modifier', {titre: titre}) : t('vestiaire_enfants.vetements.nouveau') }}</h1>
 {% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
 {% if enfants is empty or listes.categorie is empty %}
-    <p class="alerte alerte--alerte">{{ t('vestiaire_enfants.vetements.prerequis') }}{% if peut('vestiaire_enfants.enfants') %} <a href="/vestiaire-enfants/enfants">{{ t('vestiaire_enfants.navigation.enfants') }}</a>{% endif %}{% if peut('vestiaire_enfants.gerer') %} · <a href="/admin/vestiaire-enfants">{{ t('vestiaire_enfants.navigation.reglages') }}</a>{% endif %}</p>
+    <p class="alerte alerte--alerte">{{ t('vestiaire_enfants.vetements.prerequis') }}{% if peut('vestiaire_enfants.gerer') %} <a href="/admin/vestiaire-enfants">{{ t('vestiaire_enfants.navigation.reglages') }}</a>{% endif %}</p>
 {% endif %}
 
 {% set options_enfants = [{valeur: '', libelle: 'vestiaire_enfants.vetements.choisir_enfant'}] %}
 {% for e in enfants %}{% set options_enfants = options_enfants|merge([{valeur: e.id ~ '', libelle: e.prenom}]) %}{% endfor %}
 {% set options_foyers = [{valeur: '', libelle: 'vestiaire_enfants.foyers.aucun'}] %}
-{% for id, f in foyers %}{% if f.actif or valeurs.proprietaire_id == id ~ '' or valeurs.localisation_id == id ~ '' %}{% set options_foyers = options_foyers|merge([{valeur: id ~ '', libelle: f.nom}]) %}{% endif %}{% endfor %}
+{% for id, f in foyers %}{% if f.actif or (valeurs.proprietaire_id ?? '') == id ~ '' or (valeurs.localisation_id ?? '') == id ~ '' %}{% set options_foyers = options_foyers|merge([{valeur: id ~ '', libelle: f.nom}]) %}{% endif %}{% endfor %}
 
 <form method="post" action="{{ v ? '/vestiaire-enfants/vetements/' ~ v.code : '/vestiaire-enfants/vetements' }}" enctype="multipart/form-data" class="carte formulaire-fiche">
     <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
@@ -24,7 +24,7 @@
         <label for="champ-categorie_id">{{ t('vestiaire_enfants.vetements.champs.categorie_id') }} <span aria-hidden="true">*</span></label>
         <select id="champ-categorie_id" name="categorie_id" required{% if erreurs.categorie_id is defined %} aria-invalid="true" aria-describedby="champ-categorie_id-erreur"{% endif %}>
             <option value="">{{ t('vestiaire_enfants.vetements.choisir_valeur') }}</option>
-            {% for x in listes.categorie %}<option value="{{ x.id }}"{% if valeurs.categorie_id == x.id ~ '' %} selected{% endif %}>{{ x.libelle }} — {{ t('vestiaire_enfants.listes.grilles.' ~ x.grille) }}</option>{% endfor %}
+            {% for x in listes.categorie %}<option value="{{ x.id }}"{% if (valeurs.categorie_id ?? '') == x.id ~ '' %} selected{% endif %}>{{ x.libelle }} — {{ t('vestiaire_enfants.listes.grilles.' ~ x.grille) }}</option>{% endfor %}
         </select>
         {% if erreurs.categorie_id is defined %}<p class="champ__erreur" id="champ-categorie_id-erreur">{{ t(erreurs.categorie_id) }}</p>{% endif %}
     </div>
@@ -34,7 +34,7 @@
             <option value="">{{ t('vestiaire_enfants.vetements.sans_taille') }}</option>
             {% for grille in ['vetements', 'pointures'] %}
                 <optgroup label="{{ t('vestiaire_enfants.listes.grilles.' ~ grille) }}">
-                    {% for x in listes.taille %}{% if x.grille == grille %}<option value="{{ x.id }}"{% if valeurs.taille_id == x.id ~ '' %} selected{% endif %}>{{ x.libelle }}</option>{% endif %}{% endfor %}
+                    {% for x in listes.taille %}{% if x.grille == grille %}<option value="{{ x.id }}"{% if (valeurs.taille_id ?? '') == x.id ~ '' %} selected{% endif %}>{{ x.libelle }}</option>{% endif %}{% endfor %}
                 </optgroup>
             {% endfor %}
         </select>

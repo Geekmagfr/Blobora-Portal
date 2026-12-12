@@ -19,10 +19,9 @@ return [
         'demandes' => 'Demandes',
         'ensembles' => 'Ensembles',
         'lots' => 'Lots',
-        'enfants' => 'Enfants',
         'reglages_espace' => 'Réglages',
         'reglages' => 'Vestiaire des enfants',
-        'reglages_resume' => 'Foyers, catégories, tailles et autres listes ; vue d\'ensemble des enfants.',
+        'reglages_resume' => 'Foyers, catégories, tailles et autres listes ; reprise des enfants dans Famille.',
     ],
     'actions_rapides' => [
         'vetement' => 'Ajouter un vêtement',
@@ -36,10 +35,9 @@ return [
         'perte' => 'Déclarer un vêtement perdu ou retrouvé',
         'archiver' => 'Archiver et désarchiver',
         'corbeille' => 'Mettre un vêtement à la corbeille',
-        'enfants' => 'Ajouter, modifier, archiver ou mettre à la corbeille les enfants de son foyer',
         'demander' => 'Demander des vêtements aux autres foyers',
         'superviser' => 'Valider tout retour, répondre à toute demande ou l\'annuler, voir toutes les demandes',
-        'gerer' => 'Gérer les foyers, les listes et tous les enfants',
+        'gerer' => 'Gérer les foyers, les listes et la reprise des enfants',
     ],
     'statuts' => ['actif' => 'Actif', 'perdu' => 'Perdu', 'archive' => 'Archivé'],
     'age' => ['ans' => '{nombre} ans', 'mois' => '{nombre} mois', 'jours' => '{nombre} jour(s)'],
@@ -64,7 +62,6 @@ return [
         'repartition' => 'Où sont les vêtements',
         'nombre' => '{nombre} vêtement(s)',
         'derniers' => 'Derniers vêtements ajoutés',
-        'enfants' => 'Enfants',
         'reglages' => 'Réglages',
     ],
     'tuile' => [
@@ -104,35 +101,21 @@ return [
             'introuvable' => 'Foyer introuvable.',
         ],
     ],
-    'enfants' => [
-        'titre' => 'Enfants',
-        'vide' => 'Aucun enfant pour le moment.',
-        'nouveau' => 'Ajouter un enfant',
-        'prenom' => 'Prénom',
-        'naissance' => 'Date de naissance',
-        'naissance_aide' => 'Facultative ; sert à afficher l\'âge. Jamais visible du public.',
-        'foyers' => 'Foyers de l\'enfant',
-        'foyers_aide_parent' => 'Votre foyer reste coché : vous ne gérez que les enfants de votre foyer.',
-        'actif' => 'Enfant actif (décochez pour l\'archiver)',
-        'actif_aide' => 'Un enfant archivé n\'est plus proposé dans les fiches ; ses vêtements et leur historique restent.',
-        'explication_parent' => 'Les enfants de votre foyer. Ajoutez-les ici avant leurs vêtements ; archivez ceux qui n\'en ont plus besoin.',
-        'explication_gestionnaire' => 'Tous les enfants du vestiaire, quel que soit leur foyer.',
-        'retirer_titre' => 'Retirer cet enfant',
-        'corbeille_aide' => 'Cet enfant n\'a aucun vêtement : vous pouvez le mettre à la corbeille. Un gestionnaire peut le restaurer depuis la Corbeille du portail.',
-        'mettre_corbeille' => 'Mettre à la corbeille',
-        'archiver_plutot' => 'Cet enfant a {nombre} vêtement(s) : il ne peut pas aller à la corbeille. Décochez « Enfant actif » pour l\'archiver.',
-        'archive' => 'Archivé',
-        'messages' => ['cree' => 'Enfant ajouté.', 'enregistre' => 'Enfant enregistré.', 'corbeille' => '{prenom} est dans la corbeille.'],
+    'reprise' => [
+        'titre' => 'Enfants : reprise dans Famille',
+        'en_cours' => 'Les enfants du vestiaire passent dans le module Famille : {repris} sur {total} repris. La reprise se poursuit d\'elle-même ; vous pouvez la relancer ici.',
+        'terminee' => 'Les enfants sont repris dans le module Famille : ils s\'ajoutent, se modifient et s\'archivent désormais dans Famille.',
+        'relancer' => 'Relancer la reprise',
+        'vers_famille' => 'Gérer les enfants dans Famille',
+        'messages' => ['bilan' => 'Reprise relancée : {crees} enfant(s) créé(s), {rapproches} rapproché(s) d\'un enfant existant.'],
         'erreurs' => [
-            'prenom' => 'Indiquez le prénom (50 caractères au plus).',
-            'naissance' => 'Indiquez une date de naissance valide, qui n\'est pas dans le futur.',
-            'foyers' => 'Un des foyers choisis n\'existe pas.',
-            'son_foyer' => 'Gardez votre foyer coché : vous ne gérez que les enfants de votre foyer.',
-            'sans_foyer' => 'Votre compte n\'est pas un foyer du vestiaire : demandez à un gestionnaire de l\'ajouter (Administration → Vestiaire des enfants).',
-            'vetements' => '{prenom} a des vêtements, corbeille comprise : décochez « Enfant actif » pour l\'archiver.',
-            'vetements_corbeille' => 'Des vêtements sont rattachés à cet enfant : il ne peut pas être supprimé définitivement.',
-            'introuvable' => 'Enfant introuvable.',
+            'technique' => 'Un enfant n\'a pas pu être repris (erreur technique, détail dans le journal technique). Relancez la reprise ; si l\'erreur persiste, contactez l\'administrateur.',
+            'controle' => 'La reprise n\'a pas pu être terminée : des enfants ou des vêtements ne sont pas encore repris. Relancez-la.',
         ],
+    ],
+    'liens_enfant' => [
+        'titre' => 'Vêtements du vestiaire',
+        'utilise' => 'L\'enfant a des vêtements dans le Vestiaire des enfants (corbeille comprise).',
     ],
     'listes' => [
         'titre' => 'Listes',
@@ -549,6 +532,7 @@ return [
     ],
     'taches' => [
         'rappels' => 'Vestiaire des enfants : rappel des prêts en retard',
+        'reprise_enfants' => 'Vestiaire des enfants : reprise des enfants dans Famille',
     ],
     'demo' => [
         'reelles' => [
@@ -567,6 +551,9 @@ return [
         ],
     ],
     'journal' => [
+        'parametres' => [
+            'enfants_repris' => 'reprise des enfants dans Famille terminée',
+        ],
         'entites' => [
             'vetement' => 'Vêtement', 'foyer' => 'Foyer', 'enfant' => 'Enfant', 'valeur' => 'Valeur de liste',
             'regroupement' => 'Ensemble ou lot', 'demande' => 'Demande de vêtements',
@@ -597,6 +584,8 @@ return [
             'refusee' => 'Demande refusée',
             'apportee' => 'Vêtements apportés',
             'annulee' => 'Demande annulée',
+            'reprise' => 'Enfant repris dans Famille',
+            'vidage' => 'Anciennes fiches des enfants vidées',
         ],
         'champs' => [
             'nom' => 'nom', 'description' => 'description', 'categorie' => 'catégorie', 'taille' => 'taille', 'age' => 'âge indicatif',
