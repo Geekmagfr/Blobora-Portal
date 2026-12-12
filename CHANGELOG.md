@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### JOU-04 — Coffre à jouets 1.2.0 : tableau de bord et comparateur (fusionnée en pilotage automatique le 12/12/2026)
+- Tableau de bord des parents (accueil de l'espace pour qui voit les montants, `/coffre-jouets/tableau-de-bord`) : critères à cocher (coffres, années d'obtention dont « Date inconnue », occasions groupées, mode, statut), mis à jour sans recharger la page et reflétés dans l'adresse ; indicateurs (jouets, dépensé, valeur indicative, économie et remise moyenne) ; podium des proches, global et par enfant, avec l'écart direct en euros et en pourcentage ; duel de deux proches.
+- Graphiques SVG dessinés par le portail (aucune bibliothèque ajoutée) : proches × enfants (groupés ou empilés, mesure au choix), dépensé / prix indicatif par proche, enfant ou mode, anneaux par occasion et neuf / occasion, chronologie par année ou par mois ; chacun avec libellés directs, tableau des valeurs et export CSV.
+- Règles de calcul dans `Domain/Statistiques` (testées unitairement) ; Lecteur : 403 sur le tableau de bord et ses exports.
+
 ### JOU-03 — Coffre à jouets 1.1.0 : filtres, vues enregistrées, export CSV (fusionnée en pilotage automatique le 12/12/2026)
 - Liste des jouets : filtres complets et cumulables (ET entre critères, OU entre valeurs) — coffre, proche ou achat direct, neuf / occasion, occasion, catégorie, état, statut, marque, modèle, référence, année de fabrication, année d'obtention, photo, notice, à compléter ; fourchettes de prix d'acquisition, de prix indicatif et de valeur actuelle pour qui voit les montants (ignorées sinon). Filtres dans l'adresse, compteur, réinitialisation.
 - Vues enregistrées du noyau sur la liste (`coffre_jouets.jouets`).
