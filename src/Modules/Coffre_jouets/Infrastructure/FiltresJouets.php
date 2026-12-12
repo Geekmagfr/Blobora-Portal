@@ -64,7 +64,7 @@ final class FiltresJouets
             $v = $query($nom, '');
 
             return match ($v) {
-                '1' => true, '0' => false, default => null
+                '1' => true, '0' => false, default => null,
             };
         };
         $vue = $query('vue', 'possession');
