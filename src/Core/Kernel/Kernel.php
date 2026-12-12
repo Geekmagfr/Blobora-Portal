@@ -9,8 +9,10 @@ use Blobora\Core\Domain\Adhesion\AucuneAdhesion;
 use Blobora\Core\Domain\Aide\AucuneAide;
 use Blobora\Core\Domain\Aide\FournisseurAideInterface;
 use Blobora\Core\Domain\Aide\SourcesAide;
+use Blobora\Core\Domain\Enfant\AucunImportEnfants;
 use Blobora\Core\Domain\Enfant\AucunReferentielEnfants;
 use Blobora\Core\Domain\Enfant\EnfantsInterface;
+use Blobora\Core\Domain\Enfant\ImportEnfantsInterface;
 use Blobora\Core\Domain\Environnement\Effet;
 use Blobora\Core\Domain\Environnement\Politique;
 use Blobora\Core\Domain\Paiement\AucunEncaissement;
@@ -132,7 +134,7 @@ use Psr\Log\LoggerInterface;
  */
 final class Kernel
 {
-    public const VERSION = '1.37.0';
+    public const VERSION = '1.38.0';
 
     private readonly Container $conteneur;
 
@@ -252,6 +254,8 @@ final class Kernel
         $c->definir(AdhesionsInterface::class, static fn (): AdhesionsInterface => new AucuneAdhesion());
         // Référentiel commun des enfants (ADR 0056) : sans module qui le fournit, aucun enfant.
         $c->definir(EnfantsInterface::class, static fn (): EnfantsInterface => new AucunReferentielEnfants());
+        // Reprise d'enfants dans ce référentiel (ADR 0057) : sans module qui le fournit, refusée.
+        $c->definir(ImportEnfantsInterface::class, static fn (): ImportEnfantsInterface => new AucunImportEnfants());
         // Aide en ligne (ADR 0035) : sans module Aide, aucun bouton ni lien d'aide.
         $c->definir(FournisseurAideInterface::class, static fn (): FournisseurAideInterface => new AucuneAide());
         // Requêtes sortantes : jamais de réseau pendant les tests (fichier var/http-sortant.jsonl).
