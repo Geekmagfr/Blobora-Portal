@@ -3,10 +3,10 @@ titre: Ouvrir Auto Cloud
 resume: Tester la maquette Launcher avec le simulateur et parcourir les réglages attendus.
 ordre: 10
 role_min: contributeur
-routes: [cloud.accueil, cloud.autoradio, cloud.parametres, cloud.simulateur.etat, cloud.simulateur.controle, cloud.simulateur.autoradio]
+routes: [cloud.accueil, cloud.simulateur.web, cloud.autoradio, cloud.parametres, cloud.simulateur.etat, cloud.simulateur.controle, cloud.simulateur.autoradio]
 mots_cles: [automobile, autoradio, cloud, simulateur]
 ---
-Dans la navigation, ouvrez **Auto Cloud**. Le poste de travail présente la maquette Launcher et le simulateur côte à côte. Les valeurs sont synthétiques. Ajustez vitesse, régime moteur ou carburant pour observer la mise à jour de la maquette.
+Dans le menu latéral global, ouvrez **Auto Cloud**, puis choisissez **Poste de travail**, **Simuler l’ordinateur de bord**, **Interface de l’autoradio** ou **Paramètres Cloud**. Le poste de travail affiche la maquette Launcher sur toute la largeur de contenu au format 16:9 ; le simulateur suit sous l’aperçu et possède aussi sa page dédiée. Les valeurs sont synthétiques. Ajustez vitesse, régime moteur ou carburant pour observer la mise à jour de la maquette.
 
 La **Console d’échanges** journalise les messages du navigateur ; le **Diagramme animé** en montre le chemin jusqu’à la maquette. Le mode web fonctionne entre les onglets Auto Cloud de même origine dans ce navigateur. Les connexions vers une application Android ou un autoradio réel ne sont pas encore implémentées.
 

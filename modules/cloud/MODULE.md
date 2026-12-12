@@ -37,7 +37,8 @@ Aucun compte Cloud distinct, rôle propriétaire/éditeur/lecteur de véhicule, 
 
 ## CLD-14 — Poste web de simulation
 
-- L’accueil présente la maquette Launcher au format 16:9 et les commandes de simulation dans un panneau visuel cohérent avec le Launcher.
+- L’accueil donne à la maquette Launcher toute la largeur de contenu Portal au format 16:9 ; le simulateur suit l’aperçu et dispose aussi d’une page dédiée dans l’arborescence Auto Cloud de la navigation latérale globale.
+- Les pages Cloud n’ajoutent pas de colonne de navigation propre au thème bleu.
 - Le chemin web local n’exige aucune création de session utilisateur ; seul un état synthétique est diffusé au navigateur et aux onglets de même origine.
 - La console et le diagramme exposent les échanges de démonstration ; aucune donnée réelle n’est lue et aucune commande véhicule n’est envoyée.
 - Les connexions à une vraie application Android et à un autoradio sont futures et explicitement indisponibles dans cette version.

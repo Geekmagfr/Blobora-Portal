@@ -13,6 +13,15 @@
     let revision = Number(localStorage.getItem('blobora.cloud.simulator.revision') || 0);
     const sessionId = 'web-local';
     const state = { speedKph: 0, rpm: 0, fuelPercent: 75, origin: 'SIMULATED' };
+    try {
+        const saved = JSON.parse(localStorage.getItem('blobora.cloud.simulator.snapshot') || 'null');
+        if (saved?.type === 'blobora.simulator.snapshot.v1' && saved.protocolVersion === 1 && saved.state?.origin === 'SIMULATED') {
+            state.speedKph = Number(saved.state.speedKph) || 0;
+            state.rpm = Number(saved.state.rpm) || 0;
+            state.fuelPercent = Number(saved.state.fuelPercent) || 0;
+            revision = Math.max(revision, Number(saved.revision) || 0);
+        }
+    } catch { /* Une valeur locale invalide est ignorée. */ }
     const channel = 'BroadcastChannel' in window ? new BroadcastChannel('blobora-cloud-simulator-v1') : null;
 
     const log = (label, detail) => {
@@ -109,6 +118,8 @@
 
     const relier = (input, output, key) => {
         if (!(input instanceof HTMLInputElement)) return;
+        input.value = String(state[key]);
+        if (output) output.textContent = input.value;
         input.addEventListener('input', () => {
             if (output) output.textContent = input.value;
             transmit(key, Number(input.value));
