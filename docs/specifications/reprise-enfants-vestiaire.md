@@ -106,7 +106,7 @@ Le jeu de démonstration du Vestiaire prend les enfants de la démonstration de 
 
 ## 7. Découpage
 
-1. **CORE-xx** — contrat `ImportEnfantsInterface` et implémentation dans Famille (évolution du noyau et de Famille).
+1. **CORE-66** — contrat `ImportEnfantsInterface` et implémentation dans Famille (évolution du noyau et de Famille).
 2. **VDE-03** — dépendance envers Famille, migration 0003, tâche, écran et commande de reprise, bascule et vidage, lecture par le contrat, retrait des écrans d'enfants et de la permission, démonstration, aide, `PRIVACY.md`, `DATABASE.md`.
 3. **Version suivante du Vestiaire** — migration de rétention 0004 (structure vide des anciennes tables).
 

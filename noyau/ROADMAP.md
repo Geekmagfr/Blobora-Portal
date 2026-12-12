@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 48/65 · **Statut :** en cours · **Version :** noyau 1.36.0
+**Progression :** 48/66 · **Statut :** en cours · **Version :** noyau 1.36.0
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -16,7 +16,8 @@ Aucune tâche du noyau en cours.
 
 ## Planifiées
 
-Aucune tâche du noyau planifiée.
+- ☐ **CORE-66** Contrat d'import des enfants vers le référentiel commun — touche aussi FAM, VDE · ADR 0057 · *Dépend de : CORE-64 ☑, FAM-01 ☑*
+  Décision d'Eric du 12/12/2026 (spécification VDE-03, `docs/specifications/reprise-enfants-vestiaire.md` §2) : interface du noyau `ImportEnfantsInterface` (chercher une correspondance, créer un enfant avec ses comptes rattachés, rattacher des comptes à un enfant existant, en ajout seul), implémentation neutre qui refuse, remplacée par Famille dans `services()` avec ses règles et son journal. Préalable au code de VDE-03. Critère : contrat documenté dans `docs/DEVELOPPER_UN_MODULE.md`, refus clair sans Famille, création et rattachement journalisés par Famille, tests de correspondance (casse, accents, date vide, compte commun).
 
 ## À placer
 
