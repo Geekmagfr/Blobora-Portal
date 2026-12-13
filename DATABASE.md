@@ -625,8 +625,10 @@ Toutes les tables portent `is_demo`. Les foyers et les personnes sont des **comp
 #### `vestiaire_enfants_foyers` (`vestiaire_enfants/0001`)
 utilisateur_id PK FK, couleur CHAR(7) (palette fixe, contraste ≥ 4,5 avec le blanc), actif, version, cree_le, modifie_le. Un foyer désactivé reste lié à ses vêtements, il quitte seulement les listes de choix.
 
-#### `vestiaire_enfants_enfants` et `vestiaire_enfants_enfants_foyers` (`vestiaire_enfants/0001`)
-id, prenom (50), date_naissance NULL (jamais publique ; sert à l'âge affiché), actif, supprime_le (corbeille, `vestiaire_enfants/0002`, phase 56 : seulement sans aucun vêtement), version. Liaison enfant ↔ foyers (FK des deux côtés, suppression en cascade côté enfant).
+#### `vestiaire_enfants_enfants` et `vestiaire_enfants_enfants_foyers` (`vestiaire_enfants/0001`, supprimées par `vestiaire_enfants/0004`)
+Anciens enfants du Vestiaire et leur liaison aux foyers (id, famille_enfant_id ajouté par `0003`, prenom, date_naissance, actif, supprime_le, version). **N'existent plus depuis la version 1.3.0 du module (VDE-04).**
+- **VDE-03 (module 1.2.0)** : les enfants sont ceux du module Famille, lus par `EnfantsInterface` et repris par `ImportEnfantsInterface` (ADR 0057, `docs/specifications/reprise-enfants-vestiaire.md`). La reprise (tâche, écran, commande, retirés en 1.3.0) a copié chaque enfant dans Famille, rempli `vetements.enfant_ref`, puis vidé les deux tables et `vetements.enfant_id` après contrôle, dans des transactions journalisées (`reprise`, `vidage`, sans prénom) ; paramètre `vestiaire_enfants.enfants_repris` = 1 (resté en base, plus lu).
+- **Rétention (`vestiaire_enfants/0004`, VDE-04, module 1.3.0)** : migration PHP qui **contrôle** d'abord que les deux tables sont vides et qu'aucun vêtement n'a encore d'`enfant_id` ; sinon elle échoue sans rien supprimer, avec un message qui demande d'installer d'abord la 1.2.x et de laisser la reprise se terminer (cas d'une mise à jour directe depuis une version antérieure à la 1.2.0 ; décision d'Eric du 12/12/2026). Puis elle supprime `vetements.enfant_id` (et son index), `vestiaire_enfants_enfants_foyers` et `vestiaire_enfants_enfants` (rejouable : tests d’existence compatibles MySQL 8.0). Les lignes de journal de la reprise restent.
 
 #### `vestiaire_enfants_valeurs` (`vestiaire_enfants/0001`)
 Listes administrées : liste ENUM(categorie, taille, age, marque, couleur, etat), libelle (80), grille (catégorie : vetements, pointures, aucune ; taille : vetements, pointures), portee (la grille pour une taille, vide sinon), ordre, actif, version.
@@ -634,10 +636,11 @@ Listes administrées : liste ENUM(categorie, taille, age, marque, couleur, etat)
 - Une valeur utilisée se masque (`actif = 0`), elle ne se supprime pas ; la grille d'une taille utilisée ne change plus.
 
 #### `vestiaire_enfants_vetements` (`vestiaire_enfants/0001`)
-id, code CHAR(10) UNIQUE (`[A-Za-z0-9]{10}`, lien court `/ve/v/{code}`), nom NULL, enfant_id FK, proprietaire_id et localisation_id FK `utilisateurs` (NULL possible), categorie_id FK, taille/age/marque/couleur/etat_id FK NULL, description, statut ENUM(actif, perdu, archive), perdu_le, perdu_commentaire, archive_le, archive_motif (trop_petit, use, donne, revendu, hors_service, autre), archive_commentaire, supprime_le (corbeille), cree_par, version.
+id, code CHAR(10) UNIQUE (`[A-Za-z0-9]{10}`, lien court `/ve/v/{code}`), nom NULL, enfant_ref NULL (`vestiaire_enfants/0003` : enfant du référentiel commun, **sans clé étrangère**, ADR 0056 ; index `ix_vestiaire_enfants_vetements_enfant_ref` ; l'ancienne colonne `enfant_id` est supprimée par `vestiaire_enfants/0004`), proprietaire_id et localisation_id FK `utilisateurs` (NULL possible), categorie_id FK, taille/age/marque/couleur/etat_id FK NULL, description, statut ENUM(actif, perdu, archive), perdu_le, perdu_commentaire, archive_le, archive_motif (trop_petit, use, donne, revendu, hors_service, autre), archive_commentaire, supprime_le (corbeille), cree_par, version.
 - **Photo** : table `photos` du noyau, `entite_type = 'vestiaire_enfants.vetement'`, une seule.
 - **Localisation** pendant un prêt : celle de l'emprunteur, non modifiable par la fiche.
 - Un vêtement prêté ne s'archive pas et ne va pas à la corbeille.
+- **Visibilité** (VDE-03, après la reprise) : un compte ne lit que les vêtements dont `enfant_ref` est un enfant qu'il voit dans le référentiel (rattaché, ou tous pour un gestionnaire de Famille) ; prêts et demandes suivent leurs vêtements. Avant la fin de la reprise, rien ne change.
 
 #### `vestiaire_enfants_prets` (`vestiaire_enfants/0001`)
 id, lot_pret CHAR(10) (les vêtements prêtés ensemble), vetement_id FK, proprietaire_id (au moment du prêt), preteur_id, emprunteur_id, prete_le, retour_prevu, rendu_le, statut ENUM(actif, rendu, perdu), commentaire, cree_par, rendu_par, rappele_le, retour_signale_le/par, retour_commentaire.

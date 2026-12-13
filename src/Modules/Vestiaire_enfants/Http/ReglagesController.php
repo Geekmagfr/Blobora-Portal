@@ -4,21 +4,20 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Vestiaire_enfants\Http;
 
+use Blobora\Core\Domain\Enfant\EnfantsInterface;
 use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\PhotoService;
-use Blobora\Modules\Vestiaire_enfants\Domain\Age;
 use Blobora\Modules\Vestiaire_enfants\Domain\Listes;
 use Blobora\Modules\Vestiaire_enfants\Domain\Palette;
-use Blobora\Modules\Vestiaire_enfants\Infrastructure\EnfantDepot;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\ValeurDepot;
 use Blobora\Modules\Vestiaire_enfants\Service\Foyers;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionListes;
 
-/** Administration → Vestiaire des enfants : foyers, listes, et vue d'ensemble des enfants (SPECIFICATION §4.1). */
+/** Administration → Vestiaire des enfants : foyers et listes ; lien vers les enfants de Famille (SPECIFICATION §4.1, VDE-03, VDE-04). */
 final class ReglagesController extends ControleurVestiaire
 {
     public function __construct(
@@ -26,7 +25,7 @@ final class ReglagesController extends ControleurVestiaire
         Policy $policy,
         PhotoService $photos,
         private readonly Vues $vues,
-        private readonly EnfantDepot $enfants,
+        private readonly EnfantsInterface $referentiel,
         private readonly ValeurDepot $valeurs,
         private readonly GestionListes $gestionListes,
     ) {
@@ -35,8 +34,6 @@ final class ReglagesController extends ControleurVestiaire
 
     public function page(Request $requete): Response
     {
-        $aujourdhui = new \DateTimeImmutable('today');
-        $enfants = array_map(static fn (array $e): array => $e + ['age' => Age::depuis(null === $e['date_naissance'] ? null : new \DateTimeImmutable($e['date_naissance']), $aujourdhui)], $this->enfants->tous());
         $comptes = [];
         foreach (Listes::TYPES as $liste) {
             $comptes[$liste] = \count($this->valeurs->deLaListe($liste));
@@ -47,9 +44,15 @@ final class ReglagesController extends ControleurVestiaire
             'comptes_disponibles' => $this->foyers->comptesDisponibles(),
             'couleur_suggeree' => $this->foyers->couleurSuggeree(),
             'palette' => Palette::COULEURS,
-            'enfants' => $enfants,
+            'adresse_famille' => $this->referentiel->adresseGestion(),
             'listes' => $comptes,
         ], $requete);
+    }
+
+    /** Anciennes adresses des enfants du Vestiaire : les enfants se gèrent dans Famille. */
+    public function versFamille(Request $requete): Response
+    {
+        return Response::redirection($this->referentiel->adresseGestion() ?? '/vestiaire-enfants');
     }
 
     public function inscrireFoyer(Request $requete): Response

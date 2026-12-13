@@ -168,14 +168,26 @@ final class Notifications
     /** @param list<array<string, mixed>> $vetements */
     private static function liste(array $vetements): string
     {
-        return implode("\n", array_map(static fn (array $v): string => '- '.VetementDepot::titre(['nom' => $v['vetement_nom'], 'categorie' => $v['categorie']]).' ('.$v['enfant_prenom'].')', $vetements));
+        return implode("\n", array_map(static fn (array $v): string => '- '.VetementDepot::titre(['nom' => $v['vetement_nom'], 'categorie' => $v['categorie']]).self::prenom($v), $vetements));
     }
 
     /** @param list<array<string, mixed>> $prets */
     private static function listePrets(array $prets, bool $avecDate = false): string
     {
-        return implode("\n", array_map(static fn (array $p): string => '- '.VetementDepot::titre(['nom' => $p['vetement_nom'], 'categorie' => $p['categorie']]).' ('.$p['enfant_prenom'].')'
+        return implode("\n", array_map(static fn (array $p): string => '- '.VetementDepot::titre(['nom' => $p['vetement_nom'], 'categorie' => $p['categorie']]).self::prenom($p)
             .($avecDate && null !== $p['retour_prevu'] ? ' — '.self::date((string) $p['retour_prevu']) : ''), $prets));
+    }
+
+    /**
+     * « (prénom) », ou rien si le prénom n'est pas connu (rappel planifié après la reprise dans Famille).
+     *
+     * @param array<string, mixed> $ligne
+     */
+    private static function prenom(array $ligne): string
+    {
+        $prenom = (string) ($ligne['enfant_prenom'] ?? '');
+
+        return '' === $prenom ? '' : ' ('.$prenom.')';
     }
 
     /** @param list<array<string, mixed>> $prets */

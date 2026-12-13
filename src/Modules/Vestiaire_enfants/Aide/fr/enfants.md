@@ -1,31 +1,26 @@
 ---
-titre: Ajouter, modifier ou retirer un enfant
-resume: Les enfants de votre foyer : les ajouter, les archiver, ou mettre à la corbeille un enfant sans vêtement.
+titre: Les enfants du vestiaire (module Famille)
+resume: Depuis la version 1.2.0, les enfants se gèrent dans Famille ; chacun ne voit que les vêtements des enfants qu'il voit.
 ordre: 15
 role_min: contributeur
-routes: [vestiaire_enfants.enfants, vestiaire_enfants.enfants.nouveau, vestiaire_enfants.enfants.fiche]
-mots_cles: [enfant, ajouter, prénom, naissance, âge, archiver, supprimer, corbeille, foyer]
+routes: [vestiaire_enfants.enfants, vestiaire_enfants.enfants.ancien]
+mots_cles: [enfant, ajouter, prénom, naissance, âge, archiver, supprimer, corbeille, foyer, famille, reprise, mise à jour]
 voir_aussi: [vestiaire_enfants.vetements, vestiaire_enfants.reglages]
 ---
-**Vestiaire des enfants → Enfants** (menu du vestiaire, ou bouton **Enfants** de l'accueil).
+Depuis la version 1.2.0 du vestiaire, les enfants sont ceux du module **Famille**, partagés avec les autres modules du portail (par exemple le Coffre à jouets). Le module Famille doit donc être activé.
 
-- Un **parent** voit et gère les enfants de **son foyer**. Son compte doit être un foyer du vestiaire : sinon, demandez à un gestionnaire de l'ajouter.
-- Un **gestionnaire** ou un **administrateur** gère tous les enfants.
+## Ajouter, modifier ou archiver un enfant
 
-## Ajouter un enfant
+Tout se fait dans **Famille** : ajouter un enfant, corriger son prénom ou sa date de naissance, l'archiver, le rattacher à un autre compte (par exemple le second parent en garde alternée). Les anciennes adresses **Vestiaire des enfants → Enfants** vous y mènent.
 
-Touchez **Ajouter un enfant**, puis indiquez :
+Un enfant qui a des vêtements dans le vestiaire, même à la corbeille, ne peut pas être supprimé de Famille : archivez-le.
 
-- le **prénom** ;
-- la **date de naissance**, facultative : elle sert à afficher l'âge et n'est jamais publique ;
-- les **foyers** de l'enfant (par exemple les deux parents en garde alternée). Pour un parent, son propre foyer reste coché.
+## Qui voit quels vêtements
 
-## Archiver un enfant
+Vous ne voyez que les vêtements des enfants **qui vous sont rattachés** dans Famille : listes, fiches, prêts, demandes, recherche et API. Les gestionnaires voient tous les vêtements. Si un vêtement « disparaît », vérifiez dans Famille que l'enfant vous est bien rattaché.
 
-Ouvrez sa fiche et décochez **Enfant actif**. Il n'est plus proposé dans les fiches des vêtements, mais ses vêtements et leur historique restent. Recochez la case pour le réactiver.
+## Mise à jour depuis une ancienne version
 
-## Mettre un enfant à la corbeille
+En version 1.2.0, les enfants enregistrés dans le vestiaire sont passés dans Famille d'eux-mêmes (rapprochés d'un enfant déjà présent, ou créés), puis les anciennes fiches ont été vidées. Depuis la version 1.3.0, ces anciennes fiches n'existent plus du tout.
 
-Seul un enfant **sans aucun vêtement** (corbeille comprise) peut être retiré : en bas de sa fiche, touchez **Mettre à la corbeille**. Un gestionnaire peut le **restaurer** ou le **supprimer définitivement** depuis la **Corbeille** du portail ; le journal garde la trace de l'opération, sans le prénom.
-
-Un enfant qui a des vêtements s'**archive** : c'est la seule façon de le retirer sans perdre l'historique de ses vêtements.
+Si votre portail est encore dans une version du vestiaire **antérieure à la 1.2.0**, installez d'abord la **1.2.x** et laissez la reprise se terminer avant de passer à la 1.3.0 : sinon, la mise à jour s'arrête sur un message qui l'explique, sans rien supprimer. Restaurez alors la sauvegarde faite avant la mise à jour et suivez cet ordre.

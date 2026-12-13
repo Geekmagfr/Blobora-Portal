@@ -5,6 +5,17 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.3.0
+
+- Les anciennes fiches des enfants du vestiaire, vidées après leur passage dans Famille, sont **supprimées** ; l'écran et la tâche de reprise disparaissent. Le lien **Gérer les enfants dans Famille** reste dans **Administration → Vestiaire des enfants**.
+- Un portail encore dans une version antérieure à la 1.2.0 doit d'abord passer par la **1.2.x** : voir l'article sur les enfants.
+
+## Version 1.2.0
+
+- Les **enfants** sont désormais ceux du module **Famille**, qui devient nécessaire : on les ajoute, modifie et archive dans Famille.
+- Les enfants déjà enregistrés dans le vestiaire passent dans Famille **d'eux-mêmes** à la mise à jour (rapprochés d'un enfant déjà présent quand c'est le même) ; un gestionnaire peut relancer la reprise depuis **Administration → Vestiaire des enfants**.
+- Chacun ne voit plus que les vêtements des enfants qui lui sont rattachés ; les gestionnaires voient tout.
+
 ## Version 1.1.0
 
 - Les **enfants** se gèrent depuis le vestiaire (**Vestiaire des enfants → Enfants**) : chaque parent ajoute, modifie et archive les enfants de son foyer ; les gestionnaires les gèrent tous.

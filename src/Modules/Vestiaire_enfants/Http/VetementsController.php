@@ -22,7 +22,6 @@ use Blobora\Modules\Vestiaire_enfants\Domain\MotifArchivage;
 use Blobora\Modules\Vestiaire_enfants\Domain\ReglesPret;
 use Blobora\Modules\Vestiaire_enfants\Domain\TypeRegroupement;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\DemandeDepot;
-use Blobora\Modules\Vestiaire_enfants\Infrastructure\EnfantDepot;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\MouvementDepot;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\PretDepot;
 use Blobora\Modules\Vestiaire_enfants\Infrastructure\RegroupementDepot;
@@ -31,6 +30,7 @@ use Blobora\Modules\Vestiaire_enfants\Infrastructure\VetementDepot;
 use Blobora\Modules\Vestiaire_enfants\Service\Foyers;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionPrets;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionVetements;
+use Blobora\Modules\Vestiaire_enfants\Service\PorteeEnfants;
 
 /** Vêtements (SPECIFICATION §4.2) : liste et filtres, fiche, ajout, modification, perte, archivage, corbeille, historique. */
 final class VetementsController extends ControleurVestiaire
@@ -44,7 +44,7 @@ final class VetementsController extends ControleurVestiaire
         private readonly Vues $vues,
         private readonly VetementDepot $vetements,
         private readonly ValeurDepot $valeurs,
-        private readonly EnfantDepot $enfants,
+        private readonly PorteeEnfants $enfants,
         private readonly PretDepot $prets,
         private readonly RegroupementDepot $regroupements,
         private readonly DemandeDepot $demandes,
@@ -87,7 +87,7 @@ final class VetementsController extends ControleurVestiaire
             'aujourdhui' => GestionPrets::aujourdhui(),
             'foyer' => $foyer,
             'foyers' => $this->annuaire(),
-            'enfants' => $this->enfants->tous(),
+            'enfants' => array_values($this->enfants->enfants()),
             'listes' => $this->listes(true),
             'ensembles' => $this->regroupements->liste(TypeRegroupement::Ensemble, null),
             'lots' => $this->regroupements->liste(TypeRegroupement::Lot, null),
@@ -289,7 +289,7 @@ final class VetementsController extends ControleurVestiaire
             'titre' => null === $v ? null : VetementDepot::titre($v),
             'valeurs' => array_map(static fn (mixed $x): string => \is_scalar($x) ? (string) $x : '', $valeurs),
             'erreurs' => $erreurs,
-            'enfants' => array_values(array_filter($this->enfants->tous(), static fn (array $e): bool => $e['actif'] || (int) ($v['enfant_id'] ?? 0) === $e['id'])),
+            'enfants' => array_values(array_filter($this->enfants->enfants(), static fn (array $e): bool => $e['actif'] || (int) ($v['enfant_id'] ?? 0) === $e['id'])),
             'foyers' => $this->annuaire(),
             'listes' => $this->listes(false, $v),
             'photo' => null === $v ? null : ($this->miniatures([$v])[(int) $v['id']] ?? null),

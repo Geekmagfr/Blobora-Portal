@@ -15,6 +15,8 @@ Rôle : liste commune des enfants du portail, fournie aux modules familiaux par 
 ## Consomme du noyau
 Policy et rôles, JournalWriter, UtilisateurDepot (comptes à rattacher), PhotoService et FichierService (photo), corbeille, démonstration, événements diffusés, déclarations `liensEnfants()` des autres modules (`ModuleRegistry`).
 
+**Modules qui en dépendent :** Vestiaire des enfants (`famille >=1.1`, VDE-03) : lecture par `EnfantsInterface`, reprise de ses anciens enfants par `ImportEnfantsInterface`, vêtements montrés sur la fiche par `liensEnfants()`.
+
 ## Règles propres — arbitrées
 - Un parent gère les enfants auxquels il est rattaché et le reste toujours ; le gestionnaire les gère tous.
 - 0 à n comptes rattachés ; un compte personnel par enfant au plus, un enfant par compte.

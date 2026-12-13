@@ -10,11 +10,12 @@ use Blobora\Modules\Vestiaire_enfants\Infrastructure\VetementDepot;
 use Blobora\Modules\Vestiaire_enfants\Permissions;
 use Blobora\Modules\Vestiaire_enfants\Service\Foyers;
 use Blobora\Modules\Vestiaire_enfants\Service\GestionPrets;
+use Blobora\Modules\Vestiaire_enfants\Service\PorteeEnfants;
 
 /** Tuile de l'accueil du portail : vêtements, chez moi, ailleurs, prêts en cours. */
 final class TuileVestiaire implements WidgetInterface
 {
-    public function __construct(private readonly VetementDepot $vetements, private readonly Foyers $foyers)
+    public function __construct(private readonly PorteeEnfants $portee, private readonly VetementDepot $vetements, private readonly Foyers $foyers)
     {
     }
 
@@ -45,6 +46,8 @@ final class TuileVestiaire implements WidgetInterface
 
     public function donnees(Utilisateur $utilisateur): array
     {
+        // Portée des enfants (VDE-03) : seulement les vêtements des enfants que ce compte voit.
+        $this->portee->fixer($utilisateur);
         $chiffres = $this->vetements->chiffres(GestionPrets::aujourdhui());
         $foyer = $this->foyers->de($utilisateur);
 

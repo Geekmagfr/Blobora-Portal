@@ -58,7 +58,7 @@ Une personne n'y figure qu'avec **son accord**. Elle le donne elle-même depuis 
 
 ### Vestiaire des enfants (module Blobora: Vestiaire des enfants)
 
-Le module concerne des **enfants** : il ne garde que leur **prénom** et, si on l'indique, leur **date de naissance** (pour afficher l'âge). Ces informations ne sont visibles que des comptes connectés du portail, **jamais en public** ; la consultation publique, désactivée par défaut, ne montre qu'une fiche minimale du vêtement (photo, nom ou catégorie, taille, couleur), sans enfant, foyer ni historique. Les photos sont ré-encodées sans métadonnées ; photographiez le vêtement seul, sans l'enfant. Archiver un enfant le retire des choix ; ses vêtements et leur historique restent tant qu'ils ne sont pas supprimés de la corbeille.
+Depuis la version 1.2.0, les **enfants** (prénom, date de naissance, comptes rattachés) sont ceux du module **Famille** (voir « Enfants » ci-dessous) : la reprise copie dans Famille les enfants enregistrés auparavant dans le vestiaire, puis vide ses anciennes fiches ; le journal ne garde que des identifiants. Un compte ne voit que les vêtements des enfants qu'il voit dans Famille. Ces informations ne sont visibles que des comptes connectés du portail, **jamais en public** ; la consultation publique, désactivée par défaut, ne montre qu'une fiche minimale du vêtement (photo, nom ou catégorie, taille, couleur), sans enfant, foyer ni historique. Les photos sont ré-encodées sans métadonnées ; photographiez le vêtement seul, sans l'enfant. Archiver un enfant (dans Famille) le retire des choix ; ses vêtements et leur historique restent tant qu'ils ne sont pas supprimés de la corbeille, et un enfant qui a des vêtements ne peut pas être supprimé.
 
 ### Enfants (module Blobora: Famille)
 

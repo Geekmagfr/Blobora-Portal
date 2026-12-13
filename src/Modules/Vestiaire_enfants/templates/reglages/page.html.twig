@@ -51,23 +51,9 @@
 </section>
 
 <section class="carte" id="enfants" aria-labelledby="titre-enfants">
-    <div class="titre-actions">
-        <h2 id="titre-enfants">{{ t('vestiaire_enfants.enfants.titre') }}</h2>
-        <a class="bouton" href="/vestiaire-enfants/enfants/nouveau"><span aria-hidden="true">＋</span> {{ t('vestiaire_enfants.enfants.nouveau') }}</a>
-    </div>
-    {% if enfants is empty %}
-        <p class="note">{{ t('vestiaire_enfants.enfants.vide') }}</p>
-    {% else %}
-        <ul class="liste-simple">
-            {% for e in enfants %}
-                <li><a href="/vestiaire-enfants/enfants/{{ e.id }}">{{ e.prenom }}</a>
-                    {% if e.age %}<span class="note">{{ t(e.age[0], {nombre: e.age[1]}) }}</span>{% endif %}
-                    <span class="note">{{ t('vestiaire_enfants.regroupements.nombre', {nombre: e.vetements}) }}</span>
-                    {% if not e.actif %}<span class="pastille pastille--neutre">{{ t('vestiaire_enfants.enfants.archive') }}</span>{% endif %}
-                    {% for id in e.foyers %}{% include '@vestiaire_enfants/_foyer.html.twig' with {id: id, foyers: foyers} only %} {% endfor %}</li>
-            {% endfor %}
-        </ul>
-    {% endif %}
+    <h2 id="titre-enfants">{{ t('vestiaire_enfants.enfants_famille.titre') }}</h2>
+    <p>{{ t('vestiaire_enfants.enfants_famille.texte') }}</p>
+    {% if adresse_famille %}<p><a href="{{ adresse_famille }}"><span aria-hidden="true">🧒</span> {{ t('vestiaire_enfants.enfants_famille.vers_famille') }}</a></p>{% endif %}
 </section>
 
 <section class="carte" id="listes" aria-labelledby="titre-listes">
