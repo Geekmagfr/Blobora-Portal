@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-20 — Synchronisation de la maquette Launcher (Cloud 0.5.0)
+- La copie Portal de la maquette Launcher reprend le `main` Automotive après LCH-17 (`473598a`) en gardant le widget Voiture et l’import du pack : heure du serveur, widgets Animation Pioneer et vu-mètre stéréo, lecteur audio local (howler.js 2.2.4, MIT, crédité dans « À propos »).
+- Nouvelle route `GET /cloud/api/v1/clock` (`cloud.acceder`) : heure du serveur dans le fuseau du portail, au format de la maquette Automotive.
+- Les clips Pioneer `.lkd` ne sont pas distribués (licence non déterminée) : chacun importe les siens depuis la galerie du widget ; ils restent dans IndexedDB du navigateur.
+- Aide « Ouvrir Auto Cloud » complétée ; `UI_REFERENCE.md` décrit les écarts de la copie Portal et la méthode de synchronisation.
+
 ### CLD-14 — Poste de travail Auto Cloud (Cloud 0.4.1)
 - Accueil pleine largeur avec maquette Launcher 16:9, simulateur web local, console des messages et diagramme animé cohérents avec l’esthétique Launcher.
 - Corrections d’affichage : défilement des pages Auto Cloud, aperçu Launcher à taille validée aligné à gauche avec simulateur à droite sur écran large, widgets sans dessin de remplacement et menu Outils en barre inférieure.

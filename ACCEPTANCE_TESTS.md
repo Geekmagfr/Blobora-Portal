@@ -778,3 +778,13 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-14.7 | Acronymes BCM, UCH, OBD-II, API, JSON et GPX sont définis dans l’UI et l’aide ; navigation clavier et préférence de mouvement réduit sont respectées | LOCAL |
 | CLD-14.8 | Le menu latéral global affiche les quatre destinations Auto Cloud sans colonne de navigation interne dans les pages | LOCAL |
 | CLD-14.9 | CI et contrôles ciblés du rendu/contrats sont décrits avec leurs vrais résultats ; aucune validation matérielle n’est revendiquée | AUTO + DOC |
+
+## CLD-20 — Synchronisation de la maquette Launcher
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-20.1 | La copie Portal contient l’horloge du host, les widgets Animation Pioneer et vu-mètre stéréo et le lecteur audio du `main` Automotive `473598a`, sans perdre le widget Voiture ni l’import du pack | AUTO + LOCAL |
+| CLD-20.2 | `GET /cloud/api/v1/clock` exige `cloud.acceder`, répond sans cache `{time, date, nextRefreshMs}` dans le fuseau du portail ; la maquette affiche cette heure | AUTO + LOCAL |
+| CLD-20.3 | Aucun clip `.lkd` ni catalogue de clips n’est distribué ; sans clip, le widget affiche « Aucun clip importé » | AUTO + LOCAL |
+| CLD-20.4 | Les clips importés (100 au plus, 16 Mo chacun, signature `zLKD` vérifiée) sont lus depuis IndexedDB, jamais envoyés au serveur, et peuvent être retirés | LOCAL |
+| CLD-20.5 | howler.js est crédité dans « À propos » ; aide, `MODULE.md`, `UI_REFERENCE.md`, roadmap et `CHANGELOG.md` sont à jour | DOC |

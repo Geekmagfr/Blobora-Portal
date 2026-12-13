@@ -121,6 +121,34 @@ final class CloudTest extends PortailInstalle
         self::assertStringContainsString('/assets/css/cloud/workbench.css', $page->corps());
     }
 
+    public function testHorlogeDuServeurPourLaMaquetteLauncher(): void
+    {
+        self::assertSame(403, $this->apiJson($this->connecte('lecteur'), 'GET', '/cloud/api/v1/clock', null, false)->statut(), 'le rôle Lecteur ne reçoit pas cloud.acceder');
+
+        $reponse = $this->apiJson($this->connecte('contributeur'), 'GET', '/cloud/api/v1/clock', null, false);
+        self::assertSame(200, $reponse->statut());
+        self::assertSame('private, no-store', $reponse->entete('Cache-Control'));
+        $horloge = json_decode($reponse->corps(), true, 4, JSON_THROW_ON_ERROR);
+        self::assertMatchesRegularExpression('/^\d{2}:\d{2}$/', $horloge['time']);
+        self::assertMatchesRegularExpression('/^\p{Lu}\p{Ll}+ · mode (jour|nuit)$/u', $horloge['date']);
+        self::assertGreaterThanOrEqual(1000, $horloge['nextRefreshMs']);
+        self::assertLessThanOrEqual(60000, $horloge['nextRefreshMs']);
+    }
+
+    public function testLaMaquetteDistribueeChargeSesWidgetsSansClipsPioneer(): void
+    {
+        $dossier = dirname(__DIR__, 3).'/public/assets/cloud/launcher-prototype/';
+        $page = (string) file_get_contents($dossier.'index.html');
+        foreach (['pioneer-oel-local.js', 'pioneer-oel.js', 'stereo-vu-meter.js', 'vendor/howler-2.2.4.min.js', 'pioneer-oel.css', 'stereo-vu-meter.css'] as $ressource) {
+            self::assertStringContainsString($ressource, $page);
+            self::assertFileExists($dossier.$ressource);
+        }
+        self::assertStringContainsString("fetch('/cloud/api/v1/clock'", $page, 'l’heure vient de la route Portal');
+        self::assertLessThan(strpos($page, 'src="pioneer-oel.js"'), strpos($page, 'src="pioneer-oel-local.js"'), 'la source locale est déclarée avant le widget');
+        self::assertSame([], glob($dossier.'*.lkd') ?: [], 'aucun clip Pioneer n’est distribué');
+        self::assertFileDoesNotExist($dossier.'pioneer-oel-clips.json');
+    }
+
     public function testSessionPartageeEntreDeuxAppareilsEtCommandesIdempotentes(): void
     {
         $controle = $this->connecte('contributeur');

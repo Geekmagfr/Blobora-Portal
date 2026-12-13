@@ -3,7 +3,7 @@ titre: Ouvrir Auto Cloud
 resume: Tester la maquette Launcher avec le simulateur et parcourir les réglages attendus.
 ordre: 10
 role_min: contributeur
-routes: [cloud.accueil, cloud.simulateur.web, cloud.autoradio, cloud.parametres, cloud.simulateur.etat, cloud.simulateur.controle, cloud.simulateur.autoradio]
+routes: [cloud.accueil, cloud.simulateur.web, cloud.autoradio, cloud.parametres, cloud.simulateur.etat, cloud.simulateur.controle, cloud.simulateur.autoradio, cloud.horloge]
 mots_cles: [automobile, autoradio, cloud, simulateur]
 ---
 Dans le menu latéral global, ouvrez **Auto Cloud**, puis choisissez **Poste de travail**, **Simuler l’ordinateur de bord**, **Interface de l’autoradio** ou **Paramètres Cloud**. Le poste de travail garde son fond sur toute la zone. L’aperçu Launcher est réduit et le simulateur s’affiche dessous ; la page défile si nécessaire. Les valeurs sont synthétiques. Ajustez la vitesse, le régime moteur, le carburant et la température extérieure pour observer la mise à jour de la maquette. La vitesse devient rouge au-delà de 130 km/h ; l’alerte de verglas apparaît en haut à droite à 3 °C ou moins, puis disparaît après 30 secondes ou au toucher. Le compte-tours change de couleur selon le régime ; à partir de 5 200 tr/min, il clignote en rouge et affiche le risque de casse moteur jusqu’à la baisse du régime. Les seuils peuvent être définis par le pack véhicule. Les unités métriques/impériales et la langue française/anglaise se règlent depuis les options du Launcher ou Paramètres Cloud. Sans véhicule chargé, aucun dessin de voiture n’est affiché. Maintenez l’appui sur la zone centrale pour choisir ou modifier le logo de marque.
@@ -13,6 +13,14 @@ La **Console d’échanges** journalise les messages du navigateur ; le **Diagra
 **Interface de l’autoradio** ouvre la maquette de référence, avec les commandes web pour un nouvel onglet et le plein écran. **Paramètres Cloud** inventorie les options attendues et leur état. La clé à molette de la barre inférieure ouvre le menu **Outils** : Personnaliser, Véhicule, Diagnostic et Paramètres. La clé à molette de la barre inférieure ouvre le menu **Outils** : Personnaliser, Véhicule, Diagnostic et Paramètres. Les réglages, exports et synchronisations indiqués comme non implémentés ne sont pas encore enregistrés ni transférés.
 
 Dans la grille de l’autoradio, choisissez le widget **Voiture** pour afficher le modèle; faites-le tourner au doigt ou à la souris. Importez le pack ZIP dans la section **Modélisation véhicule 3D** sous le simulateur. Il est conservé dans ce navigateur et n’est pas envoyé au Portal. Les commandes des six ouvrants sont dans le simulateur; elles mettent à jour le widget et la visionneuse sans lire ni commander le véhicule.
+
+### Heure, musique et widgets de l’autoradio
+
+L’heure affichée par l’autoradio est celle du serveur du portail ; elle se met à jour à chaque minute. Le lecteur audio lit les fichiers que vous choisissez avec le bouton de la carte musique : ils restent dans votre navigateur.
+
+Le widget **Vu-mètre stéréo** suit la musique en cours de lecture : touchez-le une fois pour autoriser la mesure du son (aiguilles gauche et droite séparées), une seconde fois pour passer en mono. Le témoin PEAK s’allume quand le niveau approche de la saturation.
+
+Le widget **Animation Pioneer** ne contient aucune animation livrée avec le portail. Touchez-le deux fois, puis **Choisir**, et importez vos fichiers `.lkd` avec **Importer des clips .lkd** (100 clips, 16 Mo chacun au plus). Ils sont conservés dans ce navigateur et ne sont jamais envoyés au portail ; **Retirer les clips importés** les efface. Une touche brève sur l’animation passe au clip suivant.
 
 ### Légende des acronymes
 

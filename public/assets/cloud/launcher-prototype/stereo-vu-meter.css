@@ -1,0 +1,10 @@
+/* LCH-17 stereo VU meter: same 4:1 footprint as the OEL widget, drawn on a canvas. */
+.dashboard-page .vehicle-widget--vu {
+  position: relative; display: grid; touch-action: manipulation; align-self: center; align-content: center; justify-items: stretch;
+  width: 100%; height: auto; aspect-ratio: 4 / 1; container-type: normal; min-height: 0; padding: 0;
+  overflow: hidden; border-color: rgb(247 190 100 / 30%); border-radius: 12px; background: #000;
+  text-transform: none; letter-spacing: 0; cursor: pointer;
+}
+.vehicle-widget--vu .stereo-vu-canvas { display: block; width: 100%; height: 100%; background: #000; pointer-events: none; }
+.vehicle-widget--vu:focus-visible { outline: 2px solid rgb(247 190 100 / 85%); outline-offset: 2px; }
+@media (max-width: 700px) { .dashboard-page .vehicle-widget--vu { border-radius: 8px; } }

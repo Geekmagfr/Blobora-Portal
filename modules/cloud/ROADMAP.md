@@ -1,6 +1,6 @@
 # Roadmap — Blobora Auto Cloud dans Portal
 
-**Préfixe :** CLD · **Progression :** 2/7 jalons clôturés · 3 tâches historiques fusionnées
+**Préfixe :** CLD · **Progression :** 2/7 jalons clôturés · 4 tâches fusionnées (CLD-02, 03, 04, 20)
 
 Cette roadmap pilote l’intégration Auto Cloud dans Portal. Le cahier des charges produit est dispatché entre le [cahier des charges Cloud Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md), la [checklist fonctionnelle Launcher](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md), la source visuelle commune [`apps/launcher/prototype/`](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/prototype/) et l’aperçu Portal de test `http://127.0.0.1:8091/cloud`. Les aperçus servent à valider le parcours et le rendu ; les documents Automotive portent les exigences détaillées.
 
@@ -10,7 +10,7 @@ Cette roadmap pilote l’intégration Auto Cloud dans Portal. Le cahier des char
 |---|---|---|---:|
 | CLD-J1 | Accès et première maquette | CLD-02 | 1/1 |
 | CLD-J2 | UI commune et simulateur synthétique | CLD-03 à CLD-04 | 2/2 |
-| CLD-J3 | Navigation Cloud et référence Launcher unique | CLD-13 | 0/1 |
+| CLD-J3 | Navigation Cloud et référence Launcher unique | CLD-13, CLD-20 | 1/2 |
 | CLD-J4 | Poste de travail de simulation et validation ergonomique | CLD-14 | 0/1 |
 | CLD-J5 | Configuration persistée et exports | CLD-15 à CLD-16 | 0/2 |
 | CLD-J6 | Données Cloud et échanges de production | CLD-17 à CLD-18 | 0/2 |
@@ -20,6 +20,7 @@ Cette roadmap pilote l’intégration Auto Cloud dans Portal. Le cahier des char
 
 - ◐ **CLD-13 — Navigation Auto Cloud et référence commune** : arborescence Auto Cloud dans le menu latéral global Portal, noms définitifs, Interface de l’autoradio utilisant la copie versionnée de la maquette Launcher, conservation de l’ancien thème comme archive. La référence et les règles de copie sont dans [`UI_REFERENCE.md`](UI_REFERENCE.md). Dépend de CLD-03, CLD-04 et LCH-13.
 - ◐ **CLD-14 — Poste de travail et maquette UX complète** : accueil pleine largeur avec Launcher en 16:9, page dédiée au simulateur et échanges web directs entre onglets de même origine, console de messages, diagramme animé et identité visuelle du Launcher. Comprend les pages Interface de l’autoradio et Paramètres Cloud avec toutes les options attendues marquées Maquette, Non implémenté ou À préciser. Le parcours web local ne crée pas de session serveur ; toute valeur est synthétique. La grille du Launcher propose un widget Voiture rotatif sans commandes; l’import ZIP et la visionneuse sont sous le simulateur, où les six commandes d’ouvrants pilotent aussi le widget.
+- ☑ **CLD-20 — Synchronisation de la maquette Launcher** : copie Portal alignée sur le `main` Automotive après LCH-17 (heure du serveur par `/cloud/api/v1/clock`, widgets Animation Pioneer et vu-mètre stéréo, lecteur audio local) ; clips Pioneer importés localement par l’utilisateur, jamais distribués. Écarts dans [`UI_REFERENCE.md`](UI_REFERENCE.md). Dépend de LCH-17 (Automotive).
 - ☐ **CLD-15 — Contrat de configuration et persistance** : schéma versionné, stockage des préférences Launcher/Companion et règles de compatibilité. Préserver les données Cloud et véhicule selon leurs politiques distinctes.
 - ☐ **CLD-16 — Exports locaux** : export JSON et inclusion maîtrisée dans l’archive véhicule. Préserver l’intégrité des ressources signées. Un téléchargement local ne prétend pas écrire directement sur une clé USB.
 - ☐ **CLD-17 — Transfert authentifié et données Cloud** : appairage, synchronisation vers les appareils, accusés de réception et erreurs ; puis parcours de trajets, énergie, statistiques et entretien selon le cahier des charges Automotive et les jalons partagés. Définir les contrats avant les échanges réels.

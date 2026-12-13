@@ -9,6 +9,7 @@ use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Modules\Cloud\Domain\HorlogeLauncher;
 use Blobora\Modules\Cloud\Service\SimulateurEnLigne;
 
 /** Pages Cloud et API du simulateur synthétique CLD-04. */
@@ -38,6 +39,12 @@ final class CloudController
     public function parametres(Request $requete): Response
     {
         return $this->vues->reponse('@cloud/parametres.html.twig', ['route_active' => 'parametres', 'pleine_page' => true], $requete);
+    }
+
+    /** Heure du serveur pour la maquette Launcher (CLD-20), dans le fuseau du portail. */
+    public function horloge(Request $requete): Response
+    {
+        return $this->privee(Response::json(HorlogeLauncher::instantane(new \DateTimeImmutable())));
     }
 
     public function controle(Request $requete, string $sessionId): Response
