@@ -85,6 +85,7 @@
             if (input instanceof HTMLInputElement && document.activeElement !== input) input.value = String(value);
             if (output) output.textContent = String(value);
         }
+        document.dispatchEvent(new CustomEvent('blobora:cloud-simulator-state', { detail: { ...state } }));
         frame?.contentWindow?.postMessage({ ...packet, state: { ...packet.state, speedKph: state.speedKph, rpm: state.rpm, odometerKm: state.odometerKm, tripKm: state.tripKm, vehiclePack: packet.state.vehiclePack || vehicleConfig } }, window.location.origin);
         pulse();
     };
@@ -104,6 +105,7 @@
         log('TX snapshot v1', JSON.stringify(packet));
         frame?.contentWindow?.postMessage(packet, window.location.origin);
         channel?.postMessage(packet);
+        document.dispatchEvent(new CustomEvent('blobora:cloud-simulator-state', { detail: { ...state } }));
         log('LOCAL', 'diffusé aux onglets de même origine · rendu Launcher');
         pulse();
     };

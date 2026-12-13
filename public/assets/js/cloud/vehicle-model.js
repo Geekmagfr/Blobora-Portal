@@ -9,6 +9,18 @@ const DOORS = [
   {id:'hood', signal:'vehicle.hood', label:'Capot'}
 ];
 const textDecoder = new TextDecoder('utf-8');
+// CLD-21 : orientation selon la vitesse synthétique. Hystérésis pour éviter
+// que la voiture tourne sans cesse autour d'une vitesse de seuil.
+const MOVING_FROM_KPH = 5;
+const STOPPED_BELOW_KPH = 2;
+const STOP_CONFIRM_MS = 3000;
+const RETURN_TO_REAR_MS = 5000;
+// Un tap simple attend la fin de la fenêtre du double-tap (mode déplacement du Launcher).
+const TAP_DELAY_MS = 400;
+const TAP_TOLERANCE_PX = 10;
+const TURN_TOTAL_MS = 600;
+const TURN_STEP_MAX_MS = 70;
+const LOCK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>';
 
 function crc32(bytes) {
   let crc = 0xffffffff;
@@ -156,19 +168,30 @@ class BloboraVehicleModel extends HTMLElement {
     this.animationTimer = 0;
     this.cockpitTimer = 0;
     this.renderQueued = false;
+    // Orientation dynamique (CLD-21).
+    this.motion = 'unknown';
+    this.speedKph = null;
+    this.pinned = false;
+    this.stopTimer = 0;
+    this.returnTimer = 0;
+    this.turnTimer = 0;
+    this.tapTimer = 0;
+    this.tap = null;
+    this.frameBeforeDoors = null;
   }
 
   connectedCallback() {
     this.innerHTML = `<section class="vm-shell" aria-label="Modélisation véhicule" data-view="side">
       <div class="vm-heading"><p class="vm-name">Aucun pack chargé</p><span class="vm-state">Sans données</span></div>
       <p class="vm-attribution" hidden></p>
-      <div class="vm-stage" tabindex="0" role="application" aria-label="Modèle véhicule. Faites glisser pour tourner.">
+      <div class="vm-stage" tabindex="0" role="application" aria-label="Modèle véhicule. Faites glisser pour tourner, touchez pour figer l’orientation.">
         <img class="vm-image" alt="Modèle du véhicule" draggable="false">
         <div class="vm-top" aria-label="Vue de dessus"><img class="vm-top-base" alt=""><div class="vm-top-layers"></div></div>
         <div class="vm-cockpit"></div>
+        <span class="vm-pin" hidden>${LOCK_ICON}<span>Figée</span></span>
       </div>
-      <div class="vm-controls"><button type="button" data-action="rotate-left" aria-label="Tourner à gauche">↶</button><button type="button" data-action="side" aria-label="Vue Extérieur">Vue Extérieur</button><button type="button" data-action="top" aria-label="Vue de dessus" hidden>Vue dessus</button><button type="button" data-action="cockpit" aria-label="Vue cockpit" hidden>Intérieur</button><button type="button" data-action="rotate-right" aria-label="Tourner à droite">↷</button></div>
-      <div class="vm-hint">Faites glisser le modèle pour le faire tourner.</div><div class="vm-doors" aria-label="État des ouvrants"></div>
+      <div class="vm-controls"><button type="button" data-action="rotate-left" aria-label="Tourner à gauche">↶</button><button type="button" data-action="side" aria-label="Vue Extérieur">Vue Extérieur</button><button type="button" data-action="top" aria-label="Vue de dessus" hidden>Vue dessus</button><button type="button" data-action="cockpit" aria-label="Vue cockpit" hidden>Intérieur</button><button type="button" data-action="rotate-right" aria-label="Tourner à droite">↷</button><button type="button" data-action="pin" aria-pressed="false">${LOCK_ICON} Figer</button></div>
+      <div class="vm-hint">Faites glisser le modèle pour le faire tourner. Touchez-le pour figer ou libérer son orientation.</div><p class="vm-live" aria-live="polite"></p><div class="vm-doors" aria-label="État des ouvrants"></div>
     </section>`;
     this.shell = this.querySelector('.vm-shell');
     this.stage = this.querySelector('.vm-stage');
@@ -180,26 +203,47 @@ class BloboraVehicleModel extends HTMLElement {
     this.nameLabel = this.querySelector('.vm-name');
     this.attributionLabel = this.querySelector('.vm-attribution');
     this.chips = this.querySelector('.vm-doors');
+    this.pinBadge = this.querySelector('.vm-pin');
+    this.live = this.querySelector('.vm-live');
     this.stage.addEventListener('pointerdown', event => {
-      if (this.widgetMoveMode || !this.pack || this.view !== 'side' || Object.values(this.open).includes(true)) return;
-      this.drag = {x:event.clientX, frame:this.frame, id:event.pointerId};
+      if (!this.canInteract()) return;
+      // Deuxième appui rapproché : c'est un double-tap, géré par le Launcher.
+      const secondTap = Boolean(this.tapTimer);
+      this.cancelPendingTap();
+      this.stopTurn();
+      this.drag = {x:event.clientX, y:event.clientY, frame:this.frame, id:event.pointerId, moved:false, secondTap};
       this.stage.setPointerCapture(event.pointerId);
     });
     this.stage.addEventListener('pointermove', event => {
       if (!this.drag || this.drag.id !== event.pointerId || !this.pack) return;
+      if (Math.hypot(event.clientX - this.drag.x, event.clientY - this.drag.y) > TAP_TOLERANCE_PX) this.drag.moved = true;
       const step = Math.round((this.drag.x - event.clientX) / 9);
+      if (step === 0) return;
+      this.drag.moved = true;
       this.frame = (this.drag.frame + step + this.pack.config.frames * 8) % this.pack.config.frames;
       this.queueRender();
     });
-    this.stage.addEventListener('pointerup', () => { this.drag = null; });
-    this.stage.addEventListener('pointercancel', () => { this.drag = null; });
+    this.stage.addEventListener('pointerup', event => {
+      const drag = this.drag;
+      this.drag = null;
+      if (!drag || drag.id !== event.pointerId) return;
+      if (drag.moved) { this.manualRotationDone(); return; }
+      if (!drag.secondTap) this.tapTimer = setTimeout(() => { this.tapTimer = 0; this.togglePinned(); }, TAP_DELAY_MS);
+    });
+    this.stage.addEventListener('pointercancel', () => {
+      if (this.drag?.moved) this.manualRotationDone();
+      this.drag = null;
+    });
+    this.stage.addEventListener('dblclick', () => this.cancelPendingTap());
     this.stage.addEventListener('keydown', event => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); this.rotate(event.key === 'ArrowLeft' ? -1 : 1); }
+      else if ((event.key === 'Enter' || event.key === ' ') && event.target === this.stage && this.canInteract()) { event.preventDefault(); this.togglePinned(); }
     });
     this.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
       const action = button.dataset.action;
       if (action === 'rotate-left') this.rotate(-1);
       else if (action === 'rotate-right') this.rotate(1);
+      else if (action === 'pin') this.togglePinned();
       else if (action === 'side') this.setView('side');
       else if (action === 'top') this.setView(this.view === 'top' ? 'side' : 'top');
       else if (action === 'cockpit') this.setView(this.view === 'cockpit' ? 'side' : 'cockpit');
@@ -223,14 +267,27 @@ class BloboraVehicleModel extends HTMLElement {
       const value = Number(c.doorViews?.[door.id]);
       if (Number.isInteger(value) && value >= 0 && value < frames) doorViews[door.id] = value;
     }
+    const viewIndex = value => {
+      if (value == null || value === '') return null;
+      const number = Number(value);
+      return Number.isInteger(number) ? ((number % frames) + frames) % frames : null;
+    };
+    const homeView = viewIndex(c.homeView) ?? 0;
+    // À défaut de déclaration dans le pack : profil = homeView, arrière = un quart de tour plus loin.
+    const sideView = viewIndex(c.sideView) ?? homeView;
+    const rearView = viewIndex(c.rearView) ?? (homeView + Math.round(frames / 4)) % frames;
     this.stopCockpitTransition();
     this.cockpit.replaceChildren();
     this.cockpit.dataset.ready = '';
     this.revokeUrls();
     this.files = incoming;
     this.pack = {id:raw.id, name:raw.name, version:String(raw.version ?? ''), format:raw.format, attribution:raw.attribution || null,
-      config:{...c, frames, doorSteps, homeView:Number.isInteger(Number(c.homeView)) ? Number(c.homeView) % frames : 0, doorViews}};
-    this.frame = this.pack.config.homeView;
+      config:{...c, frames, doorSteps, homeView, sideView, rearView, doorViews}};
+    this.stopTurn();
+    clearTimeout(this.returnTimer);
+    this.returnTimer = 0;
+    this.frameBeforeDoors = null;
+    this.frame = this.motion === 'moving' ? rearView : this.motion === 'stopped' ? sideView : homeView;
     this.view = 'side';
     this.querySelector('[data-action="top"]').hidden = !this.supportsView('top');
     this.querySelector('[data-action="cockpit"]').hidden = !this.supportsView('cockpit');
@@ -241,6 +298,7 @@ class BloboraVehicleModel extends HTMLElement {
     this.attributionLabel.hidden = !credit;
     this.setAttribute('aria-label', raw.name);
     this.updateChips();
+    this.updatePinIndicator();
     this.render();
     return this.pack;
   }
@@ -257,11 +315,11 @@ class BloboraVehicleModel extends HTMLElement {
 
   setWidgetMoveMode(enabled) {
     this.widgetMoveMode = Boolean(enabled);
-    if (this.widgetMoveMode) this.drag = null;
+    if (this.widgetMoveMode) { this.drag = null; this.cancelPendingTap(); }
     if (this.stage) {
       this.stage.setAttribute('aria-label', this.widgetMoveMode
         ? 'Mode déplacement du widget. Faites glisser la tuile vers une zone ou la corbeille.'
-        : 'Modèle véhicule. Faites glisser pour tourner.');
+        : 'Modèle véhicule. Faites glisser pour tourner, touchez pour figer l’orientation.');
       this.stage.style.cursor = this.widgetMoveMode ? 'grab' : '';
     }
   }
@@ -274,16 +332,168 @@ class BloboraVehicleModel extends HTMLElement {
       return;
     }
     this.changedDoor = changed.id;
+    const wasOpen = Object.values(this.open).includes(true);
+    const nowOpen = Object.values(next).includes(true);
+    if (!wasOpen && nowOpen) {
+      // Les ouvrants priment : on mémorise l'angle pour le retrouver à la fermeture.
+      this.stopTurn();
+      this.cancelPendingTap();
+      clearTimeout(this.returnTimer);
+      this.returnTimer = 0;
+      this.frameBeforeDoors = this.frame;
+    }
     this.open = next;
+    if (wasOpen && !nowOpen) {
+      if (this.frameBeforeDoors != null) this.frame = this.frameBeforeDoors;
+      this.frameBeforeDoors = null;
+      this.simulated = Boolean(options.simulated);
+      this.updateChips();
+      this.queueRender();
+      this.applyAutomaticOrientation();
+      return;
+    }
     this.simulated = Boolean(options.simulated);
     this.updateChips();
     this.queueRender();
   }
 
   rotate(direction) {
-    if (!this.pack) return;
+    if (!this.canInteract()) return;
+    this.stopTurn();
     this.frame = (this.frame + direction + this.pack.config.frames) % this.pack.config.frames;
     this.queueRender();
+    this.manualRotationDone();
+  }
+
+  // --- Orientation dynamique (CLD-21) -------------------------------------
+
+  get isPinned() { return this.pinned; }
+  get motionState() { return this.motion; }
+
+  canInteract() {
+    return Boolean(this.pack) && !this.widgetMoveMode && this.view === 'side' && !Object.values(this.open).includes(true);
+  }
+
+  doorsOpen() { return Object.values(this.open).includes(true); }
+
+  /** Reçoit la vitesse synthétique en km/h ; null si elle est inconnue. */
+  setSpeed(kph) {
+    const speed = Number.isFinite(kph) ? Math.max(0, kph) : null;
+    this.speedKph = speed;
+    if (speed == null) {
+      clearTimeout(this.stopTimer);
+      this.stopTimer = 0;
+      return;
+    }
+    if (this.motion !== 'moving' && speed > MOVING_FROM_KPH) {
+      clearTimeout(this.stopTimer);
+      this.stopTimer = 0;
+      this.setMotion('moving');
+    } else if (this.motion === 'unknown') {
+      this.setMotion('stopped');
+    } else if (this.motion === 'moving' && speed < STOPPED_BELOW_KPH) {
+      if (!this.stopTimer) this.stopTimer = setTimeout(() => { this.stopTimer = 0; this.setMotion('stopped'); }, STOP_CONFIRM_MS);
+    } else if (this.motion === 'moving' && this.stopTimer) {
+      clearTimeout(this.stopTimer);
+      this.stopTimer = 0;
+    }
+  }
+
+  setMotion(motion) {
+    if (this.motion === motion) return;
+    this.motion = motion;
+    if (motion !== 'moving') { clearTimeout(this.returnTimer); this.returnTimer = 0; }
+    this.applyAutomaticOrientation();
+    this.dispatchEvent(new CustomEvent('motionchange', {detail:{motion}}));
+  }
+
+  automaticTarget() {
+    if (!this.pack || this.pinned) return null;
+    if (this.motion === 'moving') return this.pack.config.rearView;
+    if (this.motion === 'stopped') return this.pack.config.sideView;
+    return null;
+  }
+
+  applyAutomaticOrientation() {
+    const target = this.automaticTarget();
+    if (target == null || this.drag) return;
+    if (this.doorsOpen()) { this.frameBeforeDoors = target; return; }
+    this.turnTo(target);
+  }
+
+  manualRotationDone() {
+    clearTimeout(this.returnTimer);
+    this.returnTimer = 0;
+    if (this.pinned || this.motion !== 'moving') return;
+    this.returnTimer = setTimeout(() => {
+      this.returnTimer = 0;
+      if (this.motion === 'moving' && !this.pinned && !this.drag) this.applyAutomaticOrientation();
+    }, RETURN_TO_REAR_MS);
+  }
+
+  togglePinned(force) {
+    if (!this.pack) return;
+    this.setPinned(typeof force === 'boolean' ? force : !this.pinned);
+  }
+
+  setPinned(pinned) {
+    pinned = Boolean(pinned);
+    if (this.pinned === pinned) return;
+    this.pinned = pinned;
+    clearTimeout(this.returnTimer);
+    this.returnTimer = 0;
+    if (pinned) this.stopTurn();
+    this.updatePinIndicator();
+    if (this.live) this.live.textContent = pinned ? 'Orientation figée.' : 'Orientation automatique.';
+    if (!pinned) this.applyAutomaticOrientation();
+    this.dispatchEvent(new CustomEvent('pinchange', {detail:{pinned}}));
+  }
+
+  updatePinIndicator() {
+    if (this.pinBadge) this.pinBadge.hidden = !this.pinned;
+    this.shell?.toggleAttribute('data-pinned', this.pinned);
+    const button = this.querySelector('[data-action="pin"]');
+    if (button) {
+      button.setAttribute('aria-pressed', String(this.pinned));
+      button.lastChild.textContent = this.pinned ? ' Libérer' : ' Figer';
+    }
+  }
+
+  cancelPendingTap() {
+    clearTimeout(this.tapTimer);
+    this.tapTimer = 0;
+  }
+
+  stopTurn() {
+    clearTimeout(this.turnTimer);
+    this.turnTimer = 0;
+  }
+
+  /** Tourne vers une vue par le plus court chemin, image par image. */
+  turnTo(target) {
+    if (!this.pack) return;
+    const frames = this.pack.config.frames;
+    this.stopTurn();
+    let delta = ((target - this.frame) % frames + frames) % frames;
+    if (delta > frames / 2) delta -= frames;
+    if (delta === 0) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || this.view !== 'side') {
+      this.frame = target;
+      if (this.view === 'side') this.queueRender();
+      return;
+    }
+    const direction = Math.sign(delta);
+    let remaining = Math.abs(delta);
+    const interval = Math.min(TURN_STEP_MAX_MS, TURN_TOTAL_MS / remaining);
+    const tick = () => {
+      if (!this.pack || this.drag || this.doorsOpen() || this.view !== 'side') { this.turnTimer = 0; return; }
+      this.frame = (this.frame + direction + frames) % frames;
+      this.queueRender();
+      remaining--;
+      this.turnTimer = remaining > 0 ? setTimeout(tick, interval) : 0;
+    };
+    tick();
   }
 
   setView(view) {
@@ -293,10 +503,12 @@ class BloboraVehicleModel extends HTMLElement {
     if (changed && view === 'cockpit') this.cockpit.dataset.ready = '';
     this.view = view;
     this.shell.dataset.view = view;
+    if (view !== 'side') { this.stopTurn(); this.cancelPendingTap(); }
     this.updateControls();
     // Une sélection répétée sert aussi à resynchroniser les widgets du Launcher.
     // Ne pas reconstruire la vidéo cockpit tant qu'on reste déjà dans cette vue.
     if (changed || view !== 'cockpit') this.render();
+    if (changed && view === 'side') this.applyAutomaticOrientation();
     this.dispatchEvent(new CustomEvent('viewchange', {detail:{view}}));
   }
 
@@ -316,7 +528,7 @@ class BloboraVehicleModel extends HTMLElement {
   updateControls() {
     if (!this.shell) return;
     const locked = this.view !== 'side' || Object.values(this.open).includes(true);
-    this.querySelectorAll('[data-action="rotate-left"], [data-action="rotate-right"]').forEach(button => { button.disabled = locked; });
+    this.querySelectorAll('[data-action="rotate-left"], [data-action="rotate-right"], [data-action="pin"]').forEach(button => { button.disabled = locked; });
     this.querySelectorAll('[data-action="side"], [data-action="top"], [data-action="cockpit"]').forEach(button => {
       button.disabled = false;
       button.setAttribute('aria-pressed', String(button.dataset.action === this.view || (button.dataset.action === 'side' && this.view === 'side')));
@@ -357,10 +569,9 @@ class BloboraVehicleModel extends HTMLElement {
     if (!file) file = `img/car/hero_${String(chosenFrame).padStart(2,'0')}.webp`;
     if (!this.files.has(file)) file = 'img/car/hero_00.webp';
     await this.setImage(file);
-    this.frame = chosenFrame;
     this.querySelector('.vm-hint').textContent = this.files.has(`img/car/flow_${String(this.frame).padStart(2,'0')}.png`)
       ? 'Rotation par vues. Les images flow sont présentes; leur interpolation n’est pas définie par le format public.'
-      : 'Faites glisser le modèle pour le faire tourner.';
+      : 'Faites glisser le modèle pour le faire tourner. Touchez-le pour figer ou libérer son orientation.';
   }
 
   combinationImage(opened) {
