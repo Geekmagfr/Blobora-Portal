@@ -12,6 +12,8 @@ La **Console d’échanges** journalise les messages du navigateur ; le **Diagra
 
 **Interface de l’autoradio** ouvre la maquette de référence, avec les commandes web pour un nouvel onglet et le plein écran. **Paramètres Cloud** inventorie les options attendues et leur état. La clé à molette de la barre inférieure ouvre le menu **Outils** : Personnaliser, Véhicule, Diagnostic et Paramètres. La clé à molette de la barre inférieure ouvre le menu **Outils** : Personnaliser, Véhicule, Diagnostic et Paramètres. Les réglages, exports et synchronisations indiqués comme non implémentés ne sont pas encore enregistrés ni transférés.
 
+Dans la grille de l’autoradio, choisissez le widget **Voiture** pour afficher le modèle; faites-le tourner au doigt ou à la souris. Importez le pack ZIP dans la section **Modélisation véhicule 3D** sous le simulateur. Il est conservé dans ce navigateur et n’est pas envoyé au Portal. Les commandes des six ouvrants sont dans le simulateur; elles mettent à jour le widget et la visionneuse sans lire ni commander le véhicule.
+
 ### Légende des acronymes
 
 - **BCM** : *Body Control Module*, calculateur de carrosserie.

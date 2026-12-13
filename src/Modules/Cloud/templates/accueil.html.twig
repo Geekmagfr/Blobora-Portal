@@ -13,8 +13,19 @@
             </div>
             <span class="cloud-status-chip"><span aria-hidden="true"></span>{{ t('cloud.simulateur.mode_web') }}</span>
         </header>
+        <section class="cloud-workbench-arranger" aria-labelledby="cloud-arranger-title" data-workbench-arranger>
+            <div class="cloud-workbench-arranger__heading"><div><h2 id="cloud-arranger-title">Organiser le Poste de travail</h2><p>Choisissez les panneaux visibles et leur ordre d’affichage.</p></div><label>Colonnes <select data-workbench-columns aria-label="Nombre de colonnes"><option value="1">1 colonne</option><option value="2">2 colonnes</option><option value="3">3 colonnes</option></select></label></div>
+            <ol class="cloud-workbench-arranger__list" data-workbench-order aria-label="Ordre des panneaux">
+                <li draggable="true" data-arranger-item="launcher"><span>Launcher</span><button type="button" data-arranger-move="up" aria-label="Monter Launcher">↑</button><button type="button" data-arranger-move="down" aria-label="Descendre Launcher">↓</button><label><input type="checkbox" data-arranger-visible checked> Afficher</label></li>
+                <li draggable="true" data-arranger-item="simulator-controls"><span>Commandes et ouvrants</span><button type="button" data-arranger-move="up" aria-label="Monter les commandes">↑</button><button type="button" data-arranger-move="down" aria-label="Descendre les commandes">↓</button><label><input type="checkbox" data-arranger-visible checked> Afficher</label></li>
+                <li draggable="true" data-arranger-item="simulator-inspector"><span>Diagnostic et flux</span><button type="button" data-arranger-move="up" aria-label="Monter le diagnostic">↑</button><button type="button" data-arranger-move="down" aria-label="Descendre le diagnostic">↓</button><label><input type="checkbox" data-arranger-visible checked> Afficher</label></li>
+                <li draggable="true" data-arranger-item="vehicle-pack"><span>Visionneuse voiture</span><button type="button" data-arranger-move="up" aria-label="Monter la visionneuse">↑</button><button type="button" data-arranger-move="down" aria-label="Descendre la visionneuse">↓</button><label><input type="checkbox" data-arranger-visible checked> Afficher</label></li>
+            </ol>
+            <button type="button" class="cloud-action" data-workbench-reset>Réinitialiser la disposition</button>
+            <p class="cloud-workbench-arranger__status" role="status" aria-live="polite" data-workbench-arranger-status></p>
+        </section>
 
-        <section class="cloud-launcher-preview cloud-launcher-preview--full" aria-labelledby="cloud-preview-title">
+        <section class="cloud-launcher-preview cloud-launcher-preview--full" data-workbench-panel="launcher" aria-labelledby="cloud-preview-title">
             <header class="cloud-panel-heading">
                 <div><p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }}</p><h2 id="cloud-preview-title">{{ t('cloud.navigation.autoradio') }}</h2></div>
                 <span class="cloud-state cloud-state--demo">{{ t('cloud.ui.maquette') }}</span>
@@ -25,10 +36,28 @@
             <p class="cloud-panel-note">{{ t('cloud.workbench.preview_note') }}</p>
         </section>
         {% include '@cloud/_simulateur-local.html.twig' %}
+        <section class="cloud-launcher-preview cloud-car-model-panel" data-workbench-panel="vehicle-pack" aria-labelledby="cloud-car-model-title">
+            <header class="cloud-panel-heading">
+                <div>
+                    <p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }}</p>
+                    <h2 id="cloud-car-model-title">{{ t('cloud.vehicle_model.titre') }}</h2>
+                </div>
+                <label class="cloud-car-pack-button">
+                    <span>{{ t('cloud.vehicle_model.importer') }}</span>
+                    <input type="file" accept=".zip,application/zip" data-cloud-car-pack aria-label="{{ t('cloud.vehicle_model.importer') }}">
+                </label>
+            </header>
+            <p class="cloud-car-model-panel__note">{{ t('cloud.vehicle_model.note') }}</p>
+            <blobora-vehicle-model data-cloud-car-model></blobora-vehicle-model>
+            <p class="cloud-car-pack-status" role="status" data-cloud-car-pack-status>{{ t('cloud.vehicle_model.etat_initial') }}</p>
+        </section>
     </div>
 </main>
 <link rel="stylesheet" href="{{ ressource('/assets/css/cloud/workbench.css') }}">
+<link rel="stylesheet" href="{{ ressource('/assets/css/cloud/vehicle-model.css') }}">
 <script src="{{ ressource('/assets/js/cloud/preferences.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/launcher-frame-scale.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/workbench.js') }}" defer></script>
+<script src="{{ ressource('/assets/js/cloud/vehicle-model.js') }}" defer></script>
+<script src="{{ ressource('/assets/js/cloud/vehicle-model-preview.js') }}" defer></script>
 {% endblock %}

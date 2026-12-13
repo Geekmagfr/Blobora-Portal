@@ -61,6 +61,7 @@ Branche `cld-14-auto-cloud-workbench` · autorisé par Eric le 12/12/2026 · dé
 **Fichiers prévus**
 - `src/Modules/Cloud/templates/accueil.html.twig`, `simulateur-web.html.twig`, `_simulateur-local.html.twig`, `mode-autoradio.html.twig`, `parametres.html.twig`, `Http/CloudController.php`, `Module.php`, `translations/fr/cloud.php`, `Aide/fr/accueil.md`
 - `public/assets/css/cloud/workbench.css`, `public/assets/js/cloud/workbench.js`, `autoradio-fullscreen.js`
+- public/assets/css/cloud/vehicle-model.css, public/assets/js/cloud/vehicle-model.js, vehicle-model-preview.js
 - `modules/cloud/ROADMAP.md`, `SPECIFICATION.md`, `UI_REFERENCE.md`, `MODULE.md`, `CHANGELOG.md`, `ACCEPTANCE_TESTS.md`, `CURRENT_SPRINT.md`, `src/Modules/Cloud/module.json`, `versions.json`
 
 **Fini quand**
@@ -72,4 +73,5 @@ Branche `cld-14-auto-cloud-workbench` · autorisé par Eric le 12/12/2026 · dé
 - [ ] Paramètres Cloud présente toutes les options connues et marque chaque fonction Maquette, Non implémenté ou À préciser.
 - [ ] BCM, UCH, OBD-II, API, JSON et GPX sont explicités dans un glossaire visible et l’aide.
 - [ ] Roadmap et découpage des PR documentent le canal de test Android comme jalon non bloquant pour la version UX.
+- [ ] La grille Launcher propose le widget Voiture, rotatif sans commandes; les six ouvrants se pilotent depuis le simulateur et se synchronisent au widget et à la visionneuse. Le pack est conservé uniquement dans le navigateur.
 - [ ] Contrôle visuel local et contrôles automatisés pertinents sont passés ; résultat documenté dans la PR.

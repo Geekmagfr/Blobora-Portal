@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CLD-14 — Poste de travail Auto Cloud (Cloud 0.4.0)
+### CLD-14 — Poste de travail Auto Cloud (Cloud 0.4.1)
 - Accueil pleine largeur avec maquette Launcher 16:9, simulateur web local, console des messages et diagramme animé cohérents avec l’esthétique Launcher.
 - Corrections d’affichage : défilement des pages Auto Cloud, aperçu Launcher à taille validée aligné à gauche avec simulateur à droite sur écran large, widgets sans dessin de remplacement et menu Outils en barre inférieure.
 - Les sliders du simulateur plafonnent par défaut à 220 km/h et 6 000 tr/min, maxima ajustables par pack ; préférences partagées Launcher/Cloud pour unités métriques ou impériales et français/anglais.
@@ -12,6 +12,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Arborescence des quatre parcours Auto Cloud dans le menu latéral global Portal, sans seconde colonne de navigation dans les pages Cloud.
 - Vue Interface de l’autoradio avec actions web et inventaire visuel des réglages attendus avec leur état d’implémentation.
 - Roadmap des jalons/PR, glossaire technique et canal de test Android prévu dans un jalon distinct non bloquant.
+- Launcher : nouveau widget Voiture rotatif sans commandes; les commandes des six ouvrants sont dans le simulateur et pilotent aussi la visionneuse. Import ZIP conservé localement dans IndexedDB, sans transfert au serveur.
+- Correction de l’échange répété du pack entre le Launcher intégré et le Poste de travail; les états d’ouvrants identiques ne relancent plus le rendu animé. Migration des anciennes dispositions vers Launcher + simulateur en tête. La corbeille « Retirer de l’accueil » s’affiche pendant un glisser.
 
 ### CORE-66 — Contrat d'import des enfants (noyau 1.38.0, Famille 1.1.0)
 - Noyau : contrat `ImportEnfantsInterface` (ADR 0057) avec `chercher` (prénom sans casse, accents ni espaces, même date de naissance, un compte commun), `creer` (valeur `EnfantAImporter` : état, corbeille, démonstration, comptes) et `rattacher` (ajout seul) ; implémentation neutre `AucunImportEnfants` qui refuse (`ImportRefuse`, message traduit). Sans permission propre : l'appelant protège sa tâche, sa commande ou son écran.

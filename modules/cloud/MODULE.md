@@ -1,6 +1,6 @@
 # Module Blobora Auto Cloud
 
-**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.4.0
+**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.4.1
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
 **Fonctions d’interface Launcher partagées :** [checklist fonctionnelle](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md) · [source UI](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/ui/)
 
@@ -36,6 +36,9 @@ Aucun compte Cloud distinct, rôle propriétaire/éditeur/lecteur de véhicule, 
 
 
 ## CLD-14 — Poste web de simulation
+
+Le Launcher propose un widget « Voiture » sans commandes intégrées, rotatif au toucher et à la souris. L’import du pack ZIP et la visionneuse restent sous le simulateur; le fichier est conservé dans IndexedDB du navigateur et n’est ni transmis ni stocké côté serveur. Les six commandes d’ouvrants du simulateur pilotent l’aperçu et le widget en simulation locale.
+
 
 - L’accueil donne à la maquette Launcher toute la largeur de contenu Portal au format 16:9 ; le simulateur suit l’aperçu et dispose aussi d’une page dédiée dans l’arborescence Auto Cloud de la navigation latérale globale.
 - Les pages Cloud n’ajoutent pas de colonne de navigation propre au thème bleu.

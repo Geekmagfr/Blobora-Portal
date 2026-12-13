@@ -1,0 +1,441 @@
+const MAX_UNPACKED = 96 * 1024 * 1024;
+const MAX_ENTRIES = 1200;
+const DOORS = [
+  {id:'fl', signal:'vehicle.doors.driver', label:'Conducteur'},
+  {id:'fr', signal:'vehicle.doors.passenger', label:'Passager'},
+  {id:'rl', signal:'vehicle.doors.rearLeft', label:'Arrière gauche'},
+  {id:'rr', signal:'vehicle.doors.rearRight', label:'Arrière droit'},
+  {id:'trunk', signal:'vehicle.tailgate', label:'Coffre'},
+  {id:'hood', signal:'vehicle.hood', label:'Capot'}
+];
+const textDecoder = new TextDecoder('utf-8');
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+async function inflateRaw(bytes, expectedSize) {
+  if (typeof DecompressionStream !== 'function') {
+    throw new Error('Ce WebView ne sait pas décompresser les entrées ZIP. Fournir l’adaptateur ZIP natif décrit dans le README.');
+  }
+  let stream;
+  try { stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); }
+  catch { throw new Error('La décompression ZIP deflate-raw n’est pas disponible dans ce WebView.'); }
+  const reader = stream.getReader();
+  const chunks = [];
+  let length = 0;
+  while (true) {
+    const {value, done} = await reader.read();
+    if (done) break;
+    length += value.byteLength;
+    if (length > expectedSize || length > MAX_UNPACKED) {
+      await reader.cancel();
+      throw new Error('Une entrée ZIP dépasse sa taille déclarée.');
+    }
+    chunks.push(value);
+  }
+  const result = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.byteLength; }
+  return result;
+}
+
+async function readZip(blob) {
+  if (!(blob instanceof Blob)) throw new Error('Le pack doit être fourni sous forme de fichier ZIP.');
+  if (typeof globalThis.BloboraVehiclePackAdapter?.readPack === 'function') {
+    const adapted = await globalThis.BloboraVehiclePackAdapter.readPack(blob);
+    const entries = adapted instanceof Map ? adapted : new Map(Object.entries(adapted || {}));
+    if (entries.size > MAX_ENTRIES) throw new Error('Le pack contient trop de fichiers.');
+    let total = 0;
+    const normalized = new Map();
+    for (const [rawName, rawValue] of entries) {
+      const name = String(rawName).replaceAll('\\', '/');
+      if (name.startsWith('/') || /^[a-zA-Z]:/.test(name) || name.split('/').includes('..')) throw new Error('Le pack contient un chemin de fichier non sûr.');
+      if (name.endsWith('/') || name.startsWith('__MACOSX/') || name.split('/').some(part => part.startsWith('._'))) continue;
+      const bytes = rawValue instanceof Uint8Array ? rawValue : rawValue instanceof ArrayBuffer ? new Uint8Array(rawValue) : typeof rawValue === 'string' ? Uint8Array.from(atob(rawValue), char => char.charCodeAt(0)) : null;
+      if (!bytes) throw new Error(`L’adaptateur ZIP a renvoyé un format invalide pour ${name}.`);
+      total += bytes.byteLength;
+      if (total > MAX_UNPACKED) throw new Error('Les fichiers décompressés dépassent la limite de sécurité de 96 Mio.');
+      normalized.set(name, bytes);
+    }
+    return normalized;
+  }
+  const data = new Uint8Array(await blob.arrayBuffer());
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const sig = (p) => p >= 0 && p + 4 <= view.byteLength ? view.getUint32(p, true) : 0;
+  let end = -1;
+  for (let p = Math.max(0, data.length - 65557); p <= data.length - 22; p++) {
+    if (sig(p) === 0x06054b50) end = p;
+  }
+  if (end < 0) throw new Error('Fin de répertoire ZIP absente ou archive non compatible.');
+  if (view.getUint16(end + 4, true) || view.getUint16(end + 6, true)) throw new Error('Les archives ZIP multi-disques ne sont pas prises en charge.');
+  const count = view.getUint16(end + 10, true);
+  const cdSize = view.getUint32(end + 12, true);
+  const cdStart = view.getUint32(end + 16, true);
+  if (count === 0xffff || cdSize === 0xffffffff || cdStart === 0xffffffff) throw new Error('ZIP64 dépasse le format de pack accepté.');
+  if (count > MAX_ENTRIES || cdStart + cdSize > data.length) throw new Error('Répertoire ZIP invalide ou trop volumineux.');
+
+  const entries = new Map();
+  let p = cdStart;
+  let unpacked = 0;
+  for (let n = 0; n < count; n++) {
+    if (sig(p) !== 0x02014b50 || p + 46 > data.length) throw new Error('Entrée ZIP endommagée.');
+    const flags = view.getUint16(p + 8, true);
+    const method = view.getUint16(p + 10, true);
+    const expectedCrc = view.getUint32(p + 16, true);
+    const compressedSize = view.getUint32(p + 20, true);
+    const plainSize = view.getUint32(p + 24, true);
+    const nameLength = view.getUint16(p + 28, true);
+    const extraLength = view.getUint16(p + 30, true);
+    const commentLength = view.getUint16(p + 32, true);
+    const localOffset = view.getUint32(p + 42, true);
+    if (flags & 1) throw new Error('Les entrées ZIP chiffrées ne sont pas prises en charge.');
+    if ([compressedSize, plainSize, localOffset].includes(0xffffffff)) throw new Error('Entrée ZIP64 non prise en charge.');
+    const rawName = data.subarray(p + 46, p + 46 + nameLength);
+    const name = textDecoder.decode(rawName).replaceAll('\\', '/');
+    if (name.startsWith('/') || /^[a-zA-Z]:/.test(name) || name.split('/').includes('..')) throw new Error('Le pack contient un chemin de fichier non sûr.');
+    p += 46 + nameLength + extraLength + commentLength;
+    if (!name || name.endsWith('/') || name.startsWith('__MACOSX/') || name.split('/').some(part => part.startsWith('._'))) continue;
+    if (entries.has(name)) throw new Error(`Entrée dupliquée dans le pack : ${name}`);
+    unpacked += plainSize;
+    if (unpacked > MAX_UNPACKED) throw new Error('Les fichiers décompressés dépassent la limite de sécurité de 96 Mio.');
+    if (sig(localOffset) !== 0x04034b50 || localOffset + 30 > data.length) throw new Error(`En-tête absent pour ${name}.`);
+    const localName = view.getUint16(localOffset + 26, true);
+    const localExtra = view.getUint16(localOffset + 28, true);
+    const start = localOffset + 30 + localName + localExtra;
+    if (view.getUint16(localOffset + 8, true) !== method) throw new Error(`Compression incohérente pour ${name}.`);
+    const compressed = data.subarray(start, start + compressedSize);
+    if (start + compressedSize > data.length) throw new Error(`Données tronquées pour ${name}.`);
+    let bytes;
+    if (method === 0) bytes = compressed.slice();
+    else if (method === 8) bytes = await inflateRaw(compressed, plainSize);
+    else throw new Error(`Méthode ZIP ${method} non prise en charge (${name}).`);
+    if (bytes.length !== plainSize || crc32(bytes) !== expectedCrc) throw new Error(`Somme de contrôle invalide pour ${name}.`);
+    entries.set(name, bytes);
+  }
+  if (p !== cdStart + cdSize) throw new Error('Taille du répertoire ZIP incohérente.');
+  return entries;
+}
+
+function packPath(files, candidates) {
+  for (const path of candidates) if (files.has(path)) return path;
+  return null;
+}
+
+function stateValue(input, key) {
+  const observation = input?.[key];
+  if (observation === true || observation === false) return observation;
+  if (observation == null) return null;
+  if (typeof observation === 'object') {
+    if (observation.valid === false || observation.quality === 'stale' || observation.quality === 'invalid' || observation.quality === 'unavailable') return null;
+    const received = Date.parse(observation.receivedAt || '');
+    if (Number.isFinite(observation.ttlMs) && Number.isFinite(received) && Date.now() - received > observation.ttlMs) return null;
+    if ('value' in observation) return typeof observation.value === 'boolean' ? observation.value : null;
+  }
+  return null;
+}
+
+class BloboraVehicleModel extends HTMLElement {
+  constructor() {
+    super();
+    this.files = new Map();
+    this.urls = new Map();
+    this.pack = null;
+    this.frame = 0;
+    this.view = 'side';
+    this.open = Object.fromEntries(DOORS.map(door => [door.id, null]));
+    this.simulated = false;
+    this.changedDoor = null;
+    this.drag = null;
+    this.widgetMoveMode = false;
+    this.animationTimer = 0;
+    this.renderQueued = false;
+  }
+
+  connectedCallback() {
+    this.innerHTML = `<section class="vm-shell" aria-label="Modélisation véhicule" data-view="side">
+      <div class="vm-heading"><p class="vm-name">Aucun pack chargé</p><span class="vm-state">Sans données</span></div>
+      <p class="vm-attribution" hidden></p>
+      <div class="vm-stage" tabindex="0" role="application" aria-label="Modèle véhicule. Faites glisser pour tourner.">
+        <img class="vm-image" alt="Modèle du véhicule" draggable="false">
+        <div class="vm-top" aria-label="Vue de dessus"><img class="vm-top-base" alt=""><div class="vm-top-layers"></div></div>
+        <div class="vm-cockpit"></div>
+      </div>
+      <div class="vm-controls"><button type="button" data-action="rotate-left" aria-label="Tourner à gauche">↶</button><button type="button" data-action="top" aria-label="Vue de dessus" hidden>Vue dessus</button><button type="button" data-action="cockpit" aria-label="Vue cockpit" hidden>Intérieur</button><button type="button" data-action="rotate-right" aria-label="Tourner à droite">↷</button></div>
+      <div class="vm-hint">Faites glisser le modèle pour le faire tourner.</div><div class="vm-doors" aria-label="État des ouvrants"></div>
+    </section>`;
+    this.shell = this.querySelector('.vm-shell');
+    this.stage = this.querySelector('.vm-stage');
+    this.image = this.querySelector('.vm-image');
+    this.topBase = this.querySelector('.vm-top-base');
+    this.topLayers = this.querySelector('.vm-top-layers');
+    this.cockpit = this.querySelector('.vm-cockpit');
+    this.stateLabel = this.querySelector('.vm-state');
+    this.nameLabel = this.querySelector('.vm-name');
+    this.attributionLabel = this.querySelector('.vm-attribution');
+    this.chips = this.querySelector('.vm-doors');
+    this.stage.addEventListener('pointerdown', event => {
+      if (this.widgetMoveMode || !this.pack || this.view !== 'side' || Object.values(this.open).includes(true)) return;
+      this.drag = {x:event.clientX, frame:this.frame, id:event.pointerId};
+      this.stage.setPointerCapture(event.pointerId);
+    });
+    this.stage.addEventListener('pointermove', event => {
+      if (!this.drag || this.drag.id !== event.pointerId || !this.pack) return;
+      const step = Math.round((this.drag.x - event.clientX) / 9);
+      this.frame = (this.drag.frame + step + this.pack.config.frames * 8) % this.pack.config.frames;
+      this.queueRender();
+    });
+    this.stage.addEventListener('pointerup', () => { this.drag = null; });
+    this.stage.addEventListener('pointercancel', () => { this.drag = null; });
+    this.stage.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); this.rotate(event.key === 'ArrowLeft' ? -1 : 1); }
+    });
+    this.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
+      const action = button.dataset.action;
+      if (action === 'rotate-left') this.rotate(-1);
+      else if (action === 'rotate-right') this.rotate(1);
+      else if (action === 'top') this.setView(this.view === 'top' ? 'side' : 'top');
+      else if (action === 'cockpit') this.setView(this.view === 'cockpit' ? 'side' : 'cockpit');
+    }));
+  }
+
+  async loadPack(blob) {
+    const incoming = await readZip(blob);
+    let raw;
+    try { raw = JSON.parse(textDecoder.decode(incoming.get('pack.json'))); }
+    catch { throw new Error('Le pack ne contient pas de pack.json valide.'); }
+    if (raw?.format !== 1 || typeof raw.id !== 'string' || typeof raw.name !== 'string' || !raw.config || typeof raw.config !== 'object') {
+      throw new Error('Version de manifeste inconnue ou champs obligatoires absents. Seul le format 1 est accepté.');
+    }
+    const c = raw.config;
+    const frames = Number(c.frames), doorSteps = Number(c.doorSteps || 6);
+    if (!Number.isInteger(frames) || frames < 1 || frames > 96 || !Number.isInteger(doorSteps) || doorSteps < 1 || doorSteps > 24) throw new Error('Nombre de vues ou étapes d’ouvrants invalide.');
+    if (!incoming.has('img/car/hero_00.webp')) throw new Error('Le pack ne contient pas img/car/hero_00.webp.');
+    const doorViews = {};
+    for (const door of DOORS) {
+      const value = Number(c.doorViews?.[door.id]);
+      if (Number.isInteger(value) && value >= 0 && value < frames) doorViews[door.id] = value;
+    }
+    this.revokeUrls();
+    this.files = incoming;
+    this.pack = {id:raw.id, name:raw.name, version:String(raw.version ?? ''), format:raw.format, attribution:raw.attribution || null,
+      config:{...c, frames, doorSteps, homeView:Number.isInteger(Number(c.homeView)) ? Number(c.homeView) % frames : 0, doorViews}};
+    this.frame = this.pack.config.homeView;
+    this.view = 'side';
+    this.querySelector('[data-action="top"]').hidden = !(c.topView && (incoming.has('img/top/closed.webp') || incoming.has('img/toph/closed.webp')));
+    this.querySelector('[data-action="cockpit"]').hidden = !(c.cockpit && (incoming.has('img/cockpit/dash.webp') || incoming.has('img/cockpit/intro.mp4')));
+    this.nameLabel.textContent = c.car?.name || raw.name;
+    const attribution = raw.attribution;
+    const credit = [attribution?.creator, attribution?.license].filter(value => typeof value === 'string').join(' · ');
+    this.attributionLabel.textContent = credit;
+    this.attributionLabel.hidden = !credit;
+    this.setAttribute('aria-label', raw.name);
+    this.updateChips();
+    this.render();
+    return this.pack;
+  }
+
+  get packInfo() { return this.pack; }
+
+  setWidgetMoveMode(enabled) {
+    this.widgetMoveMode = Boolean(enabled);
+    if (this.widgetMoveMode) this.drag = null;
+    if (this.stage) {
+      this.stage.setAttribute('aria-label', this.widgetMoveMode
+        ? 'Mode déplacement du widget. Faites glisser la tuile vers une zone ou la corbeille.'
+        : 'Modèle véhicule. Faites glisser pour tourner.');
+      this.stage.style.cursor = this.widgetMoveMode ? 'grab' : '';
+    }
+  }
+
+  setVehicleState(observations, options = {}) {
+    const next = Object.fromEntries(DOORS.map(door => [door.id, stateValue(observations, door.signal)]));
+    const changed = DOORS.find(door => this.open[door.id] !== next[door.id]);
+    if (!changed) {
+      this.simulated = Boolean(options.simulated);
+      return;
+    }
+    this.changedDoor = changed.id;
+    this.open = next;
+    this.simulated = Boolean(options.simulated);
+    this.updateChips();
+    this.queueRender();
+  }
+
+  rotate(direction) {
+    if (!this.pack) return;
+    this.frame = (this.frame + direction + this.pack.config.frames) % this.pack.config.frames;
+    this.queueRender();
+  }
+
+  setView(view) {
+    if (!['side','top','cockpit'].includes(view)) return;
+    if (view === 'top' && !this.pack?.config.topView) return;
+    if (view === 'cockpit' && !this.pack?.config.cockpit) return;
+    this.view = view;
+    this.shell.dataset.view = view;
+    this.updateControls();
+    this.render();
+  }
+
+  updateChips() {
+    if (!this.chips) return;
+    this.chips.replaceChildren(...DOORS.map(door => {
+      const chip = document.createElement('span');
+      chip.className = 'vm-chip';
+      chip.dataset.open = String(this.open[door.id] === true);
+      chip.textContent = `${door.label} · ${this.open[door.id] == null ? 'inconnu' : this.open[door.id] ? 'ouvert' : 'fermé'}`;
+      return chip;
+    }));
+    this.stateLabel.textContent = this.simulated ? 'Simulation locale' : this.open[Object.keys(this.open).find(key => this.open[key] === true)] === true ? 'Ouvrant ouvert' : Object.values(this.open).every(value => value === false) ? 'Tous fermés' : 'État partiel';
+    this.updateControls();
+  }
+
+  updateControls() {
+    if (!this.shell) return;
+    const locked = this.view !== 'side' || Object.values(this.open).includes(true);
+    this.querySelectorAll('[data-action="rotate-left"], [data-action="rotate-right"]').forEach(button => { button.disabled = locked; });
+    this.stage.title = locked ? 'Fermez les ouvrants pour tourner le modèle.' : 'Faites glisser pour tourner le modèle.';
+  }
+
+  queueRender() {
+    if (this.renderQueued) return;
+    this.renderQueued = true;
+    requestAnimationFrame(() => { this.renderQueued = false; this.render(); });
+  }
+
+  async render() {
+    if (!this.pack || !this.image) return;
+    clearTimeout(this.animationTimer);
+    this.shell.dataset.view = this.view;
+    if (this.view === 'top') return this.renderTop();
+    if (this.view === 'cockpit') return this.renderCockpit();
+    const cfg = this.pack.config;
+    const opened = DOORS.filter(door => this.open[door.id] === true).map(door => door.id);
+    let file = null;
+    let chosenFrame = this.frame;
+    if (opened.length === 1) {
+      const id = opened[0];
+      const target = cfg.doorViews[id];
+      if (target != null) chosenFrame = target;
+      const step = cfg.doorSteps;
+      file = packPath(this.files, [`img/car/door_${id}_${step}.webp`]);
+      if (file && step > 1) this.animateDoor(id, step);
+    } else if (opened.length > 1) {
+      if (cfg.comboAnim && this.changedDoor && this.animateCombination(this.changedDoor, opened)) return;
+      file = this.combinationImage(opened);
+    }
+    if (!file) file = `img/car/hero_${String(chosenFrame).padStart(2,'0')}.webp`;
+    if (!this.files.has(file)) file = 'img/car/hero_00.webp';
+    await this.setImage(file);
+    this.frame = chosenFrame;
+    this.querySelector('.vm-hint').textContent = this.files.has(`img/car/flow_${String(this.frame).padStart(2,'0')}.png`)
+      ? 'Rotation par vues. Les images flow sont présentes; leur interpolation n’est pas définie par le format public.'
+      : 'Faites glisser le modèle pour le faire tourner.';
+  }
+
+  combinationImage(opened) {
+    const config = this.pack.config;
+    const left = opened.filter(id => id === 'fl' || id === 'rl').join('');
+    const right = opened.filter(id => id === 'fr' || id === 'rr').join('');
+    const trunk = opened.includes('trunk');
+    const hood = opened.includes('hood');
+    if (config.hiView && left && right) {
+      const hi = packPath(this.files, [`img/car/door_hi_${left}_${right}${trunk ? '_t' : ''}.webp`]);
+      if (hi) return hi;
+    }
+    if (left && !right && !trunk && !hood) {
+      const side = packPath(this.files, [`img/car/door_${left}_${config.doorSteps}.webp`]);
+      if (side) return side;
+    }
+    if (right && !left && !trunk && !hood) {
+      const side = packPath(this.files, [`img/car/door_${right}_${config.doorSteps}.webp`]);
+      if (side) return side;
+    }
+    const doors = opened.filter(id => id !== 'trunk' && id !== 'hood').join('');
+    if (trunk && doors) {
+      const withTrunk = packPath(this.files, [`img/car/door_${doors}_trunk.webp`, `img/car/door_${doors}trunk.webp`]);
+      if (withTrunk) return withTrunk;
+    }
+    return null;
+  }
+
+  animateDoor(id, finalStep) {
+    let step = 1;
+    const tick = async () => {
+      if (!this.pack || this.open[id] !== true || this.view !== 'side') return;
+      const path = `img/car/door_${id}_${step}.webp`;
+      if (this.files.has(path)) await this.setImage(path);
+      if (step < finalStep) { step++; this.animationTimer = setTimeout(tick, 45); }
+    };
+    tick();
+  }
+
+  async renderTop() {
+    const landscape = this.files.has('img/toph/closed.webp');
+    const dir = landscape ? 'img/toph' : 'img/top';
+    const path = `${dir}/closed.webp`;
+    if (!this.files.has(path)) return;
+    await this.setImage(path, this.topBase);
+    const opened = DOORS.filter(door => this.open[door.id] === true && this.files.has(`${dir}/${door.id}.webp`));
+    this.topBase.parentElement.dataset.layout = landscape ? 'landscape' : 'portrait';
+    this.topLayers.replaceChildren(...opened.map(door => {
+      const asset = `${dir}/${door.id}.webp`;
+      if (!this.files.has(asset)) return null;
+      const img = document.createElement('img');
+      img.alt = `${door.label} ouvert`;
+      img.src = this.urlFor(asset);
+      return img;
+    }).filter(Boolean));
+  }
+
+  animateCombination(moving, opened) {
+    const otherOpen = opened.filter(id => id !== moving).sort().join('');
+    const suffix = DOORS.filter(door => opened.includes(door.id) && door.id !== moving).map(door => door.id).sort().join('');
+    const steps = [1,2,3,4,5];
+    const opening = opened.includes(moving);
+    if (!opening) steps.reverse();
+    const paths = steps.map(step => `img/car/door_m${moving}_s${otherOpen || suffix}_${step}.webp`);
+    if (!paths.every(path => this.files.has(path))) return false;
+    let index = 0;
+    const tick = async () => {
+      if (this.view !== 'side' || !this.pack) return;
+      await this.setImage(paths[index]);
+      index++;
+      if (index < paths.length) this.animationTimer = setTimeout(tick, 50);
+    };
+    tick();
+    return true;
+  }
+
+  async renderCockpit() {
+    const video = this.files.has('img/cockpit/intro.mp4') ? document.createElement('video') : null;
+    const dash = this.files.has('img/cockpit/dash.webp') ? document.createElement('img') : null;
+    this.cockpit.replaceChildren();
+    if (video) { video.src = this.urlFor('img/cockpit/intro.mp4'); video.controls = true; video.playsInline = true; video.muted = true; this.cockpit.append(video); }
+    if (dash) { dash.src = this.urlFor('img/cockpit/dash.webp'); dash.alt = 'Vue intérieure du poste de conduite'; this.cockpit.append(dash); }
+    if (!video && !dash) this.cockpit.textContent = 'Ce pack ne contient pas de vue cockpit.';
+  }
+
+  async setImage(path, target = this.image) {
+    if (!this.files.has(path)) return;
+    target.src = this.urlFor(path);
+  }
+
+  urlFor(path) {
+    if (!this.urls.has(path)) {
+      const type = path.endsWith('.webp') ? 'image/webp' : path.endsWith('.png') ? 'image/png' : path.endsWith('.mp4') ? 'video/mp4' : 'application/octet-stream';
+      this.urls.set(path, URL.createObjectURL(new Blob([this.files.get(path)], {type})));
+    }
+    return this.urls.get(path);
+  }
+
+  revokeUrls() { for (const url of this.urls.values()) URL.revokeObjectURL(url); this.urls.clear(); }
+}
+
+if (!customElements.get('blobora-vehicle-model')) customElements.define('blobora-vehicle-model', BloboraVehicleModel);

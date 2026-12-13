@@ -1,4 +1,4 @@
-            <section class="cloud-simulator-panel" id="cloud-simulator" aria-labelledby="cloud-simulator-title">
+            <section class="cloud-simulator-panel" data-workbench-panel="simulator-controls" id="cloud-simulator" aria-labelledby="cloud-simulator-title">
                 <header class="cloud-panel-heading">
                     <div><p class="cloud-workbench__eyebrow">{{ t('cloud.simulateur.surtitre') }}</p><h2 id="cloud-simulator-title">{{ t('cloud.navigation.simulateur') }}</h2></div>
                     <span class="cloud-status-chip cloud-status-chip--small"><span aria-hidden="true"></span>{{ t('cloud.simulateur.connecte_local') }}</span>
@@ -18,6 +18,18 @@
                     <label for="cloud-sim-trip">Kilométrage trajet (km)</label>
                     <input id="cloud-sim-trip" data-local-trip type="number" min="0" max="999999" step="0.1" value="0" inputmode="decimal">
                 </div>
+                <div class="cloud-car-door-controls cloud-simulator-door-controls" aria-label="{{ t('cloud.vehicle_model.ouvrants') }}">
+                    <p class="cloud-car-door-controls__label">{{ t('cloud.vehicle_model.ouvrants') }}</p>
+                    <button type="button" data-cloud-car-door="driver" aria-pressed="false" disabled>{{ t('cloud.vehicle_model.conducteur') }}</button>
+                    <button type="button" data-cloud-car-door="passenger" aria-pressed="false" disabled>{{ t('cloud.vehicle_model.passager') }}</button>
+                    <button type="button" data-cloud-car-door="rearLeft" aria-pressed="false" disabled>{{ t('cloud.vehicle_model.arriere_gauche') }}</button>
+                    <button type="button" data-cloud-car-door="rearRight" aria-pressed="false" disabled>{{ t('cloud.vehicle_model.arriere_droit') }}</button>
+                    <button type="button" data-cloud-car-door="tailgate" aria-pressed="false" disabled>{{ t('cloud.vehicle_model.coffre') }}</button>
+                    <button type="button" data-cloud-car-door="hood" aria-pressed="false" disabled>{{ t('cloud.vehicle_model.capot') }}</button>
+                </div>
+            </section>
+            <section class="cloud-simulator-panel" data-workbench-panel="simulator-inspector" aria-labelledby="cloud-inspector-title">
+                <header class="cloud-panel-heading"><div><p class="cloud-workbench__eyebrow">{{ t('cloud.simulateur.outils') }}</p><h2 id="cloud-inspector-title">Diagnostic et flux</h2></div></header>
                 <div class="cloud-simulator-modes" role="group" aria-label="{{ t('cloud.simulateur.cible') }}">
                     <div class="cloud-simulator-mode cloud-simulator-mode--active"><strong>{{ t('cloud.simulateur.mode_web') }}</strong><span>{{ t('cloud.ui.actif') }}</span><small>{{ t('cloud.simulateur.mode_web_detail') }}</small></div>
                     <div class="cloud-simulator-mode"><strong>{{ t('cloud.simulateur.mode_android') }}</strong><span>{{ t('cloud.ui.non_implemente') }}</span><small>{{ t('cloud.simulateur.mode_android_detail') }}</small></div>
