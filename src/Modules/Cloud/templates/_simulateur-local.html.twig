@@ -11,11 +11,11 @@
                     <input id="cloud-sim-rpm" data-local-rpm type="range" min="0" max="6000" step="100" value="0">
                     <label for="cloud-sim-fuel">{{ t('cloud.ui.carburant') }} <output data-local-fuel-output>75</output> %</label>
                     <input id="cloud-sim-fuel" data-local-fuel type="range" min="0" max="100" step="1" value="75">
-                    <label for="cloud-sim-temperature">Température extérieure <output data-local-temperature-output>8</output> °C</label>
+                    <label for="cloud-sim-temperature">{{ t('cloud.simulateur.temperature_exterieure') }} <output data-local-temperature-output>8</output> °C</label>
                     <input id="cloud-sim-temperature" data-local-temperature type="range" min="-20" max="45" step="1" value="8">
-                    <label for="cloud-sim-odometer">Kilométrage total (km)</label>
+                    <label for="cloud-sim-odometer">{{ t('cloud.simulateur.kilometrage_total') }}</label>
                     <input id="cloud-sim-odometer" data-local-odometer type="number" min="0" max="9999999" step="1" value="0" inputmode="numeric">
-                    <label for="cloud-sim-trip">Kilométrage trajet (km)</label>
+                    <label for="cloud-sim-trip">{{ t('cloud.simulateur.kilometrage_trajet') }}</label>
                     <input id="cloud-sim-trip" data-local-trip type="number" min="0" max="999999" step="0.1" value="0" inputmode="decimal">
                 </div>
                 <div class="cloud-car-door-controls cloud-simulator-door-controls" aria-label="{{ t('cloud.vehicle_model.ouvrants') }}">
@@ -29,7 +29,7 @@
                 </div>
             </section>
             <section class="cloud-simulator-panel" data-workbench-panel="simulator-inspector" aria-labelledby="cloud-inspector-title">
-                <header class="cloud-panel-heading"><div><p class="cloud-workbench__eyebrow">{{ t('cloud.simulateur.outils') }}</p><h2 id="cloud-inspector-title">Diagnostic et flux</h2></div></header>
+                <header class="cloud-panel-heading"><div><p class="cloud-workbench__eyebrow">{{ t('cloud.simulateur.outils') }}</p><h2 id="cloud-inspector-title">{{ t('cloud.simulateur.diagnostic_flux') }}</h2></div></header>
                 <div class="cloud-simulator-modes" role="group" aria-label="{{ t('cloud.simulateur.cible') }}">
                     <div class="cloud-simulator-mode cloud-simulator-mode--active"><strong>{{ t('cloud.simulateur.mode_web') }}</strong><span>{{ t('cloud.ui.actif') }}</span><small>{{ t('cloud.simulateur.mode_web_detail') }}</small></div>
                     <div class="cloud-simulator-mode"><strong>{{ t('cloud.simulateur.mode_android') }}</strong><span>{{ t('cloud.ui.non_implemente') }}</span><small>{{ t('cloud.simulateur.mode_android_detail') }}</small></div>

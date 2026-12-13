@@ -429,6 +429,7 @@
     let preferences = { ...defaultPreferences };
     let lastVehicleState = null;
     let vehiclePackFile = null;
+    let currentCarView = 'side';
     let simulatedDoorState = {};
     let pendingVehicleState = null;
     let vehicleUpdateFrame = 0;
@@ -446,6 +447,7 @@
         try {
           await model.loadPack(vehiclePackFile);
           model.setVehicleState(simulatedDoorState, {simulated:true});
+          model.setView(currentCarView);
         } catch { /* Le panneau du simulateur affiche le détail d'une erreur de pack. */ }
       });
     };
@@ -484,6 +486,7 @@
       if (packImportStatus) packImportStatus.textContent = 'Lecture locale du pack…';
       try {
         const pack = await packValidator.loadPack(file);
+        currentCarView = 'side';
         vehiclePackFile = file instanceof File ? file : new File([file], file.name || 'vehicle-pack.zip', {type:'application/zip'});
         await enregistrerPackVoiture(vehiclePackFile);
         await chargerModelesVoiture();
@@ -629,6 +632,11 @@
       if (event.origin !== window.location.origin) return;
       if (packet?.type === 'blobora.vehicle.model.pack.v1' && packet.file instanceof Blob) {
         importerPackVoitureDansLauncher(packet.file);
+        return;
+      }
+      if (packet?.type === 'blobora.vehicle.model.view.v1' && ['side','top','cockpit'].includes(packet.view)) {
+        currentCarView = packet.view;
+        document.querySelectorAll('[data-car-widget-model]').forEach(model => model.setView?.(currentCarView));
         return;
       }
       if (packet?.type === 'blobora.vehicle.model.doors.v1' && packet.state && typeof packet.state === 'object') {
