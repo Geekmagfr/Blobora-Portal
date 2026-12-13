@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CLD-14 — Poste de travail Auto Cloud (Cloud 0.4.0)
+### CLD-14 — Poste de travail Auto Cloud (Cloud 0.4.1)
 - Accueil pleine largeur avec maquette Launcher 16:9, simulateur web local, console des messages et diagramme animé cohérents avec l’esthétique Launcher.
 - Corrections d’affichage : défilement des pages Auto Cloud, aperçu Launcher à taille validée aligné à gauche avec simulateur à droite sur écran large, widgets sans dessin de remplacement et menu Outils en barre inférieure.
 - Les sliders du simulateur plafonnent par défaut à 220 km/h et 6 000 tr/min, maxima ajustables par pack ; préférences partagées Launcher/Cloud pour unités métriques ou impériales et français/anglais.
@@ -12,6 +12,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Arborescence des quatre parcours Auto Cloud dans le menu latéral global Portal, sans seconde colonne de navigation dans les pages Cloud.
 - Vue Interface de l’autoradio avec actions web et inventaire visuel des réglages attendus avec leur état d’implémentation.
 - Roadmap des jalons/PR, glossaire technique et canal de test Android prévu dans un jalon distinct non bloquant.
+- Launcher : nouveau widget Voiture rotatif sans commandes; les commandes des six ouvrants sont dans le simulateur et pilotent aussi la visionneuse. Import ZIP conservé localement dans IndexedDB, sans transfert au serveur.
+- Correction de l’échange répété du pack entre le Launcher intégré et le Poste de travail; les états d’ouvrants identiques ne relancent plus le rendu animé. Migration des anciennes dispositions vers Launcher + simulateur en tête. La corbeille « Retirer de l’accueil » s’affiche pendant un glisser.
 
 ### VDE-04 — Vestiaire des enfants 1.3.0 : migration de rétention des anciens enfants
 - Migration `vestiaire_enfants/0004` (PHP) : contrôle que la reprise dans Famille est terminée (anciennes tables vides, aucun vêtement lié à un ancien enfant), puis supprime `vestiaire_enfants_enfants`, `vestiaire_enfants_enfants_foyers` et `vestiaire_enfants_vetements.enfant_id`. Si la reprise n'est pas terminée (mise à jour directe depuis une version antérieure à la 1.2.0), elle échoue sans rien supprimer et dit d'installer d'abord la 1.2.x (décision d'Eric du 12/12/2026).

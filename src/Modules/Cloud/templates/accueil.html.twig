@@ -13,22 +13,59 @@
             </div>
             <span class="cloud-status-chip"><span aria-hidden="true"></span>{{ t('cloud.simulateur.mode_web') }}</span>
         </header>
+        <section class="cloud-workbench-arranger" aria-labelledby="cloud-arranger-title" data-workbench-arranger>
+            <div class="cloud-workbench-arranger__heading"><div><h2 id="cloud-arranger-title">{{ t('cloud.workbench.organiser') }}</h2><p>{{ t('cloud.workbench.organiser_detail') }}</p></div><label>{{ t('cloud.workbench.colonnes') }} <select data-workbench-columns aria-label="{{ t('cloud.workbench.colonnes_aria') }}"><option value="1">{{ t('cloud.workbench.colonne_1') }}</option><option value="2">{{ t('cloud.workbench.colonne_2') }}</option><option value="3">{{ t('cloud.workbench.colonne_3') }}</option></select></label></div>
+            <ol class="cloud-workbench-arranger__list" data-workbench-order aria-label="{{ t('cloud.workbench.ordre_panneaux') }}">
+                <li draggable="true" data-arranger-item="launcher"><span>{{ t('cloud.workbench.launcher') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_launcher') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_launcher') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
+                <li draggable="true" data-arranger-item="simulator-controls"><span>{{ t('cloud.workbench.commandes_ouvrants') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_commandes') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_commandes') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
+                <li draggable="true" data-arranger-item="simulator-inspector"><span>{{ t('cloud.simulateur.diagnostic_flux') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_diagnostic') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_diagnostic') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
+                <li draggable="true" data-arranger-item="vehicle-pack"><span>{{ t('cloud.workbench.visionneuse_voiture') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_visionneuse') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_visionneuse') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
+            </ol>
+            <button type="button" class="cloud-action" data-workbench-reset>{{ t('cloud.workbench.reinitialiser') }}</button>
+            <p class="cloud-workbench-arranger__status" role="status" aria-live="polite" data-workbench-arranger-status></p>
+        </section>
 
-        <section class="cloud-launcher-preview cloud-launcher-preview--full" aria-labelledby="cloud-preview-title">
+        <section class="cloud-launcher-preview cloud-launcher-preview--full" data-workbench-panel="launcher" aria-labelledby="cloud-preview-title">
             <header class="cloud-panel-heading">
                 <div><p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }}</p><h2 id="cloud-preview-title">{{ t('cloud.navigation.autoradio') }}</h2></div>
                 <span class="cloud-state cloud-state--demo">{{ t('cloud.ui.maquette') }}</span>
             </header>
             <div class="cloud-launcher-preview__screen">
-                <iframe data-workbench-frame data-launcher-frame src="{{ ressource('/assets/cloud/launcher-prototype/index.html') }}" title="{{ t('cloud.navigation.autoradio') }}" allow="fullscreen"></iframe>
+                <iframe data-workbench-frame data-launcher-frame src="{{ ressource('/assets/cloud/launcher-prototype/index.html') }}" title="{{ t('cloud.navigation.autoradio') }}" allow="autoplay; fullscreen"></iframe>
             </div>
             <p class="cloud-panel-note">{{ t('cloud.workbench.preview_note') }}</p>
+            <section class="cloud-car-view-widget" aria-label="{{ t('cloud.vehicle_model.vues') }}" data-cloud-car-view-widget>
+                <p class="cloud-car-view-widget__label">{{ t('cloud.vehicle_model.vues') }}</p>
+                <div class="cloud-car-view-widget__buttons">
+                    <button type="button" data-cloud-car-view="side" hidden disabled>{{ t('cloud.vehicle_model.vue_exterieur') }}</button>
+                    <button type="button" data-cloud-car-view="top" hidden disabled>{{ t('cloud.vehicle_model.vue_dessus') }}</button>
+                    <button type="button" data-cloud-car-view="cockpit" hidden disabled>{{ t('cloud.vehicle_model.interieur') }}</button>
+                </div>
+            </section>
         </section>
         {% include '@cloud/_simulateur-local.html.twig' %}
+        <section class="cloud-launcher-preview cloud-car-model-panel" data-workbench-panel="vehicle-pack" aria-labelledby="cloud-car-model-title">
+            <header class="cloud-panel-heading">
+                <div>
+                    <p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }}</p>
+                    <h2 id="cloud-car-model-title">{{ t('cloud.vehicle_model.titre') }}</h2>
+                </div>
+                <label class="cloud-car-pack-button">
+                    <span>{{ t('cloud.vehicle_model.importer') }}</span>
+                    <input type="file" accept=".zip,application/zip" data-cloud-car-pack aria-label="{{ t('cloud.vehicle_model.importer') }}">
+                </label>
+            </header>
+            <p class="cloud-car-model-panel__note">{{ t('cloud.vehicle_model.note') }}</p>
+            <blobora-vehicle-model data-cloud-car-model></blobora-vehicle-model>
+            <p class="cloud-car-pack-status" role="status" data-cloud-car-pack-status>{{ t('cloud.vehicle_model.etat_initial') }}</p>
+        </section>
     </div>
 </main>
 <link rel="stylesheet" href="{{ ressource('/assets/css/cloud/workbench.css') }}">
+<link rel="stylesheet" href="{{ ressource('/assets/css/cloud/vehicle-model.css') }}">
 <script src="{{ ressource('/assets/js/cloud/preferences.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/launcher-frame-scale.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/workbench.js') }}" defer></script>
+<script src="{{ ressource('/assets/js/cloud/vehicle-model.js') }}" defer></script>
+<script src="{{ ressource('/assets/js/cloud/vehicle-model-preview.js') }}" defer></script>
 {% endblock %}

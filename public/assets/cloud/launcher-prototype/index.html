@@ -56,6 +56,8 @@
     .dashboard-page-add::before, .dashboard-page-remove::before { content: none; }
     .dashboard-page-remove { width: auto; min-width: 32px; padding: 0 8px; border: 1px solid rgb(255 90 105 / 42%); border-radius: 99px; color: #ff9aa4; font-size: .8rem; }
     .dashboard-page-remove:disabled { opacity: .38; cursor: not-allowed; }
+    .dashboard-page-remove.is-drop-target { flex-basis: auto; min-width: max-content; padding-inline: 10px; color: #fff; background: #a92539; border-color: #fa7a8a; }
+    .dashboard-page-remove.is-trash-target { color: #fff; background: #d33b50; box-shadow: 0 0 0 5px rgb(211 59 80 / 22%); transform: scale(1.12); }
     .dashboard-page-layout { width: auto; min-width: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 99px; font-size: .9rem; }
     .dashboard-page-layout::before { content: none; }
     .dashboard-layout-menu { position: absolute; z-index: 6; right: 4%; bottom: 40px; display: grid; gap: 6px; width: min(350px, calc(100% - 32px)); padding: 9px; border: 1px solid var(--line); border-radius: 16px; background: var(--glass-strong); box-shadow: 0 14px 36px rgb(0 0 0 / 42%); }
@@ -64,6 +66,7 @@
     .dashboard-layout-menu button[aria-checked="true"] { border-color: var(--accent); background: rgb(85 200 250 / 18%); }
     .vehicle-widget { position: relative; z-index: 2; container-type: size; display: grid; place-items: center; align-content: center; gap: 6px; min-width: 0; min-height: 0; padding: 5px; border: 1px solid transparent; border-radius: 20px; color: var(--muted); font-size: .78rem; letter-spacing: .06em; text-align: center; text-transform: uppercase; cursor: grab; touch-action: none; user-select: none; }
     .vehicle-widget[hidden] { display: none !important; }
+    .vehicle-widget--car.is-widget-move-mode { border-color: rgb(85 200 250 / 75%); background: rgb(85 200 250 / 8%); outline: 2px dashed rgb(85 200 250 / 55%); outline-offset: -4px; cursor: grab; }
     .vehicle-widget:active { cursor: grabbing; }
     .vehicle-dashboard.is-editing .vehicle-widget:not(.is-dragging) { border-color: rgb(255 255 255 / 13%); background: rgb(255 255 255 / 4%); }
     .dashboard-page .vehicle-widget.is-dragging { opacity: .18; }
@@ -254,6 +257,8 @@
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .gauge--rpm.rpm-critical { animation: none; } }
   </style>
+  <link rel="stylesheet" href="/assets/css/cloud/vehicle-model.css">
+  <script src="/assets/js/cloud/vehicle-model.js" defer></script>
 </head>
 <body class="{{theme}} {{layout-class}}" data-layout="showcase">
   <div class="system-bar" aria-label="État système simulé"><span>21:00</span><span>◉ Wi-Fi</span><span>▰ 82 %</span></div>
@@ -302,7 +307,8 @@
 
   <aside class="drawer" id="vehicle" role="dialog" aria-modal="true" aria-labelledby="vehicle-title" hidden>
     <div class="drawer-head"><h2 id="vehicle-title">Véhicule sélectionné</h2><button class="close-button" aria-label="Fermer">×</button></div>
-    <p class="drawer-intro">Aucun véhicule n’est chargé. Le choix du logo reste local à cet appareil.</p>
+    <p class="drawer-intro">Importez un pack voiture depuis ce Launcher. Le fichier reste sur cet appareil et peut être choisi sur une clé USB.</p>
+    <div class="setting"><label for="launcher-car-pack">Importer un pack voiture (.zip)</label><input id="launcher-car-pack" type="file" accept=".zip,application/zip" data-launcher-vehicle-pack><p class="drawer-intro" role="status" aria-live="polite" data-launcher-car-pack-status>Aucun pack voiture chargé.</p><blobora-vehicle-model data-launcher-pack-validator hidden></blobora-vehicle-model></div>
     <div class="setting"><label for="brand-file">Choisir le logo de marque</label><input id="brand-file" type="file" accept="image/*"><p class="drawer-intro" id="brand-state">Aucun logo sélectionné.</p><button class="choice" type="button" data-clear-brand>Retirer le logo</button></div>
   </aside>
 
@@ -422,15 +428,84 @@
     const defaultPreferences = { unitSystem: 'metric', language: 'fr' };
     let preferences = { ...defaultPreferences };
     let lastVehicleState = null;
+    let vehiclePackFile = null;
+    let currentCarView = 'side';
+    let simulatedDoorState = {};
     let pendingVehicleState = null;
     let vehicleUpdateFrame = 0;
     const dictionaries = {
-      fr: { driving: 'Poste de conduite', noVehicle: 'Aucun véhicule chargé', speed: 'Vitesse', rpm: 'Compte-tours', fuel: 'Carburant', temperature: 'Température extérieure', brandLogo: 'Touchez pour choisir le logo ; maintenez pour déplacer le widget', tools: 'Outils', customize: 'Personnaliser', vehicle: 'Véhicule', diagnostics: 'Diagnostic', settings: 'Paramètres', units: 'Unités', metric: 'Métrique · km/h · °C', imperial: 'Impérial · mph · °F', language: 'Langue', french: 'Français', english: 'English', iceRisk: 'Risque de verglas', iceDetail: 'Température extérieure ≤ 3 °C', iceDetailImperial: 'Température extérieure ≤ 37,4 °F', engineRisk: 'Risque casse moteur !', easeOff: 'Lâcher l’accélérateur', widgetPicker: 'Choisir un widget', widgetPickerIntro: 'Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.', widgetSpeed: 'Vitesse', widgetRpm: 'Compte-tours', widgetFuel: 'Carburant', widgetTemperature: 'Température extérieure', widgetBrand: 'Logo de marque', widgetVehicle: 'Marque / Modèle', vehicleIdentity: 'Marque / Modèle', odometer: 'Kilométrage total', trip: 'Kilométrage trajet', widgetPlaced: 'Déjà affiché · déplacer ici', widgetAvailable: 'Ajouter dans cette zone', widgetLayout: 'Format de la grille', widgetLayoutLarge: 'Grand carré à gauche + 4 petites zones à droite', widgetLayoutEqual: '8 zones égales', gridTooltip: 'Choisissez le format de la grille de widget', gridSingle: 'Un seul widget sur toute la zone', gridTwoSquares: 'Deux grands carrés', gridLeftTwoRightFour: 'Deux rectangles empilés à gauche + quatre carrés à droite', gridFourRectangles: 'Quatre rectangles' },
-      en: { driving: 'Driving display', noVehicle: 'No vehicle loaded', speed: 'Speed', rpm: 'Tachometer', fuel: 'Fuel', temperature: 'Outside temperature', brandLogo: 'Tap to choose a logo; hold to move this widget', tools: 'Tools', customize: 'Customize', vehicle: 'Vehicle', diagnostics: 'Diagnostics', settings: 'Settings', units: 'Units', metric: 'Metric · km/h · °C', imperial: 'Imperial · mph · °F', language: 'Language', french: 'Français', english: 'English', iceRisk: 'Icy road risk', iceDetail: 'Outside temperature ≤ 3 °C', iceDetailImperial: 'Outside temperature ≤ 37.4 °F', engineRisk: 'Engine damage risk!', easeOff: 'Ease off the accelerator', widgetPicker: 'Choose a widget', widgetPickerIntro: 'Add a widget to this zone. You can add multiple copies across your desktops.', widgetSpeed: 'Speed', widgetRpm: 'Tachometer', widgetFuel: 'Fuel', widgetTemperature: 'Outside temperature', widgetBrand: 'Brand logo', widgetVehicle: 'Make / model', vehicleIdentity: 'Make / model', odometer: 'Total mileage', trip: 'Trip mileage', widgetPlaced: 'Already shown · move here', widgetAvailable: 'Add to this zone', widgetLayout: 'Grid format', widgetLayoutLarge: 'Large square on the left + 4 small zones on the right', widgetLayoutEqual: '8 equal zones', gridTooltip: 'Choose the widget grid format', gridSingle: 'One widget across the whole area', gridTwoSquares: 'Two large squares', gridLeftTwoRightFour: 'Two stacked rectangles on the left + four squares on the right', gridFourRectangles: 'Four rectangles' }
+      fr: { driving: 'Poste de conduite', noVehicle: 'Aucun véhicule chargé', speed: 'Vitesse', rpm: 'Compte-tours', fuel: 'Carburant', temperature: 'Température extérieure', brandLogo: 'Touchez pour choisir le logo ; maintenez pour déplacer le widget', tools: 'Outils', customize: 'Personnaliser', vehicle: 'Véhicule', diagnostics: 'Diagnostic', settings: 'Paramètres', units: 'Unités', metric: 'Métrique · km/h · °C', imperial: 'Impérial · mph · °F', language: 'Langue', french: 'Français', english: 'English', iceRisk: 'Risque de verglas', iceDetail: 'Température extérieure ≤ 3 °C', iceDetailImperial: 'Température extérieure ≤ 37,4 °F', engineRisk: 'Risque casse moteur !', easeOff: 'Lâcher l’accélérateur', widgetPicker: 'Choisir un widget', widgetPickerIntro: 'Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.', widgetSpeed: 'Vitesse', widgetRpm: 'Compte-tours', widgetFuel: 'Carburant', widgetTemperature: 'Température extérieure', widgetBrand: 'Logo de marque', widgetVehicle: 'Marque / Modèle', widgetCar: 'Voiture', vehicleIdentity: 'Marque / Modèle', odometer: 'Kilométrage total', trip: 'Kilométrage trajet', widgetPlaced: 'Déjà affiché · déplacer ici', widgetAvailable: 'Ajouter dans cette zone', widgetLayout: 'Format de la grille', widgetLayoutLarge: 'Grand carré à gauche + 4 petites zones à droite', widgetLayoutEqual: '8 zones égales', gridTooltip: 'Choisissez le format de la grille de widget', gridSingle: 'Un seul widget sur toute la zone', gridTwoSquares: 'Deux grands carrés', gridLeftTwoRightFour: 'Deux rectangles empilés à gauche + quatre carrés à droite', gridFourRectangles: 'Quatre rectangles' },
+      en: { driving: 'Driving display', noVehicle: 'No vehicle loaded', speed: 'Speed', rpm: 'Tachometer', fuel: 'Fuel', temperature: 'Outside temperature', brandLogo: 'Tap to choose a logo; hold to move this widget', tools: 'Tools', customize: 'Customize', vehicle: 'Vehicle', diagnostics: 'Diagnostics', settings: 'Settings', units: 'Units', metric: 'Metric · km/h · °C', imperial: 'Imperial · mph · °F', language: 'Language', french: 'Français', english: 'English', iceRisk: 'Icy road risk', iceDetail: 'Outside temperature ≤ 3 °C', iceDetailImperial: 'Outside temperature ≤ 37.4 °F', engineRisk: 'Engine damage risk!', easeOff: 'Ease off the accelerator', widgetPicker: 'Choose a widget', widgetPickerIntro: 'Add a widget to this zone. You can add multiple copies across your desktops.', widgetSpeed: 'Speed', widgetRpm: 'Tachometer', widgetFuel: 'Fuel', widgetTemperature: 'Outside temperature', widgetBrand: 'Brand logo', widgetVehicle: 'Make / model', widgetCar: 'Car model', vehicleIdentity: 'Make / model', odometer: 'Total mileage', trip: 'Trip mileage', widgetPlaced: 'Already shown · move here', widgetAvailable: 'Add to this zone', widgetLayout: 'Grid format', widgetLayoutLarge: 'Large square on the left + 4 small zones on the right', widgetLayoutEqual: '8 equal zones', gridTooltip: 'Choose the widget grid format', gridSingle: 'One widget across the whole area', gridTwoSquares: 'Two large squares', gridLeftTwoRightFour: 'Two stacked rectangles on the left + four squares on the right', gridFourRectangles: 'Four rectangles' }
     };
     const readPreferences = () => { try { const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null'); return { unitSystem: saved?.unitSystem === 'imperial' ? 'imperial' : 'metric', language: saved?.language === 'en' ? 'en' : 'fr' }; } catch { return { ...defaultPreferences }; } };
     const formatNumber = value => new Intl.NumberFormat(preferences.language === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 0 }).format(value);
     const formatDistance = value => new Intl.NumberFormat(preferences.language === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 1 }).format(value);
+    const chargerModelesVoiture = async (container = document) => {
+      if (!vehiclePackFile) return;
+      await customElements.whenDefined('blobora-vehicle-model');
+      container.querySelectorAll('[data-car-widget-model]').forEach(async model => {
+        try {
+          await model.loadPack(vehiclePackFile);
+          model.setVehicleState(simulatedDoorState, {simulated:true});
+          model.setView(currentCarView);
+        } catch { /* Le panneau du simulateur affiche le détail d'une erreur de pack. */ }
+      });
+    };
+    const ouvrirStockagePack = () => new Promise((resolve, reject) => {
+      const request = indexedDB.open('blobora-cloud-vehicle-packs', 1);
+      request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains('packs')) request.result.createObjectStore('packs'); };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Stockage local indisponible.'));
+    });
+    const enregistrerPackVoiture = async file => {
+      const database = await ouvrirStockagePack();
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction('packs', 'readwrite');
+        transaction.objectStore('packs').put(file, 'active');
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error('Écriture locale impossible.'));
+        transaction.onabort = () => reject(transaction.error || new Error('Écriture locale interrompue.'));
+      });
+      database.close();
+    };
+    const lirePackVoiture = async () => {
+      const database = await ouvrirStockagePack();
+      const file = await new Promise((resolve, reject) => {
+        const request = database.transaction('packs', 'readonly').objectStore('packs').get('active');
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error || new Error('Lecture locale impossible.'));
+      });
+      database.close();
+      return file;
+    };
+    const packValidator = document.querySelector('[data-launcher-pack-validator]');
+    const packImportInput = document.querySelector('[data-launcher-vehicle-pack]');
+    const packImportStatus = document.querySelector('[data-launcher-car-pack-status]');
+    const importerPackVoitureDansLauncher = async file => {
+      if (!file || !packValidator) return;
+      if (packImportStatus) packImportStatus.textContent = 'Lecture locale du pack…';
+      try {
+        const pack = await packValidator.loadPack(file);
+        currentCarView = 'side';
+        vehiclePackFile = file instanceof File ? file : new File([file], file.name || 'vehicle-pack.zip', {type:'application/zip'});
+        await enregistrerPackVoiture(vehiclePackFile);
+        await chargerModelesVoiture();
+        if (window.parent !== window) window.parent.postMessage({type:'blobora.vehicle.model.pack.v1', file:vehiclePackFile}, window.location.origin);
+        if (packImportStatus) packImportStatus.textContent = pack.name + ' · pack conservé sur cet appareil';
+      } catch (error) {
+        if (packImportStatus) packImportStatus.textContent = 'Import impossible : ' + (error?.message || 'erreur de lecture');
+      }
+    };
+    const restaurerPackVoitureDansLauncher = async () => {
+      try {
+        const stored = await lirePackVoiture();
+        if (!stored) return;
+        vehiclePackFile = stored instanceof File ? stored : new File([stored], stored.name || 'vehicle-pack.zip', {type:'application/zip'});
+        await chargerModelesVoiture();
+        if (packImportStatus) packImportStatus.textContent = 'Pack voiture chargé depuis le stockage local.';
+      } catch { /* L’import reste proposé si le stockage local est indisponible. */ }
+    };
+    packImportInput?.addEventListener('change', () => importerPackVoitureDansLauncher(packImportInput.files?.[0]));
     const packFor = state => state?.vehiclePack || window.BLOBORA_VEHICLE_PACK || {};
     const vehicleIdentityFor = state => {
       const pack = packFor(state);
@@ -554,7 +629,22 @@
     localise();
     window.addEventListener('message', event => {
       const packet = event.data;
-      if (event.origin !== window.location.origin || packet?.type !== packetType || packet.protocolVersion !== 1 || packet.state?.origin !== 'SIMULATED') return;
+      if (event.origin !== window.location.origin) return;
+      if (packet?.type === 'blobora.vehicle.model.pack.v1' && packet.file instanceof Blob) {
+        importerPackVoitureDansLauncher(packet.file);
+        return;
+      }
+      if (packet?.type === 'blobora.vehicle.model.view.v1' && ['side','top','cockpit'].includes(packet.view)) {
+        currentCarView = packet.view;
+        document.querySelectorAll('[data-car-widget-model]').forEach(model => model.setView?.(currentCarView));
+        return;
+      }
+      if (packet?.type === 'blobora.vehicle.model.doors.v1' && packet.state && typeof packet.state === 'object') {
+        simulatedDoorState = packet.state;
+        document.querySelectorAll('[data-car-widget-model]').forEach(model => model.setVehicleState?.(simulatedDoorState, {simulated:true}));
+        return;
+      }
+      if (packet?.type !== packetType || packet.protocolVersion !== 1 || packet.state?.origin !== 'SIMULATED') return;
       queueActualisationWidgets(packet.state);
     });
     try {
@@ -569,7 +659,7 @@
       const layoutMenu = document.querySelector('[data-dashboard-layout-menu]');
       const widgetPicker = document.querySelector('[data-widget-picker]');
       const widgetOptions = document.querySelector('[data-widget-options]');
-      const widgetNames = { speed: 'widgetSpeed', rpm: 'widgetRpm', fuel: 'widgetFuel', temperature: 'widgetTemperature', brand: 'widgetBrand', vehicle: 'widgetVehicle', odometer: 'odometer', trip: 'trip' };
+      const widgetNames = { speed: 'widgetSpeed', rpm: 'widgetRpm', fuel: 'widgetFuel', temperature: 'widgetTemperature', brand: 'widgetBrand', vehicle: 'widgetVehicle', carModel: 'widgetCar', odometer: 'odometer', trip: 'trip' };
       const defaultPlacements = { speed: 'large', rpm: 'small-1', fuel: 'small-2', temperature: 'small-3' };
       const prototypes = {};
       dashboard.innerHTML = '';
@@ -581,7 +671,8 @@
         odometer: '<div class="vehicle-widget" data-widget-type="odometer" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-odometer-reading>—</output><span data-i18n="odometer">Kilométrage total</span></div>',
         trip: '<div class="vehicle-widget" data-widget-type="trip" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-trip-reading>—</output><span data-i18n="trip">Kilométrage trajet</span></div>',
         brand: '<div class="vehicle-widget" data-widget-type="brand" tabindex="0" aria-roledescription="widget déplaçable"><button class="vehicle-brand-zone" type="button" data-brand-zone aria-label="Choisir ou modifier le logo de marque" data-i18n-aria="brandLogo"><img data-brand-image alt="Logo de marque" hidden></button></div>',
-        vehicle: '<div class="vehicle-widget" data-widget-type="vehicle" tabindex="0" aria-roledescription="widget déplaçable"><output class="vehicle-identity-value" data-vehicle-brand-model data-i18n="vehicleIdentity">Marque / Modèle</output></div>'
+        vehicle: '<div class="vehicle-widget" data-widget-type="vehicle" tabindex="0" aria-roledescription="widget déplaçable"><output class="vehicle-identity-value" data-vehicle-brand-model data-i18n="vehicleIdentity">Marque / Modèle</output></div>',
+        carModel: '<div class="vehicle-widget vehicle-widget--car" data-widget-type="carModel" tabindex="0" aria-label="Widget voiture. Faites glisser pour tourner. Double-cliquez ou double-tapez pour déplacer."><blobora-vehicle-model data-car-widget-model></blobora-vehicle-model></div>'
       };
       Object.entries(prototypeMarkup).forEach(([type, markup]) => { const template = document.createElement('template'); template.innerHTML = markup; prototypes[type] = template.content.firstElementChild; });
       dashboard.addEventListener('contextmenu', event => { if (event.target.closest('.vehicle-widget, .dashboard-zone')) event.preventDefault(); });
@@ -619,7 +710,7 @@
       }
       let pickerTarget = null;
       let pressTimer = 0, pressOrigin = null, pressWidget = null, pressPointerType = 'mouse', pressPointerId = null, pressZone = null, activeDrag = null, suppressNextClick = false;
-      let swipeHandled = false, scrollTimer = 0;
+      let swipeHandled = false, scrollTimer = 0, lastCarTap = null, suppressCarClickUntil = 0;
       const saveLayout = () => { try { localStorage.setItem(layoutKey, JSON.stringify(layoutState)); } catch { /* Le launcher reste utilisable sans stockage local. */ } };
       saveLayout();
       const currentWidgets = () => dashboard.querySelectorAll('[data-widget-id]');
@@ -633,14 +724,15 @@
         });
         const add = document.createElement('button'); add.type = 'button'; add.className = 'dashboard-page-button dashboard-page-add'; add.textContent = '+';
         add.setAttribute('aria-label', preferences.language === 'en' ? 'Add desktop' : 'Ajouter un bureau');
-        add.addEventListener('click', () => { const layout = layoutState.pages[layoutState.activePage]?.layout || layoutState.layout; layoutState.pages.push({ layout, widgets: [] }); goToPage(layoutState.pages.length - 1); }); pagesNav.append(add);
+        add.addEventListener('click', () => { const layout = layoutState.pages[layoutState.activePage]?.layout || layoutState.layout; layoutState.pages.push({ layout, widgets: [] }); saveLayout(); render(); goToPage(layoutState.pages.length - 1); }); pagesNav.append(add);
         const layoutButton = document.createElement('button'); layoutButton.type = 'button'; layoutButton.className = 'dashboard-page-button dashboard-page-layout'; layoutButton.textContent = '▦';
         layoutButton.title = dictionaries[preferences.language].gridTooltip; layoutButton.setAttribute('aria-label', dictionaries[preferences.language].gridTooltip); layoutButton.setAttribute('aria-haspopup', 'menu'); layoutButton.setAttribute('aria-expanded', 'false');
         layoutButton.addEventListener('click', () => { const opening = layoutMenu.hidden; layoutMenu.hidden = !opening; layoutButton.setAttribute('aria-expanded', String(opening)); }); pagesNav.append(layoutButton);
         const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dashboard-page-button dashboard-page-remove'; remove.textContent = '🗑';
-        remove.setAttribute('aria-label', preferences.language === 'en' ? 'Delete current empty desktop' : 'Supprimer le bureau vide courant');
-        remove.title = preferences.language === 'en' ? 'Move its widgets elsewhere first' : 'Déplacez d’abord ses widgets ailleurs';
-        remove.disabled = layoutState.pages.length <= 1 || layoutState.pages[layoutState.activePage]?.widgets.length > 0;
+        remove.hidden = layoutState.pages[layoutState.activePage]?.widgets.length > 0;
+        remove.setAttribute('aria-label', preferences.language === 'en' ? 'Trash widget or delete empty desktop' : 'Corbeille : déposer un widget ou supprimer le bureau vide');
+        remove.title = preferences.language === 'en' ? 'Drag a widget here to remove it' : 'Glissez un widget ici pour le supprimer';
+        remove.disabled = layoutState.pages.length <= 1 && layoutState.pages[layoutState.activePage]?.widgets.length === 0;
         remove.addEventListener('click', () => {
           const index = layoutState.activePage;
           if (layoutState.pages.length <= 1 || layoutState.pages[index]?.widgets.length) return;
@@ -674,9 +766,12 @@
             if (!prototypes[widget.type] || !pageZones.includes(widget.zone)) return;
             const node = prototypes[widget.type].cloneNode(true); node.dataset.widgetId = widget.id; node.dataset.widgetType = widget.type; node.dataset.zone = widget.zone; node.dataset.pageIndex = String(pageIndex); node.dataset.i18nWidgetType = widgetNames[widget.type];
             node.querySelectorAll('[data-i18n]').forEach(child => { const translated = dictionaries[preferences.language][child.dataset.i18n]; if (translated) child.textContent = translated; });
+            node.querySelectorAll('[data-speed-unit]').forEach(unit => { unit.textContent = preferences.unitSystem === 'imperial' ? 'mph' : 'km/h'; });
+            node.querySelectorAll('[data-rpm-unit]').forEach(unit => { unit.textContent = preferences.language === 'en' ? 'rpm' : 'tr/min'; });
             const brandImage = node.querySelector('[data-brand-image]'); const logo = localStorage.getItem('blobora.launcher.brandLogo'); if (brandImage && logo) { brandImage.src = logo; brandImage.hidden = false; }
             const identity = node.querySelector('[data-vehicle-brand-model]'); if (identity) identity.textContent = vehicleIdentityFor(lastVehicleState) || dictionary.vehicleIdentity;
             page.append(node);
+            chargerModelesVoiture(node);
           });
           dashboard.append(page);
         });
@@ -698,17 +793,28 @@
         pickerTarget = { zone, pageIndex: Number(pageIndex) }; dashboard.classList.add('is-editing'); renderWidgetOptions(); closeDrawer(); activeDrawer = widgetPicker; widgetPicker.hidden = false; backdrop.hidden = false; widgetPicker.querySelector('.close-button').focus();
       };
       const assignWidget = (widgetId, destination, pageIndex) => {
-        if (!layoutState.pages[pageIndex]) return;
-        const zones = zoneNamesFor(layoutState.pages[pageIndex].layout); if (!zones.includes(destination)) return;
+        const target = layoutState.pages[pageIndex];
+        if (!target || !zoneNamesFor(target.layout).includes(destination)) return;
         const sourcePage = layoutState.pages.findIndex(page => page.widgets.some(widget => widget.id === widgetId));
-        const sourceItem = sourcePage >= 0 ? layoutState.pages[sourcePage].widgets.find(widget => widget.id === widgetId) : null;
-        const target = layoutState.pages[pageIndex]; const occupant = target.widgets.find(widget => widget.zone === destination);
-        if (sourceItem) layoutState.pages[sourcePage].widgets = layoutState.pages[sourcePage].widgets.filter(widget => widget.id !== widgetId);
-        if (occupant && occupant.id !== widgetId) {
-          if (sourceItem) { occupant.zone = sourceItem.zone; layoutState.pages[sourcePage].widgets.push(occupant); target.widgets = target.widgets.filter(widget => widget.id !== occupant.id); }
-          else target.widgets = target.widgets.filter(widget => widget.id !== occupant.id);
+        if (sourcePage < 0) return;
+        const source = layoutState.pages[sourcePage];
+        const sourceItem = source.widgets.find(widget => widget.id === widgetId);
+        if (!sourceItem) return;
+        const sourceZone = sourceItem.zone;
+        const occupant = target.widgets.find(widget => widget.zone === destination && widget.id !== widgetId);
+        if (sourcePage === pageIndex) {
+          sourceItem.zone = destination;
+          if (occupant) occupant.zone = sourceZone;
+        } else {
+          source.widgets = source.widgets.filter(widget => widget.id !== widgetId);
+          if (occupant) {
+            target.widgets = target.widgets.filter(widget => widget.id !== occupant.id);
+            occupant.zone = sourceZone;
+            source.widgets.push(occupant);
+          }
+          sourceItem.zone = destination;
+          target.widgets.push(sourceItem);
         }
-        if (sourceItem) { sourceItem.zone = destination; target.widgets.push(sourceItem); }
         saveLayout(); render();
       };
       const addWidget = (type, destination, pageIndex) => {
@@ -742,45 +848,89 @@
         layoutState.layout = layout; layoutMenu.hidden = true; saveLayout(); render();
       };
       const zoneAt = (x, y) => [...dashboard.querySelectorAll('.dashboard-zone')].find(zone => { const r = zone.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
+      const trashButton = () => pagesNav.querySelector('.dashboard-page-remove');
+      const setTrashDropMode = enabled => {
+        const button = trashButton(); if (!button) return;
+        const hasWidgets = (layoutState.pages[layoutState.activePage]?.widgets.length || 0) > 0;
+        button.hidden = enabled ? false : hasWidgets;
+        button.textContent = enabled ? 'Retirer de l’accueil' : '🗑';
+        button.setAttribute('aria-label', enabled ? 'Retirer de l’accueil' : 'Corbeille : déposer un widget ou supprimer le bureau vide');
+        button.title = enabled ? 'Déposez ici pour retirer ce widget de l’accueil' : 'Glissez un widget ici pour le supprimer';
+        button.classList.toggle('is-drop-target', enabled);
+      };
+      const trashAt = (x, y) => { const button = trashButton(); if (!button) return false; const r = button.getBoundingClientRect(); return x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10; };
       const updateDragTarget = (x, y) => {
         if (!activeDrag) return;
         activeDrag.ghost.style.left = `${x}px`; activeDrag.ghost.style.top = `${y}px`;
         const target = zoneAt(x, y); dashboard.querySelectorAll('.dashboard-zone.is-target').forEach(zone => zone.classList.remove('is-target'));
-        activeDrag.targetZone = target?.dataset.zone || null; activeDrag.targetPage = target ? Number(target.dataset.pageIndex) : null; target?.classList.add('is-target');
+        const trash = trashAt(x, y); trashButton()?.classList.toggle('is-trash-target', trash);
+        activeDrag.targetTrash = trash; activeDrag.targetZone = target?.dataset.zone || null; activeDrag.targetPage = target ? Number(target.dataset.pageIndex) : null; target?.classList.add('is-target');
         if (!target && x > dashboard.getBoundingClientRect().right - 22 && layoutState.activePage < layoutState.pages.length - 1) goToPage(layoutState.activePage + 1);
         else if (!target && x < dashboard.getBoundingClientRect().left + 22 && layoutState.activePage > 0) goToPage(layoutState.activePage - 1);
       };
       const startDrag = (widget, x, y, pointerId) => {
         const rect = widget.getBoundingClientRect(); const ghost = widget.cloneNode(true); ghost.removeAttribute('tabindex'); ghost.classList.add('dashboard-drag-ghost'); ghost.classList.remove('is-dragging'); ghost.style.width = `${rect.width}px`; ghost.style.height = `${rect.height}px`; ghost.style.left = `${x}px`; ghost.style.top = `${y}px`; document.body.append(ghost);
+        chargerModelesVoiture(ghost);
         try { dashboard.setPointerCapture(pointerId); } catch { /* Capture may already be released. */ }
-        widget.classList.add('is-dragging'); dashboard.classList.add('is-editing'); activeDrag = { widgetId: widget.dataset.widgetId, ghost, targetZone: null, targetPage: null }; suppressNextClick = true; updateDragTarget(x, y);
+        setTrashDropMode(true);
+        widget.classList.add('is-dragging'); dashboard.classList.add('is-editing'); activeDrag = { widgetId: widget.dataset.widgetId, ghost, targetZone: null, targetPage: null, targetTrash: false }; suppressNextClick = true; updateDragTarget(x, y);
       };
       const finishDrag = () => {
-        if (!activeDrag) return; const { widgetId, targetZone, targetPage, ghost } = activeDrag; ghost.remove();
+        if (!activeDrag) return; const { widgetId, targetZone, targetPage, targetTrash, ghost } = activeDrag; ghost.remove();
         dashboard.querySelector(`[data-widget-id="${CSS.escape(widgetId)}"]`)?.classList.remove('is-dragging'); dashboard.querySelectorAll('.dashboard-zone.is-target').forEach(zone => zone.classList.remove('is-target'));
-        activeDrag = null; if (targetZone && targetPage !== null) assignWidget(widgetId, targetZone, targetPage); dashboard.classList.remove('is-editing');
+        activeDrag = null; trashButton()?.classList.remove('is-trash-target');
+        if (targetTrash) { layoutState.pages.forEach(page => { page.widgets = page.widgets.filter(widget => widget.id !== widgetId); }); saveLayout(); render(); }
+        else if (targetZone && targetPage !== null) assignWidget(widgetId, targetZone, targetPage);
+        if (!targetTrash && !(targetZone && targetPage !== null)) setTrashDropMode(false);
+        dashboard.classList.remove('is-editing');
       };
+      const setCarWidgetMoveMode = (widget, enabled) => {
+        widget.classList.toggle('is-widget-move-mode', enabled);
+        widget.querySelector('[data-car-widget-model]')?.setWidgetMoveMode(enabled);
+        widget.setAttribute('aria-label', enabled ? 'Widget voiture en mode déplacement. Faites glisser vers une zone ou la corbeille. Double-cliquez ou double-tapez pour revenir à la rotation.' : 'Widget voiture. Faites glisser pour tourner. Double-cliquez ou double-tapez pour déplacer.');
+        dashboard.setAttribute('aria-label', enabled ? 'Mode déplacement du widget voiture' : 'Tableau de bord');
+      };
+      const toggleCarWidgetMoveMode = widget => setCarWidgetMoveMode(widget, !widget.classList.contains('is-widget-move-mode'));
+      dashboard.addEventListener('dblclick', event => {
+        const car = event.target.closest('.vehicle-widget--car[data-widget-id]');
+        if (!car) return;
+        event.preventDefault(); event.stopPropagation(); suppressCarClickUntil = Date.now() + 500; toggleCarWidgetMoveMode(car);
+      });
       dashboard.addEventListener('pointerdown', event => {
         if (event.button !== 0) return;
         const widget = event.target.closest('.vehicle-widget[data-widget-id]'); const zone = event.target.closest('.dashboard-zone[data-zone]');
+        if (widget?.classList.contains('vehicle-widget--car') && !widget.classList.contains('is-widget-move-mode')) {
+          pressOrigin = { x: event.clientX, y: event.clientY }; pressWidget = widget; pressZone = null; pressPointerType = event.pointerType || 'mouse'; pressPointerId = event.pointerId;
+          return;
+        }
         pressOrigin = { x: event.clientX, y: event.clientY }; pressWidget = widget; pressZone = zone; pressPointerType = event.pointerType || 'mouse'; pressPointerId = event.pointerId;
         pressTimer = window.setTimeout(() => { suppressNextClick = true; if (pressWidget) startDrag(pressWidget, pressOrigin.x, pressOrigin.y, pressPointerId); else if (pressZone) openWidgetPicker(pressZone.dataset.zone, pressZone.dataset.pageIndex); }, 480);
       });
       document.addEventListener('pointermove', event => {
         if (pressTimer && pressOrigin && !activeDrag) {
           const dx = event.clientX - pressOrigin.x, dy = event.clientY - pressOrigin.y;
-          if (pressPointerType !== 'mouse' && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) { window.clearTimeout(pressTimer); pressTimer = 0; swipeHandled = true; goToPage(layoutState.activePage + (dx < 0 ? 1 : -1)); pressWidget = null; pressZone = null; return; }
-          if (Math.hypot(dx, dy) > 12) { window.clearTimeout(pressTimer); pressTimer = 0; if (pressWidget && pressPointerType === 'mouse') startDrag(pressWidget, event.clientX, event.clientY, event.pointerId); else { pressWidget = null; pressZone = null; } }
+          if (!pressWidget && pressPointerType !== 'mouse' && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) { window.clearTimeout(pressTimer); pressTimer = 0; swipeHandled = true; goToPage(layoutState.activePage + (dx < 0 ? 1 : -1)); pressWidget = null; pressZone = null; return; }
+          if (Math.hypot(dx, dy) > 12) { window.clearTimeout(pressTimer); pressTimer = 0; if (pressWidget && (pressWidget.dataset.widgetType !== 'carModel' || pressWidget.classList.contains('is-widget-move-mode')) && (pressPointerType === 'mouse' || pressWidget.classList.contains('is-widget-move-mode'))) startDrag(pressWidget, event.clientX, event.clientY, event.pointerId); else { pressWidget = null; pressZone = null; } }
         }
         if (activeDrag) updateDragTarget(event.clientX, event.clientY);
       });
-      document.addEventListener('pointerup', () => { window.clearTimeout(pressTimer); pressTimer = 0; pressOrigin = null; pressWidget = null; pressZone = null; finishDrag(); if (swipeHandled) { suppressNextClick = true; swipeHandled = false; } window.setTimeout(() => { suppressNextClick = false; }, 0); });
-      document.addEventListener('pointercancel', () => { window.clearTimeout(pressTimer); pressTimer = 0; pressOrigin = null; pressWidget = null; pressZone = null; if (activeDrag) { activeDrag.ghost.remove(); activeDrag = null; } dashboard.classList.remove('is-editing'); });
+      document.addEventListener('pointerup', event => {
+        if (event.pointerType === 'touch' && !activeDrag && Date.now() > suppressCarClickUntil) {
+          const car = event.target.closest?.('.vehicle-widget--car[data-widget-id]');
+          if (car && !car.classList.contains('is-widget-move-mode') && pressOrigin && Math.hypot(event.clientX - pressOrigin.x, event.clientY - pressOrigin.y) < 12) {
+            const now = Date.now();
+            if (lastCarTap && lastCarTap.widget === car && now - lastCarTap.time < 380 && Math.hypot(event.clientX - lastCarTap.x, event.clientY - lastCarTap.y) < 28) { toggleCarWidgetMoveMode(car); lastCarTap = null; suppressCarClickUntil = now + 500; suppressNextClick = true; }
+            else lastCarTap = {widget:car,time:now,x:event.clientX,y:event.clientY};
+          }
+        }
+        window.clearTimeout(pressTimer); pressTimer = 0; pressOrigin = null; pressWidget = null; pressZone = null; finishDrag(); if (swipeHandled) { suppressNextClick = true; swipeHandled = false; } window.setTimeout(() => { suppressNextClick = false; }, 0); });
+      document.addEventListener('pointercancel', () => { window.clearTimeout(pressTimer); pressTimer = 0; pressOrigin = null; pressWidget = null; pressZone = null; if (activeDrag) { activeDrag.ghost.remove(); activeDrag = null; } trashButton()?.classList.remove('is-trash-target'); setTrashDropMode(false); dashboard.classList.remove('is-editing'); });
       dashboard.addEventListener('scroll', () => { window.clearTimeout(scrollTimer); scrollTimer = window.setTimeout(() => { const index = Math.round(dashboard.scrollLeft / dashboard.clientWidth); if (index !== layoutState.activePage) { layoutState.activePage = index; renderPagesNav(); saveLayout(); } }, 80); }, { passive: true });
       document.addEventListener('click', event => { if (suppressNextClick) { suppressNextClick = false; event.preventDefault(); event.stopImmediatePropagation(); } }, true);
       widgetOptions.addEventListener('click', event => { const option = event.target.closest('[data-widget-choice]'); if (!option || !pickerTarget) return; addWidget(option.dataset.widgetChoice, pickerTarget.zone, pickerTarget.pageIndex); closeWidgetPicker(); dashboard.classList.remove('is-editing'); pickerTarget = null; });
       widgetPicker.querySelector('.close-button').addEventListener('click', () => { pickerTarget = null; dashboard.classList.remove('is-editing'); });
       render();
+      restaurerPackVoitureDansLauncher();
     })();
   </script>
 </body>

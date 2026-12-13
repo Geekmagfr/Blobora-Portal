@@ -48,6 +48,7 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
             "script-src 'self' 'nonce-".$nonce."'",
             "style-src 'self' 'nonce-".$nonce."'",
             "img-src 'self' data: blob:",
+            "media-src 'self' blob:",
             "font-src 'self'",
             "connect-src 'self'",
             "frame-src 'self'".(null !== $cadre ? ' '.$cadre : ''),
