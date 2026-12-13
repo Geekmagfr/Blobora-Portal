@@ -60,8 +60,8 @@ Branche `cld-14-auto-cloud-workbench` · autorisé par Eric le 12/12/2026 · dé
 - [ ] La grille Launcher propose le widget Voiture, rotatif sans commandes; les six ouvrants se pilotent depuis le simulateur et se synchronisent au widget et à la visionneuse. Le pack est conservé uniquement dans le navigateur.
 - [ ] Contrôle visuel local et contrôles automatisés pertinents sont passés ; résultat documenté dans la PR.
 
-## CLD-21 — Orientation dynamique du widget Voiture · ☐
-Branche prévue `cld-21-orientation-voiture` · inscrite par Eric le 14/12/2026, **à ne pas démarrer avant son feu vert** · dépend de : CLD-14.
+## CLD-21 — Orientation dynamique du widget Voiture · ◐
+Branche `cld-21-orientation-voiture` · inscrite et démarrée sur instruction d’Eric le 14/12/2026 · dépend de : CLD-14.
 
 **Fichiers prévus**
 - `public/assets/js/cloud/vehicle-model.js`, `vehicle-model-preview.js`, `public/assets/css/cloud/vehicle-model.css`

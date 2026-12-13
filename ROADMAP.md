@@ -24,7 +24,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Famille** (référentiel des enfants) | [`modules/famille/`](modules/famille/ROADMAP.md) | `src/Modules/Famille/` | `FAM` | Livré : module 1.1.0 (FAM-01 ☑, contrat d'import CORE-66 ☑, noyau 1.38.0) | 1/1 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.1.0, WIK-04 à placer | 3/4 |
-| **Blobora Auto Cloud** | [`modules/cloud/`](modules/cloud/ROADMAP.md) | `src/Modules/Cloud/` | `CLD` | CLD-13 : navigation et référence commune en revue (PR #170) ; CLD-14 : poste de travail Auto Cloud en cours ; CLD-20 : maquette Launcher synchronisée avec Automotive ; CLD-21 : orientation dynamique du widget Voiture planifiée | 2/7 |
+| **Blobora Auto Cloud** | [`modules/cloud/`](modules/cloud/ROADMAP.md) | `src/Modules/Cloud/` | `CLD` | CLD-13 : navigation et référence commune en revue (PR #170) ; CLD-14 : poste de travail Auto Cloud en cours ; CLD-20 : maquette Launcher synchronisée avec Automotive ; CLD-21 : orientation dynamique du widget Voiture en cours | 2/7 |
 | **Idées** | [`IDEES.md`](IDEES.md) | — | `ID` | En réflexion | 8/47 basculées |
 | **Sécurité et maintenance des composants** | [`modules/securite/`](modules/securite/ROADMAP.md) | `src/Modules/Securite/` (à créer) | `SEC` | SEC-01 validée ; SEC-02 en spécification | 1/7 |
 | **Classification et découverte des applications** | [`modules/id-34/`](modules/id-34/ROADMAP.md) | Noyau, manifestes, catalogue, Workspace | `ID-34` | Spécification en cours | 0/1 |
