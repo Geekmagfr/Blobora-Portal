@@ -43,6 +43,7 @@ final class Module extends ModuleAbstrait
         $routes->get('/cloud', [CloudController::class, 'accueil'], ['nom' => 'cloud.accueil', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/simulateur', [CloudController::class, 'simulateurWeb'], ['nom' => 'cloud.simulateur.web', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/autoradio', [CloudController::class, 'modeAutoradio'], ['nom' => 'cloud.autoradio', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/api/v1/clock', [CloudController::class, 'horloge'], ['nom' => 'cloud.horloge', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/parametres', [CloudController::class, 'parametres'], ['nom' => 'cloud.parametres', 'permission' => Permissions::ACCEDER]);
         $routes->post('/cloud/api/v1/simulator/sessions', [CloudController::class, 'creerSession'], ['nom' => 'cloud.simulateur.creer', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/api/v1/simulator/sessions/{sessionId:sim_[A-Za-z0-9_-]{20,64}}/state', [CloudController::class, 'etat'], ['nom' => 'cloud.simulateur.etat', 'permission' => Permissions::ACCEDER]);
