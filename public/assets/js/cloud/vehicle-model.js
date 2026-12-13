@@ -154,6 +154,7 @@ class BloboraVehicleModel extends HTMLElement {
     this.drag = null;
     this.widgetMoveMode = false;
     this.animationTimer = 0;
+    this.cockpitTimer = 0;
     this.renderQueued = false;
   }
 
@@ -166,7 +167,7 @@ class BloboraVehicleModel extends HTMLElement {
         <div class="vm-top" aria-label="Vue de dessus"><img class="vm-top-base" alt=""><div class="vm-top-layers"></div></div>
         <div class="vm-cockpit"></div>
       </div>
-      <div class="vm-controls"><button type="button" data-action="rotate-left" aria-label="Tourner à gauche">↶</button><button type="button" data-action="top" aria-label="Vue de dessus" hidden>Vue dessus</button><button type="button" data-action="cockpit" aria-label="Vue cockpit" hidden>Intérieur</button><button type="button" data-action="rotate-right" aria-label="Tourner à droite">↷</button></div>
+      <div class="vm-controls"><button type="button" data-action="rotate-left" aria-label="Tourner à gauche">↶</button><button type="button" data-action="side" aria-label="Vue Extérieur">Vue Extérieur</button><button type="button" data-action="top" aria-label="Vue de dessus" hidden>Vue dessus</button><button type="button" data-action="cockpit" aria-label="Vue cockpit" hidden>Intérieur</button><button type="button" data-action="rotate-right" aria-label="Tourner à droite">↷</button></div>
       <div class="vm-hint">Faites glisser le modèle pour le faire tourner.</div><div class="vm-doors" aria-label="État des ouvrants"></div>
     </section>`;
     this.shell = this.querySelector('.vm-shell');
@@ -199,6 +200,7 @@ class BloboraVehicleModel extends HTMLElement {
       const action = button.dataset.action;
       if (action === 'rotate-left') this.rotate(-1);
       else if (action === 'rotate-right') this.rotate(1);
+      else if (action === 'side') this.setView('side');
       else if (action === 'top') this.setView(this.view === 'top' ? 'side' : 'top');
       else if (action === 'cockpit') this.setView(this.view === 'cockpit' ? 'side' : 'cockpit');
     }));
@@ -221,14 +223,17 @@ class BloboraVehicleModel extends HTMLElement {
       const value = Number(c.doorViews?.[door.id]);
       if (Number.isInteger(value) && value >= 0 && value < frames) doorViews[door.id] = value;
     }
+    this.stopCockpitTransition();
+    this.cockpit.replaceChildren();
+    this.cockpit.dataset.ready = '';
     this.revokeUrls();
     this.files = incoming;
     this.pack = {id:raw.id, name:raw.name, version:String(raw.version ?? ''), format:raw.format, attribution:raw.attribution || null,
       config:{...c, frames, doorSteps, homeView:Number.isInteger(Number(c.homeView)) ? Number(c.homeView) % frames : 0, doorViews}};
     this.frame = this.pack.config.homeView;
     this.view = 'side';
-    this.querySelector('[data-action="top"]').hidden = !(c.topView && (incoming.has('img/top/closed.webp') || incoming.has('img/toph/closed.webp')));
-    this.querySelector('[data-action="cockpit"]').hidden = !(c.cockpit && (incoming.has('img/cockpit/dash.webp') || incoming.has('img/cockpit/intro.mp4')));
+    this.querySelector('[data-action="top"]').hidden = !this.supportsView('top');
+    this.querySelector('[data-action="cockpit"]').hidden = !this.supportsView('cockpit');
     this.nameLabel.textContent = c.car?.name || raw.name;
     const attribution = raw.attribution;
     const credit = [attribution?.creator, attribution?.license].filter(value => typeof value === 'string').join(' · ');
@@ -241,6 +246,14 @@ class BloboraVehicleModel extends HTMLElement {
   }
 
   get packInfo() { return this.pack; }
+
+  supportsView(view) {
+    if (!this.pack) return false;
+    if (view === 'side') return true;
+    if (view === 'top') return Boolean(this.pack.config.topView && (this.files.has('img/top/closed.webp') || this.files.has('img/toph/closed.webp')));
+    if (view === 'cockpit') return Boolean(this.pack.config.cockpit && ['img/cockpit/dash.webp','img/cockpit/start.webp','img/cockpit/intro.mp4'].some(path => this.files.has(path)));
+    return false;
+  }
 
   setWidgetMoveMode(enabled) {
     this.widgetMoveMode = Boolean(enabled);
@@ -274,13 +287,17 @@ class BloboraVehicleModel extends HTMLElement {
   }
 
   setView(view) {
-    if (!['side','top','cockpit'].includes(view)) return;
-    if (view === 'top' && !this.pack?.config.topView) return;
-    if (view === 'cockpit' && !this.pack?.config.cockpit) return;
+    if (!['side','top','cockpit'].includes(view) || !this.supportsView(view)) return;
+    const changed = this.view !== view;
+    if (changed && this.view === 'cockpit') this.stopCockpitTransition();
+    if (changed && view === 'cockpit') this.cockpit.dataset.ready = '';
     this.view = view;
     this.shell.dataset.view = view;
     this.updateControls();
-    this.render();
+    // Une sélection répétée sert aussi à resynchroniser les widgets du Launcher.
+    // Ne pas reconstruire la vidéo cockpit tant qu'on reste déjà dans cette vue.
+    if (changed || view !== 'cockpit') this.render();
+    this.dispatchEvent(new CustomEvent('viewchange', {detail:{view}}));
   }
 
   updateChips() {
@@ -300,7 +317,11 @@ class BloboraVehicleModel extends HTMLElement {
     if (!this.shell) return;
     const locked = this.view !== 'side' || Object.values(this.open).includes(true);
     this.querySelectorAll('[data-action="rotate-left"], [data-action="rotate-right"]').forEach(button => { button.disabled = locked; });
-    this.stage.title = locked ? 'Fermez les ouvrants pour tourner le modèle.' : 'Faites glisser pour tourner le modèle.';
+    this.querySelectorAll('[data-action="side"], [data-action="top"], [data-action="cockpit"]').forEach(button => {
+      button.disabled = false;
+      button.setAttribute('aria-pressed', String(button.dataset.action === this.view || (button.dataset.action === 'side' && this.view === 'side')));
+    });
+    this.stage.title = locked ? 'Choisissez Vue Extérieur pour retrouver la rotation.' : 'Faites glisser pour tourner le modèle.';
   }
 
   queueRender() {
@@ -314,7 +335,10 @@ class BloboraVehicleModel extends HTMLElement {
     clearTimeout(this.animationTimer);
     this.shell.dataset.view = this.view;
     if (this.view === 'top') return this.renderTop();
-    if (this.view === 'cockpit') return this.renderCockpit();
+    if (this.view === 'cockpit') {
+      if (this.cockpit.dataset.ready !== 'true') return this.renderCockpit();
+      return;
+    }
     const cfg = this.pack.config;
     const opened = DOORS.filter(door => this.open[door.id] === true).map(door => door.id);
     let file = null;
@@ -415,11 +439,45 @@ class BloboraVehicleModel extends HTMLElement {
 
   async renderCockpit() {
     const video = this.files.has('img/cockpit/intro.mp4') ? document.createElement('video') : null;
-    const dash = this.files.has('img/cockpit/dash.webp') ? document.createElement('img') : null;
+    const imagePath = this.files.has('img/cockpit/dash.webp') ? 'img/cockpit/dash.webp' : this.files.has('img/cockpit/start.webp') ? 'img/cockpit/start.webp' : null;
+    const dash = imagePath ? document.createElement('img') : null;
     this.cockpit.replaceChildren();
-    if (video) { video.src = this.urlFor('img/cockpit/intro.mp4'); video.controls = true; video.playsInline = true; video.muted = true; this.cockpit.append(video); }
-    if (dash) { dash.src = this.urlFor('img/cockpit/dash.webp'); dash.alt = 'Vue intérieure du poste de conduite'; this.cockpit.append(dash); }
+    this.cockpit.dataset.ready = 'true';
+    if (dash) { dash.className = 'vm-cockpit-image'; dash.src = this.urlFor(imagePath); dash.alt = 'Vue intérieure du poste de conduite'; this.cockpit.append(dash); }
+    if (video) {
+      video.className = 'vm-cockpit-video';
+      video.src = this.urlFor('img/cockpit/intro.mp4');
+      video.playsInline = true;
+      video.muted = true;
+      video.autoplay = true;
+      video.preload = 'auto';
+      video.controls = false;
+      video.setAttribute('aria-label', 'Transition vers la vue intérieure');
+      this.cockpit.append(video);
+      const finish = () => {
+        if (this.view !== 'cockpit' || this.cockpit.querySelector('.vm-cockpit-video') !== video) return;
+        clearTimeout(this.cockpitTimer);
+        this.cockpitTimer = 0;
+        if (dash) video.classList.add('is-finished');
+      };
+      video.onended = finish;
+      video.onerror = finish;
+      if (dash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.cockpitTimer = setTimeout(finish, 5000);
+        try { video.currentTime = 0; } catch {}
+        const playback = video.play();
+        if (playback?.catch) playback.catch(finish);
+      } else if (dash) finish();
+    }
     if (!video && !dash) this.cockpit.textContent = 'Ce pack ne contient pas de vue cockpit.';
+  }
+
+  stopCockpitTransition() {
+    clearTimeout(this.cockpitTimer);
+    this.cockpitTimer = 0;
+    const video = this.cockpit?.querySelector('.vm-cockpit-video');
+    if (video) { video.onended = null; video.onerror = null; video.pause(); }
+    if (this.cockpit) this.cockpit.dataset.ready = '';
   }
 
   async setImage(path, target = this.image) {

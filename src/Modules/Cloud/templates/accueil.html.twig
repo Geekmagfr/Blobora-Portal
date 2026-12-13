@@ -31,9 +31,17 @@
                 <span class="cloud-state cloud-state--demo">{{ t('cloud.ui.maquette') }}</span>
             </header>
             <div class="cloud-launcher-preview__screen">
-                <iframe data-workbench-frame data-launcher-frame src="{{ ressource('/assets/cloud/launcher-prototype/index.html') }}" title="{{ t('cloud.navigation.autoradio') }}" allow="fullscreen"></iframe>
+                <iframe data-workbench-frame data-launcher-frame src="{{ ressource('/assets/cloud/launcher-prototype/index.html') }}" title="{{ t('cloud.navigation.autoradio') }}" allow="autoplay; fullscreen"></iframe>
             </div>
             <p class="cloud-panel-note">{{ t('cloud.workbench.preview_note') }}</p>
+            <section class="cloud-car-view-widget" aria-label="{{ t('cloud.vehicle_model.vues') }}" data-cloud-car-view-widget>
+                <p class="cloud-car-view-widget__label">{{ t('cloud.vehicle_model.vues') }}</p>
+                <div class="cloud-car-view-widget__buttons">
+                    <button type="button" data-cloud-car-view="side" hidden disabled>{{ t('cloud.vehicle_model.vue_exterieur') }}</button>
+                    <button type="button" data-cloud-car-view="top" hidden disabled>{{ t('cloud.vehicle_model.vue_dessus') }}</button>
+                    <button type="button" data-cloud-car-view="cockpit" hidden disabled>{{ t('cloud.vehicle_model.interieur') }}</button>
+                </div>
+            </section>
         </section>
         {% include '@cloud/_simulateur-local.html.twig' %}
         <section class="cloud-launcher-preview cloud-car-model-panel" data-workbench-panel="vehicle-pack" aria-labelledby="cloud-car-model-title">

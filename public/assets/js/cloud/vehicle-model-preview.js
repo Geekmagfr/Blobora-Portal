@@ -3,6 +3,7 @@
   const widget = document.querySelector('[data-cloud-car-model]');
   const status = document.querySelector('[data-cloud-car-pack-status]');
   const buttons = [...document.querySelectorAll('[data-cloud-car-door]')];
+  const viewButtons = [...document.querySelectorAll('[data-cloud-car-view]')];
   if (!input || !widget || !status) return;
 
   const signals = {
@@ -19,6 +20,18 @@
   const databaseVersion = 1;
   let currentFile = null;
   const setDoorButtonsEnabled = enabled => buttons.forEach(button => { button.disabled = !enabled; });
+  const setViewButtonsEnabled = enabled => viewButtons.forEach(button => {
+    const visible = Boolean(enabled && widget.supportsView(button.dataset.cloudCarView));
+    button.hidden = !visible;
+    button.disabled = !visible;
+    button.setAttribute('aria-pressed', String(visible && widget.view === button.dataset.cloudCarView));
+  });
+  widget.addEventListener('viewchange', event => {
+    const view = event.detail?.view;
+    if (!['side','top','cockpit'].includes(view)) return;
+    setViewButtonsEnabled(Boolean(widget.packInfo));
+    syncViewToLauncher(view);
+  });
   const openDatabase = () => new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) return reject(new Error('Stockage local indisponible.'));
     const request = indexedDB.open(databaseName, databaseVersion);
@@ -47,8 +60,14 @@
     database.close();
     return file;
   };
+  const syncViewToLauncher = (view = widget.view) => {
+    if (!['side','top','cockpit'].includes(view)) return;
+    try { frame?.contentDocument?.querySelectorAll('[data-car-widget-model]').forEach(model => model.setView?.(view)); } catch { /* Le message prend le relais si le document n’est pas accessible. */ }
+    frame?.contentWindow?.postMessage({type:'blobora.vehicle.model.view.v1', view}, window.location.origin);
+  };
   const sendPackToLauncher = () => {
     if (currentFile) frame?.contentWindow?.postMessage({type:'blobora.vehicle.model.pack.v1', file:currentFile}, window.location.origin);
+    syncViewToLauncher(widget.view);
   };
   frame?.addEventListener('load', sendPackToLauncher);
   if (frame?.contentDocument?.readyState === 'complete') sendPackToLauncher();
@@ -60,23 +79,27 @@
       const pack = await widget.loadPack(currentFile);
       widget.setVehicleState(state, {simulated:true});
       setDoorButtonsEnabled(true);
+      setViewButtonsEnabled(true);
       status.textContent = pack.name + ' · pack conservé dans ce navigateur';
       sendPackToLauncher();
     } catch { /* L’import reste disponible si le stockage local est bloqué ou absent. */ }
   };
   const applyPackFile = async (file, persist = true, forwardToLauncher = true) => {
     setDoorButtonsEnabled(false);
+    setViewButtonsEnabled(false);
     status.textContent = 'Lecture locale du pack…';
     try {
       const pack = await widget.loadPack(file);
       currentFile = file instanceof File ? file : new File([file], file.name || 'vehicle-pack.zip', {type:'application/zip'});
       widget.setVehicleState(state, {simulated:true});
+      setViewButtonsEnabled(true);
       if (forwardToLauncher) sendPackToLauncher();
       let saved = !persist;
       if (persist) { try { await savePack(currentFile); saved = true; } catch { saved = false; } }
       setDoorButtonsEnabled(true);
       status.textContent = pack.name + ' · format ' + pack.format + (saved ? ' · conservé dans ce navigateur' : ' · fichier traité localement');
     } catch (error) {
+      setViewButtonsEnabled(Boolean(widget.packInfo));
       status.textContent = 'Import impossible : ' + (error && error.message ? error.message : 'erreur de lecture');
       throw error;
     }
@@ -94,6 +117,9 @@
     if (event.origin !== window.location.origin || event.source !== frame?.contentWindow || event.data?.type !== 'blobora.vehicle.model.pack.v1' || !(event.data.file instanceof Blob)) return;
     applyPackFile(event.data.file, true, false).catch(() => {});
   });
+
+  viewButtons.forEach(button => button.addEventListener('click', () => widget.setView(button.dataset.cloudCarView)));
+  setViewButtonsEnabled(false);
 
   buttons.forEach(button => button.addEventListener('click', () => {
     if (!widget.packInfo) return;

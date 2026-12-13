@@ -75,6 +75,10 @@ return [
     'vehicle_model' => [
         'titre' => 'Modélisation véhicule 3D',
         'importer' => 'Importer un pack voiture',
+        'vues' => 'Vues du véhicule',
+        'vue_exterieur' => 'Vue Extérieur',
+        'vue_dessus' => 'Vue dessus',
+        'interieur' => 'Intérieur',
         'note' => 'Importez ici le pack voiture pour l’afficher dans le widget « Voiture » du Launcher. Le fichier reste dans ce navigateur et n’est pas envoyé au serveur. Réglez les ouvrants depuis le simulateur.',
         'ouvrants' => 'Ouvrants · simulation locale',
         'conducteur' => 'Conducteur',
