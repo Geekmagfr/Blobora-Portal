@@ -6,6 +6,16 @@
 <main class="cloud-config-page" aria-labelledby="cloud-settings-title">
     <div class="cloud-config-page__content">
         <header class="cloud-config-heading"><div><p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }} · {{ t('cloud.ui.maquette') }}</p><h1 id="cloud-settings-title">{{ t('cloud.navigation.parametres') }}</h1><p>{{ t('cloud.parametres.intro') }}</p></div></header>
+        <section class="cloud-settings-card cloud-settings-card--preferences" aria-labelledby="cloud-preferences-title">
+            <h2 id="cloud-preferences-title">{{ t('cloud.parametres.preferences_launcher') }}</h2>
+            <form data-cloud-preferences>
+                <label for="cloud-unit-system">{{ t('cloud.parametres.unites') }}</label>
+                <select id="cloud-unit-system" name="unitSystem"><option value="metric">{{ t('cloud.parametres.metrique') }}</option><option value="imperial">{{ t('cloud.parametres.imperial') }}</option></select>
+                <label for="cloud-language">{{ t('cloud.parametres.langue') }}</label>
+                <select id="cloud-language" name="language"><option value="fr">{{ t('cloud.parametres.francais') }}</option><option value="en">{{ t('cloud.parametres.anglais') }}</option></select>
+                <p data-preferences-status role="status" aria-live="polite">{{ t('cloud.parametres.preferences_locales') }}</p>
+            </form>
+        </section>
         <p class="cloud-status-legend"><span>{{ t('cloud.ui.maquette') }}</span><span>{{ t('cloud.ui.non_implemente') }}</span><span>{{ t('cloud.ui.a_preciser') }}</span></p>
         {% set groupes = [
             {titre:'cloud.parametres.accueil', options:[
@@ -54,4 +64,5 @@
     </div>
 </main>
 <link rel="stylesheet" href="{{ ressource('/assets/css/cloud/workbench.css') }}">
+<script src="{{ ressource('/assets/js/cloud/preferences.js') }}" defer></script>
 {% endblock %}
