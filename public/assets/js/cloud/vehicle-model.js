@@ -381,8 +381,16 @@ class BloboraVehicleModel extends HTMLElement {
     const speed = Number.isFinite(kph) ? Math.max(0, kph) : null;
     this.speedKph = speed;
     if (speed == null) {
+      // Vitesse inconnue : plus d'orientation automatique, ni retour ni rotation en attente.
       clearTimeout(this.stopTimer);
       this.stopTimer = 0;
+      clearTimeout(this.returnTimer);
+      this.returnTimer = 0;
+      this.stopTurn();
+      if (this.motion !== 'unknown') {
+        this.motion = 'unknown';
+        this.dispatchEvent(new CustomEvent('motionchange', {detail:{motion:'unknown'}}));
+      }
       return;
     }
     if (this.motion !== 'moving' && speed > MOVING_FROM_KPH) {
