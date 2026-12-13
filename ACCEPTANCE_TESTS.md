@@ -633,6 +633,34 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-62.7 | `composer test`, `composer analyse`, `composer cs` verts | AUTO |
 | CORE-62.8 | VPS : migration `core/0025` sur la base de Léognan, qualités existantes conservées, formulaire Tiers inchangé avec Stock et Adhérents actifs | VPS |
 
+## VDE-04 — Migration de rétention des anciens enfants du Vestiaire (Vestiaire 1.3.0)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| VDE-04.1 | Reprise terminée (tables vides) : la migration `vestiaire_enfants/0004` supprime `vestiaire_enfants_enfants`, `vestiaire_enfants_enfants_foyers` et `vetements.enfant_id`, garde `enfant_ref`, est enregistrée et plus rien n'est en attente (`RetentionEnfantsTest::testRepriseTermineeLaStructureVideEstSupprimee`) | AUTO |
+| VDE-04.2 | Il reste un ancien enfant : échec clair (reprise non terminée, installer d'abord la 1.2.x), rien supprimé, aucun enfant perdu, migration toujours en attente (`testRepriseInacheveeEchecClairSansRienSupprimer`) | AUTO |
+| VDE-04.3 | Un vêtement encore lié à un ancien enfant bloque aussi la migration sans rien perdre (`testVetementEncoreLieAUnAncienEnfantBloqueAussi`) | AUTO |
+| VDE-04.4 | Installation neuve : les migrations 0001 à 0004 passent, les anciennes tables n'existent pas ; le Vestiaire lit les enfants uniquement par `EnfantsInterface` et `enfant_ref` (`VestiaireEnfantsTest`, suite complète) | AUTO |
+| VDE-04.5 | Tâche, commande, route `POST /admin/vestiaire-enfants/reprise` et écran de reprise retirés ; les réglages gardent le lien vers Famille (`testChacunNeVoitQueLesVetementsDesEnfantsQuIlVoit`) | AUTO |
+| VDE-04.6 | Démonstration chargée puis supprimée sans toucher au réel (`testDemonstrationChargeeEtSupprimeeSansToucherAuReel`) | AUTO |
+| VDE-04.7 | Sur une copie locale d'une base en 1.2.0 (reprise faite) : `bin/console migrate` applique 0004, vêtements et prénoms intacts | LOCAL |
+| VDE-04.8 | Aide (`enfants.md`, `reglages.md`, `presentation.md`, nouveautés 1.3.0), `MODULE.md`, `DATABASE.md`, `CHANGELOG.md` à jour | DOC |
+
+## VDE-03 — Enfants du Vestiaire repris dans le module Famille (Vestiaire 1.2.0)
+
+| # | Critère | Vérif. |
+|---|---|---|
+| VDE-03.1 | Migration `vestiaire_enfants/0003` de schéma seul, sans condition : `famille_enfant_id`, `vetements.enfant_ref` sans clé étrangère, `enfant_id` facultatif et sans clé étrangère ; le Vestiaire déclare la dépendance `famille >=1.1` (`ManifesteTest`, `modules:verifier`) | AUTO |
+| VDE-03.2 | Reprise sur un jeu connu (3 enfants : un archivé sans date, un à la corbeille, un déjà présent dans Famille ; 2 foyers) : 2 créations, 1 rapprochement qui ajoute le compte manquant sans en retirer, état et corbeille recopiés, première couleur libre, vêtements pointant l'enfant du référentiel, journal `reprise` et `vidage` sans prénom (`RepriseEnfantsTest::testRepriseRapprocheCreeBasculeEtVide`) | AUTO |
+| VDE-03.3 | Fin de reprise : contrôle, paramètre `vestiaire_enfants.enfants_repris` = 1 et anciennes tables vidées dans une transaction ; relancer ne fait plus rien ; la commande `vestiaire_enfants:reprendre-enfants` sort en succès | AUTO |
+| VDE-03.4 | Un refus de Famille laisse la reprise inachevée sans rien vider ni basculer ; le Vestiaire fonctionne comme avant (`testErreurDImportLaisseLaRepriseInacheveeSansRienPerdre`) | AUTO |
+| VDE-03.5 | Écran d'administration : avancement et « Relancer la reprise » pour `vestiaire_enfants.gerer`, 403 pour un parent (`testEcranDAdministrationRelanceLaReprise`) | AUTO |
+| VDE-03.6 | Après la reprise, un compte ne voit que les vêtements des enfants qu'il voit (liste, fiche, API, choix de l'enfant, enregistrement refusé pour un enfant non visible) ; le gestionnaire voit tout ; les anciennes adresses des enfants mènent à Famille ; permission `vestiaire_enfants.enfants` retirée (`VestiaireEnfantsTest::testChacunNeVoitQueLesVetementsDesEnfantsQuIlVoit`) | AUTO |
+| VDE-03.7 | Démonstration : enfants de Famille (Léa, Tom) et Jade créée par le contrat d'import ; chargée puis supprimée sans toucher au réel (`testDemonstrationChargeeEtSupprimeeSansToucherAuReel`) | AUTO |
+| VDE-03.10 | Deux reprises ne tournent jamais en même temps (verrou nommé commun à la tâche, à l'écran et à la commande) ; un enfant repris entre-temps est sauté sans doublon (`testDeuxReprisesNeTournentJamaisEnMemeTemps`) ; un vêtement réel d'un enfant de démo bloque la suppression de la démo | AUTO |
+| VDE-03.8 | Sur une copie locale d'une base avec des enfants du Vestiaire : mise à jour, reprise automatique (ou relance), vêtements et prénoms intacts, chacun voit les vêtements de ses enfants | LOCAL |
+| VDE-03.9 | Aide (`enfants.md`, `reglages.md`, `presentation.md`, nouveautés 1.2.0), `MODULE.md`, `DATABASE.md`, `PRIVACY.md` à jour | DOC |
+
 ## CORE-66 — Contrat d'import des enfants vers le référentiel commun (noyau 1.38.0, Famille 1.1.0)
 
 | # | Critère | Vérif. |
@@ -736,7 +764,6 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | T.6 | `CHANGELOG.md`, état de la tâche dans la roadmap de son composant, progressions (composant, jalon, `ROADMAP.md`), `CURRENT_SPRINT.md` et `MODULE.md` si besoin mis à jour dans la PR | DOC |
 | T.7 | La liste de contrôle `SECURITY.md §14` est cochée dans la PR | DOC |
 | T.8 | La PR contient la commande de test VPS (`git checkout <branche> && ./deploy.sh`) et ce qu'Eric doit observer | DOC |
-
 
 ## CLD-14 — Poste de travail Auto Cloud
 
