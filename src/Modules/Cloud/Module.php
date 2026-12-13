@@ -30,12 +30,20 @@ final class Module extends ModuleAbstrait
 
     public function menu(): array
     {
-        return [['libelle' => 'cloud.navigation.cloud', 'route' => 'cloud.accueil', 'permission' => Permissions::ACCEDER, 'ordre' => 70]];
+        return [
+            ['libelle' => 'cloud.navigation.vue_ensemble', 'route' => 'cloud.accueil', 'permission' => Permissions::ACCEDER, 'ordre' => 70],
+            ['libelle' => 'cloud.navigation.simulateur', 'route' => 'cloud.simulateur.web', 'permission' => Permissions::ACCEDER, 'ordre' => 71],
+            ['libelle' => 'cloud.navigation.autoradio', 'route' => 'cloud.autoradio', 'permission' => Permissions::ACCEDER, 'ordre' => 72],
+            ['libelle' => 'cloud.navigation.parametres', 'route' => 'cloud.parametres', 'permission' => Permissions::ACCEDER, 'ordre' => 73],
+        ];
     }
 
     public function routes(RouteCollection $routes): void
     {
         $routes->get('/cloud', [CloudController::class, 'accueil'], ['nom' => 'cloud.accueil', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/simulateur', [CloudController::class, 'simulateurWeb'], ['nom' => 'cloud.simulateur.web', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/autoradio', [CloudController::class, 'modeAutoradio'], ['nom' => 'cloud.autoradio', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/parametres', [CloudController::class, 'parametres'], ['nom' => 'cloud.parametres', 'permission' => Permissions::ACCEDER]);
         $routes->post('/cloud/api/v1/simulator/sessions', [CloudController::class, 'creerSession'], ['nom' => 'cloud.simulateur.creer', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/api/v1/simulator/sessions/{sessionId:sim_[A-Za-z0-9_-]{20,64}}/state', [CloudController::class, 'etat'], ['nom' => 'cloud.simulateur.etat', 'permission' => Permissions::ACCEDER]);
         $routes->post('/cloud/api/v1/simulator/sessions/{sessionId:sim_[A-Za-z0-9_-]{20,64}}/commands', [CloudController::class, 'commande'], ['nom' => 'cloud.simulateur.commande', 'permission' => Permissions::ACCEDER]);

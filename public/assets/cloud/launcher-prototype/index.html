@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Prototype Launcher — Blobora Automotive</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7fafb;
+      --muted: #c1ccd3;
+      --line: rgb(255 255 255 / 22%);
+      --glass: rgb(14 26 39 / 76%);
+      --glass-strong: rgb(10 19 30 / 90%);
+      --accent: #55c8fa;
+      --scale: 1;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: calc(16px * var(--scale));
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background:
+        radial-gradient(ellipse at 60% 40%, rgb(78 114 142 / 70%), transparent 50%),
+        linear-gradient(130deg, #10243a 0%, #30495c 47%, #111a26 100%);
+      overflow: hidden;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .system-bar { position: absolute; z-index: 3; top: 0; right: 0; display: flex; gap: 16px; padding: 8px 18px; color: #eef7ff; font-size: .78rem; }
+    .shell { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 14px; height: 100dvh; padding: 14px; }
+    .rail, .hero, .dock-card { border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 16px 40px rgb(0 0 0 / 22%); }
+    .rail { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 10px; border-radius: 30px; }
+    .clock-mini { width: 100%; text-align: center; font-size: 1.15rem; font-weight: 750; }
+    .wifi { font-size: .9rem; color: #c5eaff; }
+    .rail-spacer { flex: 1; }
+    .rail-button { display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid rgb(255 255 255 / 17%); border-radius: 19px; background: rgb(255 255 255 / 12%); font-size: 1.35rem; cursor: pointer; }
+    .rail-button.active { background: linear-gradient(145deg, #5ed1ff, #168fda); box-shadow: 0 8px 20px rgb(23 169 231 / 32%); }
+    .rail-button.apps { border-radius: 50%; }
+    .screen { display: grid; grid-template-rows: minmax(0, 1fr) 120px; gap: 14px; min-width: 0; min-height: 0; }
+    .hero { position: relative; overflow: hidden; min-height: 0; border-radius: 30px; padding: 22px 26px; }
+    .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgb(18 37 55 / 74%), rgb(6 15 24 / 96%)); pointer-events: none; }
+    .head-actions { display: flex; gap: 10px; }
+    .pill { min-height: 46px; padding: 0 18px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 999px; background: rgb(255 255 255 / 12%); cursor: pointer; }
+    .pill:hover, .rail-button:hover, .dock-action:hover { background-color: rgb(255 255 255 / 23%); }
+    .vehicle-dashboard { position: absolute; inset: 10px 0 38px; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; isolation: isolate; }
+    .vehicle-dashboard::-webkit-scrollbar { display: none; }
+    .dashboard-page { position: relative; contain: layout paint style; content-visibility: auto; contain-intrinsic-size: 100% 100%; flex: 0 0 100%; min-width: 100%; height: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); align-items: stretch; justify-items: stretch; gap: 8px; scroll-snap-align: start; scroll-snap-stop: always; }
+    .dashboard-pages { position: absolute; z-index: 4; right: 4%; bottom: 8px; left: 4%; display: flex; justify-content: center; align-items: center; gap: 10px; height: 24px; overflow-x: auto; scrollbar-width: none; }
+    .dashboard-page-button { flex: 0 0 22px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; }
+    .dashboard-page-button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .6; }
+    .dashboard-page-button[aria-current="page"]::before { width: 10px; height: 10px; background: var(--accent); opacity: 1; box-shadow: 0 0 10px rgb(85 200 250 / 65%); }
+    .dashboard-page-add { width: auto; min-width: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 99px; font-size: .85rem; }
+    .dashboard-page-add::before, .dashboard-page-remove::before { content: none; }
+    .dashboard-page-remove { width: auto; min-width: 32px; padding: 0 8px; border: 1px solid rgb(255 90 105 / 42%); border-radius: 99px; color: #ff9aa4; font-size: .8rem; }
+    .dashboard-page-remove:disabled { opacity: .38; cursor: not-allowed; }
+    .dashboard-page-layout { width: auto; min-width: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 99px; font-size: .9rem; }
+    .dashboard-page-layout::before { content: none; }
+    .dashboard-layout-menu { position: absolute; z-index: 6; right: 4%; bottom: 40px; display: grid; gap: 6px; width: min(350px, calc(100% - 32px)); padding: 9px; border: 1px solid var(--line); border-radius: 16px; background: var(--glass-strong); box-shadow: 0 14px 36px rgb(0 0 0 / 42%); }
+    .dashboard-layout-menu[hidden] { display: none; }
+    .dashboard-layout-menu button { display: flex; align-items: center; min-height: 38px; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; color: var(--ink); background: rgb(255 255 255 / 5%); text-align: left; cursor: pointer; }
+    .dashboard-layout-menu button[aria-checked="true"] { border-color: var(--accent); background: rgb(85 200 250 / 18%); }
+    .vehicle-widget { position: relative; z-index: 2; container-type: size; display: grid; place-items: center; align-content: center; gap: 6px; min-width: 0; min-height: 0; padding: 5px; border: 1px solid transparent; border-radius: 20px; color: var(--muted); font-size: .78rem; letter-spacing: .06em; text-align: center; text-transform: uppercase; cursor: grab; touch-action: none; user-select: none; }
+    .vehicle-widget[hidden] { display: none !important; }
+    .vehicle-widget:active { cursor: grabbing; }
+    .vehicle-dashboard.is-editing .vehicle-widget:not(.is-dragging) { border-color: rgb(255 255 255 / 13%); background: rgb(255 255 255 / 4%); }
+    .dashboard-page .vehicle-widget.is-dragging { opacity: .18; }
+    .dashboard-page[data-zone-layout="single"] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .dashboard-page [data-zone="full"] { grid-column: 1; grid-row: 1; }
+    .dashboard-page[data-zone-layout="two-large"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
+    .dashboard-page[data-zone-layout="two-large"] [data-zone="left-large"], .dashboard-page[data-zone-layout="two-large"] [data-zone="right-large"] { grid-row: 1; }
+    .dashboard-page[data-zone-layout="two-large"] [data-zone="left-large"] { grid-column: 1; }
+    .dashboard-page[data-zone-layout="two-large"] [data-zone="right-large"] { grid-column: 2; }
+    .dashboard-page[data-zone-layout="left-stacked-right-four"] { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .dashboard-page[data-zone-layout="left-stacked-right-four"] [data-zone="left-top"] { grid-column: 1 / span 2; grid-row: 1; }
+    .dashboard-page[data-zone-layout="left-stacked-right-four"] [data-zone="left-bottom"] { grid-column: 1 / span 2; grid-row: 2; }
+    .dashboard-page[data-zone-layout="left-stacked-right-four"] [data-zone="right-top-left"] { grid-column: 3; grid-row: 1; }
+    .dashboard-page[data-zone-layout="left-stacked-right-four"] [data-zone="right-top-right"] { grid-column: 4; grid-row: 1; }
+    .dashboard-page[data-zone-layout="left-stacked-right-four"] [data-zone="right-bottom-left"] { grid-column: 3; grid-row: 2; }
+    .dashboard-page[data-zone-layout="left-stacked-right-four"] [data-zone="right-bottom-right"] { grid-column: 4; grid-row: 2; }
+    .dashboard-page[data-zone-layout="four-rectangles"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .dashboard-page[data-zone-layout="four-rectangles"] [data-zone="rect-1"] { grid-column: 1; grid-row: 1; }
+    .dashboard-page[data-zone-layout="four-rectangles"] [data-zone="rect-2"] { grid-column: 2; grid-row: 1; }
+    .dashboard-page[data-zone-layout="four-rectangles"] [data-zone="rect-3"] { grid-column: 1; grid-row: 2; }
+    .dashboard-page[data-zone-layout="four-rectangles"] [data-zone="rect-4"] { grid-column: 2; grid-row: 2; }
+    .dashboard-page[data-zone-layout="left-large"] .vehicle-widget[data-zone="large"], .dashboard-page[data-zone-layout="left-large"] .dashboard-zone[data-zone="large"] { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+    .dashboard-page[data-zone-layout="left-large"] .vehicle-widget[data-zone="small-1"], .dashboard-page[data-zone-layout="left-large"] .dashboard-zone[data-zone="small-1"] { grid-column: 3; grid-row: 1; }
+    .dashboard-page[data-zone-layout="left-large"] .vehicle-widget[data-zone="small-2"], .dashboard-page[data-zone-layout="left-large"] .dashboard-zone[data-zone="small-2"] { grid-column: 4; grid-row: 1; }
+    .dashboard-page[data-zone-layout="left-large"] .vehicle-widget[data-zone="small-3"], .dashboard-page[data-zone-layout="left-large"] .dashboard-zone[data-zone="small-3"] { grid-column: 3; grid-row: 2; }
+    .dashboard-page[data-zone-layout="left-large"] .vehicle-widget[data-zone="small-4"], .dashboard-page[data-zone-layout="left-large"] .dashboard-zone[data-zone="small-4"] { grid-column: 4; grid-row: 2; }
+    .dashboard-page[data-zone-layout="left-large"] .dashboard-zone[data-zone="large"] { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+    .dashboard-page[data-zone-layout="left-large"] .dashboard-zone[data-zone^="small-"] { grid-row: auto; }
+    .dashboard-page[data-zone-layout="equal"] .vehicle-widget[data-zone^="cell-"], .dashboard-page[data-zone-layout="equal"] .dashboard-zone[data-zone^="cell-"] { grid-row: auto; grid-column: auto; }
+    .dashboard-page[data-zone-layout="equal"] .vehicle-widget[data-zone="cell-1"], .dashboard-page[data-zone-layout="equal"] .dashboard-zone[data-zone="cell-1"] { grid-column: 1; grid-row: 1; }
+    .dashboard-page[data-zone-layout="equal"] .vehicle-widget[data-zone="cell-2"], .dashboard-page[data-zone-layout="equal"] .dashboard-zone[data-zone="cell-2"] { grid-column: 2; grid-row: 1; }
+    .dashboard-page[data-zone-layout="equal"] .vehicle-widget[data-zone="cell-3"], .dashboard-page[data-zone-layout="equal"] .dashboard-zone[data-zone="cell-3"] { grid-column: 3; grid-row: 1; }
+    .dashboard-page[data-zone-layout="equal"] .vehicle-widget[data-zone="cell-4"], .dashboard-page[data-zone-layout="equal"] .dashboard-zone[data-zone="cell-4"] { grid-column: 4; grid-row: 1; }
+    .dashboard-page[data-zone-layout="equal"] .vehicle-widget[data-zone="cell-5"], .dashboard-page[data-zone-layout="equal"] .dashboard-zone[data-zone="cell-5"] { grid-column: 1; grid-row: 2; }
+    .dashboard-page[data-zone-layout="equal"] .vehicle-widget[data-zone="cell-6"], .dashboard-page[data-zone-layout="equal"] .dashboard-zone[data-zone="cell-6"] { grid-column: 2; grid-row: 2; }
+    .dashboard-page[data-zone-layout="equal"] .vehicle-widget[data-zone="cell-7"], .dashboard-page[data-zone-layout="equal"] .dashboard-zone[data-zone="cell-7"] { grid-column: 3; grid-row: 2; }
+    .dashboard-page[data-zone-layout="equal"] .vehicle-widget[data-zone="cell-8"], .dashboard-page[data-zone-layout="equal"] .dashboard-zone[data-zone="cell-8"] { grid-column: 4; grid-row: 2; }
+    .dashboard-zone { z-index: 1; display: grid; place-items: center; min-width: 0; min-height: 0; border: 1px dashed rgb(85 200 250 / 42%); border-radius: 20px; color: #b6eaff; background: rgb(85 200 250 / 5%); opacity: 0; cursor: pointer; touch-action: none; transition: background .16s ease, border-color .16s ease, opacity .16s ease, transform .16s ease; }
+    .vehicle-dashboard:not(.is-editing) .dashboard-zone[data-empty="true"] { opacity: .12; }
+    .vehicle-dashboard.is-editing .dashboard-zone { opacity: 1; }
+    .dashboard-zone[data-empty="false"] { pointer-events: none; }
+    .dashboard-zone.is-target { border-color: #9ce8ff; background: rgb(85 200 250 / 24%); box-shadow: inset 0 0 20px rgb(85 200 250 / 18%); transform: scale(.97); }
+    .dashboard-zone::after { content: "+"; font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 400; opacity: .72; }
+    .dashboard-drag-ghost { position: fixed; z-index: 30; display: grid; place-items: center; overflow: hidden; transform: translate(-50%, -50%); cursor: grabbing; border: 1px solid #9ce8ff; border-radius: 20px; background: rgb(10 19 30 / 92%); box-shadow: 0 14px 36px rgb(0 0 0 / 42%); opacity: .9; pointer-events: none; }
+    .dashboard-drag-ghost .gauge { width: min(72%, 150px); }
+    .gauge { --gauge-color: #55c8fa; position: relative; display: grid; place-items: center; flex: 0 0 auto; width: min(82%, 190px); height: auto; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 225deg, var(--gauge-color) 0 72%, rgb(255 255 255 / 15%) 72% 75%, transparent 75% 100%); }
+    @supports (width: 1cqh) { .gauge { width: min(82%, 190px, 78cqh); } }
+    .gauge::before { content: ''; position: absolute; inset: 10px; border-radius: 50%; background: var(--glass-strong); }
+    .gauge--speed.is-over-limit { --gauge-color: #ff4658; }
+    .gauge--rpm { --gauge-color: #45515b; }
+    .gauge--rpm.rpm-green { --gauge-color: #35d07f; }
+    .gauge--rpm.rpm-yellow { --gauge-color: #f0d43b; }
+    .gauge--rpm.rpm-orange { --gauge-color: #f39232; }
+    .gauge--rpm.rpm-red, .gauge--rpm.rpm-critical { --gauge-color: #fa394d; }
+    .gauge--rpm.rpm-critical { animation: rpm-danger-blink .55s steps(2, start) infinite; }
+    @keyframes rpm-danger-blink { 50% { filter: brightness(.5); } }
+    .gauge-needle { position: absolute; z-index: 1; left: 50%; bottom: 50%; width: 3px; height: 38%; border-radius: 999px; background: #f7fafb; transform: translateX(-50%) rotate(-135deg); transform-origin: 50% 100%; transition: transform .2s ease; }
+    .gauge-needle::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 13px; height: 13px; border-radius: 50%; background: #f7fafb; transform: translateX(-50%); }
+    .gauge-reading { position: absolute; z-index: 2; top: 72%; left: 50%; margin: 0; color: var(--ink); font-size: clamp(1.1rem, 2.1vw, 1.65rem); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 750; letter-spacing: -.05em; text-transform: none; transform: translate(-50%, -50%); pointer-events: none; }
+    .gauge-unit { position: absolute; z-index: 2; top: 87%; color: var(--muted); font-size: .63rem; line-height: 1; white-space: nowrap; }
+    .vehicle-identity-value { max-width: 100%; color: var(--ink); font-size: clamp(1rem, 2vw, 1.55rem); font-weight: 720; line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; }
+    .vehicle-brand-zone { display: grid; place-items: center; width: min(82%, 170px); max-width: 100%; aspect-ratio: 1; border: 1px solid transparent; border-radius: 28px; background: transparent; cursor: pointer; touch-action: manipulation; }
+    .vehicle-brand-zone:focus-visible, .vehicle-brand-zone:hover { border-color: var(--line); background: rgb(255 255 255 / 5%); }
+    .vehicle-brand-zone img:not([hidden]) { display: block; max-width: 82%; max-height: 82%; object-fit: contain; }
+    .fuel-gauge { width: min(160px, 90%); height: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 99px; background: rgb(255 255 255 / 12%); }
+    .fuel-gauge span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff9a54, #f8d66d); transition: width .2s ease; }
+    .temperature-reading { color: var(--ink); font-size: clamp(1.35rem, 2.4vw, 2rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+    .dashboard-alerts { position: fixed; z-index: 8; top: 20px; right: 20px; display: grid; gap: 12px; width: min(440px, calc(100vw - 40px)); }
+    .dashboard-alert[hidden] { display: none; }
+    .dashboard-alert { display: flex; align-items: center; gap: 16px; width: 100%; padding: 14px 18px; border: 1px solid; border-radius: 16px; color: #fff; text-align: left; box-shadow: 0 12px 36px rgb(0 0 0 / 42%); backdrop-filter: blur(16px); cursor: pointer; }
+    .dashboard-alert--cold { border-color: rgb(255 202 105 / 65%); color: #fff4d8; background: rgb(78 47 15 / 96%); }
+    .dashboard-alert--rpm { border-color: #ff4658; color: #fff; background: rgb(76 12 22 / 97%); cursor: default; }
+    .dashboard-alert__icon { flex: 0 0 3rem; font-size: 3rem; line-height: 1; text-align: center; }
+    .dashboard-alert__copy { display: grid; gap: 3px; }
+    .dashboard-alert__copy strong { font-size: 1rem; }
+    .dashboard-alert__copy small { color: #ffd8dc; font-size: .83rem; }
+    .dashboard-alert--cold .dashboard-alert__copy small { color: #ffdda0; }
+    .tools-wrap { position: relative; }
+    .tools-menu { position: absolute; z-index: 5; right: 0; bottom: calc(100% + 10px); display: grid; gap: 5px; width: min(250px, calc(100vw - 36px)); padding: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--glass-strong); box-shadow: 0 16px 40px rgb(0 0 0 / 38%); }
+    .tools-menu[hidden] { display: none; }
+    .tools-menu button { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 12px; color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
+    .tools-menu button:hover, .tools-menu button:focus-visible { background: rgb(255 255 255 / 13%); }
+    .tools-menu-icon { display: grid; place-items: center; width: 28px; font-size: 1.15rem; }
+    .dock { display: grid; grid-template-columns: minmax(175px, .75fr) minmax(300px, 1.6fr) minmax(230px, .9fr); gap: 12px; min-width: 0; }
+    .dock-card { display: flex; align-items: center; min-width: 0; padding: 14px 18px; border-radius: 26px; }
+    .time-card { display: block; align-content: center; font-size: clamp(1.8rem, 3vw, 3rem); font-variant-numeric: tabular-nums; font-weight: 650; }
+    .time-card small { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; font-weight: 500; }
+    .media-card { gap: 14px; }
+    .media-cover { display: grid; place-items: center; width: 68px; height: 68px; flex: 0 0 68px; border-radius: 15px; background: linear-gradient(145deg, #ef54ad, #7a4dff); font-size: 1.8rem; }
+    .media-copy { min-width: 0; flex: 1; }
+    .media-copy strong { display: block; font-size: 1.08rem; }
+    .media-copy span { display: block; overflow: hidden; margin-top: 4px; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+    .transport { display: flex; gap: 7px; }
+    .transport button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+    .transport .play { width: 54px; height: 54px; background: rgb(255 255 255 / 17%); font-size: 1.2rem; }
+    .quick-card { justify-content: space-around; gap: 8px; }
+    .dock-action { display: grid; place-items: center; width: 60px; height: 60px; border: 0; border-radius: 18px; background: #fa931f; font-size: 1.35rem; cursor: pointer; }
+    .dock-action:nth-child(2) { background: #9c4df1; }
+    .dock-action:nth-child(3) { background: #9caf00; }
+    .dock-action:nth-child(4) { background: #73777f; }
+    .drawer-backdrop { position: fixed; z-index: 5; inset: 0; background: rgb(2 8 15 / 52%); }
+    .drawer-backdrop[hidden], .drawer[hidden] { display: none; }
+    .drawer { position: fixed; z-index: 6; top: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; width: min(530px, calc(100vw - 120px)); padding: 24px; overflow: auto; border: 1px solid var(--line); border-radius: 28px; background: var(--glass-strong); backdrop-filter: blur(28px); box-shadow: 0 25px 70px rgb(0 0 0 / 55%); }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .drawer-head h2 { margin: 0; font-size: 1.45rem; }
+    .close-button { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; }
+    .drawer-intro { margin: 0 0 18px; color: var(--muted); line-height: 1.45; }
+    .setting { padding: 16px 0; border-top: 1px solid var(--line); }
+    .setting label, .setting legend { display: block; margin-bottom: 10px; font-size: .92rem; font-weight: 650; }
+    .setting input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choice { min-height: 42px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 13px; background: rgb(255 255 255 / 8%); cursor: pointer; }
+    .choice[aria-pressed="true"] { border-color: var(--accent); background: rgb(85 200 250 / 20%); }
+    .home-apps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(110px, 1fr); gap: 10px; overflow-x: auto; }
+    .app-grid .app-tile, .home-apps .app-tile { display: flex; min-width: 90px; min-height: 78px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); text-align: center; text-decoration: none; background: var(--glass); }
+    .app-tile__icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 13px; font-size: 19px; font-weight: 800; background: linear-gradient(145deg, #5ed1ff, #168fda); }
+    .app-tile__name { max-width: 100%; overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .app-grid { display: grid; grid-template-rows: repeat(var(--app-rows, 3), minmax(82px, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(85px, 1fr); gap: 10px; min-height: 280px; overflow-x: auto; padding: 3px 2px 14px; }
+    .app-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 82px; padding: 9px; border: 1px solid var(--line); border-radius: 18px; background: rgb(255 255 255 / 9%); text-align: center; }
+    .app-tile .icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(145deg, #4dbcf0, #1d5ac4); font-size: 1.5rem; }
+    .app-tile:nth-child(3n) .icon { background: linear-gradient(145deg, #f8a635, #de4c18); }
+    .app-tile:nth-child(3n + 1) .icon { background: linear-gradient(145deg, #b451ef, #6c36cb); }
+    .layout-apps .hero { padding-bottom: 270px; }
+    .layout-apps .vehicle-dashboard { bottom: 254px; }
+    .home-apps { position: absolute; z-index: 2; right: 24px; bottom: 24px; left: 24px; display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .home-apps button { min-height: 54px; border: 1px solid var(--line); border-radius: 14px; background: var(--glass-strong); cursor: pointer; }
+    .layout-apps .home-apps { display: grid; }
+    .layout-apps .dock { grid-template-columns: 1fr 1fr 1fr; }
+    .compact .shell { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 8px; }
+    .compact .rail { padding: 12px 4px; border-radius: 22px; }
+    .compact .rail-button { width: 46px; height: 46px; border-radius: 15px; }
+    .compact .screen { grid-template-rows: minmax(0, 1fr) 90px; gap: 8px; }
+    .compact .hero { padding: 16px; border-radius: 22px; }
+    .compact .dock { grid-template-columns: minmax(115px, .7fr) minmax(180px, 1.4fr) minmax(150px, .8fr); gap: 7px; }
+    .compact .dock-card { padding: 8px; border-radius: 18px; }
+    .compact .media-cover { width: 48px; height: 48px; flex-basis: 48px; }
+    .compact .dock-action { width: 42px; height: 42px; border-radius: 13px; }
+    .compact .transport button { width: 32px; height: 36px; }
+    .compact .transport .play { width: 42px; height: 42px; }
+    .no-glass .rail, .no-glass .hero, .no-glass .dock-card, .no-glass .drawer { backdrop-filter: none; -webkit-backdrop-filter: none; background: #172635; }
+    .no-system .system-bar { display: none; }
+    .theme-light { color-scheme: light; --ink: #172633; --muted: #506575; --line: rgb(14 31 45 / 22%); --glass: rgb(248 251 252 / 78%); --glass-strong: rgb(249 252 253 / 96%); }
+    body.theme-light { background: radial-gradient(ellipse at 60% 40%, #d2e4ec, transparent 52%), linear-gradient(130deg, #dceaf0, #839bab 60%, #506576); }
+    .theme-light .system-bar { color: #1a2e3b; }
+    .theme-light .pill, .theme-light .rail-button, .theme-light .choice, .theme-light .app-tile { background-color: rgb(30 55 70 / 9%); }
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 66px minmax(0,1fr); gap: 8px; padding: 8px; }
+      .rail { gap: 8px; padding: 12px 5px; border-radius: 22px; }
+      .rail-button { width: 46px; height: 46px; border-radius: 15px; }
+      .screen { grid-template-rows: minmax(0,1fr) 90px; gap: 8px; }
+      .hero { padding: 16px; border-radius: 22px; }
+      .dock { grid-template-columns: minmax(105px,.7fr) minmax(160px,1.3fr) minmax(125px,.8fr); gap: 7px; }
+      .dock-card { padding: 8px; border-radius: 18px; }
+      .media-cover { width: 48px; height: 48px; flex-basis: 48px; }
+      .dock-action { width: 42px; height: 42px; border-radius: 13px; }
+      .transport button { width: 32px; height: 36px; }
+      .transport .play { width: 42px; height: 42px; }
+    }
+    @media (max-width: 700px) {
+      body { overflow: auto; }
+      .shell { min-height: 100dvh; height: auto; grid-template-columns: 1fr; grid-template-rows: 64px minmax(640px,1fr); }
+      .rail { flex-direction: row; justify-content: flex-start; overflow-x: auto; }
+      .clock-mini, .wifi, .rail-spacer { display: none; }
+      .screen { grid-template-rows: minmax(420px,1fr) auto; }
+      .head-actions .pill { min-height: 40px; padding: 0 10px; font-size: .78rem; }
+      .dock { grid-template-columns: 1fr 1.4fr; grid-template-rows: 76px 76px; }
+      .quick-card { grid-column: 1 / -1; }
+      .time-card { font-size: 1.7rem; }
+      .vehicle-dashboard { inset: 10px 0 42px; }
+      .dashboard-page[data-zone-layout="left-large"], .dashboard-page[data-zone-layout="equal"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .dashboard-page .vehicle-widget[data-zone="large"], .dashboard-page .dashboard-zone[data-zone="large"] { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+      .dashboard-page .vehicle-widget[data-zone="small-1"], .dashboard-page .dashboard-zone[data-zone="small-1"] { grid-column: 1; grid-row: 3; }
+      .dashboard-page .vehicle-widget[data-zone="small-2"], .dashboard-page .dashboard-zone[data-zone="small-2"] { grid-column: 2; grid-row: 3; }
+      .dashboard-page .vehicle-widget[data-zone="small-3"], .dashboard-page .dashboard-zone[data-zone="small-3"] { grid-column: 1; grid-row: 4; }
+      .dashboard-page .vehicle-widget[data-zone="small-4"], .dashboard-page .dashboard-zone[data-zone="small-4"] { grid-column: 2; grid-row: 4; }
+      .dashboard-page .vehicle-widget[data-zone="cell-1"], .dashboard-page .dashboard-zone[data-zone="cell-1"] { grid-column: 1; grid-row: 1; }
+      .dashboard-page .vehicle-widget[data-zone="cell-2"], .dashboard-page .dashboard-zone[data-zone="cell-2"] { grid-column: 2; grid-row: 1; }
+      .dashboard-page .vehicle-widget[data-zone="cell-3"], .dashboard-page .dashboard-zone[data-zone="cell-3"] { grid-column: 1; grid-row: 2; }
+      .dashboard-page .vehicle-widget[data-zone="cell-4"], .dashboard-page .dashboard-zone[data-zone="cell-4"] { grid-column: 2; grid-row: 2; }
+      .dashboard-page .vehicle-widget[data-zone="cell-5"], .dashboard-page .dashboard-zone[data-zone="cell-5"] { grid-column: 1; grid-row: 3; }
+      .dashboard-page .vehicle-widget[data-zone="cell-6"], .dashboard-page .dashboard-zone[data-zone="cell-6"] { grid-column: 2; grid-row: 3; }
+      .dashboard-page .vehicle-widget[data-zone="cell-7"], .dashboard-page .dashboard-zone[data-zone="cell-7"] { grid-column: 1; grid-row: 4; }
+      .dashboard-page .vehicle-widget[data-zone="cell-8"], .dashboard-page .dashboard-zone[data-zone="cell-8"] { grid-column: 2; grid-row: 4; }
+      .gauge { width: min(76%, 145px); }
+      @supports (width: 1cqh) { .gauge { width: min(76%, 145px, 78cqh); } }
+      .drawer { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; }
+      .system-bar { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .gauge--rpm.rpm-critical { animation: none; } }
+  </style>
+</head>
+<body class="{{theme}} {{layout-class}}" data-layout="showcase">
+  <div class="system-bar" aria-label="État système simulé"><span>21:00</span><span>◉ Wi-Fi</span><span>▰ 82 %</span></div>
+  <div class="shell">
+    <nav class="rail" aria-label="Navigation Launcher">
+      <div class="clock-mini">21:00</div><div class="wifi" aria-hidden="true">◉</div>
+      <button class="rail-button" aria-label="Musique" title="Musique">♫</button>
+      <button class="rail-button active" aria-label="Bibliothèque d’applications" title="Bibliothèque" data-open="apps">▦</button>
+      <button class="rail-button" aria-label="Photos" title="Photos">▣</button>
+      <button class="rail-button" aria-label="Luminosité" title="Luminosité">☼</button>
+      <div class="rail-spacer"></div>
+    </nav>
+
+    <main class="screen" id="home">
+      <section class="hero" aria-label="Tableau de bord véhicule">
+        <div class="vehicle-dashboard" data-dashboard aria-label="Bureaux des widgets véhicule" tabindex="0"></div>
+        <nav class="dashboard-pages" data-dashboard-pages aria-label="Bureaux du tableau de bord"></nav>
+        <div class="dashboard-layout-menu" data-dashboard-layout-menu role="menu" aria-label="Format de grille des widgets" hidden></div>
+        <div class="home-apps" aria-label="Aperçu des applications prioritaires"><!-- launcher-home-apps:inject --><template data-prototype-apps><a class="app-tile" href="#"><span class="app-tile__icon">♫</span><span class="app-tile__name">Musique</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⌖</span><span class="app-tile__name">Navigation</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◉</span><span class="app-tile__name">Radio</span></a></template></div>
+      </section>
+
+      <section class="dock" aria-label="Widgets de l’accueil">
+        <div class="dock-card time-card"><time>21:00</time><small>Vendredi · mode nuit</small></div>
+        <div class="dock-card media-card"><div class="media-cover" aria-hidden="true">♫</div><div class="media-copy"><strong>Aucune lecture</strong><span>Touchez une source pour choisir</span></div><div class="transport" aria-label="Commandes média simulées"><button aria-label="Précédent">◀◀</button><button class="play" aria-label="Lecture">▶</button><button aria-label="Suivant">▶▶</button></div></div>
+        <div class="dock-card quick-card" aria-label="Raccourcis"><button class="dock-action" aria-label="Radio">◉</button><button class="dock-action" aria-label="Égaliseur">☷</button><button class="dock-action" aria-label="Luminosité">☼</button><div class="tools-wrap"><button class="dock-action" type="button" aria-label="Outils" data-i18n-aria="tools" aria-haspopup="menu" aria-expanded="false" data-tools-toggle>🔧</button><div class="tools-menu" role="menu" aria-label="Outils du launcher" data-tools-menu hidden><button type="button" role="menuitem" data-open="layout"><span class="tools-menu-icon" aria-hidden="true">✎</span><span data-i18n="customize">Personnaliser</span></button><button type="button" role="menuitem" data-open="vehicle"><span class="tools-menu-icon" aria-hidden="true">🚘</span><span data-i18n="vehicle">Véhicule</span></button><button type="button" role="menuitem" data-open="diagnostic"><span class="tools-menu-icon" aria-hidden="true">▦</span><span data-i18n="diagnostics">Diagnostic</span></button><button type="button" role="menuitem" data-open="settings"><span class="tools-menu-icon" aria-hidden="true">⚙</span><span data-i18n="settings">Paramètres</span></button></div></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="apps" role="dialog" aria-modal="true" aria-labelledby="apps-title" hidden>
+    <div class="drawer-head"><h2 id="apps-title">Bibliothèque d’applications</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <p class="drawer-intro">Aperçu de navigation uniquement. Ces tuiles sont fictives et ne lancent aucune application installée.</p>
+    <div class="setting"><label for="row-count">Nombre de lignes <output id="row-value">3</output></label><input id="row-count" type="range" min="2" max="5" value="3"></div>
+    <div class="app-grid" style="--app-rows:3" aria-label="Exemples d’applications"><!-- launcher-library-apps:inject --><template data-prototype-apps><a class="app-tile" href="#"><span class="app-tile__icon">♫</span><span class="app-tile__name">Musique</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⌖</span><span class="app-tile__name">Navigation</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◉</span><span class="app-tile__name">Radio</span></a><a class="app-tile" href="#"><span class="app-tile__icon">▣</span><span class="app-tile__name">Photos</span></a><a class="app-tile" href="#"><span class="app-tile__icon">☼</span><span class="app-tile__name">Éclairage</span></a><a class="app-tile" href="#"><span class="app-tile__icon">♧</span><span class="app-tile__name">Véhicule</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⚙</span><span class="app-tile__name">Réglages</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◌</span><span class="app-tile__name">Bluetooth</span></a><a class="app-tile" href="#"><span class="app-tile__icon">▧</span><span class="app-tile__name">Fichiers</span></a></template></div>
+  </aside>
+
+  <aside class="drawer" id="layout" role="dialog" aria-modal="true" aria-labelledby="layout-title" hidden>
+    <div class="drawer-head"><h2 id="layout-title">Personnaliser l’accueil</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <p class="drawer-intro">Choisissez une disposition et vérifiez le rendu dans cette maquette locale.</p>
+    <fieldset class="setting"><legend>Disposition</legend><div class="choices"><button class="choice" data-layout-choice="showcase" aria-pressed="true">Véhicule au centre</button><button class="choice" data-layout-choice="apps" aria-pressed="false">Apps prioritaires</button><button class="choice" data-layout-choice="compact" aria-pressed="false">Compact</button></div></fieldset>
+    <div class="setting"><label for="scale-range">Taille de l’interface <output id="scale-value">100 %</output></label><input id="scale-range" type="range" min="85" max="115" value="100"></div>
+    <div class="setting"><label><input id="glass-toggle" type="checkbox" checked> Effet verre</label><label><input id="system-toggle" type="checkbox" checked> Afficher la barre système simulée</label></div>
+    <div class="setting"><label for="theme-choice">Thème</label><div class="choices"><button class="choice" data-theme-choice="dark" aria-pressed="true">Sombre</button><button class="choice" data-theme-choice="light" aria-pressed="false">Clair</button></div><p class="drawer-intro">Le mode automatique selon soleil/phares est suivi dans les réglages Android du Launcher ; cette maquette montre les variantes visuelles.</p></div>
+  </aside>
+
+  <aside class="drawer" id="vehicle" role="dialog" aria-modal="true" aria-labelledby="vehicle-title" hidden>
+    <div class="drawer-head"><h2 id="vehicle-title">Véhicule sélectionné</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <p class="drawer-intro">Aucun véhicule n’est chargé. Le choix du logo reste local à cet appareil.</p>
+    <div class="setting"><label for="brand-file">Choisir le logo de marque</label><input id="brand-file" type="file" accept="image/*"><p class="drawer-intro" id="brand-state">Aucun logo sélectionné.</p><button class="choice" type="button" data-clear-brand>Retirer le logo</button></div>
+  </aside>
+
+  <aside class="drawer" id="diagnostic" role="dialog" aria-modal="true" aria-labelledby="diagnostic-title" hidden>
+    <div class="drawer-head"><h2 id="diagnostic-title">Diagnostic</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <p class="drawer-intro">Aucune donnée de diagnostic n’est disponible tant qu’un véhicule n’est pas chargé.</p>
+  </aside>
+  <aside class="drawer" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="drawer-head"><h2 id="settings-title" data-i18n="settings">Paramètres</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <div class="setting"><label><input id="settings-glass-toggle" type="checkbox" checked> Effet verre</label><label><input id="settings-system-toggle" type="checkbox" checked> Afficher la barre système simulée</label></div>
+    <div class="setting"><label for="launcher-unit-system" data-i18n="units">Unités</label><select id="launcher-unit-system" data-launcher-unit-system><option value="metric" data-i18n="metric">Métrique · km/h · °C</option><option value="imperial" data-i18n="imperial">Impérial · mph · °F</option></select></div>
+    <div class="setting"><label for="launcher-language" data-i18n="language">Langue</label><select id="launcher-language" data-launcher-language><option value="fr" data-i18n="french">Français</option><option value="en" data-i18n="english">English</option></select></div>
+
+    <div class="setting"><label>Thème</label><div class="choices"><button class="choice" data-theme-choice="dark" aria-pressed="true">Sombre</button><button class="choice" data-theme-choice="light" aria-pressed="false">Clair</button></div></div>
+  </aside>
+  <aside class="drawer widget-picker" id="widget-picker" role="dialog" aria-modal="true" aria-labelledby="widget-picker-title" hidden data-widget-picker>
+    <div class="drawer-head"><h2 id="widget-picker-title" data-i18n="widgetPicker">Choisir un widget</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <p class="drawer-intro" data-i18n="widgetPickerIntro">Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.</p>
+    <div class="widget-options" data-widget-options></div>
+  </aside>
+  <div class="dashboard-alerts" aria-live="polite">
+    <button class="dashboard-alert dashboard-alert--cold" type="button" data-weather-alert hidden><span class="dashboard-alert__icon" aria-hidden="true">❄</span><span class="dashboard-alert__copy"><strong data-i18n="iceRisk">Risque de verglas</strong><small data-i18n="iceDetail">Température extérieure ≤ 3 °C</small></span></button>
+    <div class="dashboard-alert dashboard-alert--rpm" role="alert" aria-live="assertive" data-rpm-alert hidden><span class="dashboard-alert__icon" aria-hidden="true">⚠</span><span class="dashboard-alert__copy"><strong data-i18n="engineRisk">Risque casse moteur !</strong><small data-i18n="easeOff">Lâcher l’accélérateur</small></span></div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const backdrop = document.querySelector('.drawer-backdrop');
+    const toolsMenu = document.querySelector('[data-tools-menu]');
+    const toolsToggle = document.querySelector('[data-tools-toggle]');
+    let activeDrawer = null;
+    const fermerMenuOutils = () => { if (toolsMenu) toolsMenu.hidden = true; toolsToggle?.setAttribute('aria-expanded', 'false'); };
+    document.querySelectorAll('template[data-prototype-apps]').forEach(template => {
+      const target = template.parentElement;
+      if (target && !target.querySelector('.app-tile')) target.insertAdjacentHTML('beforeend', template.innerHTML);
+    });
+    const closeDrawer = () => {
+      if (!activeDrawer) return;
+      if (activeDrawer.id === 'widget-picker') document.querySelector('[data-dashboard]')?.classList.remove('is-editing');
+      activeDrawer.hidden = true;
+      backdrop.hidden = true;
+      activeDrawer = null;
+    };
+    toolsToggle?.addEventListener('click', () => {
+      const ouvrir = toolsMenu.hidden;
+      toolsMenu.hidden = !ouvrir;
+      toolsToggle.setAttribute('aria-expanded', String(ouvrir));
+    });
+    document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => {
+      fermerMenuOutils();
+      closeDrawer();
+      activeDrawer = document.getElementById(button.dataset.open);
+      activeDrawer.hidden = false;
+      backdrop.hidden = false;
+      activeDrawer.querySelector('.close-button').focus();
+    }));
+    document.querySelectorAll('.close-button').forEach(button => button.addEventListener('click', closeDrawer));
+    backdrop.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeDrawer(); fermerMenuOutils(); } });
+    document.addEventListener('click', event => { if (!event.target.closest('.tools-wrap')) fermerMenuOutils(); });
+
+    const rows = document.getElementById('row-count');
+    rows.addEventListener('input', () => {
+      document.querySelector('.app-grid').style.setProperty('--app-rows', rows.value);
+      document.getElementById('row-value').value = rows.value;
+      document.getElementById('row-value').textContent = rows.value;
+    });
+    document.getElementById('scale-range').addEventListener('input', event => {
+      document.documentElement.style.setProperty('--scale', event.target.value / 100);
+      document.getElementById('scale-value').value = `${event.target.value} %`;
+      document.getElementById('scale-value').textContent = `${event.target.value} %`;
+    });
+    document.querySelectorAll('#glass-toggle, #settings-glass-toggle').forEach(input => input.addEventListener('change', event => { body.classList.toggle('no-glass', !event.target.checked); document.querySelectorAll('#glass-toggle, #settings-glass-toggle').forEach(other => { other.checked = event.target.checked; }); }));
+    document.querySelectorAll('#system-toggle, #settings-system-toggle').forEach(input => input.addEventListener('change', event => { body.classList.toggle('no-system', !event.target.checked); document.querySelectorAll('#system-toggle, #settings-system-toggle').forEach(other => { other.checked = event.target.checked; }); }));
+    document.querySelectorAll('[data-layout-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layoutChoice === body.dataset.layout)));
+    document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === (body.classList.contains('theme-light') ? 'light' : 'dark'))));
+    document.querySelectorAll('[data-layout-choice]').forEach(button => button.addEventListener('click', () => {
+      body.dataset.layout = button.dataset.layoutChoice;
+      body.classList.remove('layout-apps', 'compact');
+      if (button.dataset.layoutChoice === 'apps') body.classList.add('layout-apps');
+      if (button.dataset.layoutChoice === 'compact') body.classList.add('compact');
+      document.querySelectorAll('[data-layout-choice]').forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+    }));
+    document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
+      body.classList.toggle('theme-light', button.dataset.themeChoice === 'light');
+      document.querySelectorAll('[data-theme-choice]').forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+    }));
+    const brandInput = document.getElementById('brand-file');
+    const brandImages = () => document.querySelectorAll('[data-brand-image]');
+    const brandZone = document.querySelector('[data-brand-zone]');
+    const brandState = document.getElementById('brand-state');
+    const chargerLogo = dataUrl => {
+      brandImages().forEach(image => { image.src = dataUrl; image.hidden = false; });
+      localStorage.setItem('blobora.launcher.brandLogo', dataUrl);
+      brandState.textContent = 'Logo choisi pour cette maquette locale.';
+    };
+    const savedLogo = localStorage.getItem('blobora.launcher.brandLogo');
+    if (savedLogo) chargerLogo(savedLogo);
+    document.addEventListener('click', event => { if (event.target.closest('[data-brand-zone]')) document.getElementById('brand-file').click(); });
+
+    brandInput.addEventListener('change', event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024) { brandState.textContent = 'Choisissez une image de 2 Mo maximum.'; return; }
+      const reader = new FileReader();
+      reader.addEventListener('load', () => chargerLogo(String(reader.result)));
+      reader.readAsDataURL(file);
+    });
+    document.querySelector('[data-clear-brand]').addEventListener('click', () => {
+      localStorage.removeItem('blobora.launcher.brandLogo');
+      brandImages().forEach(image => { image.removeAttribute('src'); image.hidden = true; });
+      brandInput.value = '';
+      brandState.textContent = 'Aucun logo sélectionné.';
+    });
+
+    const preferenceKey = 'blobora.launcher.preferences';
+    const defaultPreferences = { unitSystem: 'metric', language: 'fr' };
+    let preferences = { ...defaultPreferences };
+    let lastVehicleState = null;
+    let pendingVehicleState = null;
+    let vehicleUpdateFrame = 0;
+    const dictionaries = {
+      fr: { driving: 'Poste de conduite', noVehicle: 'Aucun véhicule chargé', speed: 'Vitesse', rpm: 'Compte-tours', fuel: 'Carburant', temperature: 'Température extérieure', brandLogo: 'Touchez pour choisir le logo ; maintenez pour déplacer le widget', tools: 'Outils', customize: 'Personnaliser', vehicle: 'Véhicule', diagnostics: 'Diagnostic', settings: 'Paramètres', units: 'Unités', metric: 'Métrique · km/h · °C', imperial: 'Impérial · mph · °F', language: 'Langue', french: 'Français', english: 'English', iceRisk: 'Risque de verglas', iceDetail: 'Température extérieure ≤ 3 °C', iceDetailImperial: 'Température extérieure ≤ 37,4 °F', engineRisk: 'Risque casse moteur !', easeOff: 'Lâcher l’accélérateur', widgetPicker: 'Choisir un widget', widgetPickerIntro: 'Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.', widgetSpeed: 'Vitesse', widgetRpm: 'Compte-tours', widgetFuel: 'Carburant', widgetTemperature: 'Température extérieure', widgetBrand: 'Logo de marque', widgetVehicle: 'Marque / Modèle', vehicleIdentity: 'Marque / Modèle', odometer: 'Kilométrage total', trip: 'Kilométrage trajet', widgetPlaced: 'Déjà affiché · déplacer ici', widgetAvailable: 'Ajouter dans cette zone', widgetLayout: 'Format de la grille', widgetLayoutLarge: 'Grand carré à gauche + 4 petites zones à droite', widgetLayoutEqual: '8 zones égales', gridTooltip: 'Choisissez le format de la grille de widget', gridSingle: 'Un seul widget sur toute la zone', gridTwoSquares: 'Deux grands carrés', gridLeftTwoRightFour: 'Deux rectangles empilés à gauche + quatre carrés à droite', gridFourRectangles: 'Quatre rectangles' },
+      en: { driving: 'Driving display', noVehicle: 'No vehicle loaded', speed: 'Speed', rpm: 'Tachometer', fuel: 'Fuel', temperature: 'Outside temperature', brandLogo: 'Tap to choose a logo; hold to move this widget', tools: 'Tools', customize: 'Customize', vehicle: 'Vehicle', diagnostics: 'Diagnostics', settings: 'Settings', units: 'Units', metric: 'Metric · km/h · °C', imperial: 'Imperial · mph · °F', language: 'Language', french: 'Français', english: 'English', iceRisk: 'Icy road risk', iceDetail: 'Outside temperature ≤ 3 °C', iceDetailImperial: 'Outside temperature ≤ 37.4 °F', engineRisk: 'Engine damage risk!', easeOff: 'Ease off the accelerator', widgetPicker: 'Choose a widget', widgetPickerIntro: 'Add a widget to this zone. You can add multiple copies across your desktops.', widgetSpeed: 'Speed', widgetRpm: 'Tachometer', widgetFuel: 'Fuel', widgetTemperature: 'Outside temperature', widgetBrand: 'Brand logo', widgetVehicle: 'Make / model', vehicleIdentity: 'Make / model', odometer: 'Total mileage', trip: 'Trip mileage', widgetPlaced: 'Already shown · move here', widgetAvailable: 'Add to this zone', widgetLayout: 'Grid format', widgetLayoutLarge: 'Large square on the left + 4 small zones on the right', widgetLayoutEqual: '8 equal zones', gridTooltip: 'Choose the widget grid format', gridSingle: 'One widget across the whole area', gridTwoSquares: 'Two large squares', gridLeftTwoRightFour: 'Two stacked rectangles on the left + four squares on the right', gridFourRectangles: 'Four rectangles' }
+    };
+    const readPreferences = () => { try { const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null'); return { unitSystem: saved?.unitSystem === 'imperial' ? 'imperial' : 'metric', language: saved?.language === 'en' ? 'en' : 'fr' }; } catch { return { ...defaultPreferences }; } };
+    const formatNumber = value => new Intl.NumberFormat(preferences.language === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 0 }).format(value);
+    const formatDistance = value => new Intl.NumberFormat(preferences.language === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 1 }).format(value);
+    const packFor = state => state?.vehiclePack || window.BLOBORA_VEHICLE_PACK || {};
+    const vehicleIdentityFor = state => {
+      const pack = packFor(state);
+      const brand = pack.brand || pack.make || pack.marque || pack.vehicle?.brand || pack.vehicle?.make || '';
+      const model = pack.model || pack.modele || pack.vehicle?.model || pack.vehicle?.modele || '';
+      return [brand, model].map(value => String(value).trim()).filter(Boolean).join(' ');
+    };
+    const limitsFor = state => { const limits = packFor(state).simulationLimits || {}; return { speedKph: Number.isFinite(limits.speedKph) && limits.speedKph > 0 ? limits.speedKph : 220, rpm: Number.isFinite(limits.rpm) && limits.rpm > 0 ? limits.rpm : 6000 }; };
+    const localise = () => {
+      const dictionary = dictionaries[preferences.language];
+      document.documentElement.lang = preferences.language;
+      body.dataset.unitSystem = preferences.unitSystem;
+      document.querySelectorAll('[data-i18n]').forEach(node => { const translation = dictionary[node.dataset.i18n]; if (translation) node.textContent = translation; });
+      document.querySelectorAll('[data-i18n-aria]').forEach(node => { const translation = dictionary[node.dataset.i18nAria]; if (translation) node.setAttribute('aria-label', translation); });
+      document.querySelectorAll('[data-speed-unit]').forEach(unit => { unit.textContent = preferences.unitSystem === 'imperial' ? 'mph' : 'km/h'; });
+      document.querySelectorAll('[data-rpm-unit]').forEach(unit => { unit.textContent = preferences.language === 'en' ? 'rpm' : 'tr/min'; });
+      const tempUnit = preferences.unitSystem === 'imperial' ? '°F' : '°C';
+      const iceDetail = document.querySelector('[data-i18n="iceDetail"]'); if (iceDetail && preferences.unitSystem === 'imperial') iceDetail.textContent = dictionary.iceDetailImperial;
+      document.querySelectorAll('[data-temperature-reading]').forEach(tempNode => { tempNode.dataset.unit = tempUnit; });
+      const units = document.querySelector('[data-launcher-unit-system]'); if (units) units.value = preferences.unitSystem;
+      const language = document.querySelector('[data-launcher-language]'); if (language) language.value = preferences.language;
+      if (lastVehicleState) actualiserWidgets(lastVehicleState);
+    };
+    const queueActualisationWidgets = state => {
+      pendingVehicleState = state;
+      if (vehicleUpdateFrame) return;
+      vehicleUpdateFrame = requestAnimationFrame(() => { vehicleUpdateFrame = 0; actualiserWidgets(pendingVehicleState); });
+    };
+    const savePreferences = () => {
+      const units = document.querySelector('[data-launcher-unit-system]');
+      const language = document.querySelector('[data-launcher-language]');
+      preferences = { unitSystem: units?.value === 'imperial' ? 'imperial' : 'metric', language: language?.value === 'en' ? 'en' : 'fr' };
+      localStorage.setItem(preferenceKey, JSON.stringify(preferences));
+      localise();
+    };
+    document.querySelector('[data-launcher-unit-system]')?.addEventListener('change', savePreferences);
+    document.querySelector('[data-launcher-language]')?.addEventListener('change', savePreferences);
+    window.addEventListener('storage', event => { if (event.key === preferenceKey) { preferences = readPreferences(); localise(); } });
+    preferences = readPreferences();
+    const packetType = 'blobora.simulator.snapshot.v1';
+    const afficheValeur = (selector, value, suffix = '') => {
+      document.querySelectorAll(selector).forEach(output => { output.textContent = value == null ? '—' : `${value}${suffix}`; });
+    };
+    const frostAlert = document.querySelector('[data-weather-alert]');
+    const rpmAlert = document.querySelector('[data-rpm-alert]');
+    let frostActive = false;
+    let frostTimer = null;
+    const defaultsRpm = { greenFrom: 800, yellowFrom: 3000, orangeFrom: 4000, redFrom: 5000, criticalFrom: 5200 };
+    const rpmThresholdsFor = state => {
+      const pack = state.vehiclePack?.rpmThresholds || state.rpmThresholds || window.BLOBORA_VEHICLE_PACK?.rpmThresholds || {};
+      const greenFrom = Number.isFinite(pack.greenFrom) ? Math.max(0, pack.greenFrom) : defaultsRpm.greenFrom;
+      const yellowFrom = Math.max(greenFrom, Number.isFinite(pack.yellowFrom) ? pack.yellowFrom : defaultsRpm.yellowFrom);
+      const orangeFrom = Math.max(yellowFrom, Number.isFinite(pack.orangeFrom) ? pack.orangeFrom : defaultsRpm.orangeFrom);
+      const redFrom = Math.max(orangeFrom, Number.isFinite(pack.redFrom) ? pack.redFrom : defaultsRpm.redFrom);
+      const criticalFrom = Math.max(redFrom, Number.isFinite(pack.criticalFrom) ? pack.criticalFrom : defaultsRpm.criticalFrom);
+      return { greenFrom, yellowFrom, orangeFrom, redFrom, criticalFrom };
+    };
+    const actualiserAlerteFroid = temperature => {
+      const active = temperature !== null && temperature <= 3;
+      if (!active) {
+        window.clearTimeout(frostTimer);
+        frostTimer = null;
+        frostAlert.hidden = true;
+        frostActive = false;
+        return;
+      }
+      if (!frostActive) {
+        frostAlert.hidden = false;
+        frostTimer = window.setTimeout(() => { frostAlert.hidden = true; frostTimer = null; }, 30000);
+      }
+      frostActive = true;
+    };
+    frostAlert.addEventListener('click', () => {
+      window.clearTimeout(frostTimer);
+      frostTimer = null;
+      frostAlert.hidden = true;
+    });
+    const actualiserWidgets = state => {
+      if (!state || state.origin !== 'SIMULATED') return;
+      lastVehicleState = state;
+      const limits = limitsFor(state);
+      const speed = Number.isFinite(state.speedKph) ? Math.max(0, Math.min(limits.speedKph, state.speedKph)) : null;
+      const rpm = Number.isFinite(state.rpm) ? Math.max(0, Math.min(limits.rpm, state.rpm)) : null;
+      const fuel = Number.isFinite(state.fuelPercent) ? Math.max(0, Math.min(100, state.fuelPercent)) : null;
+      const temp = Number.isFinite(state.exteriorTempC) ? state.exteriorTempC : null;
+      const identity = vehicleIdentityFor(state) || dictionaries[preferences.language].vehicleIdentity;
+      document.querySelectorAll('[data-vehicle-brand-model]').forEach(output => { output.textContent = identity; });
+      const shownSpeed = speed === null ? null : preferences.unitSystem === 'imperial' ? Math.round(speed * 0.621371) : Math.round(speed);
+      const shownTemp = temp === null ? null : preferences.unitSystem === 'imperial' ? Math.round((temp * 9 / 5 + 32) * 10) / 10 : temp;
+      const odo = Number.isFinite(state.odometerKm) ? Math.max(0, state.odometerKm) : null;
+      const tripDistance = Number.isFinite(state.tripKm) ? Math.max(0, state.tripKm) : null;
+      const distanceUnit = preferences.unitSystem === 'imperial' ? ' mi' : ' km';
+      const shownOdo = odo === null ? null : preferences.unitSystem === 'imperial' ? Math.round(odo * 0.621371) : Math.round(odo);
+      const shownTrip = tripDistance === null ? null : preferences.unitSystem === 'imperial' ? Math.round(tripDistance * 0.621371 * 10) / 10 : Math.round(tripDistance * 10) / 10;
+      afficheValeur('[data-speed-reading]', shownSpeed === null ? null : formatNumber(shownSpeed));
+      afficheValeur('[data-rpm-reading]', rpm === null ? null : formatNumber(Math.round(rpm)));
+      afficheValeur('[data-fuel-reading]', fuel === null ? null : formatNumber(Math.round(fuel)), '%');
+      afficheValeur('[data-temperature-reading]', shownTemp, preferences.unitSystem === 'imperial' ? ' °F' : ' °C');
+      afficheValeur('[data-odometer-reading]', shownOdo === null ? null : formatNumber(shownOdo), distanceUnit);
+      afficheValeur('[data-trip-reading]', shownTrip === null ? null : formatDistance(shownTrip), distanceUnit);
+      if (speed !== null) {
+        document.querySelectorAll('[data-speed-needle]').forEach(needle => { needle.style.transform = `translateX(-50%) rotate(${-135 + speed / limits.speedKph * 270}deg)`; });
+        document.querySelectorAll('[data-speed-gauge]').forEach(gauge => gauge.classList.toggle('is-over-limit', speed > 130));
+      }
+      if (rpm !== null) {
+        document.querySelectorAll('[data-rpm-needle]').forEach(needle => { needle.style.transform = `translateX(-50%) rotate(${-135 + rpm / limits.rpm * 270}deg)`; });
+        const limitsRpm = rpmThresholdsFor(state);
+        const band = rpm >= limitsRpm.criticalFrom ? 'rpm-critical' : rpm >= limitsRpm.redFrom ? 'rpm-red' : rpm >= limitsRpm.orangeFrom ? 'rpm-orange' : rpm >= limitsRpm.yellowFrom ? 'rpm-yellow' : rpm >= limitsRpm.greenFrom ? 'rpm-green' : '';
+        document.querySelectorAll('[data-rpm-gauge]').forEach(gauge => {
+          gauge.classList.remove('rpm-green', 'rpm-yellow', 'rpm-orange', 'rpm-red', 'rpm-critical');
+          if (band) gauge.classList.add(band);
+        });
+        rpmAlert.hidden = rpm < limitsRpm.criticalFrom;
+      } else rpmAlert.hidden = true;
+      if (fuel !== null) {
+        document.querySelectorAll('[data-fuel-fill]').forEach(fill => { fill.style.width = `${fuel}%`; });
+        document.querySelectorAll('[data-fuel-gauge]').forEach(gauge => gauge.setAttribute('aria-valuenow', String(Math.round(fuel))));
+      }
+      actualiserAlerteFroid(temp);
+    };
+    localise();
+    window.addEventListener('message', event => {
+      const packet = event.data;
+      if (event.origin !== window.location.origin || packet?.type !== packetType || packet.protocolVersion !== 1 || packet.state?.origin !== 'SIMULATED') return;
+      queueActualisationWidgets(packet.state);
+    });
+    try {
+      const packet = JSON.parse(localStorage.getItem('blobora.cloud.simulator.snapshot') || 'null');
+      if (packet?.type === packetType && packet.protocolVersion === 1) queueActualisationWidgets(packet.state);
+    } catch { /* Un snapshot local invalide est ignoré. */ }
+;
+      (() => {
+      const dashboard = document.querySelector('[data-dashboard]');
+      const pagesNav = document.querySelector('[data-dashboard-pages]');
+      const layoutKey = 'blobora.launcher.dashboardLayout';
+      const layoutMenu = document.querySelector('[data-dashboard-layout-menu]');
+      const widgetPicker = document.querySelector('[data-widget-picker]');
+      const widgetOptions = document.querySelector('[data-widget-options]');
+      const widgetNames = { speed: 'widgetSpeed', rpm: 'widgetRpm', fuel: 'widgetFuel', temperature: 'widgetTemperature', brand: 'widgetBrand', vehicle: 'widgetVehicle', odometer: 'odometer', trip: 'trip' };
+      const defaultPlacements = { speed: 'large', rpm: 'small-1', fuel: 'small-2', temperature: 'small-3' };
+      const prototypes = {};
+      dashboard.innerHTML = '';
+      const prototypeMarkup = {
+        speed: '<div class="vehicle-widget" data-widget-type="speed" tabindex="0" aria-roledescription="widget déplaçable"><div class="gauge gauge--speed" data-speed-gauge><span class="gauge-needle" data-speed-needle></span><output class="gauge-reading" data-speed-reading>—</output><span class="gauge-unit" data-speed-unit>km/h</span></div><span data-i18n="speed">Vitesse</span></div>',
+        rpm: '<div class="vehicle-widget" data-widget-type="rpm" tabindex="0" aria-roledescription="widget déplaçable"><div class="gauge gauge--rpm" data-rpm-gauge><span class="gauge-needle" data-rpm-needle></span><output class="gauge-reading" data-rpm-reading>—</output><span class="gauge-unit" data-rpm-unit>tr/min</span></div><span data-i18n="rpm">Compte-tours</span></div>',
+        fuel: '<div class="vehicle-widget" data-widget-type="fuel" tabindex="0" aria-roledescription="widget déplaçable"><div class="fuel-gauge" role="meter" aria-label="Niveau de carburant" aria-valuemin="0" aria-valuemax="100" data-fuel-gauge><span data-fuel-fill></span></div><output class="temperature-reading" data-fuel-reading>—</output><span data-i18n="fuel">Carburant</span></div>',
+        temperature: '<div class="vehicle-widget" data-widget-type="temperature" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-temperature-reading>—</output><span data-i18n="temperature">Température extérieure</span></div>',
+        odometer: '<div class="vehicle-widget" data-widget-type="odometer" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-odometer-reading>—</output><span data-i18n="odometer">Kilométrage total</span></div>',
+        trip: '<div class="vehicle-widget" data-widget-type="trip" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-trip-reading>—</output><span data-i18n="trip">Kilométrage trajet</span></div>',
+        brand: '<div class="vehicle-widget" data-widget-type="brand" tabindex="0" aria-roledescription="widget déplaçable"><button class="vehicle-brand-zone" type="button" data-brand-zone aria-label="Choisir ou modifier le logo de marque" data-i18n-aria="brandLogo"><img data-brand-image alt="Logo de marque" hidden></button></div>',
+        vehicle: '<div class="vehicle-widget" data-widget-type="vehicle" tabindex="0" aria-roledescription="widget déplaçable"><output class="vehicle-identity-value" data-vehicle-brand-model data-i18n="vehicleIdentity">Marque / Modèle</output></div>'
+      };
+      Object.entries(prototypeMarkup).forEach(([type, markup]) => { const template = document.createElement('template'); template.innerHTML = markup; prototypes[type] = template.content.firstElementChild; });
+      dashboard.addEventListener('contextmenu', event => { if (event.target.closest('.vehicle-widget, .dashboard-zone')) event.preventDefault(); });
+      const zoneNamesFor = layout => {
+        if (layout === 'single') return ['full'];
+        if (layout === 'two-large') return ['left-large', 'right-large'];
+        if (layout === 'left-stacked-right-four') return ['left-top', 'left-bottom', 'right-top-left', 'right-top-right', 'right-bottom-left', 'right-bottom-right'];
+        if (layout === 'four-rectangles') return ['rect-1', 'rect-2', 'rect-3', 'rect-4'];
+        if (layout === 'equal') return Array.from({ length: 8 }, (_, i) => `cell-${i + 1}`);
+        return ['large', 'small-1', 'small-2', 'small-3', 'small-4'];
+      };
+      const migrateLegacy = saved => {
+        const placements = saved?.placements || defaultPlacements;
+        return Object.entries(placements).filter(([, zone]) => zone && zone !== 'unplaced').map(([type, zone], index) => ({ id: `${type}-${index + 1}`, type, zone }));
+      };
+      const readState = () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(layoutKey) || 'null');
+          const layout = saved?.layout === 'equal' ? 'equal' : saved?.layout || 'left-large';
+          const layoutValide = value => ['single', 'two-large', 'left-stacked-right-four', 'four-rectangles', 'left-large', 'equal'].includes(value) ? value : layout;
+          if (Array.isArray(saved?.pages) && saved.pages.length) return { layout, activePage: Math.max(0, Math.min(saved.activePage || 0, saved.pages.length - 1)), pages: saved.pages.map(page => ({ layout: layoutValide(page.layout), widgets: (page.widgets || []).filter(w => prototypes[w.type] && typeof w.id === 'string').map(w => ({ id: w.id, type: w.type, zone: w.zone })) })) };
+          return { layout, activePage: 0, pages: [{ layout, widgets: migrateLegacy(saved) }] };
+        } catch { return { layout: 'left-large', activePage: 0, pages: [{ layout: 'left-large', widgets: migrateLegacy(null) }] }; }
+      };
+      let layoutState = readState();
+      for (const [type, id] of [['vehicle', 'vehicle-identity-default'], ['odometer', 'odometer-total-default'], ['trip', 'trip-distance-default']]) {
+        if (layoutState.pages.some(page => page.widgets.some(widget => widget.type === type))) continue;
+        let pageIndex = layoutState.pages.findIndex(page => zoneNamesFor(page.layout).some(zone => !page.widgets.some(widget => widget.zone === zone)));
+        if (pageIndex < 0) { layoutState.pages.push({ layout: layoutState.layout, widgets: [] }); pageIndex = layoutState.pages.length - 1; }
+        const page = layoutState.pages[pageIndex];
+        const zones = zoneNamesFor(page.layout);
+        const zone = zones.find(candidate => !page.widgets.some(widget => widget.zone === candidate)) || zones[0];
+        page.widgets.push({ id, type, zone });
+        layoutState.activePage = pageIndex;
+      }
+      let pickerTarget = null;
+      let pressTimer = 0, pressOrigin = null, pressWidget = null, pressPointerType = 'mouse', pressPointerId = null, pressZone = null, activeDrag = null, suppressNextClick = false;
+      let swipeHandled = false, scrollTimer = 0;
+      const saveLayout = () => { try { localStorage.setItem(layoutKey, JSON.stringify(layoutState)); } catch { /* Le launcher reste utilisable sans stockage local. */ } };
+      saveLayout();
+      const currentWidgets = () => dashboard.querySelectorAll('[data-widget-id]');
+      const renderPagesNav = () => {
+        pagesNav.replaceChildren();
+        layoutState.pages.forEach((_, index) => {
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'dashboard-page-button';
+          button.setAttribute('aria-label', `${preferences.language === 'en' ? 'Desktop' : 'Bureau'} ${index + 1}`);
+          if (index === layoutState.activePage) button.setAttribute('aria-current', 'page');
+          button.addEventListener('click', () => goToPage(index)); pagesNav.append(button);
+        });
+        const add = document.createElement('button'); add.type = 'button'; add.className = 'dashboard-page-button dashboard-page-add'; add.textContent = '+';
+        add.setAttribute('aria-label', preferences.language === 'en' ? 'Add desktop' : 'Ajouter un bureau');
+        add.addEventListener('click', () => { const layout = layoutState.pages[layoutState.activePage]?.layout || layoutState.layout; layoutState.pages.push({ layout, widgets: [] }); goToPage(layoutState.pages.length - 1); }); pagesNav.append(add);
+        const layoutButton = document.createElement('button'); layoutButton.type = 'button'; layoutButton.className = 'dashboard-page-button dashboard-page-layout'; layoutButton.textContent = '▦';
+        layoutButton.title = dictionaries[preferences.language].gridTooltip; layoutButton.setAttribute('aria-label', dictionaries[preferences.language].gridTooltip); layoutButton.setAttribute('aria-haspopup', 'menu'); layoutButton.setAttribute('aria-expanded', 'false');
+        layoutButton.addEventListener('click', () => { const opening = layoutMenu.hidden; layoutMenu.hidden = !opening; layoutButton.setAttribute('aria-expanded', String(opening)); }); pagesNav.append(layoutButton);
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'dashboard-page-button dashboard-page-remove'; remove.textContent = '🗑';
+        remove.setAttribute('aria-label', preferences.language === 'en' ? 'Delete current empty desktop' : 'Supprimer le bureau vide courant');
+        remove.title = preferences.language === 'en' ? 'Move its widgets elsewhere first' : 'Déplacez d’abord ses widgets ailleurs';
+        remove.disabled = layoutState.pages.length <= 1 || layoutState.pages[layoutState.activePage]?.widgets.length > 0;
+        remove.addEventListener('click', () => {
+          const index = layoutState.activePage;
+          if (layoutState.pages.length <= 1 || layoutState.pages[index]?.widgets.length) return;
+          layoutState.pages.splice(index, 1);
+          layoutState.activePage = Math.max(0, Math.min(index - 1, layoutState.pages.length - 1));
+          saveLayout(); render(); goToPage(layoutState.activePage);
+        });
+        pagesNav.append(remove);
+      };
+      const goToPage = index => {
+        layoutState.activePage = Math.max(0, Math.min(index, layoutState.pages.length - 1));
+        dashboard.scrollTo({ left: layoutState.activePage * dashboard.clientWidth, behavior: 'smooth' });
+        layoutMenu.hidden = true;
+        renderPagesNav(); saveLayout();
+      };
+      const render = () => {
+        const dictionary = dictionaries[preferences.language];
+        dashboard.replaceChildren();
+        layoutState.pages.forEach((pageState, pageIndex) => {
+          const page = document.createElement('section'); page.className = 'dashboard-page'; page.dataset.pageIndex = String(pageIndex); page.dataset.zoneLayout = pageState.layout;
+          page.setAttribute('aria-label', `${preferences.language === 'en' ? 'Desktop' : 'Bureau'} ${pageIndex + 1}`);
+          const pageZones = zoneNamesFor(pageState.layout);
+          const occupied = new Set(pageState.widgets.map(widget => widget.zone));
+          pageZones.forEach(zoneName => {
+            const zone = document.createElement('button'); zone.type = 'button'; zone.className = 'dashboard-zone'; zone.dataset.zone = zoneName; zone.dataset.pageIndex = String(pageIndex); zone.dataset.empty = String(!occupied.has(zoneName));
+            zone.setAttribute('aria-label', zone.dataset.empty === 'true' ? (preferences.language === 'en' ? 'Empty zone, hold to add a widget' : 'Zone vide, appui long pour ajouter un widget') : 'Zone de widget');
+            zone.title = zone.dataset.empty === 'true' ? (preferences.language === 'en' ? 'Hold to add a widget' : 'Appui long : ajouter un widget') : '';
+            zone.tabIndex = -1; page.append(zone);
+          });
+          pageState.widgets.forEach(widget => {
+            if (!prototypes[widget.type] || !pageZones.includes(widget.zone)) return;
+            const node = prototypes[widget.type].cloneNode(true); node.dataset.widgetId = widget.id; node.dataset.widgetType = widget.type; node.dataset.zone = widget.zone; node.dataset.pageIndex = String(pageIndex); node.dataset.i18nWidgetType = widgetNames[widget.type];
+            node.querySelectorAll('[data-i18n]').forEach(child => { const translated = dictionaries[preferences.language][child.dataset.i18n]; if (translated) child.textContent = translated; });
+            const brandImage = node.querySelector('[data-brand-image]'); const logo = localStorage.getItem('blobora.launcher.brandLogo'); if (brandImage && logo) { brandImage.src = logo; brandImage.hidden = false; }
+            const identity = node.querySelector('[data-vehicle-brand-model]'); if (identity) identity.textContent = vehicleIdentityFor(lastVehicleState) || dictionary.vehicleIdentity;
+            page.append(node);
+          });
+          dashboard.append(page);
+        });
+        dashboard.scrollTo({ left: layoutState.activePage * dashboard.clientWidth });
+        renderPagesNav(); renderWidgetOptions(); renderLayoutMenu();
+        if (lastVehicleState) actualiserWidgets(lastVehicleState);
+      };
+      const renderWidgetOptions = () => {
+        const dictionary = dictionaries[preferences.language]; widgetOptions.replaceChildren();
+        Object.keys(widgetNames).forEach(type => {
+          const option = document.createElement('button'); option.type = 'button'; option.className = 'choice widget-option'; option.dataset.widgetChoice = type;
+          const name = document.createElement('strong'); name.textContent = dictionary[widgetNames[type]];
+          const status = document.createElement('small'); status.textContent = preferences.language === 'en' ? 'Add another widget' : 'Ajouter un widget';
+          option.append(name, status); widgetOptions.append(option);
+        });
+      };
+      const closeWidgetPicker = () => { if (activeDrawer === widgetPicker) closeDrawer(); };
+      const openWidgetPicker = (zone, pageIndex) => {
+        pickerTarget = { zone, pageIndex: Number(pageIndex) }; dashboard.classList.add('is-editing'); renderWidgetOptions(); closeDrawer(); activeDrawer = widgetPicker; widgetPicker.hidden = false; backdrop.hidden = false; widgetPicker.querySelector('.close-button').focus();
+      };
+      const assignWidget = (widgetId, destination, pageIndex) => {
+        if (!layoutState.pages[pageIndex]) return;
+        const zones = zoneNamesFor(layoutState.pages[pageIndex].layout); if (!zones.includes(destination)) return;
+        const sourcePage = layoutState.pages.findIndex(page => page.widgets.some(widget => widget.id === widgetId));
+        const sourceItem = sourcePage >= 0 ? layoutState.pages[sourcePage].widgets.find(widget => widget.id === widgetId) : null;
+        const target = layoutState.pages[pageIndex]; const occupant = target.widgets.find(widget => widget.zone === destination);
+        if (sourceItem) layoutState.pages[sourcePage].widgets = layoutState.pages[sourcePage].widgets.filter(widget => widget.id !== widgetId);
+        if (occupant && occupant.id !== widgetId) {
+          if (sourceItem) { occupant.zone = sourceItem.zone; layoutState.pages[sourcePage].widgets.push(occupant); target.widgets = target.widgets.filter(widget => widget.id !== occupant.id); }
+          else target.widgets = target.widgets.filter(widget => widget.id !== occupant.id);
+        }
+        if (sourceItem) { sourceItem.zone = destination; target.widgets.push(sourceItem); }
+        saveLayout(); render();
+      };
+      const addWidget = (type, destination, pageIndex) => {
+        let page = layoutState.pages[pageIndex]; if (!page) return;
+        let zones = zoneNamesFor(page.layout);
+        const occupied = new Set(page.widgets.map(widget => widget.zone));
+        if (occupied.has(destination)) destination = zones.find(zone => !occupied.has(zone));
+        if (!destination) { const layout = page.layout; layoutState.pages.splice(pageIndex + 1, 0, { layout, widgets: [] }); pageIndex += 1; page = layoutState.pages[pageIndex]; zones = zoneNamesFor(layout); destination = zones[0]; }
+        const id = `${type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        layoutState.pages[pageIndex].widgets.push({ id, type, zone: destination }); layoutState.activePage = pageIndex; saveLayout(); render(); goToPage(pageIndex);
+      };
+      const formats = [['single', 'gridSingle'], ['two-large', 'gridTwoSquares'], ['left-stacked-right-four', 'gridLeftTwoRightFour'], ['four-rectangles', 'gridFourRectangles']];
+      const renderLayoutMenu = () => {
+        const dictionary = dictionaries[preferences.language]; layoutMenu.replaceChildren();
+        formats.forEach(([layout, labelKey]) => {
+          const option = document.createElement('button'); option.type = 'button'; option.role = 'menuitemradio'; option.textContent = dictionary[labelKey];
+          option.setAttribute('aria-checked', String(layoutState.pages[layoutState.activePage]?.layout === layout));
+          option.addEventListener('click', () => setPageLayout(layoutState.activePage, layout)); layoutMenu.append(option);
+        });
+      };
+      const setPageLayout = (pageIndex, layout) => {
+        const page = layoutState.pages[pageIndex]; if (!page) return;
+        const existing = [...page.widgets]; const zones = zoneNamesFor(layout); page.layout = layout;
+        page.widgets = existing.slice(0, zones.length).map((widget, index) => ({ ...widget, zone: zones[index] }));
+        const overflow = existing.slice(zones.length); let insertAt = pageIndex + 1;
+        while (overflow.length) {
+          const group = overflow.splice(0, zones.length);
+          layoutState.pages.splice(insertAt, 0, { layout, widgets: group.map((widget, index) => ({ ...widget, zone: zones[index] })) });
+          insertAt += 1;
+        }
+        layoutState.layout = layout; layoutMenu.hidden = true; saveLayout(); render();
+      };
+      const zoneAt = (x, y) => [...dashboard.querySelectorAll('.dashboard-zone')].find(zone => { const r = zone.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
+      const updateDragTarget = (x, y) => {
+        if (!activeDrag) return;
+        activeDrag.ghost.style.left = `${x}px`; activeDrag.ghost.style.top = `${y}px`;
+        const target = zoneAt(x, y); dashboard.querySelectorAll('.dashboard-zone.is-target').forEach(zone => zone.classList.remove('is-target'));
+        activeDrag.targetZone = target?.dataset.zone || null; activeDrag.targetPage = target ? Number(target.dataset.pageIndex) : null; target?.classList.add('is-target');
+        if (!target && x > dashboard.getBoundingClientRect().right - 22 && layoutState.activePage < layoutState.pages.length - 1) goToPage(layoutState.activePage + 1);
+        else if (!target && x < dashboard.getBoundingClientRect().left + 22 && layoutState.activePage > 0) goToPage(layoutState.activePage - 1);
+      };
+      const startDrag = (widget, x, y, pointerId) => {
+        const rect = widget.getBoundingClientRect(); const ghost = widget.cloneNode(true); ghost.removeAttribute('tabindex'); ghost.classList.add('dashboard-drag-ghost'); ghost.classList.remove('is-dragging'); ghost.style.width = `${rect.width}px`; ghost.style.height = `${rect.height}px`; ghost.style.left = `${x}px`; ghost.style.top = `${y}px`; document.body.append(ghost);
+        try { dashboard.setPointerCapture(pointerId); } catch { /* Capture may already be released. */ }
+        widget.classList.add('is-dragging'); dashboard.classList.add('is-editing'); activeDrag = { widgetId: widget.dataset.widgetId, ghost, targetZone: null, targetPage: null }; suppressNextClick = true; updateDragTarget(x, y);
+      };
+      const finishDrag = () => {
+        if (!activeDrag) return; const { widgetId, targetZone, targetPage, ghost } = activeDrag; ghost.remove();
+        dashboard.querySelector(`[data-widget-id="${CSS.escape(widgetId)}"]`)?.classList.remove('is-dragging'); dashboard.querySelectorAll('.dashboard-zone.is-target').forEach(zone => zone.classList.remove('is-target'));
+        activeDrag = null; if (targetZone && targetPage !== null) assignWidget(widgetId, targetZone, targetPage); dashboard.classList.remove('is-editing');
+      };
+      dashboard.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        const widget = event.target.closest('.vehicle-widget[data-widget-id]'); const zone = event.target.closest('.dashboard-zone[data-zone]');
+        pressOrigin = { x: event.clientX, y: event.clientY }; pressWidget = widget; pressZone = zone; pressPointerType = event.pointerType || 'mouse'; pressPointerId = event.pointerId;
+        pressTimer = window.setTimeout(() => { suppressNextClick = true; if (pressWidget) startDrag(pressWidget, pressOrigin.x, pressOrigin.y, pressPointerId); else if (pressZone) openWidgetPicker(pressZone.dataset.zone, pressZone.dataset.pageIndex); }, 480);
+      });
+      document.addEventListener('pointermove', event => {
+        if (pressTimer && pressOrigin && !activeDrag) {
+          const dx = event.clientX - pressOrigin.x, dy = event.clientY - pressOrigin.y;
+          if (pressPointerType !== 'mouse' && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) { window.clearTimeout(pressTimer); pressTimer = 0; swipeHandled = true; goToPage(layoutState.activePage + (dx < 0 ? 1 : -1)); pressWidget = null; pressZone = null; return; }
+          if (Math.hypot(dx, dy) > 12) { window.clearTimeout(pressTimer); pressTimer = 0; if (pressWidget && pressPointerType === 'mouse') startDrag(pressWidget, event.clientX, event.clientY, event.pointerId); else { pressWidget = null; pressZone = null; } }
+        }
+        if (activeDrag) updateDragTarget(event.clientX, event.clientY);
+      });
+      document.addEventListener('pointerup', () => { window.clearTimeout(pressTimer); pressTimer = 0; pressOrigin = null; pressWidget = null; pressZone = null; finishDrag(); if (swipeHandled) { suppressNextClick = true; swipeHandled = false; } window.setTimeout(() => { suppressNextClick = false; }, 0); });
+      document.addEventListener('pointercancel', () => { window.clearTimeout(pressTimer); pressTimer = 0; pressOrigin = null; pressWidget = null; pressZone = null; if (activeDrag) { activeDrag.ghost.remove(); activeDrag = null; } dashboard.classList.remove('is-editing'); });
+      dashboard.addEventListener('scroll', () => { window.clearTimeout(scrollTimer); scrollTimer = window.setTimeout(() => { const index = Math.round(dashboard.scrollLeft / dashboard.clientWidth); if (index !== layoutState.activePage) { layoutState.activePage = index; renderPagesNav(); saveLayout(); } }, 80); }, { passive: true });
+      document.addEventListener('click', event => { if (suppressNextClick) { suppressNextClick = false; event.preventDefault(); event.stopImmediatePropagation(); } }, true);
+      widgetOptions.addEventListener('click', event => { const option = event.target.closest('[data-widget-choice]'); if (!option || !pickerTarget) return; addWidget(option.dataset.widgetChoice, pickerTarget.zone, pickerTarget.pageIndex); closeWidgetPicker(); dashboard.classList.remove('is-editing'); pickerTarget = null; });
+      widgetPicker.querySelector('.close-button').addEventListener('click', () => { pickerTarget = null; dashboard.classList.remove('is-editing'); });
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+            <section class="cloud-simulator-panel" id="cloud-simulator" aria-labelledby="cloud-simulator-title">
+                <header class="cloud-panel-heading">
+                    <div><p class="cloud-workbench__eyebrow">{{ t('cloud.simulateur.surtitre') }}</p><h2 id="cloud-simulator-title">{{ t('cloud.navigation.simulateur') }}</h2></div>
+                    <span class="cloud-status-chip cloud-status-chip--small"><span aria-hidden="true"></span>{{ t('cloud.simulateur.connecte_local') }}</span>
+                </header>
+                <p class="cloud-simulator-panel__intro">{{ t('cloud.simulateur.description_locale') }}</p>
+                <div class="cloud-simulator-controls" aria-label="{{ t('cloud.simulateur.controle') }}">
+                    <label for="cloud-sim-speed">{{ t('cloud.ui.vitesse') }} <output data-local-speed-output>0</output> {{ t('cloud.simulateur.unite_vitesse') }}</label>
+                    <input id="cloud-sim-speed" data-local-speed type="range" min="0" max="220" step="1" value="0">
+                    <label for="cloud-sim-rpm">{{ t('cloud.simulateur.regime') }} <output data-local-rpm-output>0</output> {{ t('cloud.simulateur.unite_regime') }}</label>
+                    <input id="cloud-sim-rpm" data-local-rpm type="range" min="0" max="6000" step="100" value="0">
+                    <label for="cloud-sim-fuel">{{ t('cloud.ui.carburant') }} <output data-local-fuel-output>75</output> %</label>
+                    <input id="cloud-sim-fuel" data-local-fuel type="range" min="0" max="100" step="1" value="75">
+                    <label for="cloud-sim-temperature">Température extérieure <output data-local-temperature-output>8</output> °C</label>
+                    <input id="cloud-sim-temperature" data-local-temperature type="range" min="-20" max="45" step="1" value="8">
+                    <label for="cloud-sim-odometer">Kilométrage total (km)</label>
+                    <input id="cloud-sim-odometer" data-local-odometer type="number" min="0" max="9999999" step="1" value="0" inputmode="numeric">
+                    <label for="cloud-sim-trip">Kilométrage trajet (km)</label>
+                    <input id="cloud-sim-trip" data-local-trip type="number" min="0" max="999999" step="0.1" value="0" inputmode="decimal">
+                </div>
+                <div class="cloud-simulator-modes" role="group" aria-label="{{ t('cloud.simulateur.cible') }}">
+                    <div class="cloud-simulator-mode cloud-simulator-mode--active"><strong>{{ t('cloud.simulateur.mode_web') }}</strong><span>{{ t('cloud.ui.actif') }}</span><small>{{ t('cloud.simulateur.mode_web_detail') }}</small></div>
+                    <div class="cloud-simulator-mode"><strong>{{ t('cloud.simulateur.mode_android') }}</strong><span>{{ t('cloud.ui.non_implemente') }}</span><small>{{ t('cloud.simulateur.mode_android_detail') }}</small></div>
+                    <div class="cloud-simulator-mode"><strong>{{ t('cloud.simulateur.mode_voiture') }}</strong><span>{{ t('cloud.ui.non_implemente') }}</span><small>{{ t('cloud.simulateur.mode_voiture_detail') }}</small></div>
+                </div>
+                <div class="cloud-inspector">
+                    <div class="cloud-inspector__tabs" role="tablist" aria-label="{{ t('cloud.simulateur.outils') }}">
+                        <button type="button" role="tab" aria-selected="true" aria-controls="cloud-console" data-inspector-tab="console">{{ t('cloud.simulateur.console') }}</button>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="cloud-diagram" data-inspector-tab="diagram">{{ t('cloud.simulateur.diagramme') }}</button>
+                    </div>
+                    <section id="cloud-console" class="cloud-console" role="tabpanel" data-inspector-panel="console" aria-label="{{ t('cloud.simulateur.console') }}">
+                        <div class="cloud-console__bar"><span>{{ t('cloud.simulateur.journal_echanges') }}</span><span>{{ t('cloud.simulateur.console_version') }}</span></div>
+                        <ol data-local-console aria-live="off"><li><time>{{ t('cloud.simulateur.attente_timestamp') }}</time><span>{{ t('cloud.simulateur.attente_message') }}</span></li></ol>
+                    </section>
+                    <section id="cloud-diagram" class="cloud-flow" role="tabpanel" data-inspector-panel="diagram" aria-label="{{ t('cloud.simulateur.diagramme') }}" hidden>
+                        <div class="cloud-flow__node" data-flow-node="simulator"><span>{{ t('cloud.simulateur.etape_simulateur') }}</span><strong>{{ t('cloud.simulateur.noeud_simulateur') }}</strong><small>{{ t('cloud.simulateur.origin_simulated') }}</small></div>
+                        <div class="cloud-flow__link" aria-hidden="true"><i></i><span>{{ t('cloud.simulateur.diagramme_transport') }}</span><i></i></div>
+                        <div class="cloud-flow__node" data-flow-node="launcher"><span>{{ t('cloud.simulateur.etape_launcher') }}</span><strong>{{ t('cloud.simulateur.noeud_launcher') }}</strong><small>{{ t('cloud.simulateur.rendu_local') }}</small></div>
+                        <p>{{ t('cloud.simulateur.diagramme_note') }}</p>
+                    </section>
+                </div>
+                <p class="cloud-simulator-panel__footnote">{{ t('cloud.simulateur.note_synthetique') }}</p>
+                <details class="cloud-glossary"><summary>{{ t('cloud.simulateur.glossaire') }}</summary><p>{{ t('cloud.simulateur.glossaire_detail') }}</p></details>
+            </section>

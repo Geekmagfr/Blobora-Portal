@@ -1,6 +1,6 @@
 # Module Blobora Auto Cloud
 
-**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.3.0
+**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.4.0
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
 **Fonctions d’interface Launcher partagées :** [checklist fonctionnelle](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md) · [source UI](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/ui/)
 
@@ -33,3 +33,12 @@ Aucun compte Cloud distinct, rôle propriétaire/éditeur/lecteur de véhicule, 
 - La maquette affiche l'état Cloud et les widgets véhicule comme indisponibles jusqu'à l'existence d'une source autorisée.
 - L'ouverture du Mode Autoradio reste déclenchée par l'utilisateur ; la boîte de dialogue propose le plein écran quand il est pris en charge et un retour clavier/tactile au portail.
 - L'interface Portal n'appelle aucune API véhicule et ne présente aucune mesure comme réelle.
+
+
+## CLD-14 — Poste web de simulation
+
+- L’accueil donne à la maquette Launcher toute la largeur de contenu Portal au format 16:9 ; le simulateur suit l’aperçu et dispose aussi d’une page dédiée dans l’arborescence Auto Cloud de la navigation latérale globale.
+- Les pages Cloud n’ajoutent pas de colonne de navigation propre au thème bleu.
+- Le chemin web local n’exige aucune création de session utilisateur ; seul un état synthétique est diffusé au navigateur et aux onglets de même origine.
+- La console et le diagramme exposent les échanges de démonstration ; aucune donnée réelle n’est lue et aucune commande véhicule n’est envoyée.
+- Les connexions à une vraie application Android et à un autoradio sont futures et explicitement indisponibles dans cette version.

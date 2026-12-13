@@ -40,9 +40,33 @@
     const stateUrl = page.dataset.stateUrl || '';
     const commandUrl = page.dataset.commandUrl || '';
     const csrf = page.dataset.csrf || '';
-    let revision = 0;
+    let revision = Number(page.dataset.initialRevision || 0);
+    let derniereSnapshot = null;
+    const frame = page.querySelector('[data-sim-frame]');
+    const pack = window.BloboraCloudVehicleConfig?.getPack() || {};
+    const limits = window.BloboraCloudVehicleConfig?.getSimulationLimits(pack) || { speedKph: 220, rpm: 6000 };
+    const vehicleConfig = { simulationLimits: limits, ...(pack.rpmThresholds ? { rpmThresholds: pack.rpmThresholds } : {}) };
+    const speedControl = page.querySelector('[data-sim-speed]');
+    const rpmControl = page.querySelector('[data-sim-rpm]');
+    if (speedControl instanceof HTMLInputElement) speedControl.max = String(limits.speedKph);
+    if (rpmControl instanceof HTMLInputElement) rpmControl.max = String(limits.rpm);
     let stopped = false;
     let retryDelay = 1000;
+
+    const diffuser = snapshot => {
+        derniereSnapshot = snapshot;
+        if (mode === 'autoradio' && frame instanceof HTMLIFrameElement && frame.contentWindow) {
+            frame.contentWindow.postMessage({
+                type: 'blobora.simulator.snapshot.v1',
+                protocolVersion: 1,
+                sessionId,
+                revision: snapshot.revision,
+                state: { ...snapshot.state, vehiclePack: snapshot.state.vehiclePack || vehicleConfig },
+            }, window.location.origin);
+        }
+    };
+
+    frame?.addEventListener('load', () => { if (derniereSnapshot) diffuser(derniereSnapshot); });
 
     const afficher = snapshot => {
         revision = snapshot.revision;
@@ -57,10 +81,21 @@
         if (rpm) rpm.textContent = String(snapshot.state.rpm);
         if (fuel) fuel.textContent = String(snapshot.state.fuelPercent);
         if (origin) origin.textContent = snapshot.state.origin;
-        if (speedInput instanceof HTMLInputElement && document.activeElement !== speedInput) speedInput.value = String(snapshot.state.speedKph);
-        if (rpmInput instanceof HTMLInputElement && document.activeElement !== rpmInput) rpmInput.value = String(snapshot.state.rpm);
+        if (speedInput instanceof HTMLInputElement && document.activeElement !== speedInput) speedInput.value = String(Math.min(limits.speedKph, Math.max(0, snapshot.state.speedKph)));
+        if (rpmInput instanceof HTMLInputElement && document.activeElement !== rpmInput) rpmInput.value = String(Math.min(limits.rpm, Math.max(0, snapshot.state.rpm)));
         if (status) status.textContent = 'Révision ' + snapshot.revision + ' · SIMULATED';
+        diffuser(snapshot);
     };
+
+    if (mode === 'autoradio') afficher({
+        revision,
+        state: {
+            speedKph: Number(page.dataset.initialSpeed || 0),
+            rpm: Number(page.dataset.initialRpm || 0),
+            fuelPercent: Number(page.dataset.initialFuel || 0),
+            origin: page.dataset.initialOrigin || 'SIMULATED',
+        },
+    });
 
     const lire = async () => {
         if (stopped || document.visibilityState !== 'visible') return;
@@ -147,8 +182,8 @@
         const speedInput = page.querySelector('[data-sim-speed]');
         const rpmInput = page.querySelector('[data-sim-rpm]');
         const reset = page.querySelector('[data-sim-reset]');
-        speedInput?.addEventListener('input', () => planifier({ type: 'setSpeed', value: Number(speedInput.value) }));
-        rpmInput?.addEventListener('input', () => planifier({ type: 'setRpm', value: Number(rpmInput.value) }));
+        speedInput?.addEventListener('input', () => planifier({ type: 'setSpeed', value: Math.min(limits.speedKph, Math.max(0, Number(speedInput.value))) }));
+        rpmInput?.addEventListener('input', () => planifier({ type: 'setRpm', value: Math.min(limits.rpm, Math.max(0, Number(rpmInput.value))) }));
         reset?.addEventListener('click', () => planifier({ type: 'reset' }));
     }
 

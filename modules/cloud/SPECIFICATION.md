@@ -1,6 +1,6 @@
 # Spécification Portal — Blobora Auto Cloud
 
-**Version :** 0.3 · **Tâches :** CLD-02 à CLD-04.
+**Version :** 0.5 · **Tâches :** CLD-02 à CLD-04 et CLD-13 à CLD-14.
 
 **Référentiels fonctionnels (Automotive) :**
 - [Cahier des charges Auto Cloud](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md) : rôle, parcours et comportements propres à Cloud.
@@ -38,3 +38,27 @@ CLD-03 intègre les styles et composants sémantiques communs du Launcher dans l
 - Les réponses utilisent l'enveloppe d'erreur v1. Le client ne réessaie une commande ambiguë qu'avec le même UUID.
 
 Le contrat normatif reste [simulator-control v1](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/contracts/simulator-control/v1/README.md). CLD-04 est une démonstration ; elle ne constitue ni une télémétrie live ni une télécommande du véhicule.
+
+
+## CLD-13 — Sous-navigation et maquette Launcher alignée
+
+Auto Cloud conserve son entrée unique dans le menu global Portal et affiche une sous-navigation de module : Vue d’ensemble, Mode Autoradio, Simulateur et Paramètres Cloud. Le Mode Autoradio charge la copie de distribution du prototype Automotive, versionnée et documentée dans [UI_REFERENCE.md](UI_REFERENCE.md). L’ancienne interface verte est archivée ; elle n’est plus rendue par la route active.
+
+La vue autoradio d’une session de simulateur utilise le même prototype. Le parent Portal envoie les snapshots synthétiques via `postMessage` de même origine, avec `protocolVersion=1`, l’identifiant de session, la révision et l’état. Le prototype rejette les messages d’une autre origine, d’un autre type ou dont l’origine des données n’est pas `SIMULATED`. Les commandes restent sur l’API Cloud authentifiée et CSRF ; aucun message de l’iframe ne commande le véhicule.
+
+Les Paramètres Cloud constituent un point d’entrée vers les réglages partagés Launcher/Companion. Le présent lot expose les domaines attendus, sans prétendre livrer leur stockage/synchronisation : ces règles restent le périmètre de CLD-05. Les fonctions et leur état restent reliés à la [checklist Launcher Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md).
+
+
+## CLD-14 — Poste de travail Auto Cloud et simulation pédagogique
+
+L’accueil est un poste de travail pleine largeur : la maquette Launcher de référence occupe tout l’espace de contenu du Portal au format 16:9 ; le simulateur et ses outils sont placés sous l’aperçu. Les quatre destinations (Poste de travail, Simuler l’ordinateur de bord, Interface de l’autoradio et Paramètres Cloud) apparaissent dans l’arborescence Auto Cloud de la navigation latérale globale du Portal. Aucun volet de navigation bleu interne n’est ajouté. La page n’affiche pas de bouton de création de session.
+
+La simulation web locale partage les états synthétiques avec l’iframe de même origine et les onglets Auto Cloud du même profil de navigateur. La page dédiée du simulateur permet de garder les commandes et la console visibles pendant que la maquette Launcher reste en plein écran dans l’onglet Poste de travail. Les messages réutilisent l’enveloppe visuelle `blobora.simulator.snapshot.v1`, portent `origin=SIMULATED`, et n’atteignent jamais l’API du véhicule. La console conserve un historique local limité aux derniers messages et le diagramme représente la direction réelle des messages observée par la page. Aucun accusé de réception de l’application Android n’est affiché. Le simulateur expose trois cibles : maquette web (active), application Android (non implémentée) et autoradio réel (non implémenté).
+
+L’apparence du simulateur reprend les surfaces vitrées et les accents bleus/cyan du Launcher, indépendamment de la charte Portal. La console reste lisible et utilisable sans animation ; les animations respectent la préférence de réduction des mouvements. Un glossaire visible explique BCM, UCH, OBD-II, API, JSON et GPX.
+
+Toutes les pages Auto Cloud utilisent un défilement vertical quand leur contenu dépasse la fenêtre. Le poste de travail garde son fond sur toute la zone ; le Launcher conserve sa taille validée et s’aligne à gauche. Sur grand écran, le simulateur s’affiche à droite ; sous 1 100 px, les deux panneaux s’empilent. Les unités métriques ou impériales et la langue française ou anglaise se règlent depuis les options du Launcher ou Paramètres Cloud, avec des préférences locales partagées. Les curseurs plafonnent par défaut à 220 km/h et 6 000 tr/min ; un pack peut remplacer ces maxima par `simulationLimits.speedKph` et `simulationLimits.rpm`. Sans véhicule chargé, aucun dessin de remplacement n’apparaît ; un widget texte Marque/Modèle reste en place et un logo de marque peut être choisi localement par appui long. La barre inférieure ouvre le menu Outils avec Personnaliser, Véhicule, Diagnostic et Paramètres. Le tableau de bord se répartit sur des bureaux horizontaux, ajoutables puis supprimables quand ils sont vides ; ses zones s’étendent à tout le cadre principal. Les widgets synthétiques comprennent vitesse analogique et numérique, compte-tours, carburant, température extérieure, marque/modèle, kilométrage total et kilométrage du trajet ; le cerclage de vitesse devient rouge au-delà de 130 km/h. À 3 °C ou moins, le Launcher affiche en haut à droite une alerte « Risque de verglas » avec un pictogramme agrandi ; elle se ferme au toucher ou après 30 secondes. Le compte-tours utilise les seuils par défaut 800/3 000/4 000/5 000/5 200 tr/min (vert/jaune/orange/rouge/rouge clignotant). Dès 5 200 tr/min, l’alerte « Risque casse moteur ! Lâcher l’accélérateur » reste visible jusqu’à ce que le régime repasse sous le seuil. Chaque pack peut remplacer ces valeurs via `rpmThresholds.greenFrom`, `yellowFrom`, `orangeFrom`, `redFrom` et `criticalFrom`. Le simulateur local permet de saisir les kilométrages total et trajet ; les alertes d’entretien attendent une règle d’échéance fournie par le pack, sans intervalle arbitraire.
+
+La page **Interface de l’autoradio** présente les actions d’ouverture dans un nouvel onglet et en plein écran. Le bouton de fermeture par croix n’apparaît que pendant le plein écran web. Les actions de synchronisation vers la voiture et d’export local sont présentes comme objectifs ergonomiques, mais désactivées et étiquetées Non implémenté.
+
+La page **Paramètres Cloud** inventorie les choix d’accueil, bibliothèque, widgets, affichage, thème (manuel clair/sombre ou automatique), horaires solaires/GPS, phares, apparence, marque/pack, données véhicule, entretien, export et synchronisation Companion. Chaque option indique Maquette, Non implémenté ou À préciser. Ce catalogue est un aperçu d’ergonomie ; il ne signifie ni sauvegarde, ni transfert de fichiers, ni intégration véhicule.

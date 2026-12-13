@@ -1,18 +1,53 @@
 # Roadmap — Blobora Auto Cloud dans Portal
 
-**Préfixe :** CLD · **Progression :** 3/3
+**Préfixe :** CLD · **Progression :** 2/7 jalons clôturés · 3 tâches historiques fusionnées
 
-| Jalon | Objectif | Tâche | Progression |
+Cette roadmap pilote l’intégration Auto Cloud dans Portal. Le cahier des charges produit est dispatché entre le [cahier des charges Cloud Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md), la [checklist fonctionnelle Launcher](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md), la source visuelle commune [`apps/launcher/prototype/`](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/prototype/) et l’aperçu Portal de test `http://127.0.0.1:8091/cloud`. Les aperçus servent à valider le parcours et le rendu ; les documents Automotive portent les exigences détaillées.
+
+## Jalons
+
+| Jalon | Objectif | PR / tâches | Progression |
 |---|---|---|---:|
 | CLD-J1 | Accès et première maquette | CLD-02 | 1/1 |
-| CLD-J2 | UI commune autoradio et simulateur en ligne | CLD-03 à CLD-04 | 2/2 |
+| CLD-J2 | UI commune et simulateur synthétique | CLD-03 à CLD-04 | 2/2 |
+| CLD-J3 | Navigation Cloud et référence Launcher unique | CLD-13 | 0/1 |
+| CLD-J4 | Poste de travail de simulation et validation ergonomique | CLD-14 | 0/1 |
+| CLD-J5 | Configuration persistée et exports | CLD-15 à CLD-16 | 0/2 |
+| CLD-J6 | Données Cloud et échanges de production | CLD-17 à CLD-18 | 0/2 |
+| CLD-J7 | Canal de test Android | CLD-19 | 0/1 — non bloquant pour la version UX Auto Cloud |
 
-## Tâches
+## Découpage des PR
 
-- ☑ **CLD-02 — Intégration à Blobora Portal et première maquette** : module privé `cloud`, cadre visuel, icône autoradio, aide en ligne, Hello World et aller/retour du Mode Autoradio. Tests CI et revue visuelle locale réussis.
-- ☑ **CLD-03 — UI commune et Mode Autoradio** : bundle LCH-03 intégré, navigation tactile/clavier, plein écran et retour Portal ; widgets véhicule indisponibles. PR #144 fusionnée et revue visuelle Safari locale le 11/12/2026.
-- ☑ **CLD-04 — Simulateur en ligne** : session propriétaire Portal, commandes synthétiques depuis un second appareil et snapshot versionné au Mode Autoradio, selon les contrats J2. Aucune donnée réelle. PR #147 fusionnée après CI verte.
+- ◐ **CLD-13 — Navigation Auto Cloud et référence commune** : arborescence Auto Cloud dans le menu latéral global Portal, noms définitifs, Interface de l’autoradio utilisant la copie versionnée de la maquette Launcher, conservation de l’ancien thème comme archive. La référence et les règles de copie sont dans [`UI_REFERENCE.md`](UI_REFERENCE.md). Dépend de CLD-03, CLD-04 et LCH-13.
+- ◐ **CLD-14 — Poste de travail et maquette UX complète** : accueil pleine largeur avec Launcher en 16:9, page dédiée au simulateur et échanges web directs entre onglets de même origine, console de messages, diagramme animé et identité visuelle du Launcher. Comprend les pages Interface de l’autoradio et Paramètres Cloud avec toutes les options attendues marquées Maquette, Non implémenté ou À préciser. Le parcours web local ne crée pas de session serveur ; toute valeur est synthétique.
+- ☐ **CLD-15 — Contrat de configuration et persistance** : schéma versionné, stockage des préférences Launcher/Companion et règles de compatibilité. Préserver les données Cloud et véhicule selon leurs politiques distinctes.
+- ☐ **CLD-16 — Exports locaux** : export JSON et inclusion maîtrisée dans l’archive véhicule. Préserver l’intégrité des ressources signées. Un téléchargement local ne prétend pas écrire directement sur une clé USB.
+- ☐ **CLD-17 — Transfert authentifié et données Cloud** : appairage, synchronisation vers les appareils, accusés de réception et erreurs ; puis parcours de trajets, énergie, statistiques et entretien selon le cahier des charges Automotive et les jalons partagés. Définir les contrats avant les échanges réels.
+- ☐ **CLD-18 — Contrats de communication** : API, format, versionnement, provenance, sécurité, reprise, idempotence et fonctionnement réseau intermittent pour simulateur, Cloud, Launcher et Companion. Prérequis aux transferts réels.
+- ☐ **CLD-19 — Canal de test application Android** : adaptateur explicite pour émulateur ou appareil Android local, appairage et affichage des états. Jalon de faible priorité, hors critères de fin de la version UX Auto Cloud.
 
-La roadmap fonctionnelle complète et l'état des tâches Cloud communs sont suivis dans [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/ROADMAP.md).
+## Tâches fusionnées
 
-Cette roadmap suit uniquement la livraison du module dans Portal. Les fonctions de l’UI Launcher réutilisées par le Mode Autoradio suivent la [checklist fonctionnelle Launcher](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md).
+- ☑ **CLD-02 — Intégration à Blobora Portal et première maquette** : module privé `cloud`, cadre visuel, icône autoradio, aide en ligne, Hello World et aller/retour du Mode Autoradio.
+- ☑ **CLD-03 — UI commune et Mode Autoradio** : interface Launcher partagée, navigation tactile/clavier, plein écran et retour Portal ; widgets véhicule indisponibles.
+- ☑ **CLD-04 — Simulateur en ligne** : session propriétaire Portal, commandes synthétiques multi-appareils et snapshot versionné. Aucune donnée réelle ni commande véhicule.
+
+## Acronymes
+
+| Acronyme | Signification |
+|---|---|
+| BCM | *Body Control Module*, calculateur de carrosserie |
+| UCH | Unité Centrale d’Habitacle |
+| OBD-II | *On-Board Diagnostics*, diagnostic embarqué normalisé |
+| API | Interface de programmation entre composants |
+| JSON | Format de données textuelles structurées |
+| GPX | Format d’échange de traces GPS |
+| IHM / UI | Interface Homme-Machine / *User Interface* |
+| PR | *Pull Request*, proposition de modification à relire |
+
+## Référentiels
+
+- [Cahier des charges Auto Cloud (Automotive)](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md)
+- [Checklist fonctionnelle Launcher](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md)
+- [Référence visuelle Launcher](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/prototype/)
+- [Référence UI embarquée dans Portal](UI_REFERENCE.md)

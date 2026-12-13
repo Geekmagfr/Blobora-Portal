@@ -22,7 +22,22 @@ final class CloudController
 
     public function accueil(Request $requete): Response
     {
-        return $this->vues->reponse('@cloud/accueil.html.twig', [], $requete);
+        return $this->vues->reponse('@cloud/accueil.html.twig', ['route_active' => 'accueil', 'pleine_page' => true], $requete);
+    }
+
+    public function simulateurWeb(Request $requete): Response
+    {
+        return $this->vues->reponse('@cloud/simulateur-web.html.twig', ['route_active' => 'simulateur', 'pleine_page' => true], $requete);
+    }
+
+    public function modeAutoradio(Request $requete): Response
+    {
+        return $this->vues->reponse('@cloud/mode-autoradio.html.twig', ['route_active' => 'autoradio', 'pleine_page' => true], $requete);
+    }
+
+    public function parametres(Request $requete): Response
+    {
+        return $this->vues->reponse('@cloud/parametres.html.twig', ['route_active' => 'parametres', 'pleine_page' => true], $requete);
     }
 
     public function controle(Request $requete, string $sessionId): Response
@@ -106,8 +121,10 @@ final class CloudController
 
         return $this->vues->reponse('@cloud/simulateur.html.twig', [
             'mode' => $mode,
+            'route_active' => 'simulateur',
             'session_id' => $sessionId,
             'instantane' => $instantane,
+            'pleine_page' => true,
         ], $requete);
     }
 
