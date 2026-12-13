@@ -72,6 +72,19 @@ return [
     'workbench' => [
         'preview_note' => 'Aperçu de la maquette Launcher de référence au format 16:9. Les réglages de cette page ne sont pas encore persistés.',
     ],
+    'vehicle_model' => [
+        'titre' => 'Modélisation véhicule 3D',
+        'importer' => 'Importer un pack voiture',
+        'note' => 'Importez ici le pack voiture pour l’afficher dans le widget « Voiture » du Launcher. Le fichier reste dans ce navigateur et n’est pas envoyé au serveur. Réglez les ouvrants depuis le simulateur.',
+        'ouvrants' => 'Ouvrants · simulation locale',
+        'conducteur' => 'Conducteur',
+        'passager' => 'Passager',
+        'arriere_gauche' => 'Arrière gauche',
+        'arriere_droit' => 'Arrière droit',
+        'coffre' => 'Coffre',
+        'capot' => 'Capot',
+        'etat_initial' => 'Importez un pack pour afficher le modèle du véhicule.',
+    ],
     'simulateur' => [
         'titre' => 'Simuler l’ordinateur de bord',
         'description' => 'Le simulateur envoie des valeurs synthétiques à la maquette Launcher.',

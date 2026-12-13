@@ -156,4 +156,74 @@
             root.querySelectorAll('[data-inspector-panel]').forEach(panel => { panel.hidden = panel.dataset.inspectorPanel !== selected; });
         });
     });
+
+    const arranger = root.querySelector('[data-workbench-arranger]');
+    if (arranger) {
+        const main = root.querySelector('.cloud-workbench__main');
+        const orderList = arranger.querySelector('[data-workbench-order]');
+        const columnsSelect = arranger.querySelector('[data-workbench-columns]');
+        const status = arranger.querySelector('[data-workbench-arranger-status]');
+        const storageKey = 'blobora.cloud.workbench.layout.v1';
+        const defaults = { order: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack'], visible: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack'], columns: 2 };
+        const readLayout = () => {
+            try {
+                const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+                const hasCurrentPanelIds = Array.isArray(saved?.order) && saved.order.some(id => id === 'simulator-controls' || id === 'simulator-inspector');
+                const order = hasCurrentPanelIds ? defaults.order.filter(id => saved.order.includes(id)).concat(defaults.order.filter(id => !saved.order.includes(id))) : defaults.order.slice();
+                return { order, visible: hasCurrentPanelIds && Array.isArray(saved?.visible) ? defaults.visible.filter(id => saved.visible.includes(id)) : defaults.visible.slice(), columns: [1, 2, 3].includes(Number(saved?.columns)) ? Number(saved.columns) : defaults.columns };
+            } catch { return {...defaults, order:defaults.order.slice(), visible:defaults.visible.slice()}; }
+        };
+        let layout = readLayout();
+        const panelFor = id => main.querySelector(`[data-workbench-panel="${id}"]`);
+        const saveLayout = () => { try { localStorage.setItem(storageKey, JSON.stringify(layout)); } catch { /* La disposition reste active jusqu’au rechargement. */ } };
+        const applyLayout = () => {
+            main.classList.add('has-workbench-layout');
+            main.style.setProperty('--workbench-columns', String(layout.columns));
+            columnsSelect.value = String(layout.columns);
+            for (const id of layout.order) {
+                const panel = panelFor(id);
+                if (panel) main.append(panel);
+                const item = orderList.querySelector(`[data-arranger-item="${id}"]`);
+                const checkbox = item?.querySelector('[data-arranger-visible]');
+                if (checkbox) checkbox.checked = layout.visible.includes(id);
+                if (panel) panel.hidden = !layout.visible.includes(id);
+            }
+        };
+        const moveItem = (item, direction) => {
+            const index = layout.order.indexOf(item.dataset.arrangerItem);
+            const next = index + direction;
+            if (index < 0 || next < 0 || next >= layout.order.length) return;
+            [layout.order[index], layout.order[next]] = [layout.order[next], layout.order[index]];
+            const sibling = orderList.querySelector(`[data-arranger-item="${layout.order[index]}"]`);
+            if (direction < 0) orderList.insertBefore(item, sibling); else orderList.insertBefore(sibling, item);
+            applyLayout(); saveLayout();
+        };
+        orderList.querySelectorAll('[data-arranger-item]').forEach(item => {
+            item.addEventListener('dragstart', event => { event.dataTransfer?.setData('text/plain', item.dataset.arrangerItem); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; });
+            item.addEventListener('dragover', event => { event.preventDefault(); });
+            item.addEventListener('drop', event => {
+                event.preventDefault();
+                const source = event.dataTransfer?.getData('text/plain');
+                const target = item.dataset.arrangerItem;
+                const from = layout.order.indexOf(source), to = layout.order.indexOf(target);
+                if (from < 0 || to < 0 || from === to) return;
+                layout.order.splice(to, 0, layout.order.splice(from, 1)[0]);
+                layout.order.forEach(id => { const orderedItem = orderList.querySelector(`[data-arranger-item="${id}"]`); if (orderedItem) orderList.append(orderedItem); });
+                applyLayout(); saveLayout();
+            });
+            item.querySelectorAll('[data-arranger-move]').forEach(button => button.addEventListener('click', () => moveItem(item, button.dataset.arrangerMove === 'up' ? -1 : 1)));
+            item.querySelector('[data-arranger-visible]')?.addEventListener('change', event => {
+                const id = item.dataset.arrangerItem;
+                layout.visible = event.target.checked ? [...new Set([...layout.visible, id])] : layout.visible.filter(value => value !== id);
+                applyLayout(); saveLayout();
+            });
+        });
+        columnsSelect.addEventListener('change', () => { layout.columns = Number(columnsSelect.value); applyLayout(); saveLayout(); });
+        arranger.querySelector('[data-workbench-reset]')?.addEventListener('click', () => {
+            layout = {...defaults, order:defaults.order.slice(), visible:defaults.visible.slice()};
+            [...orderList.children].sort((a,b) => defaults.order.indexOf(a.dataset.arrangerItem) - defaults.order.indexOf(b.dataset.arrangerItem)).forEach(item => orderList.append(item));
+            applyLayout(); saveLayout(); if (status) status.textContent = 'Disposition réinitialisée.';
+        });
+        applyLayout();
+    }
 })();
