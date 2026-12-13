@@ -70,6 +70,17 @@ return [
         'exporter' => 'Exporter la configuration localement',
     ],
     'workbench' => [
+        'organiser' => 'Organiser le Poste de travail',
+        'organiser_detail' => 'Choisissez les panneaux visibles et leur ordre d’affichage.',
+        'colonnes' => 'Colonnes', 'colonnes_aria' => 'Nombre de colonnes',
+        'colonne_1' => '1 colonne', 'colonne_2' => '2 colonnes', 'colonne_3' => '3 colonnes',
+        'ordre_panneaux' => 'Ordre des panneaux', 'launcher' => 'Launcher',
+        'commandes_ouvrants' => 'Commandes et ouvrants', 'visionneuse_voiture' => 'Visionneuse voiture',
+        'monter_launcher' => 'Monter Launcher', 'descendre_launcher' => 'Descendre Launcher',
+        'monter_commandes' => 'Monter les commandes', 'descendre_commandes' => 'Descendre les commandes',
+        'monter_diagnostic' => 'Monter le diagnostic', 'descendre_diagnostic' => 'Descendre le diagnostic',
+        'monter_visionneuse' => 'Monter la visionneuse', 'descendre_visionneuse' => 'Descendre la visionneuse',
+        'afficher' => 'Afficher', 'reinitialiser' => 'Réinitialiser la disposition',
         'preview_note' => 'Aperçu de la maquette Launcher de référence au format 16:9. Les réglages de cette page ne sont pas encore persistés.',
     ],
     'vehicle_model' => [
@@ -130,6 +141,10 @@ return [
         'unite_regime' => 'tr/min',
         'reinitialiser' => 'Réinitialiser la simulation',
         'origine' => 'Origine des données',
+        'temperature_exterieure' => 'Température extérieure',
+        'kilometrage_total' => 'Kilométrage total (km)',
+        'kilometrage_trajet' => 'Kilométrage trajet (km)',
+        'diagnostic_flux' => 'Diagnostic et flux',
     ],
     'parametres' => [
         'intro' => 'Inventaire visuel des réglages attendus pour Auto Cloud, le Launcher et Companion. Les contrôles sont affichés pour valider l’organisation ; chaque état indique ce qui reste à développer.',
