@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-21 — Orientation dynamique du widget Voiture (Cloud 0.6.0)
+- Le widget Voiture du Launcher et la visionneuse suivent la vitesse synthétique : vue arrière au-delà de 5 km/h, profil après 3 s sous 2 km/h ; en roulant, retour à la vue arrière 5 s après une rotation manuelle.
+- Un tap ou un clic fige l’orientation (badge « Figée », bouton Figer/Libérer dans la visionneuse), un nouveau tap la libère ; le double-tap garde le mode déplacement du Launcher. Les ouvrants restent prioritaires et l’angle est retrouvé à leur fermeture.
+- `pack.json` accepte `config.rearView` et `config.sideView` (facultatifs). Transitions image par image, instantanées si le mouvement réduit est demandé. Marche arrière non gérée.
+- Aide, spécification, `UI_REFERENCE.md` mises à jour. Noyau inchangé (1.38.0).
+
 ### CLD-20 — Synchronisation de la maquette Launcher (Cloud 0.5.0)
 - La copie Portal de la maquette Launcher reprend le `main` Automotive après LCH-17 (`473598a`) en gardant le widget Voiture et l’import du pack : heure du serveur, widgets Animation Pioneer et vu-mètre stéréo, lecteur audio local (howler.js 2.2.4, MIT, crédité dans « À propos »).
 - Nouvelle route `GET /cloud/api/v1/clock` (`cloud.acceder`) : heure du serveur dans le fuseau du portail, au format de la maquette Automotive.
