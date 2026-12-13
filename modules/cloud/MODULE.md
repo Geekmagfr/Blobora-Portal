@@ -1,6 +1,6 @@
 # Module Blobora Auto Cloud
 
-**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.4.1
+**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.5.0
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
 **Fonctions d’interface Launcher partagées :** [checklist fonctionnelle](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md) · [source UI](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/ui/)
 
@@ -45,3 +45,9 @@ Le Launcher propose un widget « Voiture » sans commandes intégrées, rotatif 
 - Le chemin web local n’exige aucune création de session utilisateur ; seul un état synthétique est diffusé au navigateur et aux onglets de même origine.
 - La console et le diagramme exposent les échanges de démonstration ; aucune donnée réelle n’est lue et aucune commande véhicule n’est envoyée.
 - Les connexions à une vraie application Android et à un autoradio sont futures et explicitement indisponibles dans cette version.
+
+## CLD-20 — Synchronisation de la maquette Launcher
+
+- Route `cloud.horloge` (`GET /cloud/api/v1/clock`, permission `cloud.acceder`, réponse privée sans cache) : heure du serveur dans le fuseau du portail, au format de l’`/api/clock` du serveur de la maquette Automotive. Elle ne lit aucune donnée personnelle ni véhicule.
+- La copie `public/assets/cloud/launcher-prototype/` embarque les widgets Animation Pioneer et vu-mètre stéréo et le lecteur audio (howler.js 2.2.4, MIT). Les fichiers audio choisis restent dans le navigateur.
+- Les clips Pioneer `.lkd` ne sont pas distribués (licence non déterminée) : `pioneer-oel-local.js` permet à chacun d’importer ses clips, conservés dans IndexedDB du navigateur et jamais envoyés au serveur.

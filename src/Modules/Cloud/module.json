@@ -1,6 +1,6 @@
 {
     "id": "cloud",
-    "version": "0.4.1",
+    "version": "0.5.0",
     "nom": "cloud.module.nom",
     "description": "cloud.module.description",
     "icone": "icone.svg",
@@ -15,5 +15,14 @@
         "depot": "https://github.com/Geekmagfr/Blobora-Portal",
         "documentation": "https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md",
         "signaler": "https://github.com/Geekmagfr/Blobora-Automotive/issues"
-    }
+    },
+    "composants": [
+        {
+            "nom": "howler.js",
+            "version": "2.2.4",
+            "licence": "MIT",
+            "url": "https://howlerjs.com",
+            "usage": "Lecteur audio de la maquette Launcher (fichiers choisis localement)"
+        }
+    ]
 }
