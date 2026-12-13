@@ -8,17 +8,28 @@
     const speed = root.querySelector('[data-local-speed]');
     const rpm = root.querySelector('[data-local-rpm]');
     const fuel = root.querySelector('[data-local-fuel]');
+    const temperature = root.querySelector('[data-local-temperature]');
+    const odometer = root.querySelector('[data-local-odometer]');
+    const trip = root.querySelector('[data-local-trip]');
     const consoleList = root.querySelector('[data-local-console]');
     const flow = root.querySelector('[data-inspector-panel="diagram"]');
     let revision = Number(localStorage.getItem('blobora.cloud.simulator.revision') || 0);
     const sessionId = 'web-local';
-    const state = { speedKph: 0, rpm: 0, fuelPercent: 75, origin: 'SIMULATED' };
+    const pack = window.BloboraCloudVehicleConfig?.getPack() || {};
+    const limits = window.BloboraCloudVehicleConfig?.getSimulationLimits(pack) || { speedKph: 220, rpm: 6000 };
+    if (speed instanceof HTMLInputElement) speed.max = String(limits.speedKph);
+    if (rpm instanceof HTMLInputElement) rpm.max = String(limits.rpm);
+    const vehicleConfig = { simulationLimits: limits, ...(['brand', 'make', 'marque', 'model', 'modele'].reduce((fields, key) => { if (typeof pack[key] === 'string') fields[key] = pack[key]; return fields; }, {})), ...(pack.vehicle && typeof pack.vehicle === 'object' ? { vehicle: pack.vehicle } : {}), ...(pack.rpmThresholds ? { rpmThresholds: pack.rpmThresholds } : {}) };
+    const state = { speedKph: 0, rpm: 800, fuelPercent: 75, exteriorTempC: 8, odometerKm: 0, tripKm: 0, vehiclePack: vehicleConfig, origin: 'SIMULATED' };
     try {
         const saved = JSON.parse(localStorage.getItem('blobora.cloud.simulator.snapshot') || 'null');
         if (saved?.type === 'blobora.simulator.snapshot.v1' && saved.protocolVersion === 1 && saved.state?.origin === 'SIMULATED') {
-            state.speedKph = Number(saved.state.speedKph) || 0;
-            state.rpm = Number(saved.state.rpm) || 0;
+            state.speedKph = Math.min(limits.speedKph, Math.max(0, Number(saved.state.speedKph) || 0));
+            state.rpm = Math.min(limits.rpm, Math.max(0, Number(saved.state.rpm) || 0));
             state.fuelPercent = Number(saved.state.fuelPercent) || 0;
+            state.exteriorTempC = Number.isFinite(saved.state.exteriorTempC) ? saved.state.exteriorTempC : 8;
+            state.odometerKm = Number.isFinite(saved.state.odometerKm) ? Math.max(0, saved.state.odometerKm) : 0;
+            state.tripKm = Number.isFinite(saved.state.tripKm) ? Math.max(0, saved.state.tripKm) : 0;
             revision = Math.max(revision, Number(saved.revision) || 0);
         }
     } catch { /* Une valeur locale invalide est ignorée. */ }
@@ -56,19 +67,25 @@
     const appliquer = packet => {
         if (!packet || packet.type !== 'blobora.simulator.snapshot.v1' || packet.protocolVersion !== 1 || packet.state?.origin !== 'SIMULATED') return;
         if (!Number.isFinite(packet.state.speedKph) || !Number.isFinite(packet.state.rpm) || !Number.isFinite(packet.state.fuelPercent)) return;
-        state.speedKph = packet.state.speedKph;
-        state.rpm = packet.state.rpm;
+        state.speedKph = Math.min(limits.speedKph, Math.max(0, packet.state.speedKph));
+        state.rpm = Math.min(limits.rpm, Math.max(0, packet.state.rpm));
         state.fuelPercent = packet.state.fuelPercent;
+        state.exteriorTempC = Number.isFinite(packet.state.exteriorTempC) ? packet.state.exteriorTempC : 8;
+        state.odometerKm = Number.isFinite(packet.state.odometerKm) ? Math.max(0, packet.state.odometerKm) : 0;
+        state.tripKm = Number.isFinite(packet.state.tripKm) ? Math.max(0, packet.state.tripKm) : 0;
         revision = Math.max(revision, Number(packet.revision) || 0);
         for (const [input, output, value] of [
             [speed, root.querySelector('[data-local-speed-output]'), state.speedKph],
             [rpm, root.querySelector('[data-local-rpm-output]'), state.rpm],
             [fuel, root.querySelector('[data-local-fuel-output]'), state.fuelPercent],
+            [temperature, root.querySelector('[data-local-temperature-output]'), state.exteriorTempC],
+            [odometer, null, state.odometerKm],
+            [trip, null, state.tripKm],
         ]) {
             if (input instanceof HTMLInputElement && document.activeElement !== input) input.value = String(value);
             if (output) output.textContent = String(value);
         }
-        frame?.contentWindow?.postMessage(packet, window.location.origin);
+        frame?.contentWindow?.postMessage({ ...packet, state: { ...packet.state, speedKph: state.speedKph, rpm: state.rpm, odometerKm: state.odometerKm, tripKm: state.tripKm, vehiclePack: packet.state.vehiclePack || vehicleConfig } }, window.location.origin);
         pulse();
     };
 
@@ -80,7 +97,7 @@
             protocolVersion: 1,
             sessionId,
             revision,
-            state: { ...state },
+            state: { ...state, vehiclePack: vehicleConfig },
         };
         localStorage.setItem('blobora.cloud.simulator.revision', String(revision));
         localStorage.setItem('blobora.cloud.simulator.snapshot', JSON.stringify(packet));
@@ -118,7 +135,7 @@
 
     const relier = (input, output, key) => {
         if (!(input instanceof HTMLInputElement)) return;
-        input.value = String(state[key]);
+        input.value = String(Math.min(Number(input.max), state[key]));
         if (output) output.textContent = input.value;
         input.addEventListener('input', () => {
             if (output) output.textContent = input.value;
@@ -128,6 +145,9 @@
     relier(speed, root.querySelector('[data-local-speed-output]'), 'speedKph');
     relier(rpm, root.querySelector('[data-local-rpm-output]'), 'rpm');
     relier(fuel, root.querySelector('[data-local-fuel-output]'), 'fuelPercent');
+    relier(temperature, root.querySelector('[data-local-temperature-output]'), 'exteriorTempC');
+    relier(odometer, null, 'odometerKm');
+    relier(trip, null, 'tripKm');
 
     root.querySelectorAll('[data-inspector-tab]').forEach(tab => {
         tab.addEventListener('click', () => {

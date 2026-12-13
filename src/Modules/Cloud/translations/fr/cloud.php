@@ -116,6 +116,7 @@ return [
     ],
     'parametres' => [
         'intro' => 'Inventaire visuel des réglages attendus pour Auto Cloud, le Launcher et Companion. Les contrôles sont affichés pour valider l’organisation ; chaque état indique ce qui reste à développer.',
+        'preferences_launcher' => 'Préférences Launcher', 'unites' => 'Unités', 'metrique' => 'Système métrique (km/h, °C)', 'imperial' => 'Système impérial (mph, °F)', 'langue' => 'Langue du Launcher', 'francais' => 'Français', 'anglais' => 'English', 'preferences_locales' => 'Ces choix sont enregistrés sur cet appareil et partagés avec le Launcher.' ,
         'accueil' => 'Accueil et bibliothèque d’applications',
         'disposition' => 'Disposition de l’accueil', 'disposition_detail' => 'Choix du véhicule au centre, des applications prioritaires ou d’une disposition compacte.',
         'lignes' => 'Nombre de lignes de la bibliothèque', 'lignes_detail' => 'Aperçu d’un réglage du nombre de rangées d’applications.',

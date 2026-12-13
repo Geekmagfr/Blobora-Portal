@@ -20,7 +20,7 @@
                 <span class="cloud-state cloud-state--demo">{{ t('cloud.ui.maquette') }}</span>
             </header>
             <div class="cloud-launcher-preview__screen">
-                <iframe data-workbench-frame src="/assets/cloud/launcher-prototype/index.html" title="{{ t('cloud.navigation.autoradio') }}" allow="fullscreen"></iframe>
+                <iframe data-workbench-frame data-launcher-frame src="{{ ressource('/assets/cloud/launcher-prototype/index.html') }}" title="{{ t('cloud.navigation.autoradio') }}" allow="fullscreen"></iframe>
             </div>
             <p class="cloud-panel-note">{{ t('cloud.workbench.preview_note') }}</p>
         </section>
@@ -28,5 +28,7 @@
     </div>
 </main>
 <link rel="stylesheet" href="{{ ressource('/assets/css/cloud/workbench.css') }}">
+<script src="{{ ressource('/assets/js/cloud/preferences.js') }}" defer></script>
+<script src="{{ ressource('/assets/js/cloud/launcher-frame-scale.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/workbench.js') }}" defer></script>
 {% endblock %}
