@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>Prototype Launcher — Blobora Automotive</title>
+  <link rel="stylesheet" href="pioneer-oel.css">
+  <link rel="stylesheet" href="stereo-vu-meter.css">
   <style>
     :root {
       color-scheme: dark;
@@ -154,14 +156,17 @@
     .dock-card { display: flex; align-items: center; min-width: 0; padding: 14px 18px; border-radius: 26px; }
     .time-card { display: block; align-content: center; font-size: clamp(1.8rem, 3vw, 3rem); font-variant-numeric: tabular-nums; font-weight: 650; }
     .time-card small { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; font-weight: 500; }
-    .media-card { gap: 14px; }
-    .media-cover { display: grid; place-items: center; width: 68px; height: 68px; flex: 0 0 68px; border-radius: 15px; background: linear-gradient(145deg, #ef54ad, #7a4dff); font-size: 1.8rem; }
-    .media-copy { min-width: 0; flex: 1; }
+    .media-card { gap: 12px; }
+    .media-cover { display: grid; place-items: center; width: 58px; height: 58px; flex: 0 0 58px; border: 0; border-radius: 15px; color: white; background: linear-gradient(145deg, #ef54ad, #7a4dff); font-size: 1.8rem; cursor: pointer; }
+    .media-cover:hover { filter: brightness(1.13); }
+    .media-copy { display: grid; align-content: center; gap: 3px; min-width: 0; flex: 1; }
     .media-copy strong { display: block; font-size: 1.08rem; }
-    .media-copy span { display: block; overflow: hidden; margin-top: 4px; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
-    .transport { display: flex; gap: 7px; }
-    .transport button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-    .transport .play { width: 54px; height: 54px; background: rgb(255 255 255 / 17%); font-size: 1.2rem; }
+    .media-copy span { display: block; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+    .media-progress { width: 100%; height: 4px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+    .media-times { display: flex; justify-content: space-between; color: var(--muted); font-size: .68rem; font-variant-numeric: tabular-nums; }
+    .transport { display: flex; align-items: center; gap: 2px; }
+    .transport button { width: 34px; height: 38px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+    .transport .play { width: 44px; height: 44px; background: rgb(255 255 255 / 17%); font-size: 1.1rem; }
     .quick-card { justify-content: space-around; gap: 8px; }
     .dock-action { display: grid; place-items: center; width: 60px; height: 60px; border: 0; border-radius: 18px; background: #fa931f; font-size: 1.35rem; cursor: pointer; }
     .dock-action:nth-child(2) { background: #9c4df1; }
@@ -202,7 +207,7 @@
     .compact .hero { padding: 16px; border-radius: 22px; }
     .compact .dock { grid-template-columns: minmax(115px, .7fr) minmax(180px, 1.4fr) minmax(150px, .8fr); gap: 7px; }
     .compact .dock-card { padding: 8px; border-radius: 18px; }
-    .compact .media-cover { width: 48px; height: 48px; flex-basis: 48px; }
+    .compact .media-cover { width: 44px; height: 44px; flex-basis: 44px; }
     .compact .dock-action { width: 42px; height: 42px; border-radius: 13px; }
     .compact .transport button { width: 32px; height: 36px; }
     .compact .transport .play { width: 42px; height: 42px; }
@@ -220,7 +225,7 @@
       .hero { padding: 16px; border-radius: 22px; }
       .dock { grid-template-columns: minmax(105px,.7fr) minmax(160px,1.3fr) minmax(125px,.8fr); gap: 7px; }
       .dock-card { padding: 8px; border-radius: 18px; }
-      .media-cover { width: 48px; height: 48px; flex-basis: 48px; }
+      .media-cover { width: 42px; height: 42px; flex-basis: 42px; }
       .dock-action { width: 42px; height: 42px; border-radius: 13px; }
       .transport button { width: 32px; height: 36px; }
       .transport .play { width: 42px; height: 42px; }
@@ -261,10 +266,10 @@
   <script src="/assets/js/cloud/vehicle-model.js" defer></script>
 </head>
 <body class="{{theme}} {{layout-class}}" data-layout="showcase">
-  <div class="system-bar" aria-label="État système simulé"><span>21:00</span><span>◉ Wi-Fi</span><span>▰ 82 %</span></div>
+  <div class="system-bar" aria-label="État système simulé"><time data-server-clock>--:--</time><span>◉ Wi-Fi</span><span>▰ 82 %</span></div>
   <div class="shell">
     <nav class="rail" aria-label="Navigation Launcher">
-      <div class="clock-mini">21:00</div><div class="wifi" aria-hidden="true">◉</div>
+      <time class="clock-mini" data-server-clock aria-label="Heure du serveur">--:--</time><div class="wifi" aria-hidden="true">◉</div>
       <button class="rail-button" aria-label="Musique" title="Musique">♫</button>
       <button class="rail-button active" aria-label="Bibliothèque d’applications" title="Bibliothèque" data-open="apps">▦</button>
       <button class="rail-button" aria-label="Photos" title="Photos">▣</button>
@@ -281,8 +286,22 @@
       </section>
 
       <section class="dock" aria-label="Widgets de l’accueil">
-        <div class="dock-card time-card"><time>21:00</time><small>Vendredi · mode nuit</small></div>
-        <div class="dock-card media-card"><div class="media-cover" aria-hidden="true">♫</div><div class="media-copy"><strong>Aucune lecture</strong><span>Touchez une source pour choisir</span></div><div class="transport" aria-label="Commandes média simulées"><button aria-label="Précédent">◀◀</button><button class="play" aria-label="Lecture">▶</button><button aria-label="Suivant">▶▶</button></div></div>
+        <div class="dock-card time-card"><time data-server-clock>--:--</time><small data-server-date>Synchronisation avec le serveur…</small></div>
+        <div class="dock-card media-card" role="group" aria-label="Lecteur audio">
+          <input type="file" accept="audio/*" multiple data-audio-files hidden>
+          <button type="button" class="media-cover" data-audio-pick aria-label="Ajouter des fichiers audio">♫</button>
+          <div class="media-copy">
+            <strong data-audio-title>Aucune lecture</strong>
+            <span data-audio-status aria-live="polite">Choisissez des fichiers audio pour commencer</span>
+            <input class="media-progress" type="range" min="0" max="1000" value="0" aria-label="Position de lecture" data-audio-progress disabled>
+            <div class="media-times"><time data-audio-current>0:00</time><span data-audio-count></span><time data-audio-duration>0:00</time></div>
+          </div>
+          <div class="transport" aria-label="Commandes du lecteur audio">
+            <button type="button" aria-label="Piste précédente" data-audio-previous>◀◀</button>
+            <button type="button" class="play" aria-label="Lecture" data-audio-toggle>▶</button>
+            <button type="button" aria-label="Piste suivante" data-audio-next>▶▶</button>
+          </div>
+        </div>
         <div class="dock-card quick-card" aria-label="Raccourcis"><button class="dock-action" aria-label="Radio">◉</button><button class="dock-action" aria-label="Égaliseur">☷</button><button class="dock-action" aria-label="Luminosité">☼</button><div class="tools-wrap"><button class="dock-action" type="button" aria-label="Outils" data-i18n-aria="tools" aria-haspopup="menu" aria-expanded="false" data-tools-toggle>🔧</button><div class="tools-menu" role="menu" aria-label="Outils du launcher" data-tools-menu hidden><button type="button" role="menuitem" data-open="layout"><span class="tools-menu-icon" aria-hidden="true">✎</span><span data-i18n="customize">Personnaliser</span></button><button type="button" role="menuitem" data-open="vehicle"><span class="tools-menu-icon" aria-hidden="true">🚘</span><span data-i18n="vehicle">Véhicule</span></button><button type="button" role="menuitem" data-open="diagnostic"><span class="tools-menu-icon" aria-hidden="true">▦</span><span data-i18n="diagnostics">Diagnostic</span></button><button type="button" role="menuitem" data-open="settings"><span class="tools-menu-icon" aria-hidden="true">⚙</span><span data-i18n="settings">Paramètres</span></button></div></div></div>
       </section>
     </main>
@@ -334,7 +353,40 @@
     <div class="dashboard-alert dashboard-alert--rpm" role="alert" aria-live="assertive" data-rpm-alert hidden><span class="dashboard-alert__icon" aria-hidden="true">⚠</span><span class="dashboard-alert__copy"><strong data-i18n="engineRisk">Risque casse moteur !</strong><small data-i18n="easeOff">Lâcher l’accélérateur</small></span></div>
   </div>
 
+  <script src="pioneer-oel-local.js"></script>
+  <script src="pioneer-oel.js"></script>
+  <script src="stereo-vu-meter.js"></script>
+  <script src="vendor/howler-2.2.4.min.js"></script>
   <script>
+    const serverClocks = document.querySelectorAll('[data-server-clock]');
+    const serverDate = document.querySelector('[data-server-date]');
+    let clockRefreshTimer = 0;
+
+    const refreshServerClock = async () => {
+      window.clearTimeout(clockRefreshTimer);
+      let nextRefreshMs = 5000;
+      try {
+        const response = await fetch('/cloud/api/v1/clock', { cache: 'no-store', headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error('Horloge serveur indisponible');
+        const clock = await response.json();
+        if (!/^\d{2}:\d{2}$/.test(clock.time) || typeof clock.date !== 'string' || !Number.isFinite(clock.nextRefreshMs)) {
+          throw new Error('Réponse horaire serveur invalide');
+        }
+        serverClocks.forEach(element => { element.textContent = clock.time; });
+        if (serverDate) serverDate.textContent = clock.date;
+        nextRefreshMs = Math.max(1000, Math.min(60000, clock.nextRefreshMs));
+      } catch {
+        serverClocks.forEach(element => { element.textContent = '--:--'; });
+        if (serverDate) serverDate.textContent = 'Horloge serveur indisponible';
+      } finally {
+        clockRefreshTimer = window.setTimeout(refreshServerClock, nextRefreshMs);
+      }
+    };
+    refreshServerClock();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshServerClock();
+    });
+
     const body = document.body;
     const backdrop = document.querySelector('.drawer-backdrop');
     const toolsMenu = document.querySelector('[data-tools-menu]');
@@ -434,8 +486,8 @@
     let pendingVehicleState = null;
     let vehicleUpdateFrame = 0;
     const dictionaries = {
-      fr: { driving: 'Poste de conduite', noVehicle: 'Aucun véhicule chargé', speed: 'Vitesse', rpm: 'Compte-tours', fuel: 'Carburant', temperature: 'Température extérieure', brandLogo: 'Touchez pour choisir le logo ; maintenez pour déplacer le widget', tools: 'Outils', customize: 'Personnaliser', vehicle: 'Véhicule', diagnostics: 'Diagnostic', settings: 'Paramètres', units: 'Unités', metric: 'Métrique · km/h · °C', imperial: 'Impérial · mph · °F', language: 'Langue', french: 'Français', english: 'English', iceRisk: 'Risque de verglas', iceDetail: 'Température extérieure ≤ 3 °C', iceDetailImperial: 'Température extérieure ≤ 37,4 °F', engineRisk: 'Risque casse moteur !', easeOff: 'Lâcher l’accélérateur', widgetPicker: 'Choisir un widget', widgetPickerIntro: 'Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.', widgetSpeed: 'Vitesse', widgetRpm: 'Compte-tours', widgetFuel: 'Carburant', widgetTemperature: 'Température extérieure', widgetBrand: 'Logo de marque', widgetVehicle: 'Marque / Modèle', widgetCar: 'Voiture', vehicleIdentity: 'Marque / Modèle', odometer: 'Kilométrage total', trip: 'Kilométrage trajet', widgetPlaced: 'Déjà affiché · déplacer ici', widgetAvailable: 'Ajouter dans cette zone', widgetLayout: 'Format de la grille', widgetLayoutLarge: 'Grand carré à gauche + 4 petites zones à droite', widgetLayoutEqual: '8 zones égales', gridTooltip: 'Choisissez le format de la grille de widget', gridSingle: 'Un seul widget sur toute la zone', gridTwoSquares: 'Deux grands carrés', gridLeftTwoRightFour: 'Deux rectangles empilés à gauche + quatre carrés à droite', gridFourRectangles: 'Quatre rectangles' },
-      en: { driving: 'Driving display', noVehicle: 'No vehicle loaded', speed: 'Speed', rpm: 'Tachometer', fuel: 'Fuel', temperature: 'Outside temperature', brandLogo: 'Tap to choose a logo; hold to move this widget', tools: 'Tools', customize: 'Customize', vehicle: 'Vehicle', diagnostics: 'Diagnostics', settings: 'Settings', units: 'Units', metric: 'Metric · km/h · °C', imperial: 'Imperial · mph · °F', language: 'Language', french: 'Français', english: 'English', iceRisk: 'Icy road risk', iceDetail: 'Outside temperature ≤ 3 °C', iceDetailImperial: 'Outside temperature ≤ 37.4 °F', engineRisk: 'Engine damage risk!', easeOff: 'Ease off the accelerator', widgetPicker: 'Choose a widget', widgetPickerIntro: 'Add a widget to this zone. You can add multiple copies across your desktops.', widgetSpeed: 'Speed', widgetRpm: 'Tachometer', widgetFuel: 'Fuel', widgetTemperature: 'Outside temperature', widgetBrand: 'Brand logo', widgetVehicle: 'Make / model', widgetCar: 'Car model', vehicleIdentity: 'Make / model', odometer: 'Total mileage', trip: 'Trip mileage', widgetPlaced: 'Already shown · move here', widgetAvailable: 'Add to this zone', widgetLayout: 'Grid format', widgetLayoutLarge: 'Large square on the left + 4 small zones on the right', widgetLayoutEqual: '8 equal zones', gridTooltip: 'Choose the widget grid format', gridSingle: 'One widget across the whole area', gridTwoSquares: 'Two large squares', gridLeftTwoRightFour: 'Two stacked rectangles on the left + four squares on the right', gridFourRectangles: 'Four rectangles' }
+      fr: { driving: 'Poste de conduite', noVehicle: 'Aucun véhicule chargé', speed: 'Vitesse', rpm: 'Compte-tours', fuel: 'Carburant', temperature: 'Température extérieure', brandLogo: 'Touchez pour choisir le logo ; maintenez pour déplacer le widget', tools: 'Outils', customize: 'Personnaliser', vehicle: 'Véhicule', diagnostics: 'Diagnostic', settings: 'Paramètres', units: 'Unités', metric: 'Métrique · km/h · °C', imperial: 'Impérial · mph · °F', language: 'Langue', french: 'Français', english: 'English', iceRisk: 'Risque de verglas', iceDetail: 'Température extérieure ≤ 3 °C', iceDetailImperial: 'Température extérieure ≤ 37,4 °F', engineRisk: 'Risque casse moteur !', easeOff: 'Lâcher l’accélérateur', widgetPicker: 'Choisir un widget', widgetPickerIntro: 'Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.', widgetSpeed: 'Vitesse', widgetRpm: 'Compte-tours', widgetFuel: 'Carburant', widgetTemperature: 'Température extérieure', widgetBrand: 'Logo de marque', widgetVehicle: 'Marque / Modèle', widgetCar: 'Voiture', vehicleIdentity: 'Marque / Modèle', odometer: 'Kilométrage total', trip: 'Kilométrage trajet', widgetPlaced: 'Déjà affiché · déplacer ici', widgetAvailable: 'Ajouter dans cette zone', widgetLayout: 'Format de la grille', widgetLayoutLarge: 'Grand carré à gauche + 4 petites zones à droite', widgetLayoutEqual: '8 zones égales', gridTooltip: 'Choisissez le format de la grille de widget', gridSingle: 'Un seul widget sur toute la zone', gridTwoSquares: 'Deux grands carrés', gridLeftTwoRightFour: 'Deux rectangles empilés à gauche + quatre carrés à droite', gridFourRectangles: 'Quatre rectangles', widgetPioneerOel: 'Animation Pioneer OEL', widgetVuMeter: 'Vu-mètre stéréo', oelChoose: 'Choisir' },
+      en: { driving: 'Driving display', noVehicle: 'No vehicle loaded', speed: 'Speed', rpm: 'Tachometer', fuel: 'Fuel', temperature: 'Outside temperature', brandLogo: 'Tap to choose a logo; hold to move this widget', tools: 'Tools', customize: 'Customize', vehicle: 'Vehicle', diagnostics: 'Diagnostics', settings: 'Settings', units: 'Units', metric: 'Metric · km/h · °C', imperial: 'Imperial · mph · °F', language: 'Language', french: 'Français', english: 'English', iceRisk: 'Icy road risk', iceDetail: 'Outside temperature ≤ 3 °C', iceDetailImperial: 'Outside temperature ≤ 37.4 °F', engineRisk: 'Engine damage risk!', easeOff: 'Ease off the accelerator', widgetPicker: 'Choose a widget', widgetPickerIntro: 'Add a widget to this zone. You can add multiple copies across your desktops.', widgetSpeed: 'Speed', widgetRpm: 'Tachometer', widgetFuel: 'Fuel', widgetTemperature: 'Outside temperature', widgetBrand: 'Brand logo', widgetVehicle: 'Make / model', widgetCar: 'Car model', vehicleIdentity: 'Make / model', odometer: 'Total mileage', trip: 'Trip mileage', widgetPlaced: 'Already shown · move here', widgetAvailable: 'Add to this zone', widgetLayout: 'Grid format', widgetLayoutLarge: 'Large square on the left + 4 small zones on the right', widgetLayoutEqual: '8 equal zones', gridTooltip: 'Choose the widget grid format', gridSingle: 'One widget across the whole area', gridTwoSquares: 'Two large squares', gridLeftTwoRightFour: 'Two stacked rectangles on the left + four squares on the right', gridFourRectangles: 'Four rectangles', widgetPioneerOel: 'Pioneer OEL animation', widgetVuMeter: 'Stereo VU meter', oelChoose: 'Choose' }
     };
     const readPreferences = () => { try { const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null'); return { unitSystem: saved?.unitSystem === 'imperial' ? 'imperial' : 'metric', language: saved?.language === 'en' ? 'en' : 'fr' }; } catch { return { ...defaultPreferences }; } };
     const formatNumber = value => new Intl.NumberFormat(preferences.language === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 0 }).format(value);
@@ -528,6 +580,8 @@
       const units = document.querySelector('[data-launcher-unit-system]'); if (units) units.value = preferences.unitSystem;
       const language = document.querySelector('[data-launcher-language]'); if (language) language.value = preferences.language;
       if (lastVehicleState) actualiserWidgets(lastVehicleState);
+      if (window.syncAudioLabels) window.syncAudioLabels();
+      window.BloboraVuMeter?.relabel();
     };
     const queueActualisationWidgets = state => {
       pendingVehicleState = state;
@@ -545,6 +599,120 @@
     document.querySelector('[data-launcher-language]')?.addEventListener('change', savePreferences);
     window.addEventListener('storage', event => { if (event.key === preferenceKey) { preferences = readPreferences(); localise(); } });
     preferences = readPreferences();
+
+    const audioInput = document.querySelector('[data-audio-files]');
+    const audioTitle = document.querySelector('[data-audio-title]');
+    const audioStatus = document.querySelector('[data-audio-status]');
+    const audioProgress = document.querySelector('[data-audio-progress]');
+    const audioCurrent = document.querySelector('[data-audio-current]');
+    const audioDuration = document.querySelector('[data-audio-duration]');
+    const audioCount = document.querySelector('[data-audio-count]');
+    const audioToggle = document.querySelector('[data-audio-toggle]');
+    const audioLabels = {
+      fr: { empty: 'Aucune lecture', choose: 'Choisissez des fichiers audio pour commencer', ready: count => `${count} piste${count > 1 ? 's' : ''} dans la liste`, playing: 'Lecture en cours', paused: 'En pause', error: 'Ce fichier ne peut pas être lu dans le navigateur.', play: 'Lecture', pause: 'Mettre en pause', previous: 'Piste précédente', next: 'Piste suivante', pick: 'Ajouter des fichiers audio' },
+      en: { empty: 'Nothing playing', choose: 'Choose audio files to get started', ready: count => `${count} track${count > 1 ? 's' : ''} in playlist`, playing: 'Playing', paused: 'Paused', error: 'This file cannot be played in the browser.', play: 'Play', pause: 'Pause', previous: 'Previous track', next: 'Next track', pick: 'Add audio files' }
+    };
+    const audioQueue = [];
+    let audioIndex = -1;
+    let activeHowl = null;
+    window.BloboraVuMeter?.setSourceProvider(() => activeHowl);
+    let audioStatusKey = 'choose';
+    let progressFrame = 0;
+    const audioWords = () => audioLabels[preferences.language === 'en' ? 'en' : 'fr'];
+    const formatAudioTime = seconds => {
+      const value = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+      return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
+    };
+    const syncAudioLabels = () => {
+      const words = audioWords();
+      if (audioIndex < 0) audioTitle.textContent = words.empty;
+      audioStatus.textContent = audioStatusKey === 'ready' ? words.ready(audioQueue.length) : words[audioStatusKey];
+      audioToggle.setAttribute('aria-label', activeHowl?.playing() ? words.pause : words.play);
+      audioToggle.textContent = activeHowl?.playing() ? 'Ⅱ' : '▶';
+      document.querySelector('[data-audio-previous]').setAttribute('aria-label', words.previous);
+      document.querySelector('[data-audio-next]').setAttribute('aria-label', words.next);
+      document.querySelector('[data-audio-pick]').setAttribute('aria-label', words.pick);
+    };
+    window.syncAudioLabels = syncAudioLabels;
+    const setAudioStatus = key => { audioStatusKey = key; syncAudioLabels(); };
+    const updateAudioProgress = () => {
+      if (!activeHowl) return;
+      const duration = activeHowl.duration();
+      const position = Number(activeHowl.seek()) || 0;
+      audioProgress.disabled = !Number.isFinite(duration) || duration <= 0;
+      audioProgress.value = audioProgress.disabled ? '0' : String(Math.round(position / duration * 1000));
+      audioCurrent.textContent = formatAudioTime(position);
+      audioDuration.textContent = formatAudioTime(duration);
+      if (activeHowl.playing()) progressFrame = requestAnimationFrame(updateAudioProgress);
+    };
+    const loadAudioTrack = (index, autoplay = false) => {
+      if (!audioQueue.length) return;
+      cancelAnimationFrame(progressFrame);
+      activeHowl?.unload();
+      audioIndex = (index + audioQueue.length) % audioQueue.length;
+      const track = audioQueue[audioIndex];
+      audioTitle.textContent = track.name;
+      audioCount.textContent = `${audioIndex + 1} / ${audioQueue.length}`;
+      audioCurrent.textContent = '0:00';
+      audioDuration.textContent = '0:00';
+      audioProgress.value = '0';
+      audioProgress.disabled = true;
+      setAudioStatus('ready');
+      const howl = new Howl({
+        src: [track.url], format: track.format ? [track.format] : undefined, html5: true,
+        onload: () => {
+          if (activeHowl !== howl) return;
+          updateAudioProgress();
+        },
+        onplay: () => { if (activeHowl === howl) { setAudioStatus('playing'); updateAudioProgress(); } },
+        onpause: () => { if (activeHowl === howl) { cancelAnimationFrame(progressFrame); setAudioStatus('paused'); updateAudioProgress(); } },
+        onend: () => { if (activeHowl === howl) loadAudioTrack(audioIndex + 1, true); },
+        onloaderror: () => { if (activeHowl === howl) { setAudioStatus('error'); audioProgress.disabled = true; } },
+        onplayerror: () => { if (activeHowl === howl) setAudioStatus('error'); }
+      });
+      activeHowl = howl;
+      if (autoplay) howl.play();
+      syncAudioLabels();
+    };
+    document.querySelector('[data-audio-pick]').addEventListener('click', () => audioInput.click());
+    audioInput.addEventListener('change', () => {
+      const files = Array.from(audioInput.files || []).filter(file => file.type.startsWith('audio/') || /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|webm)$/i.test(file.name));
+      if (!files.length) { setAudioStatus('error'); audioInput.value = ''; return; }
+      const formatsByMime = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/flac': 'flac', 'audio/ogg': 'ogg', 'audio/opus': 'opus', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/webm': 'webm' };
+      files.forEach(file => {
+        const format = file.name.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase() || formatsByMime[file.type] || '';
+        audioQueue.push({ name: file.name.replace(/\.[^.]+$/, ''), format, url: URL.createObjectURL(file) });
+      });
+      if (audioIndex < 0) loadAudioTrack(0);
+      else { audioCount.textContent = `${audioIndex + 1} / ${audioQueue.length}`; if (!activeHowl?.playing()) setAudioStatus('ready'); }
+      audioInput.value = '';
+    });
+    audioToggle.addEventListener('click', () => {
+      if (!audioQueue.length) { audioInput.click(); return; }
+      if (!activeHowl) { loadAudioTrack(audioIndex < 0 ? 0 : audioIndex, true); return; }
+      if (activeHowl.playing()) activeHowl.pause(); else activeHowl.play();
+    });
+    document.querySelector('[data-audio-previous]').addEventListener('click', () => {
+      if (!audioQueue.length) { audioInput.click(); return; }
+      if (activeHowl && Number(activeHowl.seek()) > 3) { activeHowl.seek(0); updateAudioProgress(); return; }
+      loadAudioTrack(audioIndex - 1, true);
+    });
+    document.querySelector('[data-audio-next]').addEventListener('click', () => {
+      if (!audioQueue.length) { audioInput.click(); return; }
+      loadAudioTrack(audioIndex + 1, true);
+    });
+    audioProgress.addEventListener('input', () => {
+      if (!activeHowl || audioProgress.disabled) return;
+      activeHowl.seek(Number(audioProgress.value) / 1000 * activeHowl.duration());
+      audioCurrent.textContent = formatAudioTime(Number(activeHowl.seek()) || 0);
+    });
+    window.addEventListener('beforeunload', () => {
+      cancelAnimationFrame(progressFrame);
+      activeHowl?.unload();
+      audioQueue.forEach(track => URL.revokeObjectURL(track.url));
+    });
+    syncAudioLabels();
+
     const packetType = 'blobora.simulator.snapshot.v1';
     const afficheValeur = (selector, value, suffix = '') => {
       document.querySelectorAll(selector).forEach(output => { output.textContent = value == null ? '—' : `${value}${suffix}`; });
@@ -659,8 +827,8 @@
       const layoutMenu = document.querySelector('[data-dashboard-layout-menu]');
       const widgetPicker = document.querySelector('[data-widget-picker]');
       const widgetOptions = document.querySelector('[data-widget-options]');
-      const widgetNames = { speed: 'widgetSpeed', rpm: 'widgetRpm', fuel: 'widgetFuel', temperature: 'widgetTemperature', brand: 'widgetBrand', vehicle: 'widgetVehicle', carModel: 'widgetCar', odometer: 'odometer', trip: 'trip' };
-      const defaultPlacements = { speed: 'large', rpm: 'small-1', fuel: 'small-2', temperature: 'small-3' };
+      const widgetNames = { speed: 'widgetSpeed', rpm: 'widgetRpm', fuel: 'widgetFuel', oel: 'widgetPioneerOel', vumeter: 'widgetVuMeter', temperature: 'widgetTemperature', brand: 'widgetBrand', vehicle: 'widgetVehicle', carModel: 'widgetCar', odometer: 'odometer', trip: 'trip' };
+      const defaultPlacements = { speed: 'large', rpm: 'small-1', fuel: 'small-2', temperature: 'small-3', oel: 'small-4' };
       const prototypes = {};
       dashboard.innerHTML = '';
       const prototypeMarkup = {
@@ -672,7 +840,9 @@
         trip: '<div class="vehicle-widget" data-widget-type="trip" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-trip-reading>—</output><span data-i18n="trip">Kilométrage trajet</span></div>',
         brand: '<div class="vehicle-widget" data-widget-type="brand" tabindex="0" aria-roledescription="widget déplaçable"><button class="vehicle-brand-zone" type="button" data-brand-zone aria-label="Choisir ou modifier le logo de marque" data-i18n-aria="brandLogo"><img data-brand-image alt="Logo de marque" hidden></button></div>',
         vehicle: '<div class="vehicle-widget" data-widget-type="vehicle" tabindex="0" aria-roledescription="widget déplaçable"><output class="vehicle-identity-value" data-vehicle-brand-model data-i18n="vehicleIdentity">Marque / Modèle</output></div>',
-        carModel: '<div class="vehicle-widget vehicle-widget--car" data-widget-type="carModel" tabindex="0" aria-label="Widget voiture. Faites glisser pour tourner. Double-cliquez ou double-tapez pour déplacer."><blobora-vehicle-model data-car-widget-model></blobora-vehicle-model></div>'
+        carModel: '<div class="vehicle-widget vehicle-widget--car" data-widget-type="carModel" tabindex="0" aria-label="Widget voiture. Faites glisser pour tourner. Double-cliquez ou double-tapez pour déplacer."><blobora-vehicle-model data-car-widget-model></blobora-vehicle-model></div>',
+        oel: '<div class="vehicle-widget vehicle-widget--oel" data-widget-type="oel" tabindex="0" aria-roledescription="widget déplaçable"><canvas class="pioneer-oel-canvas" width="256" height="64" role="img" aria-label="Animation Pioneer OEL" data-pioneer-oel></canvas><button type="button" class="pioneer-oel-picker-button" data-pioneer-oel-picker aria-label="Choisir une animation Pioneer OEL"><span aria-hidden="true">▦</span><span class="pioneer-oel-picker-label" data-i18n="oelChoose">Choisir</span></button></div>',
+        vumeter: '<div class="vehicle-widget vehicle-widget--vu" data-widget-type="vumeter" tabindex="0" role="button" aria-roledescription="widget déplaçable" aria-label="Vu-mètre stéréo"><canvas class="stereo-vu-canvas" width="400" height="100" aria-hidden="true" data-stereo-vu-meter></canvas></div>'
       };
       Object.entries(prototypeMarkup).forEach(([type, markup]) => { const template = document.createElement('template'); template.innerHTML = markup; prototypes[type] = template.content.firstElementChild; });
       dashboard.addEventListener('contextmenu', event => { if (event.target.closest('.vehicle-widget, .dashboard-zone')) event.preventDefault(); });
@@ -698,7 +868,7 @@
         } catch { return { layout: 'left-large', activePage: 0, pages: [{ layout: 'left-large', widgets: migrateLegacy(null) }] }; }
       };
       let layoutState = readState();
-      for (const [type, id] of [['vehicle', 'vehicle-identity-default'], ['odometer', 'odometer-total-default'], ['trip', 'trip-distance-default']]) {
+      for (const [type, id] of [['oel', 'pioneer-oel-default'], ['vumeter', 'stereo-vu-meter-default'], ['vehicle', 'vehicle-identity-default'], ['odometer', 'odometer-total-default'], ['trip', 'trip-distance-default']]) {
         if (layoutState.pages.some(page => page.widgets.some(widget => widget.type === type))) continue;
         let pageIndex = layoutState.pages.findIndex(page => zoneNamesFor(page.layout).some(zone => !page.widgets.some(widget => widget.zone === zone)));
         if (pageIndex < 0) { layoutState.pages.push({ layout: layoutState.layout, widgets: [] }); pageIndex = layoutState.pages.length - 1; }
@@ -750,6 +920,8 @@
       };
       const render = () => {
         const dictionary = dictionaries[preferences.language];
+        window.BloboraPioneerOel?.disconnectWithin(dashboard);
+        window.BloboraVuMeter?.disconnectWithin(dashboard);
         dashboard.replaceChildren();
         layoutState.pages.forEach((pageState, pageIndex) => {
           const page = document.createElement('section'); page.className = 'dashboard-page'; page.dataset.pageIndex = String(pageIndex); page.dataset.zoneLayout = pageState.layout;
@@ -775,6 +947,8 @@
           });
           dashboard.append(page);
         });
+        window.BloboraPioneerOel?.connectWithin(dashboard);
+        window.BloboraVuMeter?.connectWithin(dashboard);
         dashboard.scrollTo({ left: layoutState.activePage * dashboard.clientWidth });
         renderPagesNav(); renderWidgetOptions(); renderLayoutMenu();
         if (lastVehicleState) actualiserWidgets(lastVehicleState);
@@ -897,7 +1071,7 @@
         event.preventDefault(); event.stopPropagation(); suppressCarClickUntil = Date.now() + 500; toggleCarWidgetMoveMode(car);
       });
       dashboard.addEventListener('pointerdown', event => {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || event.target.closest('[data-pioneer-oel-picker]')) return;
         const widget = event.target.closest('.vehicle-widget[data-widget-id]'); const zone = event.target.closest('.dashboard-zone[data-zone]');
         if (widget?.classList.contains('vehicle-widget--car') && !widget.classList.contains('is-widget-move-mode')) {
           pressOrigin = { x: event.clientX, y: event.clientY }; pressWidget = widget; pressZone = null; pressPointerType = event.pointerType || 'mouse'; pressPointerId = event.pointerId;
