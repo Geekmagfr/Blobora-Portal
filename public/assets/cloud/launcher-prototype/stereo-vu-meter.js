@@ -50,6 +50,8 @@
 
   /* ---- Shared audio tap on the dock player (Howler html5 audio elements) ---- */
   let context = null, sourceProvider = () => null, mode = 'inactive';
+  // CLD-25 (ajout Portal) : signal de démo de la galerie des widgets, sans micro ni lecteur audio.
+  let demoLevels = null;
   const taps = new WeakMap();
   const meters = new Map();
 
@@ -81,6 +83,7 @@
   }
 
   function measure() {
+    if (demoLevels) return demoLevels;
     const element = mediaElement();
     if (!element || element.paused) return null;
     const tap = tapFor(element);
@@ -101,6 +104,7 @@
   /** Touch on the widget: activate (stereo), stop stereo (mono), or ask stereo again, as on Android. */
   async function toggle() {
     if (mode === 'stereo') { setMode('mono'); return; }
+    if (demoLevels) { setMode('stereo'); return; }
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) { setMode('unavailable'); return; }
     try {
@@ -274,6 +278,12 @@
     setSourceProvider(provider) { sourceProvider = typeof provider === 'function' ? provider : () => null; },
     connectWithin(root) { root.querySelectorAll('[data-stereo-vu-meter]').forEach(canvas => { if (!meters.has(canvas)) meters.set(canvas, new StereoVuMeter(canvas)); }); },
     disconnectWithin(root) { for (const [canvas, meter] of meters) { if (root.contains(canvas)) { meter.destroy(); meters.delete(canvas); } } },
-    relabel() { for (const meter of meters.values()) meter.describe(); }
+    relabel() { for (const meter of meters.values()) meter.describe(); },
+    /** Niveaux fictifs [{rms, peak}, {rms, peak}] en dBFS (mode vitrine) ; null rend la mesure réelle. */
+    setDemoLevels(levels) {
+      const valide = Array.isArray(levels) && levels.length === 2 && levels.every(level => Number.isFinite(level?.rms) && Number.isFinite(level?.peak));
+      demoLevels = valide ? levels.map(level => ({ rms: Math.max(-96, Math.min(0, level.rms)), peak: Math.max(-96, Math.min(0, level.peak)) })) : null;
+      if (demoLevels && mode === 'inactive') setMode('stereo');
+    }
   };
 })();

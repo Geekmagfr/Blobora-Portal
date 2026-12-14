@@ -302,6 +302,13 @@
       }
       if (galleryDialog?.open && activePlayer) openGallery(activePlayer);
     },
+    /** CLD-25 (ajout Portal) : clip suivant à chaque nouveau pas de démo (mode vitrine). */
+    demoStep(step) {
+      for (const player of players.values()) {
+        if (player.demoStep === undefined) { player.demoStep = step; continue; }
+        if (step !== player.demoStep) { player.demoStep = step; player.advanceClip(); }
+      }
+    },
     disconnectWithin(root) { for (const [canvas, player] of players) { if (root.contains(canvas)) { player.destroy(); players.delete(canvas); } } }
   };
 })();
