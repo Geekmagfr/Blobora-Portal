@@ -274,8 +274,10 @@ class BloboraVehicleModel extends HTMLElement {
     };
     const homeView = viewIndex(c.homeView) ?? 0;
     // À défaut de déclaration dans le pack : profil = homeView, arrière = un quart de tour plus loin.
-    const sideView = viewIndex(c.sideView) ?? homeView;
-    const rearView = viewIndex(c.rearView) ?? (homeView + Math.round(frames / 4)) % frames;
+    // Par défaut, homeView est un trois-quarts avant : le profil est un sixième de tour plus loin,
+    // l'arrière un quart de tour après le profil (images 16 et 28 sur 48 pour un accueil en 8).
+    const sideView = viewIndex(c.sideView) ?? (homeView + Math.round(frames / 6)) % frames;
+    const rearView = viewIndex(c.rearView) ?? (sideView + Math.round(frames / 4)) % frames;
     this.stopCockpitTransition();
     this.cockpit.replaceChildren();
     this.cockpit.dataset.ready = '';

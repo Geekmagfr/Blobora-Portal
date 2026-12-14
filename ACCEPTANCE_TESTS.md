@@ -797,6 +797,6 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-21.2 | En roulant, une rotation manuelle revient seule à la vue arrière 5 s après le relâchement | LOCAL |
 | CLD-21.3 | Un tap ou un clic sans glissement fige l’angle courant, signalé par un pictogramme ; un nouveau tap rend le comportement automatique ; un glissement reste une rotation ; le double-tap garde le mode déplacement | LOCAL |
 | CLD-21.4 | Un ouvrant ouvert reste prioritaire sur l’orientation automatique et sur le figeage ; à la fermeture, le widget reprend le comportement applicable | LOCAL |
-| CLD-21.5 | `rearView` et `sideView` facultatifs dans `pack.json`, ramenés dans `[0, frames)` ; à défaut, profil = `homeView` et arrière = un quart de tour plus loin ; documentés dans la spécification | DOC |
+| CLD-21.5 | `rearView` et `sideView` facultatifs dans `pack.json`, ramenés dans `[0, frames)` ; à défaut, profil = `homeView` + un sixième de tour et arrière = profil + un quart de tour (16 et 28 pour les packs à 48 images, accueil en 8), vérifié avec le pack Peugeot 307 ; documentés dans la spécification | DOC |
 | CLD-21.6 | Les transitions passent image par image par le plus court chemin et sont instantanées si `prefers-reduced-motion` est actif | LOCAL |
 | CLD-21.7 | Article d’aide et version du module Cloud (0.6.0) mis à jour ; marche arrière signalée comme non gérée | DOC |
