@@ -70,7 +70,7 @@ final class GalerieWidgetsTest extends TestCase
             }
         }
         foreach (array_keys(GalerieWidgets::categories()) as $categorie) {
-            self::assertArrayHasKey('categorie_'.$categorie, $galerie);
+            self::assertArrayHasKey($categorie, $galerie['categories']);
         }
         self::assertFileExists(self::RACINE.'/public/assets/cloud/vitrine/logo-neutre.svg');
     }

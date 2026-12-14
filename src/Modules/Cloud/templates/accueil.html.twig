@@ -72,8 +72,8 @@
             </header>
             <p class="cloud-panel-note">{{ t('cloud.galerie.intro') }}</p>
             <div class="cloud-widget-gallery__filters" role="group" aria-label="{{ t('cloud.galerie.filtres') }}">
-                <button type="button" data-gallery-filter="all" aria-pressed="true">{{ t('cloud.galerie.categorie_all') }} ({{ galerie_widgets|length }})</button>
-                {% for categorie, nombre in galerie_categories %}<button type="button" data-gallery-filter="{{ categorie }}" aria-pressed="false">{{ t('cloud.galerie.categorie_' ~ categorie) }} ({{ nombre }})</button>{% endfor %}
+                <button type="button" data-gallery-filter="all" aria-pressed="true">{{ t('cloud.galerie.categories.all') }} ({{ galerie_widgets|length }})</button>
+                {% for categorie, nombre in galerie_categories %}<button type="button" data-gallery-filter="{{ categorie }}" aria-pressed="false">{{ t('cloud.galerie.categories.' ~ categorie) }} ({{ nombre }})</button>{% endfor %}
             </div>
             <ul class="cloud-widget-gallery__grid" role="list">
                 {% for widget in galerie_widgets %}
