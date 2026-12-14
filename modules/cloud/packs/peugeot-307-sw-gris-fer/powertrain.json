@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "peugeot-307-1-6-hdi-110-be4r-5l",
+  "label": "Peugeot 307 1.6 HDi 110 — BVM5 BE4R/5L",
+  "provenance": "documented",
+  "sources": [
+    "RTA ETAI B707.5 — Peugeot 307 phase II Diesel 1.6 16V HDi 90/110 ch (ISBN 978-2-7268-7075-4)",
+    "Documentation d'atelier PSA",
+    "Combiné d'instruments 307 relevé sur image le 14/12/2026"
+  ],
+  "appliesTo": {
+    "phases": [1, 2],
+    "engineCodes": ["DV6TED4"],
+    "note": "Code moteur et monte pneumatique à confirmer sur l'exemplaire"
+  },
+  "engine": {
+    "fuel": "diesel",
+    "displacementCc": 1560,
+    "maxPower": { "kw": 80, "rpm": 4000 },
+    "maxTorque": { "nm": 240, "overboostNm": 260, "rpm": 1750 },
+    "idleRpm": 800,
+    "cutoffRpm": 4800
+  },
+  "transmission": {
+    "type": "manual",
+    "code": "BE4R/5L",
+    "finalDrive": { "teeth": [19, 72] },
+    "gears": [
+      { "gear": 1, "teeth": [11, 38], "kphPer1000Rpm": 8.85 },
+      { "gear": 2, "teeth": [23, 43], "kphPer1000Rpm": 16.35 },
+      { "gear": 3, "teeth": [27, 31], "kphPer1000Rpm": 26.62 },
+      { "gear": 4, "teeth": [45, 37], "kphPer1000Rpm": 37.18 },
+      { "gear": 5, "teeth": [47, 31], "kphPer1000Rpm": 46.35 }
+    ],
+    "reverse": { "available": true, "kphPer1000Rpm": null },
+    "neutral": true
+  },
+  "tyres": { "size": "205/55 R16", "rollingCircumferenceMm": 1930 },
+  "performance": { "vmaxKph": 188 },
+  "instruments": {
+    "provenance": "documented",
+    "speedometerMaxKph": 220,
+    "tachometerMaxRpm": 6000,
+    "tachometerRedZoneFromRpm": 5400
+  },
+  "simulation": {
+    "provenance": "estimated",
+    "autoShift": { "upshiftMinRpm": 1600, "downshiftBelowRpm": 1400 },
+    "reverseMaxKph": 25,
+    "rpmThresholds": { "greenFrom": 1000, "yellowFrom": 3000, "orangeFrom": 4000, "redFrom": 4500, "criticalFrom": 4800 }
+  }
+}

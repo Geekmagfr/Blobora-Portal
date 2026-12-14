@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-24 — Simulateur lié vitesse, régime et rapport (spécification)
+
+- Spécification du mode lié (rapport automatique ou imposé, régime calculé, ralenti, patinage, coupure), du mode libre, du sélecteur R · N · 1 … n avec surbrillance du rapport engagé et des valeurs par défaut sans pack (6 rapports synthétiques, 220 km/h, 6 000 tr/min).
+- Le pack ZIP format 1 accepte `vehicle.json` et `powertrain.json` ; fichiers de référence de la Peugeot 307 1.6 HDi 110 (boîte BE4R/5L, combiné 220 km/h / 6 000 tr/min) dans `modules/cloud/packs/peugeot-307-sw-gris-fer/`. Documentation seule ; aucun code modifié.
+
 ### CLD-23 — Sélecteur de widgets dans la maquette de référence (Cloud 0.8.0)
 - Le sélecteur de widgets du Mode Autoradio reprend LCH-21 : grande fenêtre (96 % de l’écran), catégories filtrantes avec compteurs et dernier filtre mémorisé, tuiles de même largeur sur plusieurs colonnes, vignettes ; la mention répétée « Ajouter un widget » disparaît, « Déjà sur ce bureau » signale un widget présent. Le widget Voiture est rangé dans Identité.
 - Dernière reprise Automotive → Portal (ADR 0058), par fusion à trois voies qui conserve les ajouts Portal. Aide, `UI_REFERENCE.md` mis à jour. Noyau inchangé.

@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "peugeot-307-sw-phase-1-1-6-hdi-110",
+  "provenance": "documented",
+  "brand": "Peugeot",
+  "model": "307 SW",
+  "phase": 1,
+  "year": 2004,
+  "body": "break",
+  "engine": { "label": "1.6 HDi 110", "codes": ["DV6TED4"], "codesConfirmed": false, "fuel": "diesel", "particleFilter": null },
+  "transmission": { "label": "BVM5", "code": "BE4R/5L" },
+  "electronics": {
+    "architecture": "AEE2001",
+    "multiplexing": ["VAN", "CAN"],
+    "engineEcu": "Bosch EDC16C34",
+    "note": "Hypothèse documentaire ; à confirmer sur l'exemplaire (autoradio RD3/RD4, BSI)"
+  },
+  "sources": [
+    "https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/vehicles/peugeot-307-1-6-hdi-fiche-technique.md",
+    "https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/vehicles/peugeot-307-2004-aee2001.md"
+  ]
+}

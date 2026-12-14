@@ -77,3 +77,95 @@ Toutes les pages Auto Cloud utilisent un défilement vertical quand leur contenu
 La page **Interface de l’autoradio** présente les actions d’ouverture dans un nouvel onglet et en plein écran. Le bouton de fermeture par croix n’apparaît que pendant le plein écran web. Les actions de synchronisation vers la voiture et d’export local sont présentes comme objectifs ergonomiques, mais désactivées et étiquetées Non implémenté.
 
 La page **Paramètres Cloud** inventorie les choix d’accueil, bibliothèque, widgets, affichage, thème (manuel clair/sombre ou automatique), horaires solaires/GPS, phares, apparence, marque/pack, données véhicule, entretien, export et synchronisation Companion. Chaque option indique Maquette, Non implémenté ou À préciser. Ce catalogue est un aperçu d’ergonomie ; il ne signifie ni sauvegarde, ni transfert de fichiers, ni intégration véhicule.
+
+## CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet
+
+**État : spécification, en attente de validation d'Eric avant toute implémentation.** Données de référence : [fiche technique Peugeot 307 1.6 HDi](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/vehicles/peugeot-307-1-6-hdi-fiche-technique.md) (Automotive).
+
+### Objectif
+
+Le simulateur relie vitesse, régime et rapport engagé comme sur une voiture à boîte manuelle, embrayage engagé. Quand un pack voiture contenant des données techniques est importé, le simulateur et la maquette Launcher s'y adaptent : nombre de rapports, course des curseurs, graduations des cadrans, seuils du compte-tours.
+
+### Périmètre
+
+- Poste de travail (simulation locale) et page Contrôle de la session en ligne (CLD-04) utilisent **un seul module JavaScript pur** `public/assets/js/cloud/transmission.js`, sans DOM ni réseau, testable seul.
+- Le modèle est **statique** : il calcule le régime à partir de la vitesse et du rapport. Il ne simule ni accélération, ni couple, ni masse, ni aérodynamique ; aucune donnée de ce type n'existe dans le pack.
+- Le simulateur Python d'Automotive (SIM-09/10) n'est pas modifié. Les règles ci-dessous lui restent compatibles (même formule, même notion de développement).
+
+### Valeurs par défaut sans pack
+
+Sans pack ou sans `powertrain.json` valide, le simulateur utilise un profil **synthétique**, signalé comme tel :
+
+| Paramètre | Valeur |
+|---|---|
+| Rapports | R, N, 1 à 6 |
+| Développements (km/h à 1 000 tr/min) | 8,5 · 15,5 · 24,5 · 33 · 41 · 49 |
+| Marche arrière | développement inconnu |
+| Ralenti / coupure | 800 / 5 800 tr/min |
+| Compteur / compte-tours | **220 km/h** / 6 000 tr/min (décision d'Eric du 14/12/2026 : graduation courante, réaliste) |
+| Passage automatique | montée dès 1 800 tr/min sur le rapport supérieur, descente sous 1 500 tr/min |
+| Couleurs du compte-tours | seuils actuels de la maquette (800 / 3 000 / 4 000 / 5 000 / 5 200) |
+
+### Modes
+
+- **Lié** (par défaut) : la vitesse pilote ; le régime est calculé ; le rapport est choisi automatiquement (**Auto**) ou imposé par l'utilisateur (**Manuel**).
+- **Libre** : comportement actuel, curseurs vitesse et régime indépendants, pour injecter des valeurs incohérentes ; le rapport choisi est transmis tel quel sans effet sur les autres valeurs.
+
+Le mode et l'état Auto/Manuel sont visibles en permanence et annoncés aux lecteurs d'écran.
+
+### Règles du mode lié
+
+Notations : `d(g)` développement du rapport `g` en km/h à 1 000 tr/min ; `régime(g) = vitesse × 1000 / d(g)`.
+
+1. **Arrêt** : vitesse 0 → point mort, régime = ralenti.
+2. **Démarrage** : `0 < vitesse < ralenti × d(1) / 1000` (≈ 7 km/h pour la 307) → 1re, régime = ralenti, état « embrayage patiné ».
+3. **Auto** : le rapport candidat est le plus haut rapport `g` tel que `régime(g) ≥ montée` ; **si aucun rapport ne remplit la condition, le candidat est la 1re** (pour la 307, entre ≈ 7 et ≈ 14 km/h, où la 1re tourne sous 1 600 tr/min). Depuis le point mort (départ ou retour de la règle 1 ou 2), le rapport engagé est directement le candidat. Ensuite, on monte dès qu'un candidat plus haut existe ; on ne descend que si le régime du rapport courant passe sous `descente`, vers le candidat (donc au plus bas la 1re). Cet écart évite les oscillations quand on fait glisser le curseur.
+4. **Manuel** : un clic sur un rapport le fixe ; un bouton « Auto » rend la main.
+   - régime calculé inférieur au ralenti → régime = ralenti, état « embrayage » (pas de calage simulé) ;
+   - régime calculé supérieur à la coupure → la vitesse est plafonnée à `coupure × d(g) / 1000`, état « coupure d'injection ».
+5. **Point mort** avec vitesse > 0 : roue libre, régime = ralenti.
+6. **Marche arrière** : vitesse limitée à 25 km/h (valeur synthétique) ; si le développement de la marche arrière est inconnu, le régime est **inconnu** (cadran sans valeur), jamais 0.
+7. La course du curseur de vitesse est la graduation du compteur (`instruments.speedometerMaxKph`) ; celle du régime, la graduation du compte-tours. La vitesse maximale homologuée (`performance.vmaxKph`) est seulement indiquée.
+
+Valeurs pour la 307 (montée 1 600, descente 1 400) : N à 0 ; 1re jusqu'à 26 km/h ; 2e de 26 à 43 ; 3e de 43 à 60 ; 4e de 60 à 74 ; 5e au-delà ; 130 km/h en 5e = 2 805 tr/min.
+
+### Sélecteur de rapport
+
+- Boutons **R · N · 1 … n** dans un groupe de type radio ; seuls les rapports déclarés par le pack apparaissent (pas de 6e pour la 307).
+- Le rapport engagé est en **surbrillance nette** : fond inversé, contour épais et texte gras, perceptible sans la couleur ; `aria-checked="true"` et annonce du changement en zone `aria-live` polie.
+- En Auto, la surbrillance suit le rapport choisi par le simulateur ; un badge « Auto » ou « Manuel » l'accompagne.
+- Navigation au clavier par flèches ; cibles tactiles d'au moins 44 px ; icône et libellé texte pour le bouton Auto.
+
+### Pack voiture complet
+
+Le ZIP format 1 (`pack.json`) accepte deux fichiers **facultatifs** à sa racine, mêmes noms et même rôle que dans le [contrat de pack Automotive v1](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/contracts/vehicle-profile-pack/v1/README.md) :
+
+| Fichier | Contenu | Utilisé par |
+|---|---|---|
+| `vehicle.json` | identité technique : marque, modèle, phase, motorisation, réseau, sources ; aucun VIN | affichage, inspection du pack |
+| `powertrain.json` | moteur, boîte, pneus, performances, instruments, règles de simulation | simulateur, cadrans de la maquette |
+
+- `pack.json` reste au format 1 ; un pack sans ces fichiers fonctionne comme aujourd'hui.
+- Validation stricte dans le navigateur : `format` = 1 ; 1 à 8 rapports avant numérotés sans trou ; dentures entières positives ; développements, régimes et graduations finis, positifs et bornés (vitesse ≤ 400 km/h, régime ≤ 12 000 tr/min) ; ralenti < coupure ≤ graduation du compte-tours ; seuils de couleur croissants ; fichier ≤ 64 Kio. Les champs inconnus sont ignorés ; `null` signifie « inconnu ».
+- Le développement utilisé est calculé à partir des dentures, du pont et de la circonférence de roulement quand ils sont présents ; `kphPer1000Rpm` sert de contrôle et de repli. Un écart de plus de 1 % entre les deux est signalé dans l'état d'import.
+- Un `powertrain.json` invalide **ne bloque pas** le rendu 3D : le visuel se charge, le simulateur repasse aux valeurs par défaut et l'état d'import indique la raison.
+- Le simulateur lit le pack effectivement importé (IndexedDB, CLD-14) et s'actualise à l'import, sans rechargement. La clé `blobora.cloud.vehiclePack` du stockage local, jamais écrite, n'est plus utilisée.
+
+Fichiers de référence de la 307 : [`modules/cloud/packs/peugeot-307-sw-gris-fer/`](packs/peugeot-307-sw-gris-fer/). Ils sont ajoutés par Eric à son pack v2 pour former la v3 ; les images et la vidéo, sous licence CC BY 4.0, ne sont pas versionnées dans le dépôt.
+
+### États transmis
+
+- Snapshot local et `postMessage` vers la maquette : champs facultatifs `gear` (`"R"`, `"N"`, `1` … `8`), `gearMode` (`"auto"` ou `"manual"`), `driveStatus` (`coupled`, `slipping`, `clutch`, `cutoff`, `neutral`) et `rpm` à `null` quand il est inconnu. Origine toujours `SIMULATED`.
+- La maquette reçoit dans `vehiclePack` les limites (`simulationLimits`) et seuils (`rpmThresholds`) dérivés de `powertrain.json`.
+- Session en ligne : nouvelle commande atomique `setDrive` `{speedKph, rpm, gear, gearMode}` calculée côté Contrôle ; le serveur valide types et bornes (0–250 km/h, 0–9 000 tr/min ou `null`, rapport dans l'énumération) comme pour `setSpeed`. Le serveur ne connaît pas le pack et ne vérifie pas la cohérence physique. `setSpeed` et `setRpm` restent acceptées (mode Libre). L'ajout de ces champs facultatifs au contrat simulator-control v1 fait l'objet d'une PR Automotive associée (touche aussi SIM).
+
+### Tests prévus
+
+- Module pur : `node --test` (bibliothèque standard de Node, aucune dépendance ajoutée) sur les règles 1 à 7, l'hystérésis, les rapports masqués, les valeurs par défaut et la validation de `powertrain.json` (valide, incomplet, incohérent, champs hors bornes).
+- Vecteurs 307 : régimes du tableau de la fiche technique à ± 1 %.
+- PHP : `setDrive` accepté, borné, rejeté hors énumération, rejeu et révision périmée (`tests/Integration/Cloud/CloudTest.php`).
+- Navigateur local : import du pack 307 v3 (5 rapports, 220 km/h), d'un pack synthétique de test à 210 km/h et 4 rapports, puis d'un pack sans `powertrain.json` ; surbrillance, clavier, 800×480.
+
+### Hors périmètre
+
+Accélération et freinage dynamiques, courbe de couple, consommation, conseil de changement de rapport dans le Launcher (LCH-08), boîte pilotée MCP6, données réelles du véhicule.
