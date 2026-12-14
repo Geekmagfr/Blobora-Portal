@@ -46,6 +46,7 @@ final class CloudController
         } catch (\Throwable) {
             return $this->privee(Response::json(['erreur' => 'Le portail n’a pas pu ajouter ce pack.'], 500));
         }
+
         return $this->privee(Response::json(['id' => $id], 201));
     }
 
@@ -55,6 +56,7 @@ final class CloudController
         if (null === $chemin) {
             throw HttpException::introuvable();
         }
+
         return $this->privee(Response::fichier($chemin, 'application/zip', $id.'.zip')
             ->avecEntete('Content-Disposition', 'inline; filename="'.$id.'.zip"'));
     }

@@ -60,6 +60,7 @@ final class GaragePacks
             }
             $zip->close();
         }
+
         return $elements;
     }
 
@@ -69,7 +70,7 @@ final class GaragePacks
         if (!class_exists(ZipArchive::class)) {
             throw new \RuntimeException('L’extension ZIP de PHP est requise pour le Garage.');
         }
-        if ((int) ($televersement['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string) ($televersement['tmp_name'] ?? ''))) {
+        if (UPLOAD_ERR_OK !== (int) ($televersement['error'] ?? UPLOAD_ERR_NO_FILE) || !is_uploaded_file((string) ($televersement['tmp_name'] ?? ''))) {
             throw new \InvalidArgumentException('Sélectionnez une archive ZIP valide.');
         }
         if ((int) ($televersement['size'] ?? 0) < 1 || (int) $televersement['size'] > 100 * 1024 * 1024) {
@@ -92,6 +93,7 @@ final class GaragePacks
             throw new \InvalidArgumentException('Cette archive ne contient pas un pack.json valide.');
         }
         $zip->close();
+
         return $id;
     }
 
@@ -100,12 +102,14 @@ final class GaragePacks
         if (!self::uuidValide($id)) {
             return null;
         }
+
         return $this->stockage->chemin('cloud', 'cloud/vehicle-packs/'.$id.'.zip');
     }
 
     private function manifest(ZipArchive $zip): ?array
     {
         $data = $this->jsonDansArchive($zip, 'pack.json');
+
         return null !== $data && 1 === (int) ($data['format'] ?? 0) && is_array($data['config'] ?? null) ? $data : null;
     }
 
@@ -128,6 +132,7 @@ final class GaragePacks
         } catch (\JsonException) {
             return null;
         }
+
         return is_array($data) ? $data : null;
     }
 
@@ -139,6 +144,7 @@ final class GaragePacks
                 return true;
             }
         }
+
         return false;
     }
 

@@ -35,6 +35,7 @@ final class StockageModuleService
         if (!move_uploaded_file($source, $destination)) {
             throw new \RuntimeException('Impossible d’enregistrer le fichier envoyé dans var/uploads.');
         }
+
         return $relatif;
     }
 
@@ -55,6 +56,7 @@ final class StockageModuleService
             || false === $statRacine || false === $statFichier || $statRacine['dev'] !== $statFichier['dev']) {
             return null;
         }
+
         return $chemin;
     }
 
@@ -88,8 +90,10 @@ final class StockageModuleService
             if ($creer) {
                 throw new \RuntimeException('Le stockage doit rester sous var/uploads et sur le système de fichiers de l’installation Portal.');
             }
+
             return null;
         }
+
         return $chemin;
     }
 
@@ -112,6 +116,7 @@ final class StockageModuleService
                 throw new \InvalidArgumentException('Sous-dossier de stockage invalide.');
             }
         }
+
         return $moduleId.'/'.implode('/', $segments);
     }
 
@@ -120,14 +125,16 @@ final class StockageModuleService
         if (1 !== preg_match('/^[a-z0-9]{1,8}$/', $extension)) {
             throw new \InvalidArgumentException('Extension de fichier invalide.');
         }
+
         return $extension;
     }
 
     private static function uuid(): string
     {
         $octets = random_bytes(16);
-        $octets[6] = chr((ord($octets[6]) & 0x0f) | 0x40);
-        $octets[8] = chr((ord($octets[8]) & 0x3f) | 0x80);
+        $octets[6] = chr((ord($octets[6]) & 0x0F) | 0x40);
+        $octets[8] = chr((ord($octets[8]) & 0x3F) | 0x80);
+
         return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($octets), 4));
     }
 }

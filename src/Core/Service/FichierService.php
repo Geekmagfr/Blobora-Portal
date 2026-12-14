@@ -201,6 +201,7 @@ final class FichierService
         if (1 !== preg_match('/^[a-z][a-z0-9_]{1,29}$/', $moduleId)) {
             throw new \InvalidArgumentException('Identifiant de module invalide pour le stockage d’un fichier.');
         }
+
         return $moduleId;
     }
 
