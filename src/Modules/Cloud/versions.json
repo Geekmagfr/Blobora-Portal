@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.10.0",
+        "date": "2026-12-15",
+        "notes": "Galerie des widgets sur le poste de travail : une carte par widget avec vignette animée, fonction et gestes ; « Essayer » anime le vrai widget en mode démo, sans les glissières du simulateur."
+    },
+    {
         "version": "0.8.0",
         "date": "2026-12-14",
         "notes": "Nouveau sélecteur de widgets : grande fenêtre, catégories filtrantes, tuiles de même largeur sur plusieurs colonnes, sans la mention répétée « Ajouter un widget »."

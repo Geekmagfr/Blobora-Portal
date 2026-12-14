@@ -51,3 +51,9 @@ Le Launcher propose un widget « Voiture » sans commandes intégrées, rotatif 
 - Route `cloud.horloge` (`GET /cloud/api/v1/clock`, permission `cloud.acceder`, réponse privée sans cache) : heure du serveur dans le fuseau du portail, au format de l’`/api/clock` du serveur de la maquette Automotive. Elle ne lit aucune donnée personnelle ni véhicule.
 - La copie `public/assets/cloud/launcher-prototype/` embarque les widgets Animation Pioneer et vu-mètre stéréo et le lecteur audio (howler.js 2.2.4, MIT). Les fichiers audio choisis restent dans le navigateur.
 - Les clips Pioneer `.lkd` ne sont pas distribués (licence non déterminée) : `pioneer-oel-local.js` permet à chacun d’importer ses clips, conservés dans IndexedDB du navigateur et jamais envoyés au serveur.
+
+## CLD-25 — Galerie des widgets en mode démo
+
+- Panneau « Galerie des widgets » de la Vue d'ensemble (`cloud.accueil`), géré par l'organiseur du poste de travail. Aucune route, permission, table ni service nouveaux ; la présentation des widgets (catégorie, gestes) vient de `Domain/GalerieWidgets.php`, les cycles de démo de `public/assets/js/cloud/demo-widgets.js` (module pur).
+- La maquette de référence accepte le paramètre `?vitrine=<type>` : un seul widget en plein cadre, stockage local remplacé par une copie en mémoire (aucune écriture, snapshot du simulateur ignoré), aucun sélecteur de fichier, seuls les états `demo: true` de la page parente de même origine sont appliqués.
+- Vignettes WebP produites hors portail par `tools/cloud/vignettes-widgets.mjs` (navigateur Chromium sans fenêtre et `img2webp`, crédité dans `module.json`).

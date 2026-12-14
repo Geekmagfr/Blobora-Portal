@@ -11,28 +11,6 @@
 
 ---
 
-## CLD-25 — Galerie des widgets en mode démo · ◐
-Branche `cld-25-galerie-widgets` · autorisée par Eric le 14/12/2026 · spécification d'abord, validation d'Eric avant le code · dépend de : CLD-14 ◐, CLD-23 ☑ · fichiers communs avec CLD-24 (`index.html`, `workbench.js`, `workbench.css`, `cloud.php`) : fusionner CLD-24 d'abord ou reprendre `main` avant le code
-Spécification : `modules/cloud/SPECIFICATION.md` § CLD-25 · choix d'Eric : panneau du poste de travail, vignettes WebP animées
-
-**Fichiers prévus**
-- Spécification : `modules/cloud/SPECIFICATION.md`
-- Maquette : `public/assets/cloud/launcher-prototype/index.html` (mode `?vitrine=`), `stereo-vu-meter.js` (signal de démo)
-- Galerie : `src/Modules/Cloud/templates/accueil.html.twig`, `public/assets/js/cloud/galerie-widgets.js` (nouveau), `demo-widgets.js` (nouveau, pur), `workbench.js`, `public/assets/css/cloud/workbench.css`
-- Vignettes : `public/assets/cloud/vitrine/*.webp`, `tools/cloud/vignettes-widgets.*`
-- `src/Modules/Cloud/translations/fr/cloud.php`, `Aide/fr/` (article « Galerie des widgets »), `module.json`, `versions.json`
-- Tests : `tests/js/cloud/demo-widgets.test.mjs` (nouveau, `node --test`), `tests/Integration/Cloud/CloudTest.php`
-- `modules/cloud/ROADMAP.md`, `MODULE.md`, `UI_REFERENCE.md`, `CHANGELOG.md`, `ACCEPTANCE_TESTS.md`, `CURRENT_SPRINT.md`
-
-**Fini quand**
-- [ ] Eric valide la spécification § CLD-25 avant toute implémentation (DOC)
-- [ ] Le panneau « Galerie des widgets » apparaît sur la Vue d'ensemble, rangeable par l'organiseur ; une carte par widget avec vignette, nom, fonction et mini-aide des gestes (AUTO, LOCAL)
-- [ ] Vignettes WebP animées ≤ 300 Ko, image fixe en mouvement réduit et après Pause (AUTO, LOCAL)
-- [ ] Un clic active le widget en mode démo ; une seule carte active ; retour par bouton ou Échap ; démo arrêtée hors écran (LOCAL)
-- [ ] Cycles de démo dans les bornes, en boucle, avec variation de ± 10 % ; paliers en mouvement réduit (AUTO)
-- [ ] Le mode vitrine n'écrit dans aucun stockage : disposition du Launcher et logo inchangés après usage de la galerie (AUTO, LOCAL)
-- [ ] Aide en ligne à jour ; `composer test`, `composer analyse`, `bin/console aide:verifier` passés (AUTO)
-
 ## CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet · ◐
 Branche `cld-24-simulateur-transmission` · autorisée par Eric le 14/12/2026 · spécification d'abord, validation d'Eric avant le code · dépend de : CLD-04 ☑, CLD-14 ◐, CLD-21 ☑ · touche aussi SIM (contrat simulator-control, Automotive)  
 Spécification : `modules/cloud/SPECIFICATION.md` § CLD-24 · données : fiche technique 307 1.6 HDi (Automotive PR #104, #105)

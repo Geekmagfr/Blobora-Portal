@@ -172,7 +172,7 @@ Accélération et freinage dynamiques, courbe de couple, consommation, conseil d
 
 ## CLD-25 — Galerie des widgets en mode démo
 
-**État : spécification, en attente de validation d'Eric avant toute implémentation.** Choix d'Eric du 14/12/2026 : panneau du poste de travail ; vignettes en WebP animé.
+**État : spécification validée par Eric le 14/12/2026, réalisée (Cloud 0.10.0).** Choix d'Eric du 14/12/2026 : panneau du poste de travail ; vignettes en WebP animé.
 
 ### Objectif
 
@@ -216,7 +216,7 @@ Gestes communs à tous les widgets du tableau de bord : **maintien** (480 ms) po
 - Une image **WebP fixe** `<type>-fixe.webp` (première image du cycle), affichée à la place de l'animée quand le mouvement réduit est demandé (`<picture>` avec `media="(prefers-reduced-motion: reduce)"`) et quand l'utilisateur met la galerie en pause.
 - Un bouton **Pause / Lecture des vignettes** en tête de panneau (RGAA : toute animation de plus de 5 s doit pouvoir être arrêtée) ; choix mémorisé localement.
 - Les vignettes sont **produites par un script de développement** (`tools/cloud/vignettes-widgets.*`) qui ouvre la maquette en mode vitrine, joue le cycle de démo, capture les images et les assemble avec `img2webp` (libwebp). Aucune dépendance d'exécution n'est ajoutée au portail ; libwebp est crédité dans `module.json` (`composants`) comme outil de production. Le script est relancé quand le dessin d'un widget change.
-- Widgets dépendant de fichiers de l'utilisateur : la vignette de la **Voiture** utilise une silhouette générique (aucun pack n'est distribué) ; celle de l'**Animation Pioneer** montre l'afficheur et son bouton sans clip (les clips `.lkd` ne sont pas distribués) ; celle du **Logo de marque** un logo neutre « Blobora ».
+- Widgets dépendant de fichiers de l'utilisateur : la vignette de la **Voiture** utilise une silhouette générique (aucun pack n'est distribué), dessinée par une page propre au script et pilotée par le même cycle ; celle de l'**Animation Pioneer** montre l'afficheur et son bouton sans clip (les clips `.lkd` ne sont pas distribués) ; celle du **Logo de marque** un logo neutre « Blobora ».
 
 ### Activation et mode démo
 
@@ -256,12 +256,13 @@ Gestes communs à tous les widgets du tableau de bord : **maintien** (480 ms) po
 
 ### Fichiers prévus
 
-- Maquette de référence : `public/assets/cloud/launcher-prototype/index.html` (mode vitrine), `stereo-vu-meter.js` (entrée « signal de démo »).
+- Maquette de référence : `public/assets/cloud/launcher-prototype/index.html` (mode vitrine), `stereo-vu-meter.js` (entrée « signal de démo »), `pioneer-oel.js` (clip suivant au pas de démo).
+- Présentation : `src/Modules/Cloud/Domain/GalerieWidgets.php` (nouveau), `Http/CloudController.php`.
 - Galerie : `src/Modules/Cloud/templates/accueil.html.twig` (panneau, entrée de l'organiseur), `public/assets/js/cloud/galerie-widgets.js` (nouveau : cartes, activation, pause), `public/assets/js/cloud/demo-widgets.js` (nouveau, pur : description des widgets et générateurs de cycles, sans DOM), `public/assets/css/cloud/workbench.css`, `public/assets/js/cloud/workbench.js` (panneau dans l'organiseur).
-- Vignettes : `public/assets/cloud/vitrine/*.webp`, script `tools/cloud/vignettes-widgets.*`.
+- Vignettes : `public/assets/cloud/vitrine/*.webp`, `logo-neutre.svg`, script `tools/cloud/vignettes-widgets.mjs`.
 - `src/Modules/Cloud/translations/fr/cloud.php`, `src/Modules/Cloud/Aide/fr/` (nouvel article « Galerie des widgets »), `module.json`, `versions.json`, `modules/cloud/MODULE.md`, `UI_REFERENCE.md`, `CHANGELOG.md`.
 
-La description de chaque widget (type, catégorie, nom, fonction, gestes, cycle de démo) vit **une seule fois** dans `demo-widgets.js` ; la mini-aide des cartes et l'article d'aide en dérivent. Ce format préfigure le manifeste `widget.json` de l'idée ID-50.
+Chaque élément de description d'un widget n'est écrit **qu'une fois** : catégorie et gestes dans `src/Modules/Cloud/Domain/GalerieWidgets.php` (rendu serveur des cartes), textes (nom, fonction, gestes, texte alternatif) dans `translations/fr/cloud.php` sous `cloud.galerie`, cycle de démo dans `demo-widgets.js`. Un test vérifie que `demo-widgets.js` et `GalerieWidgets` déclarent les mêmes types dans le même ordre. *(Réalisation : la spécification prévoyait tout dans `demo-widgets.js` ; les textes restent dans `translations/` comme toute chaîne de l'interface.)* Ce découpage préfigure le manifeste `widget.json` de l'idée ID-50.
 
 ### Sécurité
 
@@ -270,7 +271,7 @@ Aucune route serveur ni écriture : pages et ressources statiques existantes. `p
 ### Tests prévus
 
 - `node --test` sur `demo-widgets.js` : chaque widget a nom, fonction, catégorie et gestes ; chaque cycle reste dans les bornes du widget, boucle, et respecte la variation de ± 10 % ; paliers en mouvement réduit.
-- `tests/Integration/Cloud/CloudTest.php` : le panneau, les cartes et leurs vignettes sont présents sur la Vue d'ensemble ; une vignette existe pour chaque type déclaré ; `ContenuAideTest` et `bin/console aide:verifier`.
+- `tests/Integration/Cloud/CloudTest.php` et `tests/Unit/Modules/Cloud/GalerieWidgetsTest.php` : le panneau, les cartes et leurs vignettes sont présents sur la Vue d'ensemble ; une vignette animée et une fixe (WebP, 300 Ko au plus) existent pour chaque type déclaré ; isolement du mode vitrine ; `ContenuAideTest` (le portail n'a pas de commande `aide:verifier`).
 - Navigateur local : activation et retour (clic, Échap), une seule carte active, démo de chaque widget, arrêt hors écran, pause, mouvement réduit, clavier, lecteur d'écran, 800 × 480 ; vérification que la disposition du Launcher et le logo ne sont pas modifiés après usage de la galerie.
 
 ### Hors périmètre
