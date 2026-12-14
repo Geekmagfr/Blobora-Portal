@@ -27,6 +27,20 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 - [ ] Sécurité, migration, tests, critères d'acceptation et découpage futur couvrent l'intégralité d'ID-34 (DOC)
 - [ ] Eric valide explicitement la spécification avant toute implémentation (DOC)
 
+## CLD-23 — Sélecteur de widgets dans la maquette de référence · ◐
+Branche `cld-23-selecteur-widgets` · demandé et autorisé par Eric le 14/12/2026 · dépend de : CLD-20 ☑, LCH-21 (Automotive, fusionnée).
+
+**Fichiers prévus**
+- `public/assets/cloud/launcher-prototype/index.html` (fusion à trois voies des changements LCH-21, ajouts Portal conservés)
+- `src/Modules/Cloud/Aide/fr/accueil.md`, `module.json`, `versions.json`
+- `modules/cloud/ROADMAP.md`, `UI_REFERENCE.md`, `CHANGELOG.md`, `ACCEPTANCE_TESTS.md`, `CURRENT_SPRINT.md`, `ROADMAP.md`
+
+**Fini quand**
+- [ ] Le sélecteur de la copie Portal reprend LCH-21 : fenêtre à 96 %, catégories avec compteurs et dernier filtre, tuiles de même largeur sur plusieurs colonnes, vignettes, plus de « Ajouter un widget ».
+- [ ] Le widget Voiture et les autres ajouts Portal (horloge du portail, import des clips, pack voiture) sont conservés ; Voiture apparaît dans Identité.
+- [ ] Revue navigateur en 800×480 et en grand format, en français et en anglais.
+- [ ] Aide, version du module et documentation à jour ; tests du dépôt exécutés.
+
 ## CLD-13 — Sous-navigation et maquette Auto Cloud alignée · ◐
 Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.
 
