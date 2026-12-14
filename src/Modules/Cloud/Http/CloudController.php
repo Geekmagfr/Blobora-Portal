@@ -232,7 +232,6 @@ final class CloudController
         if (!\in_array($modeRapport, ['auto', 'manual'], true)) {
             return null;
         }
-        /** @var string|int $rapport */
         $conduite = ['speedKph' => $vitesse, 'rpm' => $regime, 'gear' => $rapport, 'gearMode' => $modeRapport];
         if (array_key_exists('driveStatus', $valeur)) {
             if (!\in_array($valeur['driveStatus'], ['coupled', 'slipping', 'clutch', 'cutoff', 'neutral'], true)) {

@@ -4,7 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CLD-24 — Simulateur lié vitesse, régime et rapport (spécification)
+### CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet (Cloud 0.9.0)
+
+- Mode lié par défaut : la vitesse engage le rapport adapté (montée, descente avec hystérésis, repli sur la 1re) et donne le régime ; point mort à l’arrêt, embrayage patiné au démarrage, rapport imposé avec ralenti ou coupure d’injection, marche arrière à régime inconnu tant que son développement n’est pas documenté. Mode libre conservé.
+- Sélecteur R · N · 1 … n avec le rapport engagé en surbrillance (fond inversé, contour épais), bouton Auto, navigation au clavier et annonce aux lecteurs d’écran.
+- Le pack ZIP format 1 peut contenir `vehicle.json` et `powertrain.json` : rapports, courses des curseurs, graduations et seuils du compte-tours s’adaptent ; un `powertrain.json` invalide n’empêche pas le rendu 3D. La configuration du pack importé alimente enfin le simulateur (clé locale `blobora.cloud.vehiclePack`).
+- Session en ligne : commande `setDrive` (état lié synthétique, validé et borné).
+- Tests : `node --test tests/js/cloud/` (18 tests, première utilisation de l’exécuteur de tests intégré à Node, aucune dépendance ajoutée) et `CloudTest`.
+
+#### Spécification (PR #184)
 
 - Spécification du mode lié (rapport automatique ou imposé, régime calculé, ralenti, patinage, coupure), du mode libre, du sélecteur R · N · 1 … n avec surbrillance du rapport engagé et des valeurs par défaut sans pack (6 rapports synthétiques, 220 km/h, 6 000 tr/min).
 - Le pack ZIP format 1 accepte `vehicle.json` et `powertrain.json` ; fichiers de référence de la Peugeot 307 1.6 HDi 110 (boîte BE4R/5L, combiné 220 km/h / 6 000 tr/min) dans `modules/cloud/packs/peugeot-307-sw-gris-fer/`. Documentation seule ; aucun code modifié.

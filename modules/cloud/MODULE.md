@@ -1,6 +1,6 @@
 # Module Blobora Auto Cloud
 
-**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.5.0
+**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.9.0
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
 **Fonctions d’interface Launcher partagées :** [checklist fonctionnelle](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md) · [source UI](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/ui/)
 
@@ -51,3 +51,11 @@ Le Launcher propose un widget « Voiture » sans commandes intégrées, rotatif 
 - Route `cloud.horloge` (`GET /cloud/api/v1/clock`, permission `cloud.acceder`, réponse privée sans cache) : heure du serveur dans le fuseau du portail, au format de l’`/api/clock` du serveur de la maquette Automotive. Elle ne lit aucune donnée personnelle ni véhicule.
 - La copie `public/assets/cloud/launcher-prototype/` embarque les widgets Animation Pioneer et vu-mètre stéréo et le lecteur audio (howler.js 2.2.4, MIT). Les fichiers audio choisis restent dans le navigateur.
 - Les clips Pioneer `.lkd` ne sont pas distribués (licence non déterminée) : `pioneer-oel-local.js` permet à chacun d’importer ses clips, conservés dans IndexedDB du navigateur et jamais envoyés au serveur.
+
+## CLD-24 — Simulateur lié et pack voiture complet
+
+- `public/assets/js/cloud/transmission.js` : module pur (sans DOM ni réseau) qui relie vitesse, régime et rapport et valide `powertrain.json` ; testé par `node --test tests/js/cloud/`.
+- `public/assets/js/cloud/drive-controls.js` et `templates/_commandes-conduite.html.twig` : modes lié/libre et sélecteur R · N · 1 … n, partagés par le poste de travail et la page Contrôle.
+- Le ZIP format 1 accepte `vehicle.json` et `powertrain.json` ; la configuration dérivée est publiée dans le stockage local du navigateur (`blobora.cloud.vehiclePack`). Rien n'est envoyé au Portal.
+- Commande de session `setDrive` (CLD-04 étendu) : état lié synthétique `speedKph`, `rpm` (ou `null`), `gear`, `gearMode`, `driveStatus`, validé et borné par le serveur.
+- Fichiers de référence de la Peugeot 307 1.6 HDi : `modules/cloud/packs/peugeot-307-sw-gris-fer/`.

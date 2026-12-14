@@ -80,7 +80,7 @@ La page **Paramètres Cloud** inventorie les choix d’accueil, bibliothèque, w
 
 ## CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet
 
-**État : spécification, en attente de validation d'Eric avant toute implémentation.** Données de référence : [fiche technique Peugeot 307 1.6 HDi](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/vehicles/peugeot-307-1-6-hdi-fiche-technique.md) (Automotive).
+**État : spécification validée par Eric le 14/12/2026 (PR #184), implémentée par la PR CLD-24 suivante.** Données de référence : [fiche technique Peugeot 307 1.6 HDi](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/vehicles/peugeot-307-1-6-hdi-fiche-technique.md) (Automotive).
 
 ### Objectif
 
@@ -149,7 +149,7 @@ Le ZIP format 1 (`pack.json`) accepte deux fichiers **facultatifs** à sa racine
 - Validation stricte dans le navigateur : `format` = 1 ; 1 à 8 rapports avant numérotés sans trou ; dentures entières positives ; développements, régimes et graduations finis, positifs et bornés (vitesse ≤ 400 km/h, régime ≤ 12 000 tr/min) ; ralenti < coupure ≤ graduation du compte-tours ; seuils de couleur croissants ; fichier ≤ 64 Kio. Les champs inconnus sont ignorés ; `null` signifie « inconnu ».
 - Le développement utilisé est calculé à partir des dentures, du pont et de la circonférence de roulement quand ils sont présents ; `kphPer1000Rpm` sert de contrôle et de repli. Un écart de plus de 1 % entre les deux est signalé dans l'état d'import.
 - Un `powertrain.json` invalide **ne bloque pas** le rendu 3D : le visuel se charge, le simulateur repasse aux valeurs par défaut et l'état d'import indique la raison.
-- Le simulateur lit le pack effectivement importé (IndexedDB, CLD-14) et s'actualise à l'import, sans rechargement. La clé `blobora.cloud.vehiclePack` du stockage local, jamais écrite, n'est plus utilisée.
+- À chaque import ou restauration du pack (IndexedDB, CLD-14), la configuration dérivée (marque, modèle, `powertrain.json` validé, limites, seuils) est écrite dans la clé `blobora.cloud.vehiclePack` du stockage local, jusque-là jamais écrite. Le simulateur s'actualise sans rechargement (événement `blobora:cloud-vehicle-pack` dans l'onglet, événement `storage` dans les autres onglets, dont la page Contrôle d'une session).
 
 Fichiers de référence de la 307 : [`modules/cloud/packs/peugeot-307-sw-gris-fer/`](packs/peugeot-307-sw-gris-fer/). Ils sont ajoutés par Eric à son pack v2 pour former la v3 ; les images et la vidéo, sous licence CC BY 4.0, ne sont pas versionnées dans le dépôt.
 
@@ -157,7 +157,7 @@ Fichiers de référence de la 307 : [`modules/cloud/packs/peugeot-307-sw-gris-fe
 
 - Snapshot local et `postMessage` vers la maquette : champs facultatifs `gear` (`"R"`, `"N"`, `1` … `8`), `gearMode` (`"auto"` ou `"manual"`), `driveStatus` (`coupled`, `slipping`, `clutch`, `cutoff`, `neutral`) et `rpm` à `null` quand il est inconnu. Origine toujours `SIMULATED`.
 - La maquette reçoit dans `vehiclePack` les limites (`simulationLimits`) et seuils (`rpmThresholds`) dérivés de `powertrain.json`.
-- Session en ligne : nouvelle commande atomique `setDrive` `{speedKph, rpm, gear, gearMode}` calculée côté Contrôle ; le serveur valide types et bornes (0–250 km/h, 0–9 000 tr/min ou `null`, rapport dans l'énumération) comme pour `setSpeed`. Le serveur ne connaît pas le pack et ne vérifie pas la cohérence physique. `setSpeed` et `setRpm` restent acceptées (mode Libre). L'ajout de ces champs facultatifs au contrat simulator-control v1 fait l'objet d'une PR Automotive associée (touche aussi SIM).
+- Session en ligne : nouvelle commande atomique `setDrive` dont `value` vaut `{speedKph, rpm, gear, gearMode[, driveStatus]}`, calculée côté Contrôle ; le serveur valide strictement clés, types et bornes (0–400 km/h, comme la graduation maximale d'un pack ; 0–12 000 tr/min ou `null` ; rapport `R`, `N` ou entier 1–8 ; mode et état dans leurs énumérations). Le serveur ne connaît pas le pack et ne vérifie pas la cohérence physique. `setSpeed` et `setRpm` restent acceptées (mode Libre). L'ajout de ces champs facultatifs au contrat simulator-control v1 fait l'objet d'une PR Automotive associée (touche aussi SIM).
 
 ### Tests prévus
 

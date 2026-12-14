@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.9.0",
+        "date": "2026-12-14",
+        "notes": "Simulateur : la vitesse engage le rapport adapté et donne le régime ; sélecteur R, N, 1 à 6 avec rapport engagé en surbrillance ; mode libre conservé. Un pack voiture contenant powertrain.json adapte les rapports, le compteur et le compte-tours."
+    },
+    {
         "version": "0.8.0",
         "date": "2026-12-14",
         "notes": "Nouveau sélecteur de widgets : grande fenêtre, catégories filtrantes, tuiles de même largeur sur plusieurs colonnes, sans la mention répétée « Ajouter un widget »."
