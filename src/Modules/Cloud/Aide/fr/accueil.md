@@ -16,6 +16,8 @@ Dans la grille de l’autoradio, choisissez le widget **Voiture** pour afficher 
 
 La voiture s’oriente d’elle-même selon la vitesse du simulateur : au-delà de 5 km/h, vous la voyez de l’arrière, dans le sens de la marche ; après 3 secondes sous 2 km/h, elle se présente de profil. Vous pouvez la faire tourner à tout moment ; en roulant, elle revient seule à la vue arrière 5 secondes après que vous l’avez lâchée. Touchez-la une fois (ou cliquez) pour **figer** l’orientation choisie : le badge « Figée » apparaît et la voiture ne bouge plus, même en roulant ; touchez-la de nouveau pour revenir au comportement automatique. Le double-tap garde son rôle : il passe le widget en mode déplacement. Un ouvrant ouvert reste toujours prioritaire ; à sa fermeture, la voiture reprend son orientation. La marche arrière n’est pas encore prise en compte.
 
+Dans un widget Voiture nettement plus large que haut (widget unique en plein écran, grand rectangle), la voiture qui se met à rouler se range contre le bord gauche en tournant vers l’arrière, et le compteur de vitesse apparaît en fondu dans la partie droite libérée. Dès que vous la faites tourner à la main, qu’elle s’arrête, que vous la figez ou qu’un ouvrant s’ouvre, le compteur s’efface et la voiture revient au centre ; en roulant, elle se range de nouveau 5 secondes après que vous l’avez lâchée. Dans un emplacement plus carré, le widget garde le comportement habituel. Quel que soit l’emplacement, la voiture est cadrée pour rester entière.
+
 ### Heure, musique et widgets de l’autoradio
 
 L’heure affichée par l’autoradio est celle du serveur du portail ; elle se met à jour à chaque minute. Le lecteur audio lit les fichiers que vous choisissez avec le bouton de la carte musique : ils restent dans votre navigateur.

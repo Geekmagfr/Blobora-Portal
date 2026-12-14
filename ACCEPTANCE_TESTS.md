@@ -800,3 +800,14 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-21.5 | `rearView` et `sideView` facultatifs dans `pack.json`, ramenés dans `[0, frames)` ; à défaut, profil = `homeView` + un sixième de tour et arrière = profil + un quart de tour (16 et 28 pour les packs à 48 images, accueil en 8), vérifié avec le pack Peugeot 307 ; documentés dans la spécification | DOC |
 | CLD-21.6 | Les transitions passent image par image par le plus court chemin et sont instantanées si `prefers-reduced-motion` est actif | LOCAL |
 | CLD-21.7 | Article d’aide et version du module Cloud (0.6.0) mis à jour ; marche arrière signalée comme non gérée | DOC |
+
+## CLD-22 — Widget Voiture : vue de conduite côte à côte
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-22.1 | Widget au moins 1,6 fois plus large que haut : en roulant, la voiture tourne vers l’arrière et glisse en même temps contre le bord gauche ; le compteur de vitesse apparaît en fondu à droite et suit la vitesse | LOCAL |
+| CLD-22.2 | À l’arrêt, figée ou à vitesse inconnue : voiture centrée, zone masquée ; une rotation manuelle en roulant recentre, puis la voiture se range de nouveau 5 s après le relâchement | LOCAL |
+| CLD-22.3 | Un ouvrant ouvert recentre la voiture et masque la zone ; à sa fermeture en roulant, la vue de conduite reprend | LOCAL |
+| CLD-22.4 | Format plus carré (ratio < 1,6 ou moins de 120 px libres) : comportement CLD-21 inchangé, sans zone | LOCAL |
+| CLD-22.5 | Dans toutes les dispositions du Launcher (1024×600, 1280×720, 1920×720), aucune vue n’est tronquée ; seule l’antenne peut l’être ; dézoom limité au nécessaire | LOCAL |
+| CLD-22.6 | Article d’aide, spécification, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.7.0) mis à jour | DOC |

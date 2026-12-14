@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.7.0",
+        "date": "2026-12-14",
+        "notes": "Vue de conduite côte à côte : dans un widget large, la voiture qui roule se range à gauche et le compteur de vitesse apparaît à droite ; voiture jamais tronquée."
+    },
+    {
         "version": "0.6.0",
         "date": "2026-12-14",
         "notes": "Le widget Voiture s’oriente selon la vitesse : vue arrière en roulant, profil à l’arrêt, orientation figée d’un tap."

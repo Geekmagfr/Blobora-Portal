@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-22 — Widget Voiture : vue de conduite côte à côte (Cloud 0.7.0)
+- Dans un widget Voiture au moins 1,6 fois plus large que haut, la voiture qui roule glisse contre le bord gauche pendant sa rotation vers l’arrière et le compteur de vitesse apparaît en fondu à droite ; arrêt, rotation manuelle, figeage ou ouvrant la recentrent. Format plus carré : comportement inchangé.
+- Cadrage : la scène du widget a désormais une cellule de grille de taille définie, ce qui corrige l’image qui débordait par le bas (bas de caisse tronqué) ; la voiture est au besoin légèrement dézoomée d’après sa silhouette mesurée, l’antenne étant ignorée.
+- Aide, spécification, `UI_REFERENCE.md` mises à jour. Noyau inchangé (1.38.0).
+
 ### CLD-21 — Orientation dynamique du widget Voiture (Cloud 0.6.0)
 - Le widget Voiture du Launcher et la visionneuse suivent la vitesse synthétique : vue arrière au-delà de 5 km/h, profil après 3 s sous 2 km/h ; en roulant, retour à la vue arrière 5 s après une rotation manuelle.
 - Un tap ou un clic fige l’orientation (badge « Figée », bouton Figer/Libérer dans la visionneuse), un nouveau tap la libère ; le double-tap garde le mode déplacement du Launcher. Les ouvrants restent prioritaires et l’angle est retrouvé à leur fermeture.
