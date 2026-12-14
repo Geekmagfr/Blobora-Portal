@@ -20,6 +20,16 @@ const TAP_DELAY_MS = 400;
 const TAP_TOLERANCE_PX = 10;
 const TURN_TOTAL_MS = 600;
 const TURN_STEP_MAX_MS = 70;
+// CLD-22 : dans un widget large, la voiture qui roule se range contre le bord gauche
+// et libère à droite une zone de widget intérieure (compteur de vitesse dans le Launcher).
+const DOCK_MIN_RATIO = 1.6;
+const DOCK_MIN_INSET_PX = 120;
+// Marges intérieures, en fraction de la hauteur du widget.
+const EDGE_MARGIN_RATIO = 0.04;
+const INSET_GAP_RATIO = 0.04;
+// Mesure de la silhouette : image réduite, lignes et colonnes trop minces ignorées (antenne).
+const MEASURE_WIDTH = 240;
+const MEASURE_MIN_PIXELS = 4;
 const LOCK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>';
 
 function crc32(bytes) {
@@ -152,6 +162,28 @@ function stateValue(input, key) {
   return null;
 }
 
+/** Boîte de la silhouette en fractions de l'image, ou null si l'image est vide. */
+function silhouette(imageData) {
+  const {width, height, data} = imageData;
+  // Fond transparent, ou à défaut couleur du coin supérieur gauche.
+  const transparent = data[3] < 16;
+  const [r0, g0, b0] = data;
+  const columns = new Uint16Array(width), rows = new Uint16Array(height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const solid = transparent ? data[i + 3] >= 48
+        : data[i + 3] >= 48 && Math.abs(data[i] - r0) + Math.abs(data[i + 1] - g0) + Math.abs(data[i + 2] - b0) > 36;
+      if (solid) { columns[x]++; rows[y]++; }
+    }
+  }
+  const first = list => list.findIndex(count => count >= MEASURE_MIN_PIXELS);
+  const last = list => list.length - 1 - [...list].reverse().findIndex(count => count >= MEASURE_MIN_PIXELS);
+  const left = first(columns), top = first(rows);
+  if (left < 0 || top < 0) return null;
+  return {left:left / width, right:(last(columns) + 1) / width, top:top / height, bottom:(last(rows) + 1) / height};
+}
+
 class BloboraVehicleModel extends HTMLElement {
   constructor() {
     super();
@@ -178,9 +210,20 @@ class BloboraVehicleModel extends HTMLElement {
     this.tapTimer = 0;
     this.tap = null;
     this.frameBeforeDoors = null;
+    // Vue de conduite côte à côte (CLD-22).
+    this.insetContent = null;
+    this.wide = false;
+    this.docked = false;
+    this.autoHold = false;
+    this.bounds = null;
+    this.dockGeometry = null;
+    this.measureToken = 0;
+    this.resizeObserver = null;
   }
 
   connectedCallback() {
+    // Contenu fourni par la page hôte pour la zone intérieure (CLD-22), conservé entre deux connexions.
+    this.insetContent = this.insetContent || this.querySelector('[data-vm-inset]');
     this.innerHTML = `<section class="vm-shell" aria-label="Modélisation véhicule" data-view="side">
       <div class="vm-heading"><p class="vm-name">Aucun pack chargé</p><span class="vm-state">Sans données</span></div>
       <p class="vm-attribution" hidden></p>
@@ -188,6 +231,7 @@ class BloboraVehicleModel extends HTMLElement {
         <img class="vm-image" alt="Modèle du véhicule" draggable="false">
         <div class="vm-top" aria-label="Vue de dessus"><img class="vm-top-base" alt=""><div class="vm-top-layers"></div></div>
         <div class="vm-cockpit"></div>
+        <div class="vm-inset" aria-hidden="true" inert></div>
         <span class="vm-pin" hidden>${LOCK_ICON}<span>Figée</span></span>
       </div>
       <div class="vm-controls"><button type="button" data-action="rotate-left" aria-label="Tourner à gauche">↶</button><button type="button" data-action="side" aria-label="Vue Extérieur">Vue Extérieur</button><button type="button" data-action="top" aria-label="Vue de dessus" hidden>Vue dessus</button><button type="button" data-action="cockpit" aria-label="Vue cockpit" hidden>Intérieur</button><button type="button" data-action="rotate-right" aria-label="Tourner à droite">↷</button><button type="button" data-action="pin" aria-pressed="false">${LOCK_ICON} Figer</button></div>
@@ -205,6 +249,15 @@ class BloboraVehicleModel extends HTMLElement {
     this.chips = this.querySelector('.vm-doors');
     this.pinBadge = this.querySelector('.vm-pin');
     this.live = this.querySelector('.vm-live');
+    this.inset = this.querySelector('.vm-inset');
+    this.docked = false;
+    if (this.insetContent) this.inset.append(this.insetContent);
+    this.image.addEventListener('load', () => this.updateLayout());
+    this.resizeObserver?.disconnect();
+    if (typeof ResizeObserver === 'function') {
+      this.resizeObserver = new ResizeObserver(() => this.updateLayout());
+      this.resizeObserver.observe(this.stage);
+    }
     this.stage.addEventListener('pointerdown', event => {
       if (!this.canInteract()) return;
       // Deuxième appui rapproché : c'est un double-tap, géré par le Launcher.
@@ -220,6 +273,7 @@ class BloboraVehicleModel extends HTMLElement {
       const step = Math.round((this.drag.x - event.clientX) / 9);
       if (step === 0) return;
       this.drag.moved = true;
+      this.holdAutomatic();
       this.frame = (this.drag.frame + step + this.pack.config.frames * 8) % this.pack.config.frames;
       this.queueRender();
     });
@@ -250,6 +304,11 @@ class BloboraVehicleModel extends HTMLElement {
     }));
   }
 
+  disconnectedCallback() {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+  }
+
   async loadPack(blob) {
     const incoming = await readZip(blob);
     let raw;
@@ -273,7 +332,6 @@ class BloboraVehicleModel extends HTMLElement {
       return Number.isInteger(number) ? ((number % frames) + frames) % frames : null;
     };
     const homeView = viewIndex(c.homeView) ?? 0;
-    // À défaut de déclaration dans le pack : profil = homeView, arrière = un quart de tour plus loin.
     // Par défaut, homeView est un trois-quarts avant : le profil est un sixième de tour plus loin,
     // l'arrière un quart de tour après le profil (images 16 et 28 sur 48 pour un accueil en 8).
     const sideView = viewIndex(c.sideView) ?? (homeView + Math.round(frames / 6)) % frames;
@@ -289,6 +347,9 @@ class BloboraVehicleModel extends HTMLElement {
     clearTimeout(this.returnTimer);
     this.returnTimer = 0;
     this.frameBeforeDoors = null;
+    this.autoHold = false;
+    this.bounds = null;
+    this.dockGeometry = null;
     this.frame = this.motion === 'moving' ? rearView : this.motion === 'stopped' ? sideView : homeView;
     this.view = 'side';
     this.querySelector('[data-action="top"]').hidden = !this.supportsView('top');
@@ -301,7 +362,9 @@ class BloboraVehicleModel extends HTMLElement {
     this.setAttribute('aria-label', raw.name);
     this.updateChips();
     this.updatePinIndicator();
+    this.updateDock();
     this.render();
+    this.measureBounds();
     return this.pack;
   }
 
@@ -352,16 +415,19 @@ class BloboraVehicleModel extends HTMLElement {
       this.updateChips();
       this.queueRender();
       this.applyAutomaticOrientation();
+      this.updateDock();
       return;
     }
     this.simulated = Boolean(options.simulated);
     this.updateChips();
     this.queueRender();
+    this.updateDock();
   }
 
   rotate(direction) {
     if (!this.canInteract()) return;
     this.stopTurn();
+    this.holdAutomatic();
     this.frame = (this.frame + direction + this.pack.config.frames) % this.pack.config.frames;
     this.queueRender();
     this.manualRotationDone();
@@ -371,6 +437,7 @@ class BloboraVehicleModel extends HTMLElement {
 
   get isPinned() { return this.pinned; }
   get motionState() { return this.motion; }
+  get isDocked() { return this.docked; }
 
   canInteract() {
     return Boolean(this.pack) && !this.widgetMoveMode && this.view === 'side' && !Object.values(this.open).includes(true);
@@ -393,6 +460,7 @@ class BloboraVehicleModel extends HTMLElement {
         this.motion = 'unknown';
         this.dispatchEvent(new CustomEvent('motionchange', {detail:{motion:'unknown'}}));
       }
+      this.updateDock();
       return;
     }
     if (this.motion !== 'moving' && speed > MOVING_FROM_KPH) {
@@ -414,6 +482,7 @@ class BloboraVehicleModel extends HTMLElement {
     this.motion = motion;
     if (motion !== 'moving') { clearTimeout(this.returnTimer); this.returnTimer = 0; }
     this.applyAutomaticOrientation();
+    this.updateDock();
     this.dispatchEvent(new CustomEvent('motionchange', {detail:{motion}}));
   }
 
@@ -427,8 +496,18 @@ class BloboraVehicleModel extends HTMLElement {
   applyAutomaticOrientation() {
     const target = this.automaticTarget();
     if (target == null || this.drag) return;
-    if (this.doorsOpen()) { this.frameBeforeDoors = target; return; }
+    // La vue automatique reprend la main : la voiture peut de nouveau se ranger à gauche.
+    this.autoHold = false;
+    if (this.doorsOpen()) { this.frameBeforeDoors = target; this.updateDock(); return; }
     this.turnTo(target);
+    this.updateDock();
+  }
+
+  /** Rotation à la main : la voiture revient au centre jusqu'au retour automatique. */
+  holdAutomatic() {
+    if (this.autoHold) return;
+    this.autoHold = true;
+    this.updateDock();
   }
 
   manualRotationDone() {
@@ -456,6 +535,7 @@ class BloboraVehicleModel extends HTMLElement {
     this.updatePinIndicator();
     if (this.live) this.live.textContent = pinned ? 'Orientation figée.' : 'Orientation automatique.';
     if (!pinned) this.applyAutomaticOrientation();
+    this.updateDock();
     this.dispatchEvent(new CustomEvent('pinchange', {detail:{pinned}}));
   }
 
@@ -519,7 +599,113 @@ class BloboraVehicleModel extends HTMLElement {
     // Ne pas reconstruire la vidéo cockpit tant qu'on reste déjà dans cette vue.
     if (changed || view !== 'cockpit') this.render();
     if (changed && view === 'side') this.applyAutomaticOrientation();
+    this.updateLayout();
     this.dispatchEvent(new CustomEvent('viewchange', {detail:{view}}));
+  }
+
+  // --- Cadrage et vue de conduite côte à côte (CLD-22) ---------------------
+
+  /**
+   * Mesure la silhouette de chaque vue (image réduite) : l'union sert au cadrage,
+   * la vue arrière au rangement à gauche. Les lignes et colonnes de moins de
+   * MEASURE_MIN_PIXELS pixels (antenne) sont ignorées.
+   */
+  async measureBounds() {
+    const token = ++this.measureToken;
+    const pack = this.pack;
+    if (!pack || typeof createImageBitmap !== 'function') return;
+    const frames = pack.config.frames;
+    let union = null, rear = null, natural = null;
+    let canvas = null, context = null;
+    for (let index = 0; index < frames; index++) {
+      const path = `img/car/hero_${String(index).padStart(2,'0')}.webp`;
+      if (!this.files.has(path)) continue;
+      let bitmap;
+      try { bitmap = await createImageBitmap(new Blob([this.files.get(path)], {type:'image/webp'})); }
+      catch { continue; }
+      if (token !== this.measureToken) { bitmap.close?.(); return; }
+      natural = natural || {width:bitmap.width, height:bitmap.height};
+      const width = Math.min(MEASURE_WIDTH, bitmap.width);
+      const height = Math.max(1, Math.round(bitmap.height * width / bitmap.width));
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        context = canvas.getContext('2d', {willReadFrequently:true});
+      }
+      context.clearRect(0, 0, width, height);
+      context.drawImage(bitmap, 0, 0, width, height);
+      bitmap.close?.();
+      const box = silhouette(context.getImageData(0, 0, width, height));
+      if (!box) continue;
+      union = union ? {left:Math.min(union.left, box.left), top:Math.min(union.top, box.top), right:Math.max(union.right, box.right), bottom:Math.max(union.bottom, box.bottom)} : box;
+      if (index === pack.config.rearView) rear = box;
+    }
+    if (token !== this.measureToken || !union || !natural) return;
+    this.bounds = {natural, union, rear};
+    this.updateLayout();
+  }
+
+  /** Recalcule le cadrage (dézoom si une vue déborderait) et la géométrie de rangement. */
+  updateLayout() {
+    if (!this.stage || !this.image) return;
+    const width = this.stage.clientWidth, height = this.stage.clientHeight;
+    this.wide = height > 0 && width >= DOCK_MIN_RATIO * height;
+    this.dockGeometry = null;
+    const bounds = this.bounds;
+    if (!bounds || !width || !height) { this.shell.style.removeProperty('--vm-fit'); this.updateDock(); return; }
+    // Boîte de l'image hors transformation, puis contenu en object-fit: contain.
+    const boxWidth = this.image.offsetWidth, boxHeight = this.image.offsetHeight;
+    if (!boxWidth || !boxHeight) { this.updateDock(); return; }
+    const scale = Math.min(boxWidth / bounds.natural.width, boxHeight / bounds.natural.height);
+    const contentWidth = bounds.natural.width * scale, contentHeight = bounds.natural.height * scale;
+    const contentLeft = this.image.offsetLeft + (boxWidth - contentWidth) / 2;
+    const contentTop = this.image.offsetTop + (boxHeight - contentHeight) / 2;
+    const centerX = this.image.offsetLeft + boxWidth / 2, centerY = this.image.offsetTop + boxHeight / 2;
+    const toStage = box => ({left:contentLeft + box.left * contentWidth, right:contentLeft + box.right * contentWidth,
+      top:contentTop + box.top * contentHeight, bottom:contentTop + box.bottom * contentHeight});
+    const margin = Math.max(4, height * EDGE_MARGIN_RATIO);
+    // Facteur ≤ 1 qui garde toute vue (union des silhouettes) dans le widget, autour du centre de l'image.
+    const car = toStage(bounds.union);
+    let fit = 1;
+    const limit = (edge, center, bound) => { if ((edge - center) * (bound - center) > 0 && Math.abs(edge - center) > Math.abs(bound - center)) fit = Math.min(fit, Math.abs(bound - center) / Math.abs(edge - center)); };
+    limit(car.left, centerX, margin);
+    limit(car.right, centerX, width - margin);
+    limit(car.top, centerY, margin);
+    limit(car.bottom, centerY, height - margin);
+    fit = Math.max(0.5, fit);
+    this.shell.style.setProperty('--vm-fit', fit.toFixed(4));
+    if (this.wide && bounds.rear) {
+      const rear = toStage(bounds.rear);
+      const left = centerX + (rear.left - centerX) * fit;
+      const right = centerX + (rear.right - centerX) * fit;
+      const shift = margin - left;
+      const insetLeft = right + shift + height * INSET_GAP_RATIO;
+      const insetWidth = width - insetLeft - margin;
+      if (shift < 0 && insetWidth >= DOCK_MIN_INSET_PX) {
+        this.dockGeometry = {shift, insetLeft, insetWidth};
+        this.shell.style.setProperty('--vm-dock-shift', `${shift.toFixed(1)}px`);
+        this.shell.style.setProperty('--vm-inset-left', `${insetLeft.toFixed(1)}px`);
+        this.shell.style.setProperty('--vm-inset-width', `${insetWidth.toFixed(1)}px`);
+      }
+    }
+    this.updateDock();
+  }
+
+  canDock() {
+    return Boolean(this.pack && this.insetContent && this.wide && this.dockGeometry) && this.view === 'side'
+      && this.motion === 'moving' && !this.pinned && !this.autoHold && !this.doorsOpen();
+  }
+
+  /** Range la voiture à gauche et affiche la zone intérieure, ou la recentre. */
+  updateDock() {
+    if (!this.shell || !this.inset) return;
+    const docked = this.canDock();
+    if (docked === this.docked) return;
+    this.docked = docked;
+    this.shell.toggleAttribute('data-docked', docked);
+    this.inset.setAttribute('aria-hidden', String(!docked));
+    this.inset.inert = !docked;
+    this.dispatchEvent(new CustomEvent('dockchange', {detail:{docked}}));
   }
 
   updateChips() {
