@@ -1,6 +1,6 @@
 # Spécification Portal — Blobora Auto Cloud
 
-**Version :** 0.5 · **Tâches :** CLD-02 à CLD-04 et CLD-13 à CLD-14.
+**Version :** 0.6 · **Tâches :** CLD-02 à CLD-04, CLD-13 à CLD-14 et Garage.
 
 **Référentiels fonctionnels (Automotive) :**
 - [Cahier des charges Auto Cloud](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md) : rôle, parcours et comportements propres à Cloud.
@@ -38,6 +38,12 @@ CLD-03 intègre les styles et composants sémantiques communs du Launcher dans l
 - Les réponses utilisent l'enveloppe d'erreur v1. Le client ne réessaie une commande ambiguë qu'avec le même UUID.
 
 Le contrat normatif reste [simulator-control v1](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/contracts/simulator-control/v1/README.md). CLD-04 est une démonstration ; elle ne constitue ni une télémétrie live ni une télécommande du véhicule.
+
+## Garage Auto Cloud
+
+La Vue d'ensemble liste les archives ZIP présentes sous `var/uploads/cloud/vehicle-packs/`. Le catalogue lit `pack.json` pour reconnaître le fabricant, le modèle, les vues du rendu, la présence d'un logo constructeur et le type de bus quand ces champs existent ; une valeur absente reste signalée comme non renseignée.
+
+Le bouton d'une fiche récupère le ZIP et le remet à la visionneuse 3D existante. L'import local depuis la section de modélisation reste disponible pour un essai dans le navigateur. Les administrateurs peuvent ajouter un ZIP au serveur ; les archives restent sur le système de fichiers de l'installation Portal et sont accessibles seulement par les routes protégées du module.
 
 
 ## CLD-13 — Sous-navigation et maquette Launcher alignée

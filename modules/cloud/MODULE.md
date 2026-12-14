@@ -1,12 +1,12 @@
 # Module Blobora Auto Cloud
 
-**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.5.0
+**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.9.0
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
 **Fonctions d’interface Launcher partagées :** [checklist fonctionnelle](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md) · [source UI](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/ui/)
 
 ## Rôle
 
-Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. CLD-02 livre la maquette Hello World ; CLD-03 y intègre l'UI commune du Launcher et son parcours Mode Autoradio. CLD-04 stocke uniquement un état de simulation synthétique dans une session privée ; aucune donnée véhicule n'est lue, stockée ou transmise.
+Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. Le Garage catalogue les packs voiture stockés avec l'installation Portal et les charge dans la visionneuse 3D existante. Le simulateur reste synthétique ; aucune télémétrie véhicule n'est lue ou transmise.
 
 ## Contrats Portal
 

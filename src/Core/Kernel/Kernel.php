@@ -94,6 +94,7 @@ use Blobora\Core\Service\ConservationDonnees;
 use Blobora\Core\Service\Courriels;
 use Blobora\Core\Service\EvenementsDiffuses;
 use Blobora\Core\Service\FichierService;
+use Blobora\Core\Service\StockageModuleService;
 use Blobora\Core\Service\GestionChamps;
 use Blobora\Core\Service\GestionCorbeille;
 use Blobora\Core\Service\GestionDemo;
@@ -321,7 +322,9 @@ final class Kernel
             $c->get(ParametreDepot::class),
             $c->get(LoggerInterface::class),
             $racine.'/var/uploads',
+            $racine,
         ));
+        $c->definir(StockageModuleService::class, static fn (): StockageModuleService => new StockageModuleService($racine));
         $c->definir(GestionListes::class, static fn (Container $c): GestionListes => new GestionListes(
             $c->get(ListeDepot::class),
             $c->get(Connexion::class),

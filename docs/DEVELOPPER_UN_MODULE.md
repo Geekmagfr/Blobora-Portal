@@ -107,6 +107,10 @@ final class Module extends ModuleAbstrait
 - **Démonstration** : un jeu qui fournit un contrat dont les autres démonstrations ont besoin (le référentiel des enfants) implémente `JeuDemoPrealableInterface` ; il est chargé avant les autres.
 - Règles d'architecture (`CLAUDE.md §3`) : vos tables uniquement (préfixe `<id>_`), jamais celles d'un autre composant. Passez par les services du noyau (`TiersService`, `JournalWriter`, `FichierService`…). Vérifiez chaque permission côté serveur. Toute écriture produit sa ligne de journal dans la même transaction.
 
+### Téléverser un fichier
+
+Tout nouvel upload, photo ou autre fichier, est stocké sous `var/uploads/<id-module>/` dans l'installation Portal, hors racine web et sur le même système de fichiers. Les photos passent par `PhotoService`/`FichierService`. Les autres fichiers passent par `StockageModuleService::enregistrer()`, `chemin()` et `supprimer()` ; le module valide son format avant de le servir. Ne construisez pas de chemin absolu et n'écrivez jamais dans `public/`, `/tmp` ou un volume externe. Les fichiers déjà enregistrés restent à leur chemin ; aucun script de migration n'est prévu.
+
 ### Relier une application par la connexion unique (profil d'application, ADR 0049)
 
 Si votre module relie une application qui se connecte avec le compte du portail (OpenID Connect), déclarez son **profil** ; le noyau garde tout ce qui touche à la sécurité :
