@@ -87,7 +87,8 @@ final class PhotoService
      */
     public function ajouter(string $entiteType, int $entiteId, ?string $entiteCode, array $televersement, Utilisateur $auteur, bool $verifierOrigine = true): Photo
     {
-        $fichier = $this->fichiers->depuisTeleversement($televersement, $auteur, false, $verifierOrigine);
+        $moduleId = strstr($entiteType, '.', true) ?: throw new \InvalidArgumentException('Type d’entité sans identifiant de module.');
+        $fichier = $this->fichiers->depuisTeleversement($televersement, $auteur, $moduleId, false, $verifierOrigine);
         $id = $this->connexion->transaction(function () use ($fichier, $entiteType, $entiteId, $entiteCode, $auteur): int {
             $pdo = $this->connexion->pdo();
             $existantes = $this->photos($entiteType, $entiteId);

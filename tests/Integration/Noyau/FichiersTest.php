@@ -45,10 +45,10 @@ final class FichiersTest extends PortailInstalle
         $source = Images::jpegAvecGps($this->sources, 2400, 1200);
         self::assertArrayHasKey('GPSLatitude', (array) exif_read_data($source), 'la photo d\'essai contient bien une position');
 
-        $fichier = $this->service()->depuisChemin($source, null);
+        $fichier = $this->service()->depuisChemin($source, null, 'core');
 
-        self::assertMatchesRegularExpression('#^\d{4}/\d{2}/[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.jpg$#', $fichier->chemin);
-        self::assertSame(gmdate('Y/m').'/'.$fichier->uuid.'.jpg', $fichier->chemin);
+        self::assertMatchesRegularExpression('#^core/\d{4}/\d{2}/[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.jpg$#', $fichier->chemin);
+        self::assertSame('core/'.gmdate('Y/m').'/'.$fichier->uuid.'.jpg', $fichier->chemin);
         $chemin = $this->racine->chemin.'/var/uploads/'.$fichier->chemin;
         $miniature = $this->racine->chemin.'/var/uploads/'.$fichier->cheminMiniature;
         self::assertFileExists($chemin);
@@ -69,14 +69,14 @@ final class FichiersTest extends PortailInstalle
 
     public function testOrientationDuTelephoneAppliquee(): void
     {
-        $fichier = $this->service()->depuisChemin(Images::jpegAvecGps($this->sources, 200, 100, 6), null);
+        $fichier = $this->service()->depuisChemin(Images::jpegAvecGps($this->sources, 200, 100, 6), null, 'core');
 
         self::assertSame([100, 200], [$fichier->largeur, $fichier->hauteur], 'photo prise en portrait : remise à l\'endroit');
     }
 
     public function testPngGardeSaTransparence(): void
     {
-        $fichier = $this->service()->depuisChemin(Images::png($this->sources, 400, 200), null, true);
+        $fichier = $this->service()->depuisChemin(Images::png($this->sources, 400, 200), null, 'core', true);
 
         self::assertSame('image/png', $fichier->typeMime);
         self::assertStringEndsWith('.png', $fichier->chemin);
@@ -86,7 +86,7 @@ final class FichiersTest extends PortailInstalle
     public function testPhpDeguiseEnJpgRefuse(): void
     {
         file_put_contents($this->sources.'/photo.jpg', "<?php system(\$_GET['c']); ?>");
-        $e = $this->refus(fn () => $this->service()->depuisChemin($this->sources.'/photo.jpg', null));
+        $e = $this->refus(fn () => $this->service()->depuisChemin($this->sources.'/photo.jpg', null, 'core'));
 
         self::assertSame('core.fichiers.erreurs.type', $e->cleMessage);
         self::assertSame(0, (int) $this->pdo->query('SELECT COUNT(*) FROM fichiers')->fetchColumn());
@@ -97,7 +97,7 @@ final class FichiersTest extends PortailInstalle
         $source = Images::jpeg($this->sources, 100, 100);
         file_put_contents($source, "<?php system(\$_GET['c']); ?>", FILE_APPEND);
 
-        $fichier = $this->service()->depuisChemin($source, null);
+        $fichier = $this->service()->depuisChemin($source, null, 'core');
 
         self::assertStringNotContainsString('<?php', (string) file_get_contents($this->racine->chemin.'/var/uploads/'.$fichier->chemin));
     }
@@ -106,31 +106,31 @@ final class FichiersTest extends PortailInstalle
     {
         $gif = imagecreatetruecolor(10, 10);
         imagegif($gif, $this->sources.'/anime.gif');
-        self::assertSame('core.fichiers.erreurs.type', $this->refus(fn () => $this->service()->depuisChemin($this->sources.'/anime.gif', null))->cleMessage);
+        self::assertSame('core.fichiers.erreurs.type', $this->refus(fn () => $this->service()->depuisChemin($this->sources.'/anime.gif', null, 'core'))->cleMessage);
 
         // PNG tronqué : en-tête valide, données absentes.
         file_put_contents($this->sources.'/faux.png', substr((string) file_get_contents(Images::png($this->sources, 50, 50)), 0, 60));
-        self::assertSame('core.fichiers.erreurs.illisible', $this->refus(fn () => $this->service()->depuisChemin($this->sources.'/faux.png', null))->cleMessage);
+        self::assertSame('core.fichiers.erreurs.illisible', $this->refus(fn () => $this->service()->depuisChemin($this->sources.'/faux.png', null, 'core'))->cleMessage);
 
         $kernel = $this->navigateur()->kernel();
         $kernel->demarrer();
         $kernel->conteneur()->get(ParametreDepot::class)->ecrire('fichiers.taille_max_mo', 1, null);
         $lourd = Images::jpeg($this->sources, 50, 50);
         file_put_contents($lourd, random_bytes(1_100_000), FILE_APPEND);
-        $e = $this->refus(fn () => $this->service()->depuisChemin($lourd, null));
+        $e = $this->refus(fn () => $this->service()->depuisChemin($lourd, null, 'core'));
         self::assertSame('core.fichiers.erreurs.taille', $e->cleMessage);
         self::assertSame(['maximum' => 1], $e->parametres);
 
-        $e = $this->refus(fn () => $this->service()->depuisTeleversement(['error' => UPLOAD_ERR_INI_SIZE], null));
+        $e = $this->refus(fn () => $this->service()->depuisTeleversement(['error' => UPLOAD_ERR_INI_SIZE], null, 'core'));
         self::assertSame('core.fichiers.erreurs.taille', $e->cleMessage);
-        $e = $this->refus(fn () => $this->service()->depuisTeleversement(['error' => UPLOAD_ERR_OK, 'tmp_name' => $lourd], null));
+        $e = $this->refus(fn () => $this->service()->depuisTeleversement(['error' => UPLOAD_ERR_OK, 'tmp_name' => $lourd], null, 'core'));
         self::assertSame('core.fichiers.erreurs.envoi', $e->cleMessage, 'un fichier qui ne vient pas d\'un envoi HTTP est refusé');
     }
 
     public function testReferencesEtSuppression(): void
     {
         $service = $this->service();
-        $fichier = $service->depuisChemin(Images::jpeg($this->sources, 400, 300), null);
+        $fichier = $service->depuisChemin(Images::jpeg($this->sources, 400, 300), null, 'core');
         $service->referencer($fichier);
         $service->referencer($fichier);
         self::assertSame(2, $service->parUuid($fichier->uuid)?->nbReferences);
@@ -157,8 +157,8 @@ final class FichiersTest extends PortailInstalle
     public function testServiceDesImagesSelonLesDroits(): void
     {
         $service = $this->service();
-        $prive = $service->depuisChemin(Images::jpeg($this->sources, 400, 300), null);
-        $public = $service->depuisChemin(Images::png($this->sources, 100, 100), null, true);
+        $prive = $service->depuisChemin(Images::jpeg($this->sources, 400, 300), null, 'core');
+        $public = $service->depuisChemin(Images::png($this->sources, 100, 100), null, 'core', true);
 
         $anonyme = $this->navigateur();
         self::assertSame(403, $anonyme->get('/media/'.$prive->uuid)->statut());

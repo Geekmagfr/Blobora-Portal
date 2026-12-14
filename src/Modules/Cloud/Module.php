@@ -41,6 +41,9 @@ final class Module extends ModuleAbstrait
     public function routes(RouteCollection $routes): void
     {
         $routes->get('/cloud', [CloudController::class, 'accueil'], ['nom' => 'cloud.accueil', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/packs', [CloudController::class, 'packs'], ['nom' => 'cloud.packs', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/packs/{id:[0-9a-f-]{36}}', [CloudController::class, 'archivePack'], ['nom' => 'cloud.packs.archive', 'permission' => Permissions::ACCEDER]);
+        $routes->post('/cloud/packs', [CloudController::class, 'televerserPack'], ['nom' => 'cloud.packs.televerser', 'permission' => Permissions::PACKS_GERER]);
         $routes->get('/cloud/simulateur', [CloudController::class, 'simulateurWeb'], ['nom' => 'cloud.simulateur.web', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/autoradio', [CloudController::class, 'modeAutoradio'], ['nom' => 'cloud.autoradio', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/api/v1/clock', [CloudController::class, 'horloge'], ['nom' => 'cloud.horloge', 'permission' => Permissions::ACCEDER]);

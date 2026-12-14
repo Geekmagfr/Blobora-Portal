@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Garage Auto Cloud et stockage des uploads par module
+- Le Poste de travail liste les archives de packs voiture du serveur et lit `pack.json` pour afficher marque, modèle, aperçu, disponibilité du rendu 3D, logo constructeur et type de bus.
+- Le bouton charge l'archive dans la visionneuse 3D existante. L'import ZIP local reste disponible pour les essais ; l'upload serveur est réservé aux administrateurs.
+- Le Garage stocke les archives sous `var/uploads/cloud/vehicle-packs/`. `StockageModuleService` fournit la règle générique `var/uploads/<id-module>/` aux autres uploads.
+- Les nouveaux fichiers suivent cette règle sur le système de fichiers de l'installation Portal ; les fichiers historiques restent à leur chemin, sans migration.
+
 ### CLD-24 — Simulateur lié vitesse, régime et rapport (spécification)
 
 - Spécification du mode lié (rapport automatique ou imposé, régime calculé, ralenti, patinage, coupure), du mode libre, du sélecteur R · N · 1 … n avec surbrillance du rapport engagé et des valeurs par défaut sans pack (6 rapports synthétiques, 220 km/h, 6 000 tr/min).

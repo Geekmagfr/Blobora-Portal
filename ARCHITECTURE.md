@@ -67,6 +67,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 | 0056 | **Référentiel des enfants fourni par un module, derrière un contrat du noyau** (accepté) | Contrat `EnfantsInterface` en lecture seule avec implémentation neutre, fourni par le module Famille ; visibilité par rattachement ; `LiensEnfantsInterface` bloque la suppression d'un enfant utilisé ; références sans clé étrangère (CORE-64) ; amendée le 12/12/2026 : le Vestiaire dépend de Famille pour l'activation | Enfants tenus par chaque module ; entité neutre du noyau ; tiers de qualité « Enfant » |
 | 0057 | **Import des enfants d'un module vers le référentiel commun** (accepté) | Contrat d'écriture étroit `ImportEnfantsInterface` (chercher, créer, rattacher), implémentation neutre qui refuse, remplacée par Famille ; appelé par la reprise automatique du Vestiaire (VDE-03), qui dépend de Famille pour l'activation (ADR 0056 amendée) | Appel direct des services de Famille ; commande du noyau |
 | 0058 | **Maquette de référence du Launcher dans Portal** (accepté) | Les évolutions de l’écran se font dans Auto Cloud ; synchronisation Portal → Automotive seulement, une évolution web n’est jamais écrasée par le Launcher Android ; exigences fonctionnelles toujours dans Automotive (Eric, 14/12/2026) | Référence dans Automotive copiée dans Portal (LCH-13) |
+| 0059 | **Stockage des uploads isolé par module** (accepté) | Tout nouvel upload sous `var/uploads/<id-module>/` sur le système de fichiers de l'installation ; stockage générique du noyau pour les autres formats ; aucun déplacement des données historiques | Dossiers propres à chaque module, racine web ou volume externe |
 | 0014 | **Routeur, conteneur et console écrits dans le noyau ; dépendances d'exécution limitées à Twig et psr/log** | Besoins simples et stables ; surface d'attaque et maintenance réduites ; archive de distribution légère. Une bibliothèque n'est ajoutée qu'au moment où une phase en a réellement besoin (images, QR codes, PDF) | Routeur et conteneur tiers, `symfony/console` dès le socle |
 
 ---
@@ -175,7 +176,7 @@ blobora/
 ├── var/                        # HORS racine web ; créé par l'installateur
 │   ├── config.php              # identifiants SQL, clés ; chmod 600
 │   ├── installed.lock
-│   ├── uploads/                # AAAA/MM/uuid.jpg + miniatures (+ demo/)
+│   ├── uploads/                # <module>/AAAA/MM/uuid.jpg + miniatures (+ demo/)
 │   ├── cache/
 │   └── logs/
 ├── wp-plugin/portail-asso-wp/  # plugin WordPress d'affichage (GPLv2+)
@@ -276,7 +277,7 @@ Cache : `Cache-Control: public, max-age=300`, `ETag` ; CORS limité aux origines
 
 ## 11. Fichiers, images, maintenance
 
-- Stockage `var/uploads/AAAA/MM/{uuid}.{jpg|png|webp}` + `{uuid}_min.jpg` (miniature 320 px) ; table `fichiers` avec hash SHA-256, taille, type, dimensions, compteur de références.
+- Stockage `var/uploads/<module>/AAAA/MM/{uuid}.{jpg|png|webp}` + `{uuid}_min.jpg` (miniature 320 px) ; table `fichiers` avec hash SHA-256, taille, type, dimensions, compteur de références.
 - Traitement : rotation EXIF → redimension 1600 px max → ré-encodage (supprime les métadonnées) → miniature. Conversion WebP optionnelle.
 - Purge des orphelins (`GestionOrphelins`) : parcours de `var/uploads` (fichiers cachés ignorés), comparaison avec `fichiers` ; lignes `fichiers` sans photo ni logo (de plus d'une heure) ; liste dans `fichiers_orphelins` avec date de détection, tenue à jour par la tâche quotidienne `core.maintenance` ; suppression par un administrateur après 7 jours, revérifiée fichier par fichier, journalisée.
 - Contrôles de cohérence (`ControleInterface`, `Module::controles()`, ADR 0022) : noyau (fichiers introuvables, compteurs d'utilisation), Stock (disponibilités, quantités, photos de fiches disparues). Les contrôles « automatiques » (caches) sont réparés par la tâche quotidienne ; les autres d'un clic depuis l'écran Maintenance.

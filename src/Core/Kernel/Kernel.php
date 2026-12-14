@@ -114,6 +114,7 @@ use Blobora\Core\Service\Navigation;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Core\Service\Publications;
 use Blobora\Core\Service\RevueBlobora;
+use Blobora\Core\Service\StockageModuleService;
 use Blobora\Core\Service\SuitesAnonymisation;
 use Blobora\Core\Service\VerificationVersions;
 use Blobora\Core\Taches\EntretienMisesAJour;
@@ -321,7 +322,9 @@ final class Kernel
             $c->get(ParametreDepot::class),
             $c->get(LoggerInterface::class),
             $racine.'/var/uploads',
+            $racine,
         ));
+        $c->definir(StockageModuleService::class, static fn (): StockageModuleService => new StockageModuleService($racine));
         $c->definir(GestionListes::class, static fn (Container $c): GestionListes => new GestionListes(
             $c->get(ListeDepot::class),
             $c->get(Connexion::class),
