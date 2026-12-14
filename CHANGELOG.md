@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Auto Cloud — Maquette de référence dans Portal (ADR 0058)
+- Décision d’Eric du 14/12/2026 : la maquette de référence de l’écran du Launcher est la copie Portal du Mode Autoradio. Les évolutions visuelles se font d’abord dans Auto Cloud ; la synchronisation va de Portal vers Automotive, jamais l’inverse. Les exigences fonctionnelles restent dans Automotive.
+- `UI_REFERENCE.md`, README de la maquette, spécification Cloud et `ARCHITECTURE.md` mis à jour. Documentation seule.
+
 ### CLD-22 — Widget Voiture : vue de conduite côte à côte (Cloud 0.7.0)
 - Dans un widget Voiture au moins 1,6 fois plus large que haut, la voiture qui roule glisse contre le bord gauche pendant sa rotation vers l’arrière et le compteur de vitesse apparaît en fondu à droite ; arrêt, rotation manuelle, figeage ou ouvrant la recentrent. Format plus carré : comportement inchangé.
 - Cadrage : la scène du widget a désormais une cellule de grille de taille définie, ce qui corrige l’image qui débordait par le bas (bas de caisse tronqué) ; la voiture est au besoin légèrement dézoomée d’après sa silhouette mesurée, l’antenne étant ignorée.
