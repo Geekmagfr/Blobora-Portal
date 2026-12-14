@@ -179,6 +179,19 @@
     .drawer-head h2 { margin: 0; font-size: 1.45rem; }
     .close-button { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; }
     .drawer-intro { margin: 0 0 18px; color: var(--muted); line-height: 1.45; }
+    .drawer.widget-picker { top: 2vh; right: 2vw; bottom: 2vh; left: 2vw; width: auto; overflow: hidden; }
+    .widget-categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .choice.widget-category { min-height: 48px; padding: 8px 16px; font-weight: 650; }
+    .widget-options { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--widget-tile-width, 180px), 100%), 1fr)); align-content: start; gap: 12px; padding: 2px; overflow: auto; }
+    .choice.widget-option { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 124px; padding: 14px 16px; border-radius: 18px; text-align: center; }
+    .widget-option-preview { display: grid; flex-shrink: 0; place-items: center; width: 72px; height: 48px; border: 1px solid var(--line); border-radius: 12px; background: rgb(255 255 255 / 6%); font-size: 1.5rem; line-height: 1; }
+    .widget-option-preview--wide { width: 112px; height: 28px; font-size: 1rem; letter-spacing: .1em; }
+    .widget-option-name, .widget-option-measure { font-size: 1rem; font-weight: 700; white-space: nowrap; }
+    .widget-option-measure { position: absolute; visibility: hidden; pointer-events: none; }
+    .widget-option-state { color: var(--muted); font-size: .82rem; }
+    .widget-android-note { grid-column: 1 / -1; padding: 20px; border: 1px dashed var(--line); border-radius: 18px; }
+    .widget-android-note p { margin: 8px 0 0; color: var(--muted); line-height: 1.45; }
+    @media (max-height: 560px) { .widget-picker .drawer-intro { display: none; } .choice.widget-option { min-height: 96px; gap: 6px; padding: 10px 14px; } }
     .setting { padding: 16px 0; border-top: 1px solid var(--line); }
     .setting label, .setting legend { display: block; margin-bottom: 10px; font-size: .92rem; font-weight: 650; }
     .setting input[type="range"] { width: 100%; accent-color: var(--accent); }
@@ -346,6 +359,7 @@
   <aside class="drawer widget-picker" id="widget-picker" role="dialog" aria-modal="true" aria-labelledby="widget-picker-title" hidden data-widget-picker>
     <div class="drawer-head"><h2 id="widget-picker-title" data-i18n="widgetPicker">Choisir un widget</h2><button class="close-button" aria-label="Fermer">×</button></div>
     <p class="drawer-intro" data-i18n="widgetPickerIntro">Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.</p>
+    <div class="widget-categories" role="group" aria-label="Catégories de widgets" data-i18n-aria="widgetCategories" data-widget-categories></div>
     <div class="widget-options" data-widget-options></div>
   </aside>
   <div class="dashboard-alerts" aria-live="polite">
@@ -486,8 +500,8 @@
     let pendingVehicleState = null;
     let vehicleUpdateFrame = 0;
     const dictionaries = {
-      fr: { driving: 'Poste de conduite', noVehicle: 'Aucun véhicule chargé', speed: 'Vitesse', rpm: 'Compte-tours', fuel: 'Carburant', temperature: 'Température extérieure', brandLogo: 'Touchez pour choisir le logo ; maintenez pour déplacer le widget', tools: 'Outils', customize: 'Personnaliser', vehicle: 'Véhicule', diagnostics: 'Diagnostic', settings: 'Paramètres', units: 'Unités', metric: 'Métrique · km/h · °C', imperial: 'Impérial · mph · °F', language: 'Langue', french: 'Français', english: 'English', iceRisk: 'Risque de verglas', iceDetail: 'Température extérieure ≤ 3 °C', iceDetailImperial: 'Température extérieure ≤ 37,4 °F', engineRisk: 'Risque casse moteur !', easeOff: 'Lâcher l’accélérateur', widgetPicker: 'Choisir un widget', widgetPickerIntro: 'Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.', widgetSpeed: 'Vitesse', widgetRpm: 'Compte-tours', widgetFuel: 'Carburant', widgetTemperature: 'Température extérieure', widgetBrand: 'Logo de marque', widgetVehicle: 'Marque / Modèle', widgetCar: 'Voiture', vehicleIdentity: 'Marque / Modèle', odometer: 'Kilométrage total', trip: 'Kilométrage trajet', widgetPlaced: 'Déjà affiché · déplacer ici', widgetAvailable: 'Ajouter dans cette zone', widgetLayout: 'Format de la grille', widgetLayoutLarge: 'Grand carré à gauche + 4 petites zones à droite', widgetLayoutEqual: '8 zones égales', gridTooltip: 'Choisissez le format de la grille de widget', gridSingle: 'Un seul widget sur toute la zone', gridTwoSquares: 'Deux grands carrés', gridLeftTwoRightFour: 'Deux rectangles empilés à gauche + quatre carrés à droite', gridFourRectangles: 'Quatre rectangles', widgetPioneerOel: 'Animation Pioneer OEL', widgetVuMeter: 'Vu-mètre stéréo', oelChoose: 'Choisir' },
-      en: { driving: 'Driving display', noVehicle: 'No vehicle loaded', speed: 'Speed', rpm: 'Tachometer', fuel: 'Fuel', temperature: 'Outside temperature', brandLogo: 'Tap to choose a logo; hold to move this widget', tools: 'Tools', customize: 'Customize', vehicle: 'Vehicle', diagnostics: 'Diagnostics', settings: 'Settings', units: 'Units', metric: 'Metric · km/h · °C', imperial: 'Imperial · mph · °F', language: 'Language', french: 'Français', english: 'English', iceRisk: 'Icy road risk', iceDetail: 'Outside temperature ≤ 3 °C', iceDetailImperial: 'Outside temperature ≤ 37.4 °F', engineRisk: 'Engine damage risk!', easeOff: 'Ease off the accelerator', widgetPicker: 'Choose a widget', widgetPickerIntro: 'Add a widget to this zone. You can add multiple copies across your desktops.', widgetSpeed: 'Speed', widgetRpm: 'Tachometer', widgetFuel: 'Fuel', widgetTemperature: 'Outside temperature', widgetBrand: 'Brand logo', widgetVehicle: 'Make / model', widgetCar: 'Car model', vehicleIdentity: 'Make / model', odometer: 'Total mileage', trip: 'Trip mileage', widgetPlaced: 'Already shown · move here', widgetAvailable: 'Add to this zone', widgetLayout: 'Grid format', widgetLayoutLarge: 'Large square on the left + 4 small zones on the right', widgetLayoutEqual: '8 equal zones', gridTooltip: 'Choose the widget grid format', gridSingle: 'One widget across the whole area', gridTwoSquares: 'Two large squares', gridLeftTwoRightFour: 'Two stacked rectangles on the left + four squares on the right', gridFourRectangles: 'Four rectangles', widgetPioneerOel: 'Pioneer OEL animation', widgetVuMeter: 'Stereo VU meter', oelChoose: 'Choose' }
+      fr: { driving: 'Poste de conduite', noVehicle: 'Aucun véhicule chargé', speed: 'Vitesse', rpm: 'Compte-tours', fuel: 'Carburant', temperature: 'Température extérieure', brandLogo: 'Touchez pour choisir le logo ; maintenez pour déplacer le widget', tools: 'Outils', customize: 'Personnaliser', vehicle: 'Véhicule', diagnostics: 'Diagnostic', settings: 'Paramètres', units: 'Unités', metric: 'Métrique · km/h · °C', imperial: 'Impérial · mph · °F', language: 'Langue', french: 'Français', english: 'English', iceRisk: 'Risque de verglas', iceDetail: 'Température extérieure ≤ 3 °C', iceDetailImperial: 'Température extérieure ≤ 37,4 °F', engineRisk: 'Risque casse moteur !', easeOff: 'Lâcher l’accélérateur', widgetPicker: 'Choisir un widget', widgetPickerIntro: 'Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.', widgetSpeed: 'Vitesse', widgetRpm: 'Compte-tours', widgetFuel: 'Carburant', widgetTemperature: 'Température extérieure', widgetBrand: 'Logo de marque', widgetVehicle: 'Marque / Modèle', widgetCar: 'Voiture', vehicleIdentity: 'Marque / Modèle', odometer: 'Kilométrage total', trip: 'Kilométrage trajet', widgetPlaced: 'Déjà affiché · déplacer ici', widgetAvailable: 'Ajouter dans cette zone', widgetCategories: 'Catégories de widgets', widgetCategoryAll: 'Tous', widgetCategoryVehicle: 'Données véhicule', widgetCategoryIdentity: 'Identité', widgetCategoryAudio: 'Audio', widgetCategoryMisc: 'Divers', widgetCategoryAndroid: 'Android', widgetOnThisDesktop: 'Déjà sur ce bureau', widgetAndroidTitle: 'Disponible sur l’appareil uniquement', widgetAndroidDetail: 'Les widgets des applications Android installées s’ajoutent depuis le Launcher sur l’autoradio. La maquette web ne peut pas les afficher.', widgetLayout: 'Format de la grille', widgetLayoutLarge: 'Grand carré à gauche + 4 petites zones à droite', widgetLayoutEqual: '8 zones égales', gridTooltip: 'Choisissez le format de la grille de widget', gridSingle: 'Un seul widget sur toute la zone', gridTwoSquares: 'Deux grands carrés', gridLeftTwoRightFour: 'Deux rectangles empilés à gauche + quatre carrés à droite', gridFourRectangles: 'Quatre rectangles', widgetPioneerOel: 'Animation Pioneer OEL', widgetVuMeter: 'Vu-mètre stéréo', oelChoose: 'Choisir' },
+      en: { driving: 'Driving display', noVehicle: 'No vehicle loaded', speed: 'Speed', rpm: 'Tachometer', fuel: 'Fuel', temperature: 'Outside temperature', brandLogo: 'Tap to choose a logo; hold to move this widget', tools: 'Tools', customize: 'Customize', vehicle: 'Vehicle', diagnostics: 'Diagnostics', settings: 'Settings', units: 'Units', metric: 'Metric · km/h · °C', imperial: 'Imperial · mph · °F', language: 'Language', french: 'Français', english: 'English', iceRisk: 'Icy road risk', iceDetail: 'Outside temperature ≤ 3 °C', iceDetailImperial: 'Outside temperature ≤ 37.4 °F', engineRisk: 'Engine damage risk!', easeOff: 'Ease off the accelerator', widgetPicker: 'Choose a widget', widgetPickerIntro: 'Add a widget to this zone. You can add multiple copies across your desktops.', widgetSpeed: 'Speed', widgetRpm: 'Tachometer', widgetFuel: 'Fuel', widgetTemperature: 'Outside temperature', widgetBrand: 'Brand logo', widgetVehicle: 'Make / model', widgetCar: 'Car model', vehicleIdentity: 'Make / model', odometer: 'Total mileage', trip: 'Trip mileage', widgetPlaced: 'Already shown · move here', widgetAvailable: 'Add to this zone', widgetCategories: 'Widget categories', widgetCategoryAll: 'All', widgetCategoryVehicle: 'Vehicle data', widgetCategoryIdentity: 'Identity', widgetCategoryAudio: 'Audio', widgetCategoryMisc: 'Miscellaneous', widgetCategoryAndroid: 'Android', widgetOnThisDesktop: 'Already on this desktop', widgetAndroidTitle: 'Available on the device only', widgetAndroidDetail: 'Widgets from installed Android apps are added from the Launcher on the head unit. The web prototype cannot display them.', widgetLayout: 'Grid format', widgetLayoutLarge: 'Large square on the left + 4 small zones on the right', widgetLayoutEqual: '8 equal zones', gridTooltip: 'Choose the widget grid format', gridSingle: 'One widget across the whole area', gridTwoSquares: 'Two large squares', gridLeftTwoRightFour: 'Two stacked rectangles on the left + four squares on the right', gridFourRectangles: 'Four rectangles', widgetPioneerOel: 'Pioneer OEL animation', widgetVuMeter: 'Stereo VU meter', oelChoose: 'Choose' }
     };
     const readPreferences = () => { try { const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null'); return { unitSystem: saved?.unitSystem === 'imperial' ? 'imperial' : 'metric', language: saved?.language === 'en' ? 'en' : 'fr' }; } catch { return { ...defaultPreferences }; } };
     const formatNumber = value => new Intl.NumberFormat(preferences.language === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 0 }).format(value);
@@ -584,6 +598,7 @@
       if (lastVehicleState) actualiserWidgets(lastVehicleState);
       if (window.syncAudioLabels) window.syncAudioLabels();
       window.BloboraVuMeter?.relabel();
+      window.BloboraWidgetPicker?.relabel();
     };
     const queueActualisationWidgets = state => {
       pendingVehicleState = state;
@@ -832,6 +847,15 @@
       const widgetPicker = document.querySelector('[data-widget-picker]');
       const widgetOptions = document.querySelector('[data-widget-options]');
       const widgetNames = { speed: 'widgetSpeed', rpm: 'widgetRpm', fuel: 'widgetFuel', oel: 'widgetPioneerOel', vumeter: 'widgetVuMeter', temperature: 'widgetTemperature', brand: 'widgetBrand', vehicle: 'widgetVehicle', carModel: 'widgetCar', odometer: 'odometer', trip: 'trip' };
+      const widgetCatalog = {
+        speed: { category: 'vehicle', icon: '◔' }, rpm: { category: 'vehicle', icon: '⟳' }, fuel: { category: 'vehicle', icon: '⛽' }, temperature: { category: 'vehicle', icon: '🌡' }, odometer: { category: 'vehicle', icon: 'Σ' }, trip: { category: 'vehicle', icon: '↦' },
+        brand: { category: 'identity', icon: '◆' }, vehicle: { category: 'identity', icon: '🚗' }, carModel: { category: 'identity', icon: '🚙' },
+        oel: { category: 'audio', icon: '▦▦▦', wide: true }, vumeter: { category: 'audio', icon: '◠ ◠', wide: true }
+      };
+      const widgetCategories = [['all', 'widgetCategoryAll'], ['vehicle', 'widgetCategoryVehicle'], ['identity', 'widgetCategoryIdentity'], ['audio', 'widgetCategoryAudio'], ['misc', 'widgetCategoryMisc'], ['android', 'widgetCategoryAndroid']];
+      const pickerCategoryKey = 'blobora.launcher.widgetPickerCategory';
+      const widgetCategoriesBar = document.querySelector('[data-widget-categories]');
+      let pickerCategory = (() => { try { return localStorage.getItem(pickerCategoryKey) || 'all'; } catch { return 'all'; } })();
       const defaultPlacements = { speed: 'large', rpm: 'small-1', fuel: 'small-2', temperature: 'small-3', oel: 'small-4' };
       const prototypes = {};
       dashboard.innerHTML = '';
@@ -957,18 +981,49 @@
         renderPagesNav(); renderWidgetOptions(); renderLayoutMenu();
         if (lastVehicleState) actualiserWidgets(lastVehicleState);
       };
-      const renderWidgetOptions = () => {
-        const dictionary = dictionaries[preferences.language]; widgetOptions.replaceChildren();
-        Object.keys(widgetNames).forEach(type => {
-          const option = document.createElement('button'); option.type = 'button'; option.className = 'choice widget-option'; option.dataset.widgetChoice = type;
-          const name = document.createElement('strong'); name.textContent = dictionary[widgetNames[type]];
-          const status = document.createElement('small'); status.textContent = preferences.language === 'en' ? 'Add another widget' : 'Ajouter un widget';
-          option.append(name, status); widgetOptions.append(option);
-        });
+      const widgetCount = category => Object.values(widgetCatalog).filter(entry => category === 'all' || entry.category === category).length;
+      const visibleCategories = () => widgetCategories.filter(([category]) => category === 'all' || category === 'android' || widgetCount(category) > 0);
+      const sizeWidgetTiles = () => {
+        if (widgetPicker.hidden) return;
+        const dictionary = dictionaries[preferences.language]; const probe = document.createElement('span'); probe.className = 'widget-option-measure'; widgetOptions.append(probe);
+        const widest = Object.keys(widgetCatalog).flatMap(type => [dictionary[widgetNames[type]], dictionary.widgetOnThisDesktop]).reduce((max, text) => { probe.textContent = text; return Math.max(max, probe.getBoundingClientRect().width); }, 0);
+        probe.remove(); widgetOptions.style.setProperty('--widget-tile-width', `${Math.ceil(widest) + 40}px`);
       };
+      const renderWidgetOptions = () => {
+        const dictionary = dictionaries[preferences.language]; widgetOptions.replaceChildren(); widgetCategoriesBar.replaceChildren();
+        const categories = visibleCategories(); if (!categories.some(([category]) => category === pickerCategory)) pickerCategory = 'all';
+        categories.forEach(([category, labelKey]) => {
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'choice widget-category'; button.dataset.widgetCategory = category;
+          button.textContent = category === 'android' ? dictionary[labelKey] : `${dictionary[labelKey]} (${widgetCount(category)})`;
+          button.setAttribute('aria-pressed', String(category === pickerCategory)); widgetCategoriesBar.append(button);
+        });
+        if (pickerCategory === 'android') {
+          const note = document.createElement('div'); note.className = 'widget-android-note'; note.setAttribute('role', 'note');
+          const title = document.createElement('strong'); title.textContent = dictionary.widgetAndroidTitle;
+          const detail = document.createElement('p'); detail.textContent = dictionary.widgetAndroidDetail;
+          note.append(title, detail); widgetOptions.append(note); return;
+        }
+        const page = pickerTarget ? layoutState.pages[pickerTarget.pageIndex] : layoutState.pages[layoutState.activePage];
+        const onPage = new Set((page?.widgets || []).map(widget => widget.type));
+        Object.entries(widgetCatalog).filter(([, entry]) => pickerCategory === 'all' || entry.category === pickerCategory).forEach(([type, entry]) => {
+          const option = document.createElement('button'); option.type = 'button'; option.className = 'choice widget-option'; option.dataset.widgetChoice = type;
+          const preview = document.createElement('span'); preview.className = `widget-option-preview${entry.wide ? ' widget-option-preview--wide' : ''}`; preview.setAttribute('aria-hidden', 'true'); preview.textContent = entry.icon;
+          const name = document.createElement('strong'); name.className = 'widget-option-name'; name.textContent = dictionary[widgetNames[type]];
+          option.append(preview, name);
+          if (onPage.has(type)) { const state = document.createElement('small'); state.className = 'widget-option-state'; state.textContent = dictionary.widgetOnThisDesktop; option.append(state); }
+          widgetOptions.append(option);
+        });
+        sizeWidgetTiles();
+      };
+      window.BloboraWidgetPicker = { relabel: () => renderWidgetOptions() };
+      widgetCategoriesBar.addEventListener('click', event => {
+        const button = event.target.closest('[data-widget-category]'); if (!button) return;
+        pickerCategory = button.dataset.widgetCategory; try { localStorage.setItem(pickerCategoryKey, pickerCategory); } catch { /* Filtre non mémorisé sans stockage local. */ }
+        renderWidgetOptions(); widgetCategoriesBar.querySelector(`[data-widget-category="${pickerCategory}"]`)?.focus();
+      });
       const closeWidgetPicker = () => { if (activeDrawer === widgetPicker) closeDrawer(); };
       const openWidgetPicker = (zone, pageIndex) => {
-        pickerTarget = { zone, pageIndex: Number(pageIndex) }; dashboard.classList.add('is-editing'); renderWidgetOptions(); closeDrawer(); activeDrawer = widgetPicker; widgetPicker.hidden = false; backdrop.hidden = false; widgetPicker.querySelector('.close-button').focus();
+        pickerTarget = { zone, pageIndex: Number(pageIndex) }; dashboard.classList.add('is-editing'); renderWidgetOptions(); closeDrawer(); activeDrawer = widgetPicker; widgetPicker.hidden = false; backdrop.hidden = false; sizeWidgetTiles(); widgetPicker.querySelector('.close-button').focus();
       };
       const assignWidget = (widgetId, destination, pageIndex) => {
         const target = layoutState.pages[pageIndex];
