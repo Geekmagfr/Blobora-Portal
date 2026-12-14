@@ -47,6 +47,9 @@
     let gearMode = initial.gearMode === 'manual' ? 'manual' : 'auto';
     let driveStatus = initial.driveStatus || 'neutral';
     let dernierAnnonce = null;
+    // La voiture recule : en R, ou au point mort juste après R, tant que la vitesse n'est pas nulle.
+    let enArriere = gear === 'R' && Number(speed?.value || 0) > 0;
+    let alerte = '';
 
     const libelleRapport = valeur => valeur === 'R' ? t('marche_arriere') : valeur === 'N' ? t('point_mort') : t('rapport_n', String(valeur));
 
@@ -88,7 +91,8 @@
         rpm.setAttribute('aria-describedby', statusLine.id);
       }
       const etat = mode === 'linked' ? t('etat_' + driveStatus) : t('etat_libre');
-      statusLine.textContent = (gearMode === 'auto' && mode === 'linked' ? t('badge_auto') : t('badge_manuel')) + ' · ' + etat;
+      statusLine.textContent = (gearMode === 'auto' && mode === 'linked' ? t('badge_auto') : t('badge_manuel')) + ' · ' + etat + (alerte ? ' — ' + alerte : '');
+      statusLine.classList.toggle('cloud-drive__status--alerte', alerte !== '');
       if (announcer && dernierAnnonce !== null && dernierAnnonce !== String(gear)) announcer.textContent = t('annonce_rapport', libelleRapport(gear));
       dernierAnnonce = String(gear);
     };
@@ -98,6 +102,7 @@
       gear = etat.gear;
       gearMode = etat.gearMode;
       driveStatus = etat.driveStatus;
+      enArriere = etat.speedKph > 0 && (gear === 'R' || (gear === 'N' && enArriere));
       if (speed && Number(speed.value) !== etat.speedKph) speed.value = String(etat.speedKph);
       if (rpm) rpm.value = String(etat.rpm ?? 0);
       if (rpmOutput) rpmOutput.textContent = etat.rpm === null ? '—' : String(etat.rpm);
@@ -105,7 +110,22 @@
       onState({ speedKph: etat.speedKph, rpm: etat.rpm, gear, gearMode, driveStatus });
     };
 
+    /** Règle 8 : refuse d'engager ou de quitter la marche arrière en roulant (mode lié seulement). */
+    const refuser = cible => {
+      if (mode !== 'linked') return false;
+      const motif = T.shiftRefusal({ from: gear, to: cible, speedKph: Number(speed?.value || 0), reversing: enArriere });
+      if (!motif) return false;
+      alerte = t('refus_marche_arriere');
+      afficher();
+      if (announcer) announcer.textContent = alerte;
+      const bouton = gearsBox.querySelector(`[data-gear="${gear}"]`);
+      if (bouton && gearsBox.contains(root.ownerDocument.activeElement)) bouton.focus();
+      return true;
+    };
+
     function choisirRapport(valeur) {
+      if (refuser(valeur)) return;
+      alerte = '';
       gear = valeur;
       gearMode = 'manual';
       if (mode === 'linked') recalculer();
@@ -113,7 +133,8 @@
     }
 
     autoButton.addEventListener('click', () => {
-      if (mode !== 'linked') return;
+      if (mode !== 'linked' || refuser('auto')) return;
+      alerte = '';
       gearMode = 'auto';
       recalculer();
     });
@@ -171,6 +192,7 @@
         if (state.gear === 'R' || state.gear === 'N' || Number.isInteger(state.gear)) gear = state.gear;
         if (state.gearMode === 'auto' || state.gearMode === 'manual') gearMode = state.gearMode;
         if (T.STATUSES.includes(state.driveStatus)) driveStatus = state.driveStatus;
+        if (Number.isFinite(state.speedKph)) enArriere = state.speedKph > 0 && (gear === 'R' || (gear === 'N' && enArriere));
         if (rpmOutput) rpmOutput.textContent = state.rpm === null ? '—' : String(state.rpm ?? rpmOutput.textContent);
         afficher();
       },

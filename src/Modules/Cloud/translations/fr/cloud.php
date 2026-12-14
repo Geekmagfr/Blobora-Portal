@@ -105,6 +105,7 @@ return [
         'etat_cutoff' => 'coupure d’injection',
         'etat_neutral' => 'point mort, moteur au ralenti',
         'etat_libre' => 'curseurs indépendants',
+        'refus_marche_arriere' => 'arrêtez-vous avant d’engager ou de quitter la marche arrière (non synchronisée)',
         'profil_synthetique' => 'Profil synthétique : 6 rapports, 220 km/h, 6 000 tr/min',
         'profil_pack' => 'Données techniques du pack : %s',
     ],

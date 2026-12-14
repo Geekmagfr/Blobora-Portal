@@ -38,6 +38,26 @@
     (teeth[0] / teeth[1]) * (finalTeeth[0] / finalTeeth[1]) * (circumferenceMm / 1000) * 60;
 
   /**
+   * Développement de la marche arrière : dentures menant/mené (le pignon inverseur ne change
+   * pas le rapport), sinon valeur déclarée, sinon null (régime inconnu).
+   */
+  function parseReverse(reverse, finalTeeth, circumference, warnings) {
+    const declared = reverse.kphPer1000Rpm;
+    if (declared !== undefined && declared !== null && !within(declared, 1, 100)) throw new RangeError('powertrain.json : développement de la marche arrière hors bornes.');
+    if (reverse.teeth !== undefined && reverse.teeth !== null && !teethPair(reverse.teeth)) throw new RangeError('powertrain.json : denture de la marche arrière invalide.');
+    if (reverse.idlerTeeth !== undefined && reverse.idlerTeeth !== null && !positiveInteger(reverse.idlerTeeth)) throw new RangeError('powertrain.json : denture du pignon inverseur invalide.');
+    if (reverse.teeth && finalTeeth && circumference) {
+      const development = developmentFromTeeth(reverse.teeth, finalTeeth, circumference);
+      if (!within(development, 1, 100)) throw new RangeError('powertrain.json : développement calculé de la marche arrière hors bornes.');
+      if (isNumber(declared) && Math.abs(development - declared) / declared > 0.01) {
+        warnings.push(`Marche arrière : ${development.toFixed(2)} km/h calculés, ${declared} déclarés (écart > 1 %).`);
+      }
+      return Math.round(development * 1000) / 1000;
+    }
+    return isNumber(declared) ? declared : null;
+  }
+
+  /**
    * Valide un powertrain.json (format 1) et le convertit en profil de simulation.
    * @returns {{ok: true, profile: object, warnings: string[]} | {ok: false, error: string}}
    */
@@ -96,19 +116,21 @@
       const downshiftBelowRpm = pick(autoShift.downshiftBelowRpm, idleRpm, cutoffRpm, Math.max(idleRpm, upshiftMinRpm - 300), 'seuil de descente');
       if (downshiftBelowRpm >= upshiftMinRpm) return fail('powertrain.json : le seuil de descente doit être inférieur au seuil de montée.');
       const reverse = isObject(transmission.reverse) ? transmission.reverse : {};
+      const reverseDevelopment = parseReverse(reverse, finalTeeth, circumference, warnings);
       const performance = isObject(raw.performance) ? raw.performance : {};
       profile = {
         synthetic: false,
         label: typeof raw.label === 'string' && raw.label.trim() ? raw.label.trim().slice(0, 120) : 'Pack voiture',
         gears: Object.freeze(gears),
-        reverseKphPer1000Rpm: pick(reverse.kphPer1000Rpm, 1, 100, null, 'développement de la marche arrière'),
+        reverseKphPer1000Rpm: reverseDevelopment,
         idleRpm,
         cutoffRpm,
         speedometerMaxKph: pick(instruments.speedometerMaxKph, 40, 400, DEFAULT_PROFILE.speedometerMaxKph, 'graduation du compteur'),
         tachometerMaxRpm,
         upshiftMinRpm,
         downshiftBelowRpm,
-        reverseMaxKph: pick(simulation.reverseMaxKph, 1, 60, DEFAULT_PROFILE.reverseMaxKph, 'vitesse en marche arrière'),
+        // Développement connu : la marche arrière va jusqu'à la coupure, sauf plafond déclaré par le pack.
+        reverseMaxKph: pick(simulation.reverseMaxKph, 1, 60, reverseDevelopment ? null : DEFAULT_PROFILE.reverseMaxKph, 'vitesse en marche arrière'),
         vmaxKph: pick(performance.vmaxKph, 20, 450, null, 'vitesse maximale'),
         rpmThresholds: null,
       };
@@ -150,7 +172,11 @@
 
   /** Applique le rapport `gear` (entier) à la vitesse donnée : patinage, embrayage, coupure. */
   function applyForwardGear(profile, gear, speedKph, mode) {
-    const development = profile.gears[gear - 1];
+    return applyDevelopment(profile, profile.gears[gear - 1], gear, speedKph, mode);
+  }
+
+  /** Rapport de développement connu (avant ou marche arrière) : patinage en 1re et en R, embrayage, coupure. */
+  function applyDevelopment(profile, development, gear, speedKph, mode) {
     let speed = speedKph;
     let rpm = speed * 1000 / development;
     let status = 'coupled';
@@ -159,7 +185,7 @@
     }
     if (rpm < profile.idleRpm) {
       rpm = profile.idleRpm;
-      status = gear === 1 ? 'slipping' : 'clutch';
+      status = gear === 1 || gear === 'R' ? 'slipping' : 'clutch';
     } else if (rpm > profile.cutoffRpm) {
       speed = Math.floor(profile.cutoffRpm * development / 1000);
       rpm = speed * 1000 / development;
@@ -185,11 +211,12 @@
         return { speedKph: speed, rpm: profile.idleRpm, gear: 'N', gearMode: mode, driveStatus: 'neutral' };
       }
       if (current === 'R') {
-        speed = Math.min(speed, profile.reverseMaxKph);
-        if (speed <= 0) return { speedKph: 0, rpm: profile.idleRpm, gear: 'R', gearMode: mode, driveStatus: 'clutch' };
+        if (profile.reverseMaxKph) speed = Math.min(speed, profile.reverseMaxKph);
         const known = profile.reverseKphPer1000Rpm;
-        const rpm = known ? Math.max(profile.idleRpm, Math.round(speed * 1000 / known)) : null;
-        return { speedKph: speed, rpm, gear: 'R', gearMode: mode, driveStatus: known && speed * 1000 / known < profile.idleRpm ? 'slipping' : 'coupled' };
+        if (known) return applyDevelopment(profile, known, 'R', speed, mode);
+        // Développement inconnu (règle 6) : régime inconnu, jamais 0.
+        if (speed <= 0) return { speedKph: 0, rpm: profile.idleRpm, gear: 'R', gearMode: mode, driveStatus: 'clutch' };
+        return { speedKph: speed, rpm: null, gear: 'R', gearMode: mode, driveStatus: 'coupled' };
       }
       return applyForwardGear(profile, current, speed, mode);
     }
@@ -206,7 +233,22 @@
     return applyForwardGear(profile, gear, speed, 'auto');
   }
 
-  const api = Object.freeze({ DEFAULT_PROFILE, STATUSES, MAX_GEARS, parsePowertrain, compute, gearsFor, limitsFor, candidateGear, developmentFromTeeth });
+  /**
+   * Règle 8 : la marche arrière (non synchronisée) ne s'engage et ne se quitte vers un rapport
+   * avant ou Auto qu'à l'arrêt. Le point mort reste toujours accessible.
+   * @param {{from: string|number, to: string|number, speedKph: number, reversing?: boolean}} change
+   *   to : 'R', 'N', un rapport avant ou 'auto' ; reversing : la voiture recule (R, ou N après R).
+   * @returns {null|'stop_for_reverse'} null si le changement est permis, sinon le motif du refus.
+   */
+  function shiftRefusal(change) {
+    const { from, to, speedKph, reversing } = change;
+    if (to === from || to === 'N' || !(speedKph > 0)) return null;
+    if (to === 'R') return 'stop_for_reverse';
+    if (from === 'R' || reversing) return 'stop_for_reverse';
+    return null;
+  }
+
+  const api = Object.freeze({ DEFAULT_PROFILE, STATUSES, MAX_GEARS, parsePowertrain, compute, gearsFor, limitsFor, candidateGear, developmentFromTeeth, shiftRefusal });
   if (typeof module === 'object' && module && module.exports) module.exports = api;
   else root.BloboraTransmission = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

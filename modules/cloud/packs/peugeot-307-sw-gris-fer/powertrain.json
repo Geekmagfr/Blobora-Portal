@@ -32,7 +32,7 @@
       { "gear": 4, "teeth": [45, 37], "kphPer1000Rpm": 37.18 },
       { "gear": 5, "teeth": [47, 31], "kphPer1000Rpm": 46.35 }
     ],
-    "reverse": { "available": true, "kphPer1000Rpm": null },
+    "reverse": { "available": true, "synchronized": false, "teeth": [12, 40], "idlerTeeth": 31, "kphPer1000Rpm": 9.17 },
     "neutral": true
   },
   "tyres": { "size": "205/55 R16", "rollingCircumferenceMm": 1930 },
@@ -46,7 +46,6 @@
   "simulation": {
     "provenance": "estimated",
     "autoShift": { "upshiftMinRpm": 1600, "downshiftBelowRpm": 1400 },
-    "reverseMaxKph": 25,
     "rpmThresholds": { "greenFrom": 1000, "yellowFrom": 3000, "orangeFrom": 4000, "redFrom": 4500, "criticalFrom": 4800 }
   }
 }

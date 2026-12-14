@@ -817,11 +817,12 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | # | Critère | Vérif. |
 |---|---|---|
 | CLD-24.1 | Spécification § CLD-24 et JSON de la 307 validés par Eric (PR #184) | DOC |
-| CLD-24.2 | Mode lié : la vitesse engage le rapport adapté et donne le régime ; règles 1 à 7, hystérésis et repli sur la 1re couverts par `node --test tests/js/cloud/` (18 tests) | AUTO |
+| CLD-24.2 | Mode lié : la vitesse engage le rapport adapté et donne le régime ; règles 1 à 8, hystérésis, repli sur la 1re et marche arrière de la 307 (9,17 km/h à 1 000 tr/min, coupure à 44 km/h) couverts par `node --test tests/js/cloud/` (21 tests) | AUTO |
 | CLD-24.3 | Sélecteur R · N · 1 … n : rapport engagé en surbrillance sans dépendre de la couleur, rapports absents masqués, flèches du clavier, annonce aux lecteurs d’écran | AUTO, LOCAL |
 | CLD-24.4 | Sans pack : 6 rapports synthétiques, 220 km/h, 6 000 tr/min, mention « Profil synthétique » | AUTO, LOCAL |
 | CLD-24.5 | Pack 307 v3 : 5 rapports, 220 km/h / 6 000 tr/min, seuils du compte-tours du pack ; pack de test 210 km/h : curseur à 210 ; `powertrain.json` invalide : modèle 3D conservé, profil synthétique et message | AUTO, LOCAL |
 | CLD-24.6 | Mode libre : curseurs indépendants comme avant CLD-24 | LOCAL |
+| CLD-24.9 | Marche arrière non synchronisée : R refusé en roulant, sortie de R vers un rapport avant ou Auto refusée en reculant, message dans la ligne d’état ; point mort toujours accessible | AUTO, LOCAL |
 | CLD-24.7 | Session en ligne : `setDrive` validée, bornée, rejouable, 409 sur révision périmée, `reset` efface l’état de conduite (`CloudTest`) | AUTO |
 | CLD-24.8 | Aide `accueil.md`, spécification, `MODULE.md`, CHANGELOG et version du module Cloud (0.9.0) mis à jour | DOC |
 

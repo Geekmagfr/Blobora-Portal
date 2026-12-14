@@ -6,11 +6,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ### CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet (Cloud 0.9.0)
 
-- Mode lié par défaut : la vitesse engage le rapport adapté (montée, descente avec hystérésis, repli sur la 1re) et donne le régime ; point mort à l’arrêt, embrayage patiné au démarrage, rapport imposé avec ralenti ou coupure d’injection, marche arrière à régime inconnu tant que son développement n’est pas documenté. Mode libre conservé.
+- Mode lié par défaut : la vitesse engage le rapport adapté (montée, descente avec hystérésis, repli sur la 1re) et donne le régime ; point mort à l’arrêt, embrayage patiné au démarrage, rapport imposé avec ralenti ou coupure d’injection, marche arrière calculée quand le pack la décrit (307 : pignons 12 × 40, 9,17 km/h à 1 000 tr/min, jusqu’à la coupure à 44 km/h), sinon limitée à 25 km/h à régime inconnu ; marche arrière non synchronisée : engagée ou quittée seulement à l’arrêt, avec un message. Mode libre conservé.
 - Sélecteur R · N · 1 … n avec le rapport engagé en surbrillance (fond inversé, contour épais), bouton Auto, navigation au clavier et annonce aux lecteurs d’écran.
 - Le pack ZIP format 1 peut contenir `vehicle.json` et `powertrain.json` : rapports, courses des curseurs, graduations et seuils du compte-tours s’adaptent ; un `powertrain.json` invalide n’empêche pas le rendu 3D. La configuration du pack importé alimente enfin le simulateur (clé locale `blobora.cloud.vehiclePack`).
 - Session en ligne : commande `setDrive` (état lié synthétique, validé et borné).
-- Tests : `node --test tests/js/cloud/` (18 tests, première utilisation de l’exécuteur de tests intégré à Node, aucune dépendance ajoutée) et `CloudTest`.
+- Tests : `node --test tests/js/cloud/` (21 tests, première utilisation de l’exécuteur de tests intégré à Node, aucune dépendance ajoutée) et `CloudTest`.
 
 #### Spécification (PR #184)
 

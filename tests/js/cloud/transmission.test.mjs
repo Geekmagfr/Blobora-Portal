@@ -29,7 +29,7 @@ test('le pack 307 est valide, sans avertissement, et donne 5 rapports', () => {
   assert.deepEqual(T.limitsFor(p307), { speedKph: 220, rpm: 6000 });
   assert.equal(p307.idleRpm, 800);
   assert.equal(p307.cutoffRpm, 4800);
-  assert.equal(p307.reverseKphPer1000Rpm, null);
+  assert.ok(Math.abs(p307.reverseKphPer1000Rpm - 9.17) < 0.01, "marche arrière 12 × 40 : 9,17 km/h à 1 000 tr/min");
   assert.deepEqual(p307.rpmThresholds, { greenFrom: 1000, yellowFrom: 3000, orangeFrom: 4000, redFrom: 4500, criticalFrom: 4800 });
 });
 
@@ -110,12 +110,57 @@ test('règle 5 : point mort en roulant → roue libre au ralenti', () => {
   assert.deepEqual(T.compute(p307, { speedKph: 70, gear: 'N', gearMode: 'manual' }), { speedKph: 70, rpm: 800, gear: 'N', gearMode: 'manual', driveStatus: 'neutral' });
 });
 
-test('règle 6 : marche arrière limitée à 25 km/h, régime inconnu sans développement', () => {
-  const etat = T.compute(p307, { speedKph: 60, gear: 'R', gearMode: 'manual' });
+test('règle 6 : marche arrière de la 307 calculée depuis les dentures 12 × 40, jusqu’à la coupure', () => {
+  assert.ok(Math.abs(p307.reverseKphPer1000Rpm - 9.17) / 9.17 < 0.01);
+  assert.equal(p307.reverseMaxKph, null, 'pas de plafond propre : la coupure limite');
+  // Fiche RTA : 1 000 → 9,2 ; 1 750 → 16,0 ; 2 500 → 22,9 ; 4 000 → 36,7 km/h.
+  for (const [vitesse, regime] of [[9.2, 1000], [16, 1750], [22.9, 2500], [36.7, 4000]]) {
+    const etat = T.compute(p307, { speedKph: vitesse, gear: 'R', gearMode: 'manual' });
+    assert.equal(etat.gear, 'R');
+    assert.equal(etat.driveStatus, 'coupled');
+    assert.ok(Math.abs(etat.rpm - regime) / regime < 0.01, `${vitesse} km/h : ${etat.rpm} tr/min`);
+  }
+  const manoeuvre = T.compute(p307, { speedKph: 5, gear: 'R', gearMode: 'manual' });
+  assert.deepEqual([manoeuvre.rpm, manoeuvre.driveStatus], [800, 'slipping'], 'sous 7,3 km/h, embrayage patiné au ralenti');
+  const coupure = T.compute(p307, { speedKph: 80, gear: 'R', gearMode: 'manual' });
+  assert.equal(coupure.speedKph, 44);
+  assert.equal(coupure.driveStatus, 'cutoff');
+  assert.ok(coupure.rpm <= 4800);
+  assert.deepEqual(T.compute(p307, { speedKph: 0, gear: 'R', gearMode: 'manual' }).driveStatus, 'clutch');
+});
+
+test('règle 6 : sans développement, marche arrière limitée à 25 km/h et régime inconnu', () => {
+  const etat = T.compute(T.DEFAULT_PROFILE, { speedKph: 60, gear: 'R', gearMode: 'manual' });
   assert.equal(etat.speedKph, 25);
-  assert.equal(etat.rpm, null, 'inconnu, jamais 0');
-  const connu = T.parsePowertrain({ ...copie(brut307), transmission: { ...copie(brut307.transmission), reverse: { kphPer1000Rpm: 8 } } }).profile;
-  assert.equal(T.compute(connu, { speedKph: 16, gear: 'R', gearMode: 'manual' }).rpm, 2000);
+  assert.equal(etat.rpm, null, 'régime inconnu, jamais 0');
+  const plafonne = T.parsePowertrain({ ...copie(brut307), simulation: { ...copie(brut307.simulation), reverseMaxKph: 20 } }).profile;
+  assert.equal(T.compute(plafonne, { speedKph: 30, gear: 'R', gearMode: 'manual' }).speedKph, 20, 'plafond déclaré par le pack respecté');
+});
+
+test('marche arrière : denture et écart avec la valeur déclarée contrôlés', () => {
+  const ecart = T.parsePowertrain({ ...copie(brut307), transmission: { ...copie(brut307.transmission), reverse: { teeth: [12, 40], kphPer1000Rpm: 10 } } });
+  assert.ok(ecart.ok);
+  assert.ok(ecart.warnings.some(w => w.startsWith('Marche arrière')));
+  const declare = T.parsePowertrain({ ...copie(brut307), transmission: { ...copie(brut307.transmission), reverse: { kphPer1000Rpm: 8 } } });
+  assert.equal(T.compute(declare.profile, { speedKph: 16, gear: 'R', gearMode: 'manual' }).rpm, 2000);
+  for (const reverse of [{ teeth: [12] }, { teeth: [12, 0] }, { kphPer1000Rpm: 500 }, { teeth: [12, 40], idlerTeeth: -1 }]) {
+    assert.equal(T.parsePowertrain({ ...copie(brut307), transmission: { ...copie(brut307.transmission), reverse } }).ok, false, JSON.stringify(reverse));
+  }
+});
+
+test('règle 8 : marche arrière non synchronisée, engagée ou quittée seulement à l’arrêt', () => {
+  const refus = (from, to, speedKph, reversing = false) => T.shiftRefusal({ from, to, speedKph, reversing });
+  assert.equal(refus('N', 'R', 0), null);
+  assert.equal(refus(3, 'R', 0), null);
+  assert.equal(refus(3, 'R', 30), 'stop_for_reverse');
+  assert.equal(refus('N', 'R', 5), 'stop_for_reverse');
+  assert.equal(refus('R', 1, 10, true), 'stop_for_reverse');
+  assert.equal(refus('R', 'auto', 10, true), 'stop_for_reverse');
+  assert.equal(refus('R', 'N', 10, true), null, 'le point mort reste accessible');
+  assert.equal(refus('N', 2, 10, true), 'stop_for_reverse', 'au point mort en reculant, pas de rapport avant');
+  assert.equal(refus('N', 2, 10, false), null);
+  assert.equal(refus('R', 1, 0), null);
+  assert.equal(refus(2, 4, 80), null, 'les rapports avant restent libres');
 });
 
 test('règle 7 : la vitesse est bornée par la graduation du compteur', () => {
