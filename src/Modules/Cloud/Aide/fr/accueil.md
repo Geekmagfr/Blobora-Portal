@@ -20,6 +20,8 @@ Dans un widget Voiture nettement plus large que haut (widget unique en plein éc
 
 ### Heure, musique et widgets de l’autoradio
 
+Pour ajouter un widget, faites un appui long sur une zone vide du tableau de bord. La fenêtre **Choisir un widget** s’ouvre en grand. Les boutons en haut filtrent la liste par catégorie (**Données véhicule**, **Identité**, **Audio**…) et indiquent combien de widgets chacune contient ; la fenêtre rouvre sur la dernière catégorie choisie. Touchez une tuile pour placer le widget ; la mention **Déjà sur ce bureau** signale un widget déjà présent sur le bureau affiché. La catégorie **Android** concerne les widgets des applications installées sur l’autoradio : ils ne s’affichent que sur l’appareil, pas dans le portail.
+
 L’heure affichée par l’autoradio est celle du serveur du portail ; elle se met à jour à chaque minute. Le lecteur audio lit les fichiers que vous choisissez avec le bouton de la carte musique : ils restent dans votre navigateur.
 
 Le widget **Vu-mètre stéréo** suit la musique en cours de lecture : touchez-le une fois pour autoriser la mesure du son (aiguilles gauche et droite séparées), une seconde fois pour passer en mono. Le témoin PEAK s’allume quand le niveau approche de la saturation.

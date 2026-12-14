@@ -811,3 +811,15 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-22.4 | Format plus carré (ratio < 1,6 ou moins de 120 px libres) : comportement CLD-21 inchangé, sans zone | LOCAL |
 | CLD-22.5 | Dans toutes les dispositions du Launcher (1024×600, 1280×720, 1920×720), aucune vue n’est tronquée ; seule l’antenne peut l’être ; dézoom limité au nécessaire | LOCAL |
 | CLD-22.6 | Article d’aide, spécification, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.7.0) mis à jour | DOC |
+
+## CLD-23 — Sélecteur de widgets dans la maquette de référence
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-23.1 | Appui long sur une zone vide : fenêtre « Choisir un widget » à 96 % de l’écran, sans la mention « Ajouter un widget » | LOCAL |
+| CLD-23.2 | Catégories Tous (11), Données véhicule (6), Identité (3), Audio (2), Android ; « Divers » vide masquée ; dernier filtre retenu à la réouverture | LOCAL |
+| CLD-23.3 | Tuiles de même largeur, calée sur le nom le plus long ; 3 colonnes en 800×480, davantage en grand format, en français et en anglais | LOCAL |
+| CLD-23.4 | Widget Voiture présent dans Identité et ajouté depuis sa tuile ; « Déjà sur ce bureau » conforme au bureau visé ; filtre Android : « Disponible sur l’appareil uniquement » | LOCAL |
+| CLD-23.5 | Ajouts Portal conservés (horloge du portail, import des clips, pack voiture) ; aucun fichier d’Automotive recopié en bloc | REVUE |
+| CLD-23.6 | Aide `accueil.md`, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.8.0) mis à jour | DOC |
+

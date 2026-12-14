@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-23 — Sélecteur de widgets dans la maquette de référence (Cloud 0.8.0)
+- Le sélecteur de widgets du Mode Autoradio reprend LCH-21 : grande fenêtre (96 % de l’écran), catégories filtrantes avec compteurs et dernier filtre mémorisé, tuiles de même largeur sur plusieurs colonnes, vignettes ; la mention répétée « Ajouter un widget » disparaît, « Déjà sur ce bureau » signale un widget présent. Le widget Voiture est rangé dans Identité.
+- Dernière reprise Automotive → Portal (ADR 0058), par fusion à trois voies qui conserve les ajouts Portal. Aide, `UI_REFERENCE.md` mis à jour. Noyau inchangé.
+
 ### Auto Cloud — Maquette de référence dans Portal (ADR 0058)
 - Décision d’Eric du 14/12/2026 : la maquette de référence de l’écran du Launcher est la copie Portal du Mode Autoradio. Les évolutions visuelles se font d’abord dans Auto Cloud ; la synchronisation va de Portal vers Automotive, jamais l’inverse. Les exigences fonctionnelles restent dans Automotive.
 - `UI_REFERENCE.md`, README de la maquette, spécification Cloud et `ARCHITECTURE.md` mis à jour. Documentation seule.
