@@ -14,6 +14,8 @@ La **Console d’échanges** journalise les messages du navigateur ; le **Diagra
 
 Dans la grille de l’autoradio, choisissez le widget **Voiture** pour afficher le modèle; faites-le tourner au doigt ou à la souris. Importez le pack ZIP dans la section **Modélisation véhicule 3D** sous le simulateur. Il est conservé dans ce navigateur et n’est pas envoyé au Portal. Les commandes des six ouvrants sont dans le simulateur; elles mettent à jour le widget et la visionneuse sans lire ni commander le véhicule.
 
+La voiture s’oriente d’elle-même selon la vitesse du simulateur : au-delà de 5 km/h, vous la voyez de l’arrière, dans le sens de la marche ; après 3 secondes sous 2 km/h, elle se présente de profil. Vous pouvez la faire tourner à tout moment ; en roulant, elle revient seule à la vue arrière 5 secondes après que vous l’avez lâchée. Touchez-la une fois (ou cliquez) pour **figer** l’orientation choisie : le badge « Figée » apparaît et la voiture ne bouge plus, même en roulant ; touchez-la de nouveau pour revenir au comportement automatique. Le double-tap garde son rôle : il passe le widget en mode déplacement. Un ouvrant ouvert reste toujours prioritaire ; à sa fermeture, la voiture reprend son orientation. La marche arrière n’est pas encore prise en compte.
+
 ### Heure, musique et widgets de l’autoradio
 
 L’heure affichée par l’autoradio est celle du serveur du portail ; elle se met à jour à chaque minute. Le lecteur audio lit les fichiers que vous choisissez avec le bouton de la carte musique : ils restent dans votre navigateur.

@@ -24,7 +24,7 @@ Le Launcher propose le widget « Voiture » dans la grille, sans commandes inté
 
 La copie est synchronisée depuis le `main` Automotive `473598a744c4605f3524ad353a185f40df0332cb` (horloge du host, widgets Animation Pioneer et vu-mètre stéréo, lecteur audio howler.js). Elle s’en écarte volontairement sur ces points :
 
-- **Ajouts Portal conservés** : widget Voiture (`vehicle-model.js`), import du pack voiture dans IndexedDB, applications injectées par gabarit.
+- **Ajouts Portal conservés** : widget Voiture (`vehicle-model.js`), import du pack voiture dans IndexedDB, applications injectées par gabarit, transmission de `speedKph` au widget Voiture pour son orientation dynamique (CLD-21).
 - **Heure** : la maquette interroge `/cloud/api/v1/clock` (route Portal authentifiée) au lieu de `/api/clock`, réservé au serveur local Automotive ; `/api/` est l’espace de l’API du noyau Portal.
 - **Clips Pioneer** : `pioneer-oel-clips.json` et `oel-clips/` ne sont pas copiés, leur licence n’étant pas déterminée. `pioneer-oel.js` accepte une source locale (`window.BloboraPioneerOelSource`) fournie par `pioneer-oel-local.js` : l’utilisateur importe ses `.lkd` (100 clips, 16 Mo chacun au plus, signature vérifiée), conservés dans IndexedDB du navigateur. Sans clip, le widget affiche « Aucun clip importé ».
 

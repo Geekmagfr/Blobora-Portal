@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.6.0",
+        "date": "2026-12-14",
+        "notes": "Le widget Voiture s’oriente selon la vitesse : vue arrière en roulant, profil à l’arrêt, orientation figée d’un tap."
+    },
+    {
         "version": "0.5.0",
         "date": "2026-12-13",
         "notes": "Synchronise la maquette Launcher avec Automotive : heure du serveur, widgets Animation Pioneer et vu-mètre stéréo, lecteur audio local."

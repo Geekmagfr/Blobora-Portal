@@ -499,6 +499,8 @@
         try {
           await model.loadPack(vehiclePackFile);
           model.setVehicleState(simulatedDoorState, {simulated:true});
+          // CLD-21 (ajout Portal) : orientation selon la vitesse synthétique.
+          model.setSpeed?.(Number.isFinite(lastVehicleState?.speedKph) ? lastVehicleState.speedKph : null);
           model.setView(currentCarView);
         } catch { /* Le panneau du simulateur affiche le détail d'une erreur de pack. */ }
       });
@@ -774,6 +776,8 @@
       afficheValeur('[data-temperature-reading]', shownTemp, preferences.unitSystem === 'imperial' ? ' °F' : ' °C');
       afficheValeur('[data-odometer-reading]', shownOdo === null ? null : formatNumber(shownOdo), distanceUnit);
       afficheValeur('[data-trip-reading]', shownTrip === null ? null : formatDistance(shownTrip), distanceUnit);
+      // CLD-21 (ajout Portal) : le widget Voiture s'oriente selon la vitesse synthétique.
+      document.querySelectorAll('[data-car-widget-model]').forEach(model => model.setSpeed?.(speed));
       if (speed !== null) {
         document.querySelectorAll('[data-speed-needle]').forEach(needle => { needle.style.transform = `translateX(-50%) rotate(${-135 + speed / limits.speedKph * 270}deg)`; });
         document.querySelectorAll('[data-speed-gauge]').forEach(gauge => gauge.classList.toggle('is-over-limit', speed > 130));
@@ -840,7 +844,7 @@
         trip: '<div class="vehicle-widget" data-widget-type="trip" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-trip-reading>—</output><span data-i18n="trip">Kilométrage trajet</span></div>',
         brand: '<div class="vehicle-widget" data-widget-type="brand" tabindex="0" aria-roledescription="widget déplaçable"><button class="vehicle-brand-zone" type="button" data-brand-zone aria-label="Choisir ou modifier le logo de marque" data-i18n-aria="brandLogo"><img data-brand-image alt="Logo de marque" hidden></button></div>',
         vehicle: '<div class="vehicle-widget" data-widget-type="vehicle" tabindex="0" aria-roledescription="widget déplaçable"><output class="vehicle-identity-value" data-vehicle-brand-model data-i18n="vehicleIdentity">Marque / Modèle</output></div>',
-        carModel: '<div class="vehicle-widget vehicle-widget--car" data-widget-type="carModel" tabindex="0" aria-label="Widget voiture. Faites glisser pour tourner. Double-cliquez ou double-tapez pour déplacer."><blobora-vehicle-model data-car-widget-model></blobora-vehicle-model></div>',
+        carModel: '<div class="vehicle-widget vehicle-widget--car" data-widget-type="carModel" tabindex="0" aria-label="Widget voiture. Faites glisser pour tourner, touchez pour figer l’orientation. Double-cliquez ou double-tapez pour déplacer."><blobora-vehicle-model data-car-widget-model></blobora-vehicle-model></div>',
         oel: '<div class="vehicle-widget vehicle-widget--oel" data-widget-type="oel" tabindex="0" aria-roledescription="widget déplaçable"><canvas class="pioneer-oel-canvas" width="256" height="64" role="img" aria-label="Animation Pioneer OEL" data-pioneer-oel></canvas><button type="button" class="pioneer-oel-picker-button" data-pioneer-oel-picker aria-label="Choisir une animation Pioneer OEL"><span aria-hidden="true">▦</span><span class="pioneer-oel-picker-label" data-i18n="oelChoose">Choisir</span></button></div>',
         vumeter: '<div class="vehicle-widget vehicle-widget--vu" data-widget-type="vumeter" tabindex="0" role="button" aria-roledescription="widget déplaçable" aria-label="Vu-mètre stéréo"><canvas class="stereo-vu-canvas" width="400" height="100" aria-hidden="true" data-stereo-vu-meter></canvas></div>'
       };
@@ -1061,7 +1065,7 @@
       const setCarWidgetMoveMode = (widget, enabled) => {
         widget.classList.toggle('is-widget-move-mode', enabled);
         widget.querySelector('[data-car-widget-model]')?.setWidgetMoveMode(enabled);
-        widget.setAttribute('aria-label', enabled ? 'Widget voiture en mode déplacement. Faites glisser vers une zone ou la corbeille. Double-cliquez ou double-tapez pour revenir à la rotation.' : 'Widget voiture. Faites glisser pour tourner. Double-cliquez ou double-tapez pour déplacer.');
+        widget.setAttribute('aria-label', enabled ? 'Widget voiture en mode déplacement. Faites glisser vers une zone ou la corbeille. Double-cliquez ou double-tapez pour revenir à la rotation.' : 'Widget voiture. Faites glisser pour tourner, touchez pour figer l’orientation. Double-cliquez ou double-tapez pour déplacer.');
         dashboard.setAttribute('aria-label', enabled ? 'Mode déplacement du widget voiture' : 'Tableau de bord');
       };
       const toggleCarWidgetMoveMode = widget => setCarWidgetMoveMode(widget, !widget.classList.contains('is-widget-move-mode'));

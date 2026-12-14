@@ -118,6 +118,11 @@
     applyPackFile(event.data.file, true, false).catch(() => {});
   });
 
+  // CLD-21 : la visionneuse suit la vitesse du simulateur de la page, comme le widget du Launcher.
+  const applySpeed = value => widget.setSpeed?.(Number.isFinite(value) ? value : null);
+  document.addEventListener('blobora:cloud-simulator-state', event => applySpeed(event.detail?.speedKph));
+  try { applySpeed(JSON.parse(localStorage.getItem('blobora.cloud.simulator.snapshot') || 'null')?.state?.speedKph); } catch { /* Snapshot local invalide ignoré. */ }
+
   viewButtons.forEach(button => button.addEventListener('click', () => widget.setView(button.dataset.cloudCarView)));
   setViewButtonsEnabled(false);
 

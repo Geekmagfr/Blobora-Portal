@@ -788,3 +788,15 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-20.3 | Aucun clip `.lkd` ni catalogue de clips n’est distribué ; sans clip, le widget affiche « Aucun clip importé » | AUTO + LOCAL |
 | CLD-20.4 | Les clips importés (100 au plus, 16 Mo chacun, signature `zLKD` vérifiée) sont lus depuis IndexedDB, jamais envoyés au serveur, et peuvent être retirés | LOCAL |
 | CLD-20.5 | howler.js est crédité dans « À propos » ; aide, `MODULE.md`, `UI_REFERENCE.md`, roadmap et `CHANGELOG.md` sont à jour | DOC |
+
+## CLD-21 — Orientation dynamique du widget Voiture
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-21.1 | Au-dessus de 5 km/h, le widget montre la voiture de l’arrière ; sous 2 km/h pendant 3 s, il la montre de profil (hystérésis, pas d’oscillation dans les bouchons) | LOCAL |
+| CLD-21.2 | En roulant, une rotation manuelle revient seule à la vue arrière 5 s après le relâchement | LOCAL |
+| CLD-21.3 | Un tap ou un clic sans glissement fige l’angle courant, signalé par un pictogramme ; un nouveau tap rend le comportement automatique ; un glissement reste une rotation ; le double-tap garde le mode déplacement | LOCAL |
+| CLD-21.4 | Un ouvrant ouvert reste prioritaire sur l’orientation automatique et sur le figeage ; à la fermeture, le widget reprend le comportement applicable | LOCAL |
+| CLD-21.5 | `rearView` et `sideView` facultatifs dans `pack.json`, ramenés dans `[0, frames)` ; à défaut, profil = `homeView` + un sixième de tour et arrière = profil + un quart de tour (16 et 28 pour les packs à 48 images, accueil en 8), vérifié avec le pack Peugeot 307 ; documentés dans la spécification | DOC |
+| CLD-21.6 | Les transitions passent image par image par le plus court chemin et sont instantanées si `prefers-reduced-motion` est actif | LOCAL |
+| CLD-21.7 | Article d’aide et version du module Cloud (0.6.0) mis à jour ; marche arrière signalée comme non gérée | DOC |
