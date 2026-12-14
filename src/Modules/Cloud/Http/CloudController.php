@@ -9,6 +9,7 @@ use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Modules\Cloud\Domain\GalerieWidgets;
 use Blobora\Modules\Cloud\Domain\HorlogeLauncher;
 use Blobora\Modules\Cloud\Service\SimulateurEnLigne;
 
@@ -23,7 +24,12 @@ final class CloudController
 
     public function accueil(Request $requete): Response
     {
-        return $this->vues->reponse('@cloud/accueil.html.twig', ['route_active' => 'accueil', 'pleine_page' => true], $requete);
+        return $this->vues->reponse('@cloud/accueil.html.twig', [
+            'route_active' => 'accueil',
+            'pleine_page' => true,
+            'galerie_widgets' => GalerieWidgets::widgets(),
+            'galerie_categories' => GalerieWidgets::categories(),
+        ], $requete);
     }
 
     public function simulateurWeb(Request $requete): Response
