@@ -119,7 +119,7 @@ Notations : `d(g)` développement du rapport `g` en km/h à 1 000 tr/min ; `rég
 
 1. **Arrêt** : vitesse 0 → point mort, régime = ralenti.
 2. **Démarrage** : `0 < vitesse < ralenti × d(1) / 1000` (≈ 7 km/h pour la 307) → 1re, régime = ralenti, état « embrayage patiné ».
-3. **Auto** : le rapport candidat est le plus haut rapport `g` tel que `régime(g) ≥ montée`. On monte dès qu'un candidat plus haut existe ; on ne descend que si le régime du rapport courant passe sous `descente`, vers le candidat. Cet écart évite les oscillations quand on fait glisser le curseur.
+3. **Auto** : le rapport candidat est le plus haut rapport `g` tel que `régime(g) ≥ montée` ; **si aucun rapport ne remplit la condition, le candidat est la 1re** (pour la 307, entre ≈ 7 et ≈ 14 km/h, où la 1re tourne sous 1 600 tr/min). Depuis le point mort (départ ou retour de la règle 1 ou 2), le rapport engagé est directement le candidat. Ensuite, on monte dès qu'un candidat plus haut existe ; on ne descend que si le régime du rapport courant passe sous `descente`, vers le candidat (donc au plus bas la 1re). Cet écart évite les oscillations quand on fait glisser le curseur.
 4. **Manuel** : un clic sur un rapport le fixe ; un bouton « Auto » rend la main.
    - régime calculé inférieur au ralenti → régime = ralenti, état « embrayage » (pas de calage simulé) ;
    - régime calculé supérieur à la coupure → la vitesse est plafonnée à `coupure × d(g) / 1000`, état « coupure d'injection ».
