@@ -63,7 +63,7 @@ final class SimulateurEnLigne
         return $this->instantane($id, (int) $ligne['revision'], $etat, new \DateTimeImmutable((string) $expirationLecture->fetchColumn(), new \DateTimeZone('UTC')));
     }
 
-    /** @param array{commandId: string, baseRevision: int, type: string, value?: int|float} $commande
+    /** @param array{commandId: string, baseRevision: int, type: string, value?: int|float, drive?: array{speedKph: int|float, rpm: int|float|null, gear: string|int, gearMode: string, driveStatus?: string}} $commande
      * @return array{status: int, body: array<string, mixed>}
      */
     public function executer(int $proprietaireId, string $id, array $commande): array
@@ -119,6 +119,10 @@ final class SimulateurEnLigne
                 $etat['speedKph'] = $commande['value'];
             } elseif ('setRpm' === $commande['type'] && isset($commande['value'])) {
                 $etat['rpm'] = $commande['value'];
+            } elseif ('setDrive' === $commande['type'] && isset($commande['drive'])) {
+                // CLD-24 : état lié vitesse/régime/rapport, toujours synthétique.
+                unset($etat['driveStatus']);
+                $etat = [...$etat, ...$commande['drive']];
             } else {
                 throw new \InvalidArgumentException('Commande synthétique non conforme.');
             }

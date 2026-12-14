@@ -44,8 +44,13 @@
     let derniereSnapshot = null;
     const frame = page.querySelector('[data-sim-frame]');
     const pack = window.BloboraCloudVehicleConfig?.getPack() || {};
-    const limits = window.BloboraCloudVehicleConfig?.getSimulationLimits(pack) || { speedKph: 220, rpm: 6000 };
-    const vehicleConfig = { simulationLimits: limits, ...(pack.rpmThresholds ? { rpmThresholds: pack.rpmThresholds } : {}) };
+    // CLD-24 : le pack importé dans ce navigateur fixe rapports, courses des curseurs et seuils.
+    const Drive = window.BloboraDriveControls;
+    const profile = Drive ? Drive.profilDuPack(pack) : null;
+    const limits = profile ? window.BloboraTransmission.limitsFor(profile) : (window.BloboraCloudVehicleConfig?.getSimulationLimits(pack) || { speedKph: 220, rpm: 6000 });
+    const thresholds = profile?.rpmThresholds || pack.rpmThresholds;
+    const vehicleConfig = { simulationLimits: limits, ...(thresholds ? { rpmThresholds: thresholds } : {}) };
+    let controls = null;
     const speedControl = page.querySelector('[data-sim-speed]');
     const rpmControl = page.querySelector('[data-sim-rpm]');
     if (speedControl instanceof HTMLInputElement) speedControl.max = String(limits.speedKph);
@@ -78,11 +83,12 @@
         const speedInput = page.querySelector('[data-sim-speed]');
         const rpmInput = page.querySelector('[data-sim-rpm]');
         if (speed) speed.textContent = String(snapshot.state.speedKph);
-        if (rpm) rpm.textContent = String(snapshot.state.rpm);
+        if (rpm) rpm.textContent = snapshot.state.rpm === null || snapshot.state.rpm === undefined ? '—' : String(snapshot.state.rpm);
         if (fuel) fuel.textContent = String(snapshot.state.fuelPercent);
         if (origin) origin.textContent = snapshot.state.origin;
         if (speedInput instanceof HTMLInputElement && document.activeElement !== speedInput) speedInput.value = String(Math.min(limits.speedKph, Math.max(0, snapshot.state.speedKph)));
-        if (rpmInput instanceof HTMLInputElement && document.activeElement !== rpmInput) rpmInput.value = String(Math.min(limits.rpm, Math.max(0, snapshot.state.rpm)));
+        if (rpmInput instanceof HTMLInputElement && document.activeElement !== rpmInput && Number.isFinite(snapshot.state.rpm)) rpmInput.value = String(Math.min(limits.rpm, Math.max(0, snapshot.state.rpm)));
+        controls?.reflect(snapshot.state);
         if (status) status.textContent = 'Révision ' + snapshot.revision + ' · SIMULATED';
         diffuser(snapshot);
     };
@@ -91,7 +97,9 @@
         revision,
         state: {
             speedKph: Number(page.dataset.initialSpeed || 0),
-            rpm: Number(page.dataset.initialRpm || 0),
+            rpm: page.dataset.initialRpm === '' ? null : Number(page.dataset.initialRpm || 0),
+            gear: /^[1-8]$/.test(page.dataset.initialGear || '') ? Number(page.dataset.initialGear) : (page.dataset.initialGear === 'R' ? 'R' : 'N'),
+            gearMode: page.dataset.initialGearMode === 'manual' ? 'manual' : 'auto',
             fuelPercent: Number(page.dataset.initialFuel || 0),
             origin: page.dataset.initialOrigin || 'SIMULATED',
         },
@@ -182,8 +190,39 @@
         const speedInput = page.querySelector('[data-sim-speed]');
         const rpmInput = page.querySelector('[data-sim-rpm]');
         const reset = page.querySelector('[data-sim-reset]');
-        speedInput?.addEventListener('input', () => planifier({ type: 'setSpeed', value: Math.min(limits.speedKph, Math.max(0, Number(speedInput.value))) }));
-        rpmInput?.addEventListener('input', () => planifier({ type: 'setRpm', value: Math.min(limits.rpm, Math.max(0, Number(rpmInput.value))) }));
+        const driveRoot = page.querySelector('[data-drive-controls]');
+        if (Drive && profile && driveRoot instanceof HTMLElement && speedInput instanceof HTMLInputElement && rpmInput instanceof HTMLInputElement) {
+            const gearInitial = /^[1-8]$/.test(page.dataset.initialGear || '') ? Number(page.dataset.initialGear) : (page.dataset.initialGear === 'R' ? 'R' : 'N');
+            controls = Drive.mount({
+                root: driveRoot,
+                speed: speedInput,
+                rpm: rpmInput,
+                profile,
+                initial: { gear: gearInitial, gearMode: page.dataset.initialGearMode === 'manual' ? 'manual' : 'auto' },
+                onState: fields => {
+                    const speedOutput = page.querySelector('[data-sim-speed-output]');
+                    if (speedOutput && Number.isFinite(fields.speedKph)) speedOutput.textContent = String(fields.speedKph);
+                    if (fields.gear !== undefined) {
+                        // Mode lié (ou rapport choisi en mode libre) : commande atomique setDrive.
+                        const value = {
+                            speedKph: Number.isFinite(fields.speedKph) ? fields.speedKph : Number(speedInput.value),
+                            rpm: fields.rpm === null ? null : (Number.isFinite(fields.rpm) ? fields.rpm : Number(rpmInput.value)),
+                            gear: fields.gear,
+                            gearMode: fields.gearMode,
+                            ...(fields.driveStatus ? { driveStatus: fields.driveStatus } : {}),
+                        };
+                        planifier({ type: 'setDrive', value });
+                    } else if (Number.isFinite(fields.speedKph)) {
+                        planifier({ type: 'setSpeed', value: Math.min(250, Math.max(0, fields.speedKph)) });
+                    } else if (Number.isFinite(fields.rpm)) {
+                        planifier({ type: 'setRpm', value: Math.min(9000, Math.max(0, fields.rpm)) });
+                    }
+                },
+            });
+        } else {
+            speedInput?.addEventListener('input', () => planifier({ type: 'setSpeed', value: Math.min(limits.speedKph, Math.max(0, Number(speedInput.value))) }));
+            rpmInput?.addEventListener('input', () => planifier({ type: 'setRpm', value: Math.min(limits.rpm, Math.max(0, Number(rpmInput.value))) }));
+        }
         reset?.addEventListener('click', () => planifier({ type: 'reset' }));
     }
 

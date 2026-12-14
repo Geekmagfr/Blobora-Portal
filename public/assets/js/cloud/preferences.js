@@ -27,7 +27,16 @@
         return { speedKph: positive(limits.speedKph, 220), rpm: positive(limits.rpm, 6000) };
     };
     window.BloboraCloudPreferences = Object.freeze({ key: preferenceKey, defaults, read: readPreferences, save: savePreferences });
-    window.BloboraCloudVehicleConfig = Object.freeze({ key: vehiclePackKey, getPack: getVehiclePack, getSimulationLimits });
+    /**
+     * CLD-24 : configuration dérivée du pack importé (marque, modèle, limites, seuils, powertrain.json validé).
+     * Écrite à chaque import ou restauration du pack ; les autres onglets la reçoivent par l'événement storage.
+     */
+    const setVehiclePack = config => {
+        const value = config && typeof config === 'object' ? config : {};
+        try { localStorage.setItem(vehiclePackKey, JSON.stringify(value)); } catch { /* Stockage plein ou bloqué : la page courante reste à jour. */ }
+        document.dispatchEvent(new CustomEvent('blobora:cloud-vehicle-pack', { detail: value }));
+    };
+    window.BloboraCloudVehicleConfig = Object.freeze({ key: vehiclePackKey, getPack: getVehiclePack, getSimulationLimits, setPack: setVehiclePack });
 
     const form = document.querySelector('[data-cloud-preferences]');
     if (!(form instanceof HTMLFormElement)) return;

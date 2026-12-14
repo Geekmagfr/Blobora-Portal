@@ -145,7 +145,7 @@ final class CloudController
     /**
      * @param array<string, mixed> $donnees
      *
-     * @return array{commandId: string, baseRevision: int, type: string, value?: int|float}|null
+     * @return array{commandId: string, baseRevision: int, type: string, value?: int|float, drive?: array{speedKph: int|float, rpm: int|float|null, gear: string|int, gearMode: string, driveStatus?: string}}|null
      */
     private function normaliserCommande(array $donnees, string $sessionId): ?array
     {
@@ -174,6 +174,15 @@ final class CloudController
         if ('reset' === $commande['type']) {
             return array_key_exists('value', $donnees) ? null : $commande;
         }
+        if ('setDrive' === $commande['type']) {
+            $conduite = $this->normaliserConduite($donnees['value'] ?? null);
+            if (null === $conduite) {
+                return null;
+            }
+            $commande['drive'] = $conduite;
+
+            return $commande;
+        }
         if (!in_array($commande['type'], ['setSpeed', 'setRpm'], true)
             || !array_key_exists('value', $donnees)
             || (!\is_int($donnees['value']) && !\is_float($donnees['value']))
@@ -188,6 +197,51 @@ final class CloudController
         $commande['value'] = $donnees['value'];
 
         return $commande;
+    }
+
+    /**
+     * CLD-24 : état de conduite lié (vitesse, régime, rapport) calculé par la page Contrôle.
+     * Le serveur ne connaît pas le pack : il valide types et bornes, pas la cohérence physique.
+     *
+     * @return array{speedKph: int|float, rpm: int|float|null, gear: string|int, gearMode: string, driveStatus?: string}|null
+     */
+    private function normaliserConduite(mixed $valeur): ?array
+    {
+        if (!\is_array($valeur)) {
+            return null;
+        }
+        $cles = array_keys($valeur);
+        $obligatoires = ['speedKph', 'rpm', 'gear', 'gearMode'];
+        if (array_diff($obligatoires, $cles) !== [] || array_diff($cles, [...$obligatoires, 'driveStatus']) !== []) {
+            return null;
+        }
+        $nombre = static fn (mixed $v, float $max): bool => (\is_int($v) || \is_float($v)) && is_finite((float) $v) && $v >= 0 && $v <= $max;
+        $vitesse = $valeur['speedKph'];
+        $regime = $valeur['rpm'];
+        $rapport = $valeur['gear'];
+        $modeRapport = $valeur['gearMode'];
+        if (!(\is_int($vitesse) || \is_float($vitesse)) || !$nombre($vitesse, 400)) {
+            return null;
+        }
+        if (null !== $regime && (!(\is_int($regime) || \is_float($regime)) || !$nombre($regime, 12000))) {
+            return null;
+        }
+        if (!\in_array($rapport, ['R', 'N'], true) && !(\is_int($rapport) && $rapport >= 1 && $rapport <= 8)) {
+            return null;
+        }
+        if (!\in_array($modeRapport, ['auto', 'manual'], true)) {
+            return null;
+        }
+        /** @var string|int $rapport */
+        $conduite = ['speedKph' => $vitesse, 'rpm' => $regime, 'gear' => $rapport, 'gearMode' => $modeRapport];
+        if (array_key_exists('driveStatus', $valeur)) {
+            if (!\in_array($valeur['driveStatus'], ['coupled', 'slipping', 'clutch', 'cutoff', 'neutral'], true)) {
+                return null;
+            }
+            $conduite['driveStatus'] = $valeur['driveStatus'];
+        }
+
+        return $conduite;
     }
 
     private function jsonErreur(string $code, int $statut): Response

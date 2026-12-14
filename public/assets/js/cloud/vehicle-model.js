@@ -67,6 +67,27 @@ async function inflateRaw(bytes, expectedSize) {
   return result;
 }
 
+const MAX_TECHNICAL_JSON = 64 * 1024;
+/**
+ * CLD-24 : sections techniques facultatives du pack (vehicle.json, powertrain.json).
+ * Elles ne bloquent jamais le rendu 3D : une section absente vaut null, une section illisible
+ * est signalée par un message ; la validation métier est faite par BloboraTransmission.
+ */
+function readTechnicalSections(incoming) {
+  const read = name => {
+    const bytes = incoming.get(name);
+    if (!bytes) return {value: null, error: null};
+    if (bytes.length > MAX_TECHNICAL_JSON) return {value: null, error: name + ' dépasse 64 Kio.'};
+    try {
+      const value = JSON.parse(textDecoder.decode(bytes));
+      return value && typeof value === 'object' && !Array.isArray(value) ? {value, error: null} : {value: null, error: name + ' doit contenir un objet JSON.'};
+    } catch { return {value: null, error: name + ' n’est pas un JSON valide.'}; }
+  };
+  const vehicle = read('vehicle.json');
+  const powertrain = read('powertrain.json');
+  return {vehicle: vehicle.value, vehicleError: vehicle.error, powertrain: powertrain.value, powertrainError: powertrain.error};
+}
+
 async function readZip(blob) {
   if (!(blob instanceof Blob)) throw new Error('Le pack doit être fourni sous forme de fichier ZIP.');
   if (typeof globalThis.BloboraVehiclePackAdapter?.readPack === 'function') {
@@ -342,7 +363,7 @@ class BloboraVehicleModel extends HTMLElement {
     this.revokeUrls();
     this.files = incoming;
     this.pack = {id:raw.id, name:raw.name, version:String(raw.version ?? ''), format:raw.format, attribution:raw.attribution || null,
-      config:{...c, frames, doorSteps, homeView, sideView, rearView, doorViews}};
+      config:{...c, frames, doorSteps, homeView, sideView, rearView, doorViews}, technical:readTechnicalSections(incoming)};
     this.stopTurn();
     clearTimeout(this.returnTimer);
     this.returnTimer = 0;
