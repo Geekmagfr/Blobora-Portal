@@ -5,8 +5,12 @@ blobora-vehicle-model { display: block; --vm-accent: #54d6bd; }
 .vm-attribution { margin: 2px 18px 0; color: #8d9aaa; font-size: 11px; }
 .vm-attribution[hidden] { display: none; }
 .vm-state { padding: 5px 9px; border-radius: 999px; background: #263d3b; color: var(--vm-accent); font-size: 12px; white-space: nowrap; }
-.vm-stage { position: relative; display: grid; min-height: 250px; height: min(52vw, 480px); place-items: center; touch-action: pan-y; user-select: none; }
-.vm-image { display: block; width: min(96%, 720px); max-height: 100%; object-fit: contain; -webkit-user-drag: none; pointer-events: none; }
+.vm-stage { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 250px; height: min(52vw, 480px); place-items: center; touch-action: pan-y; user-select: none; }
+.vm-image { display: block; width: min(96%, 720px); max-height: 100%; object-fit: contain; -webkit-user-drag: none; pointer-events: none; transform: translateX(0) scale(var(--vm-fit, 1)); transition: transform .6s ease .2s; }
+/* CLD-22 : voiture rangée à gauche et zone de widget intérieure à droite. */
+.vm-shell[data-docked] .vm-image { transform: translateX(var(--vm-dock-shift, 0px)) scale(var(--vm-fit, 1)); transition-delay: 0s; }
+.vm-inset { position: absolute; top: 0; bottom: 0; left: var(--vm-inset-left, 60%); width: var(--vm-inset-width, 35%); display: grid; place-items: center; container-type: size; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility 0s linear .25s; }
+.vm-shell[data-docked] .vm-inset { opacity: 1; visibility: visible; transition: opacity .35s ease .45s, visibility 0s; }
 .vm-top { position: relative; display: none; width: min(95%, 544px); aspect-ratio: 544 / 600; }
 .vm-top[data-layout="landscape"] { width: min(95%, 600px); aspect-ratio: 528 / 425; }
 .vm-top img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
@@ -66,4 +70,8 @@ blobora-vehicle-model { display: block; --vm-accent: #54d6bd; }
 .vehicle-widget--car .vm-image { width: 94%; max-height: 94%; }
 .vehicle-widget--car .vm-pin { top: 6px; right: 6px; padding: 3px 7px; font-size: 11px; }
 .vehicle-widget--car .vm-cockpit { width: 100%; height: 100%; }
+.vehicle-widget--car .vm-inset-speed { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqh; width: 100%; height: 100%; color: var(--muted, #9aa8b8); font-size: clamp(.7rem, 5cqh, 1.05rem); }
+.vehicle-widget--car .vm-inset .gauge { width: min(80cqw, 66cqh); }
+.vehicle-widget--car .vm-inset .gauge-reading { font-size: clamp(1.1rem, 12cqh, 3.2rem); }
+.vehicle-widget--car .vm-inset .gauge-unit { font-size: clamp(.63rem, 4cqh, 1rem); }
 .vehicle-widget--car .vm-cockpit-image, .vehicle-widget--car .vm-cockpit-video { object-fit: contain; }
