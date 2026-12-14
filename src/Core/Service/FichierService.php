@@ -223,9 +223,6 @@ final class FichierService
         if (!is_dir($dossier) && !@mkdir($dossier, 0o770) && !is_dir($dossier)) {
             throw new \RuntimeException('Impossible de créer '.$dossier);
         }
-        if (is_link($dossier)) {
-            throw new \RuntimeException('Un lien symbolique est interdit dans le stockage des fichiers.');
-        }
         $this->verifierStockage($dossier);
     }
 

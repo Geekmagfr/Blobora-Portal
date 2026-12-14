@@ -16,7 +16,11 @@ final class StockageModuleService
         $this->uploads = $this->racine.'/var/uploads';
     }
 
-    /** Enregistre un upload et renvoie son chemin relatif sous var/uploads. @param array<string, mixed> $upload */
+    /**
+     * Enregistre un upload et renvoie son chemin relatif sous var/uploads.
+     *
+     * @param array<string, mixed> $upload
+     */
     public function enregistrer(array $upload, string $moduleId, string $sousDossier, string $extension, int $tailleMaximum): string
     {
         $erreur = (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE);

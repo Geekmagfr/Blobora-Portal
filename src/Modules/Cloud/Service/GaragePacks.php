@@ -106,6 +106,7 @@ final class GaragePacks
         return $this->stockage->chemin('cloud', 'cloud/vehicle-packs/'.$id.'.zip');
     }
 
+    /** @return array<string, mixed>|null */
     private function manifest(ZipArchive $zip): ?array
     {
         $data = $this->jsonDansArchive($zip, 'pack.json');
