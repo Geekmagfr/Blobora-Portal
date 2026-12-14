@@ -39,6 +39,22 @@ Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 
 - [ ] CI PHP et rendu navigateur local réussis ; aucun test matériel revendiqué.
 
 
+## CLD-22 — Widget Voiture : vue de conduite côte à côte · ◐
+Branche `cld-22-voiture-cote-a-cote` · demandée et lancée par Eric le 14/12/2026 · *Dépend de : CLD-21 ☑*
+
+**Fichiers prévus**
+- `public/assets/js/cloud/vehicle-model.js` (disposition côte à côte, glissement, zone intérieure, cadrage)
+- `public/assets/css/cloud/vehicle-model.css`
+- `public/assets/cloud/launcher-prototype/index.html` (compteur de vitesse dans le widget Voiture)
+- `src/Modules/Cloud/Aide/fr/accueil.md`, `modules/cloud/SPECIFICATION.md`, `modules/cloud/UI_REFERENCE.md`, `CHANGELOG.md`, `module.json`, `versions.json`
+
+**Fini quand**
+- [ ] Widget au moins 1,6 fois plus large que haut : en roulant, la voiture tourne vers l’arrière et glisse en même temps contre le bord gauche ; le compteur de vitesse apparaît en fondu à droite (LOCAL)
+- [ ] À l’arrêt, en rotation libre ou figée, voiture centrée sans zone ; une rotation manuelle en roulant recentre puis redocke 5 s après le relâchement (LOCAL)
+- [ ] Ouvrants prioritaires : recentrage et zone masquée ; format plus carré : comportement CLD-21 inchangé (LOCAL)
+- [ ] La voiture n’est tronquée dans aucune disposition du Launcher (seule l’antenne peut l’être) (LOCAL)
+- [ ] Aide, spécification, CHANGELOG et version Cloud mis à jour (DOC)
+
 ## CLD-14 — Poste de travail Auto Cloud · ◐
 Branche `cld-14-auto-cloud-workbench` · autorisé par Eric le 12/12/2026 · dépend de : CLD-13, CLD-03, CLD-04, LCH-13.
 
