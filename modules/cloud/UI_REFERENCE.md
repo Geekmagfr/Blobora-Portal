@@ -1,10 +1,10 @@
 # Référence du Mode Autoradio
 
-**Référence visuelle unique :** le prototype Automotive [`apps/launcher/prototype/index.html`](https://github.com/Geekmagfr/Blobora-Automotive/blob/473598a744c4605f3524ad353a185f40df0332cb/apps/launcher/prototype/index.html).
+**Référence visuelle unique :** la copie Portal `public/assets/cloud/launcher-prototype/index.html`, avec ses scripts et feuilles de style, telle que l’affiche le Mode Autoradio d’Auto Cloud (ADR 0058, décision d’Eric du 14/12/2026).
 
-La copie de distribution Portal est `public/assets/cloud/launcher-prototype/index.html`. Depuis CLD-20, elle est la fusion de la maquette Automotive `473598a744c4605f3524ad353a185f40df0332cb` (main après LCH-17) avec les ajouts propres à Portal ; blob Portal `2b29a6c8b07cd66d9a3305ae5f72a6f9f30689fb`. Elle permet au Mode Autoradio de fonctionner sur le même domaine, sans dépendre du serveur prototype local ni du réseau.
+Toute évolution visuelle de l’écran se fait d’abord ici, dans une tâche CLD, et se relit sur le portail local. La synchronisation va de Portal vers Automotive, jamais l’inverse : Automotive reporte les évolutions communes dans sa maquette locale `apps/launcher/prototype/` et dans l’adaptation Android, sans jamais recopier un de ses fichiers sur la copie Portal. Une évolution web d’Auto Cloud n’est donc jamais écrasée par une évolution du Launcher Android. Les exigences fonctionnelles restent dans Automotive (checklist et roadmap du Launcher, cahier des charges Auto Cloud).
 
-Toute évolution de l’écran est faite sur la référence Automotive puis copiée à l’identique dans Portal dans le même lot de livraison. Seul l’adaptateur Portal injecte l’état synthétique du simulateur via `postMessage` v1, limité à la même origine et à une session authentifiée. La source visuelle ne reçoit ni secret ni commande. La CI Portal et la revue visuelle doivent confirmer le rendu du fichier distribué.
+Le fichier fonctionne sur le même domaine, sans dépendre du serveur de la maquette locale ni du réseau. Seul l’adaptateur Portal injecte l’état synthétique du simulateur via `postMessage` v1, limité à la même origine et à une session authentifiée. La page ne reçoit ni secret ni commande. La CI Portal et la revue visuelle confirment son rendu.
 
 L’ancienne interface verte CLD-03 est conservée dans `templates/archives/mode-autoradio-vert-cld03.html.twig` et dans l’historique Git ; elle ne doit plus être affichée par le parcours courant. La checklist produit et le suivi de ses fonctions restent dans la [roadmap Launcher Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md).
 
@@ -20,7 +20,7 @@ Le panneau de simulation reprend les couleurs bleu/cyan, les surfaces vitrées e
 
 Le Launcher propose le widget « Voiture » dans la grille, sans commandes intégrées et rotatif au toucher ou à la souris. L’import du pack et la visionneuse sont placés sous le simulateur; le fichier reste dans IndexedDB du navigateur. Les commandes d’ouvrants sont intégrées au simulateur et mettent à jour le widget ainsi que la visionneuse.
 
-## Écarts de la copie Portal (CLD-20)
+## Historique : synchronisations depuis Automotive (jusqu’à CLD-20)
 
 La copie est synchronisée depuis le `main` Automotive `473598a744c4605f3524ad353a185f40df0332cb` (horloge du host, widgets Animation Pioneer et vu-mètre stéréo, lecteur audio howler.js). Elle s’en écarte volontairement sur ces points :
 
@@ -28,4 +28,4 @@ La copie est synchronisée depuis le `main` Automotive `473598a744c4605f3524ad35
 - **Heure** : la maquette interroge `/cloud/api/v1/clock` (route Portal authentifiée) au lieu de `/api/clock`, réservé au serveur local Automotive ; `/api/` est l’espace de l’API du noyau Portal.
 - **Clips Pioneer** : `pioneer-oel-clips.json` et `oel-clips/` ne sont pas copiés, leur licence n’étant pas déterminée. `pioneer-oel.js` accepte une source locale (`window.BloboraPioneerOelSource`) fournie par `pioneer-oel-local.js` : l’utilisateur importe ses `.lkd` (100 clips, 16 Mo chacun au plus, signature vérifiée), conservés dans IndexedDB du navigateur. Sans clip, le widget affiche « Aucun clip importé ».
 
-Pour une prochaine synchronisation : fusion à trois voies avec `git merge-file` (base = dernière version Automotive copiée, ici `473598a744c4605f3524ad353a185f40df0332cb`), puis reprise des deux adaptations ci-dessus.
+Avant l’ADR 0058, la copie était tirée de la maquette Automotive. Une seule reprise dans ce sens reste à faire : LCH-21 (sélecteur de widgets, fusionnée dans Automotive le 14/12/2026), par fusion à trois voies avec `git merge-file` (base `473598a744c4605f3524ad353a185f40df0332cb`), en gardant les ajouts Portal ci-dessus. Ensuite, plus aucune synchronisation ne va d’Automotive vers Portal.

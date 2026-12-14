@@ -1,10 +1,8 @@
 # Référence du Mode Autoradio
 
-**Référence visuelle unique :** le prototype Automotive [`apps/launcher/prototype/index.html`](https://github.com/Geekmagfr/Blobora-Automotive/blob/481ebe1b0c30cfffa19858324766396d2f5c2e2d/apps/launcher/prototype/index.html).
+**Référence visuelle unique :** ce fichier, `public/assets/cloud/launcher-prototype/index.html` (ADR 0058, décision d’Eric du 14/12/2026). Le détail de ses écarts avec la maquette Automotive est dans [`modules/cloud/UI_REFERENCE.md`](../../../../modules/cloud/UI_REFERENCE.md).
 
-La copie de distribution Portal est `public/assets/cloud/launcher-prototype/index.html`. Elle provient du blob Automotive `ef6a003a032e6ebd51f9007cbfceb5ff54f8e645` (source commit `def19af0a42a1643fa43b704a71532aae5e027fc`). Elle permet au Mode Autoradio de fonctionner sur le même domaine, sans dépendre du serveur prototype local ni du réseau.
-
-Toute évolution de l’écran est faite sur la référence Automotive puis copiée à l’identique dans Portal dans le même lot de livraison. Seul l’adaptateur Portal injecte l’état synthétique du simulateur via `postMessage` v1, limité à la même origine et à une session authentifiée. La source visuelle ne reçoit ni secret ni commande. La CI Portal et la revue visuelle doivent confirmer le rendu du fichier distribué.
+Toute évolution de l’écran se fait d’abord ici, puis Automotive la reporte dans sa maquette locale et dans le Launcher Android. Aucun fichier d’Automotive n’est recopié sur celui-ci. Seul l’adaptateur Portal injecte l’état synthétique du simulateur via `postMessage` v1, limité à la même origine et à une session authentifiée. La page ne reçoit ni secret ni commande. La CI Portal et la revue visuelle confirment son rendu.
 
 L’ancienne interface verte CLD-03 est conservée dans `templates/archives/mode-autoradio-vert-cld03.html.twig` et dans l’historique Git ; elle ne doit plus être affichée par le parcours courant. La checklist produit et le suivi de ses fonctions restent dans la [roadmap Launcher Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md).
 

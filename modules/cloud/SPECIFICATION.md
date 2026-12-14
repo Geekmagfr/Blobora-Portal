@@ -42,7 +42,7 @@ Le contrat normatif reste [simulator-control v1](https://github.com/Geekmagfr/Bl
 
 ## CLD-13 — Sous-navigation et maquette Launcher alignée
 
-Auto Cloud conserve son entrée unique dans le menu global Portal et affiche une sous-navigation de module : Vue d’ensemble, Mode Autoradio, Simulateur et Paramètres Cloud. Le Mode Autoradio charge la copie de distribution du prototype Automotive, versionnée et documentée dans [UI_REFERENCE.md](UI_REFERENCE.md). L’ancienne interface verte est archivée ; elle n’est plus rendue par la route active.
+Auto Cloud conserve son entrée unique dans le menu global Portal et affiche une sous-navigation de module : Vue d’ensemble, Mode Autoradio, Simulateur et Paramètres Cloud. Le Mode Autoradio charge la maquette de référence de l’écran, tenue dans Portal depuis l’ADR 0058 et documentée dans [UI_REFERENCE.md](UI_REFERENCE.md). L’ancienne interface verte est archivée ; elle n’est plus rendue par la route active.
 
 La vue autoradio d’une session de simulateur utilise le même prototype. Le parent Portal envoie les snapshots synthétiques via `postMessage` de même origine, avec `protocolVersion=1`, l’identifiant de session, la révision et l’état. Le prototype rejette les messages d’une autre origine, d’un autre type ou dont l’origine des données n’est pas `SIMULATED`. Les commandes restent sur l’API Cloud authentifiée et CSRF ; aucun message de l’iframe ne commande le véhicule.
 
