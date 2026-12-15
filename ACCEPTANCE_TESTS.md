@@ -855,3 +855,12 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-23.5 | Ajouts Portal conservés (horloge du portail, import des clips, pack voiture) ; aucun fichier d’Automotive recopié en bloc | REVUE |
 | CLD-23.6 | Aide `accueil.md`, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.8.0) mis à jour | DOC |
 
+## CLD-29 — Maquette Launcher bilingue FR/EN
+
+Fusionnée par [PR #193](https://github.com/Geekmagfr/Blobora-Portal/pull/193). [CI PR](https://github.com/Geekmagfr/Blobora-Portal/actions/runs/49548987544) : 28 tests Node (dont qualification Chrome 800 × 480), PHP 8.2/8.4 verts.
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-29.1 | Menus, volets, messages, libellés accessibles et trois parcours d’apprentissage localisés ; retour FR et langue persistée au rechargement | AUTO |
+| CLD-29.2 | Identifiants de champ et stockage indépendants de la langue ; aucune donnée véhicule réelle | AUTO, REVUE |
+| CLD-29.3 | Aide, spécification, référence UI et changelog Cloud 0.12.1 à jour ; aucune validation matérielle | DOC |

@@ -313,6 +313,11 @@ Demandée par Eric le 15/12/2026 : le Launcher Android lit ce que le boîtier CA
 
 La préférence locale FR/EN pilote les textes de la maquette de référence : accueil, menus, paramètres, bibliothèque, widgets, accessibilité et apprentissages. Elle ne modifie ni les données utilisateur, ni les identifiants de signal, ni les unités sélectionnées. Un nom de fichier ou un nom de véhicule fourni par l’utilisateur n’est pas traduit. Le choix reste mémorisé au rechargement. Aucune traduction de l’API ou télémétrie réelle.
 
+
+## CLD-30 — Diagnostic Android (maquette)
+
+Le volet Diagnostic du menu Outils reproduit le diagnostic natif LCH-28 : version facultative, configuration privée, rapport/partage et résultats. Le bouton de diagnostic illustre la fin du parcours sans lancer une seule sonde. Seule la version saisie manuellement est reproduite en mémoire dans la page ; toutes les valeurs matérielles et les tests restent indisponibles. Les actions spécifiques à Android (paramètres, import privé, capture, export, partage) sont désactivées ; aucun appel réseau ni accès aux caractéristiques du navigateur n’est ajouté.
+
 ## CLD-31 — Apparence et thèmes du Launcher
 
 Source fonctionnelle : [LCH-29 / ADR-0020 dans Automotive](https://github.com/Geekmagfr/Blobora-Automotive/pull/117). Préserver ADR 0058 : Portal est la référence visuelle.

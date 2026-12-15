@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.16.0",
+        "date": "2026-12-15",
+        "notes": "Ajoute la maquette du diagnostic Android, sans collecte ni rapport réel."
+    },
+    {
         "version": "0.15.0",
         "date": "2026-12-15",
         "notes": "Ajoute Pulse, Heritage, Touring et Vision, avec styles isolés et widgets communs (CLD-32)."
