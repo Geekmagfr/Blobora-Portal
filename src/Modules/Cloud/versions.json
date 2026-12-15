@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.11.0",
+        "date": "2026-12-15",
+        "notes": "Au chargement, la maquette simule l’écran de démarrage du Launcher : logo de marque choisi, sinon logo du pack voiture, sinon logo Blobora, avec l’étape en cours."
+    },
+    {
         "version": "0.10.0",
         "date": "2026-12-15",
         "notes": "Galerie des widgets sur le poste de travail : une carte par widget avec vignette animée, fonction et gestes ; « Essayer » anime le vrai widget en mode démo, sans les glissières du simulateur."
