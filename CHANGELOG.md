@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-26 — Planification : pack et cadrans transmis au Mode Autoradio d’un autre appareil
+
+- Nouvelle tâche « à placer » dans la roadmap Cloud : une session en ligne transportera les graduations, seuils et rapports du pack de la page Contrôle vers le Mode Autoradio d’un autre appareil (limite relevée par la revue de la PR #185, CLD-24). Spécification d’abord ; touche aussi le contrat `simulator-control` d’Automotive. Documentation seule.
+
 ### CLD-25 — Galerie des widgets en mode démo (Cloud 0.10.0)
 
 - Nouveau panneau **Galerie des widgets** sur le poste de travail Auto Cloud, rangé par l'organiseur. Une carte par widget, filtrable par catégorie : vignette WebP animée (image fixe en mouvement réduit, pause globale mémorisée), nom, fonction et gestes avec leurs équivalents clavier.
