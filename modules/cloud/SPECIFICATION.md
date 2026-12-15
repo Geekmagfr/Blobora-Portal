@@ -48,7 +48,7 @@ Le bouton d'une fiche récupère le ZIP et le remet à la visionneuse 3D existan
 
 ## CLD-13 — Sous-navigation et maquette Launcher alignée
 
-Auto Cloud conserve son entrée unique dans le menu global Portal et affiche une sous-navigation de module : Vue d’ensemble, Mode Autoradio, Simulateur et Paramètres Cloud. Le Mode Autoradio charge la maquette de référence de l’écran, tenue dans Portal depuis l’ADR 0058 et documentée dans [UI_REFERENCE.md](UI_REFERENCE.md). L’ancienne interface verte est archivée ; elle n’est plus rendue par la route active.
+Auto Cloud conserve son entrée unique dans le menu global Portal et affiche une sous-navigation de module : Vue d’ensemble, Mode Autoradio, Simulateur, Paramètres Cloud et Entretiens et rappels. Le Mode Autoradio charge la maquette de référence de l’écran, tenue dans Portal depuis l’ADR 0058 et documentée dans [UI_REFERENCE.md](UI_REFERENCE.md). L’ancienne interface verte est archivée ; elle n’est plus rendue par la route active.
 
 La vue autoradio d’une session de simulateur utilise le même prototype. Le parent Portal envoie les snapshots synthétiques via `postMessage` de même origine, avec `protocolVersion=1`, l’identifiant de session, la révision et l’état. Le prototype rejette les messages d’une autre origine, d’un autre type ou dont l’origine des données n’est pas `SIMULATED`. Les commandes restent sur l’API Cloud authentifiée et CSRF ; aucun message de l’iframe ne commande le véhicule.
 
@@ -56,6 +56,8 @@ Les Paramètres Cloud constituent un point d’entrée vers les réglages partag
 
 
 ## CLD-14 — Poste de travail Auto Cloud et simulation pédagogique
+
+Le raccourci Launcher **Entretien** (pictogramme voiture) ouvre le panneau de maintenance dans la maquette. Il reprend les rappels par date et/ou kilométrage, les filtres par état, l’historique, l’activation et l’ajout d’un entretien personnalisé. La page Auto Cloud **Entretiens et rappels** reste le futur point de gestion et de synchronisation bidirectionnelle ; les deux vues ne sont pas encore reliées et leurs exemples restent locaux à chaque maquette.
 
 Le Launcher propose « Voiture » dans le sélecteur de widgets. Le widget n’affiche que le modèle; le toucher ou la souris le fait tourner, sans bouton dans la tuile. Sous le simulateur, l’utilisateur importe un ZIP format 1 et peut aussi inspecter le pack dans la visionneuse. Le pack est validé dans le navigateur, conservé dans IndexedDB local et jamais envoyé à une route Portal. Les six commandes d’ouvrants se trouvent dans le simulateur; leurs états synthétiques pilotent le widget et la visionneuse sans émettre de commande véhicule. L’attribution du pack reste affichée. Les packs sans cockpit ne proposent pas de vue intérieure. Sous l’aperçu Launcher, un widget de vues permet de basculer le widget Voiture et la visionneuse en vue du dessus ou en vue intérieure quand le pack fournit ces assets. La vue intérieure joue l’intro vidéo en plein cadre puis la fond dans l’image du tableau de bord; le retour à l’extérieur se fait en choisissant une autre vue.
 

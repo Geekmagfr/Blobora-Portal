@@ -341,7 +341,9 @@
   <link rel="stylesheet" href="theme-touring.css" data-interface-theme-style="blobora-touring">
   <link rel="stylesheet" href="theme-vision.css" data-interface-theme-style="blobora-vision">
   <link rel="stylesheet" href="/assets/css/cloud/vehicle-model.css">
+  <link rel="stylesheet" href="/assets/css/cloud/entretien.css">
   <script src="/assets/js/cloud/vehicle-model.js" defer></script>
+  <script src="/assets/js/cloud/entretien.js" defer></script>
 </head>
 <body class="{{theme}} {{layout-class}}" data-layout="showcase" data-interface-theme="blobora-origin">
   <!-- CLD-27 (ajout Portal) : aperçu de l'écran de démarrage, avant tout le reste pour éviter un flash de l'accueil. -->
@@ -394,9 +396,40 @@
   <div class="drawer-backdrop" hidden></div>
   <aside class="drawer" id="apps" role="dialog" aria-modal="true" aria-labelledby="apps-title" hidden>
     <div class="drawer-head"><h2 id="apps-title" data-i18n="appLibrary">Bibliothèque d’applications</h2><button class="close-button" aria-label="Fermer" data-i18n-aria="close">×</button></div>
-    <p class="drawer-intro" data-i18n="libraryIntro">Aperçu de navigation uniquement. Ces tuiles sont fictives et ne lancent aucune application installée.</p>
+    <p class="drawer-intro" data-i18n="libraryIntro">Aperçu de navigation uniquement. Les tuiles sont fictives ; Entretien ouvre le panneau de maintenance de cette maquette.</p>
     <div class="setting"><label for="row-count"><span data-i18n="rows">Nombre de lignes</span> <output id="row-value">3</output></label><input id="row-count" type="range" min="2" max="5" value="3"></div>
     <div class="app-grid" style="--app-rows:3" aria-label="Exemples d’applications" data-i18n-aria="sampleApps"><!-- launcher-library-apps:inject --><template data-prototype-apps><a class="app-tile" href="#"><span class="app-tile__icon">♫</span><span class="app-tile__name" data-i18n="music">Musique</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⌖</span><span class="app-tile__name">Navigation</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◉</span><span class="app-tile__name">Radio</span></a><a class="app-tile" href="#"><span class="app-tile__icon">▣</span><span class="app-tile__name" data-i18n="photos">Photos</span></a><a class="app-tile" href="#"><span class="app-tile__icon">☼</span><span class="app-tile__name" data-i18n="lighting">Éclairage</span></a><a class="app-tile" href="#"><span class="app-tile__icon">♧</span><span class="app-tile__name" data-i18n="vehicle">Véhicule</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⚙</span><span class="app-tile__name" data-i18n="appSettings">Réglages</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◌</span><span class="app-tile__name">Bluetooth</span></a><a class="app-tile" href="#"><span class="app-tile__icon">▧</span><span class="app-tile__name" data-i18n="files">Fichiers</span></a></template></div>
+  </aside>
+
+  <aside class="drawer maintenance-drawer" id="maintenance" role="dialog" aria-modal="true" aria-labelledby="maintenance-title" hidden>
+    <div class="cloud-maintenance cloud-maintenance--launcher" data-cloud-maintenance aria-labelledby="maintenance-title">
+      <header class="cloud-maintenance__header">
+        <div><p class="cloud-workbench__eyebrow">BLOBORA AUTOMOTIVE · VÉHICULE</p><h1 id="maintenance-title">Entretiens et rappels</h1><p>Suivez les opérations et les prochaines échéances de votre Peugeot 307 SW.</p></div>
+        <button class="close-button" type="button" aria-label="Fermer">×</button>
+      </header>
+      <section class="cloud-maintenance__vehicle" aria-label="Véhicule sélectionné">
+        <div class="cloud-maintenance__vehicle-icon" aria-hidden="true">🚘</div>
+        <div><strong>Peugeot 307 SW</strong><span>Diesel · kilométrage de démonstration : <b>127 240 km</b></span></div>
+        <button type="button" class="cloud-maintenance__quiet" data-maintenance-change-mileage>Modifier le kilométrage</button>
+      </section>
+      <section class="cloud-maintenance__summary" aria-label="Résumé des échéances">
+        <article class="cloud-maintenance__metric"><span>À faire</span><strong data-maintenance-count="due">—</strong><small>échéance dépassée</small></article>
+        <article class="cloud-maintenance__metric"><span>À prévoir</span><strong data-maintenance-count="soon">—</strong><small>dans les 30 jours ou 1 000 km</small></article>
+        <article class="cloud-maintenance__metric"><span>Suivis actifs</span><strong data-maintenance-count="active">—</strong><small>postes de maintenance</small></article>
+      </section>
+      <div class="cloud-maintenance__workspace">
+        <section class="cloud-maintenance__list-panel" aria-labelledby="maintenance-list-title">
+          <header class="cloud-maintenance__list-heading"><div><h2 id="maintenance-list-title">Postes de maintenance</h2><p>Le rappel se déclenche au premier seuil atteint.</p></div><button class="cloud-maintenance__primary" type="button" data-maintenance-add>＋ Ajouter un entretien</button></header>
+          <div class="cloud-maintenance__filters" role="group" aria-label="Filtrer les entretiens">
+            <button type="button" aria-pressed="true" data-maintenance-filter="all">Tous</button><button type="button" aria-pressed="false" data-maintenance-filter="due">À faire</button><button type="button" aria-pressed="false" data-maintenance-filter="soon">À prévoir</button><button type="button" aria-pressed="false" data-maintenance-filter="active">Actifs</button><button type="button" aria-pressed="false" data-maintenance-filter="inactive">Désactivés</button>
+          </div>
+          <div class="cloud-maintenance__items" data-maintenance-items aria-live="polite"></div>
+          <p class="cloud-maintenance__footnote">Les intervalles sont des exemples à vérifier dans le carnet d’entretien du véhicule.</p>
+        </section>
+        <aside class="cloud-maintenance__detail" aria-labelledby="maintenance-detail-title" data-maintenance-detail><div class="cloud-maintenance__detail-empty">Sélectionnez un poste pour consulter ou modifier son rappel.</div></aside>
+      </div>
+      <p class="cloud-maintenance__notice" role="status" aria-live="polite" data-maintenance-status>Saisie de démonstration locale. La synchronisation avec Auto Cloud sera ajoutée dans un jalon ultérieur.</p>
+    </div>
   </aside>
 
   <aside class="drawer" id="layout" role="dialog" aria-modal="true" aria-labelledby="layout-title" hidden>
@@ -566,6 +599,12 @@
       const target = template.parentElement;
       if (target && !target.querySelector('.app-tile')) target.insertAdjacentHTML('beforeend', template.innerHTML);
     });
+    document.querySelectorAll('.home-apps, .app-grid').forEach(target => {
+      const tile = document.createElement('a'); tile.className = 'app-tile'; tile.href = '#'; tile.dataset.open = 'maintenance'; tile.setAttribute('aria-label', 'Entretiens et rappels');
+      const icon = document.createElement('span'); icon.className = 'app-tile__icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = '🚘';
+      const label = document.createElement('span'); label.className = 'app-tile__name'; label.textContent = 'Entretien';
+      tile.append(icon, label); target.append(tile);
+    });
     const closeDrawer = () => {
       if (!activeDrawer) return;
       if (activeDrawer.id === 'widget-picker') document.querySelector('[data-dashboard]')?.classList.remove('is-editing');
@@ -579,7 +618,8 @@
       toolsMenu.hidden = !ouvrir;
       toolsToggle.setAttribute('aria-expanded', String(ouvrir));
     });
-    document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', event => {
+      event.preventDefault();
       fermerMenuOutils();
       closeDrawer();
       activeDrawer = document.getElementById(button.dataset.open);
