@@ -250,7 +250,7 @@ final class CloudController
         }
         $cles = array_keys($valeur);
         $obligatoires = ['speedKph', 'rpm', 'gear', 'gearMode'];
-        if (array_diff($obligatoires, $cles) !== [] || array_diff($cles, [...$obligatoires, 'driveStatus']) !== []) {
+        if ([] !== array_diff($obligatoires, $cles) || [] !== array_diff($cles, [...$obligatoires, 'driveStatus'])) {
             return null;
         }
         $nombre = static fn (mixed $v, float $max): bool => (\is_int($v) || \is_float($v)) && is_finite((float) $v) && $v >= 0 && $v <= $max;
