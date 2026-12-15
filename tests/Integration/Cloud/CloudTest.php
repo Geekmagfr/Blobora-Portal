@@ -166,7 +166,8 @@ final class CloudTest extends PortailInstalle
             self::assertStringContainsString('/assets/cloud/vitrine/'.$type.'.webp', $corps);
             self::assertStringContainsString('/assets/cloud/vitrine/'.$type.'-fixe.webp', $corps);
         }
-        self::assertSame(11, substr_count($corps, 'data-gallery-try'), 'un bouton Essayer par carte');
+        self::assertSame(count(GalerieWidgets::types()), substr_count($corps, 'data-gallery-card='), 'une carte lançable par widget, sans bouton Essayer dédié');
+        self::assertStringNotContainsString('data-gallery-try', $corps, 'le clic sur la vignette lance le widget');
         self::assertStringContainsString('media="(prefers-reduced-motion: reduce)"', $corps, 'image fixe en mouvement réduit');
         self::assertStringContainsString('data-gallery-thumbs', $corps, 'les vignettes peuvent être mises en pause');
         self::assertStringContainsString('Données véhicule (6)', $corps);
