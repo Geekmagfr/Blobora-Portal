@@ -79,6 +79,11 @@ final class CloudController
         return $this->vues->reponse('@cloud/parametres.html.twig', ['route_active' => 'parametres', 'pleine_page' => true], $requete);
     }
 
+    public function entretien(Request $requete): Response
+    {
+        return $this->vues->reponse('@cloud/entretien.html.twig', ['route_active' => 'entretien', 'pleine_page' => true], $requete);
+    }
+
     /** Heure du serveur pour la maquette Launcher (CLD-20), dans le fuseau du portail. */
     public function horloge(Request $requete): Response
     {

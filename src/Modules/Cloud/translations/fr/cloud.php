@@ -14,6 +14,7 @@ return [
         'autoradio' => 'Interface de l’autoradio',
         'simulateur' => 'Simuler l’ordinateur de bord',
         'parametres' => 'Paramètres Cloud',
+        'entretien' => 'Entretiens et rappels',
     ],
     'permissions' => [
         'acceder' => 'Accéder à Blobora Auto Cloud',
