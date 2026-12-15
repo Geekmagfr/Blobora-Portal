@@ -824,7 +824,27 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-24.6 | Mode libre : curseurs indépendants comme avant CLD-24 | LOCAL |
 | CLD-24.9 | Marche arrière non synchronisée : R refusé en roulant, sortie de R vers un rapport avant ou Auto refusée en reculant, message dans la ligne d’état ; point mort toujours accessible | AUTO, LOCAL |
 | CLD-24.7 | Session en ligne : `setDrive` validée, bornée, rejouable, 409 sur révision périmée, `reset` efface l’état de conduite (`CloudTest`) | AUTO |
-| CLD-24.8 | Aide `accueil.md`, spécification, `MODULE.md`, CHANGELOG et version du module Cloud (0.11.0) mis à jour | DOC |
+| CLD-24.8 | Aide `accueil.md`, spécification, `MODULE.md`, CHANGELOG et version du module Cloud (0.17.0) mis à jour | DOC |
+
+## CLD-28 — Menus et parcours d’apprentissage dans la maquette
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-28.1 | « Portes et ordinateur de bord » s’ouvre depuis Véhicule et Paramètres et montre trois apprentissages avec leur état | LOCAL |
+| CLD-28.2 | Un ouvrant du simulateur fait avancer « Apprendre ma voiture » ; un élément passé ou non vu est annoncé « non reconnu » | AUTO, LOCAL |
+| CLD-28.3 | Une valeur n’est « Trouvée » qu’après un second relevé différent ou un kilométrage exact ; saisie et stockage invalides refusés (`node --test tests/js`) | AUTO |
+| CLD-28.4 | Fermer le volet abandonne le parcours sans rien enregistrer ; volet sans défilement horizontal en 1024×600 | LOCAL |
+| CLD-28.5 | Aide, spécification, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.12.0) à jour | DOC |
+
+## CLD-27 — Écran de démarrage simulé dans la maquette
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-27.1 | Au chargement de la maquette, l’écran de démarrage s’affiche environ 3 secondes puis laisse place à l’accueil ; toucher ou Échap le ferme aussitôt | LOCAL |
+| CLD-27.2 | Logo de marque choisi affiché en priorité, sinon logo du pack, sinon logo Blobora ; image illisible remplacée par le logo Blobora | LOCAL |
+| CLD-27.3 | Étapes ordonnées, durée minimale, limite de 10 s, lecture du logo et du véhicule dans le ZIP, archive invalide refusée (`node --test tests/js`) | AUTO |
+| CLD-27.4 | Écran absent du mode vitrine de la galerie des widgets | LOCAL |
+| CLD-27.5 | Aide, spécification, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.11.0) à jour ; `composer test`, `composer analyse` et `aide:verifier` passés | AUTO, DOC |
 
 ## CLD-25 — Galerie des widgets en mode démo
 
@@ -849,3 +869,12 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-23.5 | Ajouts Portal conservés (horloge du portail, import des clips, pack voiture) ; aucun fichier d’Automotive recopié en bloc | REVUE |
 | CLD-23.6 | Aide `accueil.md`, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.8.0) mis à jour | DOC |
 
+## CLD-29 — Maquette Launcher bilingue FR/EN
+
+Fusionnée par [PR #193](https://github.com/Geekmagfr/Blobora-Portal/pull/193). [CI PR](https://github.com/Geekmagfr/Blobora-Portal/actions/runs/49548987544) : 28 tests Node (dont qualification Chrome 800 × 480), PHP 8.2/8.4 verts.
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-29.1 | Menus, volets, messages, libellés accessibles et trois parcours d’apprentissage localisés ; retour FR et langue persistée au rechargement | AUTO |
+| CLD-29.2 | Identifiants de champ et stockage indépendants de la langue ; aucune donnée véhicule réelle | AUTO, REVUE |
+| CLD-29.3 | Aide, spécification, référence UI et changelog Cloud 0.12.1 à jour ; aucune validation matérielle | DOC |

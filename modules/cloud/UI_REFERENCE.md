@@ -24,8 +24,27 @@ Le Launcher propose le widget « Voiture » dans la grille, sans commandes inté
 
 La copie est synchronisée depuis le `main` Automotive `473598a744c4605f3524ad353a185f40df0332cb` (horloge du host, widgets Animation Pioneer et vu-mètre stéréo, lecteur audio howler.js). Elle s’en écarte volontairement sur ces points :
 
-- **Ajouts Portal conservés** : widget Voiture (`vehicle-model.js`), import du pack voiture dans IndexedDB, applications injectées par gabarit, transmission de `speedKph` au widget Voiture pour son orientation dynamique (CLD-21), compteur de vitesse placé dans le widget Voiture comme zone intérieure de la vue de conduite côte à côte (CLD-22), mode vitrine `?vitrine=<type>` de la galerie des widgets avec signal de démo du vu-mètre et clip suivant de l'Animation Pioneer pilotés par la page parente (CLD-25).
+- **Ajouts Portal conservés** : widget Voiture (`vehicle-model.js`), import du pack voiture dans IndexedDB, applications injectées par gabarit, transmission de `speedKph` au widget Voiture pour son orientation dynamique (CLD-21), compteur de vitesse placé dans le widget Voiture comme zone intérieure de la vue de conduite côte à côte (CLD-22), mode vitrine `?vitrine=<type>` de la galerie des widgets avec signal de démo du vu-mètre et clip suivant de l'Animation Pioneer pilotés par la page parente (CLD-25), aperçu de l’écran de démarrage au chargement (`ecran-demarrage.js`, `ecran-demarrage.css`, CLD-27), qui imite l’écran natif Android et n’a pas à être reporté dans Automotive.
+- **Apprentissages** (`apprentissage.js`, `apprentissage.css`, CLD-28) : référence visuelle des écrans natifs LCH-26 et LCH-27. La maquette simule la détection ; Automotive porte la lecture réelle et peut reprendre ces fichiers dans sa maquette locale.
 - **Heure** : la maquette interroge `/cloud/api/v1/clock` (route Portal authentifiée) au lieu de `/api/clock`, réservé au serveur local Automotive ; `/api/` est l’espace de l’API du noyau Portal.
 - **Clips Pioneer** : `pioneer-oel-clips.json` et `oel-clips/` ne sont pas copiés, leur licence n’étant pas déterminée. `pioneer-oel.js` accepte une source locale (`window.BloboraPioneerOelSource`) fournie par `pioneer-oel-local.js` : l’utilisateur importe ses `.lkd` (100 clips, 16 Mo chacun au plus, signature vérifiée), conservés dans IndexedDB du navigateur. Sans clip, le widget affiche « Aucun clip importé ».
 
 Avant l’ADR 0058, la copie était tirée de la maquette Automotive. La dernière reprise dans ce sens est CLD-23 (14/12/2026) : le sélecteur de widgets de LCH-21, appliqué par fusion à trois voies (`git merge-file`) des seuls changements Automotive `dccef15..6532d78`, en gardant les ajouts Portal ci-dessus ; le widget Voiture y est rangé dans la catégorie Identité. Plus aucune synchronisation ne va désormais d’Automotive vers Portal.
+
+
+## CLD-29 — Langue
+
+La préférence locale FR/EN de la maquette est appliquée aux libellés, messages et contrôles accessibles, y compris les écrans d’apprentissage. Les noms et valeurs provenant de l’utilisateur restent inchangés. Report vers Automotive selon ADR 0058, sans copie inverse.
+
+
+## CLD-30 — Diagnostic simulé
+
+Le menu Outils / Diagnostic affiche une maquette du diagnostic natif Automotive LCH-28, avec la même hiérarchie, palette et contrôles arrondis. Aucun rapport réel n’est produit ; la version saisie est éphémère.
+
+## CLD-31 — Interfaces Origin et Horizon
+
+La référence unique Portal devient multi-thèmes. Origin ne reçoit aucune règle de style Horizon ; les mêmes éléments du DOM et le même catalogue sont utilisés dans les deux interfaces. `theme-engine.js` et `theme-horizon.css` sont des ressources locales à reporter depuis Portal vers Automotive après validation (voir [LCH-29](https://github.com/Geekmagfr/Blobora-Automotive/pull/117)). Ne pas recopier le JS dans le WebView Android script-free. Le mode vitrine CLD-25 ne lit ni n’écrit le choix de thème. La mise en page Horizon est volontairement distincte d'OpenLauncher ; seul le principe d'organisation est une inspiration.
+
+## CLD-32 — Quatre variantes supplémentaires
+
+Les feuilles `theme-pulse.css`, `theme-heritage.css`, `theme-touring.css` et `theme-vision.css` sont isolées par `data-interface-theme`. Les thèmes modifient la composition du même DOM, jamais le catalogue, les zones logiques, les données de simulation ou les événements. Le moteur vérifie la disponibilité de chaque feuille. Origin reste le rendu de référence pour la vitrine et le repli. La revue web porte sur six interfaces, deux résolutions paysage et les deux modes lumineux. Aucun report Android avant validation explicite.

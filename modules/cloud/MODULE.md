@@ -1,6 +1,6 @@
 # Module Blobora Auto Cloud
 
-**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.11.0
+**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.17.0
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
 **Fonctions d’interface Launcher partagées :** [checklist fonctionnelle](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md) · [source UI](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/ui/)
 
@@ -65,3 +65,5 @@ Le Launcher propose un widget « Voiture » sans commandes intégrées, rotatif 
 - Panneau « Galerie des widgets » de la Vue d'ensemble (`cloud.accueil`), géré par l'organiseur du poste de travail. Aucune route, permission, table ni service nouveaux ; la présentation des widgets (catégorie, gestes) vient de `Domain/GalerieWidgets.php`, les cycles de démo de `public/assets/js/cloud/demo-widgets.js` (module pur).
 - La maquette de référence accepte le paramètre `?vitrine=<type>` : un seul widget en plein cadre, stockage local remplacé par une copie en mémoire (aucune écriture, snapshot du simulateur ignoré), aucun sélecteur de fichier, seuls les états `demo: true` de la page parente de même origine sont appliqués.
 - Vignettes WebP produites hors portail par `tools/cloud/vignettes-widgets.mjs` (navigateur Chromium sans fenêtre et `img2webp`, crédité dans `module.json`).
+
+CLD-31 ajoute un registre local de thèmes de présentation au prototype : Origin et Horizon, préférence navigateur indépendante des widgets. CLD-32 étend ce registre avec Pulse, Heritage, Touring et Vision, chacun avec sa propre composition et les mêmes widgets. Aucun contrat serveur ni dépendance supplémentaire.

@@ -1,0 +1,62 @@
+/* CLD-32 — Touring : informations de voyage en colonnes, navigation en pied.
+   La carte et la météo sont des widgets futurs, pas des données inventées. */
+body[data-interface-theme="blobora-touring"] {
+  --ink:#f0f7ff; --muted:#b3c9df; --line:#38546a;
+  --glass:#19344b; --glass-strong:#12283a; --accent:#88d7ff;
+  background:linear-gradient(160deg,#102537,#203c52);
+}
+body[data-interface-theme="blobora-touring"].theme-light {
+  --ink:#16344b; --muted:#47667b; --line:#a1bac9;
+  --glass:#e4edf3; --glass-strong:#f8fcff; --accent:#126a96;
+  background:#c9dbe5;
+}
+[data-interface-theme="blobora-touring"] :is(.rail,.hero,.dock-card) {
+  background:var(--glass); border-radius:20px; box-shadow:none; backdrop-filter:none;
+}
+[data-interface-theme="blobora-touring"] .hero::before { display:none; }
+[data-interface-theme="blobora-touring"] .system-bar { color:var(--ink); }
+[data-interface-theme="blobora-touring"] .rail-button { background:var(--glass-strong); border:1px solid var(--line); border-radius:12px; }
+[data-interface-theme="blobora-touring"] .rail-button.active { color:var(--glass-strong); background:var(--accent); box-shadow:none; }
+[data-interface-theme="blobora-touring"] .vehicle-widget {
+  color:var(--muted); text-transform:none; letter-spacing:0; border-radius:15px;
+  background:var(--glass-strong); border:1px solid var(--line);
+}
+[data-interface-theme="blobora-touring"] .gauge--speed:not(.is-over-limit) { --gauge-color:var(--accent); }
+[data-interface-theme="blobora-touring"] .gauge-needle,
+[data-interface-theme="blobora-touring"] .gauge-needle::after { background:var(--ink); }
+[data-interface-theme="blobora-touring"] .time-card { font-weight:750; }
+[data-interface-theme="blobora-touring"] .media-cover { background:#315f85; border-radius:12px; }
+[data-interface-theme="blobora-touring"] .dock-action { background:var(--glass-strong); border:1px solid var(--line); border-radius:12px; }
+[data-interface-theme="blobora-touring"] :is(button,input):focus-visible { outline-color:var(--accent); }
+@media (min-width:701px) {
+  [data-interface-theme="blobora-touring"] .shell {
+    grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) 58px; gap:9px; padding:10px;
+  }
+  [data-interface-theme="blobora-touring"] .rail {
+    grid-row:2; display:flex; flex-direction:row; justify-content:flex-start; padding:5px 12px; gap:9px;
+  }
+  [data-interface-theme="blobora-touring"] .clock-mini { width:auto; padding-inline:7px; }
+  [data-interface-theme="blobora-touring"] .rail-button { width:46px; height:46px; }
+  [data-interface-theme="blobora-touring"] .screen {
+    grid-row:1; grid-template-columns:clamp(210px,25vw,330px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:9px;
+  }
+  [data-interface-theme="blobora-touring"] .hero { grid-column:2; grid-row:1; }
+  [data-interface-theme="blobora-touring"] .dock {
+    grid-column:1; grid-row:1; grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(76px,.7fr) minmax(116px,1.3fr) auto; gap:8px;
+  }
+  [data-interface-theme="blobora-touring"] .dock-card { padding:clamp(8px,1vw,14px); }
+  [data-interface-theme="blobora-touring"] .media-card { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; align-content:center; gap:7px; }
+  [data-interface-theme="blobora-touring"] .media-copy strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  [data-interface-theme="blobora-touring"] .transport { grid-column:1 / -1; justify-content:center; }
+  [data-interface-theme="blobora-touring"] .quick-card { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  [data-interface-theme="blobora-touring"] .dock-action { width:100%; height:clamp(40px,7vh,54px); }
+  [data-interface-theme="blobora-touring"] .tools-menu { left:0; right:auto; }
+  [data-interface-theme="blobora-touring"] .vehicle-dashboard { inset:10px 10px 40px; }
+  [data-interface-theme="blobora-touring"].layout-apps .vehicle-dashboard { bottom:134px; }
+  [data-interface-theme="blobora-touring"].layout-apps .home-apps { bottom:39px; inset-inline:10px; height:87px; grid-template-columns:none; grid-auto-columns:minmax(90px,1fr); }
+}
+@media (max-width:700px) {
+  [data-interface-theme="blobora-touring"] .dock { grid-template-columns:1fr; grid-template-rows:auto; }
+  [data-interface-theme="blobora-touring"] .dock-card { min-height:76px; }
+}

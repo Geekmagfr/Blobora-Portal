@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet (Cloud 0.11.0)
+### CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet (Cloud 0.17.0)
 
 - Mode lié par défaut : la vitesse engage le rapport adapté (montée, descente avec hystérésis, repli sur la 1re) et donne le régime ; point mort à l’arrêt, embrayage patiné au démarrage, rapport imposé avec ralenti ou coupure d’injection, marche arrière calculée quand le pack la décrit (307 : pignons 12 × 40, 9,17 km/h à 1 000 tr/min, jusqu’à la coupure à 44 km/h), sinon limitée à 25 km/h à régime inconnu ; marche arrière non synchronisée : engagée ou quittée seulement à l’arrêt, avec un message. Mode libre conservé.
 - Sélecteur R · N · 1 … n avec le rapport engagé en surbrillance (fond inversé, contour épais), bouton Auto, navigation au clavier et annonce aux lecteurs d’écran.
@@ -17,6 +17,36 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Spécification du mode lié (rapport automatique ou imposé, régime calculé, ralenti, patinage, coupure), du mode libre, du sélecteur R · N · 1 … n avec surbrillance du rapport engagé et des valeurs par défaut sans pack (6 rapports synthétiques, 220 km/h, 6 000 tr/min).
 - Le pack ZIP format 1 accepte `vehicle.json` et `powertrain.json` ; fichiers de référence de la Peugeot 307 1.6 HDi 110 (boîte BE4R/5L, combiné 220 km/h / 6 000 tr/min) dans `modules/cloud/packs/peugeot-307-sw-gris-fer/`. Documentation seule ; aucun code modifié.
 
+### CLD-30 — Diagnostic Android simulé (Cloud 0.16.0)
+
+- Le menu Outils / Diagnostic ouvre la maquette du diagnostic natif LCH-28, avec saisie facultative, sections, choix clair/sombre et FR/EN. Aucune mesure, sonde, collecte, import privé ni partage réel. Noyau inchangé.
+
+### CLD-32 — Quatre thèmes alternatifs (Cloud 0.15.0)
+
+- Ajoute Pulse, Heritage, Touring et Vision au registre de présentation du Launcher et aux deux sélecteurs existants ; compositions et palettes originales, clair/sombre indépendant.
+- Conservation de tous les widgets, bureaux, paramètres et données ; repli Origin par thème indisponible, tests du moteur et test navigateur étendu. Aucun changement de contrat serveur ni migration. Qualification web avant report Android.
+
+### CLD-31 — Thèmes Origin et Horizon (Cloud 0.14.0)
+
+- Nomme Origin le rendu historique par défaut et ajoute Horizon, un rendu original avec le média et les actions en colonne. Sélection FR/EN persistante depuis Personnaliser et Paramètres, indépendante du mode clair/sombre.
+- Aucun widget recréé ni donnée modifiée lors d'une bascule ; repli sur Origin si le thème est inconnu, mode vitrine isolé. Première qualification web avant le portage Android. La version 0.13.0 avait été réservée à CLD-30, reportée en 0.16.0 après intégration des thèmes ; noyau fonctionnel inchangé.
+
+### CLD-29 — Maquette Launcher bilingue (Cloud 0.12.1)
+
+- Étend la préférence FR/EN aux volets, parcours d’apprentissage, messages et libellés accessibles. Les identifiants et états d’apprentissage restent indépendants de la langue.
+- Qualification de la bascule et de la persistance par test navigateur Chrome. Noyau inchangé.
+
+### CLD-28 — Menus et parcours d'apprentissage dans la maquette (Cloud 0.12.0)
+
+- Nouveau volet **Portes et ordinateur de bord** dans la maquette du Launcher, ouvert depuis Véhicule et Paramètres, avec trois apprentissages : « Apprendre ma voiture », « Ordinateur de bord sans application », « Ordinateur de bord de l'application véhicule ».
+- « Apprendre ma voiture » suit les ouvrants du simulateur ou un bouton « Simuler le geste ». Les autres recherches sont simulées et signalées comme telles ; aucun autoradio n'est lu. Les états restent dans le navigateur.
+- Référence visuelle des tâches LCH-25 à LCH-27 d'Automotive. Noyau inchangé.
+
+### CLD-27 — Écran de démarrage simulé dans la maquette (Cloud 0.11.0)
+
+- Au chargement, la maquette du Launcher affiche pendant environ 3 secondes un aperçu de l'écran de démarrage de l'application Android : logo, étape en cours, puis une ligne qui indique le logo retenu et le véhicule du pack. Un toucher, un clic, Échap, Entrée ou Espace le ferme ; il disparaît au plus tard après 10 secondes.
+- Logo affiché : logo de marque choisi dans le Launcher, sinon logo contenu dans le pack voiture du navigateur, sinon logo Blobora. Une image illisible est remplacée par le logo Blobora.
+- La durée des étapes est simulée ; rien n'est enregistré ni envoyé. Absent de la galerie des widgets. Noyau inchangé.
 
 ### CLD-25 — Galerie des widgets en mode démo (Cloud 0.10.0)
 

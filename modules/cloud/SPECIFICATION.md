@@ -286,3 +286,64 @@ Aucune route serveur ni écriture : pages et ressources statiques existantes. `p
 ### Hors périmètre
 
 Store et téléchargement de widgets (ID-50), bibliothèque serveur de ressources (ID-51), nouveaux widgets, report du mode vitrine dans le Launcher Android (tâche LCH éventuelle, ADR 0058).
+
+## CLD-27 — Écran de démarrage simulé dans la maquette
+
+Demandée par Eric le 15/12/2026 : au chargement de la page, simuler l’écran de chargement, uniquement pour visualiser ce qu’il charge (par exemple le logo du constructeur choisi).
+
+- **Où** : chaque chargement de la maquette (`index.html`), donc sur la Vue d’ensemble, l’Interface de l’autoradio et le Mode Autoradio d’une session. Absent du mode vitrine (`?vitrine=`).
+- **Apparence** : celle de l’écran natif Android (LCH-19) : fond uni du thème, logo agrandi au maximum sans déformation, étape en cours. Une seconde ligne, propre à la maquette, nomme le logo retenu et le véhicule du pack.
+- **Logo**, dans l’ordre : logo de marque choisi (`blobora.launcher.brandLogo`) ; fichier `logo`, `manufacturer-logo` ou `brand-logo` (PNG, WebP, JPEG, SVG, 4 Mio au plus) du pack voiture actif, même règle de nom que le Garage ; logo Blobora clair ou sombre. Image illisible : logo Blobora.
+- **Étapes** : Démarrage, Préparation de l’affichage, Chargement de l’accueil, Accueil chargé. Durées simulées, 3 secondes au total ; l’écran attend la fin réelle du chargement, sans dépasser 10 secondes.
+- **Sortie anticipée** : toucher, clic, Échap, Entrée ou Espace. Le geste n’agit pas sur l’accueil placé derrière. Sans fondu si le mouvement réduit est demandé.
+- **Données** : lecture seule du stockage du navigateur ; du ZIP, seuls le répertoire, les fiches JSON et le logo sont lus. Aucune requête supplémentaire hors fichiers statiques, aucune écriture, aucune route.
+- **Langue** : celle du Launcher (français ou anglais).
+
+## CLD-28 — Menus et parcours d’apprentissage dans la maquette
+
+Demandée par Eric le 15/12/2026 : le Launcher Android lit ce que le boîtier CAN et l’autoradio ont déjà décodé, et apprend ce qu’il ne reconnaît pas. La maquette en montre les menus et l’ergonomie (ADR 0058) ; la lecture réelle est dans Automotive (LCH-25 à LCH-27).
+
+- **Accès** : bouton « Portes et ordinateur de bord » dans les volets Véhicule et Paramètres. Absent du mode vitrine.
+- **Menu** : trois entrées avec leur durée, puis leur résultat (« Appris · 4 », « Trouvées · 2 »). Un rappel s’affiche tant qu’aucune porte n’est apprise.
+- **Apprendre ma voiture** : choix 3 ou 5 portes, huit secondes au repos, puis chaque élément actionné et relâché. Avance automatique après 1,5 s stable ; « C’est fait », « Passer », « Arrêter » ; aide après 12 s. Les ouvrants du simulateur (`vehicle.*`) font avancer le parcours ; « Simuler le geste » le permet sans simulateur. Rien n’est enregistré sans « Enregistrer ».
+- **Ordinateur de bord sans application** : huit valeurs recopiées. « Probable » devient « Trouvé » après un second relevé différent, ou tout de suite pour un kilométrage d’au moins 1 000 km. La recherche est simulée.
+- **Ordinateur de bord de l’application véhicule** : choix d’une application fictive, capture, puis confirmation du sens de chaque valeur.
+- **Données** : `blobora.launcher.apprentissage` dans le stockage du navigateur ; aucune requête, aucune route, aucune donnée véhicule réelle. Un contenu invalide est ignoré.
+- **Langue** : français seulement pour ce volet ; la traduction anglaise reste à faire.
+
+
+## CLD-29 — Langue du Launcher web
+
+La préférence locale FR/EN pilote les textes de la maquette de référence : accueil, menus, paramètres, bibliothèque, widgets, accessibilité et apprentissages. Elle ne modifie ni les données utilisateur, ni les identifiants de signal, ni les unités sélectionnées. Un nom de fichier ou un nom de véhicule fourni par l’utilisateur n’est pas traduit. Le choix reste mémorisé au rechargement. Aucune traduction de l’API ou télémétrie réelle.
+
+
+## CLD-30 — Diagnostic Android (maquette)
+
+Le volet Diagnostic du menu Outils reproduit le diagnostic natif LCH-28 : version facultative, configuration privée, rapport/partage et résultats. Le bouton de diagnostic illustre la fin du parcours sans lancer une seule sonde. Seule la version saisie manuellement est reproduite en mémoire dans la page ; toutes les valeurs matérielles et les tests restent indisponibles. Les actions spécifiques à Android (paramètres, import privé, capture, export, partage) sont désactivées ; aucun appel réseau ni accès aux caractéristiques du navigateur n’est ajouté.
+
+## CLD-31 — Apparence et thèmes du Launcher
+
+Source fonctionnelle : [LCH-29 / ADR-0020 dans Automotive](https://github.com/Geekmagfr/Blobora-Automotive/pull/117). Préserver ADR 0058 : Portal est la référence visuelle.
+
+- **Origin** (`blobora-origin`) désigne exactement la maquette historique, par défaut et de repli. **Horizon** (`blobora-horizon`) propose une composition originale : surfaces mates, navigation latérale, widget dashboard à gauche et colonne d’information/média/raccourcis à droite (pile sur écran étroit). Aucune ressource OpenLauncher n’est reprise.
+- Les deux sélecteurs (« Personnaliser » et « Paramètres » → « Apparence et thèmes ») sont synchronisés et traduits FR/EN ; le choix clair/sombre et la disposition de bureau sont distincts.
+- Le registre local `theme-engine.js` applique un identifiant autorisé au conteneur. `theme-horizon.css` modifie uniquement le rendu. Aucune duplication de widget ni de source de données ; mêmes zones, instances, paramètres, lecteurs, pack et simulateur. La bascule conserve le bureau courant et n’écrit que `blobora.launcher.interfaceTheme`. Valeur inconnue ou feuille Horizon indisponible : Origin ; la vitrine reste isolée.
+- Aucun nouveau réseau, migration, API, permission ni dépendance. Le choix reste local au navigateur ; transfert vers Android, SDK, carte/météo, profils graphiques avancés et thèmes communautaires hors lot. Les widgets Android tiers restent sur l’appareil.
+- Critères : tests unitaires (registre, repli, isolation, persistance, conservation de bureau), qualification Chrome à 800×480 et 1280×720 (catalogue commun et ajout de widget, FR/EN, palette, données synthétiques, recharge), validation du rendu et des gestes par Eric dans Auto Cloud local. Aucun essai autoradio.
+
+## CLD-32 — Pulse, Heritage, Touring et Vision
+
+Quatre alternatives supplémentaires prolongent le registre CLD-31, sans modifier Origin ni Horizon. Les identifiants sont stables, sans accent ; les noms sont communs aux langues (Heritage correspond au thème Héritage).
+
+| Identifiant | Intention | Composition paysage (à partir de 701 px) |
+| --- | --- | --- |
+| `blobora-pulse` | Cockpit sportif, anthracite et corail | Navigation supérieure, instruments au centre, média et raccourcis en bas. |
+| `blobora-heritage` | Instrumentation analogique, brun et ambre | Navigation à droite, média et heure au-dessus du tableau de bord. |
+| `blobora-touring` | Voyage, bleu et surfaces lisibles | Média, heure et actions à gauche, tableau de bord à droite, navigation en pied. |
+| `blobora-vision` | Vue technologique, indigo et violet | Navigation à gauche, zone principale centrée, widgets latéraux et média en bas. |
+
+- Choisir une interface change exclusivement le rendu. Le grand emplacement des dispositions « grand + quatre » peut être centré par Pulse/Vision sans changer son contenu ; le choix des widgets appartient à l’utilisateur. Les autres dispositions et les bureaux restent sélectionnables.
+- Deux modes lumineux indépendants, styles locaux sans bibliothèques ni assets externes ; les règles sont limitées à l’identifiant du thème. Sur écran étroit, le mode responsive commun reste disponible.
+- Toute valeur inconnue ou feuille de style individuelle indisponible entraîne le repli Origin ; une feuille absente ne désactive pas les autres thèmes. La vitrine reste Origin.
+- Pas de carte, de météo ou de données véhicule fictives introduites par un thème. Vision utilise le widget voiture déjà disponible et le pack véhicule de l’utilisateur, lorsqu’il existe.
+- Qualification : tests du registre, navigateur 800 × 480 et 1280 × 720, mêmes instances de widgets et lecteur, instantané de simulation, bascule clair/sombre, bureau et réglages persistants, ajout via le sélecteur commun. Revue visuelle locale avant synchronisation Automotive/Android.

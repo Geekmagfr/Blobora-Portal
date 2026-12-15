@@ -32,6 +32,26 @@ Sous les curseurs, la zone **Boîte de vitesses** relie la vitesse, le régime e
 
 Sans pack, le simulateur utilise un profil synthétique : 6 rapports, compteur gradué à 220 km/h, compte-tours à 6 000 tr/min ; la marche arrière y est limitée à 25 km/h, régime non affiché. Si le pack ZIP importé contient un fichier `powertrain.json`, le simulateur s’adapte : seuls les rapports de la voiture apparaissent (pas de 6e pour une boîte à 5 rapports), le régime en marche arrière est calculé (pour la 307 : 16 km/h à 1 745 tr/min, 44 km/h au plus à la coupure), la course du curseur de vitesse suit la graduation du compteur et les couleurs du compte-tours suivent le pack. Le message sous l’import indique le nombre de rapports lus, ou pourquoi les données techniques ont été ignorées : le modèle 3D reste alors utilisable. Les mêmes règles s’appliquent sur la page **Contrôle** d’une session partagée entre deux appareils ; le pack étant conservé dans chaque navigateur, importez-le aussi sur l’appareil qui affiche le Mode Autoradio pour que ses cadrans aient les mêmes graduations. Toutes ces valeurs restent synthétiques : elles ne viennent pas de la voiture.
 
+### Écran de démarrage de l’autoradio
+
+À chaque chargement de la page, la maquette montre pendant environ 3 secondes l’écran que l’autoradio affiche à son démarrage. C’est une **simulation** : elle sert à voir le rendu du logo et les étapes, pas à mesurer un temps de chargement.
+
+Le logo affiché est, dans l’ordre : le **logo de marque** que vous avez choisi dans le Launcher, sinon le logo contenu dans votre pack voiture, sinon le logo Blobora. La ligne du bas indique lequel est utilisé et le véhicule du pack. Pour voir un autre logo, choisissez-le avec le widget **Logo de marque** ou dans les options du Launcher, puis rechargez la page. Touchez l’écran, ou appuyez sur Échap, pour passer directement à l’accueil.
+
+### Apprendre les portes et l’ordinateur de bord
+
+Dans la maquette du Launcher, ouvrez **Véhicule** ou **Paramètres**, puis touchez **Portes et ordinateur de bord**. Vous y trouvez les trois apprentissages proposés par l’autoradio :
+
+- **Apprendre ma voiture** : choisissez 3 ou 5 portes, ne touchez à rien pendant huit secondes, puis ouvrez et refermez chaque élément demandé. Actionnez les ouvrants du simulateur ou touchez **Simuler le geste**. **Passer** ignore un élément que votre voiture n’a pas.
+- **Ordinateur de bord sans application** : recopiez les valeurs du tableau de bord. Une valeur **Probable** devient **Trouvée** après un second relevé, fait quand elle a changé.
+- **Ordinateur de bord de l’application véhicule** : choisissez l’application, touchez **Capturer**, puis vérifiez le sens de chaque valeur.
+
+C’est une **démonstration** : la page ne lit aucun autoradio ni aucune voiture. Vos essais restent dans ce navigateur et ne sont pas transmis à l’autoradio, où l’apprentissage se refait dans la voiture.
+
+### Choisir une interface
+
+Dans **Interface de l’autoradio**, ouvrez le menu **Outils** (clé à molette), puis **Personnaliser** ou **Paramètres**. Dans **Apparence et thèmes**, sélectionnez **Blobora Origin** (interface par défaut), **Blobora Horizon** (dock à droite), **Blobora Pulse** (cockpit sportif), **Blobora Heritage** (instruments analogiques), **Blobora Touring** (voyage, dock à gauche) ou **Blobora Vision** (panneaux technologiques). Fermez le volet pour comparer le rendu ; vos bureaux et widgets restent en place, ainsi que les valeurs du simulateur et le lecteur audio. Vous pouvez revenir à Origin sans réinitialiser vos réglages. Le choix est conservé dans ce navigateur et reste distinct du mode clair/sombre. Il ne se synchronise pas encore avec l’autoradio Android.
+
 ### Heure, musique et widgets de l’autoradio
 
 Pour ajouter un widget, faites un appui long sur une zone vide du tableau de bord. La fenêtre **Choisir un widget** s’ouvre en grand. Les boutons en haut filtrent la liste par catégorie (**Données véhicule**, **Identité**, **Audio**…) et indiquent combien de widgets chacune contient ; la fenêtre rouvre sur la dernière catégorie choisie. Touchez une tuile pour placer le widget ; la mention **Déjà sur ce bureau** signale un widget déjà présent sur le bureau affiché. La catégorie **Android** concerne les widgets des applications installées sur l’autoradio : ils ne s’affichent que sur l’appareil, pas dans le portail.
@@ -52,3 +72,13 @@ Le widget **Animation Pioneer** ne contient aucune animation livrée avec le por
 - **GPX** : format d’échange de traces GPS.
 
 L’accès exige une session Blobora Portal et la permission `cloud.acceder`. La maquette n’interroge ni le bus CAN/VAN, ni OBD-II, et ne commande pas le véhicule.
+
+
+### Choisir la langue de la maquette
+
+Dans le Launcher de démonstration, ouvrez **Outils → Paramètres → Langue**. Sélectionnez Français ou English pour changer la langue des volets, des widgets et des trois parcours « Portes et ordinateur de bord ». Votre choix est mémorisé dans ce navigateur ; les données apprises ne sont pas modifiées.
+
+
+### Essayer le diagnostic de l’autoradio
+
+Dans le Launcher de démonstration, choisissez **Outils → Diagnostic**. Vous pouvez saisir une version Android fictive et lancer la démonstration. Les mesures resteront indisponibles. Les boutons d’import et de partage sont désactivés : aucun fichier ni renseignement privé n’est collecté. Vous pouvez comparer les thèmes clair/sombre et la langue via Paramètres.

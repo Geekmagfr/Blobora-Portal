@@ -1,8 +1,38 @@
 [
     {
+        "version": "0.17.0",
+        "date": "2026-12-15",
+        "notes": "Lie la vitesse, le régime et le rapport du simulateur ; ajoute le sélecteur R · N · 1 … n et les profils de transmission des packs voiture (CLD-24)."
+    },
+    {
+        "version": "0.16.0",
+        "date": "2026-12-15",
+        "notes": "Ajoute la maquette du diagnostic Android, sans collecte ni rapport réel."
+    },
+    {
+        "version": "0.15.0",
+        "date": "2026-12-15",
+        "notes": "Ajoute Pulse, Heritage, Touring et Vision, avec styles isolés et widgets communs (CLD-32)."
+    },
+    {
+        "version": "0.14.0",
+        "date": "2026-12-15",
+        "notes": "Ajoute les interfaces Origin et Horizon dans la maquette Launcher, avec sélection persistante et widgets communs (CLD-31)."
+    },
+    {
+        "version": "0.12.1",
+        "date": "2026-12-15",
+        "notes": "Corrige la localisation FR/EN de la maquette Launcher et de ses apprentissages."
+    },
+    {
+        "version": "0.12.0",
+        "date": "2026-12-15",
+        "notes": "La maquette du Launcher présente les menus « Portes et ordinateur de bord » et leurs trois apprentissages, en démonstration."
+    },
+    {
         "version": "0.11.0",
         "date": "2026-12-15",
-        "notes": "Simulateur : la vitesse engage le rapport adapté et donne le régime ; sélecteur R, N, 1 à 6 avec rapport engagé en surbrillance, marche arrière engagée seulement à l’arrêt ; mode libre conservé. Un pack voiture contenant powertrain.json adapte les rapports, le compteur et le compte-tours."
+        "notes": "Au chargement, la maquette simule l’écran de démarrage du Launcher : logo de marque choisi, sinon logo du pack voiture, sinon logo Blobora, avec l’étape en cours."
     },
     {
         "version": "0.10.0",

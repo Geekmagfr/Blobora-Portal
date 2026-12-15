@@ -31,6 +31,8 @@
   </script>
   <link rel="stylesheet" href="pioneer-oel.css">
   <link rel="stylesheet" href="stereo-vu-meter.css">
+  <link rel="stylesheet" href="ecran-demarrage.css">
+  <link rel="stylesheet" href="apprentissage.css">
   <style>
     :root {
       color-scheme: dark;
@@ -203,6 +205,27 @@
     .drawer-head h2 { margin: 0; font-size: 1.45rem; }
     .close-button { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; }
     .drawer-intro { margin: 0 0 18px; color: var(--muted); line-height: 1.45; }
+    /* CLD-30: same diagnostic hierarchy, surfaces and control dimensions as LCH-28. */
+    .drawer.headunit-diagnostic { inset: 10px 10px 10px auto; width: min(680px, calc(100vw - 20px)); border-radius: 22px; padding: 16px; }
+    .headunit-diagnostic .drawer-head { flex: 0 0 auto; margin-bottom: 8px; }
+    .headunit-diagnostic .drawer-head h2 { font-size: 1.5rem; }
+    .diagnostic-demo { color: var(--muted); font-weight: 650; margin: 0 0 8px; }
+    .diagnostic-section { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .diagnostic-section:first-of-type { border-top: 0; }
+    .diagnostic-section h3 { margin: 0; font-size: 1.15rem; }
+    .diagnostic-section label, .diagnostic-section p { color: var(--muted); margin: 0; line-height: 1.4; }
+    .diagnostic-section .choice, .diagnostic-section input { min-height: 48px; border-radius: 13px; font: inherit; }
+    .diagnostic-section input { width: 100%; color: var(--ink); background: rgb(255 255 255 / 8%); border: 1px solid var(--line); padding: 8px 12px; }
+    .diagnostic-section input::placeholder { color: var(--muted); }
+    .diagnostic-section .choice:disabled { opacity: .7; cursor: not-allowed; }
+    .diagnostic-section .diagnostic-primary { border-color: var(--accent); background: rgb(85 200 250 / 20%); }
+    .diagnostic-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .diagnostic-results { display: grid; padding: 12px; margin: 0; gap: 8px; border: 1px solid var(--line); border-radius: 13px; background: rgb(255 255 255 / 8%); }
+    .diagnostic-results > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .diagnostic-results dt { color: var(--muted); overflow-wrap: anywhere; }
+    .diagnostic-results dd { margin: 0; font-weight: 650; text-align: end; overflow-wrap: anywhere; }
+    .theme-light .diagnostic-results, .theme-light .diagnostic-section input { background: rgb(30 55 70 / 9%); }
+    @media (max-width: 479px) { .diagnostic-pair { grid-template-columns: 1fr; } }
     .drawer.widget-picker { top: 2vh; right: 2vw; bottom: 2vh; left: 2vw; width: auto; overflow: hidden; }
     .widget-categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .choice.widget-category { min-height: 48px; padding: 8px 16px; font-weight: 650; }
@@ -312,89 +335,176 @@
     body.is-vitrine-sans-pack .vehicle-widget--car blobora-vehicle-model { visibility: hidden; }
     .vitrine-note { position: fixed; z-index: 9; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: rgb(6 15 24 / 88%); color: var(--ink); font: 600 .8rem/1.35 system-ui, sans-serif; text-align: center; }
   </style>
+  <link rel="stylesheet" href="theme-horizon.css" data-interface-theme-style="blobora-horizon">
+  <link rel="stylesheet" href="theme-pulse.css" data-interface-theme-style="blobora-pulse">
+  <link rel="stylesheet" href="theme-heritage.css" data-interface-theme-style="blobora-heritage">
+  <link rel="stylesheet" href="theme-touring.css" data-interface-theme-style="blobora-touring">
+  <link rel="stylesheet" href="theme-vision.css" data-interface-theme-style="blobora-vision">
   <link rel="stylesheet" href="/assets/css/cloud/vehicle-model.css">
   <script src="/assets/js/cloud/vehicle-model.js" defer></script>
 </head>
-<body class="{{theme}} {{layout-class}}" data-layout="showcase">
-  <div class="system-bar" aria-label="État système simulé"><time data-server-clock>--:--</time><span>◉ Wi-Fi</span><span>▰ 82 %</span></div>
+<body class="{{theme}} {{layout-class}}" data-layout="showcase" data-interface-theme="blobora-origin">
+  <!-- CLD-27 (ajout Portal) : aperçu de l'écran de démarrage, avant tout le reste pour éviter un flash de l'accueil. -->
+  <div class="ecran-demarrage" data-ecran-demarrage hidden>
+    <img class="ecran-demarrage__logo" data-demarrage-logo alt="">
+    <div class="ecran-demarrage__textes" role="status"><span class="ecran-demarrage__etape" data-demarrage-etape></span><span class="ecran-demarrage__detail" data-demarrage-detail></span></div>
+  </div>
+  <script src="ecran-demarrage.js"></script>
+  <div class="system-bar" aria-label="État système simulé" data-i18n-aria="systemStatus"><time data-server-clock>--:--</time><span>◉ Wi-Fi</span><span>▰ 82 %</span></div>
   <div class="shell">
-    <nav class="rail" aria-label="Navigation Launcher">
-      <time class="clock-mini" data-server-clock aria-label="Heure du serveur">--:--</time><div class="wifi" aria-hidden="true">◉</div>
-      <button class="rail-button" aria-label="Musique" title="Musique">♫</button>
-      <button class="rail-button active" aria-label="Bibliothèque d’applications" title="Bibliothèque" data-open="apps">▦</button>
-      <button class="rail-button" aria-label="Photos" title="Photos">▣</button>
-      <button class="rail-button" aria-label="Luminosité" title="Luminosité">☼</button>
+    <nav class="rail" aria-label="Navigation Launcher" data-i18n-aria="launcherNav">
+      <time class="clock-mini" data-server-clock aria-label="Heure du serveur" data-i18n-aria="serverTime">--:--</time><div class="wifi" aria-hidden="true">◉</div>
+      <button class="rail-button" aria-label="Musique" data-i18n-aria="music" title="Musique" data-i18n-title="music">♫</button>
+      <button class="rail-button active" aria-label="Bibliothèque d’applications" data-i18n-aria="appLibrary" title="Bibliothèque" data-i18n-title="library" data-open="apps">▦</button>
+      <button class="rail-button" aria-label="Photos" data-i18n-aria="photos" title="Photos" data-i18n-title="photos">▣</button>
+      <button class="rail-button" aria-label="Luminosité" data-i18n-aria="brightness" title="Luminosité" data-i18n-title="brightness">☼</button>
       <div class="rail-spacer"></div>
     </nav>
 
     <main class="screen" id="home">
-      <section class="hero" aria-label="Tableau de bord véhicule">
-        <div class="vehicle-dashboard" data-dashboard aria-label="Bureaux des widgets véhicule" tabindex="0"></div>
-        <nav class="dashboard-pages" data-dashboard-pages aria-label="Bureaux du tableau de bord"></nav>
-        <div class="dashboard-layout-menu" data-dashboard-layout-menu role="menu" aria-label="Format de grille des widgets" hidden></div>
-        <div class="home-apps" aria-label="Aperçu des applications prioritaires"><!-- launcher-home-apps:inject --><template data-prototype-apps><a class="app-tile" href="#"><span class="app-tile__icon">♫</span><span class="app-tile__name">Musique</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⌖</span><span class="app-tile__name">Navigation</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◉</span><span class="app-tile__name">Radio</span></a></template></div>
+      <section class="hero" aria-label="Tableau de bord véhicule" data-i18n-aria="vehicleDashboard">
+        <div class="vehicle-dashboard" data-dashboard aria-label="Bureaux des widgets véhicule" data-i18n-aria="widgetDesktops" tabindex="0"></div>
+        <nav class="dashboard-pages" data-dashboard-pages aria-label="Bureaux du tableau de bord" data-i18n-aria="dashboardPages"></nav>
+        <div class="dashboard-layout-menu" data-dashboard-layout-menu role="menu" aria-label="Format de grille des widgets" data-i18n-aria="gridFormat" hidden></div>
+        <div class="home-apps" aria-label="Aperçu des applications prioritaires" data-i18n-aria="priorityAppsPreview"><!-- launcher-home-apps:inject --><template data-prototype-apps><a class="app-tile" href="#"><span class="app-tile__icon">♫</span><span class="app-tile__name" data-i18n="music">Musique</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⌖</span><span class="app-tile__name">Navigation</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◉</span><span class="app-tile__name">Radio</span></a></template></div>
       </section>
 
-      <section class="dock" aria-label="Widgets de l’accueil">
+      <section class="dock" aria-label="Widgets de l’accueil" data-i18n-aria="homeWidgets">
         <div class="dock-card time-card"><time data-server-clock>--:--</time><small data-server-date>Synchronisation avec le serveur…</small></div>
-        <div class="dock-card media-card" role="group" aria-label="Lecteur audio">
+        <div class="dock-card media-card" role="group" aria-label="Lecteur audio" data-i18n-aria="audioPlayer">
           <input type="file" accept="audio/*" multiple data-audio-files hidden>
           <button type="button" class="media-cover" data-audio-pick aria-label="Ajouter des fichiers audio">♫</button>
           <div class="media-copy">
             <strong data-audio-title>Aucune lecture</strong>
             <span data-audio-status aria-live="polite">Choisissez des fichiers audio pour commencer</span>
-            <input class="media-progress" type="range" min="0" max="1000" value="0" aria-label="Position de lecture" data-audio-progress disabled>
+            <input class="media-progress" type="range" min="0" max="1000" value="0" aria-label="Position de lecture" data-i18n-aria="audioPosition" data-audio-progress disabled>
             <div class="media-times"><time data-audio-current>0:00</time><span data-audio-count></span><time data-audio-duration>0:00</time></div>
           </div>
-          <div class="transport" aria-label="Commandes du lecteur audio">
+          <div class="transport" aria-label="Commandes du lecteur audio" data-i18n-aria="audioControls">
             <button type="button" aria-label="Piste précédente" data-audio-previous>◀◀</button>
             <button type="button" class="play" aria-label="Lecture" data-audio-toggle>▶</button>
             <button type="button" aria-label="Piste suivante" data-audio-next>▶▶</button>
           </div>
         </div>
-        <div class="dock-card quick-card" aria-label="Raccourcis"><button class="dock-action" aria-label="Radio">◉</button><button class="dock-action" aria-label="Égaliseur">☷</button><button class="dock-action" aria-label="Luminosité">☼</button><div class="tools-wrap"><button class="dock-action" type="button" aria-label="Outils" data-i18n-aria="tools" aria-haspopup="menu" aria-expanded="false" data-tools-toggle>🔧</button><div class="tools-menu" role="menu" aria-label="Outils du launcher" data-tools-menu hidden><button type="button" role="menuitem" data-open="layout"><span class="tools-menu-icon" aria-hidden="true">✎</span><span data-i18n="customize">Personnaliser</span></button><button type="button" role="menuitem" data-open="vehicle"><span class="tools-menu-icon" aria-hidden="true">🚘</span><span data-i18n="vehicle">Véhicule</span></button><button type="button" role="menuitem" data-open="diagnostic"><span class="tools-menu-icon" aria-hidden="true">▦</span><span data-i18n="diagnostics">Diagnostic</span></button><button type="button" role="menuitem" data-open="settings"><span class="tools-menu-icon" aria-hidden="true">⚙</span><span data-i18n="settings">Paramètres</span></button></div></div></div>
+        <div class="dock-card quick-card" aria-label="Raccourcis" data-i18n-aria="shortcuts"><button class="dock-action" aria-label="Radio">◉</button><button class="dock-action" aria-label="Égaliseur" data-i18n-aria="equalizer">☷</button><button class="dock-action" aria-label="Luminosité" data-i18n-aria="brightness">☼</button><div class="tools-wrap"><button class="dock-action" type="button" aria-label="Outils" data-i18n-aria="tools" aria-haspopup="menu" aria-expanded="false" data-tools-toggle>🔧</button><div class="tools-menu" role="menu" aria-label="Outils du launcher" data-i18n-aria="launcherTools" data-tools-menu hidden><button type="button" role="menuitem" data-open="layout"><span class="tools-menu-icon" aria-hidden="true">✎</span><span data-i18n="customize">Personnaliser</span></button><button type="button" role="menuitem" data-open="vehicle"><span class="tools-menu-icon" aria-hidden="true">🚘</span><span data-i18n="vehicle">Véhicule</span></button><button type="button" role="menuitem" data-open="diagnostic"><span class="tools-menu-icon" aria-hidden="true">▦</span><span data-i18n="diagnostics">Diagnostic</span></button><button type="button" role="menuitem" data-open="settings"><span class="tools-menu-icon" aria-hidden="true">⚙</span><span data-i18n="settings">Paramètres</span></button></div></div></div>
       </section>
     </main>
   </div>
 
   <div class="drawer-backdrop" hidden></div>
   <aside class="drawer" id="apps" role="dialog" aria-modal="true" aria-labelledby="apps-title" hidden>
-    <div class="drawer-head"><h2 id="apps-title">Bibliothèque d’applications</h2><button class="close-button" aria-label="Fermer">×</button></div>
-    <p class="drawer-intro">Aperçu de navigation uniquement. Ces tuiles sont fictives et ne lancent aucune application installée.</p>
-    <div class="setting"><label for="row-count">Nombre de lignes <output id="row-value">3</output></label><input id="row-count" type="range" min="2" max="5" value="3"></div>
-    <div class="app-grid" style="--app-rows:3" aria-label="Exemples d’applications"><!-- launcher-library-apps:inject --><template data-prototype-apps><a class="app-tile" href="#"><span class="app-tile__icon">♫</span><span class="app-tile__name">Musique</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⌖</span><span class="app-tile__name">Navigation</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◉</span><span class="app-tile__name">Radio</span></a><a class="app-tile" href="#"><span class="app-tile__icon">▣</span><span class="app-tile__name">Photos</span></a><a class="app-tile" href="#"><span class="app-tile__icon">☼</span><span class="app-tile__name">Éclairage</span></a><a class="app-tile" href="#"><span class="app-tile__icon">♧</span><span class="app-tile__name">Véhicule</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⚙</span><span class="app-tile__name">Réglages</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◌</span><span class="app-tile__name">Bluetooth</span></a><a class="app-tile" href="#"><span class="app-tile__icon">▧</span><span class="app-tile__name">Fichiers</span></a></template></div>
+    <div class="drawer-head"><h2 id="apps-title" data-i18n="appLibrary">Bibliothèque d’applications</h2><button class="close-button" aria-label="Fermer" data-i18n-aria="close">×</button></div>
+    <p class="drawer-intro" data-i18n="libraryIntro">Aperçu de navigation uniquement. Ces tuiles sont fictives et ne lancent aucune application installée.</p>
+    <div class="setting"><label for="row-count"><span data-i18n="rows">Nombre de lignes</span> <output id="row-value">3</output></label><input id="row-count" type="range" min="2" max="5" value="3"></div>
+    <div class="app-grid" style="--app-rows:3" aria-label="Exemples d’applications" data-i18n-aria="sampleApps"><!-- launcher-library-apps:inject --><template data-prototype-apps><a class="app-tile" href="#"><span class="app-tile__icon">♫</span><span class="app-tile__name" data-i18n="music">Musique</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⌖</span><span class="app-tile__name">Navigation</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◉</span><span class="app-tile__name">Radio</span></a><a class="app-tile" href="#"><span class="app-tile__icon">▣</span><span class="app-tile__name" data-i18n="photos">Photos</span></a><a class="app-tile" href="#"><span class="app-tile__icon">☼</span><span class="app-tile__name" data-i18n="lighting">Éclairage</span></a><a class="app-tile" href="#"><span class="app-tile__icon">♧</span><span class="app-tile__name" data-i18n="vehicle">Véhicule</span></a><a class="app-tile" href="#"><span class="app-tile__icon">⚙</span><span class="app-tile__name" data-i18n="appSettings">Réglages</span></a><a class="app-tile" href="#"><span class="app-tile__icon">◌</span><span class="app-tile__name">Bluetooth</span></a><a class="app-tile" href="#"><span class="app-tile__icon">▧</span><span class="app-tile__name" data-i18n="files">Fichiers</span></a></template></div>
   </aside>
 
   <aside class="drawer" id="layout" role="dialog" aria-modal="true" aria-labelledby="layout-title" hidden>
-    <div class="drawer-head"><h2 id="layout-title">Personnaliser l’accueil</h2><button class="close-button" aria-label="Fermer">×</button></div>
-    <p class="drawer-intro">Choisissez une disposition et vérifiez le rendu dans cette maquette locale.</p>
-    <fieldset class="setting"><legend>Disposition</legend><div class="choices"><button class="choice" data-layout-choice="showcase" aria-pressed="true">Véhicule au centre</button><button class="choice" data-layout-choice="apps" aria-pressed="false">Apps prioritaires</button><button class="choice" data-layout-choice="compact" aria-pressed="false">Compact</button></div></fieldset>
-    <div class="setting"><label for="scale-range">Taille de l’interface <output id="scale-value">100 %</output></label><input id="scale-range" type="range" min="85" max="115" value="100"></div>
-    <div class="setting"><label><input id="glass-toggle" type="checkbox" checked> Effet verre</label><label><input id="system-toggle" type="checkbox" checked> Afficher la barre système simulée</label></div>
-    <div class="setting"><label for="theme-choice">Thème</label><div class="choices"><button class="choice" data-theme-choice="dark" aria-pressed="true">Sombre</button><button class="choice" data-theme-choice="light" aria-pressed="false">Clair</button></div><p class="drawer-intro">Le mode automatique selon soleil/phares est suivi dans les réglages Android du Launcher ; cette maquette montre les variantes visuelles.</p></div>
+    <div class="drawer-head"><h2 id="layout-title" data-i18n="customizeHome">Personnaliser l’accueil</h2><button class="close-button" aria-label="Fermer" data-i18n-aria="close">×</button></div>
+    <p class="drawer-intro" data-i18n="layoutIntro">Choisissez une disposition et vérifiez le rendu dans cette maquette locale.</p>
+
+    <fieldset class="setting">
+      <legend data-i18n="interfaceTheme">Apparence et thèmes</legend>
+      <div class="choices">
+        <button type="button" class="choice" data-interface-theme-choice="blobora-origin" aria-pressed="true">Blobora Origin</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-horizon" aria-pressed="false">Blobora Horizon</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-pulse" aria-pressed="false">Blobora Pulse</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-heritage" aria-pressed="false">Blobora Heritage</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-touring" aria-pressed="false">Blobora Touring</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-vision" aria-pressed="false">Blobora Vision</button>
+      </div>
+      <p class="drawer-intro" data-i18n="interfaceThemeDetail">Origin est l’interface par défaut. Choisissez une composition ; vos widgets, bureaux et données sont conservés.</p>
+    </fieldset>
+    <fieldset class="setting"><legend data-i18n="layout">Disposition</legend><div class="choices"><button class="choice" data-layout-choice="showcase" aria-pressed="true" data-i18n="vehicleCentered">Véhicule au centre</button><button class="choice" data-layout-choice="apps" aria-pressed="false" data-i18n="priorityApps">Apps prioritaires</button><button class="choice" data-layout-choice="compact" aria-pressed="false" data-i18n="compact">Compact</button></div></fieldset>
+    <div class="setting"><label for="scale-range"><span data-i18n="scale">Taille de l’interface</span> <output id="scale-value">100 %</output></label><input id="scale-range" type="range" min="85" max="115" value="100"></div>
+    <div class="setting"><label><input id="glass-toggle" type="checkbox" checked> <span data-i18n="glassEffect">Effet verre</span></label><label><input id="system-toggle" type="checkbox" checked> <span data-i18n="showSystem">Afficher la barre système simulée</span></label></div>
+    <div class="setting"><label for="theme-choice" data-i18n="theme">Mode clair/sombre</label><div class="choices"><button class="choice" data-theme-choice="dark" aria-pressed="true" data-i18n="dark">Sombre</button><button class="choice" data-theme-choice="light" aria-pressed="false" data-i18n="light">Clair</button></div><p class="drawer-intro" data-i18n="themeDetail">Le mode automatique selon soleil/phares est suivi dans les réglages Android du Launcher ; cette maquette montre les variantes visuelles.</p></div>
   </aside>
 
   <aside class="drawer" id="vehicle" role="dialog" aria-modal="true" aria-labelledby="vehicle-title" hidden>
-    <div class="drawer-head"><h2 id="vehicle-title">Véhicule sélectionné</h2><button class="close-button" aria-label="Fermer">×</button></div>
-    <p class="drawer-intro">Importez un pack voiture depuis ce Launcher. Le fichier reste sur cet appareil et peut être choisi sur une clé USB.</p>
-    <div class="setting"><label for="launcher-car-pack">Importer un pack voiture (.zip)</label><input id="launcher-car-pack" type="file" accept=".zip,application/zip" data-launcher-vehicle-pack><p class="drawer-intro" role="status" aria-live="polite" data-launcher-car-pack-status>Aucun pack voiture chargé.</p><blobora-vehicle-model data-launcher-pack-validator hidden></blobora-vehicle-model></div>
-    <div class="setting"><label for="brand-file">Choisir le logo de marque</label><input id="brand-file" type="file" accept="image/*"><p class="drawer-intro" id="brand-state">Aucun logo sélectionné.</p><button class="choice" type="button" data-clear-brand>Retirer le logo</button></div>
+    <div class="drawer-head"><h2 id="vehicle-title" data-i18n="selectedVehicle">Véhicule sélectionné</h2><button class="close-button" aria-label="Fermer" data-i18n-aria="close">×</button></div>
+    <div class="setting"><label data-i18n="headUnitData">Données de l’autoradio</label><button class="choice" type="button" data-open="learning" data-i18n="learning">Portes et ordinateur de bord</button></div>
+    <p class="drawer-intro" data-i18n="packIntro">Importez un pack voiture depuis ce Launcher. Le fichier reste sur cet appareil et peut être choisi sur une clé USB.</p>
+    <div class="setting"><label for="launcher-car-pack" data-i18n="importPack">Importer un pack voiture (.zip)</label><input id="launcher-car-pack" type="file" accept=".zip,application/zip" data-launcher-vehicle-pack><p class="drawer-intro" role="status" aria-live="polite" data-launcher-car-pack-status>Aucun pack voiture chargé.</p><blobora-vehicle-model data-launcher-pack-validator hidden></blobora-vehicle-model></div>
+    <div class="setting"><label for="brand-file" data-i18n="chooseBrand">Choisir le logo de marque</label><input id="brand-file" type="file" accept="image/*"><p class="drawer-intro" id="brand-state">Aucun logo sélectionné.</p><button class="choice" type="button" data-clear-brand data-i18n="removeLogo">Retirer le logo</button></div>
   </aside>
 
-  <aside class="drawer" id="diagnostic" role="dialog" aria-modal="true" aria-labelledby="diagnostic-title" hidden>
-    <div class="drawer-head"><h2 id="diagnostic-title">Diagnostic</h2><button class="close-button" aria-label="Fermer">×</button></div>
-    <p class="drawer-intro">Aucune donnée de diagnostic n’est disponible tant qu’un véhicule n’est pas chargé.</p>
+  <aside class="drawer headunit-diagnostic" id="diagnostic" role="dialog" aria-modal="true" aria-labelledby="diagnostic-title" hidden>
+    <div class="drawer-head"><h2 id="diagnostic-title" data-i18n="diagnosticHeading">Blobora Diagnostic</h2><button class="close-button" aria-label="Fermer" data-i18n-aria="close">×</button></div>
+    <p class="diagnostic-demo" data-i18n="diagnosticDemo">Maquette : aucune caractéristique de l’autoradio ni donnée du navigateur n’est collectée.</p>
+    <p class="drawer-intro" data-i18n="diagnosticIntro">Qualification Android — autoradio, smartphone ou Blobbox ; aucune connexion véhicule.</p>
+    <div class="diagnostic-section">
+      <label for="diagnostic-version" data-i18n="diagnosticStep">1. Consultez la version Android dans les paramètres, puis saisissez exactement la valeur affichée (facultatif).</label>
+      <button class="choice" type="button" disabled data-i18n="diagnosticOpenSettings">Ouvrir les paramètres Android</button>
+      <input id="diagnostic-version" type="text" maxlength="40" autocomplete="off" placeholder="Version affichée, ex. 13" data-i18n-placeholder="diagnosticVersion">
+      <button class="choice diagnostic-primary" type="button" data-run-diagnostic data-i18n="diagnosticRun">Lancer le diagnostic</button>
+    </div>
+    <div class="diagnostic-section">
+      <h3 data-i18n="diagnosticPrivate">Configuration privée</h3>
+      <p class="drawer-intro" data-i18n="diagnosticNoRecipient">Aucun destinataire importé</p>
+      <div class="diagnostic-pair"><button class="choice" type="button" disabled data-i18n="diagnosticImport">Importer info-perso.json</button><button class="choice" type="button" disabled data-i18n="diagnosticClear">Effacer</button></div>
+    </div>
+    <div class="diagnostic-section">
+      <h3 data-i18n="diagnosticSharing">Rapport et partage</h3>
+      <div class="diagnostic-pair"><button class="choice" type="button" disabled data-i18n="diagnosticExport">Exporter JSON</button><button class="choice" type="button" disabled data-i18n="diagnosticMail">Envoyer par mail</button></div>
+      <div class="diagnostic-pair"><button class="choice" type="button" disabled data-i18n="diagnosticCapture">Capturer écran</button><button class="choice" type="button" disabled data-i18n="diagnosticShare">Partager JSON</button></div>
+      <button class="choice" type="button" disabled data-i18n="diagnosticCopy">Copier le rapport JSON</button>
+    </div>
+    <div class="diagnostic-section">
+      <h3 data-i18n="diagnosticResults">2. Résultats</h3>
+      <p role="status" data-diagnostic-status data-i18n="diagnosticReady">Démonstration prête. Les mesures resteront indisponibles.</p>
+      <dl class="diagnostic-results" data-diagnostic-results>
+        <div><dt data-i18n="diagnosticDeclared">Version saisie</dt><dd data-diagnostic-declared>—</dd></div>
+        <div><dt data-i18n="diagnosticExpected">Version attendue d’après SDK</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticConsistency">Saisie / RELEASE · Saisie / SDK · RELEASE / SDK</dt><dd data-i18n="diagnosticUnknown">Inconnu</dd></div>
+        <div><dt data-i18n="diagnosticSdk">SDK/API annoncé</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticRelease">Version système RELEASE</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticManufacturer">Fabricant</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticModel">Modèle</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticHardware">Matériel</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticBoard">Carte</dt><dd>—</dd></div>
+        <div><dt>ABI</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticRam">RAM accessible (octets)</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticStorage">Stockage applicatif (octets)</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticWidth">Largeur (px)</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticHeight">Hauteur (px)</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticDensity">Densité (dpi)</dt><dd>—</dd></div>
+        <div><dt>WebView</dt><dd>—</dd></div>
+        <div><dt>OpenGL ES</dt><dd>—</dd></div>
+        <div><dt data-i18n="diagnosticApiTests">Tests d’API</dt><dd data-i18n="diagnosticNotRun">Non exécutés</dd></div>
+        <div><dt data-i18n="diagnosticConflicts">Contradictions API / SDK</dt><dd>—</dd></div>
+      </dl>
+      <p class="drawer-intro" data-i18n="diagnosticDisclaimer">Les métadonnées peuvent être modifiées par le firmware. Les sondes vérifient des capacités, pas une version exacte ni une certification de compatibilité.</p>
+    </div>
   </aside>
   <aside class="drawer" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
-    <div class="drawer-head"><h2 id="settings-title" data-i18n="settings">Paramètres</h2><button class="close-button" aria-label="Fermer">×</button></div>
-    <div class="setting"><label><input id="settings-glass-toggle" type="checkbox" checked> Effet verre</label><label><input id="settings-system-toggle" type="checkbox" checked> Afficher la barre système simulée</label></div>
+    <div class="drawer-head"><h2 id="settings-title" data-i18n="settings">Paramètres</h2><button class="close-button" aria-label="Fermer" data-i18n-aria="close">×</button></div>
+    <div class="setting"><label><input id="settings-glass-toggle" type="checkbox" checked> <span data-i18n="glassEffect">Effet verre</span></label><label><input id="settings-system-toggle" type="checkbox" checked> <span data-i18n="showSystem">Afficher la barre système simulée</span></label></div>
     <div class="setting"><label for="launcher-unit-system" data-i18n="units">Unités</label><select id="launcher-unit-system" data-launcher-unit-system><option value="metric" data-i18n="metric">Métrique · km/h · °C</option><option value="imperial" data-i18n="imperial">Impérial · mph · °F</option></select></div>
     <div class="setting"><label for="launcher-language" data-i18n="language">Langue</label><select id="launcher-language" data-launcher-language><option value="fr" data-i18n="french">Français</option><option value="en" data-i18n="english">English</option></select></div>
 
-    <div class="setting"><label>Thème</label><div class="choices"><button class="choice" data-theme-choice="dark" aria-pressed="true">Sombre</button><button class="choice" data-theme-choice="light" aria-pressed="false">Clair</button></div></div>
+
+    <fieldset class="setting">
+      <legend data-i18n="interfaceTheme">Apparence et thèmes</legend>
+      <div class="choices">
+        <button type="button" class="choice" data-interface-theme-choice="blobora-origin" aria-pressed="true">Blobora Origin</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-horizon" aria-pressed="false">Blobora Horizon</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-pulse" aria-pressed="false">Blobora Pulse</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-heritage" aria-pressed="false">Blobora Heritage</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-touring" aria-pressed="false">Blobora Touring</button>
+        <button type="button" class="choice" data-interface-theme-choice="blobora-vision" aria-pressed="false">Blobora Vision</button>
+      </div>
+      <p class="drawer-intro" data-i18n="interfaceThemeDetail">Origin est l’interface par défaut. Choisissez une composition ; vos widgets, bureaux et données sont conservés.</p>
+    </fieldset>
+    <div class="setting"><label data-i18n="theme">Mode clair/sombre</label><div class="choices"><button class="choice" data-theme-choice="dark" aria-pressed="true" data-i18n="dark">Sombre</button><button class="choice" data-theme-choice="light" aria-pressed="false" data-i18n="light">Clair</button></div></div>
+    <div class="setting"><label data-i18n="vehicle">Véhicule</label><button class="choice" type="button" data-open="learning" data-i18n="learning">Portes et ordinateur de bord</button></div>
+  </aside>
+  <aside class="drawer apprentissage" id="learning" role="dialog" aria-modal="true" aria-labelledby="learning-title" hidden data-apprentissage>
+    <div class="drawer-head"><h2 id="learning-title">Portes et ordinateur de bord</h2><button class="close-button" aria-label="Fermer" data-i18n-aria="close">×</button></div>
+    <div data-apprentissage-corps></div>
   </aside>
   <aside class="drawer widget-picker" id="widget-picker" role="dialog" aria-modal="true" aria-labelledby="widget-picker-title" hidden data-widget-picker>
-    <div class="drawer-head"><h2 id="widget-picker-title" data-i18n="widgetPicker">Choisir un widget</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <div class="drawer-head"><h2 id="widget-picker-title" data-i18n="widgetPicker">Choisir un widget</h2><button class="close-button" aria-label="Fermer" data-i18n-aria="close">×</button></div>
     <p class="drawer-intro" data-i18n="widgetPickerIntro">Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.</p>
     <div class="widget-categories" role="group" aria-label="Catégories de widgets" data-i18n-aria="widgetCategories" data-widget-categories></div>
     <div class="widget-options" data-widget-options></div>
@@ -408,11 +518,23 @@
   <script src="pioneer-oel-local.js"></script>
   <script src="pioneer-oel.js"></script>
   <script src="stereo-vu-meter.js"></script>
+  <script src="apprentissage.js"></script>
   <script src="vendor/howler-2.2.4.min.js"></script>
+  <script src="theme-engine.js"></script>
   <script>
     const serverClocks = document.querySelectorAll('[data-server-clock]');
     const serverDate = document.querySelector('[data-server-date]');
     let clockRefreshTimer = 0;
+    let clockDate = null;
+    const jours = { Lundi:'Monday', Mardi:'Tuesday', Mercredi:'Wednesday', Jeudi:'Thursday', Vendredi:'Friday', Samedi:'Saturday', Dimanche:'Sunday' };
+    const renderClockDate = () => {
+      if (!serverDate) return;
+      const english = document.documentElement.lang === 'en';
+      if (clockDate === null) { serverDate.textContent = english ? 'Synchronising with the server…' : 'Synchronisation avec le serveur…'; return; }
+      if (!clockDate) { serverDate.textContent = english ? 'Server clock unavailable' : 'Horloge serveur indisponible'; return; }
+      const match = /^(\w+) · mode (jour|nuit)$/.exec(clockDate);
+      serverDate.textContent = english && match ? `${jours[match[1]] || match[1]} · ${match[2] === 'jour' ? 'day' : 'night'} mode` : clockDate;
+    };
 
     const refreshServerClock = async () => {
       window.clearTimeout(clockRefreshTimer);
@@ -425,11 +547,11 @@
           throw new Error('Réponse horaire serveur invalide');
         }
         serverClocks.forEach(element => { element.textContent = clock.time; });
-        if (serverDate) serverDate.textContent = clock.date;
+        clockDate = clock.date; renderClockDate();
         nextRefreshMs = Math.max(1000, Math.min(60000, clock.nextRefreshMs));
       } catch {
         serverClocks.forEach(element => { element.textContent = '--:--'; });
-        if (serverDate) serverDate.textContent = 'Horloge serveur indisponible';
+        clockDate = ''; renderClockDate();
       } finally {
         clockRefreshTimer = window.setTimeout(refreshServerClock, nextRefreshMs);
       }
@@ -442,6 +564,15 @@
     const body = document.body;
     // CLD-25 (ajout Portal) : mode vitrine de la galerie des widgets.
     const VITRINE = typeof window.BLOBORA_VITRINE === 'string' ? window.BLOBORA_VITRINE : null;
+    window.BloboraThemeEngine?.mount({
+      body,
+      buttons: document.querySelectorAll('[data-interface-theme-choice]'),
+      storage: () => window.localStorage,
+      dashboard: document.querySelector('[data-dashboard]'),
+      isolated: VITRINE !== null,
+      availableThemeIds: Array.from(document.querySelectorAll('[data-interface-theme-style]'))
+        .filter(link => link.sheet && !link.disabled).map(link => link.dataset.interfaceThemeStyle)
+    });
     const vitrineNote = document.querySelector('[data-vitrine-note]');
     const vitrineTextes = {
       fr: { launcher: 'Disponible dans le Launcher', inconnu: 'Widget inconnu', sansPack: 'Importez un pack voiture dans la visionneuse pour l’essayer' },
@@ -474,6 +605,7 @@
     const closeDrawer = () => {
       if (!activeDrawer) return;
       if (activeDrawer.id === 'widget-picker') document.querySelector('[data-dashboard]')?.classList.remove('is-editing');
+      if (activeDrawer.id === 'learning') window.BloboraApprentissage?.fermer();
       activeDrawer.hidden = true;
       backdrop.hidden = true;
       activeDrawer = null;
@@ -490,6 +622,7 @@
       activeDrawer.hidden = false;
       backdrop.hidden = false;
       activeDrawer.querySelector('.close-button').focus();
+      if (activeDrawer.id === 'learning') window.BloboraApprentissage?.ouvrir();
     }));
     document.querySelectorAll('.close-button').forEach(button => button.addEventListener('click', closeDrawer));
     backdrop.addEventListener('click', closeDrawer);
@@ -520,36 +653,8 @@
     }));
     document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
       body.classList.toggle('theme-light', button.dataset.themeChoice === 'light');
-      document.querySelectorAll('[data-theme-choice]').forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+      document.querySelectorAll('[data-theme-choice]').forEach(choice => choice.setAttribute('aria-pressed', String(choice.dataset.themeChoice === button.dataset.themeChoice)));
     }));
-    const brandInput = document.getElementById('brand-file');
-    const brandImages = () => document.querySelectorAll('[data-brand-image]');
-    const brandZone = document.querySelector('[data-brand-zone]');
-    const brandState = document.getElementById('brand-state');
-    const chargerLogo = dataUrl => {
-      brandImages().forEach(image => { image.src = dataUrl; image.hidden = false; });
-      localStorage.setItem('blobora.launcher.brandLogo', dataUrl);
-      brandState.textContent = 'Logo choisi pour cette maquette locale.';
-    };
-    const savedLogo = localStorage.getItem('blobora.launcher.brandLogo');
-    if (savedLogo) chargerLogo(savedLogo);
-    document.addEventListener('click', event => { if (event.target.closest('[data-brand-zone]')) document.getElementById('brand-file').click(); });
-
-    brandInput.addEventListener('change', event => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      if (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024) { brandState.textContent = 'Choisissez une image de 2 Mo maximum.'; return; }
-      const reader = new FileReader();
-      reader.addEventListener('load', () => chargerLogo(String(reader.result)));
-      reader.readAsDataURL(file);
-    });
-    document.querySelector('[data-clear-brand]').addEventListener('click', () => {
-      localStorage.removeItem('blobora.launcher.brandLogo');
-      brandImages().forEach(image => { image.removeAttribute('src'); image.hidden = true; });
-      brandInput.value = '';
-      brandState.textContent = 'Aucun logo sélectionné.';
-    });
-
     const preferenceKey = 'blobora.launcher.preferences';
     const defaultPreferences = { unitSystem: 'metric', language: 'fr' };
     let preferences = { ...defaultPreferences };
@@ -560,10 +665,40 @@
     let pendingVehicleState = null;
     let vehicleUpdateFrame = 0;
     const dictionaries = {
-      fr: { driving: 'Poste de conduite', noVehicle: 'Aucun véhicule chargé', speed: 'Vitesse', rpm: 'Compte-tours', fuel: 'Carburant', temperature: 'Température extérieure', brandLogo: 'Touchez pour choisir le logo ; maintenez pour déplacer le widget', tools: 'Outils', customize: 'Personnaliser', vehicle: 'Véhicule', diagnostics: 'Diagnostic', settings: 'Paramètres', units: 'Unités', metric: 'Métrique · km/h · °C', imperial: 'Impérial · mph · °F', language: 'Langue', french: 'Français', english: 'English', iceRisk: 'Risque de verglas', iceDetail: 'Température extérieure ≤ 3 °C', iceDetailImperial: 'Température extérieure ≤ 37,4 °F', engineRisk: 'Risque casse moteur !', easeOff: 'Lâcher l’accélérateur', widgetPicker: 'Choisir un widget', widgetPickerIntro: 'Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.', widgetSpeed: 'Vitesse', widgetRpm: 'Compte-tours', widgetFuel: 'Carburant', widgetTemperature: 'Température extérieure', widgetBrand: 'Logo de marque', widgetVehicle: 'Marque / Modèle', widgetCar: 'Voiture', vehicleIdentity: 'Marque / Modèle', odometer: 'Kilométrage total', trip: 'Kilométrage trajet', widgetPlaced: 'Déjà affiché · déplacer ici', widgetAvailable: 'Ajouter dans cette zone', widgetCategories: 'Catégories de widgets', widgetCategoryAll: 'Tous', widgetCategoryVehicle: 'Données véhicule', widgetCategoryIdentity: 'Identité', widgetCategoryAudio: 'Audio', widgetCategoryMisc: 'Divers', widgetCategoryAndroid: 'Android', widgetOnThisDesktop: 'Déjà sur ce bureau', widgetAndroidTitle: 'Disponible sur l’appareil uniquement', widgetAndroidDetail: 'Les widgets des applications Android installées s’ajoutent depuis le Launcher sur l’autoradio. La maquette web ne peut pas les afficher.', widgetLayout: 'Format de la grille', widgetLayoutLarge: 'Grand carré à gauche + 4 petites zones à droite', widgetLayoutEqual: '8 zones égales', gridTooltip: 'Choisissez le format de la grille de widget', gridSingle: 'Un seul widget sur toute la zone', gridTwoSquares: 'Deux grands carrés', gridLeftTwoRightFour: 'Deux rectangles empilés à gauche + quatre carrés à droite', gridFourRectangles: 'Quatre rectangles', widgetPioneerOel: 'Animation Pioneer OEL', widgetVuMeter: 'Vu-mètre stéréo', oelChoose: 'Choisir' },
-      en: { driving: 'Driving display', noVehicle: 'No vehicle loaded', speed: 'Speed', rpm: 'Tachometer', fuel: 'Fuel', temperature: 'Outside temperature', brandLogo: 'Tap to choose a logo; hold to move this widget', tools: 'Tools', customize: 'Customize', vehicle: 'Vehicle', diagnostics: 'Diagnostics', settings: 'Settings', units: 'Units', metric: 'Metric · km/h · °C', imperial: 'Imperial · mph · °F', language: 'Language', french: 'Français', english: 'English', iceRisk: 'Icy road risk', iceDetail: 'Outside temperature ≤ 3 °C', iceDetailImperial: 'Outside temperature ≤ 37.4 °F', engineRisk: 'Engine damage risk!', easeOff: 'Ease off the accelerator', widgetPicker: 'Choose a widget', widgetPickerIntro: 'Add a widget to this zone. You can add multiple copies across your desktops.', widgetSpeed: 'Speed', widgetRpm: 'Tachometer', widgetFuel: 'Fuel', widgetTemperature: 'Outside temperature', widgetBrand: 'Brand logo', widgetVehicle: 'Make / model', widgetCar: 'Car model', vehicleIdentity: 'Make / model', odometer: 'Total mileage', trip: 'Trip mileage', widgetPlaced: 'Already shown · move here', widgetAvailable: 'Add to this zone', widgetCategories: 'Widget categories', widgetCategoryAll: 'All', widgetCategoryVehicle: 'Vehicle data', widgetCategoryIdentity: 'Identity', widgetCategoryAudio: 'Audio', widgetCategoryMisc: 'Miscellaneous', widgetCategoryAndroid: 'Android', widgetOnThisDesktop: 'Already on this desktop', widgetAndroidTitle: 'Available on the device only', widgetAndroidDetail: 'Widgets from installed Android apps are added from the Launcher on the head unit. The web prototype cannot display them.', widgetLayout: 'Grid format', widgetLayoutLarge: 'Large square on the left + 4 small zones on the right', widgetLayoutEqual: '8 equal zones', gridTooltip: 'Choose the widget grid format', gridSingle: 'One widget across the whole area', gridTwoSquares: 'Two large squares', gridLeftTwoRightFour: 'Two stacked rectangles on the left + four squares on the right', gridFourRectangles: 'Four rectangles', widgetPioneerOel: 'Pioneer OEL animation', widgetVuMeter: 'Stereo VU meter', oelChoose: 'Choose' }
+      fr: { diagnosticHeading: "Blobora Diagnostic", diagnosticDemo: "Maquette : aucune caractéristique de l’autoradio ni donnée du navigateur n’est collectée.", diagnosticIntro: "Qualification Android — autoradio, smartphone ou Blobbox ; aucune connexion véhicule.", diagnosticStep: "1. Consultez la version Android dans les paramètres, puis saisissez exactement la valeur affichée (facultatif).", diagnosticOpenSettings: "Ouvrir les paramètres Android", diagnosticVersion: "Version affichée, ex. 13", diagnosticRun: "Lancer le diagnostic", diagnosticPrivate: "Configuration privée", diagnosticNoRecipient: "Aucun destinataire importé", diagnosticImport: "Importer info-perso.json", diagnosticClear: "Effacer", diagnosticSharing: "Rapport et partage", diagnosticExport: "Exporter JSON", diagnosticMail: "Envoyer par mail", diagnosticCapture: "Capturer écran", diagnosticShare: "Partager JSON", diagnosticCopy: "Copier le rapport JSON", diagnosticResults: "2. Résultats", diagnosticReady: "Démonstration prête. Les mesures resteront indisponibles.", diagnosticRan: "Démonstration exécutée. Aucune sonde Android n’a été lancée.", diagnosticDeclared: "Version saisie", diagnosticExpected: "Version attendue d’après SDK", diagnosticConsistency: "Saisie / RELEASE · Saisie / SDK · RELEASE / SDK", diagnosticUnknown: "Inconnu", diagnosticSdk: "SDK/API annoncé", diagnosticRelease: "Version système RELEASE", diagnosticManufacturer: "Fabricant", diagnosticModel: "Modèle", diagnosticHardware: "Matériel", diagnosticBoard: "Carte", diagnosticRam: "RAM accessible (octets)", diagnosticStorage: "Stockage applicatif (octets)", diagnosticWidth: "Largeur (px)", diagnosticHeight: "Hauteur (px)", diagnosticDensity: "Densité (dpi)", diagnosticApiTests: "Tests d’API", diagnosticNotRun: "Non exécutés", diagnosticConflicts: "Contradictions API / SDK", diagnosticDisclaimer: "Les métadonnées peuvent être modifiées par le firmware. Les sondes vérifient des capacités, pas une version exacte ni une certification de compatibilité.", interfaceTheme: "Apparence et thèmes", interfaceThemeDetail: "Origin est l’interface par défaut. Choisissez une composition ; vos widgets, bureaux et données sont conservés.", appSettings: "Réglages", systemStatus: "État système simulé", launcherNav: "Navigation Launcher", serverTime: "Heure du serveur", music: "Musique", appLibrary: "Bibliothèque d’applications", library: "Bibliothèque", photos: "Photos", brightness: "Luminosité", vehicleDashboard: "Tableau de bord véhicule", widgetDesktops: "Bureaux des widgets véhicule", dashboardPages: "Bureaux du tableau de bord", gridFormat: "Format de grille des widgets", priorityAppsPreview: "Aperçu des applications prioritaires", homeWidgets: "Widgets de l’accueil", syncServer: "Synchronisation avec le serveur…", audioPlayer: "Lecteur audio", audioPosition: "Position de lecture", audioControls: "Commandes du lecteur audio", shortcuts: "Raccourcis", equalizer: "Égaliseur", launcherTools: "Outils du launcher", close: "Fermer", libraryIntro: "Aperçu de navigation uniquement. Ces tuiles sont fictives et ne lancent aucune application installée.", rows: "Nombre de lignes", sampleApps: "Exemples d’applications", lighting: "Éclairage", files: "Fichiers", customizeHome: "Personnaliser l’accueil", layoutIntro: "Choisissez une disposition et vérifiez le rendu dans cette maquette locale.", layout: "Disposition", vehicleCentered: "Véhicule au centre", priorityApps: "Apps prioritaires", compact: "Compact", scale: "Taille de l’interface", glassEffect: "Effet verre", showSystem: "Afficher la barre système simulée", theme: "Mode clair/sombre", dark: "Sombre", light: "Clair", themeDetail: "Le mode automatique selon soleil/phares est suivi dans les réglages Android du Launcher ; cette maquette montre les variantes visuelles.", selectedVehicle: "Véhicule sélectionné", headUnitData: "Données de l’autoradio", learning: "Portes et ordinateur de bord", packIntro: "Importez un pack voiture depuis ce Launcher. Le fichier reste sur cet appareil et peut être choisi sur une clé USB.", importPack: "Importer un pack voiture (.zip)", noPack: "Aucun pack voiture chargé.", chooseBrand: "Choisir le logo de marque", noLogo: "Aucun logo sélectionné.", removeLogo: "Retirer le logo", diagnosticEmpty: "Aucune donnée de diagnostic n’est disponible tant qu’un véhicule n’est pas chargé.", movableWidget: "widget déplaçable", fuelLevel: "Niveau de carburant", brandAlt: "Logo de marque", carGesture: "Widget voiture. Faites glisser pour tourner, touchez pour figer l’orientation. Double-cliquez ou double-tapez pour déplacer.", oelAnimation: "Animation Pioneer OEL", oelSelect: "Choisir une animation Pioneer OEL", vuMeter: "Vu-mètre stéréo", logoSelected: "Logo choisi pour cette maquette locale.", logoTooLarge: "Choisissez une image de 2 Mo maximum.", readingPack: "Lecture locale du pack…", packSaved: "pack conservé sur cet appareil", packError: "Import impossible : ", packReadError: "erreur de lecture", packRestored: "Pack voiture chargé depuis le stockage local.", clockUnavailable: "Horloge serveur indisponible", removeHome: "Retirer de l’accueil", trashLabel: "Corbeille : déposer un widget ou supprimer le bureau vide", dropRemove: "Déposez ici pour retirer ce widget de l’accueil", dragRemove: "Glissez un widget ici pour le supprimer", carMove: "Widget voiture en mode déplacement. Faites glisser vers une zone ou la corbeille. Double-cliquez ou double-tapez pour revenir à la rotation.", carMoveDashboard: "Mode déplacement du widget voiture", dashboard: "Tableau de bord", widgetZone: "Zone de widget", driving: 'Poste de conduite', noVehicle: 'Aucun véhicule chargé', speed: 'Vitesse', rpm: 'Compte-tours', fuel: 'Carburant', temperature: 'Température extérieure', brandLogo: 'Touchez pour choisir le logo ; maintenez pour déplacer le widget', tools: 'Outils', customize: 'Personnaliser', vehicle: 'Véhicule', diagnostics: 'Diagnostic', settings: 'Paramètres', units: 'Unités', metric: 'Métrique · km/h · °C', imperial: 'Impérial · mph · °F', language: 'Langue', french: 'Français', english: 'English', iceRisk: 'Risque de verglas', iceDetail: 'Température extérieure ≤ 3 °C', iceDetailImperial: 'Température extérieure ≤ 37,4 °F', engineRisk: 'Risque casse moteur !', easeOff: 'Lâcher l’accélérateur', widgetPicker: 'Choisir un widget', widgetPickerIntro: 'Ajoutez un widget dans cette zone. Vous pouvez ajouter plusieurs exemplaires sur vos bureaux.', widgetSpeed: 'Vitesse', widgetRpm: 'Compte-tours', widgetFuel: 'Carburant', widgetTemperature: 'Température extérieure', widgetBrand: 'Logo de marque', widgetVehicle: 'Marque / Modèle', widgetCar: 'Voiture', vehicleIdentity: 'Marque / Modèle', odometer: 'Kilométrage total', trip: 'Kilométrage trajet', widgetPlaced: 'Déjà affiché · déplacer ici', widgetAvailable: 'Ajouter dans cette zone', widgetCategories: 'Catégories de widgets', widgetCategoryAll: 'Tous', widgetCategoryVehicle: 'Données véhicule', widgetCategoryIdentity: 'Identité', widgetCategoryAudio: 'Audio', widgetCategoryMisc: 'Divers', widgetCategoryAndroid: 'Android', widgetOnThisDesktop: 'Déjà sur ce bureau', widgetAndroidTitle: 'Disponible sur l’appareil uniquement', widgetAndroidDetail: 'Les widgets des applications Android installées s’ajoutent depuis le Launcher sur l’autoradio. La maquette web ne peut pas les afficher.', widgetLayout: 'Format de la grille', widgetLayoutLarge: 'Grand carré à gauche + 4 petites zones à droite', widgetLayoutEqual: '8 zones égales', gridTooltip: 'Choisissez le format de la grille de widget', gridSingle: 'Un seul widget sur toute la zone', gridTwoSquares: 'Deux grands carrés', gridLeftTwoRightFour: 'Deux rectangles empilés à gauche + quatre carrés à droite', gridFourRectangles: 'Quatre rectangles', widgetPioneerOel: 'Animation Pioneer OEL', widgetVuMeter: 'Vu-mètre stéréo', oelChoose: 'Choisir' },
+      en: { diagnosticHeading: "Blobora Diagnostic", diagnosticDemo: "Prototype: no head unit characteristics or browser data are collected.", diagnosticIntro: "Android qualification — head unit, smartphone or Blobbox; no vehicle connection.", diagnosticStep: "1. Check the Android version in settings, then enter the exact displayed value (optional).", diagnosticOpenSettings: "Open Android settings", diagnosticVersion: "Displayed version, e.g. 13", diagnosticRun: "Run diagnostics", diagnosticPrivate: "Private configuration", diagnosticNoRecipient: "No recipient imported", diagnosticImport: "Import info-perso.json", diagnosticClear: "Clear", diagnosticSharing: "Report and sharing", diagnosticExport: "Export JSON", diagnosticMail: "Send by email", diagnosticCapture: "Capture screen", diagnosticShare: "Share JSON", diagnosticCopy: "Copy JSON report", diagnosticResults: "2. Results", diagnosticReady: "Demo ready. Measurements will remain unavailable.", diagnosticRan: "Demo completed. No Android probes were run.", diagnosticDeclared: "Entered version", diagnosticExpected: "Expected version from SDK", diagnosticConsistency: "Entered / RELEASE · Entered / SDK · RELEASE / SDK", diagnosticUnknown: "Unknown", diagnosticSdk: "Reported SDK/API", diagnosticRelease: "System RELEASE version", diagnosticManufacturer: "Manufacturer", diagnosticModel: "Model", diagnosticHardware: "Hardware", diagnosticBoard: "Board", diagnosticRam: "Accessible RAM (bytes)", diagnosticStorage: "App storage (bytes)", diagnosticWidth: "Width (px)", diagnosticHeight: "Height (px)", diagnosticDensity: "Density (dpi)", diagnosticApiTests: "API tests", diagnosticNotRun: "Not run", diagnosticConflicts: "API / SDK conflicts", diagnosticDisclaimer: "Firmware can modify metadata. Probes verify capabilities, not an exact version or certification of compatibility.", interfaceTheme: "Appearance and themes", interfaceThemeDetail: "Origin is the default interface. Choose a layout; your widgets, desktops and data are retained.", appSettings: "Settings", systemStatus: "Simulated system status", launcherNav: "Launcher navigation", serverTime: "Server time", music: "Music", appLibrary: "App library", library: "Library", photos: "Photos", brightness: "Brightness", vehicleDashboard: "Vehicle dashboard", widgetDesktops: "Vehicle widget desktops", dashboardPages: "Dashboard desktops", gridFormat: "Widget grid format", priorityAppsPreview: "Priority apps preview", homeWidgets: "Home widgets", syncServer: "Synchronising with the server…", audioPlayer: "Audio player", audioPosition: "Playback position", audioControls: "Audio controls", shortcuts: "Shortcuts", equalizer: "Equaliser", launcherTools: "Launcher tools", close: "Close", libraryIntro: "Navigation preview only. These tiles are fictional and do not launch installed apps.", rows: "Number of rows", sampleApps: "Example apps", lighting: "Lighting", files: "Files", customizeHome: "Customize home", layoutIntro: "Choose a layout and check its appearance in this local prototype.", layout: "Layout", vehicleCentered: "Vehicle centred", priorityApps: "Priority apps", compact: "Compact", scale: "Interface size", glassEffect: "Glass effect", showSystem: "Show simulated system bar", theme: "Light/dark mode", dark: "Dark", light: "Light", themeDetail: "Automatic theme based on sunlight/headlights is handled in the Android Launcher settings; this prototype shows the visual variants.", selectedVehicle: "Selected vehicle", headUnitData: "Head unit data", learning: "Doors and trip computer", packIntro: "Import a car pack from this Launcher. The file stays on this device and may be selected from a USB drive.", importPack: "Import a car pack (.zip)", noPack: "No car pack loaded.", chooseBrand: "Choose brand logo", noLogo: "No logo selected.", removeLogo: "Remove logo", diagnosticEmpty: "No diagnostic data is available until a vehicle is loaded.", movableWidget: "movable widget", fuelLevel: "Fuel level", brandAlt: "Brand logo", carGesture: "Car widget. Drag to rotate, tap to lock orientation. Double-click or double-tap to move.", oelAnimation: "Pioneer OEL animation", oelSelect: "Select a Pioneer OEL animation", vuMeter: "Stereo VU meter", logoSelected: "Logo selected for this local prototype.", logoTooLarge: "Choose an image no larger than 2 MB.", readingPack: "Reading the local pack…", packSaved: "pack saved on this device", packError: "Unable to import: ", packReadError: "unable to read the pack", packRestored: "Car pack loaded from local storage.", clockUnavailable: "Server clock unavailable", removeHome: "Remove from home", trashLabel: "Trash: drop a widget or delete an empty desktop", dropRemove: "Drop here to remove this widget from home", dragRemove: "Drag a widget here to remove it", carMove: "Car widget in move mode. Drag to a zone or the trash. Double-click or double-tap to return to rotation.", carMoveDashboard: "Car widget move mode", dashboard: "Dashboard", widgetZone: "Widget zone", driving: 'Driving display', noVehicle: 'No vehicle loaded', speed: 'Speed', rpm: 'Tachometer', fuel: 'Fuel', temperature: 'Outside temperature', brandLogo: 'Tap to choose a logo; hold to move this widget', tools: 'Tools', customize: 'Customize', vehicle: 'Vehicle', diagnostics: 'Diagnostics', settings: 'Settings', units: 'Units', metric: 'Metric · km/h · °C', imperial: 'Imperial · mph · °F', language: 'Language', french: 'Français', english: 'English', iceRisk: 'Icy road risk', iceDetail: 'Outside temperature ≤ 3 °C', iceDetailImperial: 'Outside temperature ≤ 37.4 °F', engineRisk: 'Engine damage risk!', easeOff: 'Ease off the accelerator', widgetPicker: 'Choose a widget', widgetPickerIntro: 'Add a widget to this zone. You can add multiple copies across your desktops.', widgetSpeed: 'Speed', widgetRpm: 'Tachometer', widgetFuel: 'Fuel', widgetTemperature: 'Outside temperature', widgetBrand: 'Brand logo', widgetVehicle: 'Make / model', widgetCar: 'Car model', vehicleIdentity: 'Make / model', odometer: 'Total mileage', trip: 'Trip mileage', widgetPlaced: 'Already shown · move here', widgetAvailable: 'Add to this zone', widgetCategories: 'Widget categories', widgetCategoryAll: 'All', widgetCategoryVehicle: 'Vehicle data', widgetCategoryIdentity: 'Identity', widgetCategoryAudio: 'Audio', widgetCategoryMisc: 'Miscellaneous', widgetCategoryAndroid: 'Android', widgetOnThisDesktop: 'Already on this desktop', widgetAndroidTitle: 'Available on the device only', widgetAndroidDetail: 'Widgets from installed Android apps are added from the Launcher on the head unit. The web prototype cannot display them.', widgetLayout: 'Grid format', widgetLayoutLarge: 'Large square on the left + 4 small zones on the right', widgetLayoutEqual: '8 equal zones', gridTooltip: 'Choose the widget grid format', gridSingle: 'One widget across the whole area', gridTwoSquares: 'Two large squares', gridLeftTwoRightFour: 'Two stacked rectangles on the left + four squares on the right', gridFourRectangles: 'Four rectangles', widgetPioneerOel: 'Pioneer OEL animation', widgetVuMeter: 'Stereo VU meter', oelChoose: 'Choose' }
     };
     const readPreferences = () => { try { const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null'); return { unitSystem: saved?.unitSystem === 'imperial' ? 'imperial' : 'metric', language: saved?.language === 'en' ? 'en' : 'fr' }; } catch { return { ...defaultPreferences }; } };
+    const brandInput = document.getElementById('brand-file');
+    const brandImages = () => document.querySelectorAll('[data-brand-image]');
+    const brandZone = document.querySelector('[data-brand-zone]');
+    const brandState = document.getElementById('brand-state');
+    let logoStatusKey = 'noLogo';
+    const setLogoStatus = key => { logoStatusKey = key; brandState.textContent = dictionaries[preferences.language][key]; };
+    const chargerLogo = dataUrl => {
+      brandImages().forEach(image => { image.src = dataUrl; image.hidden = false; });
+      localStorage.setItem('blobora.launcher.brandLogo', dataUrl);
+      setLogoStatus('logoSelected');
+    };
+    const savedLogo = localStorage.getItem('blobora.launcher.brandLogo');
+    if (savedLogo) chargerLogo(savedLogo);
+    document.addEventListener('click', event => { if (event.target.closest('[data-brand-zone]')) document.getElementById('brand-file').click(); });
+
+    brandInput.addEventListener('change', event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024) { setLogoStatus('logoTooLarge'); return; }
+      const reader = new FileReader();
+      reader.addEventListener('load', () => chargerLogo(String(reader.result)));
+      reader.readAsDataURL(file);
+    });
+    document.querySelector('[data-clear-brand]').addEventListener('click', () => {
+      localStorage.removeItem('blobora.launcher.brandLogo');
+      brandImages().forEach(image => { image.removeAttribute('src'); image.hidden = true; });
+      brandInput.value = '';
+      setLogoStatus('noLogo');
+    });
+
     const formatNumber = value => new Intl.NumberFormat(preferences.language === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 0 }).format(value);
     const formatDistance = value => new Intl.NumberFormat(preferences.language === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 1 }).format(value);
     const chargerModelesVoiture = async (container = document) => {
@@ -609,9 +744,17 @@
     const packValidator = document.querySelector('[data-launcher-pack-validator]');
     const packImportInput = document.querySelector('[data-launcher-vehicle-pack]');
     const packImportStatus = document.querySelector('[data-launcher-car-pack-status]');
+    let packStatusKey = 'noPack', packStatusName = '';
+    const renderPackStatus = () => {
+      if (!packImportStatus) return;
+      const dictionary = dictionaries[preferences.language];
+      packImportStatus.textContent = packStatusKey === 'packSaved' ? packStatusName + ' · ' + dictionary.packSaved :
+        packStatusKey === 'packError' ? dictionary.packError + dictionary.packReadError : dictionary[packStatusKey];
+    };
+    const setPackStatus = (key, name = '') => { packStatusKey = key; packStatusName = name; renderPackStatus(); };
     const importerPackVoitureDansLauncher = async file => {
       if (!file || !packValidator) return;
-      if (packImportStatus) packImportStatus.textContent = 'Lecture locale du pack…';
+      setPackStatus('readingPack');
       try {
         const pack = await packValidator.loadPack(file);
         currentCarView = 'side';
@@ -619,9 +762,9 @@
         await enregistrerPackVoiture(vehiclePackFile);
         await chargerModelesVoiture();
         if (window.parent !== window) window.parent.postMessage({type:'blobora.vehicle.model.pack.v1', file:vehiclePackFile}, window.location.origin);
-        if (packImportStatus) packImportStatus.textContent = pack.name + ' · pack conservé sur cet appareil';
+        setPackStatus('packSaved', pack.name);
       } catch (error) {
-        if (packImportStatus) packImportStatus.textContent = 'Import impossible : ' + (error?.message || 'erreur de lecture');
+        setPackStatus('packError');
       }
     };
     const restaurerPackVoitureDansLauncher = async () => {
@@ -630,7 +773,7 @@
         if (!stored) return;
         vehiclePackFile = stored instanceof File ? stored : new File([stored], stored.name || 'vehicle-pack.zip', {type:'application/zip'});
         await chargerModelesVoiture();
-        if (packImportStatus) packImportStatus.textContent = 'Pack voiture chargé depuis le stockage local.';
+        setPackStatus('packRestored');
       } catch { /* L’import reste proposé si le stockage local est indisponible. */ }
     };
     packImportInput?.addEventListener('change', () => importerPackVoitureDansLauncher(packImportInput.files?.[0]));
@@ -642,12 +785,24 @@
       return [brand, model].map(value => String(value).trim()).filter(Boolean).join(' ');
     };
     const limitsFor = state => { const limits = packFor(state).simulationLimits || {}; return { speedKph: Number.isFinite(limits.speedKph) && limits.speedKph > 0 ? limits.speedKph : 220, rpm: Number.isFinite(limits.rpm) && limits.rpm > 0 ? limits.rpm : 6000 }; };
+    const localiseAttributs = (container, dictionary) => {
+      for (const [suffix, attribute] of [['aria','aria-label'], ['title','title'], ['alt','alt'], ['role','aria-roledescription'], ['placeholder','placeholder']]) {
+        const selector = '[data-i18n-' + suffix + ']';
+        const nodes = [...container.querySelectorAll(selector)];
+        if (container.matches?.(selector)) nodes.unshift(container);
+        nodes.forEach(node => { const traduction = dictionary[node.getAttribute('data-i18n-' + suffix)]; if (traduction) node.setAttribute(attribute, traduction); });
+      }
+    };
     const localise = () => {
       const dictionary = dictionaries[preferences.language];
       document.documentElement.lang = preferences.language;
       body.dataset.unitSystem = preferences.unitSystem;
       document.querySelectorAll('[data-i18n]').forEach(node => { const translation = dictionary[node.dataset.i18n]; if (translation) node.textContent = translation; });
-      document.querySelectorAll('[data-i18n-aria]').forEach(node => { const translation = dictionary[node.dataset.i18nAria]; if (translation) node.setAttribute('aria-label', translation); });
+      localiseAttributs(document, dictionary);
+      renderClockDate(); renderPackStatus(); setLogoStatus(logoStatusKey);
+      window.BloboraApprentissage?.relabel?.(); // La vitrine ne monte pas les parcours d’apprentissage.
+      window.BloboraPioneerOel?.relabel?.();
+      document.querySelectorAll('blobora-vehicle-model').forEach(model => model.relabel?.());
       document.querySelectorAll('[data-speed-unit]').forEach(unit => { unit.textContent = preferences.unitSystem === 'imperial' ? 'mph' : 'km/h'; });
       document.querySelectorAll('[data-rpm-unit]').forEach(unit => { unit.textContent = preferences.language === 'en' ? 'rpm' : 'tr/min'; });
       const tempUnit = preferences.unitSystem === 'imperial' ? '°F' : '°C';
@@ -660,6 +815,13 @@
       window.BloboraVuMeter?.relabel();
       window.BloboraWidgetPicker?.relabel();
     };
+    document.querySelector('[data-run-diagnostic]').addEventListener('click', () => {
+      const field = document.getElementById('diagnostic-version');
+      document.querySelector('[data-diagnostic-declared]').textContent = field.value.trim() || '—';
+      const status = document.querySelector('[data-diagnostic-status]');
+      status.dataset.i18n = 'diagnosticRan';
+      status.textContent = dictionaries[preferences.language].diagnosticRan;
+    });
     const queueActualisationWidgets = state => {
       pendingVehicleState = state;
       if (vehicleUpdateFrame) return;
@@ -903,6 +1065,7 @@
       }
       if (packet?.type === 'blobora.vehicle.model.doors.v1' && packet.state && typeof packet.state === 'object') {
         simulatedDoorState = packet.state;
+        window.BloboraApprentissage?.ouvrants(simulatedDoorState);
         document.querySelectorAll('[data-car-widget-model]').forEach(model => model.setVehicleState?.(simulatedDoorState, {simulated:true}));
         return;
       }
@@ -935,17 +1098,17 @@
       const prototypes = {};
       dashboard.innerHTML = '';
       const prototypeMarkup = {
-        speed: '<div class="vehicle-widget" data-widget-type="speed" tabindex="0" aria-roledescription="widget déplaçable"><div class="gauge gauge--speed" data-speed-gauge><span class="gauge-needle" data-speed-needle></span><output class="gauge-reading" data-speed-reading>—</output><span class="gauge-unit" data-speed-unit>km/h</span></div><span data-i18n="speed">Vitesse</span></div>',
-        rpm: '<div class="vehicle-widget" data-widget-type="rpm" tabindex="0" aria-roledescription="widget déplaçable"><div class="gauge gauge--rpm" data-rpm-gauge><span class="gauge-needle" data-rpm-needle></span><output class="gauge-reading" data-rpm-reading>—</output><span class="gauge-unit" data-rpm-unit>tr/min</span></div><span data-i18n="rpm">Compte-tours</span></div>',
-        fuel: '<div class="vehicle-widget" data-widget-type="fuel" tabindex="0" aria-roledescription="widget déplaçable"><div class="fuel-gauge" role="meter" aria-label="Niveau de carburant" aria-valuemin="0" aria-valuemax="100" data-fuel-gauge><span data-fuel-fill></span></div><output class="temperature-reading" data-fuel-reading>—</output><span data-i18n="fuel">Carburant</span></div>',
-        temperature: '<div class="vehicle-widget" data-widget-type="temperature" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-temperature-reading>—</output><span data-i18n="temperature">Température extérieure</span></div>',
-        odometer: '<div class="vehicle-widget" data-widget-type="odometer" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-odometer-reading>—</output><span data-i18n="odometer">Kilométrage total</span></div>',
-        trip: '<div class="vehicle-widget" data-widget-type="trip" tabindex="0" aria-roledescription="widget déplaçable"><output class="temperature-reading" data-trip-reading>—</output><span data-i18n="trip">Kilométrage trajet</span></div>',
-        brand: '<div class="vehicle-widget" data-widget-type="brand" tabindex="0" aria-roledescription="widget déplaçable"><button class="vehicle-brand-zone" type="button" data-brand-zone aria-label="Choisir ou modifier le logo de marque" data-i18n-aria="brandLogo"><img data-brand-image alt="Logo de marque" hidden></button></div>',
-        vehicle: '<div class="vehicle-widget" data-widget-type="vehicle" tabindex="0" aria-roledescription="widget déplaçable"><output class="vehicle-identity-value" data-vehicle-brand-model data-i18n="vehicleIdentity">Marque / Modèle</output></div>',
-        carModel: '<div class="vehicle-widget vehicle-widget--car" data-widget-type="carModel" tabindex="0" aria-label="Widget voiture. Faites glisser pour tourner, touchez pour figer l’orientation. Double-cliquez ou double-tapez pour déplacer."><blobora-vehicle-model data-car-widget-model><div class="vm-inset-speed" data-vm-inset><div class="gauge gauge--speed" data-speed-gauge><span class="gauge-needle" data-speed-needle></span><output class="gauge-reading" data-speed-reading>—</output><span class="gauge-unit" data-speed-unit>km/h</span></div><span data-i18n="speed">Vitesse</span></div></blobora-vehicle-model></div>',
-        oel: '<div class="vehicle-widget vehicle-widget--oel" data-widget-type="oel" tabindex="0" aria-roledescription="widget déplaçable"><canvas class="pioneer-oel-canvas" width="256" height="64" role="img" aria-label="Animation Pioneer OEL" data-pioneer-oel></canvas><button type="button" class="pioneer-oel-picker-button" data-pioneer-oel-picker aria-label="Choisir une animation Pioneer OEL"><span aria-hidden="true">▦</span><span class="pioneer-oel-picker-label" data-i18n="oelChoose">Choisir</span></button></div>',
-        vumeter: '<div class="vehicle-widget vehicle-widget--vu" data-widget-type="vumeter" tabindex="0" role="button" aria-roledescription="widget déplaçable" aria-label="Vu-mètre stéréo"><canvas class="stereo-vu-canvas" width="400" height="100" aria-hidden="true" data-stereo-vu-meter></canvas></div>'
+        speed: '<div class="vehicle-widget" data-widget-type="speed" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><div class="gauge gauge--speed" data-speed-gauge><span class="gauge-needle" data-speed-needle></span><output class="gauge-reading" data-speed-reading>—</output><span class="gauge-unit" data-speed-unit>km/h</span></div><span data-i18n="speed">Vitesse</span></div>',
+        rpm: '<div class="vehicle-widget" data-widget-type="rpm" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><div class="gauge gauge--rpm" data-rpm-gauge><span class="gauge-needle" data-rpm-needle></span><output class="gauge-reading" data-rpm-reading>—</output><span class="gauge-unit" data-rpm-unit>tr/min</span></div><span data-i18n="rpm">Compte-tours</span></div>',
+        fuel: '<div class="vehicle-widget" data-widget-type="fuel" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><div class="fuel-gauge" role="meter" aria-label="Niveau de carburant" data-i18n-aria="fuelLevel" aria-valuemin="0" aria-valuemax="100" data-fuel-gauge><span data-fuel-fill></span></div><output class="temperature-reading" data-fuel-reading>—</output><span data-i18n="fuel">Carburant</span></div>',
+        temperature: '<div class="vehicle-widget" data-widget-type="temperature" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><output class="temperature-reading" data-temperature-reading>—</output><span data-i18n="temperature">Température extérieure</span></div>',
+        odometer: '<div class="vehicle-widget" data-widget-type="odometer" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><output class="temperature-reading" data-odometer-reading>—</output><span data-i18n="odometer">Kilométrage total</span></div>',
+        trip: '<div class="vehicle-widget" data-widget-type="trip" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><output class="temperature-reading" data-trip-reading>—</output><span data-i18n="trip">Kilométrage trajet</span></div>',
+        brand: '<div class="vehicle-widget" data-widget-type="brand" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><button class="vehicle-brand-zone" type="button" data-brand-zone aria-label="Choisir ou modifier le logo de marque" data-i18n-aria="brandLogo"><img data-brand-image alt="Logo de marque" data-i18n-alt="brandAlt" hidden></button></div>',
+        vehicle: '<div class="vehicle-widget" data-widget-type="vehicle" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><output class="vehicle-identity-value" data-vehicle-brand-model data-i18n="vehicleIdentity">Marque / Modèle</output></div>',
+        carModel: '<div class="vehicle-widget vehicle-widget--car" data-widget-type="carModel" tabindex="0" aria-label="Widget voiture. Faites glisser pour tourner, touchez pour figer l’orientation. Double-cliquez ou double-tapez pour déplacer." data-i18n-aria="carGesture"><blobora-vehicle-model data-car-widget-model><div class="vm-inset-speed" data-vm-inset><div class="gauge gauge--speed" data-speed-gauge><span class="gauge-needle" data-speed-needle></span><output class="gauge-reading" data-speed-reading>—</output><span class="gauge-unit" data-speed-unit>km/h</span></div><span data-i18n="speed">Vitesse</span></div></blobora-vehicle-model></div>',
+        oel: '<div class="vehicle-widget vehicle-widget--oel" data-widget-type="oel" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><canvas class="pioneer-oel-canvas" width="256" height="64" role="img" aria-label="Animation Pioneer OEL" data-i18n-aria="oelAnimation" data-pioneer-oel></canvas><button type="button" class="pioneer-oel-picker-button" data-pioneer-oel-picker aria-label="Choisir une animation Pioneer OEL" data-i18n-aria="oelSelect"><span aria-hidden="true">▦</span><span class="pioneer-oel-picker-label" data-i18n="oelChoose">Choisir</span></button></div>',
+        vumeter: '<div class="vehicle-widget vehicle-widget--vu" data-widget-type="vumeter" tabindex="0" role="button" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget" aria-label="Vu-mètre stéréo" data-i18n-aria="vuMeter"><canvas class="stereo-vu-canvas" width="400" height="100" aria-hidden="true" data-stereo-vu-meter></canvas></div>'
       };
       Object.entries(prototypeMarkup).forEach(([type, markup]) => { const template = document.createElement('template'); template.innerHTML = markup; prototypes[type] = template.content.firstElementChild; });
       dashboard.addEventListener('contextmenu', event => { if (event.target.closest('.vehicle-widget, .dashboard-zone')) event.preventDefault(); });
@@ -1036,13 +1199,14 @@
           const occupied = new Set(pageState.widgets.map(widget => widget.zone));
           pageZones.forEach(zoneName => {
             const zone = document.createElement('button'); zone.type = 'button'; zone.className = 'dashboard-zone'; zone.dataset.zone = zoneName; zone.dataset.pageIndex = String(pageIndex); zone.dataset.empty = String(!occupied.has(zoneName));
-            zone.setAttribute('aria-label', zone.dataset.empty === 'true' ? (preferences.language === 'en' ? 'Empty zone, hold to add a widget' : 'Zone vide, appui long pour ajouter un widget') : 'Zone de widget');
+            zone.setAttribute('aria-label', zone.dataset.empty === 'true' ? (preferences.language === 'en' ? 'Empty zone, hold to add a widget' : 'Zone vide, appui long pour ajouter un widget') : dictionary.widgetZone);
             zone.title = zone.dataset.empty === 'true' ? (preferences.language === 'en' ? 'Hold to add a widget' : 'Appui long : ajouter un widget') : '';
             zone.tabIndex = -1; page.append(zone);
           });
           pageState.widgets.forEach(widget => {
             if (!prototypes[widget.type] || !pageZones.includes(widget.zone)) return;
             const node = prototypes[widget.type].cloneNode(true); node.dataset.widgetId = widget.id; node.dataset.widgetType = widget.type; node.dataset.zone = widget.zone; node.dataset.pageIndex = String(pageIndex); node.dataset.i18nWidgetType = widgetNames[widget.type];
+            localiseAttributs(node, dictionary);
             node.querySelectorAll('[data-i18n]').forEach(child => { const translated = dictionaries[preferences.language][child.dataset.i18n]; if (translated) child.textContent = translated; });
             node.querySelectorAll('[data-speed-unit]').forEach(unit => { unit.textContent = preferences.unitSystem === 'imperial' ? 'mph' : 'km/h'; });
             node.querySelectorAll('[data-rpm-unit]').forEach(unit => { unit.textContent = preferences.language === 'en' ? 'rpm' : 'tr/min'; });
@@ -1093,7 +1257,15 @@
         });
         sizeWidgetTiles();
       };
-      window.BloboraWidgetPicker = { relabel: () => renderWidgetOptions() };
+      window.BloboraWidgetPicker = { relabel: () => {
+        renderWidgetOptions(); renderPagesNav(); renderLayoutMenu();
+        dashboard.querySelectorAll('.dashboard-page').forEach(page => page.setAttribute('aria-label', `${preferences.language === 'en' ? 'Desktop' : 'Bureau'} ${Number(page.dataset.pageIndex) + 1}`));
+        dashboard.querySelectorAll('.dashboard-zone').forEach(zone => {
+          zone.setAttribute('aria-label', zone.dataset.empty === 'true' ? (preferences.language === 'en' ? 'Empty zone, hold to add a widget' : 'Zone vide, appui long pour ajouter un widget') : dictionaries[preferences.language].widgetZone);
+          zone.title = zone.dataset.empty === 'true' ? (preferences.language === 'en' ? 'Hold to add a widget' : 'Appui long : ajouter un widget') : '';
+        });
+        dashboard.querySelectorAll('.vehicle-widget--car.is-widget-move-mode').forEach(widget => setCarWidgetMoveMode(widget, true));
+      } };
       widgetCategoriesBar.addEventListener('click', event => {
         const button = event.target.closest('[data-widget-category]'); if (!button) return;
         pickerCategory = button.dataset.widgetCategory; try { localStorage.setItem(pickerCategoryKey, pickerCategory); } catch { /* Filtre non mémorisé sans stockage local. */ }
@@ -1164,9 +1336,9 @@
         const button = trashButton(); if (!button) return;
         const hasWidgets = (layoutState.pages[layoutState.activePage]?.widgets.length || 0) > 0;
         button.hidden = enabled ? false : hasWidgets;
-        button.textContent = enabled ? 'Retirer de l’accueil' : '🗑';
-        button.setAttribute('aria-label', enabled ? 'Retirer de l’accueil' : 'Corbeille : déposer un widget ou supprimer le bureau vide');
-        button.title = enabled ? 'Déposez ici pour retirer ce widget de l’accueil' : 'Glissez un widget ici pour le supprimer';
+        button.textContent = enabled ? dictionaries[preferences.language].removeHome : '🗑';
+        button.setAttribute('aria-label', enabled ? dictionaries[preferences.language].removeHome : dictionaries[preferences.language].trashLabel);
+        button.title = enabled ? dictionaries[preferences.language].dropRemove : dictionaries[preferences.language].dragRemove;
         button.classList.toggle('is-drop-target', enabled);
       };
       const trashAt = (x, y) => { const button = trashButton(); if (!button) return false; const r = button.getBoundingClientRect(); return x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10; };
@@ -1198,8 +1370,8 @@
       const setCarWidgetMoveMode = (widget, enabled) => {
         widget.classList.toggle('is-widget-move-mode', enabled);
         widget.querySelector('[data-car-widget-model]')?.setWidgetMoveMode(enabled);
-        widget.setAttribute('aria-label', enabled ? 'Widget voiture en mode déplacement. Faites glisser vers une zone ou la corbeille. Double-cliquez ou double-tapez pour revenir à la rotation.' : 'Widget voiture. Faites glisser pour tourner, touchez pour figer l’orientation. Double-cliquez ou double-tapez pour déplacer.');
-        dashboard.setAttribute('aria-label', enabled ? 'Mode déplacement du widget voiture' : 'Tableau de bord');
+        widget.setAttribute('aria-label', enabled ? dictionaries[preferences.language].carMove : dictionaries[preferences.language].carGesture);
+        dashboard.setAttribute('aria-label', enabled ? dictionaries[preferences.language].carMoveDashboard : dictionaries[preferences.language].dashboard);
       };
       const toggleCarWidgetMoveMode = widget => setCarWidgetMoveMode(widget, !widget.classList.contains('is-widget-move-mode'));
       dashboard.addEventListener('dblclick', event => {
