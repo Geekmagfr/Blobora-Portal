@@ -30,3 +30,8 @@ La copie est synchronisée depuis le `main` Automotive `473598a744c4605f3524ad35
 - **Clips Pioneer** : `pioneer-oel-clips.json` et `oel-clips/` ne sont pas copiés, leur licence n’étant pas déterminée. `pioneer-oel.js` accepte une source locale (`window.BloboraPioneerOelSource`) fournie par `pioneer-oel-local.js` : l’utilisateur importe ses `.lkd` (100 clips, 16 Mo chacun au plus, signature vérifiée), conservés dans IndexedDB du navigateur. Sans clip, le widget affiche « Aucun clip importé ».
 
 Avant l’ADR 0058, la copie était tirée de la maquette Automotive. La dernière reprise dans ce sens est CLD-23 (14/12/2026) : le sélecteur de widgets de LCH-21, appliqué par fusion à trois voies (`git merge-file`) des seuls changements Automotive `dccef15..6532d78`, en gardant les ajouts Portal ci-dessus ; le widget Voiture y est rangé dans la catégorie Identité. Plus aucune synchronisation ne va désormais d’Automotive vers Portal.
+
+
+## CLD-29 — Langue
+
+La préférence locale FR/EN de la maquette est appliquée aux libellés, messages et contrôles accessibles, y compris les écrans d’apprentissage. Les noms et valeurs provenant de l’utilisateur restent inchangés. Report vers Automotive selon ADR 0058, sans copie inverse.

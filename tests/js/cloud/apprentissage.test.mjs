@@ -63,3 +63,15 @@ test('nombres saisis et stockage invalide', () => {
   assert.deepEqual(lireEtat('{"valeurs":{"outside":{"etat":"probable","valeur":999}}}').valeurs, {}, 'hors bornes');
   assert.deepEqual(lireEtat('{"portes":["fl","x"],"valeurs":{"odo":{"etat":"faux","valeur":1}},"application":"3"}'), { portes: ['fl'], valeurs: {}, application: null });
 });
+
+test('CLD-29: translations cover every signal and field with identical stable IDs', () => {
+  const { ELEMENTS, VALEURS, traduire } = require('../../../public/assets/cloud/launcher-prototype/apprentissage.js');
+  for (const element of Object.values(ELEMENTS)) {
+    for (const name of [element.nom, element.ouvrir, element.fermer]) {
+      assert.notEqual(traduire(name, 'en'), name);
+      assert.equal(traduire(name, 'fr'), name);
+    }
+  }
+  for (const {nom} of Object.values(VALEURS)) assert.notEqual(traduire(nom,'en'), nom);
+  assert.equal(traduire('tr/min','en'),'rpm');
+});

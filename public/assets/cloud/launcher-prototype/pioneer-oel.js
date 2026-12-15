@@ -120,6 +120,8 @@
     const english = isEnglish(), search = galleryDialog.querySelector('[data-pioneer-gallery-search]');
     galleryDialog.querySelector('#pioneer-oel-gallery-title').textContent = english ? 'Choose an animation' : 'Choisir une animation';
     galleryDialog.querySelector('[data-pioneer-gallery-hint]').textContent = english ? 'Choose a clip, or tap the animation briefly to advance to the next one.' : 'Choisis un clip, ou touche brièvement l’animation pour passer à la suivante.';
+    galleryDialog.querySelector('[data-pioneer-gallery-close]').setAttribute('aria-label', english ? 'Close' : 'Fermer');
+    galleryDialog.querySelector('[data-pioneer-gallery-categories]').setAttribute('aria-label', english ? 'Animation categories' : 'Catégories d’animation');
     search.placeholder = english ? 'Search by name…' : 'Rechercher par nom…';
     search.setAttribute('aria-label', english ? 'Search animations' : 'Rechercher une animation');
     const allClips = activePlayer.catalog, categoryRow = galleryDialog.querySelector('[data-pioneer-gallery-categories]');
@@ -171,7 +173,7 @@
       const dialog = buildGallery(); dialog.querySelector('[data-pioneer-gallery-search]').value = ''; renderGallery();
       if (!dialog.open) dialog.showModal();
       dialog.querySelector('[data-pioneer-gallery-search]').focus();
-    } catch (error) { player.canvas.setAttribute('aria-label', `Lecteur Pioneer OEL indisponible · ${error.message}`); }
+    } catch (error) { player.canvas.setAttribute('aria-label', isEnglish() ? 'Pioneer OEL player unavailable' : `Lecteur Pioneer OEL indisponible · ${error.message}`); }
   }
 
   class PioneerOelPlayer {
@@ -233,7 +235,7 @@
           this.clipIndex = savedIndex >= 0 ? savedIndex : 0;
         }
         const name = this.clips[this.clipIndex % this.clips.length];
-        this.currentClip = name; this.canvas.setAttribute('aria-label', `Animation Pioneer OEL · ${name}`);
+        this.currentClip = name; this.canvas.setAttribute('aria-label', `${isEnglish() ? 'Pioneer OEL animation' : 'Animation Pioneer OEL'} · ${name}`);
         this.persistPlayback();
         this.abort = new AbortController();
         let buffer;
@@ -249,7 +251,7 @@
       } catch (error) {
         if (this.alive && generation === this.generation && error.code === 'NO_CLIPS') { this.drawEmpty(); return; }
         if (this.alive && generation === this.generation && error.name !== 'AbortError') {
-          this.canvas.setAttribute('aria-label', 'Lecteur Pioneer OEL · chargement du clip suivant');
+          this.canvas.setAttribute('aria-label', isEnglish() ? 'Pioneer OEL player · loading next clip' : 'Lecteur Pioneer OEL · chargement du clip suivant');
           this.timer = window.setTimeout(() => { this.timer = 0; this.loadNext(); }, 900);
         }
       } finally { if (generation === this.generation) this.loading = false; }
@@ -292,6 +294,13 @@
     }
   }
   window.BloboraPioneerOel = {
+    relabel() {
+      if (galleryDialog?.open) renderGallery();
+      for (const player of players.values()) {
+        if (player.currentClip) player.canvas.setAttribute('aria-label', `${isEnglish() ? 'Pioneer OEL animation' : 'Animation Pioneer OEL'} · ${player.currentClip}`);
+        else if (!player.loading && localSource()) player.drawEmpty();
+      }
+    },
     connectWithin(root) { root.querySelectorAll('[data-pioneer-oel]').forEach(canvas => { if (!players.has(canvas)) players.set(canvas, new PioneerOelPlayer(canvas)); }); },
     refresh() {
       catalogPromise = null;

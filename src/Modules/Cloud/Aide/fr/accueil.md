@@ -56,3 +56,8 @@ Le widget **Animation Pioneer** ne contient aucune animation livrée avec le por
 - **GPX** : format d’échange de traces GPS.
 
 L’accès exige une session Blobora Portal et la permission `cloud.acceder`. La maquette n’interroge ni le bus CAN/VAN, ni OBD-II, et ne commande pas le véhicule.
+
+
+### Choisir la langue de la maquette
+
+Dans le Launcher de démonstration, ouvrez **Outils → Paramètres → Langue**. Sélectionnez Français ou English pour changer la langue des volets, des widgets et des trois parcours « Portes et ordinateur de bord ». Votre choix est mémorisé dans ce navigateur ; les données apprises ne sont pas modifiées.

@@ -80,3 +80,15 @@ Branche `cld-14-auto-cloud-workbench` · autorisé par Eric le 12/12/2026 · dé
 - [ ] Roadmap et découpage des PR documentent le canal de test Android comme jalon non bloquant pour la version UX.
 - [ ] La grille Launcher propose le widget Voiture, rotatif sans commandes; les six ouvrants se pilotent depuis le simulateur et se synchronisent au widget et à la visionneuse. Le pack est conservé uniquement dans le navigateur.
 - [ ] Contrôle visuel local et contrôles automatisés pertinents sont passés ; résultat documenté dans la PR.
+
+
+## CLD-29 — Maquette Launcher bilingue · ◐
+
+Branche `cld-29-launcher-bilingue` · autorisée par Eric le 15/12/2026. Dépend de CLD-28.
+
+**Fichiers** : maquette Launcher, apprentissage, widgets Pioneer et Voiture, tests JS et documentation Cloud.
+
+**Fini quand**
+- [ ] FR/EN s’applique aux menus, états, messages, boutons, attributs accessibles et aux trois apprentissages ; retour FR et langue persistée au rechargement.
+- [ ] Les identifiants de champ et le stockage restent inchangés ; aucune donnée réelle.
+- [ ] Tests Node et qualification Chrome à 800×480 verts ; aucune validation matérielle revendiquée.
