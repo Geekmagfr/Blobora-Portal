@@ -42,6 +42,13 @@ final class GaragePacks
                 $ficheVoiture = $this->jsonDansArchive($zip, 'vehicle.json');
                 $fabricant = (string) ($ficheVoiture['brand'] ?? $manifest['brand'] ?? $manifest['manufacturer'] ?? $manifest['marque'] ?? $voiture['brand'] ?? $voiture['make'] ?? $voiture['manufacturer'] ?? '');
                 $modele = (string) ($ficheVoiture['model'] ?? $voiture['name'] ?? $voiture['model'] ?? $manifest['model'] ?? $manifest['name'] ?? '');
+                $annee = $this->texteMetadata($ficheVoiture['years'] ?? $ficheVoiture['yearRange'] ?? $ficheVoiture['year'] ?? null);
+                if ('' === $annee) {
+                    $debut = $this->texteMetadata($ficheVoiture['yearStart'] ?? $ficheVoiture['startYear'] ?? null);
+                    $fin = $this->texteMetadata($ficheVoiture['yearEnd'] ?? $ficheVoiture['endYear'] ?? null);
+                    $annee = '' !== $debut && '' !== $fin ? $debut.'-'.$fin : ($debut ?: $fin);
+                }
+                $motorisation = $this->texteMetadata($ficheVoiture['motorization'] ?? $ficheVoiture['motorisation'] ?? $ficheVoiture['engine'] ?? $ficheVoiture['powertrain'] ?? $voiture['motorization'] ?? $voiture['motorisation'] ?? null);
                 $heroStat = $zip->statName('img/car/hero_00.webp');
                 $hero = is_array($heroStat) && ($heroStat['size'] ?? PHP_INT_MAX) <= 12 * 1024 * 1024
                     ? $zip->getFromName('img/car/hero_00.webp') : false;
@@ -52,6 +59,8 @@ final class GaragePacks
                     'id' => $id,
                     'marque' => $fabricant,
                     'modele' => $modele,
+                    'annee' => $annee,
+                    'motorisation' => $motorisation,
                     'rendu3d' => false !== $hero && (int) ($config['frames'] ?? 0) > 0,
                     'logo' => $logo,
                     'bus' => (string) ($bus['type'] ?? $config['busType'] ?? $config['bus_type'] ?? $busManifeste['type'] ?? $manifest['busType'] ?? $manifest['bus_type'] ?? ''),
@@ -135,6 +144,40 @@ final class GaragePacks
         }
 
         return is_array($data) ? $data : null;
+    }
+
+    private function texteMetadata(mixed $valeur): string
+    {
+        if (is_string($valeur) || is_int($valeur) || is_float($valeur)) {
+            return trim((string) $valeur);
+        }
+        if (!is_array($valeur)) {
+            return '';
+        }
+        if (isset($valeur['from']) || isset($valeur['to'])) {
+            $debut = $this->texteMetadata($valeur['from'] ?? '');
+            $fin = $this->texteMetadata($valeur['to'] ?? '');
+
+            return '' !== $debut && '' !== $fin ? $debut.'-'.$fin : ($debut ?: $fin);
+        }
+        foreach (['name', 'label', 'model', 'description', 'value'] as $cle) {
+            $texte = $this->texteMetadata($valeur[$cle] ?? null);
+            if ('' !== $texte) {
+                return $texte;
+            }
+        }
+        $parts = [];
+        foreach (['type', 'fuel', 'displacement', 'power', 'horsepower'] as $cle) {
+            $part = $this->texteMetadata($valeur[$cle] ?? null);
+            if ('' !== $part) {
+                $parts[] = $part;
+            }
+        }
+        if ([] !== $parts) {
+            return implode(' · ', $parts);
+        }
+
+        return '';
     }
 
     private function possedeLogo(ZipArchive $zip): bool

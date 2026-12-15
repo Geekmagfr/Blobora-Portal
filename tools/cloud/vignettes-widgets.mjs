@@ -40,25 +40,23 @@ const executable = navigateurs.find(chemin => existsSync(chemin));
 if (!executable) { console.error('Aucun navigateur Chromium trouvé : définissez NAVIGATEUR.'); process.exit(1); }
 
 /* ---- Serveur statique local : public/ et un faux /cloud/api/v1/clock ---- */
-// Vignette de la Voiture : aucun pack n'est distribué, on dessine une silhouette générique
-// pilotée par le même cycle (roues selon la vitesse, puis ouvrants un par un).
+// Vignette de la Voiture : illustration fournie par Eric, animée par le cycle
+// CLD-25 existant (vitesse puis clignotement des différentes zones d'ouvrants).
 const PAGE_VOITURE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
-html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 45%,#122537,#060f18);font:600 12px system-ui,sans-serif;color:#c1ccd3}
-svg{position:absolute;inset:10px 10px 34px}p{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;letter-spacing:.08em}
-.ouvrant{fill:none;stroke:transparent;stroke-width:3}.ouvrant.ouvert{stroke:#55c8fa;fill:rgb(85 200 250 / 22%)}</style></head><body>
-<svg viewBox="0 0 300 140" aria-hidden="true">
-<path d="M18 98 L22 74 Q26 64 40 62 L88 56 L118 34 Q128 28 142 28 L196 28 Q210 28 220 38 L242 58 L268 64 Q282 68 284 82 L284 98 Z" fill="#2b4a63" stroke="#7fb6d6" stroke-width="2"/>
-<path d="M98 58 L124 38 Q130 34 140 34 L160 34 L160 58 Z M166 34 L194 34 Q204 34 212 42 L232 58 L166 58 Z" fill="#9fd8ff" opacity=".35"/>
-<path id="hood" class="ouvrant" d="M242 58 L268 64 Q282 68 284 82 L246 80 Z"/><path id="tailgate" class="ouvrant" d="M18 98 L22 74 Q26 64 40 62 L44 96 Z"/>
-<path id="driver" class="ouvrant" d="M164 60 L232 60 L236 96 L164 96 Z"/><path id="rearLeft" class="ouvrant" d="M96 60 L160 60 L160 96 L92 96 Z"/>
-<g id="r1" transform="translate(72 100)"><circle r="20" fill="#0b1622" stroke="#c1ccd3" stroke-width="4"/><path d="M0 -14 V14 M-14 0 H14" stroke="#c1ccd3" stroke-width="3"/></g>
-<g id="r2" transform="translate(236 100)"><circle r="20" fill="#0b1622" stroke="#c1ccd3" stroke-width="4"/><path d="M0 -14 V14 M-14 0 H14" stroke="#c1ccd3" stroke-width="3"/></g>
-</svg><p id="texte">VOITURE</p><script>
-let angle=0,dernier=0;
-window.appliquer=(etat,t)=>{const v=etat.state.speedKph||0;angle=(angle+v*(t-dernier)/40)%360;dernier=t;
-for(const id of ['r1','r2']){const g=document.getElementById(id);g.setAttribute('transform',g.getAttribute('transform').replace(/ rotate\\([^)]*\\)/,'')+' rotate('+angle.toFixed(1)+')');}
-const portes={driver:'vehicle.doors.driver',rearLeft:'vehicle.doors.rearLeft',tailgate:'vehicle.tailgate',hood:'vehicle.hood'};
-const ouverts=etat.doors||{};for(const [id,signal] of Object.entries(portes))document.getElementById(id).classList.toggle('ouvert',ouverts[signal]===true||(signal==='vehicle.doors.driver'&&ouverts['vehicle.doors.passenger'])||(signal==='vehicle.doors.rearLeft'&&ouverts['vehicle.doors.rearRight']));
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#122537,#060f18);font:600 12px system-ui,sans-serif;color:#c1ccd3}
+.scene{position:absolute;inset:0 0 24px}.scene img,.scene svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.zone{fill:rgb(85 200 250 / 20%);stroke:#a8f0ff;stroke-width:22;opacity:0;filter:drop-shadow(0 0 24px #00cfff);transition:opacity .08s linear}.zone.actif{opacity:.9}
+p{position:absolute;left:0;right:0;bottom:5px;margin:0;text-align:center;letter-spacing:.08em}</style></head><body>
+<div class="scene"><img src="/assets/cloud/vitrine/delorean-cutout.png" alt="">
+<svg viewBox="0 0 1787 880" aria-hidden="true">
+<path id="zone-rear" class="zone" d="M368 287 L776 268 L791 562 L361 555 L330 399 Z"/>
+<path id="zone-door" class="zone" d="M778 286 L1116 286 Q1152 288 1211 320 L1170 420 L1126 523 L793 523 L756 396 Z"/>
+<path id="zone-front" class="zone" d="M1215 365 L1305 374 L1638 420 L1680 501 L1585 515 L1256 466 Z"/>
+<path id="zone-reactor" class="zone" d="M384 470 L760 473 L765 574 L388 576 Z"/>
+</svg></div><p id="texte">VOITURE</p><script>
+window.appliquer=(etat)=>{const v=etat.state.speedKph||0,ouverts=etat.doors||{};
+const zones={rear:ouverts['vehicle.doors.rearLeft']||ouverts['vehicle.doors.rearRight'],door:ouverts['vehicle.doors.driver']||ouverts['vehicle.doors.passenger'],front:ouverts['vehicle.hood'],reactor:ouverts['vehicle.tailgate']};
+for(const [zone,actif] of Object.entries(zones))document.getElementById('zone-'+zone).classList.toggle('actif',Boolean(actif));
 document.getElementById('texte').textContent=Object.values(ouverts).some(Boolean)?'OUVRANTS':Math.round(v)+' KM/H';};
 </script></body></html>`;
 

@@ -65,17 +65,17 @@ test('launcher and all learning routes switch French/English without altering le
     await language('en');
     assert.equal(await ev('document.documentElement.lang'),'en');
     await until(async()=>await text('[data-server-date]')==='Tuesday · day mode','translated clock');
-    for(const [id,title] of [['apps','App library'],['layout','Customize home'],['vehicle','Selected vehicle'],['diagnostic','Blobora Diagnostic']]){
+    for(const [id,title] of [['apps','App library'],['layout','Customize home'],['vehicle','Selected vehicle'],['diagnostic','About your head unit']]){
       await open(id);assert.equal(await text('#'+id+' h2'),title);await close();
     }
     await open('diagnostic');
-    assert.match(await text('#diagnostic'), /no head unit characteristics or browser data/);
-    assert.equal(await ev("document.querySelector('#diagnostic-version').placeholder"), 'Displayed version, e.g. 13');
-    assert.equal(await ev("document.querySelectorAll('#diagnostic button:disabled').length"), 8);
-    await ev("document.querySelector('#diagnostic-version').value='13';document.querySelector('[data-run-diagnostic]').click()");
-    assert.match(await text('[data-diagnostic-status]'), /No Android probes were run/);
-    assert.equal(await text('[data-diagnostic-declared]'), '13');
-    assert.equal(await ev("Array.from(document.querySelectorAll('#diagnostic dd:not([data-diagnostic-declared]):not([data-i18n])')).every(n=>n.textContent==='—')"),true);
+    assert.match(await text('#diagnostic'), /Unavailable in this web prototype/);
+    assert.equal(await ev("document.querySelector('#diagnostic details').open"), false);
+    assert.equal(await ev("document.querySelector('#diagnostic-version') === null && document.querySelector('[data-run-diagnostic]') === null"), true);
+    await ev("document.querySelector('#diagnostic details summary').click()");
+    assert.equal(await ev("document.querySelector('#diagnostic details').open"), true);
+    assert.match(await text('#diagnostic'), /API level is an Android identifier/);
+    assert.equal(await ev("document.querySelector('#diagnostic button[data-run-diagnostic], #diagnostic input[type=text]') === null"), true);
     assert.equal(await ev("document.querySelector('#diagnostic').scrollWidth <= document.querySelector('#diagnostic').clientWidth + 1"), true);
     await close();
     await open('learning');assert.match(await learning(),/Learn my car/);
@@ -89,7 +89,7 @@ test('launcher and all learning routes switch French/English without altering le
     await button('Capture');await button('Finish');assert.match(await learning(),/Check what the Launcher understood/);
     assert.equal(await ev("document.querySelector('#learning select').value"),'range');
     await button('Save');assert.match(await learning(),/Learned · 3/);
-    await close();await language('fr');await open('diagnostic');assert.match(await text('[data-diagnostic-status]'), /Aucune sonde Android/);assert.equal(await text('[data-diagnostic-declared]'),'13');await close();await open('learning');assert.match(await learning(),/Appris · 3/);
+    await close();await language('fr');await open('diagnostic');assert.equal(await text('#diagnostic h2'),'À propos de votre autoradio');assert.match(await text('#diagnostic'),/Indisponible dans cette maquette web/);assert.equal(await ev("document.querySelector('#diagnostic-version') === null"),true);await close();await open('learning');assert.match(await learning(),/Appris · 3/);
     assert.equal(await ev("document.querySelector('#learning').scrollWidth <= document.querySelector('#learning').clientWidth + 1"),true);
     await close();await language('en');await call('Page.reload');
     await until(()=>ev("document.readyState === 'complete' && document.documentElement.lang === 'en'"),'persisted language');
