@@ -72,7 +72,7 @@
   const envoyer = () => {
     if (!active?.iframe.contentWindow) return;
     const etat = demo.etat(active.carte.dataset.galleryCard, active.ecoule, { graine: active.graine, reduit: mouvementReduit.matches });
-    active.iframe.contentWindow.postMessage({ type: typePaquet, protocolVersion: 1, demo: true, ...etat }, window.location.origin);
+    active.iframe.contentWindow.postMessage({ type: typePaquet, protocolVersion: 1, demo: true, pause: active.enPause, ...etat }, window.location.origin);
   };
   const majBoutonPause = () => {
     const bouton = active?.carte.querySelector('[data-gallery-pause]');
@@ -139,6 +139,7 @@
       avancer();
       active.enPause = !active.enPause;
       majBoutonPause();
+      envoyer(); // Transmet la pause au widget : un lecteur qui anime seul (clips Pioneer) se fige aussi.
     });
   });
 

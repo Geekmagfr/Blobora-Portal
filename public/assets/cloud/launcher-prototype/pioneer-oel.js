@@ -273,7 +273,7 @@
       });
     }
     schedule() {
-      this.pause(); if (!this.alive || !this.visible || !this.frames.length || document.hidden) return;
+      this.pause(); if (!this.alive || !this.visible || !this.frames.length || document.hidden || this.demoPaused) return;
       if (this.frames.length === 1) { this.timer = window.setTimeout(() => { this.timer = 0; this.frameIndex = 0; this.draw(); this.schedule(); }, 3000); return; }
       this.timer = window.setTimeout(() => {
         this.timer = 0; if (!this.alive || !this.visible) return;
@@ -307,6 +307,14 @@
       for (const player of players.values()) {
         if (player.demoStep === undefined) { player.demoStep = step; continue; }
         if (step !== player.demoStep) { player.demoStep = step; player.advanceClip(); }
+      }
+    },
+    /** CLD-25 (ajout Portal) : la pause de la galerie fige aussi l'image du clip ; la reprise repart de la même image. */
+    demoPause(paused) {
+      for (const player of players.values()) {
+        if (player.demoPaused === paused) continue;
+        player.demoPaused = paused;
+        if (paused) { player.pause(); if (player.advanceTimer) { window.clearTimeout(player.advanceTimer); player.advanceTimer = 0; } } else player.schedule();
       }
     },
     disconnectWithin(root) { for (const [canvas, player] of players) { if (root.contains(canvas)) { player.destroy(); players.delete(canvas); } } }

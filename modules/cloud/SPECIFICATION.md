@@ -245,7 +245,7 @@ Gestes communs à tous les widgets du tableau de bord : **maintien** (480 ms) po
 | Animation Pioneer | avec des clips importés : clip suivant toutes les 5 s. Sans clip : message renvoyant à l'import des clips |
 | Vu-mètre | **signal de démo** : niveaux gauche/droite pseudo-aléatoires (rythme d'environ 120 battements par minute), sans micro ni lecteur audio ; un toucher bascule stéréo ↔ mono comme d'habitude |
 
-- La démo **s'arrête** quand la carte sort de l'écran (`IntersectionObserver`), quand l'onglet est masqué, ou sur **Pause** (bouton de la carte active) ; elle reprend au même point.
+- La démo **s'arrête** quand la carte sort de l'écran (`IntersectionObserver`), quand l'onglet est masqué, ou sur **Pause** (bouton de la carte active) ; elle reprend au même point. L'état de pause est transmis au widget (`pause` dans l'état de démo) : un lecteur qui anime seul, comme les clips Pioneer, se fige aussi. Les équivalents clavier ne s'appliquent pas quand le focus est sur un bouton, un champ ou un dialogue du widget (bouton « Choisir », fenêtre des clips), qui gardent leur comportement natif.
 - Mouvement réduit demandé : les valeurs changent **par paliers** toutes les 2 s, sans interpolation ni transition.
 - Les gestes du widget restent utilisables pendant la démo (par exemple figer l'orientation de la Voiture pendant qu'elle tourne).
 
