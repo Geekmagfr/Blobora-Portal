@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-31 — Thèmes Origin et Horizon (Cloud 0.14.0)
+
+- Nomme Origin le rendu historique par défaut et ajoute Horizon, un rendu original avec le média et les actions en colonne. Sélection FR/EN persistante depuis Personnaliser et Paramètres, indépendante du mode clair/sombre.
+- Aucun widget recréé ni donnée modifiée lors d'une bascule ; repli sur Origin si le thème est inconnu, mode vitrine isolé. Première qualification web avant le portage Android. La version 0.13.0 est réservée à CLD-30 en revue ; noyau fonctionnel inchangé.
+
 ### CLD-29 — Maquette Launcher bilingue (Cloud 0.12.1)
 
 - Étend la préférence FR/EN aux volets, parcours d’apprentissage, messages et libellés accessibles. Les identifiants et états d’apprentissage restent indépendants de la langue.

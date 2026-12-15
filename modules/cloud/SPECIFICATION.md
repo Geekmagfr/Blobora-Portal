@@ -312,3 +312,13 @@ Demandée par Eric le 15/12/2026 : le Launcher Android lit ce que le boîtier CA
 ## CLD-29 — Langue du Launcher web
 
 La préférence locale FR/EN pilote les textes de la maquette de référence : accueil, menus, paramètres, bibliothèque, widgets, accessibilité et apprentissages. Elle ne modifie ni les données utilisateur, ni les identifiants de signal, ni les unités sélectionnées. Un nom de fichier ou un nom de véhicule fourni par l’utilisateur n’est pas traduit. Le choix reste mémorisé au rechargement. Aucune traduction de l’API ou télémétrie réelle.
+
+## CLD-31 — Apparence et thèmes du Launcher
+
+Source fonctionnelle : [LCH-29 / ADR-0020 dans Automotive](https://github.com/Geekmagfr/Blobora-Automotive/pull/117). Préserver ADR 0058 : Portal est la référence visuelle.
+
+- **Origin** (`blobora-origin`) désigne exactement la maquette historique, par défaut et de repli. **Horizon** (`blobora-horizon`) propose une composition originale : surfaces mates, navigation latérale, widget dashboard à gauche et colonne d’information/média/raccourcis à droite (pile sur écran étroit). Aucune ressource OpenLauncher n’est reprise.
+- Les deux sélecteurs (« Personnaliser » et « Paramètres » → « Apparence et thèmes ») sont synchronisés et traduits FR/EN ; le choix clair/sombre et la disposition de bureau sont distincts.
+- Le registre local `theme-engine.js` applique un identifiant autorisé au conteneur. `theme-horizon.css` modifie uniquement le rendu. Aucune duplication de widget ni de source de données ; mêmes zones, instances, paramètres, lecteurs, pack et simulateur. La bascule conserve le bureau courant et n’écrit que `blobora.launcher.interfaceTheme`. Valeur inconnue ou feuille Horizon indisponible : Origin ; la vitrine reste isolée.
+- Aucun nouveau réseau, migration, API, permission ni dépendance. Le choix reste local au navigateur ; transfert vers Android, SDK, carte/météo, profils graphiques avancés et thèmes communautaires hors lot. Les widgets Android tiers restent sur l’appareil.
+- Critères : tests unitaires (registre, repli, isolation, persistance, conservation de bureau), qualification Chrome à 800×480 et 1280×720 (catalogue commun et ajout de widget, FR/EN, palette, données synthétiques, recharge), validation du rendu et des gestes par Eric dans Auto Cloud local. Aucun essai autoradio.
