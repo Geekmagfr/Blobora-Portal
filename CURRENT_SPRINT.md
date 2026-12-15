@@ -103,3 +103,11 @@ Branche `cld-31-themes-origin-horizon` · explicitement autorisée par Eric le 1
 - [x] Origin par défaut, Horizon comme composition différente, sélecteur commun FR/EN, repli et stockage local sans toucher aux données (4 tests unitaires Node verts, syntaxe JS vérifiée).
 - [ ] Qualification Chrome 800×480/1280×720, bascule, 11 widgets, ajout, palette, persistance et vitrine ; test écrit, non qualifié localement (installation Chromium incomplète).
 - [ ] Validation visuelle locale Eric, CI verte ; aucun test matériel, SDK ni transfert Android revendiqué.
+
+## CLD-32 — Pulse, Heritage, Touring et Vision · ◐
+
+- Autorisé par Eric le 15/12/2026, pendant la revue de CLD-31 ; branche empilée sur CLD-31 pour isoler sa validation.
+- Fichiers : référence Launcher Portal, registre et styles de thèmes, tests JS et documentation Cloud, versions noyau/module.
+- [x] Quatre interfaces originales, compositions distinctes, même catalogue et mêmes bureaux ; tests unitaires du moteur : 6/6.
+- [ ] CI : vérifier les six thèmes et les instances de widgets en navigateur (800 × 480 et 1280 × 720). Test étendu ; Chrome non disponible localement.
+- [ ] Validation visuelle par Eric dans Auto Cloud (clair/sombre, lisibilité, commandes et personnalisation). Aucun report Android avant validation.

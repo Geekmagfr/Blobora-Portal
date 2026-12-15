@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.15.0",
+        "date": "2026-12-15",
+        "notes": "Ajoute Pulse, Heritage, Touring et Vision, avec styles isolés et widgets communs (CLD-32)."
+    },
+    {
         "version": "0.14.0",
         "date": "2026-12-15",
         "notes": "Ajoute les interfaces Origin et Horizon dans la maquette Launcher, avec sélection persistante et widgets communs (CLD-31)."
