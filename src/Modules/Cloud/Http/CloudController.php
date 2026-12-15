@@ -11,6 +11,7 @@ use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Modules\Cloud\Domain\GalerieWidgets;
 use Blobora\Modules\Cloud\Domain\HorlogeLauncher;
+use Blobora\Modules\Cloud\Service\GaragePacks;
 use Blobora\Modules\Cloud\Service\SimulateurEnLigne;
 
 /** Pages Cloud et API du simulateur synthétique CLD-04. */
@@ -19,6 +20,7 @@ final class CloudController
     public function __construct(
         private readonly Vues $vues,
         private readonly SimulateurEnLigne $simulateur,
+        private readonly GaragePacks $garage,
     ) {
     }
 
@@ -29,7 +31,37 @@ final class CloudController
             'pleine_page' => true,
             'galerie_widgets' => GalerieWidgets::widgets(),
             'galerie_categories' => GalerieWidgets::categories(),
+            'packs_garage' => $this->garage->lister(),
         ], $requete);
+    }
+
+    public function packs(Request $requete): Response
+    {
+        return $this->privee(Response::json(['packs' => $this->garage->lister()]));
+    }
+
+    public function televerserPack(Request $requete): Response
+    {
+        try {
+            $id = $this->garage->ajouter($requete->fichiers()['archive'] ?? []);
+        } catch (\InvalidArgumentException $e) {
+            return $this->privee(Response::json(['erreur' => $e->getMessage()], 422));
+        } catch (\Throwable) {
+            return $this->privee(Response::json(['erreur' => 'Le portail n’a pas pu ajouter ce pack.'], 500));
+        }
+
+        return $this->privee(Response::json(['id' => $id], 201));
+    }
+
+    public function archivePack(Request $requete, string $id): Response
+    {
+        $chemin = $this->garage->chemin($id);
+        if (null === $chemin) {
+            throw HttpException::introuvable();
+        }
+
+        return $this->privee(Response::fichier($chemin, 'application/zip', $id.'.zip')
+            ->avecEntete('Content-Disposition', 'inline; filename="'.$id.'.zip"'));
     }
 
     public function simulateurWeb(Request $requete): Response

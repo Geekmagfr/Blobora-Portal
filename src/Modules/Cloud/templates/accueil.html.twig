@@ -21,6 +21,7 @@
                 <li draggable="true" data-arranger-item="simulator-inspector"><span>{{ t('cloud.simulateur.diagnostic_flux') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_diagnostic') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_diagnostic') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
                 <li draggable="true" data-arranger-item="vehicle-pack"><span>{{ t('cloud.workbench.visionneuse_voiture') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_visionneuse') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_visionneuse') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
                 <li draggable="true" data-arranger-item="widget-gallery"><span>{{ t('cloud.workbench.galerie') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_galerie') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_galerie') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
+                <li draggable="true" data-arranger-item="garage"><span>{{ t('cloud.garage.titre') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_garage') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_garage') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
             </ol>
             <button type="button" class="cloud-action" data-workbench-reset>{{ t('cloud.workbench.reinitialiser') }}</button>
             <p class="cloud-workbench-arranger__status" role="status" aria-live="polite" data-workbench-arranger-status></p>
@@ -45,6 +46,41 @@
             </section>
         </section>
         {% include '@cloud/_simulateur-local.html.twig' %}
+        <section class="cloud-launcher-preview cloud-garage" aria-labelledby="cloud-garage-title" data-cloud-garage data-workbench-panel="garage">
+            <header class="cloud-panel-heading">
+                <div>
+                    <p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }}</p>
+                    <h2 id="cloud-garage-title">{{ t('cloud.garage.titre') }}</h2>
+                    <p>{{ t('cloud.garage.description') }}</p>
+                </div>
+                {% if peut('cloud.packs.gerer') %}
+                    <form class="cloud-garage__upload" action="/cloud/packs" method="post" enctype="multipart/form-data" data-cloud-garage-upload>
+                        <input type="hidden" name="_csrf" value="{{ csrf.jeton }}">
+                        <label>{{ t('cloud.garage.televerser') }}<input type="file" name="archive" accept=".zip,application/zip" required></label>
+                        <button class="cloud-action" type="submit">{{ t('cloud.garage.ajouter') }}</button>
+                    </form>
+                {% endif %}
+            </header>
+            <p class="cloud-garage__status" role="status" aria-live="polite" data-cloud-garage-status></p>
+            <div class="cloud-garage__grid">
+                {% for pack in packs_garage %}
+                    <article class="cloud-garage-pack">
+                        {% if pack.miniature %}<img src="{{ pack.miniature }}" alt="" loading="lazy">{% else %}<div class="cloud-garage-pack__placeholder" aria-hidden="true">🚘</div>{% endif %}
+                        <div class="cloud-garage-pack__body">
+                            <h3>{{ pack.marque ?: t('cloud.garage.non_renseigne') }} {{ pack.modele ?: t('cloud.garage.modele_inconnu') }}</h3>
+                            <dl>
+                                <div><dt>{{ t('cloud.garage.rendu_3d') }}</dt><dd>{{ pack.rendu3d ? t('cloud.garage.oui') : t('cloud.garage.non') }}</dd></div>
+                                <div><dt>{{ t('cloud.garage.logo') }}</dt><dd>{{ pack.logo ? t('cloud.garage.oui') : t('cloud.garage.non') }}</dd></div>
+                                <div><dt>{{ t('cloud.garage.bus') }}</dt><dd>{{ pack.bus ?: t('cloud.garage.non_renseigne') }}</dd></div>
+                            </dl>
+                            <button class="cloud-action" type="button" data-cloud-garage-load="{{ pack.id }}">{{ t('cloud.garage.charger') }}</button>
+                        </div>
+                    </article>
+                {% else %}
+                    <p>{{ t('cloud.garage.vide') }}</p>
+                {% endfor %}
+            </div>
+        </section>
         <section class="cloud-launcher-preview cloud-car-model-panel" data-workbench-panel="vehicle-pack" aria-labelledby="cloud-car-model-title">
             <header class="cloud-panel-heading">
                 <div>
@@ -116,4 +152,5 @@
 <script src="{{ ressource('/assets/js/cloud/vehicle-model-preview.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/demo-widgets.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/galerie-widgets.js') }}" defer></script>
+<script src="{{ ressource('/assets/js/cloud/garage.js') }}" defer></script>
 {% endblock %}

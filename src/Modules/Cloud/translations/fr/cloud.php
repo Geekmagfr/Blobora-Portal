@@ -17,6 +17,7 @@ return [
     ],
     'permissions' => [
         'acceder' => 'Accéder à Blobora Auto Cloud',
+        'packs_gerer' => 'Ajouter des packs de véhicules au Garage Auto Cloud',
     ],
     'accueil' => [
         'sur_titre' => 'Blobora Automotive',
@@ -75,6 +76,7 @@ return [
         'colonnes' => 'Colonnes', 'colonnes_aria' => 'Nombre de colonnes',
         'colonne_1' => '1 colonne', 'colonne_2' => '2 colonnes', 'colonne_3' => '3 colonnes',
         'ordre_panneaux' => 'Ordre des panneaux', 'launcher' => 'Launcher',
+        'monter_garage' => 'Monter le Garage', 'descendre_garage' => 'Descendre le Garage',
         'commandes_ouvrants' => 'Commandes et ouvrants', 'visionneuse_voiture' => 'Visionneuse voiture',
         'monter_launcher' => 'Monter Launcher', 'descendre_launcher' => 'Descendre Launcher',
         'monter_commandes' => 'Monter les commandes', 'descendre_commandes' => 'Descendre les commandes',
@@ -158,6 +160,21 @@ return [
             'oel' => ['nom' => 'Animation Pioneer', 'fonction' => 'Afficheur rétro jouant les clips .lkd que vous avez importés.', 'alt' => 'Afficheur Pioneer et son bouton Choisir'],
             'vumeter' => ['nom' => 'Vu-mètre stéréo', 'fonction' => 'Deux aiguilles gauche et droite qui suivent la musique en cours de lecture.', 'alt' => 'Vu-mètre à deux aiguilles qui battent la mesure'],
         ],
+    ],
+    'garage' => [
+        'titre' => 'Garage',
+        'description' => 'Packs voiture installés sur le portail, analysés depuis leur manifeste JSON.',
+        'televerser' => 'Ajouter une archive ZIP au serveur',
+        'ajouter' => 'Téléverser',
+        'charger' => 'Charger dans la visionneuse',
+        'rendu_3d' => 'Rendu 3D',
+        'logo' => 'Logo constructeur',
+        'bus' => 'Type de bus',
+        'oui' => 'Oui',
+        'non' => 'Non',
+        'non_renseigne' => 'Non renseigné',
+        'modele_inconnu' => 'Modèle inconnu',
+        'vide' => 'Aucun pack voiture n’est encore installé sur le portail.',
     ],
     'simulateur' => [
         'titre' => 'Simuler l’ordinateur de bord',

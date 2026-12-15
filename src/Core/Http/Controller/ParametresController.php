@@ -194,7 +194,7 @@ final class ParametresController extends ControleurAbstrait
             try {
                 /** @var array<string, mixed> $televersement */
                 // Origine (is_uploaded_file) toujours vérifiée, sauf en environnement de test.
-                $nouveauLogo = $this->fichiers->depuisTeleversement($televersement, $auteur, true, Environnement::Test !== $this->kernel->config()->environnement());
+                $nouveauLogo = $this->fichiers->depuisTeleversement($televersement, $auteur, 'core', true, Environnement::Test !== $this->kernel->config()->environnement());
             } catch (FichierRefuse $e) {
                 return $this->afficher($requete, 'portail', $valeurs, ['logo' => $e->cleMessage], 422, $e->parametres);
             }

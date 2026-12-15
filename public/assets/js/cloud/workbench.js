@@ -166,7 +166,7 @@
         const columnsSelect = arranger.querySelector('[data-workbench-columns]');
         const status = arranger.querySelector('[data-workbench-arranger-status]');
         const storageKey = 'blobora.cloud.workbench.layout.v1';
-        const defaults = { order: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack', 'widget-gallery'], visible: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack', 'widget-gallery'], columns: 2 };
+        const defaults = { order: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack', 'garage', 'widget-gallery'], visible: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack', 'garage', 'widget-gallery'], columns: 2 };
         const readLayout = () => {
             try {
                 const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
