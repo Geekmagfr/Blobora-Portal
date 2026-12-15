@@ -93,7 +93,7 @@
       if (!lu || typeof lu !== 'object') return vide;
       const valeurs = {};
       Object.entries(lu.valeurs && typeof lu.valeurs === 'object' ? lu.valeurs : {}).forEach(([cle, releve]) => {
-        if (Object.hasOwn(VALEURS, cle) && Object.hasOwn(ETATS, releve?.etat) && Number.isFinite(releve.valeur)) valeurs[cle] = { etat: releve.etat, valeur: releve.valeur };
+        if (Object.hasOwn(VALEURS, cle) && Object.hasOwn(ETATS, releve?.etat) && Number.isFinite(releve.valeur) && releve.valeur >= VALEURS[cle].min && releve.valeur <= VALEURS[cle].max) valeurs[cle] = { etat: releve.etat, valeur: releve.valeur };
       });
       return {
         portes: Array.isArray(lu.portes) ? Object.keys(ELEMENTS).filter(cle => lu.portes.includes(cle)) : [],

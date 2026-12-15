@@ -60,5 +60,6 @@ test('nombres saisis et stockage invalide', () => {
   assert.equal(lireNombre('-3,5'), -3.5);
   assert.equal(lireNombre('12 km'), null);
   assert.deepEqual(lireEtat('{'), { portes: [], valeurs: {}, application: null });
+  assert.deepEqual(lireEtat('{"valeurs":{"outside":{"etat":"probable","valeur":999}}}').valeurs, {}, 'hors bornes');
   assert.deepEqual(lireEtat('{"portes":["fl","x"],"valeurs":{"odo":{"etat":"faux","valeur":1}},"application":"3"}'), { portes: ['fl'], valeurs: {}, application: null });
 });
