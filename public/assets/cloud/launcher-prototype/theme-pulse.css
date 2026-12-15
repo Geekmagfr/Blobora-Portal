@@ -1,0 +1,56 @@
+/* CLD-32 — Pulse : cockpit sportif. Haut = navigation, centre = instruments,
+   bas = média. Les zones ne changent ni d'identité ni de contenu. */
+body[data-interface-theme="blobora-pulse"] {
+  --ink:#f4f8ff; --muted:#a9bad0; --line:#33465d;
+  --glass:#172338; --glass-strong:#101b2c; --accent:#ff6b54;
+  background:linear-gradient(145deg,#101726,#26344b 75%,#121b2c);
+}
+body[data-interface-theme="blobora-pulse"].theme-light {
+  --ink:#162a43; --muted:#405772; --line:#a4b1c2;
+  --glass:#e2e8ef; --glass-strong:#f8fafc; --accent:#b93829;
+  background:#c9d2dd;
+}
+[data-interface-theme="blobora-pulse"] :is(.rail,.hero,.dock-card) {
+  border-radius:8px; background:var(--glass); box-shadow:none; backdrop-filter:none;
+}
+[data-interface-theme="blobora-pulse"] .hero::before { display:none; }
+[data-interface-theme="blobora-pulse"] .system-bar { color:var(--ink); }
+[data-interface-theme="blobora-pulse"] .rail-button {
+  border-radius:6px; border-color:var(--line); background:var(--glass-strong);
+}
+[data-interface-theme="blobora-pulse"] .rail-button.active { background:var(--accent); color:var(--glass-strong); box-shadow:none; }
+[data-interface-theme="blobora-pulse"] .vehicle-widget {
+  color:var(--muted); border:1px solid var(--line); border-radius:6px;
+  background:var(--glass-strong); letter-spacing:.03em;
+}
+[data-interface-theme="blobora-pulse"] .gauge--speed:not(.is-over-limit) { --gauge-color:var(--accent); }
+[data-interface-theme="blobora-pulse"] .gauge::before { inset:7px; background:var(--glass-strong); border:1px solid var(--line); }
+[data-interface-theme="blobora-pulse"] .gauge-needle,
+[data-interface-theme="blobora-pulse"] .gauge-needle::after { background:var(--ink); }
+[data-interface-theme="blobora-pulse"] .gauge-reading { font-weight:850; letter-spacing:-.06em; }
+[data-interface-theme="blobora-pulse"] .media-cover { border-radius:7px; background:#344c69; }
+[data-interface-theme="blobora-pulse"] .dock-action { border-radius:7px; background:var(--glass-strong); border:1px solid var(--line); }
+[data-interface-theme="blobora-pulse"] :is(button,input):focus-visible { outline-color:var(--accent); }
+@media (min-width:701px) {
+  [data-interface-theme="blobora-pulse"] .shell {
+    grid-template-columns:minmax(0,1fr); grid-template-rows:58px minmax(0,1fr);
+    gap:8px; padding:10px;
+  }
+  [data-interface-theme="blobora-pulse"] .rail {
+    grid-row:1; flex-direction:row; justify-content:flex-start; padding:5px 10px; gap:8px;
+  }
+  [data-interface-theme="blobora-pulse"] .clock-mini { width:auto; padding-inline:8px; }
+  [data-interface-theme="blobora-pulse"] .rail-button { width:46px; height:46px; }
+  [data-interface-theme="blobora-pulse"] .screen { grid-row:2; grid-template-rows:minmax(0,1fr) clamp(82px,16vh,120px); gap:8px; }
+  [data-interface-theme="blobora-pulse"] .vehicle-dashboard { inset:9px 10px 38px; }
+  [data-interface-theme="blobora-pulse"] .dock { grid-template-columns:minmax(110px,.65fr) minmax(260px,1.5fr) minmax(188px,.9fr); gap:8px; }
+  [data-interface-theme="blobora-pulse"].layout-apps .vehicle-dashboard { bottom:134px; }
+  [data-interface-theme="blobora-pulse"].layout-apps .home-apps { bottom:39px; inset-inline:10px; height:87px; grid-template-columns:none; grid-auto-columns:minmax(90px,1fr); }
+  /* Le format existant « grand + quatre » devient un instrument central.
+     L’objet du grand emplacement reste celui sélectionné par l’utilisateur. */
+  [data-interface-theme="blobora-pulse"] .dashboard-page[data-zone-layout="left-large"] [data-zone="large"] { grid-column:2 / span 2; grid-row:1 / span 2; }
+  [data-interface-theme="blobora-pulse"] .dashboard-page[data-zone-layout="left-large"] [data-zone="small-1"] { grid-column:1; grid-row:1; }
+  [data-interface-theme="blobora-pulse"] .dashboard-page[data-zone-layout="left-large"] [data-zone="small-2"] { grid-column:4; grid-row:1; }
+  [data-interface-theme="blobora-pulse"] .dashboard-page[data-zone-layout="left-large"] [data-zone="small-3"] { grid-column:1; grid-row:2; }
+  [data-interface-theme="blobora-pulse"] .dashboard-page[data-zone-layout="left-large"] [data-zone="small-4"] { grid-column:4; grid-row:2; }
+}

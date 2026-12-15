@@ -317,3 +317,30 @@ La préférence locale FR/EN pilote les textes de la maquette de référence : a
 ## CLD-30 — Diagnostic Android (maquette)
 
 Le volet Diagnostic du menu Outils reproduit le diagnostic natif LCH-28 : version facultative, configuration privée, rapport/partage et résultats. Le bouton de diagnostic illustre la fin du parcours sans lancer une seule sonde. Seule la version saisie manuellement est reproduite en mémoire dans la page ; toutes les valeurs matérielles et les tests restent indisponibles. Les actions spécifiques à Android (paramètres, import privé, capture, export, partage) sont désactivées ; aucun appel réseau ni accès aux caractéristiques du navigateur n’est ajouté.
+
+## CLD-31 — Apparence et thèmes du Launcher
+
+Source fonctionnelle : [LCH-29 / ADR-0020 dans Automotive](https://github.com/Geekmagfr/Blobora-Automotive/pull/117). Préserver ADR 0058 : Portal est la référence visuelle.
+
+- **Origin** (`blobora-origin`) désigne exactement la maquette historique, par défaut et de repli. **Horizon** (`blobora-horizon`) propose une composition originale : surfaces mates, navigation latérale, widget dashboard à gauche et colonne d’information/média/raccourcis à droite (pile sur écran étroit). Aucune ressource OpenLauncher n’est reprise.
+- Les deux sélecteurs (« Personnaliser » et « Paramètres » → « Apparence et thèmes ») sont synchronisés et traduits FR/EN ; le choix clair/sombre et la disposition de bureau sont distincts.
+- Le registre local `theme-engine.js` applique un identifiant autorisé au conteneur. `theme-horizon.css` modifie uniquement le rendu. Aucune duplication de widget ni de source de données ; mêmes zones, instances, paramètres, lecteurs, pack et simulateur. La bascule conserve le bureau courant et n’écrit que `blobora.launcher.interfaceTheme`. Valeur inconnue ou feuille Horizon indisponible : Origin ; la vitrine reste isolée.
+- Aucun nouveau réseau, migration, API, permission ni dépendance. Le choix reste local au navigateur ; transfert vers Android, SDK, carte/météo, profils graphiques avancés et thèmes communautaires hors lot. Les widgets Android tiers restent sur l’appareil.
+- Critères : tests unitaires (registre, repli, isolation, persistance, conservation de bureau), qualification Chrome à 800×480 et 1280×720 (catalogue commun et ajout de widget, FR/EN, palette, données synthétiques, recharge), validation du rendu et des gestes par Eric dans Auto Cloud local. Aucun essai autoradio.
+
+## CLD-32 — Pulse, Heritage, Touring et Vision
+
+Quatre alternatives supplémentaires prolongent le registre CLD-31, sans modifier Origin ni Horizon. Les identifiants sont stables, sans accent ; les noms sont communs aux langues (Heritage correspond au thème Héritage).
+
+| Identifiant | Intention | Composition paysage (à partir de 701 px) |
+| --- | --- | --- |
+| `blobora-pulse` | Cockpit sportif, anthracite et corail | Navigation supérieure, instruments au centre, média et raccourcis en bas. |
+| `blobora-heritage` | Instrumentation analogique, brun et ambre | Navigation à droite, média et heure au-dessus du tableau de bord. |
+| `blobora-touring` | Voyage, bleu et surfaces lisibles | Média, heure et actions à gauche, tableau de bord à droite, navigation en pied. |
+| `blobora-vision` | Vue technologique, indigo et violet | Navigation à gauche, zone principale centrée, widgets latéraux et média en bas. |
+
+- Choisir une interface change exclusivement le rendu. Le grand emplacement des dispositions « grand + quatre » peut être centré par Pulse/Vision sans changer son contenu ; le choix des widgets appartient à l’utilisateur. Les autres dispositions et les bureaux restent sélectionnables.
+- Deux modes lumineux indépendants, styles locaux sans bibliothèques ni assets externes ; les règles sont limitées à l’identifiant du thème. Sur écran étroit, le mode responsive commun reste disponible.
+- Toute valeur inconnue ou feuille de style individuelle indisponible entraîne le repli Origin ; une feuille absente ne désactive pas les autres thèmes. La vitrine reste Origin.
+- Pas de carte, de météo ou de données véhicule fictives introduites par un thème. Vision utilise le widget voiture déjà disponible et le pack véhicule de l’utilisateur, lorsqu’il existe.
+- Qualification : tests du registre, navigateur 800 × 480 et 1280 × 720, mêmes instances de widgets et lecteur, instantané de simulation, bascule clair/sombre, bureau et réglages persistants, ajout via le sélecteur commun. Revue visuelle locale avant synchronisation Automotive/Android.

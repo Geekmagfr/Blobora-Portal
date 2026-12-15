@@ -40,3 +40,11 @@ La préférence locale FR/EN de la maquette est appliquée aux libellés, messag
 ## CLD-30 — Diagnostic simulé
 
 Le menu Outils / Diagnostic affiche une maquette du diagnostic natif Automotive LCH-28, avec la même hiérarchie, palette et contrôles arrondis. Aucun rapport réel n’est produit ; la version saisie est éphémère.
+
+## CLD-31 — Interfaces Origin et Horizon
+
+La référence unique Portal devient multi-thèmes. Origin ne reçoit aucune règle de style Horizon ; les mêmes éléments du DOM et le même catalogue sont utilisés dans les deux interfaces. `theme-engine.js` et `theme-horizon.css` sont des ressources locales à reporter depuis Portal vers Automotive après validation (voir [LCH-29](https://github.com/Geekmagfr/Blobora-Automotive/pull/117)). Ne pas recopier le JS dans le WebView Android script-free. Le mode vitrine CLD-25 ne lit ni n’écrit le choix de thème. La mise en page Horizon est volontairement distincte d'OpenLauncher ; seul le principe d'organisation est une inspiration.
+
+## CLD-32 — Quatre variantes supplémentaires
+
+Les feuilles `theme-pulse.css`, `theme-heritage.css`, `theme-touring.css` et `theme-vision.css` sont isolées par `data-interface-theme`. Les thèmes modifient la composition du même DOM, jamais le catalogue, les zones logiques, les données de simulation ou les événements. Le moteur vérifie la disponibilité de chaque feuille. Origin reste le rendu de référence pour la vitrine et le repli. La revue web porte sur six interfaces, deux résolutions paysage et les deux modes lumineux. Aucun report Android avant validation explicite.

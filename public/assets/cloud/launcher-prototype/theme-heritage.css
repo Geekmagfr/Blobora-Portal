@@ -1,0 +1,51 @@
+/* CLD-32 — Heritage : instrumentation analogique originale, acier et ambre.
+   Le dock précède le tableau de bord, les commandes restent côte droit. */
+body[data-interface-theme="blobora-heritage"] {
+  --ink:#fff5dd; --muted:#d0c0a3; --line:#746047;
+  --glass:#332a23; --glass-strong:#201e1c; --accent:#ffce80;
+  background:linear-gradient(130deg,#30261f,#171715 65%);
+}
+body[data-interface-theme="blobora-heritage"].theme-light {
+  --ink:#382b20; --muted:#655040; --line:#9d896b;
+  --glass:#ebdfc9; --glass-strong:#fffaf0; --accent:#89521a;
+  background:#c7bba3;
+}
+[data-interface-theme="blobora-heritage"] :is(.rail,.hero,.dock-card) {
+  background:var(--glass); border:1px solid var(--line); border-radius:16px;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 14%), 0 3px 8px rgb(0 0 0 / 12%); backdrop-filter:none;
+}
+[data-interface-theme="blobora-heritage"] .hero::before { display:none; }
+[data-interface-theme="blobora-heritage"] .system-bar { color:var(--ink); }
+[data-interface-theme="blobora-heritage"] .rail-button { border-radius:50%; border-color:var(--line); background:var(--glass-strong); }
+[data-interface-theme="blobora-heritage"] .rail-button.active { color:var(--glass-strong); background:var(--accent); box-shadow:none; }
+[data-interface-theme="blobora-heritage"] .vehicle-widget {
+  color:var(--muted); background:var(--glass-strong); border:1px solid var(--line);
+  border-radius:16px; font-family:Georgia,serif; text-transform:none; letter-spacing:0;
+}
+[data-interface-theme="blobora-heritage"] .gauge {
+  border:3px double var(--line);
+  background:repeating-conic-gradient(from 225deg,var(--muted) 0deg 1deg,transparent 1deg 13.5deg),
+    conic-gradient(from 225deg,var(--gauge-color) 0 72%,var(--line) 72% 75%,transparent 75% 100%);
+}
+[data-interface-theme="blobora-heritage"] .gauge::before { inset:10px; background:var(--glass-strong); border:1px solid var(--line); }
+[data-interface-theme="blobora-heritage"] .gauge--speed:not(.is-over-limit) { --gauge-color:var(--accent); }
+[data-interface-theme="blobora-heritage"] .gauge-needle,
+[data-interface-theme="blobora-heritage"] .gauge-needle::after { background:var(--accent); }
+[data-interface-theme="blobora-heritage"] .gauge-reading,
+[data-interface-theme="blobora-heritage"] .time-card { font-family:Georgia,serif; letter-spacing:-.025em; }
+[data-interface-theme="blobora-heritage"] .media-cover { background:#795338; border-radius:50%; }
+[data-interface-theme="blobora-heritage"] .dock-action { border-radius:50%; background:var(--glass-strong); border:1px solid var(--line); }
+[data-interface-theme="blobora-heritage"] :is(button,input):focus-visible { outline-color:var(--accent); }
+@media (min-width:701px) {
+  [data-interface-theme="blobora-heritage"] .shell {
+    grid-template-columns:minmax(0,1fr) clamp(64px,7vw,84px); gap:10px; padding:10px;
+  }
+  [data-interface-theme="blobora-heritage"] .rail { grid-column:2; grid-row:1; }
+  [data-interface-theme="blobora-heritage"] .screen { grid-column:1; grid-row:1; grid-template-rows:clamp(86px,17vh,116px) minmax(0,1fr); gap:10px; }
+  [data-interface-theme="blobora-heritage"] .dock { grid-row:1; grid-template-columns:minmax(110px,.7fr) minmax(225px,1.5fr) minmax(182px,.9fr); gap:7px; }
+  [data-interface-theme="blobora-heritage"] .hero { grid-row:2; }
+  [data-interface-theme="blobora-heritage"] .vehicle-dashboard { inset:10px 10px 40px; }
+  [data-interface-theme="blobora-heritage"] .tools-menu { bottom:auto; top:calc(100% + 10px); }
+  [data-interface-theme="blobora-heritage"].layout-apps .vehicle-dashboard { bottom:134px; }
+  [data-interface-theme="blobora-heritage"].layout-apps .home-apps { bottom:39px; inset-inline:10px; height:87px; grid-template-columns:none; grid-auto-columns:minmax(90px,1fr); }
+}

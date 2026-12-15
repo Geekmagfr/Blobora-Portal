@@ -82,18 +82,6 @@ Branche `cld-14-auto-cloud-workbench` · autorisé par Eric le 12/12/2026 · dé
 - [ ] Contrôle visuel local et contrôles automatisés pertinents sont passés ; résultat documenté dans la PR.
 
 
-## CLD-29 — Maquette Launcher bilingue · ◐
-
-Branche `cld-29-launcher-bilingue` · autorisée par Eric le 15/12/2026. Dépend de CLD-28.
-
-**Fichiers** : maquette Launcher, apprentissage, widgets Pioneer et Voiture, tests JS et documentation Cloud.
-
-**Fini quand**
-- [ ] FR/EN s’applique aux menus, états, messages, boutons, attributs accessibles et aux trois apprentissages ; retour FR et langue persistée au rechargement.
-- [ ] Les identifiants de champ et le stockage restent inchangés ; aucune donnée réelle.
-- [ ] Tests Node et qualification Chrome à 800×480 verts ; aucune validation matérielle revendiquée.
-
-
 ## CLD-30 — Volet diagnostic Android simulé · ◐
 
 Branche `cld-30-diagnostic-maquette` · autorisée par Eric le 15/12/2026. Dépend de CLD-29 et LCH-28.
@@ -102,3 +90,22 @@ Branche `cld-30-diagnostic-maquette` · autorisée par Eric le 15/12/2026. Dépe
 - [ ] Le volet Diagnostic présente la structure et les styles de LCH-28, en FR/EN et clair/sombre.
 - [ ] Saisie de version et bouton de démonstration utilisables ; toutes les caractéristiques restent inconnues, aucune collecte ni action réelle.
 - [ ] Qualification Chrome 800×480 verte ; aucune validation matérielle.
+
+## CLD-31 — Thèmes Origin et Horizon dans la référence Launcher · ◐
+
+Branche `cld-31-themes-origin-horizon` · explicitement autorisée par Eric le 15/12/2026 après la spécification [LCH-29](https://github.com/Geekmagfr/Blobora-Automotive/pull/117). Dépend de CLD-23, CLD-29. Ne touche pas au diagnostic CLD-30 en revue.
+
+**Fichiers** : prototype `index.html`, `theme-engine.js`, `theme-horizon.css`, tests Node/Chrome, docs Cloud, aide, version et changelog.
+
+**Fini quand**
+- [x] Origin par défaut, Horizon comme composition différente, sélecteur commun FR/EN, repli et stockage local sans toucher aux données (4 tests unitaires Node verts, syntaxe JS vérifiée).
+- [ ] Qualification Chrome 800×480/1280×720, bascule, 11 widgets, ajout, palette, persistance et vitrine ; test écrit, non qualifié localement (installation Chromium incomplète).
+- [ ] Validation visuelle locale Eric, CI verte ; aucun test matériel, SDK ni transfert Android revendiqué.
+
+## CLD-32 — Pulse, Heritage, Touring et Vision · ◐
+
+- Autorisé par Eric le 15/12/2026, pendant la revue de CLD-31 ; branche empilée sur CLD-31 pour isoler sa validation.
+- Fichiers : référence Launcher Portal, registre et styles de thèmes, tests JS et documentation Cloud, versions noyau/module.
+- [x] Quatre interfaces originales, compositions distinctes, même catalogue et mêmes bureaux ; tests unitaires du moteur : 6/6.
+- [ ] CI : vérifier les six thèmes et les instances de widgets en navigateur (800 × 480 et 1280 × 720). Test étendu ; Chrome non disponible localement.
+- [ ] Validation visuelle par Eric dans Auto Cloud (clair/sombre, lisibilité, commandes et personnalisation). Aucun report Android avant validation.

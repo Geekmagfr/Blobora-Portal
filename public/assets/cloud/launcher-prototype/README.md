@@ -14,3 +14,11 @@ Les Paramètres Cloud sont un point d’entrée pour les éléments synchronisab
 
 
 CLD-29 : les textes FR/EN suivent la préférence du Launcher. La qualification `tests/js/cloud/launcher-language.test.mjs` utilise Chrome et Node 22, sans dépendance npm ; aucun autoradio réel n’est sollicité.
+
+### CLD-31 — Thèmes de présentation
+
+Outils → Personnaliser (ou Paramètres) → Apparence et thèmes : Blobora Origin (défaut) ou Blobora Horizon. La bascule ne recrée pas les widgets et conserve leurs positions, le bureau courant, le média et les données de simulation. Le choix est enregistré dans le navigateur indépendamment du mode clair/sombre ; identifiant inconnu ou style indisponible → Origin. La vitrine est indépendante. Test ciblé : `node --test tests/js/cloud/theme-engine.test.mjs tests/js/cloud/launcher-themes.test.mjs` (Chrome installé, `CHROME_BIN` configurable). La qualification visuelle par Eric se fait dans Auto Cloud, pas dans Android.
+
+### CLD-32 — Interfaces supplémentaires
+
+Le même sélecteur propose Pulse (cockpit sportif), Heritage (rétro analogique), Touring (voyage, dock à gauche) et Vision (panneaux techniques et emplacement central). Identifiants stables `blobora-pulse`, `blobora-heritage`, `blobora-touring`, `blobora-vision`. Chaque feuille est locale et isolée. Aucun thème ne réserve un widget à son usage ni ne préconfigure le bureau. Vérifier les six rendus dans Auto Cloud en clair/sombre et aux formats 800 × 480 / 1280 × 720. La CI navigateur utilise le test CLD-31 étendu ; la revue visuelle reste manuelle.

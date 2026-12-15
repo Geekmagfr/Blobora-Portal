@@ -1,0 +1,47 @@
+/* CLD-32 — Vision : panneaux techniques, widget principal large au centre.
+   Le modèle voiture existant garde ses inputs, orientations et gestes. */
+body[data-interface-theme="blobora-vision"] {
+  --ink:#eff7ff; --muted:#aec1d6; --line:#324664;
+  --glass:#18253d; --glass-strong:#101b2f; --accent:#b8a4ff;
+  background:radial-gradient(ellipse at 50% 35%,#26354f,#101728 70%);
+}
+body[data-interface-theme="blobora-vision"].theme-light {
+  --ink:#1d2c49; --muted:#4b5c78; --line:#a0a9c2;
+  --glass:#e0e5f3; --glass-strong:#f8faff; --accent:#5d469c;
+  background:#cbd6e8;
+}
+[data-interface-theme="blobora-vision"] :is(.rail,.hero,.dock-card) {
+  background:var(--glass); border-radius:18px; box-shadow:none; backdrop-filter:none;
+}
+[data-interface-theme="blobora-vision"] .hero::before { display:none; }
+[data-interface-theme="blobora-vision"] .system-bar { color:var(--ink); }
+[data-interface-theme="blobora-vision"] .rail-button { border-radius:12px; background:var(--glass-strong); border:1px solid var(--line); }
+[data-interface-theme="blobora-vision"] .rail-button.active { background:var(--accent); color:var(--glass-strong); box-shadow:none; }
+[data-interface-theme="blobora-vision"] .vehicle-widget {
+  border-radius:14px; border:1px solid var(--line); background:var(--glass-strong);
+  color:var(--muted); text-transform:none; letter-spacing:0;
+}
+[data-interface-theme="blobora-vision"] .vehicle-widget--car { border-color:var(--accent); }
+[data-interface-theme="blobora-vision"] .gauge--speed:not(.is-over-limit) { --gauge-color:var(--accent); }
+[data-interface-theme="blobora-vision"] .gauge-needle,
+[data-interface-theme="blobora-vision"] .gauge-needle::after { background:var(--ink); }
+[data-interface-theme="blobora-vision"] .media-cover { background:#584b8e; border-radius:11px; }
+[data-interface-theme="blobora-vision"] .dock-action { background:var(--glass-strong); border:1px solid var(--line); border-radius:12px; }
+[data-interface-theme="blobora-vision"] :is(button,input):focus-visible { outline-color:var(--accent); }
+@media (min-width:701px) {
+  [data-interface-theme="blobora-vision"] .shell { grid-template-columns:clamp(62px,7vw,84px) minmax(0,1fr); gap:9px; padding:10px; }
+  [data-interface-theme="blobora-vision"] .screen { grid-template-rows:minmax(0,1fr) clamp(86px,16vh,114px); gap:9px; }
+  [data-interface-theme="blobora-vision"] .dock { grid-template-columns:minmax(105px,.7fr) minmax(225px,1.5fr) minmax(182px,.9fr); gap:7px; }
+  [data-interface-theme="blobora-vision"] .vehicle-dashboard { inset:10px 10px 40px; }
+  [data-interface-theme="blobora-vision"] .dashboard-page { gap:8px; }
+  /* Trois panneaux : les widgets du côté droit restent accessibles avec
+     leur identité ; le grand emplacement au milieu peut accueillir la Voiture. */
+  [data-interface-theme="blobora-vision"] .dashboard-page[data-zone-layout="left-large"] { grid-template-columns:1fr 1.4fr 1.4fr 1fr; }
+  [data-interface-theme="blobora-vision"] .dashboard-page[data-zone-layout="left-large"] [data-zone="large"] { grid-column:2 / span 2; grid-row:1 / span 2; }
+  [data-interface-theme="blobora-vision"] .dashboard-page[data-zone-layout="left-large"] [data-zone="small-1"] { grid-column:1; grid-row:1; }
+  [data-interface-theme="blobora-vision"] .dashboard-page[data-zone-layout="left-large"] [data-zone="small-2"] { grid-column:4; grid-row:1; }
+  [data-interface-theme="blobora-vision"] .dashboard-page[data-zone-layout="left-large"] [data-zone="small-3"] { grid-column:1; grid-row:2; }
+  [data-interface-theme="blobora-vision"] .dashboard-page[data-zone-layout="left-large"] [data-zone="small-4"] { grid-column:4; grid-row:2; }
+  [data-interface-theme="blobora-vision"].layout-apps .vehicle-dashboard { bottom:134px; }
+  [data-interface-theme="blobora-vision"].layout-apps .home-apps { bottom:39px; inset-inline:10px; height:87px; grid-template-columns:none; grid-auto-columns:minmax(90px,1fr); }
+}

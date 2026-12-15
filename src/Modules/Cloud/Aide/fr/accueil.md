@@ -36,6 +36,10 @@ Dans la maquette du Launcher, ouvrez **Véhicule** ou **Paramètres**, puis touc
 
 C’est une **démonstration** : la page ne lit aucun autoradio ni aucune voiture. Vos essais restent dans ce navigateur et ne sont pas transmis à l’autoradio, où l’apprentissage se refait dans la voiture.
 
+### Choisir une interface
+
+Dans **Interface de l’autoradio**, ouvrez le menu **Outils** (clé à molette), puis **Personnaliser** ou **Paramètres**. Dans **Apparence et thèmes**, sélectionnez **Blobora Origin** (interface par défaut), **Blobora Horizon** (dock à droite), **Blobora Pulse** (cockpit sportif), **Blobora Heritage** (instruments analogiques), **Blobora Touring** (voyage, dock à gauche) ou **Blobora Vision** (panneaux technologiques). Fermez le volet pour comparer le rendu ; vos bureaux et widgets restent en place, ainsi que les valeurs du simulateur et le lecteur audio. Vous pouvez revenir à Origin sans réinitialiser vos réglages. Le choix est conservé dans ce navigateur et reste distinct du mode clair/sombre. Il ne se synchronise pas encore avec l’autoradio Android.
+
 ### Heure, musique et widgets de l’autoradio
 
 Pour ajouter un widget, faites un appui long sur une zone vide du tableau de bord. La fenêtre **Choisir un widget** s’ouvre en grand. Les boutons en haut filtrent la liste par catégorie (**Données véhicule**, **Identité**, **Audio**…) et indiquent combien de widgets chacune contient ; la fenêtre rouvre sur la dernière catégorie choisie. Touchez une tuile pour placer le widget ; la mention **Déjà sur ce bureau** signale un widget déjà présent sur le bureau affiché. La catégorie **Android** concerne les widgets des applications installées sur l’autoradio : ils ne s’affichent que sur l’appareil, pas dans le portail.

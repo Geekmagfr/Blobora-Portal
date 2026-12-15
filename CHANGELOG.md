@@ -4,9 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CLD-30 — Diagnostic Android simulé (Cloud 0.13.0)
+### CLD-30 — Diagnostic Android simulé (Cloud 0.16.0)
 
 - Le menu Outils / Diagnostic ouvre la maquette du diagnostic natif LCH-28, avec saisie facultative, sections, choix clair/sombre et FR/EN. Aucune mesure, sonde, collecte, import privé ni partage réel. Noyau inchangé.
+
+### CLD-32 — Quatre thèmes alternatifs (Cloud 0.15.0)
+
+- Ajoute Pulse, Heritage, Touring et Vision au registre de présentation du Launcher et aux deux sélecteurs existants ; compositions et palettes originales, clair/sombre indépendant.
+- Conservation de tous les widgets, bureaux, paramètres et données ; repli Origin par thème indisponible, tests du moteur et test navigateur étendu. Aucun changement de contrat serveur ni migration. Qualification web avant report Android.
+
+### CLD-31 — Thèmes Origin et Horizon (Cloud 0.14.0)
+
+- Nomme Origin le rendu historique par défaut et ajoute Horizon, un rendu original avec le média et les actions en colonne. Sélection FR/EN persistante depuis Personnaliser et Paramètres, indépendante du mode clair/sombre.
+- Aucun widget recréé ni donnée modifiée lors d'une bascule ; repli sur Origin si le thème est inconnu, mode vitrine isolé. Première qualification web avant le portage Android. La version 0.13.0 avait été réservée à CLD-30, reportée en 0.16.0 après intégration des thèmes ; noyau fonctionnel inchangé.
 
 ### CLD-29 — Maquette Launcher bilingue (Cloud 0.12.1)
 
