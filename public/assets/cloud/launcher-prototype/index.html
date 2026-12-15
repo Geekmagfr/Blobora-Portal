@@ -31,6 +31,7 @@
   </script>
   <link rel="stylesheet" href="pioneer-oel.css">
   <link rel="stylesheet" href="stereo-vu-meter.css">
+  <link rel="stylesheet" href="ecran-demarrage.css">
   <style>
     :root {
       color-scheme: dark;
@@ -316,6 +317,12 @@
   <script src="/assets/js/cloud/vehicle-model.js" defer></script>
 </head>
 <body class="{{theme}} {{layout-class}}" data-layout="showcase">
+  <!-- CLD-27 (ajout Portal) : aperçu de l'écran de démarrage, avant tout le reste pour éviter un flash de l'accueil. -->
+  <div class="ecran-demarrage" data-ecran-demarrage hidden>
+    <img class="ecran-demarrage__logo" data-demarrage-logo alt="">
+    <div class="ecran-demarrage__textes" role="status"><span class="ecran-demarrage__etape" data-demarrage-etape></span><span class="ecran-demarrage__detail" data-demarrage-detail></span></div>
+  </div>
+  <script src="ecran-demarrage.js"></script>
   <div class="system-bar" aria-label="État système simulé"><time data-server-clock>--:--</time><span>◉ Wi-Fi</span><span>▰ 82 %</span></div>
   <div class="shell">
     <nav class="rail" aria-label="Navigation Launcher">

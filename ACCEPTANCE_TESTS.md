@@ -812,6 +812,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-22.5 | Dans toutes les dispositions du Launcher (1024×600, 1280×720, 1920×720), aucune vue n’est tronquée ; seule l’antenne peut l’être ; dézoom limité au nécessaire | LOCAL |
 | CLD-22.6 | Article d’aide, spécification, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.7.0) mis à jour | DOC |
 
+## CLD-27 — Écran de démarrage simulé dans la maquette
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-27.1 | Au chargement de la maquette, l’écran de démarrage s’affiche environ 3 secondes puis laisse place à l’accueil ; toucher ou Échap le ferme aussitôt | LOCAL |
+| CLD-27.2 | Logo de marque choisi affiché en priorité, sinon logo du pack, sinon logo Blobora ; image illisible remplacée par le logo Blobora | LOCAL |
+| CLD-27.3 | Étapes ordonnées, durée minimale, limite de 10 s, lecture du logo et du véhicule dans le ZIP, archive invalide refusée (`node --test tests/js`) | AUTO |
+| CLD-27.4 | Écran absent du mode vitrine de la galerie des widgets | LOCAL |
+| CLD-27.5 | Aide, spécification, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.11.0) à jour ; `composer test`, `composer analyse` et `aide:verifier` passés | AUTO, DOC |
+
 ## CLD-25 — Galerie des widgets en mode démo
 
 | # | Critère | Vérif. |

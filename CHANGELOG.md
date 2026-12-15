@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-27 — Écran de démarrage simulé dans la maquette (Cloud 0.11.0)
+
+- Au chargement, la maquette du Launcher affiche pendant environ 3 secondes un aperçu de l'écran de démarrage de l'application Android : logo, étape en cours, puis une ligne qui indique le logo retenu et le véhicule du pack. Un toucher, un clic, Échap, Entrée ou Espace le ferme ; il disparaît au plus tard après 10 secondes.
+- Logo affiché : logo de marque choisi dans le Launcher, sinon logo contenu dans le pack voiture du navigateur, sinon logo Blobora. Une image illisible est remplacée par le logo Blobora.
+- La durée des étapes est simulée ; rien n'est enregistré ni envoyé. Absent de la galerie des widgets. Noyau inchangé.
+
 ### CLD-25 — Galerie des widgets en mode démo (Cloud 0.10.0)
 
 - Nouveau panneau **Galerie des widgets** sur le poste de travail Auto Cloud, rangé par l'organiseur. Une carte par widget, filtrable par catégorie : vignette WebP animée (image fixe en mouvement réduit, pause globale mémorisée), nom, fonction et gestes avec leurs équivalents clavier.

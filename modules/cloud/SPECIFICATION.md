@@ -283,3 +283,15 @@ Aucune route serveur ni écriture : pages et ressources statiques existantes. `p
 ### Hors périmètre
 
 Store et téléchargement de widgets (ID-50), bibliothèque serveur de ressources (ID-51), nouveaux widgets, report du mode vitrine dans le Launcher Android (tâche LCH éventuelle, ADR 0058).
+
+## CLD-27 — Écran de démarrage simulé dans la maquette
+
+Demandée par Eric le 15/12/2026 : au chargement de la page, simuler l’écran de chargement, uniquement pour visualiser ce qu’il charge (par exemple le logo du constructeur choisi).
+
+- **Où** : chaque chargement de la maquette (`index.html`), donc sur la Vue d’ensemble, l’Interface de l’autoradio et le Mode Autoradio d’une session. Absent du mode vitrine (`?vitrine=`).
+- **Apparence** : celle de l’écran natif Android (LCH-19) : fond uni du thème, logo agrandi au maximum sans déformation, étape en cours. Une seconde ligne, propre à la maquette, nomme le logo retenu et le véhicule du pack.
+- **Logo**, dans l’ordre : logo de marque choisi (`blobora.launcher.brandLogo`) ; fichier `logo`, `manufacturer-logo` ou `brand-logo` (PNG, WebP, JPEG, SVG, 4 Mio au plus) du pack voiture actif, même règle de nom que le Garage ; logo Blobora clair ou sombre. Image illisible : logo Blobora.
+- **Étapes** : Démarrage, Préparation de l’affichage, Chargement de l’accueil, Accueil chargé. Durées simulées, 3 secondes au total ; l’écran attend la fin réelle du chargement, sans dépasser 10 secondes.
+- **Sortie anticipée** : toucher, clic, Échap, Entrée ou Espace. Le geste n’agit pas sur l’accueil placé derrière. Sans fondu si le mouvement réduit est demandé.
+- **Données** : lecture seule du stockage du navigateur ; du ZIP, seuls le répertoire, les fiches JSON et le logo sont lus. Aucune requête supplémentaire hors fichiers statiques, aucune écriture, aucune route.
+- **Langue** : celle du Launcher (français ou anglais).
