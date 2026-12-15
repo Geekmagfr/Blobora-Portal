@@ -722,7 +722,7 @@
       document.querySelectorAll('[data-i18n]').forEach(node => { const translation = dictionary[node.dataset.i18n]; if (translation) node.textContent = translation; });
       localiseAttributs(document, dictionary);
       renderClockDate(); renderPackStatus(); setLogoStatus(logoStatusKey);
-      window.BloboraApprentissage?.relabel();
+      window.BloboraApprentissage?.relabel?.(); // La vitrine ne monte pas les parcours d’apprentissage.
       window.BloboraPioneerOel?.relabel?.();
       document.querySelectorAll('blobora-vehicle-model').forEach(model => model.relabel?.());
       document.querySelectorAll('[data-speed-unit]').forEach(unit => { unit.textContent = preferences.unitSystem === 'imperial' ? 'mph' : 'km/h'; });
