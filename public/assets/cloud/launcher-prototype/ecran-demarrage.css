@@ -1,0 +1,13 @@
+/* CLD-27 (ajout Portal) : aperçu de l'écran de démarrage du Launcher Android (LCH-19).
+   Mêmes fonds, mêmes proportions : logo de 12 à 88 % en largeur et de 10 à 76 % en hauteur, étape à 88 %. */
+.ecran-demarrage { position: fixed; z-index: 1000; inset: 0; margin: 0; padding: 0; border: 0; background: #10243a; color: #dceaf0; cursor: pointer; opacity: 1; transition: opacity .25s ease-out; font-family: inherit; text-align: center; }
+.ecran-demarrage[hidden] { display: none; }
+.ecran-demarrage.est-clair { background: #dceaf0; color: #17324a; }
+.ecran-demarrage.est-termine { opacity: 0; pointer-events: none; }
+.ecran-demarrage:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+.ecran-demarrage__logo { position: absolute; left: 12%; top: 10%; width: 76%; height: 66%; object-fit: contain; }
+.ecran-demarrage__logo:not([src]) { visibility: hidden; }
+.ecran-demarrage__textes { position: absolute; left: 5%; right: 5%; top: 82%; }
+.ecran-demarrage__etape { display: block; font-size: 18px; line-height: 1.35; }
+.ecran-demarrage__detail { display: block; min-height: 1.35em; margin-top: 4px; overflow: hidden; font-size: 13px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .ecran-demarrage { transition: none; } }

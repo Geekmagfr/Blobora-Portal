@@ -20,6 +20,12 @@ La voiture s’oriente d’elle-même selon la vitesse du simulateur : au-delà 
 
 Dans un widget Voiture nettement plus large que haut (widget unique en plein écran, grand rectangle), la voiture qui se met à rouler se range contre le bord gauche en tournant vers l’arrière, et le compteur de vitesse apparaît en fondu dans la partie droite libérée. Dès que vous la faites tourner à la main, qu’elle s’arrête, que vous la figez ou qu’un ouvrant s’ouvre, le compteur s’efface et la voiture revient au centre ; en roulant, elle se range de nouveau 5 secondes après que vous l’avez lâchée. Dans un emplacement plus carré, le widget garde le comportement habituel. Quel que soit l’emplacement, la voiture est cadrée pour rester entière.
 
+### Écran de démarrage de l’autoradio
+
+À chaque chargement de la page, la maquette montre pendant environ 3 secondes l’écran que l’autoradio affiche à son démarrage. C’est une **simulation** : elle sert à voir le rendu du logo et les étapes, pas à mesurer un temps de chargement.
+
+Le logo affiché est, dans l’ordre : le **logo de marque** que vous avez choisi dans le Launcher, sinon le logo contenu dans votre pack voiture, sinon le logo Blobora. La ligne du bas indique lequel est utilisé et le véhicule du pack. Pour voir un autre logo, choisissez-le avec le widget **Logo de marque** ou dans les options du Launcher, puis rechargez la page. Touchez l’écran, ou appuyez sur Échap, pour passer directement à l’accueil.
+
 ### Heure, musique et widgets de l’autoradio
 
 Pour ajouter un widget, faites un appui long sur une zone vide du tableau de bord. La fenêtre **Choisir un widget** s’ouvre en grand. Les boutons en haut filtrent la liste par catégorie (**Données véhicule**, **Identité**, **Audio**…) et indiquent combien de widgets chacune contient ; la fenêtre rouvre sur la dernière catégorie choisie. Touchez une tuile pour placer le widget ; la mention **Déjà sur ce bureau** signale un widget déjà présent sur le bureau affiché. La catégorie **Android** concerne les widgets des applications installées sur l’autoradio : ils ne s’affichent que sur l’appareil, pas dans le portail.
