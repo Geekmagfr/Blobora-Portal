@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="pioneer-oel.css">
   <link rel="stylesheet" href="stereo-vu-meter.css">
   <link rel="stylesheet" href="ecran-demarrage.css">
+  <link rel="stylesheet" href="apprentissage.css">
   <style>
     :root {
       color-scheme: dark;
@@ -383,6 +384,7 @@
 
   <aside class="drawer" id="vehicle" role="dialog" aria-modal="true" aria-labelledby="vehicle-title" hidden>
     <div class="drawer-head"><h2 id="vehicle-title">Véhicule sélectionné</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <div class="setting"><label>Données de l’autoradio</label><button class="choice" type="button" data-open="learning">Portes et ordinateur de bord</button></div>
     <p class="drawer-intro">Importez un pack voiture depuis ce Launcher. Le fichier reste sur cet appareil et peut être choisi sur une clé USB.</p>
     <div class="setting"><label for="launcher-car-pack">Importer un pack voiture (.zip)</label><input id="launcher-car-pack" type="file" accept=".zip,application/zip" data-launcher-vehicle-pack><p class="drawer-intro" role="status" aria-live="polite" data-launcher-car-pack-status>Aucun pack voiture chargé.</p><blobora-vehicle-model data-launcher-pack-validator hidden></blobora-vehicle-model></div>
     <div class="setting"><label for="brand-file">Choisir le logo de marque</label><input id="brand-file" type="file" accept="image/*"><p class="drawer-intro" id="brand-state">Aucun logo sélectionné.</p><button class="choice" type="button" data-clear-brand>Retirer le logo</button></div>
@@ -399,6 +401,11 @@
     <div class="setting"><label for="launcher-language" data-i18n="language">Langue</label><select id="launcher-language" data-launcher-language><option value="fr" data-i18n="french">Français</option><option value="en" data-i18n="english">English</option></select></div>
 
     <div class="setting"><label>Thème</label><div class="choices"><button class="choice" data-theme-choice="dark" aria-pressed="true">Sombre</button><button class="choice" data-theme-choice="light" aria-pressed="false">Clair</button></div></div>
+    <div class="setting"><label>Véhicule</label><button class="choice" type="button" data-open="learning">Portes et ordinateur de bord</button></div>
+  </aside>
+  <aside class="drawer apprentissage" id="learning" role="dialog" aria-modal="true" aria-labelledby="learning-title" hidden data-apprentissage>
+    <div class="drawer-head"><h2 id="learning-title">Portes et ordinateur de bord</h2><button class="close-button" aria-label="Fermer">×</button></div>
+    <div data-apprentissage-corps></div>
   </aside>
   <aside class="drawer widget-picker" id="widget-picker" role="dialog" aria-modal="true" aria-labelledby="widget-picker-title" hidden data-widget-picker>
     <div class="drawer-head"><h2 id="widget-picker-title" data-i18n="widgetPicker">Choisir un widget</h2><button class="close-button" aria-label="Fermer">×</button></div>
@@ -415,6 +422,7 @@
   <script src="pioneer-oel-local.js"></script>
   <script src="pioneer-oel.js"></script>
   <script src="stereo-vu-meter.js"></script>
+  <script src="apprentissage.js"></script>
   <script src="vendor/howler-2.2.4.min.js"></script>
   <script>
     const serverClocks = document.querySelectorAll('[data-server-clock]');
@@ -481,6 +489,7 @@
     const closeDrawer = () => {
       if (!activeDrawer) return;
       if (activeDrawer.id === 'widget-picker') document.querySelector('[data-dashboard]')?.classList.remove('is-editing');
+      if (activeDrawer.id === 'learning') window.BloboraApprentissage?.fermer();
       activeDrawer.hidden = true;
       backdrop.hidden = true;
       activeDrawer = null;
@@ -497,6 +506,7 @@
       activeDrawer.hidden = false;
       backdrop.hidden = false;
       activeDrawer.querySelector('.close-button').focus();
+      if (activeDrawer.id === 'learning') window.BloboraApprentissage?.ouvrir();
     }));
     document.querySelectorAll('.close-button').forEach(button => button.addEventListener('click', closeDrawer));
     backdrop.addEventListener('click', closeDrawer);
@@ -910,6 +920,7 @@
       }
       if (packet?.type === 'blobora.vehicle.model.doors.v1' && packet.state && typeof packet.state === 'object') {
         simulatedDoorState = packet.state;
+        window.BloboraApprentissage?.ouvrants(simulatedDoorState);
         document.querySelectorAll('[data-car-widget-model]').forEach(model => model.setVehicleState?.(simulatedDoorState, {simulated:true}));
         return;
       }

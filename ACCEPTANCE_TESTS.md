@@ -812,6 +812,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-22.5 | Dans toutes les dispositions du Launcher (1024×600, 1280×720, 1920×720), aucune vue n’est tronquée ; seule l’antenne peut l’être ; dézoom limité au nécessaire | LOCAL |
 | CLD-22.6 | Article d’aide, spécification, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.7.0) mis à jour | DOC |
 
+## CLD-28 — Menus et parcours d’apprentissage dans la maquette
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-28.1 | « Portes et ordinateur de bord » s’ouvre depuis Véhicule et Paramètres et montre trois apprentissages avec leur état | LOCAL |
+| CLD-28.2 | Un ouvrant du simulateur fait avancer « Apprendre ma voiture » ; un élément passé ou non vu est annoncé « non reconnu » | AUTO, LOCAL |
+| CLD-28.3 | Une valeur n’est « Trouvée » qu’après un second relevé différent ou un kilométrage exact ; saisie et stockage invalides refusés (`node --test tests/js`) | AUTO |
+| CLD-28.4 | Fermer le volet abandonne le parcours sans rien enregistrer ; volet sans défilement horizontal en 1024×600 | LOCAL |
+| CLD-28.5 | Aide, spécification, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.12.0) à jour | DOC |
+
 ## CLD-27 — Écran de démarrage simulé dans la maquette
 
 | # | Critère | Vérif. |
