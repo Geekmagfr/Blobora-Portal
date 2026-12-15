@@ -1,5 +1,5 @@
 // Blobora Portal (CLD-25) — galerie des widgets en mode démo du poste de travail.
-// Une carte par widget ; « Essayer » remplace la vignette par le widget réel rendu par la
+// Une carte par widget ; la vignette lance ou arrête le widget réel rendu par la
 // maquette en mode vitrine (`index.html?vitrine=<type>`), animé par les cycles fictifs de
 // demo-widgets.js. Une seule carte active à la fois. Rien n'est écrit côté serveur ; seul
 // le choix « vignettes en pause » est mémorisé dans ce navigateur.
@@ -17,6 +17,7 @@
   const statut = panneau.querySelector('[data-gallery-status]');
   const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)');
   const cartes = [...panneau.querySelectorAll('[data-gallery-card]')];
+  cartes.forEach(carte => carte.querySelectorAll('.cloud-widget-card__guide').forEach(guide => { guide.open = false; }));
   const avecNom = (modele, nom) => String(modele || '').replaceAll('{nom}', nom);
 
   let active = null; // { carte, iframe, vignette, minuteur, dernier, ecoule, enPause, graine, visible }
@@ -98,11 +99,10 @@
     iframe.remove();
     vignette.hidden = false;
     carte.classList.remove('is-active');
-    carte.querySelector('[data-gallery-try]').hidden = false;
+    carte.querySelector('[data-gallery-stage]').setAttribute('aria-pressed', 'false');
     carte.querySelector('[data-gallery-pause]').hidden = true;
-    carte.querySelector('[data-gallery-back]').hidden = true;
     active = null;
-    if (annonce) { annoncer(textes.texteTerminee); carte.querySelector('[data-gallery-try]').focus(); }
+    if (annonce) { annoncer(textes.texteTerminee); carte.querySelector('[data-gallery-stage]').focus(); }
   }
 
   const demarrer = carte => {
@@ -119,9 +119,8 @@
     vignette.hidden = true;
     scene.append(iframe);
     carte.classList.add('is-active');
-    carte.querySelector('[data-gallery-try]').hidden = true;
+    scene.setAttribute('aria-pressed', 'true');
     carte.querySelector('[data-gallery-pause]').hidden = false;
-    carte.querySelector('[data-gallery-back]').hidden = false;
     active = { carte, iframe, vignette, minuteur: 0, dernier: performance.now(), ecoule: 0, enPause: false, visible: true, graine: 1 + Math.floor(Math.random() * 1e6) };
     majBoutonPause();
     iframe.addEventListener('load', () => { envoyer(); iframe.focus(); }, { once: true });
@@ -131,10 +130,20 @@
   };
 
   cartes.forEach(carte => {
-    carte.querySelector('[data-gallery-try]').addEventListener('click', () => demarrer(carte));
-    carte.querySelector('[data-gallery-stage]').addEventListener('click', event => { if (!carte.classList.contains('is-active') && !event.target.closest('iframe')) demarrer(carte); });
-    carte.querySelector('[data-gallery-back]').addEventListener('click', () => arreter(true));
-    carte.querySelector('[data-gallery-pause]').addEventListener('click', () => {
+    const scene = carte.querySelector('[data-gallery-stage]');
+    scene.addEventListener('click', event => {
+      if (event.target.closest('[data-gallery-pause]')) return;
+      if (active?.carte === carte) arreter(true);
+      else demarrer(carte);
+    });
+    scene.addEventListener('keydown', event => {
+      if (event.target.closest('[data-gallery-pause]') || !['Enter', ' '].includes(event.key)) return;
+      event.preventDefault();
+      if (active?.carte === carte) arreter(true);
+      else demarrer(carte);
+    });
+    carte.querySelector('[data-gallery-pause]').addEventListener('click', event => {
+      event.stopPropagation();
       if (active?.carte !== carte) return;
       avancer();
       active.enPause = !active.enPause;

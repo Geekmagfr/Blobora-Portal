@@ -24,10 +24,21 @@
   });
 
   const form = garage.querySelector('[data-cloud-garage-upload]');
+  const file = form?.querySelector('[data-cloud-garage-file]');
+  const select = form?.querySelector('[data-cloud-garage-select]');
+  select?.addEventListener('click', () => {
+    if (file instanceof HTMLInputElement) {
+      file.value = '';
+      file.click();
+    }
+  });
+  file?.addEventListener('change', () => {
+    if (file instanceof HTMLInputElement && file.files?.length) form?.requestSubmit();
+  });
   form?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!(form instanceof HTMLFormElement)) return;
-    const bouton = form.querySelector('button[type="submit"]');
+    const bouton = form.querySelector('[data-cloud-garage-select]');
     if (bouton instanceof HTMLButtonElement) bouton.disabled = true;
     if (status) status.textContent = 'Téléversement du pack…';
     try {

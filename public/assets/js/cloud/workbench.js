@@ -217,13 +217,18 @@
         const orderList = arranger.querySelector('[data-workbench-order]');
         const columnsSelect = arranger.querySelector('[data-workbench-columns]');
         const status = arranger.querySelector('[data-workbench-arranger-status]');
+        const lanes = [...root.querySelectorAll('[data-workbench-lane]')];
+        const wide = root.querySelector('[data-workbench-wide]');
+        const widePanels = new Set(['widget-gallery', 'simulator-inspector']);
         const storageKey = 'blobora.cloud.workbench.layout.v1';
-        const defaults = { order: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack', 'garage', 'widget-gallery'], visible: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack', 'garage', 'widget-gallery'], columns: 2 };
+        const defaults = { order: ['launcher', 'simulator-controls', 'vehicle-pack', 'garage', 'widget-gallery', 'simulator-inspector'], visible: ['launcher', 'simulator-controls', 'vehicle-pack', 'garage', 'widget-gallery', 'simulator-inspector'], columns: 2 };
         const readLayout = () => {
             try {
                 const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
                 const hasCurrentPanelIds = Array.isArray(saved?.order) && saved.order.some(id => id === 'simulator-controls' || id === 'simulator-inspector');
-                const order = hasCurrentPanelIds ? defaults.order.filter(id => saved.order.includes(id)).concat(defaults.order.filter(id => !saved.order.includes(id))) : defaults.order.slice();
+                const ancienDefaut = ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack', 'garage', 'widget-gallery'];
+                const dispositionParDefaut = hasCurrentPanelIds && ancienDefaut.every((id, index) => saved.order[index] === id);
+                const order = !hasCurrentPanelIds || dispositionParDefaut ? defaults.order.slice() : defaults.order.filter(id => saved.order.includes(id)).concat(defaults.order.filter(id => !saved.order.includes(id)));
                 // Un panneau ajouté depuis l'enregistrement (ex. galerie CLD-25) arrive à la fin, visible.
                 return { order, visible: hasCurrentPanelIds && Array.isArray(saved?.visible) ? defaults.visible.filter(id => saved.visible.includes(id) || !saved.order.includes(id)) : defaults.visible.slice(), columns: [1, 2, 3].includes(Number(saved?.columns)) ? Number(saved.columns) : defaults.columns };
             } catch { return {...defaults, order:defaults.order.slice(), visible:defaults.visible.slice()}; }
@@ -235,10 +240,15 @@
             main.classList.add('has-workbench-layout');
             main.style.setProperty('--workbench-columns', String(layout.columns));
             columnsSelect.value = String(layout.columns);
+            let narrowIndex = 0;
             for (const id of layout.order) {
                 const panel = panelFor(id);
-                if (panel) main.append(panel);
+                if (panel) {
+                    if (widePanels.has(id)) wide?.append(panel);
+                    else lanes[narrowIndex++ % layout.columns]?.append(panel);
+                }
                 const item = orderList.querySelector(`[data-arranger-item="${id}"]`);
+                if (item) orderList.append(item);
                 const checkbox = item?.querySelector('[data-arranger-visible]');
                 if (checkbox) checkbox.checked = layout.visible.includes(id);
                 if (panel) panel.hidden = !layout.visible.includes(id);
