@@ -4,15 +4,21 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CLD-26 — Planification : pack et cadrans transmis au Mode Autoradio d’un autre appareil
+### CLD-28 — Menus et parcours d'apprentissage dans la maquette (Cloud 0.12.0)
 
-- Nouvelle tâche « à placer » dans la roadmap Cloud : une session en ligne transportera les graduations, seuils et rapports du pack de la page Contrôle vers le Mode Autoradio d’un autre appareil (limite relevée par la revue de la PR #185, CLD-24). Spécification d’abord ; touche aussi le contrat `simulator-control` d’Automotive. Documentation seule.
+- Nouveau volet **Portes et ordinateur de bord** dans la maquette du Launcher, ouvert depuis Véhicule et Paramètres, avec trois apprentissages : « Apprendre ma voiture », « Ordinateur de bord sans application », « Ordinateur de bord de l'application véhicule ».
+- « Apprendre ma voiture » suit les ouvrants du simulateur ou un bouton « Simuler le geste ». Les autres recherches sont simulées et signalées comme telles ; aucun autoradio n'est lu. Les états restent dans le navigateur.
+- Référence visuelle des tâches LCH-25 à LCH-27 d'Automotive. Noyau inchangé.
 
 ### CLD-27 — Écran de démarrage simulé dans la maquette (Cloud 0.11.0)
 
 - Au chargement, la maquette du Launcher affiche pendant environ 3 secondes un aperçu de l'écran de démarrage de l'application Android : logo, étape en cours, puis une ligne qui indique le logo retenu et le véhicule du pack. Un toucher, un clic, Échap, Entrée ou Espace le ferme ; il disparaît au plus tard après 10 secondes.
 - Logo affiché : logo de marque choisi dans le Launcher, sinon logo contenu dans le pack voiture du navigateur, sinon logo Blobora. Une image illisible est remplacée par le logo Blobora.
 - La durée des étapes est simulée ; rien n'est enregistré ni envoyé. Absent de la galerie des widgets. Noyau inchangé.
+
+### CLD-26 — Planification : pack et cadrans transmis au Mode Autoradio d’un autre appareil
+
+- Nouvelle tâche « à placer » dans la roadmap Cloud : une session en ligne transportera les graduations, seuils et rapports du pack de la page Contrôle vers le Mode Autoradio d’un autre appareil (limite relevée par la revue de la PR #185, CLD-24). Spécification d’abord ; touche aussi le contrat `simulator-control` d’Automotive. Documentation seule.
 
 ### CLD-25 — Galerie des widgets en mode démo (Cloud 0.10.0)
 
