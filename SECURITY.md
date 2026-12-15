@@ -79,7 +79,8 @@ Ce document complète `SPECIFICATION.md §23` et `ARCHITECTURE.md §5`. Chaque p
 
 - Vérification du type par le contenu (`finfo`), pas par l'extension ni l'en-tête du navigateur ; liste blanche : JPEG, PNG, WebP ; SVG réservé aux illustrations de démo fournies par l'application.
 - **Ré-encodage** systématique de l'image (neutralise les charges utiles, supprime les métadonnées EXIF dont la géolocalisation), limite de dimensions et de taille.
-- Nom de stockage aléatoire (UUID), sans lien avec le nom fourni ; stockage dans `var/uploads/` **hors racine web**, servi par `/media/{uuid}` qui applique les droits et le masquage public.
+- Tout nouvel upload, photo ou autre fichier, est rangé sous `var/uploads/<id-module>/` de l'installation Portal, hors racine web et sur le même système de fichiers que l'installation. Aucun chemin externe ni écriture directe par un module.
+- Nom de stockage aléatoire (UUID), sans lien avec le nom fourni. Les images passent par `FichierService` et `/media/{uuid}` ; les autres formats utilisent `StockageModuleService`, une validation propre au format et un contrôleur autorisé.
 - Aucune exécution possible dans le stockage (hors racine ; `.htaccess` de secours pour la variante « tout dans la racine »).
 - Suppression physique uniquement si `fichiers.nb_references = 0` et hors délai de grâce ; purge des orphelins réservée à l'administrateur et journalisée. Phase 21 : chaque orphelin est revérifié au moment de sa suppression (aucune photo, pas le logo), le chemin doit rester dans `var/uploads` (`realpath`), confirmation explicite exigée.
 - Limites : taille (`fichiers.taille_max_mo`, 10 Mo par défaut, en plus de `upload_max_filesize`), 40 millions de pixels (bombes de décompression), redimensionnement à 1600 px et miniature de 320 px ; orientation EXIF appliquée avant ré-encodage.

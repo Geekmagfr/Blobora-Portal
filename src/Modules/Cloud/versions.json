@@ -1,8 +1,18 @@
 [
     {
+        "version": "0.11.0",
+        "date": "2026-12-15",
+        "notes": "Simulateur : la vitesse engage le rapport adapté et donne le régime ; sélecteur R, N, 1 à 6 avec rapport engagé en surbrillance, marche arrière engagée seulement à l’arrêt ; mode libre conservé. Un pack voiture contenant powertrain.json adapte les rapports, le compteur et le compte-tours."
+    },
+    {
+        "version": "0.10.0",
+        "date": "2026-12-15",
+        "notes": "Galerie des widgets sur le poste de travail : une carte par widget avec vignette animée, fonction et gestes ; « Essayer » anime le vrai widget en mode démo, sans les glissières du simulateur."
+    },
+    {
         "version": "0.9.0",
-        "date": "2026-12-14",
-        "notes": "Simulateur : la vitesse engage le rapport adapté et donne le régime ; sélecteur R, N, 1 à 6 avec rapport engagé en surbrillance ; mode libre conservé. Un pack voiture contenant powertrain.json adapte les rapports, le compteur et le compte-tours."
+        "date": "2026-12-15",
+        "notes": "Ajoute le Garage de packs voiture du serveur, le chargement dans la visionneuse 3D et l'upload réservé aux administrateurs."
     },
     {
         "version": "0.8.0",

@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
  *   métadonnées (EXIF, dont la position GPS) disparaissent. L'orientation EXIF est
  *   appliquée avant, pour que la photo d'un téléphone reste à l'endroit.
  * - Redimensionnement à 1600 px au plus (côté le plus long), miniature de 320 px.
- * - Nom de stockage aléatoire (UUID) dans var/uploads/AAAA/MM/, hors racine web ;
+ * - Nom de stockage aléatoire (UUID) dans var/uploads/<module>/AAAA/MM/, hors racine web ;
  *   servi par /media/{uuid} qui applique les droits.
  * - nb_references compte les usages ; un fichier n'est effacé que s'il vaut 0.
  */
@@ -42,6 +42,7 @@ final class FichierService
         private readonly ParametreDepot $parametres,
         private readonly LoggerInterface $logger,
         string $dossierUploads,
+        private readonly string $racineInstallation,
     ) {
         $this->dossier = rtrim($dossierUploads, '/');
     }
@@ -53,7 +54,7 @@ final class FichierService
      *
      * @throws FichierRefuse
      */
-    public function depuisTeleversement(array $televersement, ?Utilisateur $auteur, bool $public = false, bool $verifierOrigine = true): Fichier
+    public function depuisTeleversement(array $televersement, ?Utilisateur $auteur, string $moduleId, bool $public = false, bool $verifierOrigine = true): Fichier
     {
         $erreur = (int) ($televersement['error'] ?? UPLOAD_ERR_NO_FILE);
         if (UPLOAD_ERR_INI_SIZE === $erreur || UPLOAD_ERR_FORM_SIZE === $erreur) {
@@ -67,14 +68,15 @@ final class FichierService
             throw new FichierRefuse('core.fichiers.erreurs.envoi');
         }
 
-        return $this->depuisChemin($temporaire, $auteur, $public);
+        return $this->depuisChemin($temporaire, $auteur, $moduleId, $public);
     }
 
     /**
      * @throws FichierRefuse
      */
-    public function depuisChemin(string $source, ?Utilisateur $auteur, bool $public = false): Fichier
+    public function depuisChemin(string $source, ?Utilisateur $auteur, string $moduleId, bool $public = false): Fichier
     {
+        $moduleId = self::moduleIdValide($moduleId);
         $taille = (int) @filesize($source);
         if ($taille <= 0) {
             throw new FichierRefuse('core.fichiers.erreurs.envoi');
@@ -102,11 +104,9 @@ final class FichierService
         $uuid = self::uuid();
         $sousDossier = gmdate('Y/m');
         $extension = $transparence ? 'png' : 'jpg';
-        $relatif = $sousDossier.'/'.$uuid.'.'.$extension;
-        $relatifMiniature = $sousDossier.'/'.$uuid.'_min.'.$extension;
-        if (!is_dir($this->dossier.'/'.$sousDossier) && !@mkdir($this->dossier.'/'.$sousDossier, 0o770, true) && !is_dir($this->dossier.'/'.$sousDossier)) {
-            throw new \RuntimeException('Impossible de créer '.$this->dossier.'/'.$sousDossier);
-        }
+        $relatif = $moduleId.'/'.$sousDossier.'/'.$uuid.'.'.$extension;
+        $relatifMiniature = $moduleId.'/'.$sousDossier.'/'.$uuid.'_min.'.$extension;
+        $this->creerDossiers($moduleId, $sousDossier);
 
         $principale = self::redimensionner($image, $largeurMax);
         $miniature = self::redimensionner($image, self::MINIATURE);
@@ -194,6 +194,54 @@ final class FichierService
         $parametre = max(1, (int) $this->parametres->lire('fichiers.taille_max_mo', 10));
 
         return max(1, min($parametre, intdiv(LimitesEnvoi::fichierOctets(), 1024 * 1024)));
+    }
+
+    private static function moduleIdValide(string $moduleId): string
+    {
+        if (1 !== preg_match('/^[a-z][a-z0-9_]{1,29}$/', $moduleId)) {
+            throw new \InvalidArgumentException('Identifiant de module invalide pour le stockage d’un fichier.');
+        }
+
+        return $moduleId;
+    }
+
+    private function creerDossiers(string $moduleId, string $date): void
+    {
+        $this->verifierStockage($this->dossier);
+        $dossierModule = $this->dossier.'/'.$moduleId;
+        $dossierAnnee = $dossierModule.'/'.substr($date, 0, 4);
+        $this->creerDossier($dossierModule);
+        $this->creerDossier($dossierAnnee);
+        $this->creerDossier($dossierAnnee.'/'.substr($date, 5, 2));
+    }
+
+    private function creerDossier(string $dossier): void
+    {
+        if (is_link($dossier)) {
+            throw new \RuntimeException('Un lien symbolique est interdit dans le stockage des fichiers.');
+        }
+        if (!is_dir($dossier) && !@mkdir($dossier, 0o770) && !is_dir($dossier)) {
+            throw new \RuntimeException('Impossible de créer '.$dossier);
+        }
+        $this->verifierStockage($dossier);
+    }
+
+    private function verifierStockage(string $destination): void
+    {
+        $racine = realpath($this->racineInstallation);
+        $uploads = realpath($this->dossier);
+        $reel = realpath($destination);
+        $relatif = $destination === $this->dossier ? '' : (str_starts_with($destination, $this->dossier.'/') ? substr($destination, strlen($this->dossier) + 1) : null);
+        $attendu = false === $uploads || null === $relatif ? false : $uploads.('' === $relatif ? '' : '/'.$relatif);
+        if (false === $racine || false === $uploads || false === $reel || $uploads !== $racine.'/var/uploads'
+            || false === $attendu || $reel !== $attendu || ($reel !== $uploads && !str_starts_with($reel, $uploads.'/'))) {
+            throw new \RuntimeException('Le stockage des fichiers doit rester sous var/uploads de l’installation Portal.');
+        }
+        $statRacine = @stat($racine);
+        $statDestination = @stat($reel);
+        if (false === $statRacine || false === $statDestination || $statRacine['dev'] !== $statDestination['dev']) {
+            throw new \RuntimeException('Le stockage doit rester sur le système de fichiers de l’installation Portal.');
+        }
     }
 
     private function charger(string $source, string $mime): \GdImage

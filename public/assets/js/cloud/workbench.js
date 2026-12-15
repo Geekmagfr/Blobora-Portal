@@ -196,7 +196,7 @@
         else transmitFields({ speedKph: Math.min(limits.speedKph, state.speedKph) });
         log('PACK', profile && !profile.synthetic ? profile.label : 'profil synthétique');
     };
-    document.addEventListener('blobora:cloud-vehicle-pack', reloadPack);
+    document.addEventListener('blobora:cloud-vehicle-config', reloadPack);
     window.addEventListener('storage', event => { if (event.key === window.BloboraCloudVehicleConfig?.key) reloadPack(); });
     relier(fuel, root.querySelector('[data-local-fuel-output]'), 'fuelPercent');
     relier(temperature, root.querySelector('[data-local-temperature-output]'), 'exteriorTempC');
@@ -218,13 +218,14 @@
         const columnsSelect = arranger.querySelector('[data-workbench-columns]');
         const status = arranger.querySelector('[data-workbench-arranger-status]');
         const storageKey = 'blobora.cloud.workbench.layout.v1';
-        const defaults = { order: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack'], visible: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack'], columns: 2 };
+        const defaults = { order: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack', 'garage', 'widget-gallery'], visible: ['launcher', 'simulator-controls', 'simulator-inspector', 'vehicle-pack', 'garage', 'widget-gallery'], columns: 2 };
         const readLayout = () => {
             try {
                 const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
                 const hasCurrentPanelIds = Array.isArray(saved?.order) && saved.order.some(id => id === 'simulator-controls' || id === 'simulator-inspector');
                 const order = hasCurrentPanelIds ? defaults.order.filter(id => saved.order.includes(id)).concat(defaults.order.filter(id => !saved.order.includes(id))) : defaults.order.slice();
-                return { order, visible: hasCurrentPanelIds && Array.isArray(saved?.visible) ? defaults.visible.filter(id => saved.visible.includes(id)) : defaults.visible.slice(), columns: [1, 2, 3].includes(Number(saved?.columns)) ? Number(saved.columns) : defaults.columns };
+                // Un panneau ajouté depuis l'enregistrement (ex. galerie CLD-25) arrive à la fin, visible.
+                return { order, visible: hasCurrentPanelIds && Array.isArray(saved?.visible) ? defaults.visible.filter(id => saved.visible.includes(id) || !saved.order.includes(id)) : defaults.visible.slice(), columns: [1, 2, 3].includes(Number(saved?.columns)) ? Number(saved.columns) : defaults.columns };
             } catch { return {...defaults, order:defaults.order.slice(), visible:defaults.visible.slice()}; }
         };
         let layout = readLayout();

@@ -34,7 +34,7 @@
     const setVehiclePack = config => {
         const value = config && typeof config === 'object' ? config : {};
         try { localStorage.setItem(vehiclePackKey, JSON.stringify(value)); } catch { /* Stockage plein ou bloqué : la page courante reste à jour. */ }
-        document.dispatchEvent(new CustomEvent('blobora:cloud-vehicle-pack', { detail: value }));
+        document.dispatchEvent(new CustomEvent('blobora:cloud-vehicle-config', { detail: value }));
     };
     window.BloboraCloudVehicleConfig = Object.freeze({ key: vehiclePackKey, getPack: getVehiclePack, getSimulationLimits, setPack: setVehiclePack });
 

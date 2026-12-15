@@ -134,6 +134,11 @@
     }
   };
 
+  window.addEventListener('blobora:cloud-vehicle-pack', event => {
+    const file = event.detail?.file;
+    if (file instanceof Blob) applyPackFile(file, true).catch(() => {});
+  });
+
   setDoorButtonsEnabled(false);
   restorePack();
   input.addEventListener('change', async () => {

@@ -1,6 +1,6 @@
 # Spécification Portal — Blobora Auto Cloud
 
-**Version :** 0.5 · **Tâches :** CLD-02 à CLD-04 et CLD-13 à CLD-14.
+**Version :** 0.6 · **Tâches :** CLD-02 à CLD-04, CLD-13 à CLD-14 et Garage.
 
 **Référentiels fonctionnels (Automotive) :**
 - [Cahier des charges Auto Cloud](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md) : rôle, parcours et comportements propres à Cloud.
@@ -38,6 +38,12 @@ CLD-03 intègre les styles et composants sémantiques communs du Launcher dans l
 - Les réponses utilisent l'enveloppe d'erreur v1. Le client ne réessaie une commande ambiguë qu'avec le même UUID.
 
 Le contrat normatif reste [simulator-control v1](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/contracts/simulator-control/v1/README.md). CLD-04 est une démonstration ; elle ne constitue ni une télémétrie live ni une télécommande du véhicule.
+
+## Garage Auto Cloud
+
+La Vue d'ensemble liste les archives ZIP présentes sous `var/uploads/cloud/vehicle-packs/`. Le catalogue lit `pack.json` pour reconnaître le fabricant, le modèle, les vues du rendu, la présence d'un logo constructeur et le type de bus quand ces champs existent ; une valeur absente reste signalée comme non renseignée.
+
+Le bouton d'une fiche récupère le ZIP et le remet à la visionneuse 3D existante. L'import local depuis la section de modélisation reste disponible pour un essai dans le navigateur. Les administrateurs peuvent ajouter un ZIP au serveur ; les archives restent sur le système de fichiers de l'installation Portal et sont accessibles seulement par les routes protégées du module.
 
 
 ## CLD-13 — Sous-navigation et maquette Launcher alignée
@@ -151,7 +157,7 @@ Le ZIP format 1 (`pack.json`) accepte deux fichiers **facultatifs** à sa racine
 - `transmission.reverse` : `teeth` (menant, mené), `idlerTeeth` (pignon inverseur, informatif), `kphPer1000Rpm`, `synchronized` (informatif : la règle 8 s'applique à toute marche arrière) ; tout est facultatif, `null` = inconnu.
 - Le développement utilisé est calculé à partir des dentures, du pont et de la circonférence de roulement quand ils sont présents ; `kphPer1000Rpm` sert de contrôle et de repli. Un écart de plus de 1 % entre les deux est signalé dans l'état d'import.
 - Un `powertrain.json` invalide **ne bloque pas** le rendu 3D : le visuel se charge, le simulateur repasse aux valeurs par défaut et l'état d'import indique la raison.
-- À chaque import ou restauration du pack (IndexedDB, CLD-14), la configuration dérivée (marque, modèle, `powertrain.json` validé, limites, seuils) est écrite dans la clé `blobora.cloud.vehiclePack` du stockage local, jusque-là jamais écrite. Le simulateur s'actualise sans rechargement (événement `blobora:cloud-vehicle-pack` dans l'onglet, événement `storage` dans les autres onglets, dont la page Contrôle d'une session).
+- À chaque import ou restauration du pack (IndexedDB, CLD-14), la configuration dérivée (marque, modèle, `powertrain.json` validé, limites, seuils) est écrite dans la clé `blobora.cloud.vehiclePack` du stockage local, jusque-là jamais écrite. Le simulateur s'actualise sans rechargement (événement `blobora:cloud-vehicle-config` dans l'onglet, distinct de `blobora:cloud-vehicle-pack` qui demande le chargement d'un ZIP du Garage, événement `storage` dans les autres onglets, dont la page Contrôle d'une session).
 
 Fichiers de référence de la 307 : [`modules/cloud/packs/peugeot-307-sw-gris-fer/`](packs/peugeot-307-sw-gris-fer/). Ils sont ajoutés par Eric à son pack v2 pour former la v3 ; les images et la vidéo, sous licence CC BY 4.0, ne sont pas versionnées dans le dépôt.
 
@@ -171,3 +177,111 @@ Fichiers de référence de la 307 : [`modules/cloud/packs/peugeot-307-sw-gris-fe
 ### Hors périmètre
 
 Accélération et freinage dynamiques, courbe de couple, consommation, conseil de changement de rapport dans le Launcher (LCH-08), boîte pilotée MCP6, données réelles du véhicule.
+
+## CLD-25 — Galerie des widgets en mode démo
+
+**État : spécification validée par Eric le 14/12/2026, réalisée (Cloud 0.10.0).** Choix d'Eric du 14/12/2026 : panneau du poste de travail ; vignettes en WebP animé.
+
+### Objectif
+
+Présenter chaque widget du Launcher sans obliger à manipuler les glissières du simulateur, placées plus haut dans la page : une carte par widget montre son apparence, son nom, sa fonction et ses gestes ; un clic le rend actif, et il s'anime seul en **mode démo** avec des valeurs fictives.
+
+### Emplacement
+
+- Nouveau panneau **« Galerie des widgets »** de la Vue d'ensemble (`data-workbench-panel="widget-gallery"`), géré par l'organiseur existant comme les autres panneaux : monter, descendre, afficher, masquer, réinitialiser. Position par défaut : après la visionneuse du pack voiture. Une disposition déjà enregistrée qui ne connaît pas ce panneau le reçoit à la fin, visible.
+- Grille de cartes à colonnes automatiques (largeur minimale 220 px) ; une colonne sous 480 px.
+- Ordre et regroupement repris des catégories du sélecteur de widgets (CLD-23) : Données véhicule, Identité, Audio, Divers. Un filtre par catégorie reprend les mêmes libellés.
+
+### Carte d'un widget
+
+Chaque carte contient, dans cet ordre :
+
+1. **Vignette** : image WebP animée (voir *Vignettes*), texte alternatif décrivant le widget.
+2. **Nom** (même libellé que le sélecteur, français et anglais).
+3. **Fonction** : une ou deux phrases.
+4. **Mini-aide des gestes** : liste des gestes disponibles, chacun avec son pictogramme, son libellé et son équivalent clavier ; un geste sans effet n'est pas listé.
+5. Bouton **« Essayer »** (icône et libellé) qui active la carte.
+
+La carte entière est cliquable ; le bouton reste l'élément focalisable et annoncé.
+
+### Gestes documentés (comportement actuel de la maquette)
+
+Gestes communs à tous les widgets du tableau de bord : **maintien** (480 ms) pour déplacer le widget. Les gestes du tableau de bord lui-même (maintien sur zone vide, glissement horizontal entre bureaux) ne sont pas listés sur les cartes.
+
+| Widget | Toucher | Double toucher | Maintien | Glisser |
+|---|---|---|---|---|
+| Vitesse, Compte-tours, Carburant, Température, Kilométrage total, Kilométrage trajet, Marque / Modèle | — | — | déplacer | — |
+| Logo de marque | choisir le logo | — | déplacer | — |
+| Voiture | figer / libérer l'orientation | mode déplacement | — | faire tourner |
+| Animation Pioneer | clip suivant | afficher « Choisir » | déplacer | — |
+| Vu-mètre | stéréo ↔ mono | — | déplacer | — |
+
+Équivalents clavier dans le mode vitrine : **Entrée** ou **Espace** = toucher ; **Maj + Entrée** = double toucher ; **flèches gauche/droite** = faire tourner la Voiture. Le déplacement n'a pas de sens dans une carte : la mini-aide l'indique « dans le Launcher » et le geste n'y a pas d'effet.
+
+### Vignettes
+
+- Une image **WebP animée** par widget, `public/assets/cloud/vitrine/<type>.webp`, qui boucle sur le cycle de démo du widget (au plus 6 s, 12 images par seconde, 320 × 200 px, **au plus 300 Ko**).
+- Une image **WebP fixe** `<type>-fixe.webp` (première image du cycle), affichée à la place de l'animée quand le mouvement réduit est demandé (`<picture>` avec `media="(prefers-reduced-motion: reduce)"`) et quand l'utilisateur met la galerie en pause.
+- Un bouton **Pause / Lecture des vignettes** en tête de panneau (RGAA : toute animation de plus de 5 s doit pouvoir être arrêtée) ; choix mémorisé localement.
+- Les vignettes sont **produites par un script de développement** (`tools/cloud/vignettes-widgets.*`) qui ouvre la maquette en mode vitrine, joue le cycle de démo, capture les images et les assemble avec `img2webp` (libwebp). Aucune dépendance d'exécution n'est ajoutée au portail ; libwebp est crédité dans `module.json` (`composants`) comme outil de production. Le script est relancé quand le dessin d'un widget change.
+- Widgets dépendant de fichiers de l'utilisateur : la vignette de la **Voiture** utilise une silhouette générique (aucun pack n'est distribué), dessinée par une page propre au script et pilotée par le même cycle ; celle de l'**Animation Pioneer** montre l'afficheur et son bouton sans clip (les clips `.lkd` ne sont pas distribués) ; celle du **Logo de marque** un logo neutre « Blobora ».
+
+### Activation et mode démo
+
+- Un clic sur une carte remplace sa vignette par le widget réel, rendu par la maquette de référence en **mode vitrine** : `launcher-prototype/index.html?vitrine=<type>` dans une iframe de même origine.
+- **Une seule carte active à la fois** : activer une carte rend sa vignette à la précédente. Bouton **« Revenir à la vignette »** et touche **Échap**.
+- La page hôte génère le **cycle de démo** et l'envoie à l'iframe par `postMessage` au format des états actuels, avec un marqueur `demo: true` ; la maquette n'invente aucune valeur. Cadence : 20 états par seconde au plus.
+- Forme fixe, légère variation aléatoire (± 10 % d'amplitude ou de durée par cycle, bornée aux limites du widget) :
+
+| Widget | Cycle de démo |
+|---|---|
+| Vitesse | 0 → maximum (4 s) → 0 (3 s), pause 2 s ; cerclage rouge au-delà de 130 km/h |
+| Compte-tours | ralenti 800 → 5 500 tr/min (4 s) → 800 (2 s), pause 2 s ; traverse les seuils de couleur et affiche l'alerte casse moteur |
+| Carburant | 100 % → 10 % (8 s), pause 1 s, retour instantané à 100 %, pause 2 s |
+| Température extérieure | 12 °C → −2 °C (6 s) → 12 °C (6 s), pause 2 s ; alerte verglas sous 3 °C |
+| Kilométrage total | défilement continu (+ 1 km toutes les 0,5 s) |
+| Kilométrage trajet | 0 → 25 km (10 s), retour à 0, pause 2 s |
+| Marque / Modèle | aucun cycle : « Marque / Modèle » d'exemple |
+| Logo de marque | aucun cycle : logo neutre |
+| Voiture | avec un pack importé : vitesse 0 → 90 km/h → 0 (orientation CLD-21, vue côte à côte CLD-22 si la carte est assez large), puis ouverture et fermeture des six ouvrants un par un, pause 2 s. Sans pack : message « Importez un pack voiture dans la visionneuse pour l'essayer » |
+| Animation Pioneer | avec des clips importés : clip suivant toutes les 5 s. Sans clip : message renvoyant à l'import des clips |
+| Vu-mètre | **signal de démo** : niveaux gauche/droite pseudo-aléatoires (rythme d'environ 120 battements par minute), sans micro ni lecteur audio ; un toucher bascule stéréo ↔ mono comme d'habitude |
+
+- La démo **s'arrête** quand la carte sort de l'écran (`IntersectionObserver`), quand l'onglet est masqué, ou sur **Pause** (bouton de la carte active) ; elle reprend au même point. L'état de pause est transmis au widget (`pause` dans l'état de démo) : un lecteur qui anime seul, comme les clips Pioneer, se fige aussi. Les équivalents clavier ne s'appliquent pas quand le focus est sur un bouton, un champ ou un dialogue du widget (bouton « Choisir », fenêtre des clips), qui gardent leur comportement natif.
+- Mouvement réduit demandé : les valeurs changent **par paliers** toutes les 2 s, sans interpolation ni transition.
+- Les gestes du widget restent utilisables pendant la démo (par exemple figer l'orientation de la Voiture pendant qu'elle tourne).
+
+### Mode vitrine de la maquette (`?vitrine=<type>`)
+
+- Affiche **un seul widget**, en plein cadre, sans barre supérieure ni inférieure, sans bureaux, sans sélecteur ni menu Outils. Un `type` inconnu affiche un message d'erreur neutre.
+- **Isolé des préférences et de l'état réels** :
+  - n'écrit rien dans `localStorage` (disposition des bureaux, logo, préférences) ni dans IndexedDB ;
+  - ignore le snapshot du simulateur stocké localement et ses événements `storage` : seuls les états marqués `demo: true` venant de la page parente de même origine sont appliqués ;
+  - lit en lecture seule le pack voiture et les clips Pioneer déjà importés (IndexedDB) pour les widgets Voiture et Animation Pioneer ;
+  - n'ouvre aucun sélecteur de fichier : le toucher du Logo de marque affiche « Disponible dans le Launcher ».
+- Unités et langue : celles des préférences locales, en lecture seule.
+- Le Launcher normal (sans paramètre) est inchangé.
+
+### Fichiers prévus
+
+- Maquette de référence : `public/assets/cloud/launcher-prototype/index.html` (mode vitrine), `stereo-vu-meter.js` (entrée « signal de démo »), `pioneer-oel.js` (clip suivant au pas de démo).
+- Présentation : `src/Modules/Cloud/Domain/GalerieWidgets.php` (nouveau), `Http/CloudController.php`.
+- Galerie : `src/Modules/Cloud/templates/accueil.html.twig` (panneau, entrée de l'organiseur), `public/assets/js/cloud/galerie-widgets.js` (nouveau : cartes, activation, pause), `public/assets/js/cloud/demo-widgets.js` (nouveau, pur : description des widgets et générateurs de cycles, sans DOM), `public/assets/css/cloud/workbench.css`, `public/assets/js/cloud/workbench.js` (panneau dans l'organiseur).
+- Vignettes : `public/assets/cloud/vitrine/*.webp`, `logo-neutre.svg`, script `tools/cloud/vignettes-widgets.mjs`.
+- `src/Modules/Cloud/translations/fr/cloud.php`, `src/Modules/Cloud/Aide/fr/` (nouvel article « Galerie des widgets »), `module.json`, `versions.json`, `modules/cloud/MODULE.md`, `UI_REFERENCE.md`, `CHANGELOG.md`.
+
+Chaque élément de description d'un widget n'est écrit **qu'une fois** : catégorie et gestes dans `src/Modules/Cloud/Domain/GalerieWidgets.php` (rendu serveur des cartes), textes (nom, fonction, gestes, texte alternatif) dans `translations/fr/cloud.php` sous `cloud.galerie`, cycle de démo dans `demo-widgets.js`. Un test vérifie que `demo-widgets.js` et `GalerieWidgets` déclarent les mêmes types dans le même ordre. *(Réalisation : la spécification prévoyait tout dans `demo-widgets.js` ; les textes restent dans `translations/` comme toute chaîne de l'interface.)* Ce découpage préfigure le manifeste `widget.json` de l'idée ID-50.
+
+### Sécurité
+
+Aucune route serveur ni écriture : pages et ressources statiques existantes. `postMessage` vérifie l'origine dans les deux sens et la forme des états (types, bornes). Le mode vitrine n'écrit dans aucun stockage. Aucune nouvelle dépendance d'exécution ; CSP inchangée (images et iframe de même origine).
+
+### Tests prévus
+
+- `node --test` sur `demo-widgets.js` : chaque widget a nom, fonction, catégorie et gestes ; chaque cycle reste dans les bornes du widget, boucle, et respecte la variation de ± 10 % ; paliers en mouvement réduit.
+- `tests/Integration/Cloud/CloudTest.php` et `tests/Unit/Modules/Cloud/GalerieWidgetsTest.php` : le panneau, les cartes et leurs vignettes sont présents sur la Vue d'ensemble ; une vignette animée et une fixe (WebP, 300 Ko au plus) existent pour chaque type déclaré ; isolement du mode vitrine ; `ContenuAideTest` (le portail n'a pas de commande `aide:verifier`).
+- Navigateur local : activation et retour (clic, Échap), une seule carte active, démo de chaque widget, arrêt hors écran, pause, mouvement réduit, clavier, lecteur d'écran, 800 × 480 ; vérification que la disposition du Launcher et le logo ne sont pas modifiés après usage de la galerie.
+
+### Hors périmètre
+
+Store et téléchargement de widgets (ID-50), bibliothèque serveur de ressources (ID-51), nouveaux widgets, report du mode vitrine dans le Launcher Android (tâche LCH éventuelle, ADR 0058).

@@ -1,12 +1,12 @@
 # Module Blobora Auto Cloud
 
-**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.9.0
+**Identifiant :** `cloud` · **Préfixe de tâche :** `CLD` · **Version :** 0.11.0
 **Dépôt fonctionnel :** [Blobora-Automotive](https://github.com/Geekmagfr/Blobora-Automotive), `docs/components/cloud/README.md`
 **Fonctions d’interface Launcher partagées :** [checklist fonctionnelle](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md) · [source UI](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/ui/)
 
 ## Rôle
 
-Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. CLD-02 livre la maquette Hello World ; CLD-03 y intègre l'UI commune du Launcher et son parcours Mode Autoradio. CLD-04 stocke uniquement un état de simulation synthétique dans une session privée ; aucune donnée véhicule n'est lue, stockée ou transmise.
+Fournir le point d'entrée privé de Blobora Auto Cloud dans Portal. Le Garage catalogue les packs voiture stockés avec l'installation Portal et les charge dans la visionneuse 3D existante. Le simulateur reste synthétique ; aucune télémétrie véhicule n'est lue ou transmise.
 
 ## Contrats Portal
 
@@ -59,3 +59,9 @@ Le Launcher propose un widget « Voiture » sans commandes intégrées, rotatif 
 - Le ZIP format 1 accepte `vehicle.json` et `powertrain.json` ; la configuration dérivée est publiée dans le stockage local du navigateur (`blobora.cloud.vehiclePack`). Rien n'est envoyé au Portal.
 - Commande de session `setDrive` (CLD-04 étendu) : état lié synthétique `speedKph`, `rpm` (ou `null`), `gear`, `gearMode`, `driveStatus`, validé et borné par le serveur.
 - Fichiers de référence de la Peugeot 307 1.6 HDi : `modules/cloud/packs/peugeot-307-sw-gris-fer/`.
+
+## CLD-25 — Galerie des widgets en mode démo
+
+- Panneau « Galerie des widgets » de la Vue d'ensemble (`cloud.accueil`), géré par l'organiseur du poste de travail. Aucune route, permission, table ni service nouveaux ; la présentation des widgets (catégorie, gestes) vient de `Domain/GalerieWidgets.php`, les cycles de démo de `public/assets/js/cloud/demo-widgets.js` (module pur).
+- La maquette de référence accepte le paramètre `?vitrine=<type>` : un seul widget en plein cadre, stockage local remplacé par une copie en mémoire (aucune écriture, snapshot du simulateur ignoré), aucun sélecteur de fichier, seuls les états `demo: true` de la page parente de même origine sont appliqués.
+- Vignettes WebP produites hors portail par `tools/cloud/vignettes-widgets.mjs` (navigateur Chromium sans fenêtre et `img2webp`, crédité dans `module.json`).

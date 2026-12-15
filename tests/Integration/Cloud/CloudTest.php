@@ -7,6 +7,7 @@ namespace Blobora\Tests\Integration\Cloud;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
+use Blobora\Modules\Cloud\Domain\GalerieWidgets;
 use Blobora\Modules\Cloud\Module as ModuleCloud;
 use Blobora\Tests\Support\Navigateur;
 use Blobora\Tests\Support\PortailInstalle;
@@ -147,6 +148,31 @@ final class CloudTest extends PortailInstalle
         self::assertLessThan(strpos($page, 'src="pioneer-oel.js"'), strpos($page, 'src="pioneer-oel-local.js"'), 'la source locale est déclarée avant le widget');
         self::assertSame([], glob($dossier.'*.lkd') ?: [], 'aucun clip Pioneer n’est distribué');
         self::assertFileDoesNotExist($dossier.'pioneer-oel-clips.json');
+    }
+
+    public function testLaGalerieDesWidgetsPresenteUneCarteParWidgetSurLePosteDeTravail(): void
+    {
+        $page = $this->connecte('contributeur')->get('/cloud');
+        self::assertSame(200, $page->statut());
+        $corps = $page->corps();
+        self::assertStringContainsString('data-workbench-panel="widget-gallery"', $corps);
+        self::assertStringContainsString('data-arranger-item="widget-gallery"', $corps, 'la galerie se range avec l’organiseur');
+        self::assertStringContainsString('Galerie des widgets', $corps);
+        self::assertStringContainsString('/assets/js/cloud/demo-widgets.js', $corps);
+        self::assertStringContainsString('/assets/js/cloud/galerie-widgets.js', $corps);
+        self::assertMatchesRegularExpression('#data-vitrine-src="/assets/cloud/launcher-prototype/index\.html[^"]*"#', $corps);
+        foreach (GalerieWidgets::types() as $type) {
+            self::assertStringContainsString('data-gallery-card="'.$type.'"', $corps);
+            self::assertStringContainsString('/assets/cloud/vitrine/'.$type.'.webp', $corps);
+            self::assertStringContainsString('/assets/cloud/vitrine/'.$type.'-fixe.webp', $corps);
+        }
+        self::assertSame(11, substr_count($corps, 'data-gallery-try'), 'un bouton Essayer par carte');
+        self::assertStringContainsString('media="(prefers-reduced-motion: reduce)"', $corps, 'image fixe en mouvement réduit');
+        self::assertStringContainsString('data-gallery-thumbs', $corps, 'les vignettes peuvent être mises en pause');
+        self::assertStringContainsString('Données véhicule (6)', $corps);
+        self::assertStringNotContainsString('data-gallery-filter="misc"', $corps, 'catégorie vide masquée');
+        self::assertStringContainsString('figer ou libérer l’orientation', $corps);
+        self::assertStringContainsString('Maj + Entrée', $corps);
     }
 
     public function testSessionPartageeEntreDeuxAppareilsEtCommandesIdempotentes(): void

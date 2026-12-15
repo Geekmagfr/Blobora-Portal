@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet (Cloud 0.9.0)
+### CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet (Cloud 0.11.0)
 
 - Mode lié par défaut : la vitesse engage le rapport adapté (montée, descente avec hystérésis, repli sur la 1re) et donne le régime ; point mort à l’arrêt, embrayage patiné au démarrage, rapport imposé avec ralenti ou coupure d’injection, marche arrière calculée quand le pack la décrit (307 : pignons 12 × 40, 9,17 km/h à 1 000 tr/min, jusqu’à la coupure à 44 km/h), sinon limitée à 25 km/h à régime inconnu ; marche arrière non synchronisée : engagée ou quittée seulement à l’arrêt, avec un message. Mode libre conservé.
 - Sélecteur R · N · 1 … n avec le rapport engagé en surbrillance (fond inversé, contour épais), bouton Auto, navigation au clavier et annonce aux lecteurs d’écran.
@@ -16,6 +16,20 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 - Spécification du mode lié (rapport automatique ou imposé, régime calculé, ralenti, patinage, coupure), du mode libre, du sélecteur R · N · 1 … n avec surbrillance du rapport engagé et des valeurs par défaut sans pack (6 rapports synthétiques, 220 km/h, 6 000 tr/min).
 - Le pack ZIP format 1 accepte `vehicle.json` et `powertrain.json` ; fichiers de référence de la Peugeot 307 1.6 HDi 110 (boîte BE4R/5L, combiné 220 km/h / 6 000 tr/min) dans `modules/cloud/packs/peugeot-307-sw-gris-fer/`. Documentation seule ; aucun code modifié.
+
+
+### CLD-25 — Galerie des widgets en mode démo (Cloud 0.10.0)
+
+- Nouveau panneau **Galerie des widgets** sur le poste de travail Auto Cloud, rangé par l'organiseur. Une carte par widget, filtrable par catégorie : vignette WebP animée (image fixe en mouvement réduit, pause globale mémorisée), nom, fonction et gestes avec leurs équivalents clavier.
+- **Essayer** remplace la vignette par le vrai widget, rendu par la maquette en mode vitrine (`index.html?vitrine=<type>`) et animé par un cycle de démo propre à chaque widget, à ± 10 % de variation, sans les glissières du simulateur. Une seule carte active ; Pause, Échap ou « Revenir à la vignette » ; démo arrêtée hors écran ou onglet masqué ; paliers de 2 s en mouvement réduit.
+- Mode vitrine isolé : aucune écriture dans le stockage du navigateur, snapshot du simulateur ignoré, aucun sélecteur de fichier. Signal de démo du vu-mètre (sans micro ni lecteur) et clip Pioneer suivant pilotés par la galerie.
+- Vignettes produites par `tools/cloud/vignettes-widgets.mjs` (Chromium sans fenêtre et `img2webp`) ; tests `node --test` et PHPUnit ; la CI exécute désormais les tests JavaScript de `tests/js/` (job « Tests JavaScript (Node) »). Aide « Essayer les widgets dans la galerie ». Noyau inchangé (1.38.0).
+
+### Garage Auto Cloud et stockage des uploads par module
+- Le Poste de travail liste les archives de packs voiture du serveur et lit `pack.json` pour afficher marque, modèle, aperçu, disponibilité du rendu 3D, logo constructeur et type de bus.
+- Le bouton charge l'archive dans la visionneuse 3D existante. L'import ZIP local reste disponible pour les essais ; l'upload serveur est réservé aux administrateurs.
+- Le Garage stocke les archives sous `var/uploads/cloud/vehicle-packs/`. `StockageModuleService` fournit la règle générique `var/uploads/<id-module>/` aux autres uploads.
+- Les nouveaux fichiers suivent cette règle sur le système de fichiers de l'installation Portal ; les fichiers historiques restent à leur chemin, sans migration.
 
 ### CLD-23 — Sélecteur de widgets dans la maquette de référence (Cloud 0.8.0)
 - Le sélecteur de widgets du Mode Autoradio reprend LCH-21 : grande fenêtre (96 % de l’écran), catégories filtrantes avec compteurs et dernier filtre mémorisé, tuiles de même largeur sur plusieurs colonnes, vignettes ; la mention répétée « Ajouter un widget » disparaît, « Déjà sur ce bureau » signale un widget présent. Le widget Voiture est rangé dans Identité.
