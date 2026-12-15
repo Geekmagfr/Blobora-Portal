@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-32 — Quatre thèmes alternatifs (Cloud 0.15.0)
+
+- Ajoute Pulse, Heritage, Touring et Vision au registre de présentation du Launcher et aux deux sélecteurs existants ; compositions et palettes originales, clair/sombre indépendant.
+- Conservation de tous les widgets, bureaux, paramètres et données ; repli Origin par thème indisponible, tests du moteur et test navigateur étendu. Aucun changement de contrat serveur ni migration. Qualification web avant report Android.
+
 ### CLD-31 — Thèmes Origin et Horizon (Cloud 0.14.0)
 
 - Nomme Origin le rendu historique par défaut et ajoute Horizon, un rendu original avec le média et les actions en colonne. Sélection FR/EN persistante depuis Personnaliser et Paramètres, indépendante du mode clair/sombre.

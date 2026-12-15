@@ -38,7 +38,7 @@ C’est une **démonstration** : la page ne lit aucun autoradio ni aucune voitur
 
 ### Choisir une interface
 
-Dans **Interface de l’autoradio**, ouvrez le menu **Outils** (clé à molette), puis **Personnaliser** ou **Paramètres**. Dans **Apparence et thèmes**, sélectionnez **Blobora Origin** (interface par défaut) ou **Blobora Horizon**. Horizon affiche le lecteur audio et les raccourcis dans une colonne à droite du tableau de bord. Fermez le volet pour comparer le rendu ; vos bureaux et widgets restent en place, ainsi que les valeurs du simulateur et le lecteur audio. Vous pouvez revenir à Origin sans réinitialiser vos réglages. Le choix est conservé dans ce navigateur et reste distinct du mode clair/sombre. Il ne se synchronise pas encore avec l’autoradio Android.
+Dans **Interface de l’autoradio**, ouvrez le menu **Outils** (clé à molette), puis **Personnaliser** ou **Paramètres**. Dans **Apparence et thèmes**, sélectionnez **Blobora Origin** (interface par défaut), **Blobora Horizon** (dock à droite), **Blobora Pulse** (cockpit sportif), **Blobora Heritage** (instruments analogiques), **Blobora Touring** (voyage, dock à gauche) ou **Blobora Vision** (panneaux technologiques). Fermez le volet pour comparer le rendu ; vos bureaux et widgets restent en place, ainsi que les valeurs du simulateur et le lecteur audio. Vous pouvez revenir à Origin sans réinitialiser vos réglages. Le choix est conservé dans ce navigateur et reste distinct du mode clair/sombre. Il ne se synchronise pas encore avec l’autoradio Android.
 
 ### Heure, musique et widgets de l’autoradio
 
