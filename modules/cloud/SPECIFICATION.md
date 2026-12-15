@@ -307,3 +307,8 @@ Demandée par Eric le 15/12/2026 : le Launcher Android lit ce que le boîtier CA
 - **Ordinateur de bord de l’application véhicule** : choix d’une application fictive, capture, puis confirmation du sens de chaque valeur.
 - **Données** : `blobora.launcher.apprentissage` dans le stockage du navigateur ; aucune requête, aucune route, aucune donnée véhicule réelle. Un contenu invalide est ignoré.
 - **Langue** : français seulement pour ce volet ; la traduction anglaise reste à faire.
+
+
+## CLD-29 — Langue du Launcher web
+
+La préférence locale FR/EN pilote les textes de la maquette de référence : accueil, menus, paramètres, bibliothèque, widgets, accessibilité et apprentissages. Elle ne modifie ni les données utilisateur, ni les identifiants de signal, ni les unités sélectionnées. Un nom de fichier ou un nom de véhicule fourni par l’utilisateur n’est pas traduit. Le choix reste mémorisé au rechargement. Aucune traduction de l’API ou télémétrie réelle.

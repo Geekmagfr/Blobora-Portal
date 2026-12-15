@@ -103,7 +103,99 @@
     } catch { return vide; }
   };
 
-  const api = Object.freeze({ ELEMENTS, VALEURS, REPOS_MS, AIDE_MS, STABLE_MS, etapesPour, creerParcours, lireNombre, releverValeur, lireEtat });
+  // French is the source catalogue; stored IDs and readings are language-independent.
+  const EN = Object.freeze({
+  "Porte avant gauche": "Front left door",
+  "Ouvrez la porte avant gauche": "Open the front left door",
+  "Refermez la porte avant gauche": "Close the front left door",
+  "Porte avant droite": "Front right door",
+  "Ouvrez la porte avant droite": "Open the front right door",
+  "Refermez la porte avant droite": "Close the front right door",
+  "Porte arrière gauche": "Rear left door",
+  "Ouvrez la porte arrière gauche": "Open the rear left door",
+  "Refermez la porte arrière gauche": "Close the rear left door",
+  "Porte arrière droite": "Rear right door",
+  "Ouvrez la porte arrière droite": "Open the rear right door",
+  "Refermez la porte arrière droite": "Close the rear right door",
+  "Coffre": "Tailgate",
+  "Ouvrez le coffre": "Open the tailgate",
+  "Refermez le coffre": "Close the tailgate",
+  "Capot": "Bonnet",
+  "Ouvrez le capot": "Open the bonnet",
+  "Refermez le capot": "Close the bonnet",
+  "Marche arrière": "Reverse gear",
+  "Passez la marche arrière": "Engage reverse gear",
+  "Revenez au point mort": "Return to neutral",
+  "Feux": "Lights",
+  "Allumez les feux de croisement": "Switch on the dipped headlights",
+  "Éteignez les feux": "Switch off the lights",
+  "Kilométrage total": "Odometer",
+  "Température extérieure": "Outside temperature",
+  "Autonomie": "Range",
+  "Carburant restant": "Remaining fuel",
+  "Batterie": "Battery",
+  "Régime moteur": "Engine speed",
+  "tr/min": "rpm",
+  "Consommation moyenne": "Average consumption",
+  "Vitesse moyenne": "Average speed",
+  "Trouvé": "Found",
+  "Probable : refaites un relevé avec une autre valeur": "Likely: take another reading with a different value",
+  "‹ Portes et ordinateur de bord": "‹ Doors and trip computer",
+  "Portes et ordinateur de bord": "Doors and trip computer",
+  "Portes pas encore reconnues : ouvrez une porte. Si rien ne s’affiche, lancez l’apprentissage.": "Doors not yet recognised: open a door. If nothing appears, start learning.",
+  "Apprendre ma voiture": "Learn my car",
+  "Portes, coffre, capot, marche arrière et feux": "Doors, tailgate, bonnet, reverse gear and lights",
+  "Ordinateur de bord sans application": "Trip computer without an app",
+  "Recopiez le tableau de bord, le Launcher retrouve les valeurs": "Copy the dashboard readings; the Launcher finds the values",
+  "Ordinateur de bord de l’application véhicule": "Trip computer from the vehicle app",
+  "Montrez une fois où lire, le Launcher relit ensuite seul": "Show where to read once; the Launcher reads it again automatically",
+  "Sur l’autoradio, le Launcher lit ce que le boîtier CAN et l’autoradio ont déjà décodé. Il n’envoie rien au véhicule.": "On the head unit, the Launcher reads what the CAN box and head unit have already decoded. It sends nothing to the vehicle.",
+  "Ouvrez puis refermez chaque porte quand l’écran vous le demande. Le Launcher repère ce qui change dans l’autoradio. Comptez trois minutes.": "Open and close each door when prompted. The Launcher detects what changes in the head unit. Allow three minutes.",
+  "Voiture à l’arrêt, frein à main serré, contact mis. Commencez toutes portes fermées et feux éteints.": "Park the car, apply the parking brake and switch on the ignition. Start with all doors closed and lights off.",
+  "Combien de portes a votre voiture ?": "How many doors does your car have?",
+  "3 portes": "3 doors",
+  "5 portes": "5 doors",
+  "Oublier ce qui a été appris": "Forget learned items",
+  "Simuler le geste": "Simulate the action",
+  "Ne touchez à rien": "Do not touch anything",
+  "Rien n’a été repéré. Si c’est déjà fait, touchez « C’est fait ». Si votre voiture n’a pas cet élément, touchez « Passer ».": "Nothing detected. If you have already done it, tap “Done”. If your car does not have this item, tap “Skip”.",
+  "L’écran avance seul dès que le changement est repéré.": "The screen advances automatically when the change is detected.",
+  "C’est fait": "Done",
+  "Passer": "Skip",
+  "Arrêter": "Stop",
+  "Démonstration : actionnez les ouvrants du simulateur, ou utilisez ce bouton.": "Demo: operate the simulator’s doors or use this button.",
+  "Recommencer": "Start again",
+  "Enregistrer": "Save",
+  "Rien n’a été reconnu": "Nothing recognised",
+  "Pas encore cherché": "Not searched yet",
+  "Chercher": "Search",
+  "Oublier les relevés": "Forget readings",
+  "Saisissez au moins une valeur.": "Enter at least one value.",
+  "Recopiez ce qu’affiche le tableau de bord. Le Launcher cherche ces nombres parmi les données de l’autoradio. Laissez vide ce que vous ne voyez pas.": "Copy the dashboard readings. The Launcher looks for these numbers in the head unit data. Leave unavailable values blank.",
+  "Démonstration : la recherche est simulée, toute valeur plausible est considérée comme lue.": "Demo: the search is simulated; any plausible value is treated as a reading.",
+  "Si votre autoradio a une application qui affiche l’ordinateur de bord, montrez une fois au Launcher comment y aller. Il relira ensuite ces valeurs lui-même.": "If your head unit has an app that displays the trip computer, show the Launcher how to find it once. It then reads these values automatically.",
+  "Sur l’autoradio, Android demande d’abord d’autoriser la lecture de l’écran. Seule l’application choisie est lue ; rien n’est envoyé. Android 7 ou plus récent.": "On the head unit, Android first asks you to allow screen reading. Only the selected app is read; nothing is sent. Android 7 or later.",
+  "Vos gestes seront rejoués à chaque lecture : ouvrez seulement des pages, ne touchez aucun bouton qui commande la voiture.": "Your actions are replayed each time: only open pages; do not touch controls that operate the car.",
+  "Choisissez l’application": "Choose the app",
+  "Infos véhicule   ·   Probable": "Vehicle info   ·   Likely",
+  "Oublier": "Forget",
+  "Conso. moy.": "Avg. consumption",
+  "Ext.": "Outside",
+  "5,6 L/100 km": "5.6 L/100 km",
+  "Infos véhicule (application fictive)": "Vehicle info (mock app)",
+  "Allez à la page de l’ordinateur de bord, puis touchez « Capturer ».": "Open the trip computer page, then tap “Capture”.",
+  "Capture": "Capture",
+  "Capturer": "Capture",
+  "Terminer": "Finish",
+  "Ignorer": "Ignore",
+  "Vérifiez ce que le Launcher a compris": "Check what the Launcher understood",
+  "Corrigez ou ignorez ce qui est faux.": "Correct or ignore any incorrect values.",
+  "Gardez au moins une valeur.": "Keep at least one value.",
+  "Une même signification est choisie deux fois.": "The same meaning is selected twice.",
+  "Abandonner": "Cancel"
+});
+  const traduire = (texte, langue) => langue === 'en' ? (EN[texte] ?? texte) : texte;
+  const api = Object.freeze({ ELEMENTS, VALEURS, REPOS_MS, AIDE_MS, STABLE_MS, etapesPour, creerParcours, lireNombre, releverValeur, lireEtat, traduire, EN });
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   const volet = document.querySelector('[data-apprentissage]');
@@ -116,10 +208,23 @@
   let ouvrants = {};
 
   const enregistrer = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* Les menus restent utilisables sans stockage local. */ } };
+  const textesLocalises = new WeakMap();
+  const langue = () => document.documentElement.lang === 'en' ? 'en' : 'fr';
+  const localiserTexte = (texte, l = langue()) => Array.isArray(texte) ? texte[l === 'en' ? 1 : 0] : traduire(texte, l);
+  const ecrire = (element, texte) => {
+    textesLocalises.set(element, texte);
+    const valeur = localiserTexte(texte);
+    if (element.textContent !== valeur) element.textContent = valeur;
+  };
+  const relabel = () => {
+    [titre, ...corps.querySelectorAll('*')].forEach(element => {
+      if (textesLocalises.has(element)) ecrire(element, textesLocalises.get(element));
+    });
+  };
   const creer = (balise, classe, texte) => {
     const element = document.createElement(balise);
     if (classe) element.className = classe;
-    if (texte !== undefined) element.textContent = texte;
+    if (texte !== undefined) ecrire(element, texte);
     return element;
   };
   const bouton = (texte, action, principal = false) => {
@@ -131,7 +236,7 @@
   const rangee = (...elements) => { const ligne = creer('div', 'apprentissage__actions'); ligne.append(...elements); return ligne; };
   const arreter = () => { window.clearInterval(minuteur); minuteur = 0; parcours = null; };
   const page = (nom, ...elements) => {
-    titre.textContent = nom;
+    ecrire(titre, nom);
     corps.replaceChildren(...elements);
     volet.scrollTop = 0;
     corps.querySelector('button, input')?.focus();
@@ -154,9 +259,9 @@
     const elements = [];
     if (!etat.portes.length) elements.push(creer('p', 'apprentissage__alerte', 'Portes pas encore reconnues : ouvrez une porte. Si rien ne s’affiche, lancez l’apprentissage.'));
     elements.push(
-      entree('Apprendre ma voiture', 'Portes, coffre, capot, marche arrière et feux', etat.portes.length ? `Appris · ${etat.portes.length}` : '3 min', presenterPortes),
-      entree('Ordinateur de bord sans application', 'Recopiez le tableau de bord, le Launcher retrouve les valeurs', trouvees ? `Trouvées · ${trouvees}` : '2 min', presenterValeurs),
-      entree('Ordinateur de bord de l’application véhicule', 'Montrez une fois où lire, le Launcher relit ensuite seul', etat.application ? `Appris · ${etat.application}` : '2 min', presenterApplication),
+      entree('Apprendre ma voiture', 'Portes, coffre, capot, marche arrière et feux', etat.portes.length ? [`Appris · ${etat.portes.length}`, `Learned · ${etat.portes.length}`] : '3 min', presenterPortes),
+      entree('Ordinateur de bord sans application', 'Recopiez le tableau de bord, le Launcher retrouve les valeurs', trouvees ? [`Trouvées · ${trouvees}`, `Found · ${trouvees}`] : '2 min', presenterValeurs),
+      entree('Ordinateur de bord de l’application véhicule', 'Montrez une fois où lire, le Launcher relit ensuite seul', etat.application ? [`Appris · ${etat.application}`, `Learned · ${etat.application}`] : '2 min', presenterApplication),
       creer('p', 'drawer-intro', 'Sur l’autoradio, le Launcher lit ce que le boîtier CAN et l’autoradio ont déjà décodé. Il n’envoie rien au véhicule.')
     );
     page('Portes et ordinateur de bord', ...elements);
@@ -186,16 +291,16 @@
     consigne.setAttribute('role', 'status');
     const aide = creer('p', 'drawer-intro');
     const simuler = bouton('Simuler le geste', () => courant.observer(courant.cle, courant.phase === 'ouvrir', performance.now()));
-    const ecrire = (element, texte) => { if (element.textContent !== texte) element.textContent = texte; };
     const actualiser = () => {
       const maintenant = performance.now();
       courant.avancer(maintenant);
       if (courant.phase === 'fini') { resultat(courant); return; }
-      ecrire(points, `Étape ${courant.index + 1} sur ${courant.etapes.length}   ${courant.etapes.map((cle, rang) => (courant.reconnus.includes(cle) ? '✓' : rang < courant.index ? '–' : rang === courant.index ? '●' : '○')).join(' ')}`);
+      const pointsEtapes = courant.etapes.map((cle, rang) => (courant.reconnus.includes(cle) ? '✓' : rang < courant.index ? '–' : rang === courant.index ? '●' : '○')).join(' ');
+      ecrire(points, [`Étape ${courant.index + 1} sur ${courant.etapes.length}   ${pointsEtapes}`, `Step ${courant.index + 1} of ${courant.etapes.length}   ${pointsEtapes}`]);
       const repos = courant.phase === 'repos';
       simuler.disabled = repos;
       ecrire(consigne, repos ? 'Ne touchez à rien' : ELEMENTS[courant.cle][courant.phase]);
-      ecrire(aide, repos ? `Observation au repos : encore ${Math.ceil(courant.resteRepos(maintenant) / 1000)} s.`
+      ecrire(aide, repos ? [`Observation au repos : encore ${Math.ceil(courant.resteRepos(maintenant) / 1000)} s.`, `Observing at rest: ${Math.ceil(courant.resteRepos(maintenant) / 1000)} s remaining.`]
         : courant.aideUtile(maintenant) ? 'Rien n’a été repéré. Si c’est déjà fait, touchez « C’est fait ». Si votre voiture n’a pas cet élément, touchez « Passer ».'
           : 'L’écran avance seul dès que le changement est repéré.');
     };
@@ -211,7 +316,7 @@
     const liste = creer('ul', 'apprentissage__liste');
     courant.etapes.forEach(cle => {
       const reconnu = courant.reconnus.includes(cle);
-      liste.append(creer('li', reconnu ? 'est-reconnu' : '', `${reconnu ? '✓' : '–'} ${ELEMENTS[cle].nom}${reconnu ? '' : ' : non reconnu'}`));
+      liste.append(creer('li', reconnu ? 'est-reconnu' : '', [`${reconnu ? '✓' : '–'} ${ELEMENTS[cle].nom}${reconnu ? '' : ' : non reconnu'}`, `${reconnu ? '✓' : '–'} ${traduire(ELEMENTS[cle].nom, 'en')}${reconnu ? '' : ': not recognised'}`]));
     });
     const actions = [bouton('Recommencer', presenterPortes)];
     if (courant.reconnus.length) actions.unshift(bouton('Enregistrer', () => {
@@ -219,7 +324,7 @@
       enregistrer();
       menu();
     }, true));
-    page(courant.reconnus.length ? `${courant.reconnus.length} élément(s) sur ${courant.etapes.length} reconnu(s)` : 'Rien n’a été reconnu', liste, rangee(...actions));
+    page(courant.reconnus.length ? [`${courant.reconnus.length} élément(s) sur ${courant.etapes.length} reconnu(s)`, `${courant.reconnus.length} of ${courant.etapes.length} item(s) recognised`] : 'Rien n’a été reconnu', liste, rangee(...actions));
   };
 
   /* Ordinateur de bord sans application */
@@ -250,13 +355,16 @@
       event.preventDefault();
       const saisies = Object.entries(champs).filter(([, champ]) => champ.value.trim() !== '').map(([cle, champ]) => [cle, lireNombre(champ.value)]);
       const fausses = saisies.filter(([cle, valeur]) => valeur === null || valeur < VALEURS[cle].min || valeur > VALEURS[cle].max);
-      if (fausses.length) { message.textContent = `Valeur à corriger : ${fausses.map(([cle]) => VALEURS[cle].nom).join(', ')}.`; return; }
-      if (!saisies.length) { message.textContent = 'Saisissez au moins une valeur.'; return; }
+      if (fausses.length) { ecrire(message, [`Valeur à corriger : ${fausses.map(([cle]) => VALEURS[cle].nom).join(', ')}.`, `Correct the following value(s): ${fausses.map(([cle]) => traduire(VALEURS[cle].nom, 'en')).join(', ')}.`]); return; }
+      if (!saisies.length) { ecrire(message, 'Saisissez au moins une valeur.'); return; }
       saisies.forEach(([cle, valeur]) => { etat.valeurs[cle] = releverValeur(cle, valeur, etat.valeurs[cle]); });
       enregistrer();
       const trouvees = saisies.filter(([cle]) => etat.valeurs[cle].etat === 'trouve').length;
       presenterValeurs();
-      corps.querySelector('.apprentissage__valeurs [role="status"]').textContent = `${trouvees} valeur(s) trouvée(s) sur ${saisies.length}. ${trouvees < saisies.length ? 'Refaites un relevé quand les autres auront changé.' : 'Sur l’autoradio, elles s’affichent sur l’accueil.'}`;
+      ecrire(corps.querySelector('.apprentissage__valeurs [role="status"]'), [
+        `${trouvees} valeur(s) trouvée(s) sur ${saisies.length}. ${trouvees < saisies.length ? 'Refaites un relevé quand les autres auront changé.' : 'Sur l’autoradio, elles s’affichent sur l’accueil.'}`,
+        `${trouvees} of ${saisies.length} value(s) found. ${trouvees < saisies.length ? 'Take another reading when the remaining values have changed.' : 'On the head unit, they appear on the home screen.'}`
+      ]);
     });
     page('Ordinateur de bord sans application', retour(),
       creer('p', 'apprentissage__texte', 'Recopiez ce qu’affiche le tableau de bord. Le Launcher cherche ces nombres parmi les données de l’autoradio. Laissez vide ce que vous ne voyez pas.'),
@@ -289,7 +397,7 @@
     message.setAttribute('role', 'status');
     let capturee = false;
     page('Capture', ecran, message, rangee(
-      bouton('Capturer', () => { capturee = true; message.textContent = `${exemples.length} valeur(s) lue(s). Ouvrez une autre page ou touchez « Terminer ».`; }, true),
+      bouton('Capturer', () => { capturee = true; ecrire(message, [`${exemples.length} valeur(s) lue(s). Ouvrez une autre page ou touchez « Terminer ».`, `${exemples.length} value(s) read. Open another page or tap “Finish”.`]); }, true),
       bouton('Terminer', () => { if (capturee) verifier(); else presenterApplication(); })));
   };
 
@@ -299,7 +407,11 @@
       const textes = creer('span', 'apprentissage__textes');
       textes.append(creer('strong', '', valeur), creer('small', '', libelle));
       const liste = creer('select');
-      ['Ignorer', ...Object.values(VALEURS).map(element => element.nom)].forEach(nom => liste.add(new Option(nom, nom, nom === sens, nom === sens)));
+      [ ['ignore', 'Ignorer'], ...Object.entries(VALEURS).map(([cle, valeur]) => [cle, valeur.nom]) ].forEach(([cle, nom]) => {
+        const option = new Option('', cle, nom === sens, nom === sens);
+        ecrire(option, nom);
+        liste.add(option);
+      });
       ligne.append(textes, liste);
       return { ligne, liste };
     });
@@ -308,9 +420,9 @@
     alerte.hidden = true;
     page('Vérifiez ce que le Launcher a compris', creer('p', 'drawer-intro', 'Corrigez ou ignorez ce qui est faux.'), ...choix.map(({ ligne }) => ligne), alerte, rangee(
       bouton('Enregistrer', () => {
-        const gardes = choix.map(({ liste }) => liste.value).filter(nom => nom !== 'Ignorer');
+        const gardes = choix.map(({ liste }) => liste.value).filter(nom => nom !== 'ignore');
         const probleme = !gardes.length ? 'Gardez au moins une valeur.' : new Set(gardes).size < gardes.length ? 'Une même signification est choisie deux fois.' : '';
-        alerte.textContent = probleme;
+        ecrire(alerte, probleme);
         alerte.hidden = !probleme;
         if (probleme) return;
         etat.application = gardes.length;
@@ -321,6 +433,7 @@
 
   root.BloboraApprentissage = Object.freeze({
     ouvrir: menu,
+    relabel,
     /** Fermeture du volet : un parcours en cours est abandonné, rien n'est enregistré. */
     fermer: arreter,
     /** États `vehicle.*` du simulateur. */

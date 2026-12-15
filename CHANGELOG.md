@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-29 — Maquette Launcher bilingue (Cloud 0.12.1)
+
+- Étend la préférence FR/EN aux volets, parcours d’apprentissage, messages et libellés accessibles. Les identifiants et états d’apprentissage restent indépendants de la langue.
+- Qualification de la bascule et de la persistance par test navigateur Chrome. Noyau inchangé.
+
 ### CLD-28 — Menus et parcours d'apprentissage dans la maquette (Cloud 0.12.0)
 
 - Nouveau volet **Portes et ordinateur de bord** dans la maquette du Launcher, ouvert depuis Véhicule et Paramètres, avec trois apprentissages : « Apprendre ma voiture », « Ordinateur de bord sans application », « Ordinateur de bord de l'application véhicule ».

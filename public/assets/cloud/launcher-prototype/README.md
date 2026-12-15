@@ -11,3 +11,6 @@ L’ancienne interface verte CLD-03 est conservée dans `templates/archives/mode
 Le menu global Portal garde une entrée Auto Cloud. La sous-navigation de son espace expose Vue d’ensemble, Mode Autoradio, Simulateur et Paramètres Cloud. Le simulateur crée une session privée comme en CLD-04. Son Mode Autoradio affiche le même fichier de référence ; les états synthétiques ne sont transmis qu’à cette session, sans données véhicule.
 
 Les Paramètres Cloud sont un point d’entrée pour les éléments synchronisables Launcher/Companion : dispositions, applications et raccourcis, widgets, véhicule et pack, apparence, fonds et icônes. Les choix détaillés, permissions, conflits et règles de synchronisation restent à spécifier avant d’implémenter leur stockage dans CLD-05.
+
+
+CLD-29 : les textes FR/EN suivent la préférence du Launcher. La qualification `tests/js/cloud/launcher-language.test.mjs` utilise Chrome et Node 22, sans dépendance npm ; aucun autoradio réel n’est sollicité.

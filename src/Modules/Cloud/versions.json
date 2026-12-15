@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.12.1",
+        "date": "2026-12-15",
+        "notes": "Corrige la localisation FR/EN de la maquette Launcher et de ses apprentissages."
+    },
+    {
         "version": "0.12.0",
         "date": "2026-12-15",
         "notes": "La maquette du Launcher présente les menus « Portes et ordinateur de bord » et leurs trois apprentissages, en démonstration."

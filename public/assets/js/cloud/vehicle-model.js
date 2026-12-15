@@ -1,3 +1,44 @@
+const VM_EN = Object.freeze({
+  "Aucun pack chargé": "No pack loaded",
+  "Sans données": "No data",
+  "Modélisation véhicule": "Vehicle model",
+  "Modèle du véhicule": "Vehicle model",
+  "Vue de dessus": "Top view",
+  "Figée": "Locked",
+  "Tourner à gauche": "Turn left",
+  "Vue Extérieur": "Exterior view",
+  "Vue dessus": "Top view",
+  "Vue cockpit": "Cockpit view",
+  "Intérieur": "Interior",
+  "Tourner à droite": "Turn right",
+  "Figer": "Lock",
+  "Faites glisser le modèle pour le faire tourner. Touchez-le pour figer ou libérer son orientation.": "Drag the model to rotate it. Tap to lock or unlock its orientation.",
+  "État des ouvrants": "Door status",
+  "Modèle véhicule. Faites glisser pour tourner, touchez pour figer l’orientation.": "Vehicle model. Drag to rotate; tap to lock orientation.",
+  "Mode déplacement du widget. Faites glisser la tuile vers une zone ou la corbeille.": "Widget move mode. Drag the tile to a zone or the trash.",
+  "Orientation figée.": "Orientation locked.",
+  "Orientation automatique.": "Automatic orientation.",
+  " Libérer": " Unlock",
+  " Figer": " Lock",
+  "Conducteur": "Driver",
+  "Passager": "Passenger",
+  "Arrière gauche": "Rear left",
+  "Arrière droit": "Rear right",
+  "Coffre": "Tailgate",
+  "Capot": "Bonnet",
+  "inconnu": "unknown",
+  "ouvert": "open",
+  "fermé": "closed",
+  "Simulation locale": "Local simulation",
+  "Ouvrant ouvert": "Door open",
+  "Tous fermés": "All closed",
+  "État partiel": "Partial state",
+  "Rotation par vues. Les images flow sont présentes; leur interpolation n’est pas définie par le format public.": "Frame-based rotation. Flow images are present; their interpolation is not defined by the public format.",
+  "Vue intérieure du poste de conduite": "Interior dashboard view",
+  "Transition vers la vue intérieure": "Transition to interior view",
+  "Ce pack ne contient pas de vue cockpit.": "This pack does not contain a cockpit view."
+});
+const vmText = text => typeof document !== 'undefined' && document.documentElement.lang === 'en' ? (VM_EN[text] ?? text) : text;
 const MAX_UNPACKED = 96 * 1024 * 1024;
 const MAX_ENTRIES = 1200;
 const DOORS = [
@@ -302,6 +343,7 @@ class BloboraVehicleModel extends HTMLElement {
       else if (action === 'top') this.setView(this.view === 'top' ? 'side' : 'top');
       else if (action === 'cockpit') this.setView(this.view === 'cockpit' ? 'side' : 'cockpit');
     }));
+    this.relabel();
   }
 
   disconnectedCallback() {
@@ -378,13 +420,32 @@ class BloboraVehicleModel extends HTMLElement {
     return false;
   }
 
+  relabel() {
+    if (!this.shell) return;
+    const text = (selector, fr) => { const node = this.querySelector(selector); if (node) node.textContent = vmText(fr); };
+    const attr = (selector, name, fr) => { const node = this.querySelector(selector); if (node) node.setAttribute(name, vmText(fr)); };
+    if (!this.pack) { text('.vm-name', 'Aucun pack chargé'); text('.vm-state', 'Sans données'); }
+    attr('.vm-shell', 'aria-label', 'Modélisation véhicule');
+    attr('.vm-image', 'alt', 'Modèle du véhicule');
+    attr('.vm-top', 'aria-label', 'Vue de dessus');
+    attr('.vm-doors', 'aria-label', 'État des ouvrants');
+    text('.vm-pin span', 'Figée');
+    [['rotate-left','Tourner à gauche'], ['side','Vue Extérieur'], ['top','Vue de dessus'], ['cockpit','Vue cockpit'], ['rotate-right','Tourner à droite']].forEach(([action, fr]) => attr(`[data-action="${action}"]`, 'aria-label', fr));
+    text('[data-action="side"]', 'Vue Extérieur'); text('[data-action="top"]', 'Vue dessus'); text('[data-action="cockpit"]', 'Intérieur');
+    text('.vm-hint', this.files.has(`img/car/flow_${String(this.frame).padStart(2,'0')}.png`) ? 'Rotation par vues. Les images flow sont présentes; leur interpolation n’est pas définie par le format public.' : 'Faites glisser le modèle pour le faire tourner. Touchez-le pour figer ou libérer son orientation.');
+    this.setWidgetMoveMode(this.widgetMoveMode);
+    this.updatePinIndicator();
+    if (this.live?.textContent) this.live.textContent = vmText(this.pinned ? "Orientation figée." : "Orientation automatique.");
+    if (this.pack) this.updateChips();
+  }
+
   setWidgetMoveMode(enabled) {
     this.widgetMoveMode = Boolean(enabled);
     if (this.widgetMoveMode) { this.drag = null; this.cancelPendingTap(); }
     if (this.stage) {
       this.stage.setAttribute('aria-label', this.widgetMoveMode
-        ? 'Mode déplacement du widget. Faites glisser la tuile vers une zone ou la corbeille.'
-        : 'Modèle véhicule. Faites glisser pour tourner, touchez pour figer l’orientation.');
+        ? vmText("Mode déplacement du widget. Faites glisser la tuile vers une zone ou la corbeille.")
+        : vmText("Modèle véhicule. Faites glisser pour tourner, touchez pour figer l’orientation."));
       this.stage.style.cursor = this.widgetMoveMode ? 'grab' : '';
     }
   }
@@ -533,7 +594,7 @@ class BloboraVehicleModel extends HTMLElement {
     this.returnTimer = 0;
     if (pinned) this.stopTurn();
     this.updatePinIndicator();
-    if (this.live) this.live.textContent = pinned ? 'Orientation figée.' : 'Orientation automatique.';
+    if (this.live) this.live.textContent = pinned ? vmText("Orientation figée.") : vmText("Orientation automatique.");
     if (!pinned) this.applyAutomaticOrientation();
     this.updateDock();
     this.dispatchEvent(new CustomEvent('pinchange', {detail:{pinned}}));
@@ -545,7 +606,7 @@ class BloboraVehicleModel extends HTMLElement {
     const button = this.querySelector('[data-action="pin"]');
     if (button) {
       button.setAttribute('aria-pressed', String(this.pinned));
-      button.lastChild.textContent = this.pinned ? ' Libérer' : ' Figer';
+      button.lastChild.textContent = this.pinned ? vmText(" Libérer") : vmText(" Figer");
     }
   }
 
@@ -714,10 +775,10 @@ class BloboraVehicleModel extends HTMLElement {
       const chip = document.createElement('span');
       chip.className = 'vm-chip';
       chip.dataset.open = String(this.open[door.id] === true);
-      chip.textContent = `${door.label} · ${this.open[door.id] == null ? 'inconnu' : this.open[door.id] ? 'ouvert' : 'fermé'}`;
+      chip.textContent = `${vmText(door.label)} · ${this.open[door.id] == null ? vmText("inconnu") : this.open[door.id] ? vmText("ouvert") : vmText("fermé")}`;
       return chip;
     }));
-    this.stateLabel.textContent = this.simulated ? 'Simulation locale' : this.open[Object.keys(this.open).find(key => this.open[key] === true)] === true ? 'Ouvrant ouvert' : Object.values(this.open).every(value => value === false) ? 'Tous fermés' : 'État partiel';
+    this.stateLabel.textContent = this.simulated ? vmText("Simulation locale") : this.open[Object.keys(this.open).find(key => this.open[key] === true)] === true ? vmText("Ouvrant ouvert") : Object.values(this.open).every(value => value === false) ? vmText("Tous fermés") : vmText("État partiel");
     this.updateControls();
   }
 
@@ -766,8 +827,8 @@ class BloboraVehicleModel extends HTMLElement {
     if (!this.files.has(file)) file = 'img/car/hero_00.webp';
     await this.setImage(file);
     this.querySelector('.vm-hint').textContent = this.files.has(`img/car/flow_${String(this.frame).padStart(2,'0')}.png`)
-      ? 'Rotation par vues. Les images flow sont présentes; leur interpolation n’est pas définie par le format public.'
-      : 'Faites glisser le modèle pour le faire tourner. Touchez-le pour figer ou libérer son orientation.';
+      ? vmText("Rotation par vues. Les images flow sont présentes; leur interpolation n’est pas définie par le format public.")
+      : vmText("Faites glisser le modèle pour le faire tourner. Touchez-le pour figer ou libérer son orientation.");
   }
 
   combinationImage(opened) {
@@ -819,7 +880,7 @@ class BloboraVehicleModel extends HTMLElement {
       const asset = `${dir}/${door.id}.webp`;
       if (!this.files.has(asset)) return null;
       const img = document.createElement('img');
-      img.alt = `${door.label} ouvert`;
+      img.alt = `${vmText(door.label)} ${vmText("ouvert")}`;
       img.src = this.urlFor(asset);
       return img;
     }).filter(Boolean));
@@ -850,7 +911,7 @@ class BloboraVehicleModel extends HTMLElement {
     const dash = imagePath ? document.createElement('img') : null;
     this.cockpit.replaceChildren();
     this.cockpit.dataset.ready = 'true';
-    if (dash) { dash.className = 'vm-cockpit-image'; dash.src = this.urlFor(imagePath); dash.alt = 'Vue intérieure du poste de conduite'; this.cockpit.append(dash); }
+    if (dash) { dash.className = 'vm-cockpit-image'; dash.src = this.urlFor(imagePath); dash.alt = vmText("Vue intérieure du poste de conduite"); this.cockpit.append(dash); }
     if (video) {
       video.className = 'vm-cockpit-video';
       video.src = this.urlFor('img/cockpit/intro.mp4');
@@ -859,7 +920,7 @@ class BloboraVehicleModel extends HTMLElement {
       video.autoplay = true;
       video.preload = 'auto';
       video.controls = false;
-      video.setAttribute('aria-label', 'Transition vers la vue intérieure');
+      video.setAttribute('aria-label', vmText("Transition vers la vue intérieure"));
       this.cockpit.append(video);
       const finish = () => {
         if (this.view !== 'cockpit' || this.cockpit.querySelector('.vm-cockpit-video') !== video) return;
@@ -876,7 +937,7 @@ class BloboraVehicleModel extends HTMLElement {
         if (playback?.catch) playback.catch(finish);
       } else if (dash) finish();
     }
-    if (!video && !dash) this.cockpit.textContent = 'Ce pack ne contient pas de vue cockpit.';
+    if (!video && !dash) this.cockpit.textContent = vmText("Ce pack ne contient pas de vue cockpit.");
   }
 
   stopCockpitTransition() {

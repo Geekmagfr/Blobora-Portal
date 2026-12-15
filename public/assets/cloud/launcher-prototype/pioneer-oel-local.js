@@ -51,7 +51,7 @@
     return {added, rejected};
   }
 
-  let statusText = '';
+  let statusText = null;
   const refresh = () => window.BloboraPioneerOel?.refresh();
 
   function decorateGallery(dialog, english) {
@@ -72,15 +72,15 @@
         try {
           const {added, rejected} = await importFiles(files);
           const en = document.documentElement.lang === 'en';
-          statusText = en ? `${added} clip(s) imported${rejected ? `, ${rejected} rejected (not a .lkd file, over 16 MB or more than ${MAX_CLIPS} clips)` : ''}.`
+          statusText = language => language ? `${added} clip(s) imported${rejected ? `, ${rejected} rejected (not a .lkd file, over 16 MB or more than ${MAX_CLIPS} clips)` : ''}.`
             : `${added} clip(s) importé(s)${rejected ? `, ${rejected} refusé(s) (fichier non .lkd, plus de 16 Mo ou plus de ${MAX_CLIPS} clips)` : ''}.`;
-        } catch (error) { statusText = error.message; }
+        } catch (error) { statusText = language => language ? 'Local clip storage unavailable.' : 'Stockage local des clips indisponible.'; }
         refresh();
       });
       bar.querySelector('[data-pioneer-local-clear]').addEventListener('click', async () => {
         const en = document.documentElement.lang === 'en';
         if (!window.confirm(en ? 'Remove all clips imported in this browser?' : 'Retirer tous les clips importés dans ce navigateur ?')) return;
-        try { await run('readwrite', store => store.clear()); statusText = en ? 'Imported clips removed.' : 'Clips importés retirés.'; } catch (error) { statusText = error.message; }
+        try { await run('readwrite', store => store.clear()); statusText = language => language ? 'Imported clips removed.' : 'Clips importés retirés.'; } catch (error) { statusText = language => language ? 'Local clip storage unavailable.' : 'Stockage local des clips indisponible.'; }
         refresh();
       });
       const head = dialog.querySelector('.pioneer-oel-gallery-head');
@@ -88,7 +88,7 @@
     }
     bar.querySelector('[data-pioneer-local-import]').textContent = english ? 'Import .lkd clips' : 'Importer des clips .lkd';
     bar.querySelector('[data-pioneer-local-clear]').textContent = english ? 'Remove imported clips' : 'Retirer les clips importés';
-    bar.querySelector('[data-pioneer-local-status]').textContent = statusText || (english
+    bar.querySelector('[data-pioneer-local-status]').textContent = statusText?.(english) || (english
       ? 'Clips stay in this browser and are never sent to the server.'
       : 'Les clips restent dans ce navigateur et ne sont jamais envoyés au serveur.');
   }
