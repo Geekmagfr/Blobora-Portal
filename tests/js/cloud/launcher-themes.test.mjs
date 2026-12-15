@@ -41,7 +41,7 @@ test('Origin and Horizon reuse all widgets and preserve state at 800×480 and 12
     let seq=0; const pending=new Map(), errors=[];
     ws.addEventListener('message',({data})=>{
       const msg=JSON.parse(data);
-      if(msg.method==='Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.text);
+      if(msg.method==='Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
       if(pending.has(msg.id)){const {resolve,reject}=pending.get(msg.id);pending.delete(msg.id);msg.error?reject(Error(JSON.stringify(msg.error))):resolve(msg.result);}
     });
     const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
@@ -50,7 +50,7 @@ test('Origin and Horizon reuse all widgets and preserve state at 800×480 and 12
     const close=()=>ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
     const origin='blobora-origin', horizon='blobora-horizon';
     const url='http://127.0.0.1:'+server.address().port+'/assets/cloud/launcher-prototype/index.html';
-    const ready=async()=>{await until(()=>ev("!window.__previousThemePage && document.readyState === 'complete' && Boolean(window.BloboraWidgetPicker)").catch(()=>false),'launcher');await close();};
+    const ready=async()=>{try{await until(()=>ev("!window.__previousThemePage && document.readyState === 'complete' && Boolean(window.BloboraWidgetPicker)").catch(()=>false),'launcher');}catch(error){throw Error(error.message+'; browser errors: '+JSON.stringify(errors));}await close();};
     const navigate=async(method,params={})=>{await ev("window.__previousThemePage=true").catch(()=>{});await call(method,params);await ready();};
     const theme=()=>ev("document.body.dataset.interfaceTheme");
     const selection=async id=>{await open('layout');await ev(`document.querySelector('#layout [data-interface-theme-choice="${id}"]').click()`);await close();};
@@ -107,9 +107,21 @@ test('Origin and Horizon reuse all widgets and preserve state at 800×480 and 12
     await close();
     await navigate('Page.reload');assert.equal(await theme(),horizon);
     assert.deepEqual(await inventory(),withAdded);
-    await navigate('Page.navigate',{url:url+'?vitrine=speed'});
-    assert.equal(await theme(),origin);assert.equal((await inventory()).length,1);
-    await navigate('Page.navigate',{url});assert.equal(await theme(),horizon);
+    // Exercise the real gallery embedding mode rather than navigating the
+    // main test tab away from its persisted dashboard.
+    await ev(`(()=>{const frame=document.createElement('iframe');frame.id='theme-test-showcase';frame.src=${JSON.stringify(url+'?vitrine=speed')};frame.width='320';frame.height='180';document.body.append(frame);})()`);
+    const showcase=expr=>ev(`(()=>{const w=document.getElementById('theme-test-showcase').contentWindow;const d=w.document;return ${expr}})()`);
+    try {
+      await until(()=>showcase("d.readyState==='complete' && d.body?.classList.contains('is-vitrine') && d.querySelectorAll('[data-widget-id]').length===1").catch(()=>false),'embedded widget showcase');
+    } catch (error) {
+      throw Error(error.message+'; state: '+JSON.stringify(await showcase("({url:w.location.href,ready:d.readyState,theme:d.body?.dataset.interfaceTheme,widgets:d.querySelectorAll('[data-widget-id]').length})"))+'; browser errors: '+JSON.stringify(errors));
+    }
+    assert.equal(await showcase("d.body.dataset.interfaceTheme"),origin);
+    assert.equal(await showcase("d.querySelector('[data-widget-id]').dataset.widgetType"),'speed');
+    await ev("document.getElementById('theme-test-showcase').remove()");
+    assert.equal(await theme(),horizon);
+    assert.deepEqual(await inventory(),withAdded);
+    assert.equal(await ev("localStorage.getItem('blobora.launcher.interfaceTheme')"),horizon);
     await ev("localStorage.setItem('blobora.launcher.interfaceTheme','invalid')");await navigate('Page.reload');
     assert.equal(await theme(),origin);
     assert.deepEqual(errors,[]);
