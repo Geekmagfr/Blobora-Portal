@@ -5,6 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>Prototype Launcher — Blobora Automotive</title>
+  <script>
+    // CLD-25 (ajout Portal) : mode vitrine `?vitrine=<type>` de la galerie des widgets.
+    // Un seul widget, isolé des préférences et de l'état réels : le stockage local est
+    // remplacé, avant tout autre script, par une copie en mémoire qui lit les préférences
+    // (langue, unités, logo) mais n'écrit jamais et ignore le snapshot du simulateur.
+    (() => {
+      const type = new URLSearchParams(window.location.search).get('vitrine');
+      if (type === null) return;
+      window.BLOBORA_VITRINE = /^[a-zA-Z]{2,20}$/.test(type) ? type : '';
+      const ignorees = new Set(['blobora.cloud.simulator.snapshot', 'blobora.launcher.dashboardLayout', 'blobora.launcher.widgetPickerCategory']);
+      const memoire = new Map();
+      let reel = null;
+      try { reel = window.localStorage; } catch { reel = null; }
+      const copie = {
+        getItem(cle) { cle = String(cle); if (memoire.has(cle)) return memoire.get(cle); if (ignorees.has(cle)) return null; try { return reel ? reel.getItem(cle) : null; } catch { return null; } },
+        setItem(cle, valeur) { memoire.set(String(cle), String(valeur)); },
+        removeItem(cle) { memoire.set(String(cle), null); },
+        clear() { memoire.clear(); },
+        key() { return null; },
+        get length() { return 0; }
+      };
+      try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => copie }); } catch { /* Navigateur sans redéfinition : le mode vitrine n'écrit pas non plus par ses propres chemins. */ }
+    })();
+  </script>
   <link rel="stylesheet" href="pioneer-oel.css">
   <link rel="stylesheet" href="stereo-vu-meter.css">
   <style>
@@ -274,6 +298,19 @@
       .system-bar { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .gauge--rpm.rpm-critical { animation: none; } }
+    /* CLD-25 (ajout Portal) : mode vitrine, un seul widget en plein cadre. */
+    body.is-vitrine { overflow: hidden; }
+    body.is-vitrine .system-bar, body.is-vitrine .rail, body.is-vitrine .dock, body.is-vitrine .dashboard-pages, body.is-vitrine .dashboard-layout-menu, body.is-vitrine .home-apps, body.is-vitrine [data-pioneer-local] { display: none !important; }
+    body.is-vitrine .shell { display: block; height: 100dvh; padding: 0; }
+    body.is-vitrine .screen { display: block; height: 100%; }
+    body.is-vitrine .hero { height: 100%; padding: 0; border-radius: 0; }
+    body.is-vitrine .vehicle-dashboard { inset: 0; overflow: hidden; }
+    body.is-vitrine .dashboard-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding: 6px; }
+    body.is-vitrine .dashboard-alerts { top: 6px; right: 6px; gap: 6px; width: calc(100vw - 12px); }
+    body.is-vitrine .dashboard-alert { gap: 10px; padding: 6px 10px; border-radius: 12px; font-size: .78rem; }
+    body.is-vitrine .dashboard-alert .dashboard-alert__icon { flex-basis: 1.4rem; font-size: 1.2rem; }
+    body.is-vitrine-sans-pack .vehicle-widget--car blobora-vehicle-model { visibility: hidden; }
+    .vitrine-note { position: fixed; z-index: 9; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: rgb(6 15 24 / 88%); color: var(--ink); font: 600 .8rem/1.35 system-ui, sans-serif; text-align: center; }
   </style>
   <link rel="stylesheet" href="/assets/css/cloud/vehicle-model.css">
   <script src="/assets/js/cloud/vehicle-model.js" defer></script>
@@ -362,6 +399,7 @@
     <div class="widget-categories" role="group" aria-label="Catégories de widgets" data-i18n-aria="widgetCategories" data-widget-categories></div>
     <div class="widget-options" data-widget-options></div>
   </aside>
+  <p class="vitrine-note" role="status" data-vitrine-note hidden></p>
   <div class="dashboard-alerts" aria-live="polite">
     <button class="dashboard-alert dashboard-alert--cold" type="button" data-weather-alert hidden><span class="dashboard-alert__icon" aria-hidden="true">❄</span><span class="dashboard-alert__copy"><strong data-i18n="iceRisk">Risque de verglas</strong><small data-i18n="iceDetail">Température extérieure ≤ 3 °C</small></span></button>
     <div class="dashboard-alert dashboard-alert--rpm" role="alert" aria-live="assertive" data-rpm-alert hidden><span class="dashboard-alert__icon" aria-hidden="true">⚠</span><span class="dashboard-alert__copy"><strong data-i18n="engineRisk">Risque casse moteur !</strong><small data-i18n="easeOff">Lâcher l’accélérateur</small></span></div>
@@ -402,6 +440,28 @@
     });
 
     const body = document.body;
+    // CLD-25 (ajout Portal) : mode vitrine de la galerie des widgets.
+    const VITRINE = typeof window.BLOBORA_VITRINE === 'string' ? window.BLOBORA_VITRINE : null;
+    const vitrineNote = document.querySelector('[data-vitrine-note]');
+    const vitrineTextes = {
+      fr: { launcher: 'Disponible dans le Launcher', inconnu: 'Widget inconnu', sansPack: 'Importez un pack voiture dans la visionneuse pour l’essayer' },
+      en: { launcher: 'Available in the Launcher', inconnu: 'Unknown widget', sansPack: 'Import a car pack in the viewer to try it' }
+    };
+    const afficherNoteVitrine = cle => {
+      if (!vitrineNote) return;
+      vitrineNote.textContent = vitrineTextes[document.documentElement.lang === 'en' ? 'en' : 'fr'][cle];
+      vitrineNote.hidden = false;
+      window.clearTimeout(afficherNoteVitrine.timer);
+      if (cle === 'launcher') afficherNoteVitrine.timer = window.setTimeout(() => { vitrineNote.hidden = true; }, 2500);
+    };
+    if (VITRINE !== null) {
+      body.classList.add('is-vitrine');
+      // Aucun sélecteur de fichier en vitrine : rien n'est importé ni remplacé.
+      document.addEventListener('click', event => {
+        if (event.target.closest?.('input[type="file"]')) event.preventDefault();
+        if (event.target.closest?.('[data-brand-zone]')) { event.preventDefault(); event.stopImmediatePropagation(); afficherNoteVitrine('launcher'); }
+      }, true);
+    }
     const backdrop = document.querySelector('.drawer-backdrop');
     const toolsMenu = document.querySelector('[data-tools-menu]');
     const toolsToggle = document.querySelector('[data-tools-toggle]');
@@ -814,9 +874,24 @@
       actualiserAlerteFroid(temp);
     };
     localise();
+    const appliquerDemoVitrine = packet => {
+      if (packet.state && typeof packet.state === 'object' && packet.state.origin === 'SIMULATED') queueActualisationWidgets(packet.state);
+      if (packet.doors && typeof packet.doors === 'object') {
+        simulatedDoorState = Object.fromEntries(Object.entries(packet.doors).filter(([cle, valeur]) => /^vehicle\.[a-zA-Z.]+$/.test(cle) && typeof valeur === 'boolean'));
+        document.querySelectorAll('[data-car-widget-model]').forEach(model => model.setVehicleState?.(simulatedDoorState, {simulated:true}));
+      }
+      if (Array.isArray(packet.vuLevels) && packet.vuLevels.length === 2) window.BloboraVuMeter?.setDemoLevels(packet.vuLevels);
+      if (typeof packet.pause === 'boolean') window.BloboraPioneerOel?.demoPause?.(packet.pause);
+      if (!packet.pause && Number.isInteger(packet.oelStep) && packet.oelStep >= 0) window.BloboraPioneerOel?.demoStep(packet.oelStep);
+    };
     window.addEventListener('message', event => {
       const packet = event.data;
       if (event.origin !== window.location.origin) return;
+      if (VITRINE !== null) {
+        // Vitrine : seuls les états de démo de la page parente sont appliqués.
+        if (event.source === window.parent && packet?.type === packetType && packet.protocolVersion === 1 && packet.demo === true) appliquerDemoVitrine(packet);
+        return;
+      }
       if (packet?.type === 'blobora.vehicle.model.pack.v1' && packet.file instanceof Blob) {
         importerPackVoitureDansLauncher(packet.file);
         return;
@@ -834,7 +909,7 @@
       if (packet?.type !== packetType || packet.protocolVersion !== 1 || packet.state?.origin !== 'SIMULATED') return;
       queueActualisationWidgets(packet.state);
     });
-    try {
+    if (VITRINE === null) try {
       const packet = JSON.parse(localStorage.getItem('blobora.cloud.simulator.snapshot') || 'null');
       if (packet?.type === packetType && packet.protocolVersion === 1) queueActualisationWidgets(packet.state);
     } catch { /* Un snapshot local invalide est ignoré. */ }
@@ -895,8 +970,11 @@
           return { layout, activePage: 0, pages: [{ layout, widgets: migrateLegacy(saved) }] };
         } catch { return { layout: 'left-large', activePage: 0, pages: [{ layout: 'left-large', widgets: migrateLegacy(null) }] }; }
       };
-      let layoutState = readState();
-      for (const [type, id] of [['oel', 'pioneer-oel-default'], ['vumeter', 'stereo-vu-meter-default'], ['vehicle', 'vehicle-identity-default'], ['odometer', 'odometer-total-default'], ['trip', 'trip-distance-default']]) {
+      let layoutState = VITRINE !== null
+        ? { layout: 'single', activePage: 0, pages: [{ layout: 'single', widgets: prototypes[VITRINE] ? [{ id: 'vitrine', type: VITRINE, zone: 'full' }] : [] }] }
+        : readState();
+      if (VITRINE !== null && !prototypes[VITRINE]) afficherNoteVitrine('inconnu');
+      if (VITRINE === null) for (const [type, id] of [['oel', 'pioneer-oel-default'], ['vumeter', 'stereo-vu-meter-default'], ['vehicle', 'vehicle-identity-default'], ['odometer', 'odometer-total-default'], ['trip', 'trip-distance-default']]) {
         if (layoutState.pages.some(page => page.widgets.some(widget => widget.type === type))) continue;
         let pageIndex = layoutState.pages.findIndex(page => zoneNamesFor(page.layout).some(zone => !page.widgets.some(widget => widget.zone === zone)));
         if (pageIndex < 0) { layoutState.pages.push({ layout: layoutState.layout, widgets: [] }); pageIndex = layoutState.pages.length - 1; }
@@ -909,7 +987,7 @@
       let pickerTarget = null;
       let pressTimer = 0, pressOrigin = null, pressWidget = null, pressPointerType = 'mouse', pressPointerId = null, pressZone = null, activeDrag = null, suppressNextClick = false;
       let swipeHandled = false, scrollTimer = 0, lastCarTap = null, suppressCarClickUntil = 0;
-      const saveLayout = () => { try { localStorage.setItem(layoutKey, JSON.stringify(layoutState)); } catch { /* Le launcher reste utilisable sans stockage local. */ } };
+      const saveLayout = () => { if (VITRINE !== null) return; try { localStorage.setItem(layoutKey, JSON.stringify(layoutState)); } catch { /* Le launcher reste utilisable sans stockage local. */ } };
       saveLayout();
       const currentWidgets = () => dashboard.querySelectorAll('[data-widget-id]');
       const renderPagesNav = () => {
@@ -968,7 +1046,7 @@
             node.querySelectorAll('[data-i18n]').forEach(child => { const translated = dictionaries[preferences.language][child.dataset.i18n]; if (translated) child.textContent = translated; });
             node.querySelectorAll('[data-speed-unit]').forEach(unit => { unit.textContent = preferences.unitSystem === 'imperial' ? 'mph' : 'km/h'; });
             node.querySelectorAll('[data-rpm-unit]').forEach(unit => { unit.textContent = preferences.language === 'en' ? 'rpm' : 'tr/min'; });
-            const brandImage = node.querySelector('[data-brand-image]'); const logo = localStorage.getItem('blobora.launcher.brandLogo'); if (brandImage && logo) { brandImage.src = logo; brandImage.hidden = false; }
+            const brandImage = node.querySelector('[data-brand-image]'); const logo = localStorage.getItem('blobora.launcher.brandLogo') || (VITRINE !== null ? '/assets/cloud/vitrine/logo-neutre.svg' : null); if (brandImage && logo) { brandImage.src = logo; brandImage.hidden = false; }
             const identity = node.querySelector('[data-vehicle-brand-model]'); if (identity) identity.textContent = vehicleIdentityFor(lastVehicleState) || dictionary.vehicleIdentity;
             page.append(node);
             chargerModelesVoiture(node);
@@ -1125,11 +1203,13 @@
       };
       const toggleCarWidgetMoveMode = widget => setCarWidgetMoveMode(widget, !widget.classList.contains('is-widget-move-mode'));
       dashboard.addEventListener('dblclick', event => {
+        if (VITRINE !== null) return; // Déplacement : dans le Launcher seulement.
         const car = event.target.closest('.vehicle-widget--car[data-widget-id]');
         if (!car) return;
         event.preventDefault(); event.stopPropagation(); suppressCarClickUntil = Date.now() + 500; toggleCarWidgetMoveMode(car);
       });
       dashboard.addEventListener('pointerdown', event => {
+        if (VITRINE !== null) return; // Ni déplacement, ni sélecteur, ni changement de bureau en vitrine.
         if (event.button !== 0 || event.target.closest('[data-pioneer-oel-picker]')) return;
         const widget = event.target.closest('.vehicle-widget[data-widget-id]'); const zone = event.target.closest('.dashboard-zone[data-zone]');
         if (widget?.classList.contains('vehicle-widget--car') && !widget.classList.contains('is-widget-move-mode')) {
@@ -1163,7 +1243,28 @@
       widgetOptions.addEventListener('click', event => { const option = event.target.closest('[data-widget-choice]'); if (!option || !pickerTarget) return; addWidget(option.dataset.widgetChoice, pickerTarget.zone, pickerTarget.pageIndex); closeWidgetPicker(); dashboard.classList.remove('is-editing'); pickerTarget = null; });
       widgetPicker.querySelector('.close-button').addEventListener('click', () => { pickerTarget = null; dashboard.classList.remove('is-editing'); });
       render();
-      restaurerPackVoitureDansLauncher();
+      restaurerPackVoitureDansLauncher().then(() => { if (VITRINE === 'carModel' && !vehiclePackFile) { body.classList.add('is-vitrine-sans-pack'); afficherNoteVitrine('sansPack'); } });
+      if (VITRINE !== null) {
+        // Équivalents clavier : Entrée ou Espace = toucher, Maj + Entrée = double toucher, flèches = tourner la Voiture.
+        const widgetVitrine = () => dashboard.querySelector('[data-widget-id="vitrine"]');
+        const cibleFocus = () => widgetVitrine()?.querySelector('.vm-stage') || widgetVitrine();
+        window.addEventListener('focus', () => { if (!document.activeElement || document.activeElement === document.body) cibleFocus()?.focus({ preventScroll: true }); });
+        document.addEventListener('keydown', event => {
+          const widget = widgetVitrine();
+          if (!widget || event.defaultPrevented) return;
+          const stage = widget.querySelector('.vm-stage');
+          // Un bouton, un champ ou un dialogue garde son comportement natif (« Choisir », fenêtre des clips…).
+          const cible = event.target instanceof Element ? event.target : null;
+          if (cible && cible !== widget && cible !== stage && cible.closest('button, input, select, textarea, a[href], [contenteditable=""], [contenteditable="true"], dialog, [role="dialog"]')) return;
+          if (stage && ['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(event.key) && event.target !== stage && !event.shiftKey) { event.preventDefault(); stage.focus({ preventScroll: true }); stage.dispatchEvent(new KeyboardEvent('keydown', { key: event.key, bubbles: true, cancelable: true })); return; }
+          if (stage) return;
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            const cible = widget.querySelector('[data-brand-zone]') || widget;
+            cible.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: event.shiftKey ? 2 : 1 }));
+          }
+        });
+      }
     })();
   </script>
 </body>

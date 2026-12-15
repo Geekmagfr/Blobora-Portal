@@ -9,6 +9,7 @@ use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Modules\Cloud\Domain\GalerieWidgets;
 use Blobora\Modules\Cloud\Domain\HorlogeLauncher;
 use Blobora\Modules\Cloud\Service\GaragePacks;
 use Blobora\Modules\Cloud\Service\SimulateurEnLigne;
@@ -28,6 +29,8 @@ final class CloudController
         return $this->vues->reponse('@cloud/accueil.html.twig', [
             'route_active' => 'accueil',
             'pleine_page' => true,
+            'galerie_widgets' => GalerieWidgets::widgets(),
+            'galerie_categories' => GalerieWidgets::categories(),
             'packs_garage' => $this->garage->lister(),
         ], $requete);
     }

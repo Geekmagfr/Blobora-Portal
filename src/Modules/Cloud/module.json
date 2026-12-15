@@ -1,6 +1,6 @@
 {
     "id": "cloud",
-    "version": "0.9.0",
+    "version": "0.10.0",
     "nom": "cloud.module.nom",
     "description": "cloud.module.description",
     "icone": "icone.svg",
@@ -17,6 +17,13 @@
         "signaler": "https://github.com/Geekmagfr/Blobora-Automotive/issues"
     },
     "composants": [
+        {
+            "nom": "libwebp (img2webp)",
+            "version": "1.6",
+            "licence": "BSD-3-Clause",
+            "url": "https://developers.google.com/speed/webp",
+            "usage": "Outil de production des vignettes WebP animées de la galerie des widgets (tools/cloud/vignettes-widgets.mjs), non embarqué dans le portail"
+        },
         {
             "nom": "howler.js",
             "version": "2.2.4",

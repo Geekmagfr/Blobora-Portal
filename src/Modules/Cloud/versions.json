@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.10.0",
+        "date": "2026-12-15",
+        "notes": "Galerie des widgets sur le poste de travail : une carte par widget avec vignette animée, fonction et gestes ; « Essayer » anime le vrai widget en mode démo, sans les glissières du simulateur."
+    },
+    {
         "version": "0.9.0",
         "date": "2026-12-15",
         "notes": "Ajoute le Garage de packs voiture du serveur, le chargement dans la visionneuse 3D et l'upload réservé aux administrateurs."

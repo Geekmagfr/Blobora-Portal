@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-25 — Galerie des widgets en mode démo (Cloud 0.10.0)
+
+- Nouveau panneau **Galerie des widgets** sur le poste de travail Auto Cloud, rangé par l'organiseur. Une carte par widget, filtrable par catégorie : vignette WebP animée (image fixe en mouvement réduit, pause globale mémorisée), nom, fonction et gestes avec leurs équivalents clavier.
+- **Essayer** remplace la vignette par le vrai widget, rendu par la maquette en mode vitrine (`index.html?vitrine=<type>`) et animé par un cycle de démo propre à chaque widget, à ± 10 % de variation, sans les glissières du simulateur. Une seule carte active ; Pause, Échap ou « Revenir à la vignette » ; démo arrêtée hors écran ou onglet masqué ; paliers de 2 s en mouvement réduit.
+- Mode vitrine isolé : aucune écriture dans le stockage du navigateur, snapshot du simulateur ignoré, aucun sélecteur de fichier. Signal de démo du vu-mètre (sans micro ni lecteur) et clip Pioneer suivant pilotés par la galerie.
+- Vignettes produites par `tools/cloud/vignettes-widgets.mjs` (Chromium sans fenêtre et `img2webp`) ; tests `node --test` et PHPUnit ; la CI exécute désormais les tests JavaScript de `tests/js/` (job « Tests JavaScript (Node) »). Aide « Essayer les widgets dans la galerie ». Noyau inchangé (1.38.0).
+
 ### Garage Auto Cloud et stockage des uploads par module
 - Le Poste de travail liste les archives de packs voiture du serveur et lit `pack.json` pour afficher marque, modèle, aperçu, disponibilité du rendu 3D, logo constructeur et type de bus.
 - Le bouton charge l'archive dans la visionneuse 3D existante. L'import ZIP local reste disponible pour les essais ; l'upload serveur est réservé aux administrateurs.

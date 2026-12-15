@@ -812,6 +812,18 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CLD-22.5 | Dans toutes les dispositions du Launcher (1024×600, 1280×720, 1920×720), aucune vue n’est tronquée ; seule l’antenne peut l’être ; dézoom limité au nécessaire | LOCAL |
 | CLD-22.6 | Article d’aide, spécification, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.7.0) mis à jour | DOC |
 
+## CLD-25 — Galerie des widgets en mode démo
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-25.1 | Eric valide la spécification § CLD-25 avant toute implémentation (14/12/2026) | DOC |
+| CLD-25.2 | Panneau « Galerie des widgets » sur la Vue d'ensemble, rangeable par l'organiseur ; une carte par widget avec vignette, nom, fonction et mini-aide des gestes ; filtres par catégorie (Divers vide masquée) | AUTO, LOCAL |
+| CLD-25.3 | Vignettes WebP animées ≤ 300 Ko et image fixe par widget ; image fixe en mouvement réduit et après « Mettre les vignettes en pause » | AUTO, LOCAL |
+| CLD-25.4 | Un clic active le widget en mode démo ; une seule carte active ; retour par bouton ou Échap ; démo arrêtée hors écran et onglet masqué, reprise au même point | LOCAL |
+| CLD-25.5 | Cycles de démo bornés, en boucle, variation de ± 10 % ; paliers de 2 s en mouvement réduit (`node --test tests/js`) | AUTO |
+| CLD-25.6 | Le mode vitrine n'écrit dans aucun stockage : disposition du Launcher, logo et préférences inchangés après usage de la galerie | AUTO, LOCAL |
+| CLD-25.7 | Aide « Essayer les widgets dans la galerie », `MODULE.md`, `UI_REFERENCE.md`, CHANGELOG et version du module Cloud (0.10.0) ; `composer test` et `composer analyse` passés | AUTO, DOC |
+
 ## CLD-23 — Sélecteur de widgets dans la maquette de référence
 
 | # | Critère | Vérif. |

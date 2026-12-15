@@ -119,6 +119,20 @@ jobs:
         run: python3 -m py_compile tools/container_stack.py tools/apple_container_provider.py
       - name: Valider la configuration Docker Compose
         run: docker compose config --quiet
+  javascript:
+    needs: changes
+    if: needs.changes.outputs.app_changed == 'true'
+    name: Tests JavaScript (Node)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Modules purs des écrans Auto Cloud (node --test, sans dépendance)
+        run: node --test 'tests/js/**/*.test.mjs'
+
   qualite:
     needs: changes
     if: needs.changes.outputs.app_changed == 'true'

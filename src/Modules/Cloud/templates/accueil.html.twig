@@ -20,6 +20,7 @@
                 <li draggable="true" data-arranger-item="simulator-controls"><span>{{ t('cloud.workbench.commandes_ouvrants') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_commandes') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_commandes') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
                 <li draggable="true" data-arranger-item="simulator-inspector"><span>{{ t('cloud.simulateur.diagnostic_flux') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_diagnostic') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_diagnostic') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
                 <li draggable="true" data-arranger-item="vehicle-pack"><span>{{ t('cloud.workbench.visionneuse_voiture') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_visionneuse') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_visionneuse') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
+                <li draggable="true" data-arranger-item="widget-gallery"><span>{{ t('cloud.workbench.galerie') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_galerie') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_galerie') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
                 <li draggable="true" data-arranger-item="garage"><span>{{ t('cloud.garage.titre') }}</span><button type="button" data-arranger-move="up" aria-label="{{ t('cloud.workbench.monter_garage') }}">↑</button><button type="button" data-arranger-move="down" aria-label="{{ t('cloud.workbench.descendre_garage') }}">↓</button><label><input type="checkbox" data-arranger-visible checked> {{ t('cloud.workbench.afficher') }}</label></li>
             </ol>
             <button type="button" class="cloud-action" data-workbench-reset>{{ t('cloud.workbench.reinitialiser') }}</button>
@@ -95,6 +96,51 @@
             <blobora-vehicle-model data-cloud-car-model></blobora-vehicle-model>
             <p class="cloud-car-pack-status" role="status" data-cloud-car-pack-status>{{ t('cloud.vehicle_model.etat_initial') }}</p>
         </section>
+        <section class="cloud-launcher-preview cloud-widget-gallery" data-workbench-panel="widget-gallery" aria-labelledby="cloud-gallery-title" data-widget-gallery
+                 data-vitrine-src="{{ ressource('/assets/cloud/launcher-prototype/index.html') }}"
+                 data-texte-pause="{{ t('cloud.galerie.pause') }}" data-texte-lecture="{{ t('cloud.galerie.lecture') }}"
+                 data-texte-pause-aria="{{ t('cloud.galerie.pause_aria') }}" data-texte-lecture-aria="{{ t('cloud.galerie.lecture_aria') }}"
+                 data-texte-pause-vignettes="{{ t('cloud.galerie.pause_vignettes') }}" data-texte-lecture-vignettes="{{ t('cloud.galerie.lecture_vignettes') }}"
+                 data-texte-active="{{ t('cloud.galerie.demo_active') }}" data-texte-terminee="{{ t('cloud.galerie.demo_terminee') }}" data-texte-cadre="{{ t('cloud.galerie.cadre') }}">
+            <header class="cloud-panel-heading">
+                <div><p class="cloud-workbench__eyebrow">{{ t('cloud.galerie.surtitre') }}</p><h2 id="cloud-gallery-title">{{ t('cloud.galerie.titre') }}</h2></div>
+                <button type="button" class="cloud-action cloud-widget-gallery__thumbs" data-gallery-thumbs aria-pressed="false"><span aria-hidden="true">❚❚</span> <span data-gallery-thumbs-label>{{ t('cloud.galerie.pause_vignettes') }}</span></button>
+            </header>
+            <p class="cloud-panel-note">{{ t('cloud.galerie.intro') }}</p>
+            <div class="cloud-widget-gallery__filters" role="group" aria-label="{{ t('cloud.galerie.filtres') }}">
+                <button type="button" data-gallery-filter="all" aria-pressed="true">{{ t('cloud.galerie.categories.all') }} ({{ galerie_widgets|length }})</button>
+                {% for categorie, nombre in galerie_categories %}<button type="button" data-gallery-filter="{{ categorie }}" aria-pressed="false">{{ t('cloud.galerie.categories.' ~ categorie) }} ({{ nombre }})</button>{% endfor %}
+            </div>
+            <ul class="cloud-widget-gallery__grid" role="list">
+                {% for widget in galerie_widgets %}
+                {% set nom = t('cloud.galerie.widgets.' ~ widget.type ~ '.nom') %}
+                <li class="cloud-widget-card" data-gallery-card="{{ widget.type }}" data-gallery-category="{{ widget.categorie }}" data-nom="{{ nom }}">
+                    <div class="cloud-widget-card__stage" data-gallery-stage>
+                        <picture data-gallery-thumb>
+                            <source srcset="{{ ressource('/assets/cloud/vitrine/' ~ widget.type ~ '-fixe.webp') }}" media="(prefers-reduced-motion: reduce)">
+                            <img src="{{ ressource('/assets/cloud/vitrine/' ~ widget.type ~ '.webp') }}" data-src-anime="{{ ressource('/assets/cloud/vitrine/' ~ widget.type ~ '.webp') }}" data-src-fixe="{{ ressource('/assets/cloud/vitrine/' ~ widget.type ~ '-fixe.webp') }}" alt="{{ t('cloud.galerie.widgets.' ~ widget.type ~ '.alt') }}" width="320" height="200" loading="lazy" decoding="async">
+                        </picture>
+                    </div>
+                    <div class="cloud-widget-card__body">
+                        <h3>{{ nom }}</h3>
+                        <p>{{ t('cloud.galerie.widgets.' ~ widget.type ~ '.fonction') }}</p>
+                        <dl class="cloud-widget-card__gestures" aria-label="{{ t('cloud.galerie.gestes') }}">
+                            {% for geste in widget.gestes %}
+                            <div data-gesture="{{ geste.nature }}"><dt><span class="cloud-widget-card__picto" aria-hidden="true">{{ {toucher: '☝', double: '☝☝', maintien: '✋', glisser: '↔'}[geste.nature] }}</span> {{ t('cloud.galerie.nature.' ~ geste.nature) }}</dt><dd>{{ t('cloud.galerie.geste.' ~ geste.code) }} <small>· {{ t('cloud.galerie.clavier') }} : {{ t('cloud.galerie.touche.' ~ geste.nature) }}</small></dd></div>
+                            {% endfor %}
+                        </dl>
+                        <div class="cloud-widget-card__actions">
+                            <button type="button" class="cloud-action" data-gallery-try aria-label="{{ t('cloud.galerie.essayer_aria', {nom: nom}) }}"><span aria-hidden="true">▶</span> {{ t('cloud.galerie.essayer') }}</button>
+                            <button type="button" class="cloud-action" data-gallery-pause hidden><span aria-hidden="true" data-gallery-pause-icon>❚❚</span> <span data-gallery-pause-label>{{ t('cloud.galerie.pause') }}</span></button>
+                            <button type="button" class="cloud-action" data-gallery-back hidden><span aria-hidden="true">↩</span> {{ t('cloud.galerie.revenir') }}</button>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            <p class="cloud-panel-note">{{ t('cloud.galerie.note') }}</p>
+            <p class="visuellement-cache" role="status" aria-live="polite" data-gallery-status></p>
+        </section>
     </div>
 </main>
 <link rel="stylesheet" href="{{ ressource('/assets/css/cloud/workbench.css') }}">
@@ -104,5 +150,7 @@
 <script src="{{ ressource('/assets/js/cloud/workbench.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/vehicle-model.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/vehicle-model-preview.js') }}" defer></script>
+<script src="{{ ressource('/assets/js/cloud/demo-widgets.js') }}" defer></script>
+<script src="{{ ressource('/assets/js/cloud/galerie-widgets.js') }}" defer></script>
 <script src="{{ ressource('/assets/js/cloud/garage.js') }}" defer></script>
 {% endblock %}
