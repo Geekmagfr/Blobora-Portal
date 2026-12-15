@@ -881,7 +881,8 @@
         document.querySelectorAll('[data-car-widget-model]').forEach(model => model.setVehicleState?.(simulatedDoorState, {simulated:true}));
       }
       if (Array.isArray(packet.vuLevels) && packet.vuLevels.length === 2) window.BloboraVuMeter?.setDemoLevels(packet.vuLevels);
-      if (Number.isInteger(packet.oelStep) && packet.oelStep >= 0) window.BloboraPioneerOel?.demoStep(packet.oelStep);
+      if (typeof packet.pause === 'boolean') window.BloboraPioneerOel?.demoPause?.(packet.pause);
+      if (!packet.pause && Number.isInteger(packet.oelStep) && packet.oelStep >= 0) window.BloboraPioneerOel?.demoStep(packet.oelStep);
     };
     window.addEventListener('message', event => {
       const packet = event.data;
@@ -1252,6 +1253,9 @@
           const widget = widgetVitrine();
           if (!widget || event.defaultPrevented) return;
           const stage = widget.querySelector('.vm-stage');
+          // Un bouton, un champ ou un dialogue garde son comportement natif (« Choisir », fenêtre des clips…).
+          const cible = event.target instanceof Element ? event.target : null;
+          if (cible && cible !== widget && cible !== stage && cible.closest('button, input, select, textarea, a[href], [contenteditable=""], [contenteditable="true"], dialog, [role="dialog"]')) return;
           if (stage && ['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(event.key) && event.target !== stage && !event.shiftKey) { event.preventDefault(); stage.focus({ preventScroll: true }); stage.dispatchEvent(new KeyboardEvent('keydown', { key: event.key, bubbles: true, cancelable: true })); return; }
           if (stage) return;
           if (event.key === 'Enter' || event.key === ' ') {
