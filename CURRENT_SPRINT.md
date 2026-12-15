@@ -92,3 +92,14 @@ Branche `cld-29-launcher-bilingue` · autorisée par Eric le 15/12/2026. Dépend
 - [ ] FR/EN s’applique aux menus, états, messages, boutons, attributs accessibles et aux trois apprentissages ; retour FR et langue persistée au rechargement.
 - [ ] Les identifiants de champ et le stockage restent inchangés ; aucune donnée réelle.
 - [ ] Tests Node et qualification Chrome à 800×480 verts ; aucune validation matérielle revendiquée.
+
+## CLD-31 — Thèmes Origin et Horizon dans la référence Launcher · ◐
+
+Branche `cld-31-themes-origin-horizon` · explicitement autorisée par Eric le 15/12/2026 après la spécification [LCH-29](https://github.com/Geekmagfr/Blobora-Automotive/pull/117). Dépend de CLD-23, CLD-29. Ne touche pas au diagnostic CLD-30 en revue.
+
+**Fichiers** : prototype `index.html`, `theme-engine.js`, `theme-horizon.css`, tests Node/Chrome, docs Cloud, aide, version et changelog.
+
+**Fini quand**
+- [x] Origin par défaut, Horizon comme composition différente, sélecteur commun FR/EN, repli et stockage local sans toucher aux données (4 tests unitaires Node verts, syntaxe JS vérifiée).
+- [ ] Qualification Chrome 800×480/1280×720, bascule, 11 widgets, ajout, palette, persistance et vitrine ; test écrit, non qualifié localement (installation Chromium incomplète).
+- [ ] Validation visuelle locale Eric, CI verte ; aucun test matériel, SDK ni transfert Android revendiqué.

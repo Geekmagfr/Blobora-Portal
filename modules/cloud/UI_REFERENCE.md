@@ -35,3 +35,7 @@ Avant l’ADR 0058, la copie était tirée de la maquette Automotive. La derniè
 ## CLD-29 — Langue
 
 La préférence locale FR/EN de la maquette est appliquée aux libellés, messages et contrôles accessibles, y compris les écrans d’apprentissage. Les noms et valeurs provenant de l’utilisateur restent inchangés. Report vers Automotive selon ADR 0058, sans copie inverse.
+
+## CLD-31 — Interfaces Origin et Horizon
+
+La référence unique Portal devient multi-thèmes. Origin ne reçoit aucune règle de style Horizon ; les mêmes éléments du DOM et le même catalogue sont utilisés dans les deux interfaces. `theme-engine.js` et `theme-horizon.css` sont des ressources locales à reporter depuis Portal vers Automotive après validation (voir [LCH-29](https://github.com/Geekmagfr/Blobora-Automotive/pull/117)). Ne pas recopier le JS dans le WebView Android script-free. Le mode vitrine CLD-25 ne lit ni n’écrit le choix de thème. La mise en page Horizon est volontairement distincte d'OpenLauncher ; seul le principe d'organisation est une inspiration.
