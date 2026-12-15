@@ -35,3 +35,8 @@ Avant l’ADR 0058, la copie était tirée de la maquette Automotive. La derniè
 ## CLD-29 — Langue
 
 La préférence locale FR/EN de la maquette est appliquée aux libellés, messages et contrôles accessibles, y compris les écrans d’apprentissage. Les noms et valeurs provenant de l’utilisateur restent inchangés. Report vers Automotive selon ADR 0058, sans copie inverse.
+
+
+## CLD-30 — Diagnostic simulé
+
+Le menu Outils / Diagnostic affiche une maquette du diagnostic natif Automotive LCH-28, avec la même hiérarchie, palette et contrôles arrondis. Aucun rapport réel n’est produit ; la version saisie est éphémère.

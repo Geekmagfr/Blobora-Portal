@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.13.0",
+        "date": "2026-12-15",
+        "notes": "Ajoute la maquette du diagnostic Android, sans collecte ni rapport réel."
+    },
+    {
         "version": "0.12.1",
         "date": "2026-12-15",
         "notes": "Corrige la localisation FR/EN de la maquette Launcher et de ses apprentissages."

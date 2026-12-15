@@ -1,6 +1,6 @@
 # Roadmap — Blobora Auto Cloud dans Portal
 
-**Préfixe :** CLD · **Progression :** 2/7 jalons clôturés · 5 tâches fusionnées (CLD-02, 03, 04, 20, 21) · CLD-25, CLD-27 et CLD-28 en revue · CLD-22 et CLD-23 en revue · CLD-24 en cours · CLD-29 en revue
+**Préfixe :** CLD · **Progression :** 2/7 jalons clôturés · 5 tâches fusionnées (CLD-02, 03, 04, 20, 21) · CLD-25, CLD-27 et CLD-28 en revue · CLD-22 et CLD-23 en revue · CLD-24 en cours · CLD-29 en revue · CLD-30 en revue
 
 Cette roadmap pilote l’intégration Auto Cloud dans Portal. Le cahier des charges produit est dispatché entre le [cahier des charges Cloud Automotive](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/cloud/README.md), la [checklist fonctionnelle Launcher](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/components/launcher/FEATURE_CHECKLIST.md), la source visuelle commune [`apps/launcher/prototype/`](https://github.com/Geekmagfr/Blobora-Automotive/tree/main/apps/launcher/prototype/) et l’aperçu Portal de test `http://127.0.0.1:8091/cloud`. Les aperçus servent à valider le parcours et le rendu ; les documents Automotive portent les exigences détaillées.
 
@@ -11,7 +11,7 @@ Cette roadmap pilote l’intégration Auto Cloud dans Portal. Le cahier des char
 | CLD-J1 | Accès et première maquette | CLD-02 | 1/1 |
 | CLD-J2 | UI commune et simulateur synthétique | CLD-03 à CLD-04 | 2/2 |
 | CLD-J3 | Navigation Cloud et référence Launcher unique | CLD-13, CLD-20, CLD-23 | 2/3 |
-| CLD-J4 | Poste de travail de simulation et validation ergonomique | CLD-14, CLD-21, CLD-22, CLD-24, CLD-25, CLD-27, CLD-28, CLD-29 | 5/8 |
+| CLD-J4 | Poste de travail de simulation et validation ergonomique | CLD-14, CLD-21, CLD-22, CLD-24, CLD-25, CLD-27, CLD-28, CLD-29, CLD-30 | 5/9 |
 | CLD-J5 | Configuration persistée et exports | CLD-15 à CLD-16 | 0/2 |
 | CLD-J6 | Données Cloud et échanges de production | CLD-17 à CLD-18 | 0/2 |
 | CLD-J7 | Canal de test Android | CLD-19 | 0/1 — non bloquant pour la version UX Auto Cloud |
@@ -29,6 +29,7 @@ Cette roadmap pilote l’intégration Auto Cloud dans Portal. Le cahier des char
 - ☑ **CLD-27 — Écran de démarrage simulé dans la maquette** : au chargement de la page, la maquette montre environ 3 secondes l’écran de démarrage du Launcher Android (LCH-19, Automotive) pour visualiser ce qu’il charge, dont le logo constructeur. Logo de marque choisi, sinon logo du pack voiture, sinon logo Blobora. Durées simulées, contenu réel, lecture seule. Demandée par Eric le 15/12/2026. Spécification : [`SPECIFICATION.md` § CLD-27](SPECIFICATION.md). Dépend de : CLD-14, CLD-25, LCH-19 (Automotive).
 - ☑ **CLD-28 — Menus et parcours d’apprentissage dans la maquette** : volet « Portes et ordinateur de bord » ouvert depuis Véhicule et Paramètres, avec les trois apprentissages du Launcher Android, en démonstration. Demandée par Eric le 15/12/2026. Spécification : [`SPECIFICATION.md` § CLD-28](SPECIFICATION.md). Dépend de : CLD-14, CLD-27 ; référence pour LCH-25 à LCH-27 (Automotive).
 - ◐ **CLD-29 — Maquette Launcher intégralement bilingue** : choix FR/EN commun aux volets, interactions, libellés accessibles, états et trois parcours d’apprentissage. Les identifiants et les données enregistrées demeurent indépendants de la langue. Contrôles Node et navigateur (800×480), sans donnée véhicule réelle. Demandée par Eric le 15/12/2026. Dépend de CLD-28.
+- ◐ **CLD-30 — Diagnostic Android simulé dans la maquette** : reproduit les sections et styles du diagnostic Android LCH-28 (clair/sombre, contrôles et saisie) ; aucune sonde, mesure, import privé, export ou partage réel. FR/EN via CLD-29. Demandée par Eric le 15/12/2026. Dépend de CLD-29 et LCH-28 (Automotive).
 - ☐ **CLD-15 — Contrat de configuration et persistance** : schéma versionné, stockage des préférences Launcher/Companion et règles de compatibilité. Préserver les données Cloud et véhicule selon leurs politiques distinctes.
 - ☐ **CLD-16 — Exports locaux** : export JSON et inclusion maîtrisée dans l’archive véhicule. Préserver l’intégrité des ressources signées. Un téléchargement local ne prétend pas écrire directement sur une clé USB.
 - ☐ **CLD-17 — Transfert authentifié et données Cloud** : appairage, synchronisation vers les appareils, accusés de réception et erreurs ; puis parcours de trajets, énergie, statistiques et entretien selon le cahier des charges Automotive et les jalons partagés. Définir les contrats avant les échanges réels.

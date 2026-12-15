@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-30 — Diagnostic Android simulé (Cloud 0.13.0)
+
+- Le menu Outils / Diagnostic ouvre la maquette du diagnostic natif LCH-28, avec saisie facultative, sections, choix clair/sombre et FR/EN. Aucune mesure, sonde, collecte, import privé ni partage réel. Noyau inchangé.
+
 ### CLD-29 — Maquette Launcher bilingue (Cloud 0.12.1)
 
 - Étend la préférence FR/EN aux volets, parcours d’apprentissage, messages et libellés accessibles. Les identifiants et états d’apprentissage restent indépendants de la langue.
