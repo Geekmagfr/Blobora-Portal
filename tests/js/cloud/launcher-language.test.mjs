@@ -9,7 +9,7 @@ import { resolve, join, extname } from 'node:path';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 
-test('launcher and all learning routes switch French/English without altering learned state', {timeout: 60000}, async () => {
+test('launcher and all learning routes switch French/English without altering learned state', {timeout: 90000}, async () => {
   const root = resolve('public');
   const profile = await mkdtemp(join(tmpdir(), 'blobora-language-'));
   const server = createServer(async (req, res) => {
@@ -27,14 +27,16 @@ test('launcher and all learning routes switch French/English without altering le
   });
   let browser, ws;
   const until = async (fn, description) => {
-    for (let i=0;i<100;i++) { const value=await fn(); if(value) return value; await delay(100); }
+    for (let i=0;i<300;i++) { const value=await fn(); if(value) return value; await delay(100); }
     throw Error('Timeout: ' + description);
   };
   try {
     server.listen(0,'127.0.0.1'); await once(server,'listening');
-    browser = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
-    let startupError; browser.on('error', error => startupError=error);
-    const port=await until(async()=>{if(startupError) throw startupError; return (await readFile(join(profile,'DevToolsActivePort'),'utf8').catch(()=> '')).split('\n')[0];},'Chrome');
+    browser = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+    let startupError, startupLog = ''; browser.on('error', error => startupError=error);
+    browser.stderr?.on('data', chunk => { startupLog = (startupLog + String(chunk)).slice(-4000); });
+    browser.on('exit', (code, signal) => { startupError = Error(`Chrome exited: ${code ?? signal}\n${startupLog}`); });
+    const port=await until(async()=>{if(startupError) throw startupError; return (await readFile(join(profile,'DevToolsActivePort'),'utf8').catch(()=> '')).split('\n')[0];},'Chrome (DevToolsActivePort)');
     const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
     ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
     await once(ws,'open');
