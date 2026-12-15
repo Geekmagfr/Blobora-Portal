@@ -1,0 +1,31 @@
+/* Blobora Portal (CLD-28) — menus et parcours d'apprentissage du Launcher. */
+.drawer.apprentissage { width: min(760px, calc(100vw - 28px)); }
+.apprentissage [data-apprentissage-corps] { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.apprentissage .choice { min-height: 56px; padding: 10px 18px; font-size: 1rem; }
+.apprentissage .choice:disabled { opacity: .45; cursor: default; }
+.apprentissage .choice.apprentissage__principal { border-color: var(--accent); background: rgb(85 200 250 / 24%); font-weight: 650; }
+.apprentissage .drawer-intro { margin: 0; }
+.apprentissage__entree, .apprentissage__valeur { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 18px; background: rgb(255 255 255 / 8%); color: inherit; font: inherit; text-align: left; }
+.apprentissage__entree { cursor: pointer; }
+.apprentissage__textes { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+.apprentissage__textes strong { font-size: 1.05rem; }
+.apprentissage__textes small { color: var(--muted); font-size: .88rem; line-height: 1.35; }
+.apprentissage__badge { padding: 6px 12px; border: 1px solid var(--accent); border-radius: 999px; font-size: .88rem; white-space: nowrap; }
+.apprentissage__texte, .apprentissage__points, .apprentissage__consigne, .apprentissage__alerte, .apprentissage__demo { margin: 0; line-height: 1.45; }
+.apprentissage__points { color: var(--muted); white-space: pre-wrap; }
+.apprentissage__consigne { font-size: clamp(1.6rem, 4.5vh, 2.4rem); font-weight: 700; line-height: 1.2; }
+.apprentissage__alerte { padding: 10px 14px; border-left: 4px solid #ffb05c; border-radius: 8px; background: rgb(255 176 92 / 14%); }
+.apprentissage__alerte[hidden] { display: none; }
+.apprentissage__demo { color: var(--muted); font-size: .88rem; font-style: italic; }
+.apprentissage__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.apprentissage__actions .choice { flex: 1 1 130px; }
+.apprentissage__liste { display: grid; gap: 8px; margin: 0; padding: 0; color: var(--muted); list-style: none; }
+.apprentissage__liste .est-reconnu { color: var(--ink); font-weight: 650; }
+.apprentissage__valeurs { display: flex; flex-direction: column; gap: 10px; }
+.apprentissage__valeur { box-sizing: border-box; }
+.apprentissage__valeur input, .apprentissage__valeur select { box-sizing: border-box; width: 130px; min-height: 48px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #10243a; font: inherit; }
+.apprentissage__valeur input { text-align: right; }
+.apprentissage__valeur select { width: min(250px, 50%); }
+.apprentissage__unite { width: 66px; color: var(--muted); font-size: .9rem; }
+.apprentissage__application { padding: 14px 18px; border-radius: 14px; background: #0b1119; color: #dbe9f5; }
+.apprentissage__application p { display: flex; justify-content: space-between; margin: 10px 0 0; }

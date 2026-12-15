@@ -295,3 +295,15 @@ Demandée par Eric le 15/12/2026 : au chargement de la page, simuler l’écran 
 - **Sortie anticipée** : toucher, clic, Échap, Entrée ou Espace. Le geste n’agit pas sur l’accueil placé derrière. Sans fondu si le mouvement réduit est demandé.
 - **Données** : lecture seule du stockage du navigateur ; du ZIP, seuls le répertoire, les fiches JSON et le logo sont lus. Aucune requête supplémentaire hors fichiers statiques, aucune écriture, aucune route.
 - **Langue** : celle du Launcher (français ou anglais).
+
+## CLD-28 — Menus et parcours d’apprentissage dans la maquette
+
+Demandée par Eric le 15/12/2026 : le Launcher Android lit ce que le boîtier CAN et l’autoradio ont déjà décodé, et apprend ce qu’il ne reconnaît pas. La maquette en montre les menus et l’ergonomie (ADR 0058) ; la lecture réelle est dans Automotive (LCH-25 à LCH-27).
+
+- **Accès** : bouton « Portes et ordinateur de bord » dans les volets Véhicule et Paramètres. Absent du mode vitrine.
+- **Menu** : trois entrées avec leur durée, puis leur résultat (« Appris · 4 », « Trouvées · 2 »). Un rappel s’affiche tant qu’aucune porte n’est apprise.
+- **Apprendre ma voiture** : choix 3 ou 5 portes, huit secondes au repos, puis chaque élément actionné et relâché. Avance automatique après 1,5 s stable ; « C’est fait », « Passer », « Arrêter » ; aide après 12 s. Les ouvrants du simulateur (`vehicle.*`) font avancer le parcours ; « Simuler le geste » le permet sans simulateur. Rien n’est enregistré sans « Enregistrer ».
+- **Ordinateur de bord sans application** : huit valeurs recopiées. « Probable » devient « Trouvé » après un second relevé différent, ou tout de suite pour un kilométrage d’au moins 1 000 km. La recherche est simulée.
+- **Ordinateur de bord de l’application véhicule** : choix d’une application fictive, capture, puis confirmation du sens de chaque valeur.
+- **Données** : `blobora.launcher.apprentissage` dans le stockage du navigateur ; aucune requête, aucune route, aucune donnée véhicule réelle. Un contenu invalide est ignoré.
+- **Langue** : français seulement pour ce volet ; la traduction anglaise reste à faire.

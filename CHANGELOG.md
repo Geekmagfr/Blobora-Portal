@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-28 — Menus et parcours d'apprentissage dans la maquette (Cloud 0.12.0)
+
+- Nouveau volet **Portes et ordinateur de bord** dans la maquette du Launcher, ouvert depuis Véhicule et Paramètres, avec trois apprentissages : « Apprendre ma voiture », « Ordinateur de bord sans application », « Ordinateur de bord de l'application véhicule ».
+- « Apprendre ma voiture » suit les ouvrants du simulateur ou un bouton « Simuler le geste ». Les autres recherches sont simulées et signalées comme telles ; aucun autoradio n'est lu. Les états restent dans le navigateur.
+- Référence visuelle des tâches LCH-25 à LCH-27 d'Automotive. Noyau inchangé.
+
 ### CLD-27 — Écran de démarrage simulé dans la maquette (Cloud 0.11.0)
 
 - Au chargement, la maquette du Launcher affiche pendant environ 3 secondes un aperçu de l'écran de démarrage de l'application Android : logo, étape en cours, puis une ligne qui indique le logo retenu et le véhicule du pack. Un toucher, un clic, Échap, Entrée ou Espace le ferme ; il disparaît au plus tard après 10 secondes.

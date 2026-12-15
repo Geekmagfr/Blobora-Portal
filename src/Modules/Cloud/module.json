@@ -1,6 +1,6 @@
 {
     "id": "cloud",
-    "version": "0.11.0",
+    "version": "0.12.0",
     "nom": "cloud.module.nom",
     "description": "cloud.module.description",
     "icone": "icone.svg",

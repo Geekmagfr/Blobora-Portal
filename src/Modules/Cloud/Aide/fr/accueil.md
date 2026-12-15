@@ -26,6 +26,16 @@ Dans un widget Voiture nettement plus large que haut (widget unique en plein éc
 
 Le logo affiché est, dans l’ordre : le **logo de marque** que vous avez choisi dans le Launcher, sinon le logo contenu dans votre pack voiture, sinon le logo Blobora. La ligne du bas indique lequel est utilisé et le véhicule du pack. Pour voir un autre logo, choisissez-le avec le widget **Logo de marque** ou dans les options du Launcher, puis rechargez la page. Touchez l’écran, ou appuyez sur Échap, pour passer directement à l’accueil.
 
+### Apprendre les portes et l’ordinateur de bord
+
+Dans la maquette du Launcher, ouvrez **Véhicule** ou **Paramètres**, puis touchez **Portes et ordinateur de bord**. Vous y trouvez les trois apprentissages proposés par l’autoradio :
+
+- **Apprendre ma voiture** : choisissez 3 ou 5 portes, ne touchez à rien pendant huit secondes, puis ouvrez et refermez chaque élément demandé. Actionnez les ouvrants du simulateur ou touchez **Simuler le geste**. **Passer** ignore un élément que votre voiture n’a pas.
+- **Ordinateur de bord sans application** : recopiez les valeurs du tableau de bord. Une valeur **Probable** devient **Trouvée** après un second relevé, fait quand elle a changé.
+- **Ordinateur de bord de l’application véhicule** : choisissez l’application, touchez **Capturer**, puis vérifiez le sens de chaque valeur.
+
+C’est une **démonstration** : la page ne lit aucun autoradio ni aucune voiture. Vos essais restent dans ce navigateur et ne sont pas transmis à l’autoradio, où l’apprentissage se refait dans la voiture.
+
 ### Heure, musique et widgets de l’autoradio
 
 Pour ajouter un widget, faites un appui long sur une zone vide du tableau de bord. La fenêtre **Choisir un widget** s’ouvre en grand. Les boutons en haut filtrent la liste par catégorie (**Données véhicule**, **Identité**, **Audio**…) et indiquent combien de widgets chacune contient ; la fenêtre rouvre sur la dernière catégorie choisie. Touchez une tuile pour placer le widget ; la mention **Déjà sur ce bureau** signale un widget déjà présent sur le bureau affiché. La catégorie **Android** concerne les widgets des applications installées sur l’autoradio : ils ne s’affichent que sur l’appareil, pas dans le portail.
