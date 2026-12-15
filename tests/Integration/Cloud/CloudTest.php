@@ -274,6 +274,75 @@ final class CloudTest extends PortailInstalle
         self::assertSame(413, $tropGrand->statut());
     }
 
+    public function testCommandeSetDriveLieeVitesseRegimeRapport(): void
+    {
+        $controle = $this->connecte('contributeur');
+        $creation = $this->apiJson($controle, 'POST', '/cloud/api/v1/simulator/sessions', []);
+        $id = json_decode($creation->corps(), true, 16, JSON_THROW_ON_ERROR)['sessionId'];
+        $url = '/cloud/api/v1/simulator/sessions/'.$id.'/commands';
+        $commande = [
+            'protocolVersion' => 1,
+            'sessionId' => $id,
+            'commandId' => '00000000-0000-4000-8000-000000000101',
+            'baseRevision' => 0,
+            'type' => 'setDrive',
+            'value' => ['speedKph' => 130, 'rpm' => 2806, 'gear' => 5, 'gearMode' => 'auto', 'driveStatus' => 'coupled'],
+        ];
+        $reponse = $this->apiJson($controle, 'POST', $url, $commande);
+        self::assertSame(200, $reponse->statut());
+        $etat = json_decode($reponse->corps(), true, 16, JSON_THROW_ON_ERROR)['state'];
+        self::assertSame(130, $etat['speedKph']);
+        self::assertSame(2806, $etat['rpm']);
+        self::assertSame(5, $etat['gear']);
+        self::assertSame('auto', $etat['gearMode']);
+        self::assertSame('coupled', $etat['driveStatus']);
+        self::assertSame('SIMULATED', $etat['origin']);
+
+        $rejeu = $this->apiJson($controle, 'POST', $url, $commande);
+        self::assertSame($reponse->corps(), $rejeu->corps(), 'un setDrive rejoué renvoie le résultat initial');
+
+        $marcheArriere = $commande;
+        $marcheArriere['commandId'] = '00000000-0000-4000-8000-000000000102';
+        $marcheArriere['baseRevision'] = 1;
+        $marcheArriere['value'] = ['speedKph' => 12, 'rpm' => null, 'gear' => 'R', 'gearMode' => 'manual'];
+        $reponse = $this->apiJson($controle, 'POST', $url, $marcheArriere);
+        self::assertSame(200, $reponse->statut());
+        $etat = json_decode($reponse->corps(), true, 16, JSON_THROW_ON_ERROR)['state'];
+        self::assertNull($etat['rpm'], 'un régime inconnu reste inconnu, jamais 0');
+        self::assertSame('R', $etat['gear']);
+        self::assertArrayNotHasKey('driveStatus', $etat);
+
+        $perimee = $commande;
+        $perimee['commandId'] = '00000000-0000-4000-8000-000000000103';
+        self::assertSame(409, $this->apiJson($controle, 'POST', $url, $perimee)->statut());
+
+        $invalides = [
+            'rapport hors énumération' => ['speedKph' => 10, 'rpm' => 900, 'gear' => 9, 'gearMode' => 'auto'],
+            'rapport texte' => ['speedKph' => 10, 'rpm' => 900, 'gear' => '3', 'gearMode' => 'auto'],
+            'vitesse hors bornes' => ['speedKph' => 401, 'rpm' => 900, 'gear' => 5, 'gearMode' => 'auto'],
+            'régime hors bornes' => ['speedKph' => 10, 'rpm' => 12001, 'gear' => 1, 'gearMode' => 'auto'],
+            'mode inconnu' => ['speedKph' => 10, 'rpm' => 900, 'gear' => 1, 'gearMode' => 'sport'],
+            'état inconnu' => ['speedKph' => 10, 'rpm' => 900, 'gear' => 1, 'gearMode' => 'auto', 'driveStatus' => 'drift'],
+            'clé inattendue' => ['speedKph' => 10, 'rpm' => 900, 'gear' => 1, 'gearMode' => 'auto', 'throttle' => 100],
+            'champ manquant' => ['speedKph' => 10, 'gear' => 1, 'gearMode' => 'auto'],
+            'valeur non objet' => 42,
+        ];
+        $numero = 110;
+        foreach ($invalides as $cas => $valeur) {
+            $invalide = $commande;
+            $invalide['commandId'] = sprintf('00000000-0000-4000-8000-%012d', ++$numero);
+            $invalide['baseRevision'] = 2;
+            $invalide['value'] = $valeur;
+            $reponse = $this->apiJson($controle, 'POST', $url, $invalide);
+            self::assertSame(400, $reponse->statut(), $cas);
+            self::assertSame('INVALID_INPUT', json_decode($reponse->corps(), true, 16, JSON_THROW_ON_ERROR)['code'], $cas);
+        }
+
+        $reset = ['protocolVersion' => 1, 'sessionId' => $id, 'commandId' => '00000000-0000-4000-8000-000000000199', 'baseRevision' => 2, 'type' => 'reset'];
+        $etat = json_decode($this->apiJson($controle, 'POST', $url, $reset)->corps(), true, 16, JSON_THROW_ON_ERROR)['state'];
+        self::assertArrayNotHasKey('gear', $etat, 'la réinitialisation efface l’état de conduite');
+    }
+
     public function testSessionExpireEtLimiteLesCommandes(): void
     {
         $navigateur = $this->connecte('contributeur');

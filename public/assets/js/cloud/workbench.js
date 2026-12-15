@@ -15,17 +15,32 @@
     const flow = root.querySelector('[data-inspector-panel="diagram"]');
     let revision = Number(localStorage.getItem('blobora.cloud.simulator.revision') || 0);
     const sessionId = 'web-local';
-    const pack = window.BloboraCloudVehicleConfig?.getPack() || {};
-    const limits = window.BloboraCloudVehicleConfig?.getSimulationLimits(pack) || { speedKph: 220, rpm: 6000 };
+    const Drive = window.BloboraDriveControls;
+    let pack = window.BloboraCloudVehicleConfig?.getPack() || {};
+    // CLD-24 : le profil de transmission du pack fixe les courses des curseurs (graduations des cadrans).
+    let profile = Drive ? Drive.profilDuPack(pack) : null;
+    const limitsOf = () => profile ? window.BloboraTransmission.limitsFor(profile) : (window.BloboraCloudVehicleConfig?.getSimulationLimits(pack) || { speedKph: 220, rpm: 6000 });
+    let limits = limitsOf();
     if (speed instanceof HTMLInputElement) speed.max = String(limits.speedKph);
     if (rpm instanceof HTMLInputElement) rpm.max = String(limits.rpm);
-    const vehicleConfig = { simulationLimits: limits, ...(['brand', 'make', 'marque', 'model', 'modele'].reduce((fields, key) => { if (typeof pack[key] === 'string') fields[key] = pack[key]; return fields; }, {})), ...(pack.vehicle && typeof pack.vehicle === 'object' ? { vehicle: pack.vehicle } : {}), ...(pack.rpmThresholds ? { rpmThresholds: pack.rpmThresholds } : {}) };
-    const state = { speedKph: 0, rpm: 800, fuelPercent: 75, exteriorTempC: 8, odometerKm: 0, tripKm: 0, vehiclePack: vehicleConfig, origin: 'SIMULATED' };
+    const buildVehicleConfig = () => {
+        const thresholds = profile?.rpmThresholds || pack.rpmThresholds;
+        return { simulationLimits: limits, ...(['brand', 'make', 'marque', 'model', 'modele'].reduce((fields, key) => { if (typeof pack[key] === 'string') fields[key] = pack[key]; return fields; }, {})), ...(pack.vehicle && typeof pack.vehicle === 'object' ? { vehicle: pack.vehicle } : {}), ...(thresholds ? { rpmThresholds: thresholds } : {}) };
+    };
+    let vehicleConfig = buildVehicleConfig();
+    const state = { speedKph: 0, rpm: 800, gear: 'N', gearMode: 'auto', driveStatus: 'neutral', fuelPercent: 75, exteriorTempC: 8, odometerKm: 0, tripKm: 0, vehiclePack: vehicleConfig, origin: 'SIMULATED' };
+    const GEARS = ['R', 'N'];
+    const copyDrive = source => {
+        if (GEARS.includes(source?.gear) || (Number.isInteger(source?.gear) && source.gear >= 1 && source.gear <= 8)) state.gear = source.gear;
+        if (source?.gearMode === 'auto' || source?.gearMode === 'manual') state.gearMode = source.gearMode;
+        if (typeof source?.driveStatus === 'string' && window.BloboraTransmission?.STATUSES.includes(source.driveStatus)) state.driveStatus = source.driveStatus;
+    };
     try {
         const saved = JSON.parse(localStorage.getItem('blobora.cloud.simulator.snapshot') || 'null');
         if (saved?.type === 'blobora.simulator.snapshot.v1' && saved.protocolVersion === 1 && saved.state?.origin === 'SIMULATED') {
             state.speedKph = Math.min(limits.speedKph, Math.max(0, Number(saved.state.speedKph) || 0));
-            state.rpm = Math.min(limits.rpm, Math.max(0, Number(saved.state.rpm) || 0));
+            state.rpm = saved.state.rpm === null ? null : Math.min(limits.rpm, Math.max(0, Number(saved.state.rpm) || 0));
+            copyDrive(saved.state);
             state.fuelPercent = Number(saved.state.fuelPercent) || 0;
             state.exteriorTempC = Number.isFinite(saved.state.exteriorTempC) ? saved.state.exteriorTempC : 8;
             state.odometerKm = Number.isFinite(saved.state.odometerKm) ? Math.max(0, saved.state.odometerKm) : 0;
@@ -66,9 +81,10 @@
 
     const appliquer = packet => {
         if (!packet || packet.type !== 'blobora.simulator.snapshot.v1' || packet.protocolVersion !== 1 || packet.state?.origin !== 'SIMULATED') return;
-        if (!Number.isFinite(packet.state.speedKph) || !Number.isFinite(packet.state.rpm) || !Number.isFinite(packet.state.fuelPercent)) return;
+        if (!Number.isFinite(packet.state.speedKph) || !(Number.isFinite(packet.state.rpm) || packet.state.rpm === null) || !Number.isFinite(packet.state.fuelPercent)) return;
         state.speedKph = Math.min(limits.speedKph, Math.max(0, packet.state.speedKph));
-        state.rpm = Math.min(limits.rpm, Math.max(0, packet.state.rpm));
+        state.rpm = packet.state.rpm === null ? null : Math.min(limits.rpm, Math.max(0, packet.state.rpm));
+        copyDrive(packet.state);
         state.fuelPercent = packet.state.fuelPercent;
         state.exteriorTempC = Number.isFinite(packet.state.exteriorTempC) ? packet.state.exteriorTempC : 8;
         state.odometerKm = Number.isFinite(packet.state.odometerKm) ? Math.max(0, packet.state.odometerKm) : 0;
@@ -76,22 +92,24 @@
         revision = Math.max(revision, Number(packet.revision) || 0);
         for (const [input, output, value] of [
             [speed, root.querySelector('[data-local-speed-output]'), state.speedKph],
-            [rpm, root.querySelector('[data-local-rpm-output]'), state.rpm],
+            [rpm, root.querySelector('[data-local-rpm-output]'), state.rpm ?? '—'],
             [fuel, root.querySelector('[data-local-fuel-output]'), state.fuelPercent],
             [temperature, root.querySelector('[data-local-temperature-output]'), state.exteriorTempC],
             [odometer, null, state.odometerKm],
             [trip, null, state.tripKm],
         ]) {
-            if (input instanceof HTMLInputElement && document.activeElement !== input) input.value = String(value);
+            if (input instanceof HTMLInputElement && document.activeElement !== input && value !== '—') input.value = String(value);
             if (output) output.textContent = String(value);
         }
+        controls?.reflect(state);
         document.dispatchEvent(new CustomEvent('blobora:cloud-simulator-state', { detail: { ...state } }));
-        frame?.contentWindow?.postMessage({ ...packet, state: { ...packet.state, speedKph: state.speedKph, rpm: state.rpm, odometerKm: state.odometerKm, tripKm: state.tripKm, vehiclePack: packet.state.vehiclePack || vehicleConfig } }, window.location.origin);
+        frame?.contentWindow?.postMessage({ ...packet, state: { ...packet.state, speedKph: state.speedKph, rpm: state.rpm, gear: state.gear, gearMode: state.gearMode, driveStatus: state.driveStatus, odometerKm: state.odometerKm, tripKm: state.tripKm, vehiclePack: packet.state.vehiclePack || vehicleConfig } }, window.location.origin);
         pulse();
     };
 
-    const transmit = (signal, value) => {
-        state[signal] = value;
+    const transmit = (signal, value) => transmitFields({ [signal]: value });
+    const transmitFields = fields => {
+        Object.assign(state, fields);
         revision += 1;
         const packet = {
             type: 'blobora.simulator.snapshot.v1',
@@ -144,8 +162,42 @@
             transmit(key, Number(input.value));
         });
     };
-    relier(speed, root.querySelector('[data-local-speed-output]'), 'speedKph');
-    relier(rpm, root.querySelector('[data-local-rpm-output]'), 'rpm');
+    // CLD-24 : vitesse, régime et rapport passent par les commandes de conduite (mode lié ou libre).
+    const driveRoot = root.querySelector('[data-drive-controls]');
+    const speedOutput = root.querySelector('[data-local-speed-output]');
+    const controls = Drive && driveRoot instanceof HTMLElement && speed instanceof HTMLInputElement && rpm instanceof HTMLInputElement
+        ? Drive.mount({
+            root: driveRoot,
+            speed,
+            rpm,
+            profile,
+            initial: state,
+            onState: fields => {
+                if (speedOutput && Number.isFinite(fields.speedKph)) speedOutput.textContent = String(fields.speedKph);
+                transmitFields(fields);
+            },
+        })
+        : null;
+    if (controls) {
+        speed.value = String(Math.min(Number(speed.max), state.speedKph));
+        if (speedOutput) speedOutput.textContent = speed.value;
+        controls.reflect(state);
+    } else {
+        relier(speed, speedOutput, 'speedKph');
+        relier(rpm, root.querySelector('[data-local-rpm-output]'), 'rpm');
+    }
+    const reloadPack = () => {
+        pack = window.BloboraCloudVehicleConfig?.getPack() || {};
+        profile = Drive ? Drive.profilDuPack(pack) : null;
+        limits = limitsOf();
+        vehicleConfig = buildVehicleConfig();
+        state.vehiclePack = vehicleConfig;
+        if (controls && profile) controls.setProfile(profile);
+        else transmitFields({ speedKph: Math.min(limits.speedKph, state.speedKph) });
+        log('PACK', profile && !profile.synthetic ? profile.label : 'profil synthétique');
+    };
+    document.addEventListener('blobora:cloud-vehicle-config', reloadPack);
+    window.addEventListener('storage', event => { if (event.key === window.BloboraCloudVehicleConfig?.key) reloadPack(); });
     relier(fuel, root.querySelector('[data-local-fuel-output]'), 'fuelPercent');
     relier(temperature, root.querySelector('[data-local-temperature-output]'), 'exteriorTempC');
     relier(odometer, null, 'odometerKm');

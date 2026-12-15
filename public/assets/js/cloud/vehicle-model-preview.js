@@ -69,6 +69,35 @@
     if (currentFile) frame?.contentWindow?.postMessage({type:'blobora.vehicle.model.pack.v1', file:currentFile}, window.location.origin);
     syncViewToLauncher(widget.view);
   };
+  /**
+   * CLD-24 : transmet au simulateur la configuration technique du pack (powertrain.json validé,
+   * limites des curseurs, seuils du compte-tours). Retourne le complément du message d’état.
+   */
+  const publishTechnical = pack => {
+    const technical = pack?.technical || {};
+    const car = pack?.config?.car || {};
+    const vehicle = technical.vehicle || {};
+    const config = {
+      ...(typeof (vehicle.brand || car.brand) === 'string' ? { brand: vehicle.brand || car.brand } : {}),
+      ...(typeof (vehicle.model || car.name) === 'string' ? { model: vehicle.model || car.name } : {}),
+    };
+    let detail;
+    const T = window.BloboraTransmission;
+    if (technical.powertrainError) detail = ' · données techniques ignorées : ' + technical.powertrainError;
+    else if (!technical.powertrain) detail = ' · sans données techniques (profil synthétique)';
+    else if (!T) detail = ' · données techniques non lues';
+    else {
+      const result = T.parsePowertrain(technical.powertrain);
+      if (result.ok) {
+        config.powertrain = technical.powertrain;
+        config.simulationLimits = T.limitsFor(result.profile);
+        if (result.profile.rpmThresholds) config.rpmThresholds = result.profile.rpmThresholds;
+        detail = ' · ' + result.profile.gears.length + ' rapports, ' + result.profile.speedometerMaxKph + ' km/h' + (result.warnings.length ? ' · ' + result.warnings.join(' ') : '');
+      } else detail = ' · données techniques ignorées : ' + result.error;
+    }
+    window.BloboraCloudVehicleConfig?.setPack(config);
+    return detail;
+  };
   frame?.addEventListener('load', sendPackToLauncher);
   if (frame?.contentDocument?.readyState === 'complete') sendPackToLauncher();
   const restorePack = async () => {
@@ -80,7 +109,7 @@
       widget.setVehicleState(state, {simulated:true});
       setDoorButtonsEnabled(true);
       setViewButtonsEnabled(true);
-      status.textContent = pack.name + ' · pack conservé dans ce navigateur';
+      status.textContent = pack.name + ' · pack conservé dans ce navigateur' + publishTechnical(pack);
       sendPackToLauncher();
     } catch { /* L’import reste disponible si le stockage local est bloqué ou absent. */ }
   };
@@ -97,7 +126,7 @@
       let saved = !persist;
       if (persist) { try { await savePack(currentFile); saved = true; } catch { saved = false; } }
       setDoorButtonsEnabled(true);
-      status.textContent = pack.name + ' · format ' + pack.format + (saved ? ' · conservé dans ce navigateur' : ' · fichier traité localement');
+      status.textContent = pack.name + ' · format ' + pack.format + (saved ? ' · conservé dans ce navigateur' : ' · fichier traité localement') + publishTechnical(pack);
     } catch (error) {
       setViewButtonsEnabled(Boolean(widget.packInfo));
       status.textContent = 'Import impossible : ' + (error && error.message ? error.message : 'erreur de lecture');

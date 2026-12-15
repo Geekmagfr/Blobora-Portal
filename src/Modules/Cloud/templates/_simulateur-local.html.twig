@@ -9,6 +9,9 @@
                     <input id="cloud-sim-speed" data-local-speed type="range" min="0" max="220" step="1" value="0">
                     <label for="cloud-sim-rpm">{{ t('cloud.simulateur.regime') }} <output data-local-rpm-output>0</output> {{ t('cloud.simulateur.unite_regime') }}</label>
                     <input id="cloud-sim-rpm" data-local-rpm type="range" min="0" max="6000" step="100" value="0">
+                </div>
+                {% include '@cloud/_commandes-conduite.html.twig' with { prefixe_conduite: 'cloud-local-drive' } %}
+                <div class="cloud-simulator-controls" aria-label="{{ t('cloud.simulateur.controle') }}">
                     <label for="cloud-sim-fuel">{{ t('cloud.ui.carburant') }} <output data-local-fuel-output>75</output> %</label>
                     <input id="cloud-sim-fuel" data-local-fuel type="range" min="0" max="100" step="1" value="75">
                     <label for="cloud-sim-temperature">{{ t('cloud.simulateur.temperature_exterieure') }} <output data-local-temperature-output>8</output> °C</label>

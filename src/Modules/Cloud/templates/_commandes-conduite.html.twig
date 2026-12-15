@@ -1,0 +1,35 @@
+{# CLD-24 — Mode lié/libre et sélecteur de rapport ; les boutons R · N · 1 … n sont construits par drive-controls.js selon le pack. #}
+{% set textes_conduite = {
+    marche_arriere: t('cloud.transmission.marche_arriere'),
+    point_mort: t('cloud.transmission.point_mort'),
+    rapport_n: t('cloud.transmission.rapport_n'),
+    annonce_rapport: t('cloud.transmission.annonce_rapport'),
+    badge_auto: t('cloud.transmission.badge_auto'),
+    badge_manuel: t('cloud.transmission.badge_manuel'),
+    etat_coupled: t('cloud.transmission.etat_coupled'),
+    etat_slipping: t('cloud.transmission.etat_slipping'),
+    etat_clutch: t('cloud.transmission.etat_clutch'),
+    etat_cutoff: t('cloud.transmission.etat_cutoff'),
+    etat_neutral: t('cloud.transmission.etat_neutral'),
+    etat_libre: t('cloud.transmission.etat_libre'),
+    refus_marche_arriere: t('cloud.transmission.refus_marche_arriere'),
+    profil_synthetique: t('cloud.transmission.profil_synthetique'),
+    profil_pack: t('cloud.transmission.profil_pack'),
+} %}
+<fieldset class="cloud-drive" data-drive-controls data-drive-texts="{{ textes_conduite|json_encode }}">
+    <legend>{{ t('cloud.transmission.titre') }}</legend>
+    <div class="cloud-drive__modes" role="radiogroup" aria-label="{{ t('cloud.transmission.mode') }}">
+        <label><input type="radio" name="{{ prefixe_conduite }}-mode" value="linked" checked data-drive-mode> <strong>{{ t('cloud.transmission.mode_lie') }}</strong> <small>{{ t('cloud.transmission.mode_lie_detail') }}</small></label>
+        <label><input type="radio" name="{{ prefixe_conduite }}-mode" value="free" data-drive-mode> <strong>{{ t('cloud.transmission.mode_libre') }}</strong> <small>{{ t('cloud.transmission.mode_libre_detail') }}</small></label>
+    </div>
+    <div class="cloud-drive__selector">
+        <div class="cloud-drive__gears" role="radiogroup" aria-label="{{ t('cloud.transmission.rapport') }}" data-drive-gears></div>
+        <button type="button" class="cloud-drive__auto" data-drive-auto aria-pressed="true" title="{{ t('cloud.transmission.auto_detail') }}">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 4v16M12 4v16M19 4v8M5 12h14"/></svg>
+            {{ t('cloud.transmission.auto') }}
+        </button>
+    </div>
+    <p class="cloud-drive__status" id="{{ prefixe_conduite }}-status" data-drive-status></p>
+    <p class="cloud-drive__profile" data-drive-profile></p>
+    <p class="cloud-visually-hidden" aria-live="polite" data-drive-announce></p>
+</fieldset>

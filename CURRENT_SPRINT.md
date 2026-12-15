@@ -11,27 +11,6 @@
 
 ---
 
-## CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet · ◐
-Branche `cld-24-simulateur-transmission` · autorisée par Eric le 14/12/2026 · spécification d'abord, validation d'Eric avant le code · dépend de : CLD-04 ☑, CLD-14 ◐, CLD-21 ☑ · touche aussi SIM (contrat simulator-control, Automotive)  
-Spécification : `modules/cloud/SPECIFICATION.md` § CLD-24 · données : fiche technique 307 1.6 HDi (Automotive PR #104, #105)
-
-**Fichiers prévus**
-- Spécification et données : `modules/cloud/SPECIFICATION.md`, `modules/cloud/packs/peugeot-307-sw-gris-fer/powertrain.json`, `vehicle.json`
-- Code : `public/assets/js/cloud/transmission.js` (nouveau, pur), `workbench.js`, `simulateur.js`, `preferences.js`, `vehicle-model.js`, `vehicle-model-preview.js`, `public/assets/css/cloud/workbench.css`, `public/assets/cloud/launcher-prototype/index.html`
-- `src/Modules/Cloud/templates/_simulateur-local.html.twig`, `simulateur.html.twig`, `Http/CloudController.php`, `Service/SimulateurEnLigne.php`, `translations/fr/cloud.php`, `Aide/fr/` (articles du simulateur et du pack)
-- Tests : `tests/js/cloud/transmission.test.mjs` (nouveau, `node --test`), `tests/Integration/Cloud/CloudTest.php`
-- `modules/cloud/ROADMAP.md`, `MODULE.md`, `CHANGELOG.md`, `ACCEPTANCE_TESTS.md`, `CURRENT_SPRINT.md`, `src/Modules/Cloud/module.json`, `versions.json`
-
-**Fini quand**
-- [ ] Eric valide la spécification § CLD-24 et les deux JSON de la 307 avant toute implémentation (DOC)
-- [ ] En mode lié, déplacer le curseur de vitesse engage le rapport adapté et le compte-tours affiche le régime correspondant ; règles 1 à 7 couvertes par `node --test` (AUTO)
-- [ ] Sélecteur R · N · 1 … n : rapport engagé en surbrillance visible sans la couleur, rapports absents du pack masqués, clavier et lecteur d'écran (AUTO, LOCAL)
-- [ ] Sans pack : 6 rapports synthétiques, compteur 220 km/h, compte-tours 6 000 tr/min, mention « synthétique » (AUTO, LOCAL)
-- [ ] Import du pack 307 v3 : 5 rapports, courses et cadrans 220 km/h / 6 000 tr/min, seuils du compte-tours du pack ; pack de test à 210 km/h : curseur et compteur à 210 ; `powertrain.json` invalide : rendu 3D conservé, valeurs par défaut et message (AUTO, LOCAL)
-- [ ] Mode libre : curseurs indépendants comme avant (LOCAL)
-- [ ] Session en ligne : `setDrive` validée, bornée, rejouable, 409 sur révision périmée (AUTO)
-- [ ] Aide en ligne à jour ; `composer test`, `composer analyse`, `bin/console aide:verifier` passés (AUTO)
-
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)

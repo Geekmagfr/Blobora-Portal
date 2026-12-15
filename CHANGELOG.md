@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet (Cloud 0.17.0)
+
+- Mode lié par défaut : la vitesse engage le rapport adapté (montée, descente avec hystérésis, repli sur la 1re) et donne le régime ; point mort à l’arrêt, embrayage patiné au démarrage, rapport imposé avec ralenti ou coupure d’injection, marche arrière calculée quand le pack la décrit (307 : pignons 12 × 40, 9,17 km/h à 1 000 tr/min, jusqu’à la coupure à 44 km/h), sinon limitée à 25 km/h à régime inconnu ; marche arrière non synchronisée : engagée ou quittée seulement à l’arrêt, avec un message. Mode libre conservé.
+- Sélecteur R · N · 1 … n avec le rapport engagé en surbrillance (fond inversé, contour épais), bouton Auto, navigation au clavier et annonce aux lecteurs d’écran.
+- Le pack ZIP format 1 peut contenir `vehicle.json` et `powertrain.json` : rapports, courses des curseurs, graduations et seuils du compte-tours s’adaptent ; un `powertrain.json` invalide n’empêche pas le rendu 3D. La configuration du pack importé alimente enfin le simulateur (clé locale `blobora.cloud.vehiclePack`).
+- Session en ligne : commande `setDrive` (état lié synthétique, validé et borné).
+- Tests : `node --test tests/js/cloud/` (21 tests, première utilisation de l’exécuteur de tests intégré à Node, aucune dépendance ajoutée) et `CloudTest`.
+
+#### Spécification (PR #184)
+
+- Spécification du mode lié (rapport automatique ou imposé, régime calculé, ralenti, patinage, coupure), du mode libre, du sélecteur R · N · 1 … n avec surbrillance du rapport engagé et des valeurs par défaut sans pack (6 rapports synthétiques, 220 km/h, 6 000 tr/min).
+- Le pack ZIP format 1 accepte `vehicle.json` et `powertrain.json` ; fichiers de référence de la Peugeot 307 1.6 HDi 110 (boîte BE4R/5L, combiné 220 km/h / 6 000 tr/min) dans `modules/cloud/packs/peugeot-307-sw-gris-fer/`. Documentation seule ; aucun code modifié.
+
 ### CLD-30 — Diagnostic Android simulé (Cloud 0.16.0)
 
 - Le menu Outils / Diagnostic ouvre la maquette du diagnostic natif LCH-28, avec saisie facultative, sections, choix clair/sombre et FR/EN. Aucune mesure, sonde, collecte, import privé ni partage réel. Noyau inchangé.
@@ -47,11 +60,6 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Le bouton charge l'archive dans la visionneuse 3D existante. L'import ZIP local reste disponible pour les essais ; l'upload serveur est réservé aux administrateurs.
 - Le Garage stocke les archives sous `var/uploads/cloud/vehicle-packs/`. `StockageModuleService` fournit la règle générique `var/uploads/<id-module>/` aux autres uploads.
 - Les nouveaux fichiers suivent cette règle sur le système de fichiers de l'installation Portal ; les fichiers historiques restent à leur chemin, sans migration.
-
-### CLD-24 — Simulateur lié vitesse, régime et rapport (spécification)
-
-- Spécification du mode lié (rapport automatique ou imposé, régime calculé, ralenti, patinage, coupure), du mode libre, du sélecteur R · N · 1 … n avec surbrillance du rapport engagé et des valeurs par défaut sans pack (6 rapports synthétiques, 220 km/h, 6 000 tr/min).
-- Le pack ZIP format 1 accepte `vehicle.json` et `powertrain.json` ; fichiers de référence de la Peugeot 307 1.6 HDi 110 (boîte BE4R/5L, combiné 220 km/h / 6 000 tr/min) dans `modules/cloud/packs/peugeot-307-sw-gris-fer/`. Documentation seule ; aucun code modifié.
 
 ### CLD-23 — Sélecteur de widgets dans la maquette de référence (Cloud 0.8.0)
 - Le sélecteur de widgets du Mode Autoradio reprend LCH-21 : grande fenêtre (96 % de l’écran), catégories filtrantes avec compteurs et dernier filtre mémorisé, tuiles de même largeur sur plusieurs colonnes, vignettes ; la mention répétée « Ajouter un widget » disparaît, « Déjà sur ce bureau » signale un widget présent. Le widget Voiture est rangé dans Identité.

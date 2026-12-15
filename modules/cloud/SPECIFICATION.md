@@ -86,7 +86,7 @@ La page **Paramètres Cloud** inventorie les choix d’accueil, bibliothèque, w
 
 ## CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet
 
-**État : spécification, en attente de validation d'Eric avant toute implémentation.** Données de référence : [fiche technique Peugeot 307 1.6 HDi](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/vehicles/peugeot-307-1-6-hdi-fiche-technique.md) (Automotive).
+**État : spécification validée par Eric le 14/12/2026 (PR #184), implémentée par la PR CLD-24 suivante.** Données de référence : [fiche technique Peugeot 307 1.6 HDi](https://github.com/Geekmagfr/Blobora-Automotive/blob/main/docs/vehicles/peugeot-307-1-6-hdi-fiche-technique.md) (Automotive).
 
 ### Objectif
 
@@ -130,10 +130,11 @@ Notations : `d(g)` développement du rapport `g` en km/h à 1 000 tr/min ; `rég
    - régime calculé inférieur au ralenti → régime = ralenti, état « embrayage » (pas de calage simulé) ;
    - régime calculé supérieur à la coupure → la vitesse est plafonnée à `coupure × d(g) / 1000`, état « coupure d'injection ».
 5. **Point mort** avec vitesse > 0 : roue libre, régime = ralenti.
-6. **Marche arrière** : vitesse limitée à 25 km/h (valeur synthétique) ; si le développement de la marche arrière est inconnu, le régime est **inconnu** (cadran sans valeur), jamais 0.
+6. **Marche arrière** : avec un développement connu (`transmission.reverse`), même calcul qu'un rapport avant : sous le ralenti, régime = ralenti et état « embrayage patiné » ; au-delà de la coupure, vitesse plafonnée et état « coupure d'injection » ; aucun plafond propre sauf `simulation.reverseMaxKph` déclaré par le pack (décision d'Eric du 14/12/2026). Développement inconnu (profil synthétique) : vitesse limitée à 25 km/h et régime **inconnu** (cadran sans valeur), jamais 0.
 7. La course du curseur de vitesse est la graduation du compteur (`instruments.speedometerMaxKph`) ; celle du régime, la graduation du compte-tours. La vitesse maximale homologuée (`performance.vmaxKph`) est seulement indiquée.
+8. **Marche arrière non synchronisée** (décision d'Eric du 14/12/2026) : en mode lié, **R** ne s'engage qu'à l'arrêt, et depuis R (ou depuis le point mort en reculant) un rapport avant ou **Auto** ne s'engage qu'à l'arrêt. Sinon le rapport reste inchangé et la ligne d'état affiche « arrêtez-vous avant d'engager ou de quitter la marche arrière », annoncé aux lecteurs d'écran. Le point mort reste toujours accessible ; les rapports avant entre eux sont libres. Le mode libre n'applique pas cette règle.
 
-Valeurs pour la 307 (montée 1 600, descente 1 400) : N à 0 ; 1re jusqu'à 26 km/h ; 2e de 26 à 43 ; 3e de 43 à 60 ; 4e de 60 à 74 ; 5e au-delà ; 130 km/h en 5e = 2 805 tr/min.
+Valeurs pour la 307 (montée 1 600, descente 1 400) : N à 0 ; 1re jusqu'à 26 km/h ; 2e de 26 à 43 ; 3e de 43 à 60 ; 4e de 60 à 74 ; 5e au-delà ; 130 km/h en 5e = 2 805 tr/min. Marche arrière (pignons 12 × 31 × 40, inverseur de 31 dents sans effet sur le rapport, RTA B707.5) : 9,17 km/h à 1 000 tr/min, embrayage patiné sous 7,3 km/h, 16 km/h = 1 745 tr/min, coupure à 44 km/h.
 
 ### Sélecteur de rapport
 
@@ -153,17 +154,19 @@ Le ZIP format 1 (`pack.json`) accepte deux fichiers **facultatifs** à sa racine
 
 - `pack.json` reste au format 1 ; un pack sans ces fichiers fonctionne comme aujourd'hui.
 - Validation stricte dans le navigateur : `format` = 1 ; 1 à 8 rapports avant numérotés sans trou ; dentures entières positives ; développements, régimes et graduations finis, positifs et bornés (vitesse ≤ 400 km/h, régime ≤ 12 000 tr/min) ; ralenti < coupure ≤ graduation du compte-tours ; seuils de couleur croissants ; fichier ≤ 64 Kio. Les champs inconnus sont ignorés ; `null` signifie « inconnu ».
+- `transmission.reverse` : `teeth` (menant, mené), `idlerTeeth` (pignon inverseur, informatif), `kphPer1000Rpm`, `synchronized` (informatif : la règle 8 s'applique à toute marche arrière) ; tout est facultatif, `null` = inconnu.
 - Le développement utilisé est calculé à partir des dentures, du pont et de la circonférence de roulement quand ils sont présents ; `kphPer1000Rpm` sert de contrôle et de repli. Un écart de plus de 1 % entre les deux est signalé dans l'état d'import.
 - Un `powertrain.json` invalide **ne bloque pas** le rendu 3D : le visuel se charge, le simulateur repasse aux valeurs par défaut et l'état d'import indique la raison.
-- Le simulateur lit le pack effectivement importé (IndexedDB, CLD-14) et s'actualise à l'import, sans rechargement. La clé `blobora.cloud.vehiclePack` du stockage local, jamais écrite, n'est plus utilisée.
+- À chaque import ou restauration du pack (IndexedDB, CLD-14), la configuration dérivée (marque, modèle, `powertrain.json` validé, limites, seuils) est écrite dans la clé `blobora.cloud.vehiclePack` du stockage local, jusque-là jamais écrite. Le simulateur s'actualise sans rechargement (événement `blobora:cloud-vehicle-config` dans l'onglet, distinct de `blobora:cloud-vehicle-pack` qui demande le chargement d'un ZIP du Garage, événement `storage` dans les autres onglets, dont la page Contrôle d'une session).
 
 Fichiers de référence de la 307 : [`modules/cloud/packs/peugeot-307-sw-gris-fer/`](packs/peugeot-307-sw-gris-fer/). Ils sont ajoutés par Eric à son pack v2 pour former la v3 ; les images et la vidéo, sous licence CC BY 4.0, ne sont pas versionnées dans le dépôt.
 
 ### États transmis
 
 - Snapshot local et `postMessage` vers la maquette : champs facultatifs `gear` (`"R"`, `"N"`, `1` … `8`), `gearMode` (`"auto"` ou `"manual"`), `driveStatus` (`coupled`, `slipping`, `clutch`, `cutoff`, `neutral`) et `rpm` à `null` quand il est inconnu. Origine toujours `SIMULATED`.
+- **Limite connue (session sur deux appareils)** : le pack reste propre à chaque navigateur. La page Contrôle calcule l'état lié avec le pack importé sur son appareil, mais le Mode Autoradio d'un autre appareil gradue ses cadrans avec sa propre configuration : synthétique, ou celle d'un autre pack. La session ne transporte ni le pack ni ses cadrans. Les transmettre (par exemple `setInstruments`, ou un champ facultatif du snapshot) demande une évolution du contrat `simulator-control`, à planifier ; d'ici là, importez le même pack sur les deux appareils.
 - La maquette reçoit dans `vehiclePack` les limites (`simulationLimits`) et seuils (`rpmThresholds`) dérivés de `powertrain.json`.
-- Session en ligne : nouvelle commande atomique `setDrive` `{speedKph, rpm, gear, gearMode}` calculée côté Contrôle ; le serveur valide types et bornes (0–250 km/h, 0–9 000 tr/min ou `null`, rapport dans l'énumération) comme pour `setSpeed`. Le serveur ne connaît pas le pack et ne vérifie pas la cohérence physique. `setSpeed` et `setRpm` restent acceptées (mode Libre). L'ajout de ces champs facultatifs au contrat simulator-control v1 fait l'objet d'une PR Automotive associée (touche aussi SIM).
+- Session en ligne : nouvelle commande atomique `setDrive` dont `value` vaut `{speedKph, rpm, gear, gearMode[, driveStatus]}`, calculée côté Contrôle ; le serveur valide strictement clés, types et bornes (0–400 km/h, comme la graduation maximale d'un pack ; 0–12 000 tr/min ou `null` ; rapport `R`, `N` ou entier 1–8 ; mode et état dans leurs énumérations). Le serveur ne connaît pas le pack et ne vérifie pas la cohérence physique. `setSpeed` et `setRpm` restent acceptées (mode Libre). L'ajout de ces champs facultatifs au contrat simulator-control v1 fait l'objet d'une PR Automotive associée (touche aussi SIM).
 
 ### Tests prévus
 

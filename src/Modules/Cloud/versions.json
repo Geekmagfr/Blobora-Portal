@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.17.0",
+        "date": "2026-12-15",
+        "notes": "Lie la vitesse, le régime et le rapport du simulateur ; ajoute le sélecteur R · N · 1 … n et les profils de transmission des packs voiture (CLD-24)."
+    },
+    {
         "version": "0.16.0",
         "date": "2026-12-15",
         "notes": "Ajoute la maquette du diagnostic Android, sans collecte ni rapport réel."

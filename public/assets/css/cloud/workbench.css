@@ -139,6 +139,36 @@
 .cloud-workbench__main [data-workbench-panel][hidden] { display: none !important; }
 @media (max-width: 1099px) { .cloud-workbench-arranger { margin-bottom: .8rem; } }
 @media (max-width: 560px) { .cloud-workbench-arranger__heading { align-items: flex-start; flex-direction: column; } .cloud-workbench-arranger__list { display: grid; } .cloud-workbench-arranger__list li { justify-content: space-between; } }
+/* CLD-24 — Boîte de vitesses du simulateur : mode lié/libre et sélecteur R · N · 1 … n. */
+.cloud-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.cloud-drive { display: grid; gap: .55rem; margin: .8rem 0 0; padding: .75rem; border: 1px solid var(--cloud-line); border-radius: .9rem; background: rgb(6 16 26 / 48%); min-width: 0; }
+.cloud-drive legend { padding: 0 .35rem; color: var(--cloud-accent); font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.cloud-drive__modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .4rem; }
+.cloud-drive__modes label { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem; min-height: 2.75rem; padding: .45rem .6rem; border: 1px solid var(--cloud-line); border-radius: .65rem; color: var(--cloud-ink); font-size: .78rem; cursor: pointer; }
+.cloud-drive__modes label:has(input:checked) { border-color: rgb(85 200 250 / 55%); background: rgb(85 200 250 / 12%); }
+.cloud-drive__modes small { color: var(--cloud-muted); font-size: .66rem; }
+.cloud-drive__modes input { accent-color: var(--cloud-accent); }
+.cloud-drive__selector { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.cloud-drive__gears { display: flex; flex-wrap: wrap; gap: .35rem; }
+.cloud-drive__gear { min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--cloud-line); border-radius: .6rem; color: var(--cloud-muted); background: rgb(255 255 255 / 5%); font: 700 1rem/1 ui-monospace, monospace; cursor: pointer; transition: background-color .15s, color .15s, box-shadow .15s; }
+.cloud-drive__gear:hover { color: var(--cloud-ink); border-color: rgb(85 200 250 / 45%); }
+.cloud-drive__gear:focus-visible, .cloud-drive__auto:focus-visible { outline: 3px solid #ffda8b; outline-offset: 2px; }
+/* Rapport engagé : fond inversé, contour épais et graisse, perceptibles sans la couleur. */
+.cloud-drive__gear[aria-checked=true] { border: 3px solid #fff; color: #06131f; background: var(--cloud-accent); font-weight: 900; box-shadow: 0 0 0 2px rgb(85 200 250 / 45%), 0 0 18px rgb(85 200 250 / 55%); transform: scale(1.06); }
+.cloud-drive__auto { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: 0 .8rem; border: 1px solid var(--cloud-line); border-radius: .6rem; color: var(--cloud-ink); background: rgb(255 255 255 / 5%); font-size: .78rem; font-weight: 700; cursor: pointer; }
+.cloud-drive__auto[aria-pressed=true] { border-color: #ffda8b; color: #ffda8b; background: rgb(255 218 139 / 10%); }
+.cloud-drive__auto:disabled { opacity: .45; cursor: not-allowed; }
+.cloud-drive__status { margin: 0; color: var(--cloud-ink); font-size: .76rem; font-variant-numeric: tabular-nums; }
+.cloud-drive__profile { margin: 0; color: var(--cloud-muted); font-size: .68rem; }
+.cloud-simulator-controls input[type=range]:disabled, .cloud-sim-controls input[type=range]:disabled { opacity: .55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .cloud-drive__gear { transition: none; } .cloud-drive__gear[aria-checked=true] { transform: none; } }
+
+/* CLD-24 — refus d'engager ou de quitter la marche arrière en roulant. */
+.cloud-drive__status--alerte {
+  color: #ffda8b;
+  font-weight: 700;
+}
+
 /* CLD-25 — Galerie des widgets en mode démo : sur toute la largeur du poste de travail. */
 .cloud-workbench__main.has-workbench-layout > .cloud-widget-gallery { grid-column: 1 / -1 !important; }
 .cloud-widget-gallery__filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 .9rem; }
