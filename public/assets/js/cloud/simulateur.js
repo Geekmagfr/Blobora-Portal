@@ -43,18 +43,25 @@
     let revision = Number(page.dataset.initialRevision || 0);
     let derniereSnapshot = null;
     const frame = page.querySelector('[data-sim-frame]');
-    const pack = window.BloboraCloudVehicleConfig?.getPack() || {};
     // CLD-24 : le pack importé dans ce navigateur fixe rapports, courses des curseurs et seuils.
     const Drive = window.BloboraDriveControls;
-    const profile = Drive ? Drive.profilDuPack(pack) : null;
-    const limits = profile ? window.BloboraTransmission.limitsFor(profile) : (window.BloboraCloudVehicleConfig?.getSimulationLimits(pack) || { speedKph: 220, rpm: 6000 });
-    const thresholds = profile?.rpmThresholds || pack.rpmThresholds;
-    const vehicleConfig = { simulationLimits: limits, ...(thresholds ? { rpmThresholds: thresholds } : {}) };
-    let controls = null;
     const speedControl = page.querySelector('[data-sim-speed]');
     const rpmControl = page.querySelector('[data-sim-rpm]');
-    if (speedControl instanceof HTMLInputElement) speedControl.max = String(limits.speedKph);
-    if (rpmControl instanceof HTMLInputElement) rpmControl.max = String(limits.rpm);
+    let profile = null;
+    let limits = { speedKph: 220, rpm: 6000 };
+    let vehicleConfig = { simulationLimits: limits };
+    let controls = null;
+    /** Relit le pack de ce navigateur : profil, courses des curseurs, seuils des cadrans. */
+    const chargerPack = () => {
+        const pack = window.BloboraCloudVehicleConfig?.getPack() || {};
+        profile = Drive ? Drive.profilDuPack(pack) : null;
+        limits = profile ? window.BloboraTransmission.limitsFor(profile) : (window.BloboraCloudVehicleConfig?.getSimulationLimits(pack) || { speedKph: 220, rpm: 6000 });
+        const thresholds = profile?.rpmThresholds || pack.rpmThresholds;
+        vehicleConfig = { simulationLimits: limits, ...(thresholds ? { rpmThresholds: thresholds } : {}) };
+        if (speedControl instanceof HTMLInputElement) speedControl.max = String(limits.speedKph);
+        if (rpmControl instanceof HTMLInputElement) rpmControl.max = String(limits.rpm);
+    };
+    chargerPack();
     let stopped = false;
     let retryDelay = 1000;
 
@@ -225,6 +232,17 @@
         }
         reset?.addEventListener('click', () => planifier({ type: 'reset' }));
     }
+
+    // Pack importé ou remplacé dans un autre onglet (ou celui-ci) : profil, curseurs et cadrans suivent sans rechargement.
+    const packChange = () => {
+        chargerPack();
+        if (controls && profile) controls.setProfile(profile);
+        if (derniereSnapshot) diffuser(derniereSnapshot);
+    };
+    document.addEventListener('blobora:cloud-vehicle-config', packChange);
+    window.addEventListener('storage', event => {
+        if (event.key === 'blobora.cloud.vehiclePack' || event.key === null) packChange();
+    });
 
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') lire();
