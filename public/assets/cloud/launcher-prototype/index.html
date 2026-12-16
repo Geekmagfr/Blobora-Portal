@@ -96,6 +96,25 @@
     .vehicle-widget[hidden] { display: none !important; }
     .vehicle-widget--car.is-widget-move-mode { border-color: rgb(85 200 250 / 75%); background: rgb(85 200 250 / 8%); outline: 2px dashed rgb(85 200 250 / 55%); outline-offset: -4px; cursor: grab; }
     .vehicle-widget:active { cursor: grabbing; }
+    .widget-drawer-toggle { position:absolute; z-index:5; top:4px; right:4px; display:grid; place-items:center; width:24px; height:24px; padding:0; border:1px solid rgb(122 203 255 / 28%); border-radius:50%; color:#bce6ff; background:rgb(7 22 36 / 82%); cursor:pointer; touch-action:manipulation; }
+    .widget-drawer-toggle svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .16s ease; }
+    .widget-drawer-toggle.is-collapsed svg { transform:rotate(180deg); }
+    .widget-drawer-caption { display:none; color:var(--ink); font-size:.72rem; font-weight:700; letter-spacing:.03em; text-transform:none; }
+    .vehicle-widget.is-drawer-collapsed { grid-template-rows:auto auto; align-content:center; gap:4px; }
+    .vehicle-widget.is-drawer-collapsed .widget-drawer-caption { display:block; }
+    .vehicle-widget.is-drawer-collapsed > :not(.widget-drawer-toggle):not(.widget-drawer-caption) { display:none!important; }
+    .vehicle-widget--iden { container-type:inline-size; align-content:start; justify-items:stretch; gap:3px; padding:7px; color:var(--ink); text-align:left; text-transform:none; letter-spacing:0; }
+    .vehicle-widget--iden > header { display:flex; align-items:center; gap:7px; min-height:22px; padding-right:25px; color:#d9f1ff; }
+    .vehicle-iden-icon, .cloud-icon--iden { display:grid; place-items:center; width:20px; height:20px; flex:0 0 20px; color:#8bd5ff; }
+    .vehicle-iden-icon svg, .cloud-icon--iden svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; }
+    .vehicle-widget--iden > header strong { font:700 .72rem/1 ui-monospace,monospace; }
+    .vehicle-iden-values { display:grid; gap:1px; min-width:0; }
+    .vehicle-iden-reading { display:flex; justify-content:space-between; gap:6px; min-width:0; font-size:clamp(.54rem,1.35cqw,.7rem); line-height:1.25; }
+    .vehicle-iden-reading span { overflow:hidden; color:var(--muted); text-overflow:ellipsis; white-space:nowrap; }
+    .vehicle-iden-reading output { flex:0 0 auto; color:#e4f5ff; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .vehicle-widget--iden > small { color:#80cfff; font-size:.56rem; }
+    .widget-option-preview svg { width:25px; height:25px; fill:none; stroke:#9ad9ff; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; }
+    .dashboard-drag-ghost .widget-drawer-toggle { visibility:hidden; }
     .vehicle-dashboard.is-editing .vehicle-widget:not(.is-dragging) { border-color: rgb(255 255 255 / 13%); background: rgb(255 255 255 / 4%); }
     .dashboard-page .vehicle-widget.is-dragging { opacity: .18; }
     .dashboard-page[data-zone-layout="single"] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
@@ -344,6 +363,7 @@
   <link rel="stylesheet" href="/assets/css/cloud/entretien.css">
   <script src="/assets/js/cloud/vehicle-model.js" defer></script>
   <script src="/assets/js/cloud/entretien.js" defer></script>
+  <script src="/assets/js/cloud/van-simulator-widgets.js"></script>
 </head>
 <body class="{{theme}} {{layout-class}}" data-layout="showcase" data-interface-theme="blobora-origin">
   <!-- CLD-27 (ajout Portal) : aperçu de l'écran de démarrage, avant tout le reste pour éviter un flash de l'accueil. -->
@@ -950,6 +970,7 @@
     syncAudioLabels();
 
     const packetType = 'blobora.simulator.snapshot.v1';
+    const VanWidgets = window.BloboraVanSimulatorWidgets;
     const afficheValeur = (selector, value, suffix = '') => {
       document.querySelectorAll(selector).forEach(output => { output.textContent = value == null ? '—' : `${value}${suffix}`; });
     };
@@ -990,6 +1011,15 @@
     const actualiserWidgets = state => {
       if (!state || state.origin !== 'SIMULATED') return;
       lastVehicleState = state;
+      for (const widget of document.querySelectorAll('[data-van-widget]')) {
+        const iden = VanWidgets?.IDENS.find(item => item.id === widget.dataset.vanWidget);
+        const values = state.vanIdens?.[widget.dataset.vanWidget];
+        if (!iden) continue;
+        for (const field of iden.fields) {
+          const output = widget.querySelector(`[data-van-widget-value="${CSS.escape(field.key)}"]`);
+          if (output) output.textContent = VanWidgets.displayValue(field, VanWidgets.fieldValue(values, field));
+        }
+      }
       const limits = limitsFor(state);
       const speed = Number.isFinite(state.speedKph) ? Math.max(0, Math.min(limits.speedKph, state.speedKph)) : null;
       const rpm = Number.isFinite(state.rpm) ? Math.max(0, Math.min(limits.rpm, state.rpm)) : null;
@@ -1083,10 +1113,15 @@
       const widgetOptions = document.querySelector('[data-widget-options]');
       const widgetNames = { speed: 'widgetSpeed', rpm: 'widgetRpm', fuel: 'widgetFuel', oel: 'widgetPioneerOel', vumeter: 'widgetVuMeter', temperature: 'widgetTemperature', brand: 'widgetBrand', vehicle: 'widgetVehicle', carModel: 'widgetCar', odometer: 'odometer', trip: 'trip' };
       const widgetCatalog = {
-        speed: { category: 'vehicle', icon: '◔' }, rpm: { category: 'vehicle', icon: '⟳' }, fuel: { category: 'vehicle', icon: '⛽' }, temperature: { category: 'vehicle', icon: '🌡' }, odometer: { category: 'vehicle', icon: 'Σ' }, trip: { category: 'vehicle', icon: '↦' },
-        brand: { category: 'identity', icon: '◆' }, vehicle: { category: 'identity', icon: '🚗' }, carModel: { category: 'identity', icon: '🚙' },
-        oel: { category: 'audio', icon: '▦▦▦', wide: true }, vumeter: { category: 'audio', icon: '◠ ◠', wide: true }
+        speed: { category: 'vehicle', icon: 'speed' }, rpm: { category: 'vehicle', icon: 'engine' }, fuel: { category: 'vehicle', icon: 'fuel' }, temperature: { category: 'vehicle', icon: 'temperature' }, odometer: { category: 'vehicle', icon: 'route' }, trip: { category: 'vehicle', icon: 'route' },
+        brand: { category: 'identity', icon: 'identity' }, vehicle: { category: 'identity', icon: 'car' }, carModel: { category: 'identity', icon: 'car' },
+        oel: { category: 'audio', icon: 'audio', wide: true }, vumeter: { category: 'audio', icon: 'audio', wide: true }
       };
+      for (const iden of VanWidgets?.IDENS || []) {
+        const type = `van-${iden.id}`;
+        widgetNames[type] = type;
+        widgetCatalog[type] = { category: 'vehicle', icon: iden.icon };
+      }
       const widgetCategories = [['all', 'widgetCategoryAll'], ['vehicle', 'widgetCategoryVehicle'], ['identity', 'widgetCategoryIdentity'], ['audio', 'widgetCategoryAudio'], ['misc', 'widgetCategoryMisc'], ['android', 'widgetCategoryAndroid']];
       const pickerCategoryKey = 'blobora.launcher.widgetPickerCategory';
       const widgetCategoriesBar = document.querySelector('[data-widget-categories]');
@@ -1107,6 +1142,11 @@
         oel: '<div class="vehicle-widget vehicle-widget--oel" data-widget-type="oel" tabindex="0" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget"><canvas class="pioneer-oel-canvas" width="256" height="64" role="img" aria-label="Animation Pioneer OEL" data-i18n-aria="oelAnimation" data-pioneer-oel></canvas><button type="button" class="pioneer-oel-picker-button" data-pioneer-oel-picker aria-label="Choisir une animation Pioneer OEL" data-i18n-aria="oelSelect"><span aria-hidden="true">▦</span><span class="pioneer-oel-picker-label" data-i18n="oelChoose">Choisir</span></button></div>',
         vumeter: '<div class="vehicle-widget vehicle-widget--vu" data-widget-type="vumeter" tabindex="0" role="button" aria-roledescription="widget déplaçable" data-i18n-role="movableWidget" aria-label="Vu-mètre stéréo" data-i18n-aria="vuMeter"><canvas class="stereo-vu-canvas" width="400" height="100" aria-hidden="true" data-stereo-vu-meter></canvas></div>'
       };
+      for (const iden of VanWidgets?.IDENS || []) {
+        const type = `van-${iden.id}`;
+        const rows = iden.fields.map(field => `<div class="vehicle-iden-reading"><span>${field.label}</span><output data-van-widget-value="${field.key}">—</output></div>`).join('');
+        prototypeMarkup[type] = `<div class="vehicle-widget vehicle-widget--iden" data-widget-type="${type}" data-van-widget="${iden.id}" tabindex="0" aria-roledescription="widget déplaçable"><header><span class="vehicle-iden-icon">${VanWidgets.glyph(iden.icon)}</span><strong>${iden.id}</strong></header><div class="vehicle-iden-values">${rows}</div><small>${iden.name}</small></div>`;
+      }
       Object.entries(prototypeMarkup).forEach(([type, markup]) => { const template = document.createElement('template'); template.innerHTML = markup; prototypes[type] = template.content.firstElementChild; });
       dashboard.addEventListener('contextmenu', event => { if (event.target.closest('.vehicle-widget, .dashboard-zone')) event.preventDefault(); });
       const zoneNamesFor = layout => {
@@ -1142,6 +1182,17 @@
         const zones = zoneNamesFor(page.layout);
         const zone = zones.find(candidate => !page.widgets.some(widget => widget.zone === candidate)) || zones[0];
         page.widgets.push({ id, type, zone });
+        layoutState.activePage = pageIndex;
+      }
+      if (VITRINE === null) for (const iden of VanWidgets?.IDENS || []) {
+        const type = `van-${iden.id}`;
+        if (layoutState.pages.some(page => page.widgets.some(widget => widget.type === type))) continue;
+        let pageIndex = layoutState.pages.findIndex(page => zoneNamesFor(page.layout).some(zone => !page.widgets.some(widget => widget.zone === zone)));
+        if (pageIndex < 0) { layoutState.pages.push({ layout: layoutState.layout, widgets: [] }); pageIndex = layoutState.pages.length - 1; }
+        const page = layoutState.pages[pageIndex];
+        const zones = zoneNamesFor(page.layout);
+        const zone = zones.find(candidate => !page.widgets.some(widget => widget.zone === candidate)) || zones[0];
+        page.widgets.push({ id: `van-${iden.id.toLowerCase()}-default`, type, zone });
         layoutState.activePage = pageIndex;
       }
       let pickerTarget = null;
@@ -1209,6 +1260,16 @@
             node.querySelectorAll('[data-rpm-unit]').forEach(unit => { unit.textContent = preferences.language === 'en' ? 'rpm' : 'tr/min'; });
             const brandImage = node.querySelector('[data-brand-image]'); const logo = localStorage.getItem('blobora.launcher.brandLogo') || (VITRINE !== null ? '/assets/cloud/vitrine/logo-neutre.svg' : null); if (brandImage && logo) { brandImage.src = logo; brandImage.hidden = false; }
             const identity = node.querySelector('[data-vehicle-brand-model]'); if (identity) identity.textContent = vehicleIdentityFor(lastVehicleState) || dictionary.vehicleIdentity;
+            const drawer = document.createElement('button'); drawer.type = 'button'; drawer.className = 'widget-drawer-toggle'; drawer.setAttribute('aria-label', preferences.language === 'en' ? 'Collapse widget' : 'Replier le widget');
+            drawer.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5"/></svg>';
+            const caption = document.createElement('span'); caption.className = 'widget-drawer-caption'; caption.textContent = widgetTitle(widget.type, dictionary);
+            const folded = widget.collapsed === true;
+            const appliquerTiroir = collapsed => {
+              node.classList.toggle('is-drawer-collapsed', collapsed); drawer.setAttribute('aria-expanded', String(!collapsed)); drawer.setAttribute('aria-label', preferences.language === 'en' ? `${collapsed ? 'Expand' : 'Collapse'} widget ${widgetTitle(widget.type, dictionary)}` : `${collapsed ? 'Déplier' : 'Replier'} le widget ${widgetTitle(widget.type, dictionary)}`);
+              drawer.classList.toggle('is-collapsed', collapsed); caption.hidden = !collapsed;
+            };
+            node.prepend(drawer); node.append(caption); appliquerTiroir(folded);
+            drawer.addEventListener('click', event => { event.stopPropagation(); widget.collapsed = !node.classList.contains('is-drawer-collapsed'); appliquerTiroir(widget.collapsed); saveLayout(); });
             page.append(node);
             chargerModelesVoiture(node);
           });
@@ -1220,12 +1281,16 @@
         renderPagesNav(); renderWidgetOptions(); renderLayoutMenu();
         if (lastVehicleState) actualiserWidgets(lastVehicleState);
       };
+      const widgetTitle = (type, dictionary) => {
+        const iden = type.startsWith('van-') ? VanWidgets?.IDENS.find(item => type === `van-${item.id}`) : null;
+        return iden?.name || dictionary[widgetNames[type]] || type;
+      };
       const widgetCount = category => Object.values(widgetCatalog).filter(entry => category === 'all' || entry.category === category).length;
       const visibleCategories = () => widgetCategories.filter(([category]) => category === 'all' || category === 'android' || widgetCount(category) > 0);
       const sizeWidgetTiles = () => {
         if (widgetPicker.hidden) return;
         const dictionary = dictionaries[preferences.language]; const probe = document.createElement('span'); probe.className = 'widget-option-measure'; widgetOptions.append(probe);
-        const widest = Object.keys(widgetCatalog).flatMap(type => [dictionary[widgetNames[type]], dictionary.widgetOnThisDesktop]).reduce((max, text) => { probe.textContent = text; return Math.max(max, probe.getBoundingClientRect().width); }, 0);
+        const widest = Object.keys(widgetCatalog).flatMap(type => [widgetTitle(type, dictionary), dictionary.widgetOnThisDesktop]).reduce((max, text) => { probe.textContent = text; return Math.max(max, probe.getBoundingClientRect().width); }, 0);
         probe.remove(); widgetOptions.style.setProperty('--widget-tile-width', `${Math.ceil(widest) + 40}px`);
       };
       const renderWidgetOptions = () => {
@@ -1246,8 +1311,8 @@
         const onPage = new Set((page?.widgets || []).map(widget => widget.type));
         Object.entries(widgetCatalog).filter(([, entry]) => pickerCategory === 'all' || entry.category === pickerCategory).forEach(([type, entry]) => {
           const option = document.createElement('button'); option.type = 'button'; option.className = 'choice widget-option'; option.dataset.widgetChoice = type;
-          const preview = document.createElement('span'); preview.className = `widget-option-preview${entry.wide ? ' widget-option-preview--wide' : ''}`; preview.setAttribute('aria-hidden', 'true'); preview.textContent = entry.icon;
-          const name = document.createElement('strong'); name.className = 'widget-option-name'; name.textContent = dictionary[widgetNames[type]];
+          const preview = document.createElement('span'); preview.className = `widget-option-preview${entry.wide ? ' widget-option-preview--wide' : ''}`; preview.setAttribute('aria-hidden', 'true'); preview.innerHTML = VanWidgets?.glyph(entry.icon) || '';
+          const name = document.createElement('strong'); name.className = 'widget-option-name'; name.textContent = widgetTitle(type, dictionary);
           option.append(preview, name);
           if (onPage.has(type)) { const state = document.createElement('small'); state.className = 'widget-option-state'; state.textContent = dictionary.widgetOnThisDesktop; option.append(state); }
           widgetOptions.append(option);
@@ -1379,7 +1444,7 @@
       });
       dashboard.addEventListener('pointerdown', event => {
         if (VITRINE !== null) return; // Ni déplacement, ni sélecteur, ni changement de bureau en vitrine.
-        if (event.button !== 0 || event.target.closest('[data-pioneer-oel-picker]')) return;
+        if (event.button !== 0 || event.target.closest('[data-pioneer-oel-picker], .widget-drawer-toggle')) return;
         const widget = event.target.closest('.vehicle-widget[data-widget-id]'); const zone = event.target.closest('.dashboard-zone[data-zone]');
         if (widget?.classList.contains('vehicle-widget--car') && !widget.classList.contains('is-widget-move-mode')) {
           pressOrigin = { x: event.clientX, y: event.clientY }; pressWidget = widget; pressZone = null; pressPointerType = event.pointerType || 'mouse'; pressPointerId = event.pointerId;
