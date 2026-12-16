@@ -24,7 +24,7 @@
 
         <nav class="cloud-van-toc" aria-label="Sommaire de la documentation">
             <a href="#van-trajet">Trame et décodage</a>
-            <a href="#van-identifiants">Sept IDEN retenus</a>
+            <a href="#van-identifiants">Les 35 IDEN</a>
             <a href="#van-climatisation">Climatisation</a>
             <a href="#van-lexique">Lexique</a>
         </nav>
@@ -49,8 +49,8 @@
         </section>
 
         <section class="cloud-van-section" id="van-identifiants" aria-labelledby="van-identifiants-title">
-            <h2 id="van-identifiants-title">Les sept identifiants documentés</h2>
-            <p class="cloud-van-section__intro">Les noms anglais ci-dessous sont ceux du code amont. Les longueurs et champs correspondent aux chemins de décodage documentés par VanLiveConnect ; la variante exacte de la Peugeot 307 reste à confirmer.</p>
+            <h2 id="van-identifiants-title">Les 35 IDEN de VanLiveConnect</h2>
+            <p class="cloud-van-section__intro">La table distingue les 30 entrées de parseur actives et les cinq IDEN seulement déclarés. Le Launcher accepte localement les champs JSON des familles véhicule, écran, commandes et radio/CD demandées ; il expose les commandes du commodo, mais la passerelle USB/réseau n’est pas encore raccordée. La navigation reste documentée ici mais hors du périmètre Launcher. La variante exacte de la Peugeot 307 reste à confirmer.</p>
             <div class="cloud-van-table-wrap" role="region" aria-label="Identifiants VAN documentés" tabindex="0">
                 <table class="cloud-van-table cloud-van-table--focused">
                     <caption>{{ t('cloud.van_reference.table_title') }} · {{ t('cloud.van_reference.license') }}</caption>
@@ -58,6 +58,7 @@
                         <th scope="col">IDEN</th>
                         <th scope="col">Nom amont</th>
                         <th scope="col">Interprétation</th>
+                        <th scope="col">Longueur du payload</th>
                         <th scope="col">À transmettre au Launcher</th>
                     </tr></thead>
                     <tbody>
@@ -66,6 +67,7 @@
                             <td><code>0x{{ item.iden }}</code></td>
                             <th scope="row"><code>{{ item.nom }}</code></th>
                             <td>{{ item.champs }}</td>
+                            <td>{{ item.longueur }}</td>
                             <td>{{ item.launcher }}</td>
                         </tr>
                     {% endfor %}
@@ -74,31 +76,13 @@
             </div>
 
             <div class="cloud-van-detail-grid">
-                <article class="cloud-van-detail">
-                    <h3><code>0x8A4</code> · ENGINE — moteur et combiné</h3>
-                    <p><strong>Longueur attendue : 7 octets.</strong> L’octet 0 décrit l’éclairage du combiné. L’octet 1 porte la position de clé et des indicateurs (moteur en marche, mode économie, marche arrière, remorque). L’octet 2 donne la température du liquide de refroidissement : valeur brute − 38 °C ; <code>0xFF</code> signifie invalide. Les octets 3 à 5 forment l’odomètre, grand-boutiste, divisé par 10. L’octet 6 donne la température extérieure : valeur brute ÷ 2 − 40 °C ; <code>0xFF</code> est invalide.</p>
-                    <p>VanLiveConnect peut conserver la dernière température valide lorsque la trame suivante contient la valeur invalide. Le Launcher devra distinguer valeur reçue, valeur conservée et absence de mesure.</p>
-                </article>
-                <article class="cloud-van-detail">
-                    <h3><code>0x564</code> · CAR_STATUS1 — ouvrants et ordinateur de bord</h3>
-                    <p><strong>Longueur attendue : 27 octets.</strong> Ce message contient notamment les quatre portes et le coffre, les distances de trajet, consommations moyennes et instantanée, vitesses moyennes et autonomie calculée. Dans le décodage amont, l’octet 7 porte les cinq états d’ouvrants : avant droit <code>0x80</code>, avant gauche <code>0x40</code>, arrière droit <code>0x20</code>, arrière gauche <code>0x10</code>, coffre <code>0x08</code>.</p>
-                    <p>Les autres champs doivent conserver leur statut mesuré ou calculé. La puissance et le couple publiés par le parseur sont des estimations dérivées, pas des mesures directes.</p>
-                </article>
-                <article class="cloud-van-detail">
-                    <h3><code>0x664</code> · DASHBOARD_BUTTONS — boutons du combiné</h3>
-                    <p><strong>Longueur acceptée : variante courte ou longue selon la trame.</strong> Le parseur reconnaît notamment le bouton de feux de détresse, le verrouillage, la luminosité programmée et l’état du contrôle électronique de stabilité. Il filtre aussi un niveau de carburant exprimé en litres ; une autre valeur instantanée peut être instable.</p>
-                    <p>La conversion amont en pourcentage repose sur une capacité de réservoir supposée : elle ne doit pas être présentée comme une mesure exacte propre au véhicule sans calibration.</p>
-                </article>
-                <article class="cloud-van-detail">
-                    <h3><code>0x4FC</code> · LIGHTS_STATUS — éclairage et rappels</h3>
-                    <p><strong>Longueur acceptée : 11 ou 14 octets.</strong> Le bit 0 de l’octet 1 indique un état global « porte ouverte » ; il ne remplace pas les cinq ouvrants individuels de <code>0x564</code>. Les octets 2 et 3 donnent la distance d’entretien par pas de 20 km, avec un bit de dépassement. L’octet 5 regroupe plusieurs feux et antibrouillards. La variante de 14 octets ajoute mode et consigne du régulateur/limiteur.</p>
-                    <p>Selon la variante, le parseur décode aussi température et niveau d’huile. Le niveau d’huile n’est pas une pression d’huile : cette trame ne justifie donc aucun affichage « pression ». Le niveau de carburant signalé ici est décrit par la source comme rarement transmis.</p>
-                </article>
-                <article class="cloud-van-detail">
-                    <h3><code>0x824</code> · DASHBOARD — compte-tours et vitesse</h3>
-                    <p><strong>Longueur attendue : 7 octets.</strong> Le régime moteur est lu sur deux octets grand-boutistes puis divisé par 8 (tours par minute). La vitesse est lue sur deux octets grand-boutistes puis divisée par 100 (km/h).</p>
-                    <p>Ces mesures complètent les états de <code>0x8A4</code> ; elles ont leur propre horodatage et peuvent ne pas arriver à la même cadence.</p>
-                </article>
+                {% for item in iden_van %}
+                    <article class="cloud-van-detail" id="van-iden-{{ item.iden|lower }}">
+                        <h3><code>0x{{ item.iden }}</code> · {{ item.nom }} — {{ item.domaine }}</h3>
+                        <p><strong>Payload : {{ item.longueur }}.</strong> {{ item.detail }}</p>
+                        <p><strong>Champs publiés :</strong> {{ item.champs }} <strong>· Launcher :</strong> {{ item.launcher }}</p>
+                    </article>
+                {% endfor %}
             </div>
         </section>
 
@@ -106,7 +90,7 @@
             <div class="cloud-van-section__heading">
                 <div>
                     <h2 id="van-climatisation-title">Climatisation : deux messages complémentaires</h2>
-                    <p>Le périmètre retient les états de climatisation. Les informations de l’autoradio d’origine et de navigation ne sont pas décrites ici.</p>
+                    <p>Les états de climatisation sont conservés comme observations. Les catégories radio et navigation sont décrites dans l’inventaire complet ci-dessus.</p>
                 </div>
             </div>
             <figure class="cloud-van-figure cloud-van-figure--climate">
