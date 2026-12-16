@@ -36,6 +36,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'cloud.navigation.autoradio', 'route' => 'cloud.autoradio', 'permission' => Permissions::ACCEDER, 'ordre' => 72],
             ['libelle' => 'cloud.navigation.parametres', 'route' => 'cloud.parametres', 'permission' => Permissions::ACCEDER, 'ordre' => 73],
             ['libelle' => 'cloud.navigation.entretien', 'route' => 'cloud.entretien', 'permission' => Permissions::ACCEDER, 'ordre' => 74],
+            ['libelle' => 'cloud.navigation.van', 'route' => 'cloud.van', 'permission' => Permissions::ACCEDER, 'ordre' => 75],
         ];
     }
 
@@ -50,6 +51,7 @@ final class Module extends ModuleAbstrait
         $routes->get('/cloud/api/v1/clock', [CloudController::class, 'horloge'], ['nom' => 'cloud.horloge', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/parametres', [CloudController::class, 'parametres'], ['nom' => 'cloud.parametres', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/entretien', [CloudController::class, 'entretien'], ['nom' => 'cloud.entretien', 'permission' => Permissions::ACCEDER]);
+        $routes->get('/cloud/van', [CloudController::class, 'referentielVan'], ['nom' => 'cloud.van', 'permission' => Permissions::ACCEDER]);
         $routes->post('/cloud/api/v1/simulator/sessions', [CloudController::class, 'creerSession'], ['nom' => 'cloud.simulateur.creer', 'permission' => Permissions::ACCEDER]);
         $routes->get('/cloud/api/v1/simulator/sessions/{sessionId:sim_[A-Za-z0-9_-]{20,64}}/state', [CloudController::class, 'etat'], ['nom' => 'cloud.simulateur.etat', 'permission' => Permissions::ACCEDER]);
         $routes->post('/cloud/api/v1/simulator/sessions/{sessionId:sim_[A-Za-z0-9_-]{20,64}}/commands', [CloudController::class, 'commande'], ['nom' => 'cloud.simulateur.commande', 'permission' => Permissions::ACCEDER]);

@@ -40,10 +40,10 @@ Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 
 
 
 ## CLD-14 — Poste de travail Auto Cloud · ◐
-Branche `cld-14-auto-cloud-workbench` · autorisé par Eric le 12/12/2026 · dépend de : CLD-13, CLD-03, CLD-04, LCH-13.
+Branche `cld-14-auto-cloud-van-reference` · autorisé par Eric le 12/12/2026 ; extension « Référentiel VAN » demandée le 16/12/2026 · dépend de : CLD-13, CLD-03, CLD-04, LCH-13.
 
 **Fichiers prévus**
-- `src/Modules/Cloud/templates/accueil.html.twig`, `simulateur-web.html.twig`, `_simulateur-local.html.twig`, `mode-autoradio.html.twig`, `parametres.html.twig`, `Http/CloudController.php`, `Module.php`, `translations/fr/cloud.php`, `Aide/fr/accueil.md`
+- `src/Modules/Cloud/templates/accueil.html.twig`, `simulateur-web.html.twig`, `_simulateur-local.html.twig`, `mode-autoradio.html.twig`, `parametres.html.twig`, `referentiel-van.html.twig`, `Domain/CatalogueVan.php`, `Http/CloudController.php`, `Module.php`, `translations/fr/cloud.php`, `Aide/fr/accueil.md`
 - `public/assets/css/cloud/workbench.css`, `public/assets/js/cloud/workbench.js`, `autoradio-fullscreen.js`
 - public/assets/css/cloud/vehicle-model.css, public/assets/js/cloud/vehicle-model.js, vehicle-model-preview.js
 - `modules/cloud/ROADMAP.md`, `SPECIFICATION.md`, `UI_REFERENCE.md`, `MODULE.md`, `CHANGELOG.md`, `ACCEPTANCE_TESTS.md`, `CURRENT_SPRINT.md`, `src/Modules/Cloud/module.json`, `versions.json`
@@ -55,7 +55,7 @@ Branche `cld-14-auto-cloud-workbench` · autorisé par Eric le 12/12/2026 · dé
 - [ ] L’apparence du simulateur reprend les couleurs et surfaces de la maquette Launcher, sans dépendance visuelle à Portal.
 - [ ] La page Interface de l’autoradio explique test, configuration, export et synchronisation ; nouvel onglet et plein écran fonctionnent côté web.
 - [ ] Paramètres Cloud présente toutes les options connues et marque chaque fonction Maquette, Non implémenté ou À préciser.
-- [ ] BCM, UCH, OBD-II, API, JSON et GPX sont explicités dans un glossaire visible et l’aide.
+- [ ] Une page de documentation Auto Cloud distincte du Poste de travail explique trame brute → parseur → valeurs Launcher et décrit les IDEN 0x8A4, 0x564, 0x664, 0x4FC, 0x464, 0x4DC et 0x824 ; Radio et Navigation restent hors périmètre, les acronymes de la page ont un lexique anglais/français, avec illustrations Blobby. La page ne lit ni ne simule de trames véhicule.
 - [ ] Roadmap et découpage des PR documentent le canal de test Android comme jalon non bloquant pour la version UX.
 - [ ] La grille Launcher propose le widget Voiture, rotatif sans commandes; les six ouvrants se pilotent depuis le simulateur et se synchronisent au widget et à la visionneuse. Le pack est conservé uniquement dans le navigateur.
 - [ ] Contrôle visuel local et contrôles automatisés pertinents sont passés ; résultat documenté dans la PR.

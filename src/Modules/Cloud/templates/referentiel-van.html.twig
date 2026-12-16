@@ -1,0 +1,154 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('cloud.navigation.van') }} — {{ t('cloud.module.nom') }}{% endblock %}
+
+{% block contenu %}
+<main class="cloud-config-page" aria-labelledby="van-reference-title">
+    <div class="cloud-config-page__content cloud-van-doc">
+        <header class="cloud-config-heading">
+            <div>
+                <p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }} · Documentation technique</p>
+                <h1 id="van-reference-title">{{ t('cloud.navigation.van') }}</h1>
+                <p>{{ t('cloud.van_reference.intro') }}</p>
+            </div>
+            <div class="cloud-actions">
+                <a class="cloud-action" href="https://github.com/0xCAFEDECAF/VanLiveConnect/blob/main/VanLiveConnect/VanIden.h" target="_blank" rel="noopener noreferrer">Définitions IDEN ↗</a>
+                <a class="cloud-action" href="https://github.com/0xCAFEDECAF/VanLiveConnect/blob/main/VanLiveConnect/PacketToJson.ino" target="_blank" rel="noopener noreferrer">Code du parseur ↗</a>
+            </div>
+        </header>
+
+        <aside class="cloud-van-notice" role="note">
+            <strong>{{ t('cloud.van_reference.note_title') }}</strong>
+            <p>{{ t('cloud.van_reference.note_detail') }}</p>
+        </aside>
+
+        <nav class="cloud-van-toc" aria-label="Sommaire de la documentation">
+            <a href="#van-trajet">Trame et décodage</a>
+            <a href="#van-identifiants">Sept IDEN retenus</a>
+            <a href="#van-climatisation">Climatisation</a>
+            <a href="#van-lexique">Lexique</a>
+        </nav>
+
+        <section class="cloud-van-section" id="van-trajet" aria-labelledby="van-trajet-title">
+            <h2 id="van-trajet-title">De la trame brute aux informations Launcher</h2>
+            <div class="cloud-van-flow">
+                <div><strong>1 · Trame VAN brute</strong><p>Suite d’octets reçue sur le bus : identifiant, longueur, contenu binaire et contrôle d’intégrité. À ce stade, aucune valeur n’est encore « température » ou « porte ouverte ».</p></div>
+                <span aria-hidden="true">→</span>
+                <div><strong>2 · Parseur VanLiveConnect</strong><p>Contrôle de la trame, sélection du parseur selon l’IDEN, lecture des bits et octets, puis conversion des unités et des indicateurs de validité.</p></div>
+                <span aria-hidden="true">→</span>
+                <div><strong>3 · Adaptateur Launcher</strong><p>Renomme les valeurs selon le contrat du Launcher, ajoute unité, source et fraîcheur, puis écarte les champs absents ou invalides.</p></div>
+            </div>
+            <figure class="cloud-van-figure cloud-van-figure--bus">
+                <img src="{{ ressource('/assets/img/cloud/van/blobby-van-connect.gif') }}" alt="Blobby raccorde un petit adaptateur au système électronique du véhicule.">
+                <figcaption>Blobby repère le bus et son interface de lecture. L’illustration situe le matériel ; elle ne décrit pas un brochage électrique.</figcaption>
+            </figure>
+            <div class="cloud-van-callout">
+                <strong>Brut et parsé, ce n’est pas le même niveau.</strong>
+                <p>La trame brute est la donnée telle qu’elle circule, sans interprétation humaine. Le parseur transforme, par exemple, un octet en température avec une formule, ou un bit en état marche/arrêt. Le JSON de VanLiveConnect est déjà une représentation décodée, avec des noms de champs et souvent des valeurs formatées. Le Launcher doit consommer des valeurs normalisées et typées ; il n’a pas à afficher les octets bruts comme s’il s’agissait de mesures.</p>
+            </div>
+        </section>
+
+        <section class="cloud-van-section" id="van-identifiants" aria-labelledby="van-identifiants-title">
+            <h2 id="van-identifiants-title">Les sept identifiants documentés</h2>
+            <p class="cloud-van-section__intro">Les noms anglais ci-dessous sont ceux du code amont. Les longueurs et champs correspondent aux chemins de décodage documentés par VanLiveConnect ; la variante exacte de la Peugeot 307 reste à confirmer.</p>
+            <div class="cloud-van-table-wrap" role="region" aria-label="Identifiants VAN documentés" tabindex="0">
+                <table class="cloud-van-table cloud-van-table--focused">
+                    <caption>{{ t('cloud.van_reference.table_title') }} · {{ t('cloud.van_reference.license') }}</caption>
+                    <thead><tr>
+                        <th scope="col">IDEN</th>
+                        <th scope="col">Nom amont</th>
+                        <th scope="col">Interprétation</th>
+                        <th scope="col">À transmettre au Launcher</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for item in iden_van %}
+                        <tr>
+                            <td><code>0x{{ item.iden }}</code></td>
+                            <th scope="row"><code>{{ item.nom }}</code></th>
+                            <td>{{ item.champs }}</td>
+                            <td>{{ item.launcher }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="cloud-van-detail-grid">
+                <article class="cloud-van-detail">
+                    <h3><code>0x8A4</code> · ENGINE — moteur et combiné</h3>
+                    <p><strong>Longueur attendue : 7 octets.</strong> L’octet 0 décrit l’éclairage du combiné. L’octet 1 porte la position de clé et des indicateurs (moteur en marche, mode économie, marche arrière, remorque). L’octet 2 donne la température du liquide de refroidissement : valeur brute − 38 °C ; <code>0xFF</code> signifie invalide. Les octets 3 à 5 forment l’odomètre, grand-boutiste, divisé par 10. L’octet 6 donne la température extérieure : valeur brute ÷ 2 − 40 °C ; <code>0xFF</code> est invalide.</p>
+                    <p>VanLiveConnect peut conserver la dernière température valide lorsque la trame suivante contient la valeur invalide. Le Launcher devra distinguer valeur reçue, valeur conservée et absence de mesure.</p>
+                </article>
+                <article class="cloud-van-detail">
+                    <h3><code>0x564</code> · CAR_STATUS1 — ouvrants et ordinateur de bord</h3>
+                    <p><strong>Longueur attendue : 27 octets.</strong> Ce message contient notamment les quatre portes et le coffre, les distances de trajet, consommations moyennes et instantanée, vitesses moyennes et autonomie calculée. Dans le décodage amont, l’octet 7 porte les cinq états d’ouvrants : avant droit <code>0x80</code>, avant gauche <code>0x40</code>, arrière droit <code>0x20</code>, arrière gauche <code>0x10</code>, coffre <code>0x08</code>.</p>
+                    <p>Les autres champs doivent conserver leur statut mesuré ou calculé. La puissance et le couple publiés par le parseur sont des estimations dérivées, pas des mesures directes.</p>
+                </article>
+                <article class="cloud-van-detail">
+                    <h3><code>0x664</code> · DASHBOARD_BUTTONS — boutons du combiné</h3>
+                    <p><strong>Longueur acceptée : variante courte ou longue selon la trame.</strong> Le parseur reconnaît notamment le bouton de feux de détresse, le verrouillage, la luminosité programmée et l’état du contrôle électronique de stabilité. Il filtre aussi un niveau de carburant exprimé en litres ; une autre valeur instantanée peut être instable.</p>
+                    <p>La conversion amont en pourcentage repose sur une capacité de réservoir supposée : elle ne doit pas être présentée comme une mesure exacte propre au véhicule sans calibration.</p>
+                </article>
+                <article class="cloud-van-detail">
+                    <h3><code>0x4FC</code> · LIGHTS_STATUS — éclairage et rappels</h3>
+                    <p><strong>Longueur acceptée : 11 ou 14 octets.</strong> Le bit 0 de l’octet 1 indique un état global « porte ouverte » ; il ne remplace pas les cinq ouvrants individuels de <code>0x564</code>. Les octets 2 et 3 donnent la distance d’entretien par pas de 20 km, avec un bit de dépassement. L’octet 5 regroupe plusieurs feux et antibrouillards. La variante de 14 octets ajoute mode et consigne du régulateur/limiteur.</p>
+                    <p>Selon la variante, le parseur décode aussi température et niveau d’huile. Le niveau d’huile n’est pas une pression d’huile : cette trame ne justifie donc aucun affichage « pression ». Le niveau de carburant signalé ici est décrit par la source comme rarement transmis.</p>
+                </article>
+                <article class="cloud-van-detail">
+                    <h3><code>0x824</code> · DASHBOARD — compte-tours et vitesse</h3>
+                    <p><strong>Longueur attendue : 7 octets.</strong> Le régime moteur est lu sur deux octets grand-boutistes puis divisé par 8 (tours par minute). La vitesse est lue sur deux octets grand-boutistes puis divisée par 100 (km/h).</p>
+                    <p>Ces mesures complètent les états de <code>0x8A4</code> ; elles ont leur propre horodatage et peuvent ne pas arriver à la même cadence.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="cloud-van-section" id="van-climatisation" aria-labelledby="van-climatisation-title">
+            <div class="cloud-van-section__heading">
+                <div>
+                    <h2 id="van-climatisation-title">Climatisation : deux messages complémentaires</h2>
+                    <p>Le périmètre retient les états de climatisation. Les informations de l’autoradio d’origine et de navigation ne sont pas décrites ici.</p>
+                </div>
+            </div>
+            <figure class="cloud-van-figure cloud-van-figure--climate">
+                <img src="{{ ressource('/assets/img/cloud/van/blobby-climatisation-peugeot.jpg') }}" alt="Blobby près des aérateurs et des commandes de climatisation d’une Peugeot 307 équipée d’un autoradio Android.">
+                <figcaption>Blobby distingue les commandes de confort du véhicule de l’autoradio Android installé. L’image est illustrative, pas un schéma de câblage.</figcaption>
+            </figure>
+            <div class="cloud-van-detail-grid cloud-van-detail-grid--climate">
+                <article class="cloud-van-detail">
+                    <h3><code>0x464</code> · AIRCON1</h3>
+                    <p><strong>Longueur attendue : 5 octets.</strong> Décrit l’icône d’activation de climatisation, le recyclage d’air, le dégivrage arrière, la vitesse de soufflerie rapportée et une consigne de vitesse de ventilation dérivée.</p>
+                    <p>La vitesse effectivement rapportée et la valeur dérivée doivent rester séparées dans le modèle Launcher.</p>
+                </article>
+                <article class="cloud-van-detail">
+                    <h3><code>0x4DC</code> · AIRCON2</h3>
+                    <p><strong>Longueur attendue : 7 octets.</strong> Complète l’état avec contact, climatisation activée, chauffage arrière, compresseur, transition de contact, pression du condenseur (bar et psi) et température de l’évaporateur.</p>
+                    <p>Ces champs décrivent des états et mesures lus. Ils ne constituent pas une commande permettant d’activer ou de régler la climatisation.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="cloud-van-section" id="van-lexique" aria-labelledby="van-lexique-title">
+            <h2 id="van-lexique-title">Lexique des sigles</h2>
+            <div class="cloud-van-table-wrap">
+                <table class="cloud-van-table cloud-van-glossary">
+                    <thead><tr><th scope="col">Sigle</th><th scope="col">Terme original anglais</th><th scope="col">Équivalence française</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">A/C, AC</th><td><i>Air Conditioning</i></td><td>Climatisation</td></tr>
+                        <tr><th scope="row">CRC</th><td><i>Cyclic Redundancy Check</i></td><td>Contrôle de redondance cyclique, utilisé pour détecter les erreurs de transmission</td></tr>
+                        <tr><th scope="row">ESP</th><td><i>Electronic Stability Program</i></td><td>Programme électronique de stabilité</td></tr>
+                        <tr><th scope="row">IDEN</th><td><i>IDENtifier</i> (nommage du projet VanLiveConnect)</td><td>Identifiant de message qui sélectionne le type de données du bus</td></tr>
+                        <tr><th scope="row">JSON</th><td><i>JavaScript Object Notation</i></td><td>Notation textuelle structurée pour échanger des données</td></tr>
+                        <tr><th scope="row">MIT</th><td><i>Massachusetts Institute of Technology</i></td><td>Institut de technologie du Massachusetts (nom de la licence open source utilisée par le projet amont)</td></tr>
+                        <tr><th scope="row">MFD</th><td><i>Multi-Function Display</i></td><td>Écran multifonction</td></tr>
+                        <tr><th scope="row">psi</th><td><i>Pound-force per Square Inch</i></td><td>Livre-force par pouce carré, unité de pression</td></tr>
+                        <tr><th scope="row">RPM</th><td><i>Revolutions Per Minute</i></td><td>Tours par minute, unité du régime moteur</td></tr>
+                        <tr><th scope="row">VAN</th><td><i>Vehicle Area Network</i></td><td>Réseau local de données du véhicule</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="cloud-van-footnote">La source logicielle de référence est <a href="https://github.com/0xCAFEDECAF/VanLiveConnect" target="_blank" rel="noopener noreferrer">VanLiveConnect (licence MIT)</a>. Son implémentation a été conçue et testée sur un autre véhicule ; le raccordement et les longueurs de messages de la Peugeot 307 restent à qualifier. Les champs absents, invalides ou périmés doivent être transmis comme indisponibles, jamais remplacés silencieusement par zéro.</p>
+        </section>
+    </div>
+</main>
+<link rel="stylesheet" href="{{ ressource('/assets/css/cloud/workbench.css') }}">
+{% endblock %}
