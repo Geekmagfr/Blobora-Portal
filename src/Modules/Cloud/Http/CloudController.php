@@ -11,6 +11,7 @@ use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Modules\Cloud\Domain\GalerieWidgets;
 use Blobora\Modules\Cloud\Domain\HorlogeLauncher;
+use Blobora\Modules\Cloud\Domain\CatalogueVan;
 use Blobora\Modules\Cloud\Service\GaragePacks;
 use Blobora\Modules\Cloud\Service\SimulateurEnLigne;
 
@@ -82,6 +83,15 @@ final class CloudController
     public function entretien(Request $requete): Response
     {
         return $this->vues->reponse('@cloud/entretien.html.twig', ['route_active' => 'entretien', 'pleine_page' => true], $requete);
+    }
+
+    public function referentielVan(Request $requete): Response
+    {
+        return $this->vues->reponse('@cloud/referentiel-van.html.twig', [
+            'route_active' => 'van',
+            'pleine_page' => true,
+            'iden_van' => CatalogueVan::identifiantsDocumentes(),
+        ], $requete);
     }
 
     /** Heure du serveur pour la maquette Launcher (CLD-20), dans le fuseau du portail. */
