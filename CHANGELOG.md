@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CLD-33 — Réparer la CI du module Cloud (Cloud 0.17.1)
+
+- Articles d'aide ajoutés pour **Entretiens et rappels** et **Documentation VAN**.
+- Textes en dur de ces deux écrans et des signaux IDEN du simulateur déplacés dans les traductions françaises du module ; l'affichage est inchangé.
+- `CatalogueVan` : valeurs de repli jamais atteintes retirées ; style PHP corrigé.
+- Test des six thèmes : il prend en compte les 21 widgets VAN que la maquette ajoute d'office depuis la PR #201, et vérifie que cet ajout ne déplace pas les widgets déjà placés.
+
 ### MAI-01 — Spécification du module Maison & Patrimoine (documentation)
 
 - L'idée ID-48 est convertie : `modules/maison_patrimoine/` (spécification, `MODULE.md`, `ROADMAP.md`, tâches MAI-01 à MAI-12). Version 1.0.0 prévue : pièces, chantiers, jalons, coûts, photos et comparateur Avant / Après.

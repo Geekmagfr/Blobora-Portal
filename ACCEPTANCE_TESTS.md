@@ -888,3 +888,13 @@ Fusionnée par [PR #193](https://github.com/Geekmagfr/Blobora-Portal/pull/193). 
 | CLD-29.1 | Menus, volets, messages, libellés accessibles et trois parcours d’apprentissage localisés ; retour FR et langue persistée au rechargement | AUTO |
 | CLD-29.2 | Identifiants de champ et stockage indépendants de la langue ; aucune donnée véhicule réelle | AUTO, REVUE |
 | CLD-29.3 | Aide, spécification, référence UI et changelog Cloud 0.12.1 à jour ; aucune validation matérielle | DOC |
+
+## CLD-33 — Réparer la CI du module Cloud
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-33.1 | `composer cs` et `composer analyse` sans erreur | AUTO |
+| CLD-33.2 | Articles d’aide pour `cloud.entretien` et `cloud.van` (`ContenuAideTest`) | AUTO, DOC |
+| CLD-33.3 | Aucun texte en dur dans les gabarits du module (`GabaritsTest`) ; HTML rendu identique avant et après, à l’indentation près | AUTO |
+| CLD-33.4 | Les 32 widgets (11 du Launcher et 21 VAN) sont présents une seule fois et conservés dans les six thèmes ; l’ajout d’office ne déplace aucun widget placé (`launcher-themes.test.mjs`) | AUTO |
+| CLD-33.5 | Écrans Entretiens et rappels, Documentation VAN et Simuler l’ordinateur de bord inchangés ; aide accessible depuis les deux premiers | LOCAL |

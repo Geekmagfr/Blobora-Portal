@@ -1,5 +1,10 @@
 [
     {
+        "version": "0.17.1",
+        "date": "2026-12-17",
+        "notes": "Ajoute l’aide des écrans Entretiens et rappels et Documentation VAN ; place leurs textes dans les traductions, sans changement visible (CLD-33)."
+    },
+    {
         "version": "0.17.0",
         "date": "2026-12-15",
         "notes": "Lie la vitesse, le régime et le rapport du simulateur ; ajoute le sélecteur R · N · 1 … n et les profils de transmission des packs voiture (CLD-24)."
