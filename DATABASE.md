@@ -716,7 +716,7 @@ id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour
 #### Listes de valeurs (`listes`, composant `coffre_jouets`)
 `coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
 
-## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, `modules/maison_patrimoine/SPECIFICATION.md`)
+## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, MAI-07, `modules/maison_patrimoine/SPECIFICATION.md`)
 
 Suivi des travaux d'une maison familiale. Montants en `DECIMAL(10,2)`, en euros TTC, manipulés en centimes entiers dans `Domain/Montant`. Le budget et les lignes financières ne sortent du serveur qu'avec la permission `maison_patrimoine.finances`.
 
@@ -780,6 +780,19 @@ id, energie ('electricite' | 'gaz' | 'eau' | 'rachat_solaire'), option_tarifaire
 id, tarif_id FK (CASCADE), nature ('accise' | 'cta' | 'tva' | 'acheminement' | 'redevance' | 'autre'), porte_sur ('prix' | 'abonnement'), montant DECIMAL(10,5) > 0, is_demo. UNIQUE (tarif_id, nature, porte_sur).
 - Pour information : recopié de la facture, aucun taux fourni. La somme des parts ne dépasse ni le prix unitaire ni l'abonnement.
 
+#### `maison_patrimoine_credits` (`maison_patrimoine/0004`)
+id, code CHAR(10) UNIQUE, libelle VARCHAR(150), tiers_id NULL FK `tiers` (établissement prêteur), capital DECIMAL(12,2) > 0, date_debut DATE, assurance ('comprise' | 'separee'), cree_par, supprime_le (corbeille), version, is_demo, cree_le, modifie_le.
+- **Indicateurs calculés** (`Domain/EcheancierCredit`), jamais enregistrés : payé et encore dû (capital, intérêts, assurance), nombre d'échéances, compte à rebours. Une échéance est supposée payée dès que sa date est passée ou du jour.
+
+#### `maison_patrimoine_echeanciers` (`maison_patrimoine/0004`)
+id, credit_id FK (CASCADE), nature ('pret' | 'assurance' ; assurance seulement si le crédit a une assurance séparée), date_effet DATE, ecart_confirme TINYINT(1), cree_par, is_demo, cree_le. UNIQUE (credit_id, nature, date_effet).
+- Jamais modifié : un remboursement anticipé ou une renégociation ajoute un échéancier daté. Pour une nature, chacun vaut de sa date d'effet à la veille de celle du suivant ; prêt et assurance s'additionnent par date.
+
+#### `maison_patrimoine_echeances` (`maison_patrimoine/0004`)
+id, echeancier_id FK (CASCADE), numero INT NULL, date_echeance DATE (strictement croissantes), capital, interets, assurance DECIMAL(12,2) ≥ 0, restant_du DECIMAL(12,2) NULL, is_demo. UNIQUE (echeancier_id, date_echeance).
+- Écrites seulement après l'aperçu et la validation de l'import. Contrôles à 1 € près (`Domain/ControleEcheancier`) : somme du capital = capital restant dû à la date d'effet ; capital restant dû cohérent ligne à ligne. Un écart doit être confirmé (`ecart_confirme`).
+
+**Journal** : crédit et ses échéanciers sous `maison_patrimoine.credit`, réservé à `finances`.  
 **Journal** : frais fixe et ses montants sous `maison_patrimoine.frais`, tarif et ses taxes sous `maison_patrimoine.tarif` ; ces écrans sont réservés à `finances`.  
 **Journal** : équipement, garanties, entretiens et interventions sous `maison_patrimoine.equipement` ; interventions d'un chantier sous `maison_patrimoine.chantier` ; leur coût sous `maison_patrimoine.finance_equipement` ou `maison_patrimoine.finance` ; photos d'une intervention sous `maison_patrimoine.intervention`.  
 Chantier, jalons, photos et comparaisons sous `maison_patrimoine.chantier` ; budget et lignes financières sous `maison_patrimoine.finance` (entite_id = chantier), montré seulement avec `finances` ; pièces sous `maison_patrimoine.piece`. Un tiers n'y figure que par `T-{id}`.
