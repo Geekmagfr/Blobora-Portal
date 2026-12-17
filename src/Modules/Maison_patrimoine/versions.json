@@ -2,7 +2,7 @@
     {
         "version": "1.2.0",
         "date": "2026-12-17",
-        "notes": "Frais fixes de la maison : périodicité, première échéance, fin de contrat, montants successifs datés et totaux annuels comparés à l'année précédente. Tarifs de l'énergie (électricité en base ou heures pleines et creuses, gaz, eau, rachat solaire) avec le détail facultatif des taxes. Un nouveau montant ou un nouveau tarif ne change aucun total passé. Réservé aux gestionnaires et aux administrateurs."
+        "notes": "Frais fixes de la maison avec échéances, montants successifs datés et totaux annuels ; tarifs de l'énergie avec le détail facultatif des taxes. Un nouveau montant ou tarif ne change aucun total passé. Réservé aux gestionnaires et aux administrateurs."
     },
     {
         "version": "1.1.0",

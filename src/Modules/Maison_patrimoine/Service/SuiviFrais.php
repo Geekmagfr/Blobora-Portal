@@ -78,7 +78,8 @@ final class SuiviFrais
         $prochaine = Echeancier::prochaine($premiere, $periodicite, $fin, $aujourdhui);
 
         return [
-            'montant_actuel' => Echeancier::montantA($montants, $prochaine ?? $aujourdhui),
+            // Montant en vigueur aujourd'hui ; avant la première date d'effet, celui qui s'appliquera d'abord.
+            'montant_actuel' => Echeancier::montantA($montants, $aujourdhui) ?? ($montants[0]['centimes'] ?? null),
             'prochaine' => $prochaine,
             'total' => Echeancier::total($premiere, $periodicite, $fin, $montants, $annee.'-01-01', $annee.'-12-31'),
             'precedent' => Echeancier::total($premiere, $periodicite, $fin, $montants, ($annee - 1).'-01-01', ($annee - 1).'-12-31'),

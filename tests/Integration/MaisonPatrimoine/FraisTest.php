@@ -101,6 +101,37 @@ final class FraisTest extends StockInstalle
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'maison_patrimoine.frais' AND champ = 'fin'"));
     }
 
+    public function testUnMontantAntidateNePrendPasLaPlaceDuMontantInitial(): void
+    {
+        $gestion = $this->connecte('gestion', '192.0.2.13', self::FRAIS);
+        $url = $this->frais($gestion, ['libelle' => 'Assurance', 'periodicite' => 'annuelle', 'premiere_echeance' => '2025-03-01', 'montant' => '300']);
+        $initial = $this->nombre('SELECT id FROM maison_patrimoine_frais_montants');
+        $gestion->get($url);
+        $this->poster($gestion, $url.'/montants', ['date_effet' => '2025-01-01', 'montant' => '280'], 303, $url);
+        $antidate = $this->nombre('SELECT MAX(id) FROM maison_patrimoine_frais_montants');
+        $this->poster($gestion, $url.'/montants/'.$initial.'/supprimer', [], 303, $url);
+        self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_frais_montants'), 'le montant initial reste, même antidaté par un autre');
+
+        // La première échéance avancée sur le montant antidaté : il ne se retire plus.
+        $gestion->get($url.'/modifier');
+        $this->poster($gestion, $url, ['libelle' => 'Assurance', 'categorie_id' => $this->categorie('assurance'), 'periodicite' => 'annuelle', 'premiere_echeance' => '2025-01-01', 'version' => '1'], 303, $url.'/modifier');
+        $gestion->get($url);
+        $this->poster($gestion, $url.'/montants/'.$antidate.'/supprimer', [], 303, $url);
+        self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_frais_montants'), 'la première échéance garde un montant');
+    }
+
+    public function testLeMontantActuelEstCeluiDuJour(): void
+    {
+        $gestion = $this->connecte('gestion', '192.0.2.14', self::FRAIS);
+        $jour = static fn (string $decalage): string => (new \DateTimeImmutable($decalage))->format('Y-m-d');
+        $url = $this->frais($gestion, ['libelle' => 'Assurance', 'periodicite' => 'annuelle', 'premiere_echeance' => $jour('-330 days'), 'montant' => '300']);
+        $gestion->get($url);
+        $this->poster($gestion, $url.'/montants', ['date_effet' => $jour('+20 days'), 'montant' => '400'], 303, $url);
+        // La colonne « Montant actuel » précède celle de la prochaine échéance ; le total de l'année dépend de la date du jour.
+        self::assertSame(1, preg_match('#<td class="mp-montant">([^<]*)</td>\s*<td>#', $gestion->get(self::FRAIS)->corps(), $colonne));
+        self::assertStringContainsString('300,00', $colonne[1], 'une hausse à venir n\'est pas le montant actuel');
+    }
+
     public function testSaisieRefusee(): void
     {
         $gestion = $this->connecte('gestion', '192.0.2.11', self::FRAIS.'/nouveau');

@@ -563,6 +563,7 @@ return [
         'erreurs' => [
             'date_prise' => 'Un montant existe déjà à cette date d\'effet.',
             'montant_initial' => 'Le montant initial ne se retire pas. Pour un frais saisi par erreur, mettez-le à la corbeille.',
+            'premiere_sans_montant' => 'Ce montant couvre la première échéance : avancez d\'abord la première échéance, ou ajoutez un montant à sa date.',
             'premiere_avant_montant' => 'La première échéance ne peut pas précéder le montant initial. Ajoutez d\'abord un montant à cette date.',
         ],
     ],

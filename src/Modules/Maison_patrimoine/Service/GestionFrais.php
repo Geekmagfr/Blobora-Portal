@@ -138,7 +138,18 @@ final class GestionFrais
     }
 
     /**
-     * Retire un montant saisi par erreur ; le montant initial reste.
+     * Montant saisi à la création du frais : le premier enregistré, quelle que soit sa date d'effet,
+     * pour qu'un montant antidaté par la suite ne prenne pas sa protection.
+     *
+     * @param list<array{id: int, date_effet: string, centimes: int}> $montants
+     */
+    public static function initial(array $montants): ?int
+    {
+        return [] === $montants ? null : min(array_column($montants, 'id'));
+    }
+
+    /**
+     * Retire un montant saisi par erreur ; le montant initial reste, et la première échéance garde un montant.
      *
      * @param array<string, mixed> $f
      *
@@ -153,8 +164,12 @@ final class GestionFrais
             if (null === $trouve) {
                 throw new OperationRefusee('maison_patrimoine.erreurs.introuvable');
             }
-            if ($trouve['id'] === $montants[0]['id']) {
+            if ($trouve['id'] === self::initial($montants)) {
                 throw new OperationRefusee('maison_patrimoine.frais.erreurs.montant_initial');
+            }
+            $restants = array_values(array_filter($montants, static fn (array $m): bool => $m['id'] !== $montantId));
+            if ($restants[0]['date_effet'] > (string) $f['premiere_echeance']) {
+                throw new OperationRefusee('maison_patrimoine.frais.erreurs.premiere_sans_montant');
             }
             $this->frais->supprimerMontant($montantId);
             $this->journal->ecrire($auteur, self::TYPE, 'montant_supprime', ['entite_id' => (int) $f['id'], 'entite_code' => (string) $f['code'],

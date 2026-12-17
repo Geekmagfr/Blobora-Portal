@@ -174,7 +174,7 @@ final class FraisController extends ControleurMaison
     {
         $annee = self::annee($requete);
         $fiche = $this->suivi->fiche($f, $annee, self::aujourdhui());
-        $initial = $fiche['montants'][0]['id'] ?? null;
+        $initial = GestionFrais::initial($fiche['montants']);
 
         return $this->vues->reponse('@maison_patrimoine/frais/fiche.html.twig', [
             'f' => $f,
