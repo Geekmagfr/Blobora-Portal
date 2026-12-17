@@ -13,6 +13,7 @@ voir_aussi: [maison_patrimoine.reglages, maison_patrimoine.qui-voit-quoi]
 - Ses **jalons** montrent l'avancement et signalent les retards.
 - Ses **photos** se classent en Avant, Pendant et Après ; un comparateur superpose deux d'entre elles.
 - Les **équipements** gardent leurs garanties, leurs interventions et leur entretien, avec un rappel quand une date approche.
+- Les **frais fixes** et les **tarifs de l'énergie** gardent leurs montants successifs : un nouveau prix ne change aucun total passé.
 - Les **coûts** (devis, factures, avoirs, paiements, aides) sont réservés aux gestionnaires et aux administrateurs.
 
 Le module ne dépend d'aucun autre et n'a aucune page publique. Après l'activation, commencez par ajouter les pièces de la maison dans **Administration → Maison & Patrimoine**.

@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.frais.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/frais' %}
+<div class="titre-actions">
+    <h1>{{ t('maison_patrimoine.frais.titre') }}</h1>
+    <a class="bouton" href="{{ url }}/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.frais.nouveau') }}</a>
+</div>
+<p class="note">{{ t('maison_patrimoine.frais.intro') }} <a href="/maison-patrimoine/tarifs">{{ t('maison_patrimoine.tarifs.titre') }}</a></p>
+<form method="get" action="{{ url }}" class="filtres">
+    <div class="champ"><label for="filtre-annee">{{ t('maison_patrimoine.frais.annee') }}</label>
+        <select id="filtre-annee" name="annee">{% for a in annees %}<option value="{{ a }}"{% if a == annee %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+    <p class="actions"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⏷</span> {{ t('maison_patrimoine.chantiers.filtres.appliquer') }}</button></p>
+</form>
+{% if frais is empty %}
+    <p class="note">{{ t('maison_patrimoine.frais.aucun') }}</p>
+{% else %}
+    <section class="carte" aria-labelledby="titre-totaux">
+        <h2 id="titre-totaux">{{ t('maison_patrimoine.frais.totaux', {annee: annee}) }}</h2>
+        <dl class="details">
+            {% for c in categories %}<div><dt>{{ c.libelle }}</dt><dd class="mp-montant">{{ c.total_affiche }} <span class="note">({{ t('maison_patrimoine.frais.precedent_court', {annee: annee - 1, total: c.precedent_affiche}) }})</span></dd></div>{% endfor %}
+            <div><dt><strong>{{ t('maison_patrimoine.frais.total') }}</strong></dt><dd class="mp-montant"><strong>{{ total }}</strong> <span class="note">({{ t('maison_patrimoine.frais.precedent_court', {annee: annee - 1, total: precedent}) }})</span></dd></div>
+        </dl>
+    </section>
+    <div class="tableau-defilant" tabindex="0" role="region" aria-label="{{ t('maison_patrimoine.frais.titre') }}"><table class="tableau">
+        <thead><tr>{% for k in ['libelle', 'categorie_id', 'periodicite', 'montant', 'prochaine'] %}<th scope="col">{{ t('maison_patrimoine.frais.champs.' ~ k) }}</th>{% endfor %}<th scope="col">{{ t('maison_patrimoine.frais.total_annee', {annee: annee}) }}</th></tr></thead>
+        <tbody>{% for f in frais %}
+            <tr><th scope="row"><a href="{{ url }}/{{ f.code }}?annee={{ annee }}">{{ f.libelle }}</a></th><td>{{ f.categorie }}</td><td>{{ t('maison_patrimoine.periodicites.' ~ f.periodicite) }}</td>
+                <td class="mp-montant">{{ f.montant_affiche }}</td>
+                <td>{% if f.resilie %}<span class="pastille pastille--neutre">{{ t('maison_patrimoine.frais.resilie') }}</span>{% else %}{{ f.prochaine|date('d/m/Y') }}{% endif %}</td>
+                <td class="mp-montant">{{ f.total_affiche }}</td></tr>
+        {% endfor %}</tbody>
+    </table></div>
+{% endif %}
+{% endblock %}

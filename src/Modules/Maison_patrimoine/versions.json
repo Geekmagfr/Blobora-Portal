@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "notes": "Frais fixes de la maison avec échéances, montants successifs datés et totaux annuels ; tarifs de l'énergie avec le détail facultatif des taxes. Un nouveau montant ou tarif ne change aucun total passé. Réservé aux gestionnaires et aux administrateurs."
+    },
+    {
         "version": "1.1.0",
         "date": "2026-12-17",
         "notes": "Équipements de la maison : garanties dont la fin est calculée, entretien préventif replanifié à partir de la réalisation réelle, interventions avec photos, rappels dans « À faire ». Le coût d'une intervention reste réservé aux gestionnaires."

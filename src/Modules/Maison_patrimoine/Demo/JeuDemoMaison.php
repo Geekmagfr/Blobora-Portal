@@ -9,6 +9,7 @@ use Blobora\Core\Domain\Demo\JeuDemoInterface;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\ListeDepot;
 use Blobora\Core\Service\GestionTiers;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Maison_patrimoine\Domain\ModeleChantier;
@@ -17,19 +18,22 @@ use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\EntretienDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\EquipementDepot;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\FraisDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\JalonDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\PieceDepot;
 use Blobora\Modules\Maison_patrimoine\Service\GestionChantiers;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCouts;
 use Blobora\Modules\Maison_patrimoine\Service\GestionEquipements;
+use Blobora\Modules\Maison_patrimoine\Service\GestionFrais;
 use Blobora\Modules\Maison_patrimoine\Service\GestionInterventions;
 use Blobora\Modules\Maison_patrimoine\Service\GestionJalons;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPhotos;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPieces;
+use Blobora\Modules\Maison_patrimoine\Service\GestionTarifs;
 
 /**
  * Démonstration (SPECIFICATION §17) : huit pièces, un chantier par modèle dans des états
- * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux équipements. Tout passe
+ * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux équipements, quatre frais fixes et sept tarifs. Tout passe
  * par les services, comme une saisie réelle.
  */
 final class JeuDemoMaison implements JeuDemoInterface
@@ -46,6 +50,10 @@ final class JeuDemoMaison implements JeuDemoInterface
         private readonly GestionInterventions $gestionInterventions,
         private readonly EquipementDepot $equipements,
         private readonly EntretienDepot $entretiens,
+        private readonly GestionFrais $gestionFrais,
+        private readonly GestionTarifs $gestionTarifs,
+        private readonly FraisDepot $fraisDepot,
+        private readonly ListeDepot $listes,
         private readonly GestionTiers $tiers,
         private readonly PieceDepot $pieces,
         private readonly ChantierDepot $chantiers,
@@ -112,6 +120,25 @@ final class JeuDemoMaison implements JeuDemoInterface
         $bouches = $this->entretien($ventilation, 'Nettoyer les bouches', '3', '', $g);
         $this->intervention(Rattachement::equipement($ventilation), ['date_intervention' => $c->jour('-82 days'), 'description' => 'Bouches nettoyées à l\'eau savonneuse.', 'entretien_id' => (string) $bouches], null, $g);
         $this->intervention(Rattachement::chantier($this->fiche($pac)), ['date_intervention' => $c->jour('-15 days'), 'tiers_id' => (string) $chauffagiste, 'description' => 'Visite de contrôle avant la mise en service.'], null, $g);
+
+        // Frais fixes : deux hausses datées, un contrat résilié. Tarifs : deux prix successifs, des taxes détaillées.
+        $assureur = $this->organisme('Mutuelle des Coteaux', 'assureur', $g);
+        $fournisseur = $this->organisme('Énergies du Sud-Ouest', '', $g);
+        $assurance = $this->frais(['libelle' => 'Assurance habitation', 'categorie' => 'assurance', 'tiers_id' => (string) $assureur, 'periodicite' => 'annuelle', 'premiere_echeance' => $c->jour('-700 days'), 'montant' => '420'], $g);
+        $this->hausse($assurance, $c->jour('-300 days'), '455', $g);
+        $this->frais(['libelle' => 'Box internet', 'categorie' => 'abonnement', 'periodicite' => 'mensuelle', 'premiere_echeance' => $c->jour('-900 days'), 'montant' => '39,99'], $g);
+        $taxe = $this->frais(['libelle' => 'Taxe foncière', 'categorie' => 'impots', 'periodicite' => 'annuelle', 'premiere_echeance' => $c->jour('-600 days'), 'montant' => '1180'], $g);
+        $this->hausse($taxe, $c->jour('-200 days'), '1240', $g);
+        $this->frais(['libelle' => 'Contrat d\'entretien de la chaudière', 'categorie' => 'entretien', 'tiers_id' => (string) $chauffagiste, 'periodicite' => 'annuelle',
+            'premiere_echeance' => $c->jour('-1000 days'), 'fin' => $c->jour('-30 days'), 'montant' => '150'], $g);
+        foreach ([['-500 days', '0,2700', '0,2068', '15,47'], ['-120 days', '0,2841', '0,2146', '16,20']] as [$quand, $hp, $hc, $abonnement]) {
+            $this->tarif(['energie' => 'electricite', 'option_tarifaire' => 'heures_pleines', 'date_effet' => $c->jour($quand), 'prix_unitaire' => $hp, 'abonnement_mensuel' => $abonnement, 'tiers_id' => (string) $fournisseur,
+                'taxe_accise_prix' => '0,0225', 'taxe_tva_prix' => '0,0474', 'taxe_cta_abonnement' => '2,11', 'taxe_tva_abonnement' => '0,85'], $g);
+            $this->tarif(['energie' => 'electricite', 'option_tarifaire' => 'heures_creuses', 'date_effet' => $c->jour($quand), 'prix_unitaire' => $hc, 'tiers_id' => (string) $fournisseur], $g);
+        }
+        $this->tarif(['energie' => 'gaz', 'option_tarifaire' => 'base', 'date_effet' => $c->jour('-400 days'), 'prix_unitaire' => '0,1100', 'abonnement_mensuel' => '9,80'], $g);
+        $this->tarif(['energie' => 'eau', 'option_tarifaire' => 'base', 'date_effet' => $c->jour('-365 days'), 'prix_unitaire' => '4,35', 'abonnement_mensuel' => '4,10', 'taxe_redevance_prix' => '0,58'], $g);
+        $this->tarif(['energie' => 'rachat_solaire', 'option_tarifaire' => 'base', 'date_effet' => $c->jour('-250 days'), 'prix_unitaire' => '0,1300'], $g);
     }
 
     public function donneesReelles(): array
@@ -120,6 +147,8 @@ final class JeuDemoMaison implements JeuDemoInterface
 
         return [
             'maison_patrimoine.demo.reelles.chantiers' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_chantiers WHERE is_demo = 0')->fetchColumn(),
+            'maison_patrimoine.demo.reelles.frais' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_frais WHERE is_demo = 0')->fetchColumn(),
+            'maison_patrimoine.demo.reelles.tarifs' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_tarifs WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.equipements' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_equipements WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.pieces' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_pieces WHERE is_demo = 0')->fetchColumn(),
         ];
@@ -129,7 +158,7 @@ final class JeuDemoMaison implements JeuDemoInterface
     {
         $in = [] === $comptes ? '0' : implode(', ', array_map('intval', $comptes));
         $pdo = $this->connexion->pdo();
-        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers', 'maison_patrimoine_equipements'] as $table) {
+        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers', 'maison_patrimoine_equipements', 'maison_patrimoine_frais', 'maison_patrimoine_tarifs'] as $table) {
             $pdo->exec("UPDATE `{$table}` SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
         }
         foreach (['jalons', 'lignes', 'photos', 'comparaisons'] as $table) {
@@ -138,6 +167,8 @@ final class JeuDemoMaison implements JeuDemoInterface
         foreach (['garanties', 'entretiens'] as $table) {
             $pdo->exec("UPDATE `maison_patrimoine_{$table}` x JOIN maison_patrimoine_equipements e ON e.id = x.equipement_id SET x.is_demo = 1 WHERE e.is_demo = 1");
         }
+        $pdo->exec('UPDATE maison_patrimoine_frais_montants m JOIN maison_patrimoine_frais f ON f.id = m.frais_id SET m.is_demo = 1 WHERE f.is_demo = 1');
+        $pdo->exec('UPDATE maison_patrimoine_tarifs_taxes x JOIN maison_patrimoine_tarifs t ON t.id = x.tarif_id SET x.is_demo = 1 WHERE t.is_demo = 1');
         $pdo->exec('UPDATE maison_patrimoine_interventions i LEFT JOIN maison_patrimoine_equipements e ON e.id = i.equipement_id LEFT JOIN maison_patrimoine_chantiers c ON c.id = i.chantier_id
             SET i.is_demo = 1 WHERE e.is_demo = 1 OR c.is_demo = 1');
         $this->photos->marquerDemo(GestionInterventions::TYPE_PHOTOS, array_map('intval', $pdo->query('SELECT id FROM maison_patrimoine_interventions WHERE is_demo = 1')->fetchAll(\PDO::FETCH_COLUMN)));
@@ -159,12 +190,17 @@ final class JeuDemoMaison implements JeuDemoInterface
                 EXISTS (SELECT 1 FROM maison_patrimoine_pieces p WHERE p.id = e.piece_id AND p.is_demo = 1)
                 OR EXISTS (SELECT 1 FROM maison_patrimoine_chantiers c WHERE c.id = e.chantier_id AND c.is_demo = 1)
                 OR EXISTS (SELECT 1 FROM maison_patrimoine_interventions i WHERE i.equipement_id = e.id AND i.tiers_id IN ({$in})))")->fetchColumn()],
+            ['cle' => 'maison_patrimoine.demo.liens.frais', 'nombre' => (int) $this->connexion->pdo()->query("SELECT (SELECT COUNT(*) FROM maison_patrimoine_frais WHERE is_demo = 0 AND tiers_id IN ({$in}))
+                + (SELECT COUNT(*) FROM maison_patrimoine_tarifs WHERE is_demo = 0 AND tiers_id IN ({$in}))")->fetchColumn()],
         ];
     }
 
     public function supprimer(): void
     {
         $pdo = $this->connexion->pdo();
+        // Montants et taxes suivent leur frais ou leur tarif (ON DELETE CASCADE).
+        $pdo->exec('DELETE FROM maison_patrimoine_frais WHERE is_demo = 1');
+        $pdo->exec('DELETE FROM maison_patrimoine_tarifs WHERE is_demo = 1');
         // Garanties, entretiens et interventions suivent leur équipement (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_equipements WHERE is_demo = 1');
         // Jalons, lignes, interventions, photos et comparaisons suivent leur chantier (ON DELETE CASCADE).
@@ -300,6 +336,31 @@ final class JeuDemoMaison implements JeuDemoInterface
         } finally {
             @unlink($chemin);
         }
+    }
+
+    /**
+     * @param array<string, string> $saisie avec `categorie` : code de la valeur de liste
+     *
+     * @return array<string, mixed>
+     */
+    private function frais(array $saisie, Utilisateur $auteur): array
+    {
+        $categorie = $this->listes->valeurParCode(GestionFrais::LISTE_CATEGORIES, $saisie['categorie']) ?? throw new \LogicException('Catégorie de frais absente : '.$saisie['categorie']);
+        [$code, $erreurs] = $this->gestionFrais->creer(['categorie_id' => (string) $categorie->id] + $saisie, $auteur);
+
+        return (null === $code ? null : $this->fraisDepot->parCode($code)) ?? throw new \LogicException('Frais de démo refusé : '.json_encode($erreurs));
+    }
+
+    /** @param array<string, mixed> $f */
+    private function hausse(array $f, string $date, string $montant, Utilisateur $auteur): void
+    {
+        self::sansErreur($this->gestionFrais->ajouterMontant($f, ['date_effet' => $date, 'montant' => $montant], $auteur));
+    }
+
+    /** @param array<string, string> $saisie */
+    private function tarif(array $saisie, Utilisateur $auteur): void
+    {
+        self::sansErreur($this->gestionTarifs->enregistrer(null, $saisie, $auteur)[1]);
     }
 
     /** @param array<string, string> $erreurs */

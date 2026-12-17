@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = f ? t('maison_patrimoine.frais.modifier', {libelle: f.libelle}) : t('maison_patrimoine.frais.nouveau') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set action = '/maison-patrimoine/frais' ~ (f ? '/' ~ f.code : '') %}
+{% set vide = [{valeur: '', libelle: 'maison_patrimoine.champs.non_renseigne'}] %}
+<p><a href="{{ action }}">← {{ f ? f.libelle : t('maison_patrimoine.frais.titre') }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}{% if erreurs.general is defined %} <a href="{{ action }}/modifier">{{ t('maison_patrimoine.erreurs.recharger') }}</a>{% endif %}</p>{% endif %}
+<form method="post" action="{{ action }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if f %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'maison_patrimoine.frais.champs.libelle', aide: 'maison_patrimoine.frais.aide_libelle', valeur: valeurs.libelle ?? '', erreur: erreurs.libelle ?? null, attributs: {maxlength: 150, autocomplete: 'off'}} only %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'categorie_id', libelle: 'maison_patrimoine.frais.champs.categorie_id', type: 'select', options: vide|merge(categories), valeur: valeurs.categorie_id ?? '', erreur: erreurs.categorie_id ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'tiers_id', libelle: 'maison_patrimoine.frais.champs.tiers_id', type: 'select', requis: false, options: vide|merge(tiers), valeur: valeurs.tiers_id ?? '', erreur: erreurs.tiers_id ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'periodicite', libelle: 'maison_patrimoine.frais.champs.periodicite', type: 'select', options: periodicites, valeur: valeurs.periodicite ?? '', erreur: erreurs.periodicite ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'premiere_echeance', libelle: 'maison_patrimoine.frais.champs.premiere_echeance', aide: 'maison_patrimoine.frais.aide_premiere', type: 'date', valeur: valeurs.premiere_echeance ?? '', erreur: erreurs.premiere_echeance ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'fin', libelle: 'maison_patrimoine.frais.champs.fin', aide: 'maison_patrimoine.frais.aide_fin', type: 'date', requis: false, valeur: valeurs.fin ?? '', erreur: erreurs.fin ?? null} only %}
+        {% if not f %}{% include 'composants/champ.html.twig' with {nom: 'montant', libelle: 'maison_patrimoine.frais.champs.montant_echeance', aide: 'maison_patrimoine.frais.aide_montant', valeur: valeurs.montant ?? '', erreur: erreurs.montant ?? null, attributs: {inputmode: 'decimal', autocomplete: 'off'}} only %}{% endif %}
+    </div>
+    {% if f %}<p class="note">{{ t('maison_patrimoine.frais.aide_montant_fiche') }}</p>{% endif %}
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.tarifs.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/tarifs' %}
+<p><a href="/maison-patrimoine/frais">← {{ t('maison_patrimoine.frais.titre') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ t('maison_patrimoine.tarifs.titre') }}</h1>
+    <a class="bouton" href="{{ url }}/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.tarifs.nouveau') }}</a>
+</div>
+<p class="note">{{ t('maison_patrimoine.tarifs.intro') }}</p>
+{% if groupes is empty %}<p class="note">{{ t('maison_patrimoine.tarifs.aucun') }}</p>{% endif %}
+{% for g in groupes %}{% set nom = t('maison_patrimoine.energies.' ~ g.energie) ~ ' — ' ~ t('maison_patrimoine.options_tarifaires.' ~ g.option) %}
+<section aria-labelledby="titre-{{ g.energie }}-{{ g.option }}">
+    <div class="titre-actions"><h2 id="titre-{{ g.energie }}-{{ g.option }}">{{ nom }}</h2>
+        <a class="bouton bouton--secondaire" href="{{ url }}/nouveau?energie={{ g.energie }}&amp;option={{ g.option }}"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.tarifs.nouveau_prix') }}<span class="visuellement-cache"> : {{ nom }}</span></a></div>
+    <div class="tableau-defilant" tabindex="0" role="region" aria-labelledby="titre-{{ g.energie }}-{{ g.option }}"><table class="tableau">
+        <thead><tr>{% for k in ['periode', 'prix_unitaire', 'abonnement_mensuel', 'taxes', 'tiers_id'] %}<th scope="col">{{ t('maison_patrimoine.tarifs.champs.' ~ k, {unite: t('maison_patrimoine.unites.' ~ g.unite)}) }}</th>{% endfor %}<th scope="col"><span class="visuellement-cache">{{ t('maison_patrimoine.actions.modifier') }}</span></th></tr></thead>
+        <tbody>{% for tarif in g.tarifs %}
+            <tr id="tarif-{{ tarif.id }}"><th scope="row">{{ tarif.jusqu_au ? t('maison_patrimoine.tarifs.du_au', {du: tarif.date_effet|date('d/m/Y'), au: tarif.jusqu_au|date('d/m/Y')}) : t('maison_patrimoine.tarifs.depuis', {du: tarif.date_effet|date('d/m/Y')}) }}
+                {% if tarif.en_vigueur %} <span class="pastille pastille--succes">{{ t('maison_patrimoine.tarifs.en_vigueur') }}</span>{% elseif tarif.a_venir %} <span class="pastille pastille--info">{{ t('maison_patrimoine.tarifs.a_venir') }}</span>{% endif %}</th>
+                <td class="mp-montant">{{ tarif.prix_affiche }}</td><td class="mp-montant">{{ tarif.abonnement_affiche }}</td>
+                <td>{% if tarif.taxes_detail is not empty %}<details><summary>{% if tarif.taxes_prix %}{{ t('maison_patrimoine.tarifs.dont_prix', {montant: tarif.taxes_prix}) }}{% endif %}{% if tarif.taxes_prix and tarif.taxes_abonnement %} · {% endif %}{% if tarif.taxes_abonnement %}{{ t('maison_patrimoine.tarifs.dont_abonnement', {montant: tarif.taxes_abonnement}) }}{% endif %}</summary>
+                    <ul>{% for x in tarif.taxes_detail %}<li>{{ t('maison_patrimoine.natures_taxes.' ~ x.nature) }} ({{ t('maison_patrimoine.tarifs.portees.' ~ x.porte_sur) }}) : {{ x.affiche }}</li>{% endfor %}</ul></details>{% endif %}</td>
+                <td>{{ tarif.fournisseur }}</td>
+                <td><a class="bouton bouton--secondaire" href="{{ url }}/{{ tarif.id }}/modifier"><span aria-hidden="true">✎</span> {{ t('maison_patrimoine.actions.modifier') }}<span class="visuellement-cache"> : {{ nom }}, {{ tarif.date_effet|date('d/m/Y') }}</span></a></td></tr>
+        {% endfor %}</tbody>
+    </table></div>
+</section>
+{% endfor %}
+{% endblock %}

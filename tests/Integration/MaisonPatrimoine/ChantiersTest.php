@@ -310,10 +310,10 @@ final class ChantiersTest extends StockInstalle
 
         $charge = $admin->post('/admin/demo/charger', [], true, '/admin/demo');
         self::assertSame(200, $charge->statut(), self::texte($charge->corps()));
-        foreach (['pieces' => 8, 'chantiers' => 5, 'comparaisons' => 2, 'equipements' => 2, 'garanties' => 3, 'entretiens' => 2, 'interventions' => 3] as $table => $attendu) {
+        foreach (['pieces' => 8, 'chantiers' => 5, 'comparaisons' => 2, 'equipements' => 2, 'garanties' => 3, 'entretiens' => 2, 'interventions' => 3, 'frais' => 4, 'frais_montants' => 6, 'tarifs' => 7, 'tarifs_taxes' => 9] as $table => $attendu) {
             self::assertSame($attendu, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_{$table} WHERE is_demo = 1"), $table);
         }
-        foreach (['pieces', 'chantiers', 'jalons', 'lignes', 'photos', 'comparaisons', 'equipements', 'garanties', 'entretiens', 'interventions'] as $table) {
+        foreach (['pieces', 'chantiers', 'jalons', 'lignes', 'photos', 'comparaisons', 'equipements', 'garanties', 'entretiens', 'interventions', 'frais', 'frais_montants', 'tarifs', 'tarifs_taxes'] as $table) {
             self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_{$table} WHERE is_demo = 0"), $table);
         }
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_chantiers WHERE etat = 'termine' AND debut_reel IS NOT NULL AND fin_reelle IS NOT NULL"));
@@ -333,7 +333,7 @@ final class ChantiersTest extends StockInstalle
 
         $admin->get('/admin/demo');
         $admin->post('/admin/demo/supprimer', ['confirmer' => '1'], true, '/admin/demo');
-        foreach (['pieces', 'chantiers', 'jalons', 'lignes', 'photos', 'comparaisons', 'equipements', 'garanties', 'entretiens', 'interventions'] as $table) {
+        foreach (['pieces', 'chantiers', 'jalons', 'lignes', 'photos', 'comparaisons', 'equipements', 'garanties', 'entretiens', 'interventions', 'frais', 'frais_montants', 'tarifs', 'tarifs_taxes'] as $table) {
             self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_{$table}"), $table);
         }
         self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type LIKE 'maison_patrimoine.%'"));

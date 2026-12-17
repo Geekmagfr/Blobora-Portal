@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ f.libelle }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/frais/' ~ f.code %}
+<p><a href="/maison-patrimoine/frais?annee={{ annee }}">← {{ t('maison_patrimoine.frais.titre') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ f.libelle }}</h1>
+    <a class="bouton" href="{{ url }}/modifier"><span aria-hidden="true">✎</span> {{ t('maison_patrimoine.actions.modifier') }}</a>
+</div>
+<section class="carte" aria-labelledby="titre-resume">
+    <h2 id="titre-resume">{{ t('maison_patrimoine.chantiers.resume') }}</h2>
+    <dl class="details">
+        <div><dt>{{ t('maison_patrimoine.frais.champs.categorie_id') }}</dt><dd>{{ f.categorie }}</dd></div>
+        {% if fiche.tiers %}<div><dt>{{ t('maison_patrimoine.frais.champs.tiers_id') }}</dt><dd>{{ fiche.tiers }}</dd></div>{% endif %}
+        <div><dt>{{ t('maison_patrimoine.frais.champs.periodicite') }}</dt><dd>{{ t('maison_patrimoine.periodicites.' ~ f.periodicite) }}</dd></div>
+        <div><dt>{{ t('maison_patrimoine.frais.champs.premiere_echeance') }}</dt><dd>{{ f.premiere_echeance|date('d/m/Y') }}</dd></div>
+        {% if f.fin %}<div><dt>{{ t('maison_patrimoine.frais.champs.fin') }}</dt><dd>{{ f.fin|date('d/m/Y') }}</dd></div>{% endif %}
+        <div><dt>{{ t('maison_patrimoine.frais.champs.montant') }}</dt><dd class="mp-montant">{{ montant_actuel }}</dd></div>
+        <div><dt>{{ t('maison_patrimoine.frais.champs.prochaine') }}</dt><dd>{{ fiche.prochaine ? fiche.prochaine|date('d/m/Y') : t('maison_patrimoine.frais.resilie') }}</dd></div>
+    </dl>
+</section>
+
+<section id="montants" aria-labelledby="titre-montants">
+    <h2 id="titre-montants">{{ t('maison_patrimoine.frais.montants') }}</h2>
+    <p class="note">{{ t('maison_patrimoine.frais.aide_montants') }}</p>
+    <ul class="mp-jalons">{% for m in montants %}
+        <li id="montant-{{ m.id }}"><div class="mp-jalons__texte"><strong class="mp-montant">{{ m.affiche }}</strong> <span class="note">{{ t('maison_patrimoine.frais.depuis', {date: m.date_effet|date('d/m/Y')}) }}{% if m.initial %} · {{ t('maison_patrimoine.frais.initial') }}{% endif %}</span></div>
+            {% if not m.initial %}<div class="mp-boutons"><form method="post" action="{{ url }}/montants/{{ m.id }}/supprimer"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.frais.supprimer_montant') }}<span class="visuellement-cache"> : {{ m.affiche }}, {{ m.date_effet|date('d/m/Y') }}</span></button></form></div>{% endif %}
+        </li>{% endfor %}</ul>
+    {% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+    <form method="post" action="{{ url }}/montants" class="carte">
+        <h3>{{ t('maison_patrimoine.frais.nouveau_montant') }}</h3>
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'date_effet', libelle: 'maison_patrimoine.frais.champs.date_effet', type: 'date', valeur: valeurs.date_effet ?? '', erreur: erreurs.date_effet ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'montant', libelle: 'maison_patrimoine.frais.champs.montant_echeance', valeur: valeurs.montant ?? '', erreur: erreurs.montant ?? null, attributs: {inputmode: 'decimal', autocomplete: 'off'}} only %}
+        </div>
+        <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.frais.ajouter_montant') }}</button></p>
+    </form>
+</section>
+
+<section id="echeances" aria-labelledby="titre-echeances">
+    <div class="titre-actions"><h2 id="titre-echeances">{{ t('maison_patrimoine.frais.echeances', {annee: annee}) }}</h2>
+        <form method="get" action="{{ url }}" class="filtres"><div class="champ"><label for="fiche-annee">{{ t('maison_patrimoine.frais.annee') }}</label>
+            <select id="fiche-annee" name="annee">{% for a in annees %}<option value="{{ a }}"{% if a == annee %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+            <p class="actions"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⏷</span> {{ t('maison_patrimoine.chantiers.filtres.appliquer') }}</button></p></form></div>
+    {% if echeances is empty %}<p class="note">{{ t('maison_patrimoine.frais.aucune_echeance') }}</p>{% else %}
+    <div class="tableau-defilant" tabindex="0" role="region" aria-labelledby="titre-echeances"><table class="tableau">
+        <thead><tr><th scope="col">{{ t('maison_patrimoine.frais.champs.date') }}</th><th scope="col">{{ t('maison_patrimoine.frais.champs.montant_echeance') }}</th></tr></thead>
+        <tbody>{% for e in echeances %}<tr><td>{{ e.date|date('d/m/Y') }}</td><td class="mp-montant">{{ e.affiche }}</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><th scope="row">{{ t('maison_patrimoine.frais.total') }}</th><td class="mp-montant"><strong>{{ total }}</strong></td></tr></tfoot>
+    </table></div>
+    {% endif %}
+</section>
+
+<section id="historique" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('maison_patrimoine.historique.titre') }}</h2>
+    <details><summary>{{ t('maison_patrimoine.historique.voir') }}</summary>{% include 'journal/_evenements.html.twig' with {evenements: evenements} only %}</details>
+</section>
+<form method="post" action="{{ url }}/corbeille" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.frais.corbeille') }}</button></form>
+{% endblock %}
