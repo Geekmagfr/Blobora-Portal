@@ -43,6 +43,11 @@ final class LiensTiersMaison implements LiensTiersInterface
         $requete = $this->connexion->pdo()->prepare("SELECT COUNT(*) FROM maison_patrimoine_lignes l JOIN maison_patrimoine_chantiers c ON c.id = l.chantier_id WHERE l.tiers_id = :id AND c.etat = 'en_cours' AND c.supprime_le IS NULL");
         $requete->execute(['id' => $tiersId]);
 
-        return (int) $requete->fetchColumn() > 0 ? ['maison_patrimoine.tiers.engagement'] : [];
+        $engagements = (int) $requete->fetchColumn() > 0 ? ['maison_patrimoine.tiers.engagement'] : [];
+        // Frais fixe en cours : seul le fait est dit, ni libellé ni montant (réservés à `finances`).
+        $frais = $this->connexion->pdo()->prepare('SELECT COUNT(*) FROM maison_patrimoine_frais WHERE tiers_id = :id AND supprime_le IS NULL AND (fin IS NULL OR fin >= CURDATE())');
+        $frais->execute(['id' => $tiersId]);
+
+        return (int) $frais->fetchColumn() > 0 ? [...$engagements, 'maison_patrimoine.tiers.frais_en_cours'] : $engagements;
     }
 }
