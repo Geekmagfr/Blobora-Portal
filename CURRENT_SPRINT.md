@@ -11,6 +11,21 @@
 
 ---
 
+## MAI-05 — Sinistres et journal de la maison · ◐
+Branche `mai-05-sinistres-et-journal` · ordre fixé par Eric le 18/12/2026 · *Dépend de : MAI-02 ☑*  
+Spécification : `modules/maison_patrimoine/SPECIFICATION.md` §7, §13 à §16
+
+**Fichiers prévus**
+- `src/Modules/Maison_patrimoine/` : migration `0006`, domaine (types et états d'un sinistre, reste à charge), dépôts, services, corbeilles, contrôleurs, gabarits, traductions, aide, démonstration
+- `tests/Unit/MaisonPatrimoine/`, `tests/Integration/MaisonPatrimoine/`
+- `DATABASE.md`, `PRIVACY.md`, `CHANGELOG.md`, `ROADMAP.md`, `ACCEPTANCE_TESTS.md`, documents du module
+
+**Fini quand**
+- [ ] Sinistre : type, date et heure, pièces, circonstances, photos du constat et de la remise en état, état (Ouvert → Clos) (AUTO)
+- [ ] Suivi d'assurance (dossier, expertise, dépenses, indemnisations) et reste à charge exact, absents des réponses sans `finances` (AUTO)
+- [ ] Journal de la maison : entrées datées avec texte et photos, visibles de tous ; l'auteur modifie et supprime les siennes, un gestionnaire toutes (AUTO)
+- [ ] Corbeille, droits sur chaque route, démonstration, aide (AUTO) ; essai des écrans (LOCAL)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)
