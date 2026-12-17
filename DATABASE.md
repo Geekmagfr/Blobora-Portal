@@ -716,7 +716,7 @@ id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour
 #### Listes de valeurs (`listes`, composant `coffre_jouets`)
 `coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
 
-## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, MAI-07, `modules/maison_patrimoine/SPECIFICATION.md`)
+## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, MAI-07, MAI-09, `modules/maison_patrimoine/SPECIFICATION.md`)
 
 Suivi des travaux d'une maison familiale. Montants en `DECIMAL(10,2)`, en euros TTC, manipulés en centimes entiers dans `Domain/Montant`. Le budget et les lignes financières ne sortent du serveur qu'avec la permission `maison_patrimoine.finances`.
 
@@ -792,6 +792,16 @@ id, credit_id FK (CASCADE), nature ('pret' | 'assurance' ; assurance seulement s
 id, echeancier_id FK (CASCADE), numero INT NULL, date_echeance DATE (strictement croissantes), capital, interets, assurance DECIMAL(12,2) ≥ 0, restant_du DECIMAL(12,2) NULL, is_demo. UNIQUE (echeancier_id, date_echeance).
 - Écrites seulement après l'aperçu et la validation de l'import. Contrôles à 1 € près (`Domain/ControleEcheancier`) : somme du capital = capital restant dû à la date d'effet ; capital restant dû cohérent ligne à ligne. Un écart doit être confirmé (`ecart_confirme`).
 
+#### `maison_patrimoine_compteurs` (`maison_patrimoine/0005`)
+id, code CHAR(10) UNIQUE, nom VARCHAR(100), fluide ('electricite' | 'gaz' | 'eau' | 'solaire_production' | 'solaire_injection'), unite ('kwh' | 'm3' ; eau en m³, gaz en m³ ou kWh, le reste en kWh), mode ('index' | 'consommation'), option_tarifaire ('base' | 'heures_pleines' | 'heures_creuses' ; options autres que base pour l'électricité seulement), actif (0 = archivé), ordre, cree_par, version, is_demo, cree_le, modifie_le.
+- Fluide, unité et mode ne changent plus après le premier relevé ; un compteur relevé ne se supprime pas, il s'archive.
+
+#### `maison_patrimoine_releves` (`maison_patrimoine/0005`)
+id, compteur_id FK (CASCADE), date_releve DATE, valeur DECIMAL(15,3) ≥ 0 (index cumulé ou consommation du jour selon le mode), changement TINYINT(1) (index d'un nouveau compteur), cree_par, is_demo, cree_le. UNIQUE (compteur_id, date_releve) : un relevé par jour, tous conservés (décision d'Eric du 18/12/2026).
+- Un index doit croître avec la date, sauf au changement de compteur (`Domain/ConsommationJournaliere::controlerIndex`). Import CSV tout ou rien.
+- **Calculé**, jamais enregistré : consommation par jour (écart entre deux index réparti également, au millième, sans perte), autoconsommation (production − injection), valeur en euros avec le tarif en vigueur chaque jour (`finances` seulement). Un jour sans relevé est inconnu, jamais zéro.
+
+**Journal** : compteur et ses relevés sous `maison_patrimoine.compteur` (`releve_ajoute`, `releves_importes`, `releve_supprime`), visible de `consulter` : volumes seulement.  
 **Journal** : crédit et ses échéanciers sous `maison_patrimoine.credit`, réservé à `finances`.  
 **Journal** : frais fixe et ses montants sous `maison_patrimoine.frais`, tarif et ses taxes sous `maison_patrimoine.tarif` ; ces écrans sont réservés à `finances`.  
 **Journal** : équipement, garanties, entretiens et interventions sous `maison_patrimoine.equipement` ; interventions d'un chantier sous `maison_patrimoine.chantier` ; leur coût sous `maison_patrimoine.finance_equipement` ou `maison_patrimoine.finance` ; photos d'une intervention sous `maison_patrimoine.intervention`.  

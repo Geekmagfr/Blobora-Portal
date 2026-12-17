@@ -934,6 +934,18 @@ Tests : `tests/Unit/MaisonPatrimoine/FraisEtTarifsTest.php`, `tests/Integration/
 | MAI-06.4 | Tout le lot est réservé à `finances` : 403 pour un Lecteur et un parent, aucun libellé ni montant ailleurs (recherche, tiers, accueil) | AUTO |
 | MAI-06.5 | Corbeille, démonstration, aide et droits sur chaque route ; conflit 409 ; essai des écrans | AUTO, LOCAL |
 
+## MAI-09 — Maison & Patrimoine 1.4.0 : compteurs, relevés et tableau de bord quotidien
+
+Tests : `tests/Unit/MaisonPatrimoine/RelevesTest.php`, `tests/Integration/MaisonPatrimoine/RelevesTest.php` et `ChantiersTest.php` (démonstration).
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-09.1 | Un index inférieur au précédent est refusé, sauf « Changement de compteur » ; un relevé par jour | AUTO |
+| MAI-09.2 | Import CSV : aperçu sans écriture, doublons signalés, tout ou rien | AUTO |
+| MAI-09.3 | Tableau de bord : aujourd'hui, hier, mois en cours, même période l'an passé, autoconsommation ; « Pas de relevé », jamais zéro | AUTO |
+| MAI-09.4 | Volumes visibles de tous ; valeur en euros seulement avec `finances`, au tarif en vigueur chaque jour | AUTO |
+| MAI-09.5 | Droits sur chaque route, compteur relevé archivé et figé, démonstration, aide ; essai des écrans | AUTO, LOCAL |
+
 ## MAI-07 — Maison & Patrimoine 1.3.0 : crédit immobilier
 
 Tests : `tests/Unit/MaisonPatrimoine/CreditTest.php`, `tests/Integration/MaisonPatrimoine/CreditsTest.php` et `ChantiersTest.php` (démonstration).
