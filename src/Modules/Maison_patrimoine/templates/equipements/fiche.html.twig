@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ e.nom }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/equipements/' ~ e.code %}
+{% set modifier = peut('maison_patrimoine.modifier') %}
+<p><a href="/maison-patrimoine/equipements">← {{ t('maison_patrimoine.equipements.titre') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ e.nom }}</h1>
+    {% if modifier %}<a class="bouton" href="{{ url }}/modifier"><span aria-hidden="true">✎</span> {{ t('maison_patrimoine.actions.modifier') }}</a>{% endif %}
+</div>
+<nav class="onglets" aria-label="{{ t('maison_patrimoine.equipements.sections') }}">
+    {% for s in ['garanties', 'entretiens', 'interventions', 'historique'] %}<a href="#{{ s }}">{{ t('maison_patrimoine.' ~ s ~ '.titre') }}</a>{% endfor %}
+</nav>
+<section class="carte" aria-labelledby="titre-resume">
+    <h2 id="titre-resume">{{ t('maison_patrimoine.chantiers.resume') }}</h2>
+    <dl class="details">
+        {% if e.piece %}<div><dt>{{ t('maison_patrimoine.equipements.champs.piece_id') }}</dt><dd>{{ e.piece }}{% if not e.piece_active %} ({{ t('maison_patrimoine.pieces.archivee') }}){% endif %}</dd></div>{% endif %}
+        {% for champ in ['marque', 'modele', 'numero_serie'] %}{% if e[champ] %}<div><dt>{{ t('maison_patrimoine.equipements.champs.' ~ champ) }}</dt><dd>{{ e[champ] }}</dd></div>{% endif %}{% endfor %}
+        {% if e.date_pose %}<div><dt>{{ t('maison_patrimoine.equipements.champs.date_pose') }}</dt><dd>{{ e.date_pose|date('d/m/Y') }}</dd></div>{% endif %}
+        {% if e.chantier_code %}<div><dt>{{ t('maison_patrimoine.equipements.champs.chantier_id') }}</dt><dd><a href="/maison-patrimoine/chantiers/{{ e.chantier_code }}">{{ e.chantier }}</a></dd></div>{% endif %}
+    </dl>
+</section>
+
+<section id="garanties" aria-labelledby="titre-garanties">
+    <div class="titre-actions"><h2 id="titre-garanties">{{ t('maison_patrimoine.garanties.titre') }}</h2>
+        {% if modifier %}<a class="bouton bouton--secondaire" href="{{ url }}/garanties/nouvelle"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.garanties.ajouter') }}</a>{% endif %}</div>
+    {% if garanties is empty %}<p class="note">{{ t('maison_patrimoine.garanties.aucune') }}</p>{% else %}
+    <ul class="mp-jalons">{% for g in garanties %}{% set nom = t('maison_patrimoine.natures_garanties.' ~ g.nature) %}
+        <li id="garantie-{{ g.id }}">
+            <div class="mp-jalons__texte"><strong>{{ nom }}</strong> {% include '@maison_patrimoine/equipements/_etat_garantie.html.twig' with {etat: g.etat} only %}
+                <p class="note">{{ t('maison_patrimoine.garanties.periode', {debut: g.debut|date('d/m/Y'), fin: g.fin|date('d/m/Y'), mois: g.duree_mois}) }}</p></div>
+            {% if modifier %}<div class="mp-boutons"><a class="bouton bouton--secondaire" href="{{ url }}/garanties/{{ g.id }}/modifier"><span aria-hidden="true">✎</span> {{ t('maison_patrimoine.actions.modifier') }}<span class="visuellement-cache"> : {{ nom }}</span></a></div>{% endif %}
+        </li>{% endfor %}</ul>
+    {% endif %}
+</section>
+
+<section id="entretiens" aria-labelledby="titre-entretiens">
+    <div class="titre-actions"><h2 id="titre-entretiens">{{ t('maison_patrimoine.entretiens.titre') }}</h2>
+        {% if modifier %}<a class="bouton bouton--secondaire" href="{{ url }}/entretiens/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.entretiens.ajouter') }}</a>{% endif %}</div>
+    {% if entretiens is empty %}<p class="note">{{ t('maison_patrimoine.entretiens.aucun') }}</p>{% else %}
+    <ul class="mp-jalons">{% for m in entretiens %}
+        <li id="entretien-{{ m.id }}">
+            <div class="mp-jalons__texte"><strong>{{ m.operation }}</strong> {% include '@maison_patrimoine/equipements/_etat_entretien.html.twig' with {etat: m.etat} only %}
+                <p class="note"><span>{{ t('maison_patrimoine.entretiens.tous_les', {mois: m.frequence_mois}) }}</span>{% if m.derniere %} <span>{{ t('maison_patrimoine.entretiens.derniere', {date: m.derniere|date('d/m/Y')}) }}</span>{% endif %} <span>{{ m.prochaine ? t('maison_patrimoine.entretiens.prochaine', {date: m.prochaine|date('d/m/Y')}) : t('maison_patrimoine.entretiens.sans_date') }}</span></p></div>
+            {% if modifier %}<div class="mp-boutons">
+                <form method="post" action="{{ url }}/entretiens/{{ m.id }}/fait"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="version" value="{{ m.version }}"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('maison_patrimoine.entretiens.fait') }}<span class="visuellement-cache"> : {{ m.operation }}</span></button></form>
+                <a class="bouton bouton--secondaire" href="{{ url }}/interventions/nouvelle?entretien={{ m.id }}"><span aria-hidden="true">📅</span> {{ t('maison_patrimoine.entretiens.fait_autre_date') }}<span class="visuellement-cache"> : {{ m.operation }}</span></a>
+                <a class="bouton bouton--secondaire" href="{{ url }}/entretiens/{{ m.id }}/modifier"><span aria-hidden="true">✎</span> {{ t('maison_patrimoine.actions.modifier') }}<span class="visuellement-cache"> : {{ m.operation }}</span></a>
+            </div>{% endif %}
+        </li>{% endfor %}</ul>
+    {% endif %}
+</section>
+{% include '@maison_patrimoine/interventions/_liste.html.twig' with {r: r, interventions: interventions, finances: finances, modifier: modifier} only %}
+
+<section id="historique" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('maison_patrimoine.historique.titre') }}</h2>
+    <details><summary>{{ t('maison_patrimoine.historique.voir') }}</summary>{% include 'journal/_evenements.html.twig' with {evenements: evenements} only %}</details>
+</section>
+{% if peut('maison_patrimoine.corbeille') %}
+    <form method="post" action="{{ url }}/corbeille" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.equipements.corbeille') }}</button></form>
+{% endif %}
+{% endblock %}

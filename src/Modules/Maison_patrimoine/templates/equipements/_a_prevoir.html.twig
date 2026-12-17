@@ -1,0 +1,5 @@
+{# Entretiens en retard ou proches, garanties qui finissent bientôt. Paramètre : a_prevoir (SuiviEquipements::aPrevoir). #}
+<ul class="widget-liste">
+    {% for m in a_prevoir.entretiens %}<li><a href="/maison-patrimoine/equipements/{{ m.code }}#entretien-{{ m.id }}">{{ m.operation }}</a> <span class="note">{{ m.equipement }} · {{ m.prochaine|date('d/m/Y') }}</span>{% if m.etat == 'en_retard' %} <span class="pastille pastille--erreur">{{ t('maison_patrimoine.etats_entretiens.en_retard') }}</span>{% endif %}</li>{% endfor %}
+    {% for g in a_prevoir.garanties %}<li><a href="/maison-patrimoine/equipements/{{ g.code }}#garanties">{{ t('maison_patrimoine.garanties.fin_proche') }}</a> <span class="note">{{ g.equipement }} · {{ t('maison_patrimoine.natures_garanties.' ~ g.nature) }} · {{ g.fin|date('d/m/Y') }}</span></li>{% endfor %}
+</ul>

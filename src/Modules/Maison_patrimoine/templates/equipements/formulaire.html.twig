@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = e ? t('maison_patrimoine.equipements.modifier', {nom: e.nom}) : t('maison_patrimoine.equipements.nouveau') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set action = '/maison-patrimoine/equipements' ~ (e ? '/' ~ e.code : '') %}
+{% set vide = [{valeur: '', libelle: 'maison_patrimoine.champs.non_renseigne'}] %}
+<p><a href="{{ action }}">← {{ e ? e.nom : t('maison_patrimoine.equipements.titre') }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}{% if erreurs.general is defined %} <a href="{{ action }}/modifier">{{ t('maison_patrimoine.erreurs.recharger') }}</a>{% endif %}</p>{% endif %}
+<form method="post" action="{{ action }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if e %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'maison_patrimoine.equipements.champs.nom', valeur: valeurs.nom ?? '', erreur: erreurs.nom ?? null, attributs: {maxlength: 150, autocomplete: 'off'}} only %}
+    <div class="champs-groupe">
+        {% if pieces is not empty %}{% include 'composants/champ.html.twig' with {nom: 'piece_id', libelle: 'maison_patrimoine.equipements.champs.piece_id', type: 'select', requis: false, options: vide|merge(pieces), valeur: valeurs.piece_id ?? '', erreur: erreurs.piece_id ?? null} only %}{% endif %}
+        {% if chantiers is not empty %}{% include 'composants/champ.html.twig' with {nom: 'chantier_id', libelle: 'maison_patrimoine.equipements.champs.chantier_id', type: 'select', requis: false, options: vide|merge(chantiers), valeur: valeurs.chantier_id ?? '', erreur: erreurs.chantier_id ?? null} only %}{% endif %}
+        {% for champ in ['marque', 'modele', 'numero_serie'] %}{% include 'composants/champ.html.twig' with {nom: champ, libelle: 'maison_patrimoine.equipements.champs.' ~ champ, requis: false, valeur: valeurs[champ] ?? '', erreur: erreurs[champ] ?? null, attributs: {maxlength: 80, autocomplete: 'off'}} only %}{% endfor %}
+        {% include 'composants/champ.html.twig' with {nom: 'date_pose', libelle: 'maison_patrimoine.equipements.champs.date_pose', aide: 'maison_patrimoine.equipements.aide_date_pose', type: 'date', requis: false, valeur: valeurs.date_pose ?? '', erreur: erreurs.date_pose ?? null, attributs: {max: aujourdhui}} only %}
+    </div>
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+{% endblock %}

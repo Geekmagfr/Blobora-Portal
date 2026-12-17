@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.equipements.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/equipements' %}
+<div class="titre-actions">
+    <h1>{{ t('maison_patrimoine.equipements.titre') }}</h1>
+    {% if peut('maison_patrimoine.creer') %}<a class="bouton" href="{{ url }}/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.equipements.nouveau') }}</a>{% endif %}
+</div>
+{% if a_prevoir.entretiens is not empty or a_prevoir.garanties is not empty %}
+<section class="carte" aria-labelledby="titre-a-prevoir">
+    <h2 id="titre-a-prevoir">{{ t('maison_patrimoine.equipements.a_prevoir') }}</h2>
+    {% include '@maison_patrimoine/equipements/_a_prevoir.html.twig' with {a_prevoir: a_prevoir} only %}
+</section>
+{% endif %}
+<form method="get" action="{{ url }}" role="search" class="filtres">
+    <div class="champ"><label for="filtre-q">{{ t('maison_patrimoine.equipements.recherche') }}</label><input id="filtre-q" name="q" type="search" value="{{ filtres.q }}" maxlength="100"></div>
+    {% if pieces is not empty %}<div class="champ"><label for="filtre-piece">{{ t('maison_patrimoine.equipements.champs.piece_id') }}</label>
+        <select id="filtre-piece" name="piece"><option value="">{{ t('maison_patrimoine.chantiers.filtres.toutes') }}</option>{% for p in pieces %}<option value="{{ p.id }}"{% if filtres.piece == p.id %} selected{% endif %}>{{ p.nom }}{% if not p.actif %} ({{ t('maison_patrimoine.pieces.archivee') }}){% endif %}</option>{% endfor %}</select></div>{% endif %}
+    <p class="actions"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔎</span> {{ t('maison_patrimoine.chantiers.chercher') }}</button>{% if filtres.q or filtres.piece %} <a class="bouton bouton--secondaire" href="{{ url }}"><span aria-hidden="true">✕</span> {{ t('maison_patrimoine.chantiers.filtres.effacer') }}</a>{% endif %}</p>
+</form>
+<p role="status">{{ t('maison_patrimoine.equipements.nombre', {nombre: equipements|length}) }}</p>
+{% if equipements is empty %}
+    <p class="note">{{ t(filtres.q or filtres.piece ? 'maison_patrimoine.equipements.aucun_filtre' : 'maison_patrimoine.equipements.aucun') }}</p>
+{% else %}
+    <div class="tableau-defilant" tabindex="0" role="region" aria-label="{{ t('maison_patrimoine.equipements.titre') }}"><table class="tableau">
+        <thead><tr>{% for k in ['nom', 'piece_id', 'marque_modele', 'garantie', 'entretien'] %}<th scope="col">{{ t('maison_patrimoine.equipements.champs.' ~ k) }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for e in equipements %}{% set g = resumes[e.id].garantie ?? null %}{% set m = resumes[e.id].entretien ?? null %}
+            <tr><th scope="row"><a href="{{ url }}/{{ e.code }}">{{ e.nom }}</a></th><td>{{ e.piece }}</td><td>{{ [e.marque, e.modele]|filter(x => x)|join(' ') }}</td>
+                <td>{% if g %}{{ g.fin|date('d/m/Y') }} {% include '@maison_patrimoine/equipements/_etat_garantie.html.twig' with {etat: g.etat} only %}{% endif %}</td>
+                <td>{% if m %}{{ m.operation }}{% if m.prochaine %} ({{ m.prochaine|date('d/m/Y') }}){% endif %} {% include '@maison_patrimoine/equipements/_etat_entretien.html.twig' with {etat: m.etat} only %}{% endif %}</td></tr>
+        {% endfor %}</tbody>
+    </table></div>
+{% endif %}
+{% endblock %}

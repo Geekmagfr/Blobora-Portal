@@ -21,6 +21,12 @@
         <ul class="widget-liste">{% for j in jalons %}<li><a href="/maison-patrimoine/chantiers/{{ j.code }}#jalon-{{ j.id }}">{{ j.libelle }}</a> <span class="note">{{ j.titre }} · {{ j.date_prevue|date('d/m/Y') }}</span>{% if j.etat == 'en_retard' %} <span class="pastille pastille--erreur">{{ t('maison_patrimoine.etats_jalons.en_retard') }}</span>{% endif %}</li>{% endfor %}</ul>
     {% endif %}
 </section>
+{% if a_prevoir.entretiens is not empty or a_prevoir.garanties is not empty %}
+<section aria-labelledby="titre-a-prevoir">
+    <h2 id="titre-a-prevoir">{{ t('maison_patrimoine.equipements.a_prevoir') }}</h2>
+    {% include '@maison_patrimoine/equipements/_a_prevoir.html.twig' with {a_prevoir: a_prevoir} only %}
+</section>
+{% endif %}
 {% if total %}
 <section aria-labelledby="titre-total">
     <h2 id="titre-total">{{ t('maison_patrimoine.couts.engages') }}</h2>

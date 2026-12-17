@@ -20,6 +20,7 @@ use Blobora\Modules\Maison_patrimoine\Service\GestionCouts;
 use Blobora\Modules\Maison_patrimoine\Service\GestionJalons;
 use Blobora\Modules\Maison_patrimoine\Service\PresentationCouts;
 use Blobora\Modules\Maison_patrimoine\Service\Saisie;
+use Blobora\Modules\Maison_patrimoine\Service\SuiviEquipements;
 
 /** Espace « Maison & Patrimoine » (SPECIFICATION §4.6). */
 final class AccueilController extends ControleurMaison
@@ -32,6 +33,7 @@ final class AccueilController extends ControleurMaison
         private readonly PhotoChantierDepot $photos,
         private readonly PhotoService $service,
         private readonly GestionCouts $couts,
+        private readonly SuiviEquipements $suivi,
     ) {
         parent::__construct($policy, $chantiers);
     }
@@ -54,6 +56,7 @@ final class AccueilController extends ControleurMaison
             'avancements' => array_map(GestionJalons::avancement(...), $this->jalons->desChantiers($ids)),
             'principales' => $this->service->principales(GestionChantiers::TYPE, $ids),
             'jalons' => GestionJalons::avecEtat($this->jalons->prevusJusquAu($jour->modify('+'.EtatJalon::JOURS_PROCHES.' days')->format('Y-m-d'))),
+            'a_prevoir' => $this->suivi->aPrevoir(),
             'photos' => $recentes,
             'total' => $this->finances($requete) ? PresentationCouts::bilan($this->couts->consolider($this->chantiers->tous())['total']) : null,
         ], $requete);

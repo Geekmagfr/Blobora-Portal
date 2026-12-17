@@ -8,8 +8,10 @@ use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Kernel\Container;
 use Blobora\Core\Kernel\Http\RouteCollection;
 use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Modules\Maison_patrimoine\Accueil\AFaireEquipements;
 use Blobora\Modules\Maison_patrimoine\Accueil\AFaireMaison;
 use Blobora\Modules\Maison_patrimoine\Accueil\RechercheChantiers;
+use Blobora\Modules\Maison_patrimoine\Accueil\RechercheEquipements;
 use Blobora\Modules\Maison_patrimoine\Accueil\TuileMaison;
 use Blobora\Modules\Maison_patrimoine\Demo\JeuDemoMaison;
 use Blobora\Modules\Maison_patrimoine\Domain\CodePublic;
@@ -17,18 +19,23 @@ use Blobora\Modules\Maison_patrimoine\Http\AccueilController;
 use Blobora\Modules\Maison_patrimoine\Http\ChantiersController;
 use Blobora\Modules\Maison_patrimoine\Http\ComparaisonsController;
 use Blobora\Modules\Maison_patrimoine\Http\CoutsController;
+use Blobora\Modules\Maison_patrimoine\Http\EcheancesController;
+use Blobora\Modules\Maison_patrimoine\Http\EquipementsController;
+use Blobora\Modules\Maison_patrimoine\Http\InterventionsChantierController;
+use Blobora\Modules\Maison_patrimoine\Http\InterventionsEquipementController;
 use Blobora\Modules\Maison_patrimoine\Http\JalonsController;
 use Blobora\Modules\Maison_patrimoine\Http\PhotosController;
 use Blobora\Modules\Maison_patrimoine\Http\ReglagesController;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleChantiers;
+use Blobora\Modules\Maison_patrimoine\Service\CorbeilleEquipements;
 use Blobora\Modules\Maison_patrimoine\Service\LiensTiersMaison;
 use Blobora\Modules\Maison_patrimoine\Service\ReferencesListesMaison;
 
 /**
  * Module Maison & Patrimoine (modules/maison_patrimoine/SPECIFICATION.md) : pièces de la
- * maison, chantiers avec jalons, coûts et photos, comparateur Avant / Après. Aucune page
- * publique, aucune dépendance envers un autre module.
+ * maison, chantiers avec jalons, coûts et photos, comparateur Avant / Après, équipements avec
+ * garanties et entretien. Aucune page publique, aucune dépendance envers un autre module.
  */
 final class Module extends ModuleAbstrait
 {
@@ -55,6 +62,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'maison_patrimoine.navigation.accueil', 'route' => 'maison_patrimoine.accueil', 'permission' => Permissions::CONSULTER, 'ordre' => 50],
             ['libelle' => 'maison_patrimoine.navigation.chantiers', 'route' => 'maison_patrimoine.chantiers', 'permission' => Permissions::CONSULTER, 'ordre' => 51],
             ['libelle' => 'maison_patrimoine.navigation.couts', 'route' => 'maison_patrimoine.couts', 'permission' => Permissions::FINANCES, 'ordre' => 52],
+            ['libelle' => 'maison_patrimoine.navigation.equipements', 'route' => 'maison_patrimoine.equipements', 'permission' => Permissions::CONSULTER, 'ordre' => 53],
             ['libelle' => 'maison_patrimoine.navigation.reglages_espace', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 55],
             ['libelle' => 'maison_patrimoine.navigation.reglages', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 28,
                 'section' => 'administration', 'resume' => 'maison_patrimoine.navigation.reglages_resume', 'prefixe' => '/admin/maison-patrimoine'],
@@ -68,7 +76,7 @@ final class Module extends ModuleAbstrait
 
     public function aFaire(Container $conteneur): array
     {
-        return [$conteneur->get(AFaireMaison::class)];
+        return [$conteneur->get(AFaireMaison::class), $conteneur->get(AFaireEquipements::class)];
     }
 
     public function actionsRapides(): array
@@ -81,12 +89,12 @@ final class Module extends ModuleAbstrait
 
     public function recherches(Container $conteneur): array
     {
-        return [$conteneur->get(RechercheChantiers::class)];
+        return [$conteneur->get(RechercheChantiers::class), $conteneur->get(RechercheEquipements::class)];
     }
 
     public function corbeilles(Container $conteneur): array
     {
-        return [$conteneur->get(CorbeilleChantiers::class)];
+        return [$conteneur->get(CorbeilleChantiers::class), $conteneur->get(CorbeilleEquipements::class)];
     }
 
     public function jeuxDemo(Container $conteneur): array
@@ -163,6 +171,43 @@ final class Module extends ModuleAbstrait
         $routes->get($chantier.'/couts/{id:\d+}/modifier', [CoutsController::class, 'edition'], ['nom' => 'maison_patrimoine.couts.edition'] + $finances);
         $routes->post($chantier.'/couts/{id:\d+}', [CoutsController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.couts.enregistrer'] + $finances);
         $routes->post($chantier.'/couts/{id:\d+}/supprimer', [CoutsController::class, 'supprimer'], ['nom' => 'maison_patrimoine.couts.supprimer'] + $finances);
+
+        $liste = $base.'/equipements';
+        $equipement = $liste.'/{code:'.CodePublic::MOTIF.'}';
+        $routes->get($liste, [EquipementsController::class, 'liste'], ['nom' => 'maison_patrimoine.equipements'] + $voir);
+        $routes->get($liste.'/nouveau', [EquipementsController::class, 'nouveau'], ['nom' => 'maison_patrimoine.equipements.nouveau'] + $creer);
+        $routes->post($liste, [EquipementsController::class, 'creer'], ['nom' => 'maison_patrimoine.equipements.creer'] + $creer);
+        $routes->get($equipement, [EquipementsController::class, 'fiche'], ['nom' => 'maison_patrimoine.equipements.fiche'] + $voir);
+        $routes->get($equipement.'/modifier', [EquipementsController::class, 'edition'], ['nom' => 'maison_patrimoine.equipements.edition'] + $modifier);
+        $routes->post($equipement, [EquipementsController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.equipements.enregistrer'] + $modifier);
+        $routes->post($equipement.'/corbeille', [EquipementsController::class, 'corbeille'], ['nom' => 'maison_patrimoine.equipements.corbeille', 'permission' => Permissions::CORBEILLE]);
+
+        $routes->get($equipement.'/garanties/nouvelle', [EcheancesController::class, 'nouvelleGarantie'], ['nom' => 'maison_patrimoine.garanties.nouvelle'] + $modifier);
+        $routes->post($equipement.'/garanties', [EcheancesController::class, 'creerGarantie'], ['nom' => 'maison_patrimoine.garanties.creer'] + $modifier);
+        $routes->get($equipement.'/garanties/{id:\d+}/modifier', [EcheancesController::class, 'editionGarantie'], ['nom' => 'maison_patrimoine.garanties.edition'] + $modifier);
+        $routes->post($equipement.'/garanties/{id:\d+}', [EcheancesController::class, 'enregistrerGarantie'], ['nom' => 'maison_patrimoine.garanties.enregistrer'] + $modifier);
+        $routes->post($equipement.'/garanties/{id:\d+}/supprimer', [EcheancesController::class, 'supprimerGarantie'], ['nom' => 'maison_patrimoine.garanties.supprimer'] + $modifier);
+        $routes->get($equipement.'/entretiens/nouveau', [EcheancesController::class, 'nouvelEntretien'], ['nom' => 'maison_patrimoine.entretiens.nouveau'] + $modifier);
+        $routes->post($equipement.'/entretiens', [EcheancesController::class, 'creerEntretien'], ['nom' => 'maison_patrimoine.entretiens.creer'] + $modifier);
+        $routes->get($equipement.'/entretiens/{id:\d+}/modifier', [EcheancesController::class, 'editionEntretien'], ['nom' => 'maison_patrimoine.entretiens.edition'] + $modifier);
+        $routes->post($equipement.'/entretiens/{id:\d+}', [EcheancesController::class, 'enregistrerEntretien'], ['nom' => 'maison_patrimoine.entretiens.enregistrer'] + $modifier);
+        $routes->post($equipement.'/entretiens/{id:\d+}/fait', [EcheancesController::class, 'fait'], ['nom' => 'maison_patrimoine.entretiens.fait'] + $modifier);
+        $routes->post($equipement.'/entretiens/{id:\d+}/supprimer', [EcheancesController::class, 'supprimerEntretien'], ['nom' => 'maison_patrimoine.entretiens.supprimer'] + $modifier);
+
+        // Mêmes écrans pour les interventions d'un équipement et d'un chantier.
+        foreach (['interventions' => [$equipement, InterventionsEquipementController::class], 'interventions_chantier' => [$chantier, InterventionsChantierController::class]] as $nom => [$fiche, $classe]) {
+            $nom = 'maison_patrimoine.'.$nom;
+            $intervention = $fiche.'/interventions/{id:\d+}';
+            $routes->get($fiche.'/interventions/nouvelle', [$classe, 'nouvelle'], ['nom' => $nom.'.nouvelle'] + $modifier);
+            $routes->post($fiche.'/interventions', [$classe, 'creer'], ['nom' => $nom.'.creer'] + $modifier);
+            $routes->get($intervention.'/modifier', [$classe, 'edition'], ['nom' => $nom.'.edition'] + $modifier);
+            $routes->post($intervention, [$classe, 'enregistrer'], ['nom' => $nom.'.enregistrer'] + $modifier);
+            $routes->post($intervention.'/supprimer', [$classe, 'supprimer'], ['nom' => $nom.'.supprimer'] + $modifier);
+            $routes->post($intervention.'/photos', [$classe, 'ajouterPhotos'], ['nom' => $nom.'.photos.ajouter'] + $modifier);
+            $routes->post($intervention.'/photos/{photo:\d+}/supprimer', [$classe, 'supprimerPhoto'], ['nom' => $nom.'.photos.supprimer'] + $modifier);
+            $routes->get($intervention.'/images/'.$uuid, [$classe, 'image'], ['nom' => $nom.'.image'] + $voir);
+            $routes->get($intervention.'/images/'.$uuid.'/miniature', [$classe, 'miniature'], ['nom' => $nom.'.miniature'] + $voir);
+        }
 
         $routes->get('/admin/maison-patrimoine', [ReglagesController::class, 'page'], ['nom' => 'maison_patrimoine.reglages'] + $gerer);
         $routes->post('/admin/maison-patrimoine/pieces', [ReglagesController::class, 'creer'], ['nom' => 'maison_patrimoine.pieces.creer'] + $gerer);
