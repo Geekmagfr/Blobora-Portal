@@ -11,16 +11,18 @@ use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\PhotoService;
+use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
 
 /**
  * Chantiers dans la corbeille du noyau (SPECIFICATION §4.2.3). La suppression définitive
- * retire jalons, lignes, photos et comparaisons ; le journal reste.
+ * retire jalons, lignes, photos, comparaisons et interventions ; le journal et les équipements restent.
  */
 final class CorbeilleChantiers implements CorbeilleInterface
 {
     public function __construct(
         private readonly ChantierDepot $chantiers,
+        private readonly GestionInterventions $interventions,
         private readonly PhotoService $photos,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
@@ -64,7 +66,7 @@ final class CorbeilleChantiers implements CorbeilleInterface
     {
         $fichiers = $this->connexion->transaction(function () use ($id, $auteur): array {
             $c = $this->trouver($id);
-            $fichiers = $this->photos->detacherTout(GestionChantiers::TYPE, $id);
+            $fichiers = [...$this->photos->detacherTout(GestionChantiers::TYPE, $id), ...$this->interventions->detacherPhotos(Rattachement::chantier($c))];
             $this->chantiers->supprimer($id);
             $this->journal->ecrire($auteur, GestionChantiers::TYPE, 'suppression_definitive', ['entite_id' => $id, 'entite_code' => (string) $c['code'],
                 'contexte' => ['photos' => \count($fichiers)] + (null === $auteur ? ['purge_automatique' => true] : [])]);

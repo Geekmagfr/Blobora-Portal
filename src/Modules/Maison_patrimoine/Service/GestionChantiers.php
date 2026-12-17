@@ -16,8 +16,10 @@ use Blobora\Modules\Maison_patrimoine\Domain\Dates;
 use Blobora\Modules\Maison_patrimoine\Domain\EtatChantier;
 use Blobora\Modules\Maison_patrimoine\Domain\ModeleChantier;
 use Blobora\Modules\Maison_patrimoine\Domain\Montant;
+use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\InterventionDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\JalonDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\LigneDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\PieceDepot;
@@ -42,6 +44,7 @@ final class GestionChantiers
         private readonly ChantierDepot $chantiers,
         private readonly JalonDepot $jalons,
         private readonly LigneDepot $lignes,
+        private readonly InterventionDepot $interventions,
         private readonly PieceDepot $pieces,
         private readonly ListeDepot $listes,
         private readonly ChampsPersonnalises $champs,
@@ -193,7 +196,7 @@ final class GestionChantiers
     }
 
     /**
-     * Met à la corbeille. Un chantier qui porte des lignes financières demande aussi
+     * Met à la corbeille. Un chantier qui porte un coût demande aussi
      * `finances` (§13) ; le refus ne dit rien des montants.
      *
      * @throws OperationRefusee
@@ -202,7 +205,7 @@ final class GestionChantiers
     {
         $this->connexion->transaction(function () use ($id, $auteur, $finances): void {
             $c = $this->chantiers->parId($id, false, true) ?? throw new OperationRefusee('maison_patrimoine.erreurs.introuvable');
-            if (!$finances && $this->lignes->nombreDuChantier($id) > 0) {
+            if (!$finances && ($this->lignes->nombreDuChantier($id) > 0 || $this->interventions->porteUnCout(Rattachement::chantier($c)))) {
                 throw new OperationRefusee('maison_patrimoine.chantiers.erreurs.corbeille_finances');
             }
             $this->chantiers->definirCorbeille($id, true);
