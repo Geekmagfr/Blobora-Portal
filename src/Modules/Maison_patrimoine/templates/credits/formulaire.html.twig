@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = c ? t('maison_patrimoine.credits.modifier', {libelle: c.libelle}) : t('maison_patrimoine.credits.nouveau') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set action = '/maison-patrimoine/credits' ~ (c ? '/' ~ c.code : '') %}
+{% set vide = [{valeur: '', libelle: 'maison_patrimoine.champs.non_renseigne'}] %}
+<p><a href="{{ action }}">← {{ c ? c.libelle : t('maison_patrimoine.credits.titre') }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}{% if erreurs.general is defined %} <a href="{{ action }}/modifier">{{ t('maison_patrimoine.erreurs.recharger') }}</a>{% endif %}</p>{% endif %}
+<form method="post" action="{{ action }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if c %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'maison_patrimoine.credits.champs.libelle', aide: 'maison_patrimoine.credits.aide_libelle', valeur: valeurs.libelle ?? '', erreur: erreurs.libelle ?? null, attributs: {maxlength: 150, autocomplete: 'off'}} only %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'tiers_id', libelle: 'maison_patrimoine.credits.champs.tiers_id', type: 'select', requis: false, options: vide|merge(tiers), valeur: valeurs.tiers_id ?? '', erreur: erreurs.tiers_id ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'capital', libelle: 'maison_patrimoine.credits.champs.capital_saisie', valeur: valeurs.capital ?? '', erreur: erreurs.capital ?? null, attributs: {inputmode: 'decimal', autocomplete: 'off'}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'date_debut', libelle: 'maison_patrimoine.credits.champs.date_debut', type: 'date', valeur: valeurs.date_debut ?? '', erreur: erreurs.date_debut ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'assurance', libelle: 'maison_patrimoine.credits.champs.assurance', aide: 'maison_patrimoine.credits.aide_assurance', type: 'select', options: assurances, valeur: valeurs.assurance ?? 'comprise', erreur: erreurs.assurance ?? null} only %}
+    </div>
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+{% endblock %}

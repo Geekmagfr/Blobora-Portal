@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ c.libelle }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/credits/' ~ c.code %}
+{% set i = indicateurs %}
+<p><a href="/maison-patrimoine/credits">← {{ t('maison_patrimoine.credits.titre') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ c.libelle }}</h1>
+    <a class="bouton" href="{{ url }}/modifier"><span aria-hidden="true">✎</span> {{ t('maison_patrimoine.actions.modifier') }}</a>
+</div>
+<section class="carte" aria-labelledby="titre-resume">
+    <h2 id="titre-resume">{{ t('maison_patrimoine.chantiers.resume') }}</h2>
+    <dl class="details">
+        {% if etablissement %}<div><dt>{{ t('maison_patrimoine.credits.champs.tiers_id') }}</dt><dd>{{ etablissement }}</dd></div>{% endif %}
+        <div><dt>{{ t('maison_patrimoine.credits.champs.capital') }}</dt><dd class="mp-montant">{{ capital }}</dd></div>
+        <div><dt>{{ t('maison_patrimoine.credits.champs.date_debut') }}</dt><dd>{{ c.date_debut|date('d/m/Y') }}</dd></div>
+        <div><dt>{{ t('maison_patrimoine.credits.champs.assurance') }}</dt><dd>{{ t('maison_patrimoine.credits.assurances.' ~ c.assurance) }}</dd></div>
+    </dl>
+</section>
+
+<section aria-labelledby="titre-indicateurs">
+    <h2 id="titre-indicateurs">{{ t('maison_patrimoine.credits.indicateurs.titre') }}</h2>
+    {% if i.derniere is null %}
+        <p class="note">{{ t('maison_patrimoine.credits.indicateurs.sans_echeancier') }}</p>
+    {% else %}
+        <p class="note">{{ t('maison_patrimoine.credits.indicateurs.hypothese') }}</p>
+        <p><strong>{% if i.termine %}{{ t('maison_patrimoine.credits.termine') }}{% else %}{{ t('maison_patrimoine.credits.indicateurs.rebours', {annees: i.rebours.annees, mois: i.rebours.mois, jours: i.rebours.jours, date: i.derniere|date('d/m/Y')}) }}{% endif %}</strong></p>
+        <div class="tableau-defilant" tabindex="0" role="region" aria-labelledby="titre-indicateurs"><table class="tableau">
+            <thead><tr><th scope="col"><span class="visuellement-cache">{{ t('maison_patrimoine.credits.indicateurs.periode') }}</span></th>{% for k in ['capital', 'interets', 'assurance', 'total'] %}<th scope="col">{{ t('maison_patrimoine.credits.echeances.' ~ k) }}</th>{% endfor %}<th scope="col">{{ t('maison_patrimoine.credits.indicateurs.nombre') }}</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">{{ t('maison_patrimoine.credits.indicateurs.paye') }}</th>{% for k in ['capital', 'interets', 'assurance', 'total'] %}<td class="mp-montant">{{ i.paye[k] }}</td>{% endfor %}<td>{{ i.payees }}</td></tr>
+                <tr><th scope="row">{{ t('maison_patrimoine.credits.indicateurs.du') }}</th>{% for k in ['capital', 'interets', 'assurance', 'total'] %}<td class="mp-montant">{{ i.du[k] }}</td>{% endfor %}<td>{{ i.restantes }}</td></tr>
+            </tbody>
+        </table></div>
+        <p class="note">{{ t('maison_patrimoine.credits.indicateurs.banque') }}</p>
+    {% endif %}
+</section>
+
+<section id="echeanciers" aria-labelledby="titre-echeanciers">
+    <div class="titre-actions"><h2 id="titre-echeanciers">{{ t('maison_patrimoine.credits.echeanciers') }}</h2>
+        <a class="bouton" href="{{ url }}/import"><span aria-hidden="true">⇪</span> {{ t('maison_patrimoine.credits.importer') }}</a></div>
+    <p class="note">{{ t('maison_patrimoine.credits.aide_echeanciers') }}</p>
+    {% if echeanciers is not empty %}
+    <ul class="mp-jalons">{% for e in echeanciers %}
+        <li><div class="mp-jalons__texte"><strong>{{ t('maison_patrimoine.credits.natures.' ~ e.nature) }}</strong> <span class="note">{{ t('maison_patrimoine.credits.effet', {date: e.date_effet|date('d/m/Y'), nombre: e.nombre}) }}{% if e.ecart_confirme %} · {{ t('maison_patrimoine.credits.ecart_confirme') }}{% endif %}</span></div>
+            <div class="mp-boutons"><form method="post" action="{{ url }}/echeanciers/{{ e.id }}/supprimer"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.credits.supprimer_echeancier') }}<span class="visuellement-cache"> : {{ t('maison_patrimoine.credits.natures.' ~ e.nature) }}, {{ e.date_effet|date('d/m/Y') }}</span></button></form></div>
+        </li>{% endfor %}</ul>
+    {% endif %}
+    {% if lignes is not empty %}
+    <details><summary>{{ t('maison_patrimoine.credits.voir_echeances', {nombre: lignes|length}) }}</summary>
+        <div class="tableau-defilant" tabindex="0" role="region" aria-label="{{ t('maison_patrimoine.credits.echeances.titre') }}"><table class="tableau">
+            <thead><tr>{% for k in ['date', 'capital', 'interets', 'assurance', 'total', 'restant_du'] %}<th scope="col">{{ t('maison_patrimoine.credits.echeances.' ~ k) }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for l in lignes %}<tr><th scope="row">{{ l.date|date('d/m/Y') }}{% if l.payee %} <span class="visuellement-cache">{{ t('maison_patrimoine.credits.echeances.payee') }}</span><span aria-hidden="true"> ✓</span>{% endif %}</th>
+                <td class="mp-montant">{{ l.capital }}</td><td class="mp-montant">{{ l.interets }}</td><td class="mp-montant">{{ l.assurance }}</td><td class="mp-montant">{{ l.total }}</td><td class="mp-montant">{{ l.restant }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </details>
+    {% endif %}
+</section>
+
+<section id="historique" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('maison_patrimoine.historique.titre') }}</h2>
+    <details><summary>{{ t('maison_patrimoine.historique.voir') }}</summary>{% include 'journal/_evenements.html.twig' with {evenements: evenements} only %}</details>
+</section>
+<form method="post" action="{{ url }}/corbeille" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.credits.corbeille') }}</button></form>
+{% endblock %}

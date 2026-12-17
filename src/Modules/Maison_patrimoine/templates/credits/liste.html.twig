@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.credits.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/credits' %}
+<div class="titre-actions">
+    <h1>{{ t('maison_patrimoine.credits.titre') }}</h1>
+    <a class="bouton" href="{{ url }}/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.credits.nouveau') }}</a>
+</div>
+<p class="note">{{ t('maison_patrimoine.credits.avertissement') }}</p>
+{% if credits is empty %}
+    <p class="note">{{ t('maison_patrimoine.credits.aucun') }}</p>
+{% else %}
+    <div class="tableau-defilant" tabindex="0" role="region" aria-label="{{ t('maison_patrimoine.credits.titre') }}"><table class="tableau">
+        <thead><tr>{% for k in ['libelle', 'tiers_id', 'capital', 'du', 'fin'] %}<th scope="col">{{ t('maison_patrimoine.credits.champs.' ~ k) }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for c in credits %}{% set i = c.indicateurs %}
+            <tr><th scope="row"><a href="{{ url }}/{{ c.code }}">{{ c.libelle }}</a></th><td>{{ c.etablissement }}</td><td class="mp-montant">{{ c.capital_affiche }}</td>
+                <td class="mp-montant">{{ i.derniere ? c.du_affiche : '' }}</td>
+                <td>{% if i.derniere is null %}<span class="pastille pastille--neutre">{{ t('maison_patrimoine.credits.sans_echeancier') }}</span>{% elseif i.termine %}<span class="pastille pastille--succes">{{ t('maison_patrimoine.credits.termine') }}</span>{% else %}{{ i.derniere|date('d/m/Y') }}{% endif %}</td></tr>
+        {% endfor %}</tbody>
+    </table></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.credits.import.apercu') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/credits/' ~ c.code %}
+<p><a href="{{ url }}/import">← {{ t('maison_patrimoine.credits.importer') }}</a></p>
+<h1>{{ t('maison_patrimoine.credits.import.apercu') }} — {{ c.libelle }}</h1>
+<p class="note">{{ t('maison_patrimoine.credits.import.rien_enregistre') }}</p>
+
+{% if erreurs_lecture is not empty or erreurs is not empty or erreur_date %}
+<div class="alerte alerte--erreur" role="alert">
+    <p>{{ t('maison_patrimoine.credits.import.a_corriger') }}</p>
+    <ul>
+        {% if erreur_date %}<li>{{ t('maison_patrimoine.credits.import.date_effet') }} : {{ t(erreur_date) }}</li>{% endif %}
+        {% for e in erreurs_lecture %}<li>{% if e.ligne > 0 %}{{ t('maison_patrimoine.credits.import.ligne', {ligne: e.ligne}) }} : {% endif %}{{ t('maison_patrimoine.credits.import.erreurs.' ~ e.cle) }}</li>{% endfor %}
+        {% for e in erreurs %}<li>{{ t(e) }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url }}/import" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="contenu" value="{{ contenu }}">
+    <input type="hidden" name="nature" value="{{ nature }}">
+    <input type="hidden" name="colonnes_choisies" value="1">
+    <p>{{ t('maison_patrimoine.credits.natures.' ~ nature) }}</p>
+    {% include 'composants/champ.html.twig' with {nom: 'date_effet', libelle: 'maison_patrimoine.credits.import.date_effet', aide: 'maison_patrimoine.credits.import.aide_date_effet', type: 'date', requis: false, valeur: date_effet} only %}
+    <fieldset>
+        <legend>{{ t('maison_patrimoine.credits.import.colonnes') }}</legend>
+        <p class="champ"><label><input type="checkbox" name="entete" value="1"{% if entete %} checked{% endif %}> {{ t('maison_patrimoine.credits.import.entete') }}</label></p>
+        <div class="champs-groupe">
+        {% for champ in champs %}
+            {% set options = [{valeur: '', libelle: 'maison_patrimoine.credits.import.aucune'}] %}
+            {% for n in 0..(nombre_colonnes - 1) %}{% set options = options|merge([{valeur: n ~ '', libelle: t('maison_patrimoine.credits.import.colonne', {numero: n + 1, titre: titres[n] ?? ''})}]) %}{% endfor %}
+            {% include 'composants/champ.html.twig' with {nom: 'col_' ~ champ, libelle: 'maison_patrimoine.credits.echeances.' ~ champ, type: 'select', requis: false, options: options, valeur: (colonnes[champ] ?? '') ~ ''} only %}
+        {% endfor %}
+        </div>
+    </fieldset>
+
+    {% if nombre > 0 %}
+    <section aria-labelledby="titre-apercu">
+        <h2 id="titre-apercu">{{ t('maison_patrimoine.credits.import.resume', {nombre: nombre, date: effet|date('d/m/Y')}) }}</h2>
+        {% if ignorees > 0 %}<p class="note">{{ t('maison_patrimoine.credits.import.ignorees', {nombre: ignorees}) }}</p>{% endif %}
+        <p>{{ t('maison_patrimoine.credits.import.totaux', {capital: totaux.capital, interets: totaux.interets, assurance: totaux.assurance}) }}</p>
+        <div class="tableau-defilant" tabindex="0" role="region" aria-labelledby="titre-apercu"><table class="tableau">
+            <thead><tr>{% for k in ['numero', 'date', 'capital', 'interets', 'assurance', 'restant_du'] %}<th scope="col">{{ t('maison_patrimoine.credits.echeances.' ~ k) }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for l in apercu %}<tr><td>{{ l.numero }}</td><th scope="row">{{ l.date|date('d/m/Y') }}</th><td class="mp-montant">{{ l.capital }}</td><td class="mp-montant">{{ l.interets }}</td><td class="mp-montant">{{ l.assurance }}</td><td class="mp-montant">{{ l.restant }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% if nombre > apercu|length %}<p class="note">{{ t('maison_patrimoine.credits.import.suite', {nombre: nombre - apercu|length}) }}</p>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if ecarts is not empty %}
+    <div class="alerte{{ ecart_a_confirmer ? ' alerte--erreur' : '' }}" role="{{ ecart_a_confirmer ? 'alert' : 'status' }}">
+        <p>{{ t('maison_patrimoine.credits.import.ecarts') }}</p>
+        <ul>{% for e in ecarts %}<li>{{ t('maison_patrimoine.credits.import.ecart.' ~ e.cle, e.parametres) }}</li>{% endfor %}</ul>
+        <p class="champ"><label><input type="checkbox" name="confirmer_ecart" value="1"> {{ t('maison_patrimoine.credits.import.confirmer_ecart') }}</label></p>
+    </div>
+    {% endif %}
+
+    <p class="actions">
+        <button type="submit" class="bouton bouton--secondaire" formaction="{{ url }}/import/apercu"><span aria-hidden="true">↻</span> {{ t('maison_patrimoine.credits.import.actualiser') }}</button>
+        <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('maison_patrimoine.credits.import.enregistrer') }}</button>
+    </p>
+</form>
+{% endblock %}
