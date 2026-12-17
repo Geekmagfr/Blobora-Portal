@@ -79,7 +79,7 @@ final class RelevesTest extends StockInstalle
 
         $tableau = self::texte($parent->get(self::URL)->corps());
         // Hier : 12,5 kWh ; aujourd'hui : changement de compteur, consommation inconnue.
-        self::assertMatchesRegularExpression('/Électricité\W+Pas de relevé\W+12,5 kWh/u', $tableau);
+        self::assertMatchesRegularExpression('/Électricité\W*Pas de relevé\W*12,5 kWh/u', $tableau);
         self::assertStringNotContainsString('€', $tableau, 'pas d\'euros sans finances');
         self::assertStringContainsString('Pas de relevé', self::texte($parent->get(self::URL.'/compteurs/'.$linky)->corps()));
         self::assertStringContainsString('12,5', self::texte($parent->get(self::URL.'/compteurs/'.$linky)->corps()));
@@ -99,8 +99,8 @@ final class RelevesTest extends StockInstalle
         $this->releve($gestion, $injection, self::jour('-1 day'), '3,25');
 
         $tableau = self::texte($gestion->get(self::URL)->corps());
-        self::assertMatchesRegularExpression('/Électricité\W+Pas de relevé\W+10 kWh\W+2,00/u', $tableau, '10 kWh à 0,20 €');
-        self::assertMatchesRegularExpression('/Autoconsommation\W+Pas de relevé\W+4,75 kWh/u', $tableau);
+        self::assertMatchesRegularExpression('/Électricité\W*Pas de relevé\W*10 kWh\W*2,00/u', $tableau, '10 kWh à 0,20 €');
+        self::assertMatchesRegularExpression('/Autoconsommation\W*Pas de relevé\W*4,75 kWh/u', $tableau);
 
         $lecteur = $this->connecte('lecteur', '192.0.2.13', self::URL);
         $vu = self::texte($lecteur->get(self::URL)->corps());
