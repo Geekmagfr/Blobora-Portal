@@ -21,21 +21,24 @@ use Blobora\Modules\Maison_patrimoine\Http\ComparaisonsController;
 use Blobora\Modules\Maison_patrimoine\Http\CoutsController;
 use Blobora\Modules\Maison_patrimoine\Http\EcheancesController;
 use Blobora\Modules\Maison_patrimoine\Http\EquipementsController;
+use Blobora\Modules\Maison_patrimoine\Http\FraisController;
 use Blobora\Modules\Maison_patrimoine\Http\InterventionsChantierController;
 use Blobora\Modules\Maison_patrimoine\Http\InterventionsEquipementController;
 use Blobora\Modules\Maison_patrimoine\Http\JalonsController;
 use Blobora\Modules\Maison_patrimoine\Http\PhotosController;
 use Blobora\Modules\Maison_patrimoine\Http\ReglagesController;
+use Blobora\Modules\Maison_patrimoine\Http\TarifsController;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleChantiers;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleEquipements;
+use Blobora\Modules\Maison_patrimoine\Service\CorbeilleFrais;
 use Blobora\Modules\Maison_patrimoine\Service\LiensTiersMaison;
 use Blobora\Modules\Maison_patrimoine\Service\ReferencesListesMaison;
 
 /**
  * Module Maison & Patrimoine (modules/maison_patrimoine/SPECIFICATION.md) : pièces de la
  * maison, chantiers avec jalons, coûts et photos, comparateur Avant / Après, équipements avec
- * garanties et entretien. Aucune page publique, aucune dépendance envers un autre module.
+ * garanties et entretien, frais fixes et tarifs de l'énergie. Aucune page publique, aucune dépendance envers un autre module.
  */
 final class Module extends ModuleAbstrait
 {
@@ -63,6 +66,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'maison_patrimoine.navigation.chantiers', 'route' => 'maison_patrimoine.chantiers', 'permission' => Permissions::CONSULTER, 'ordre' => 51],
             ['libelle' => 'maison_patrimoine.navigation.couts', 'route' => 'maison_patrimoine.couts', 'permission' => Permissions::FINANCES, 'ordre' => 52],
             ['libelle' => 'maison_patrimoine.navigation.equipements', 'route' => 'maison_patrimoine.equipements', 'permission' => Permissions::CONSULTER, 'ordre' => 53],
+            ['libelle' => 'maison_patrimoine.navigation.frais', 'route' => 'maison_patrimoine.frais', 'permission' => Permissions::FINANCES, 'ordre' => 54],
             ['libelle' => 'maison_patrimoine.navigation.reglages_espace', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 55],
             ['libelle' => 'maison_patrimoine.navigation.reglages', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 28,
                 'section' => 'administration', 'resume' => 'maison_patrimoine.navigation.reglages_resume', 'prefixe' => '/admin/maison-patrimoine'],
@@ -94,7 +98,7 @@ final class Module extends ModuleAbstrait
 
     public function corbeilles(Container $conteneur): array
     {
-        return [$conteneur->get(CorbeilleChantiers::class), $conteneur->get(CorbeilleEquipements::class)];
+        return [$conteneur->get(CorbeilleChantiers::class), $conteneur->get(CorbeilleEquipements::class), $conteneur->get(CorbeilleFrais::class)];
     }
 
     public function jeuxDemo(Container $conteneur): array
@@ -208,6 +212,25 @@ final class Module extends ModuleAbstrait
             $routes->get($intervention.'/images/'.$uuid, [$classe, 'image'], ['nom' => $nom.'.image'] + $voir);
             $routes->get($intervention.'/images/'.$uuid.'/miniature', [$classe, 'miniature'], ['nom' => $nom.'.miniature'] + $voir);
         }
+
+        // Frais fixes et tarifs : tout est réservé à `finances` (SPECIFICATION §8).
+        $frais = $base.'/frais/{code:'.CodePublic::MOTIF.'}';
+        $routes->get($base.'/frais', [FraisController::class, 'liste'], ['nom' => 'maison_patrimoine.frais'] + $finances);
+        $routes->get($base.'/frais/nouveau', [FraisController::class, 'nouveau'], ['nom' => 'maison_patrimoine.frais.nouveau'] + $finances);
+        $routes->post($base.'/frais', [FraisController::class, 'creer'], ['nom' => 'maison_patrimoine.frais.creer'] + $finances);
+        $routes->get($frais, [FraisController::class, 'fiche'], ['nom' => 'maison_patrimoine.frais.fiche'] + $finances);
+        $routes->get($frais.'/modifier', [FraisController::class, 'edition'], ['nom' => 'maison_patrimoine.frais.edition'] + $finances);
+        $routes->post($frais, [FraisController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.frais.enregistrer'] + $finances);
+        $routes->post($frais.'/montants', [FraisController::class, 'ajouterMontant'], ['nom' => 'maison_patrimoine.frais.montants.ajouter'] + $finances);
+        $routes->post($frais.'/montants/{id:\d+}/supprimer', [FraisController::class, 'supprimerMontant'], ['nom' => 'maison_patrimoine.frais.montants.supprimer'] + $finances);
+        $routes->post($frais.'/corbeille', [FraisController::class, 'corbeille'], ['nom' => 'maison_patrimoine.frais.corbeille'] + $finances);
+
+        $routes->get($base.'/tarifs', [TarifsController::class, 'liste'], ['nom' => 'maison_patrimoine.tarifs'] + $finances);
+        $routes->get($base.'/tarifs/nouveau', [TarifsController::class, 'nouveau'], ['nom' => 'maison_patrimoine.tarifs.nouveau'] + $finances);
+        $routes->post($base.'/tarifs', [TarifsController::class, 'creer'], ['nom' => 'maison_patrimoine.tarifs.creer'] + $finances);
+        $routes->get($base.'/tarifs/{id:\d+}/modifier', [TarifsController::class, 'edition'], ['nom' => 'maison_patrimoine.tarifs.edition'] + $finances);
+        $routes->post($base.'/tarifs/{id:\d+}', [TarifsController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.tarifs.enregistrer'] + $finances);
+        $routes->post($base.'/tarifs/{id:\d+}/supprimer', [TarifsController::class, 'supprimer'], ['nom' => 'maison_patrimoine.tarifs.supprimer'] + $finances);
 
         $routes->get('/admin/maison-patrimoine', [ReglagesController::class, 'page'], ['nom' => 'maison_patrimoine.reglages'] + $gerer);
         $routes->post('/admin/maison-patrimoine/pieces', [ReglagesController::class, 'creer'], ['nom' => 'maison_patrimoine.pieces.creer'] + $gerer);
