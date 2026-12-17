@@ -8,9 +8,9 @@ voir_aussi: [maison_patrimoine.couts, maison_patrimoine.photos]
 ---
 | Rôle | Ce qu'il peut faire |
 |---|---|
-| Lecteur | Voir les chantiers, les jalons, les photos et les comparaisons |
-| [[contributeur:capitale]] | En plus : ajouter et modifier les chantiers, les jalons et les photos ; mettre à la corbeille un chantier sans coût |
-| Gestionnaire et administrateur | En plus : voir et gérer tous les montants, les exporter, gérer les pièces |
+| Lecteur | Voir les chantiers, les équipements, les garanties, les entretiens, les interventions et les photos, sans le nom des intervenants |
+| [[contributeur:capitale]] | En plus : voir les intervenants ; ajouter et modifier les chantiers, les équipements et les interventions ; mettre à la corbeille une fiche sans coût |
+| Gestionnaire et administrateur | En plus : voir et gérer tous les montants, coûts d'intervention compris, les exporter, gérer les pièces |
 
 Aucun montant n'est envoyé aux autres comptes : ni sur les fiches, ni dans la recherche, ni dans l'historique.
 
