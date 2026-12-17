@@ -1,0 +1,15 @@
+{# Carte d'un chantier. Paramètres : c, avancement, principale (uuid ou null). #}
+<li class="mp-carte">
+    <a class="mp-carte__lien" href="/maison-patrimoine/chantiers/{{ c.code }}">
+        {% if principale %}<img class="mp-carte__image" src="/maison-patrimoine/chantiers/{{ c.code }}/images/{{ principale }}/miniature" alt="" loading="lazy">{% else %}<span class="mp-carte__image" aria-hidden="true">🏠</span>{% endif %}
+        <span class="mp-carte__corps">
+            <span class="mp-carte__nom">{{ c.titre }}</span>
+            <span class="mp-badges">{% include '@maison_patrimoine/_etat.html.twig' with {etat: c.etat} only %}{% if c.type %} <span class="note">{{ c.type }}</span>{% endif %}</span>
+            {% include '@maison_patrimoine/_avancement.html.twig' with {avancement: avancement} only %}
+            {% if avancement and c.etat in ['envisage', 'en_cours'] %}
+                {% if avancement.retards > 0 %}<span class="mp-badges"><span class="pastille pastille--erreur">{{ t('maison_patrimoine.jalons.retards', {nombre: avancement.retards}) }}</span></span>{% endif %}
+                {% if avancement.prochain %}<span class="note">{{ t('maison_patrimoine.jalons.prochain') }} : {{ avancement.prochain.libelle }}{% if avancement.prochain.date_prevue %} ({{ avancement.prochain.date_prevue|date('d/m/Y') }}){% endif %}</span>{% endif %}
+            {% endif %}
+        </span>
+    </a>
+</li>

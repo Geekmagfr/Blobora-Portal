@@ -1,0 +1,47 @@
+<style nonce="{{ csp_nonce }}">
+.mp-grille { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.mp-carte { border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); background: var(--couleur-fond); overflow: hidden; }
+.mp-carte__lien { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+.mp-carte__image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--couleur-surface); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+.mp-carte__corps { padding: .6rem .75rem .75rem; display: flex; flex-direction: column; gap: .4rem; }
+.mp-carte__nom { font-weight: 600; overflow-wrap: anywhere; }
+.mp-badges { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin: 0; }
+.mp-avancement { display: flex; align-items: center; gap: .5rem; }
+.mp-avancement progress { flex: 1 1 6rem; min-width: 4rem; max-width: 18rem; height: .6rem; accent-color: var(--couleur-primaire); }
+.mp-jalons { list-style: none; margin: 0 0 1rem; padding: 0; }
+.mp-jalons > li { border-bottom: 1px solid var(--couleur-bordure); padding: .75rem 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; }
+.mp-jalons__texte { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.mp-jalons__texte p { margin: .25rem 0 0; }
+.mp-boutons { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.mp-boutons form { display: inline; margin: 0; }
+.mp-photos { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.mp-photos img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rayon); background: var(--couleur-surface); }
+.mp-photos > li { display: flex; flex-direction: column; gap: .35rem; min-width: 0; overflow-wrap: anywhere; }
+.mp-apercu { max-width: min(100%, 24rem); height: auto; border-radius: var(--rayon); }
+.mp-cases { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.mp-bilan { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; }
+.mp-bilan li { margin: 0; display: flex; flex-direction: column; gap: .2rem; }
+.mp-bilan strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.mp-montant { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.comparateur { margin: 0 0 1rem; }
+.comparateur__cadre { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.comparateur__photo { margin: 0; min-width: 0; }
+.comparateur__photo img { display: block; width: 100%; height: auto; border-radius: var(--rayon); }
+.comparateur__photo figcaption { padding: .35rem 0; overflow-wrap: anywhere; }
+.comparateur__reglages { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: .75rem; }
+.comparateur__reglages[hidden], .comparateur__trait[hidden], .comparateur__reglages [hidden] { display: none; }
+.comparateur__curseur { flex: 1 1 14rem; min-width: 0; }
+.comparateur__curseur input { width: 100%; min-height: 44px; }
+.comparateur__reglages button[aria-pressed="true"] { outline: 3px solid var(--couleur-primaire); outline-offset: 1px; font-weight: 700; }
+.comparateur--actif .comparateur__cadre { display: block; position: relative; overflow: hidden; border-radius: var(--rayon); max-width: 60rem; user-select: none; }
+.comparateur--actif .comparateur__photo figcaption { position: absolute; top: .5rem; max-width: 45%; padding: .2rem .5rem; border-radius: .25rem; background: rgba(0, 0, 0, .72); color: #fff; font-size: .875rem; }
+.comparateur--actif .comparateur__photo--avant { position: absolute; inset: 0; z-index: 1; }
+.comparateur--actif .comparateur__photo--avant img { height: 100%; object-fit: cover; object-position: center; border-radius: 0; }
+.comparateur--actif .comparateur__photo--avant figcaption { left: .5rem; }
+.comparateur--actif .comparateur__photo--apres figcaption { right: .5rem; }
+.comparateur--actif.comparateur--vertical .comparateur__photo--apres figcaption { top: auto; bottom: .5rem; }
+.comparateur--glissiere .comparateur__cadre { cursor: ew-resize; touch-action: pan-y; }
+.comparateur--glissiere.comparateur--vertical .comparateur__cadre { cursor: ns-resize; touch-action: none; }
+.comparateur__trait { position: absolute; z-index: 2; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); pointer-events: none; }
+.comparateur--vertical .comparateur__trait { left: 0; right: 0; width: auto; height: 4px; margin: -2px 0 0; bottom: auto; }
+</style>

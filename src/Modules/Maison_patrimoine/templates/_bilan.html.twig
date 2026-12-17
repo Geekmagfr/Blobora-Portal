@@ -1,0 +1,10 @@
+{# Totaux d'un chantier ou de plusieurs (réservés à `finances`). Paramètre : b (PresentationCouts::bilan). #}
+<ul class="mp-bilan">
+    {% if b.budget %}<li class="carte"><span>{{ t('maison_patrimoine.couts.totaux.budget') }}</span><strong>{{ b.budget }}</strong></li>{% endif %}
+    <li class="carte"><span>{{ t('maison_patrimoine.couts.totaux.attendu') }}</span><strong>{{ b.attendu }}</strong>{% if b.ecart %}<span class="note">{{ t('maison_patrimoine.couts.totaux.ecart') }} : {{ b.ecart }}{% if b.ecart_pourcent %} ({{ b.ecart_pourcent }}){% endif %}</span>{% endif %}</li>
+    <li class="carte"><span>{{ t('maison_patrimoine.couts.totaux.facture') }}</span><strong>{{ b.facture }}</strong></li>
+    <li class="carte"><span>{{ t('maison_patrimoine.couts.totaux.paye') }}</span><strong>{{ b.paye }}</strong></li>
+    <li class="carte"><span>{{ t(b.trop_percu ? 'maison_patrimoine.couts.totaux.trop_percu' : 'maison_patrimoine.couts.totaux.reste') }}</span><strong>{{ b.reste }}</strong></li>
+    <li class="carte"><span>{{ t('maison_patrimoine.couts.totaux.aides_percues') }}</span><strong>{{ b.aides_percues }}</strong>{% if b.aides_attendues %}<span class="note">{{ t('maison_patrimoine.couts.totaux.aides_attendues') }} : {{ b.aides_attendues }}</span>{% endif %}</li>
+    <li class="carte"><span>{{ t('maison_patrimoine.couts.totaux.net') }}</span><strong>{{ b.net }}</strong>{% if b.net_apres_aides %}<span class="note">{{ t('maison_patrimoine.couts.totaux.net_apres_aides') }} : {{ b.net_apres_aides }}</span>{% endif %}</li>
+</ul>

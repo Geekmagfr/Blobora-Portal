@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('maison_patrimoine.espace.libelle') }}</h1>
+    {% if peut('maison_patrimoine.creer') %}<a class="bouton" href="/maison-patrimoine/chantiers/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.chantiers.nouveau') }}</a>{% endif %}
+</div>
+<section aria-labelledby="titre-en-cours">
+    <h2 id="titre-en-cours">{{ t('maison_patrimoine.accueil.en_cours') }}</h2>
+    {% if chantiers is empty %}<p class="note">{{ t('maison_patrimoine.accueil.aucun_en_cours') }}</p>{% else %}
+        <ul class="mp-grille">{% for c in chantiers %}{% include '@maison_patrimoine/chantiers/_carte.html.twig' with {c: c, avancement: avancements[c.id] ?? null, principale: principales[c.id] ?? null} only %}{% endfor %}</ul>
+    {% endif %}
+    <p><a href="/maison-patrimoine/chantiers">{{ t('maison_patrimoine.accueil.tous') }}</a></p>
+</section>
+<section aria-labelledby="titre-prochains">
+    <h2 id="titre-prochains">{{ t('maison_patrimoine.accueil.jalons') }}</h2>
+    {% if jalons is empty %}<p class="note">{{ t('maison_patrimoine.accueil.aucun_jalon') }}</p>{% else %}
+        <ul class="widget-liste">{% for j in jalons %}<li><a href="/maison-patrimoine/chantiers/{{ j.code }}#jalon-{{ j.id }}">{{ j.libelle }}</a> <span class="note">{{ j.titre }} · {{ j.date_prevue|date('d/m/Y') }}</span>{% if j.etat == 'en_retard' %} <span class="pastille pastille--erreur">{{ t('maison_patrimoine.etats_jalons.en_retard') }}</span>{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+</section>
+{% if total %}
+<section aria-labelledby="titre-total">
+    <h2 id="titre-total">{{ t('maison_patrimoine.couts.engages') }}</h2>
+    {% include '@maison_patrimoine/_bilan.html.twig' with {b: total} only %}
+    <p><a href="/maison-patrimoine/couts">{{ t('maison_patrimoine.couts.page') }}</a></p>
+</section>
+{% endif %}
+{% if photos is not empty %}
+<section aria-labelledby="titre-photos">
+    <h2 id="titre-photos">{{ t('maison_patrimoine.accueil.photos') }}</h2>
+    <ul class="mp-photos">{% for p in photos %}<li><a href="/maison-patrimoine/chantiers/{{ p.code }}#photo-{{ p.id }}"><img src="/maison-patrimoine/chantiers/{{ p.code }}/images/{{ p.uuid }}/miniature" alt="" loading="lazy"><span>{{ p.legende ?: p.titre }}</span></a> <span class="note">{{ t('maison_patrimoine.moments.' ~ p.moment) }} · {{ p.prise_le|date('d/m/Y') }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

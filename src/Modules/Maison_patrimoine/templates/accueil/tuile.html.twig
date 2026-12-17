@@ -1,0 +1,2 @@
+<p><a href="/maison-patrimoine/chantiers?etat=en_cours">{{ t('maison_patrimoine.tuile.en_cours', {nombre: donnees.en_cours}) }}</a></p>
+{% if donnees.prochain %}<p>{{ t('maison_patrimoine.jalons.prochain') }} : <a href="/maison-patrimoine/chantiers/{{ donnees.prochain.code }}#jalon-{{ donnees.prochain.id }}">{{ donnees.prochain.libelle }}</a> <span class="note">{{ donnees.prochain.titre }} · {{ donnees.prochain.date_prevue|date('d/m/Y') }}</span></p>{% else %}<p class="note">{{ t('maison_patrimoine.tuile.aucun_jalon') }}</p>{% endif %}

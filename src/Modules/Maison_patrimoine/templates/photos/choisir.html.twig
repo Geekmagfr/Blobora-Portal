@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.photos.ajouter') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('maison_patrimoine.photos.ajouter') }}</h1>
+{% if chantiers is empty %}
+    <p class="note">{{ t('maison_patrimoine.chantiers.aucun') }}</p>
+    {% if peut('maison_patrimoine.creer') %}<p><a class="bouton" href="/maison-patrimoine/chantiers/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.chantiers.nouveau') }}</a></p>{% endif %}
+{% else %}
+    <p>{{ t('maison_patrimoine.photos.choisir') }}</p>
+    <ul class="cartes-liens">{% for c in chantiers %}<li><a href="/maison-patrimoine/chantiers/{{ c.code }}/photos/ajouter">{{ c.titre }} <span class="note">{{ t('maison_patrimoine.etats.' ~ c.etat) }}</span></a></li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

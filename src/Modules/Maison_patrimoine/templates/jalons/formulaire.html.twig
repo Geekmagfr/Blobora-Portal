@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.jalons.modifier') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set url = '/maison-patrimoine/chantiers/' ~ c.code %}
+<p><a href="{{ url }}#jalons">← {{ c.titre }}</a></p>
+<h1>{{ t('maison_patrimoine.jalons.modifier') }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+<form method="post" action="{{ url }}/jalons/{{ j.id }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">
+    {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'maison_patrimoine.jalons.champs.libelle', valeur: valeurs.libelle ?? '', erreur: erreurs.libelle ?? null, attributs: {maxlength: 150}} only %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'date_prevue', libelle: 'maison_patrimoine.jalons.champs.date_prevue', type: 'date', requis: false, valeur: valeurs.date_prevue ?? '', erreur: erreurs.date_prevue ?? null} only %}
+        {% for champ in ['debut_reel', 'fin_reelle'] %}{% include 'composants/champ.html.twig' with {nom: champ, libelle: 'maison_patrimoine.jalons.champs.' ~ champ, type: 'date', requis: false, valeur: valeurs[champ] ?? '', erreur: erreurs[champ] ?? null, attributs: {max: aujourdhui}} only %}{% endfor %}
+    </div>
+    {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'maison_patrimoine.jalons.champs.commentaire', type: 'textarea', requis: false, valeur: valeurs.commentaire ?? '', erreur: erreurs.commentaire ?? null, attributs: {maxlength: 500}} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+<form method="post" action="{{ url }}/jalons/{{ j.id }}/supprimer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.jalons.supprimer') }}</button></form>
+{% endblock %}

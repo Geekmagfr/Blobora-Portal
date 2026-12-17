@@ -1,0 +1,173 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blobora\Modules\Maison_patrimoine;
+
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Kernel\Container;
+use Blobora\Core\Kernel\Http\RouteCollection;
+use Blobora\Core\Kernel\Module\ModuleAbstrait;
+use Blobora\Modules\Maison_patrimoine\Accueil\AFaireMaison;
+use Blobora\Modules\Maison_patrimoine\Accueil\RechercheChantiers;
+use Blobora\Modules\Maison_patrimoine\Accueil\TuileMaison;
+use Blobora\Modules\Maison_patrimoine\Demo\JeuDemoMaison;
+use Blobora\Modules\Maison_patrimoine\Domain\CodePublic;
+use Blobora\Modules\Maison_patrimoine\Http\AccueilController;
+use Blobora\Modules\Maison_patrimoine\Http\ChantiersController;
+use Blobora\Modules\Maison_patrimoine\Http\ComparaisonsController;
+use Blobora\Modules\Maison_patrimoine\Http\CoutsController;
+use Blobora\Modules\Maison_patrimoine\Http\JalonsController;
+use Blobora\Modules\Maison_patrimoine\Http\PhotosController;
+use Blobora\Modules\Maison_patrimoine\Http\ReglagesController;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
+use Blobora\Modules\Maison_patrimoine\Service\CorbeilleChantiers;
+use Blobora\Modules\Maison_patrimoine\Service\LiensTiersMaison;
+use Blobora\Modules\Maison_patrimoine\Service\ReferencesListesMaison;
+
+/**
+ * Module Maison & Patrimoine (modules/maison_patrimoine/SPECIFICATION.md) : pièces de la
+ * maison, chantiers avec jalons, coûts et photos, comparateur Avant / Après. Aucune page
+ * publique, aucune dépendance envers un autre module.
+ */
+final class Module extends ModuleAbstrait
+{
+    public const ID = 'maison_patrimoine';
+
+    public function permissions(): array
+    {
+        return Permissions::toutes();
+    }
+
+    public function matrice(): array
+    {
+        return Permissions::matrice();
+    }
+
+    public function espace(): array
+    {
+        return ['libelle' => 'maison_patrimoine.espace.libelle', 'libelle_court' => 'maison_patrimoine.espace.court', 'ordre' => 28, 'route' => 'maison_patrimoine.accueil'];
+    }
+
+    public function menu(): array
+    {
+        return [
+            ['libelle' => 'maison_patrimoine.navigation.accueil', 'route' => 'maison_patrimoine.accueil', 'permission' => Permissions::CONSULTER, 'ordre' => 50],
+            ['libelle' => 'maison_patrimoine.navigation.chantiers', 'route' => 'maison_patrimoine.chantiers', 'permission' => Permissions::CONSULTER, 'ordre' => 51],
+            ['libelle' => 'maison_patrimoine.navigation.couts', 'route' => 'maison_patrimoine.couts', 'permission' => Permissions::FINANCES, 'ordre' => 52],
+            ['libelle' => 'maison_patrimoine.navigation.reglages_espace', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 55],
+            ['libelle' => 'maison_patrimoine.navigation.reglages', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 28,
+                'section' => 'administration', 'resume' => 'maison_patrimoine.navigation.reglages_resume', 'prefixe' => '/admin/maison-patrimoine'],
+        ];
+    }
+
+    public function tuiles(Container $conteneur): array
+    {
+        return [$conteneur->get(TuileMaison::class)];
+    }
+
+    public function aFaire(Container $conteneur): array
+    {
+        return [$conteneur->get(AFaireMaison::class)];
+    }
+
+    public function actionsRapides(): array
+    {
+        return [
+            ['libelle' => 'maison_patrimoine.actions_rapides.chantier', 'route' => 'maison_patrimoine.chantiers.nouveau', 'permission' => Permissions::CREER, 'ordre' => 19],
+            ['libelle' => 'maison_patrimoine.actions_rapides.photos', 'route' => 'maison_patrimoine.photos.choisir', 'permission' => Permissions::MODIFIER, 'ordre' => 20],
+        ];
+    }
+
+    public function recherches(Container $conteneur): array
+    {
+        return [$conteneur->get(RechercheChantiers::class)];
+    }
+
+    public function corbeilles(Container $conteneur): array
+    {
+        return [$conteneur->get(CorbeilleChantiers::class)];
+    }
+
+    public function jeuxDemo(Container $conteneur): array
+    {
+        return [$conteneur->get(JeuDemoMaison::class)];
+    }
+
+    public function liensTiers(Container $conteneur): array
+    {
+        return [$conteneur->get(LiensTiersMaison::class)];
+    }
+
+    public function ciblesChamps(Container $conteneur): array
+    {
+        return [$conteneur->get(CibleChampsChantier::class)];
+    }
+
+    public function referencesListes(Container $conteneur): array
+    {
+        return [new ReferencesListesMaison($conteneur->get(Connexion::class))];
+    }
+
+    public function routes(RouteCollection $routes): void
+    {
+        $voir = ['permission' => Permissions::CONSULTER];
+        $creer = ['permission' => Permissions::CREER];
+        $modifier = ['permission' => Permissions::MODIFIER];
+        $finances = ['permission' => Permissions::FINANCES];
+        $gerer = ['permission' => Permissions::GERER];
+        $base = '/maison-patrimoine';
+        $chantier = $base.'/chantiers/{code:'.CodePublic::MOTIF.'}';
+        $uuid = '{uuid:[0-9a-f-]{36}}';
+
+        $routes->get($base, [AccueilController::class, 'page'], ['nom' => 'maison_patrimoine.accueil'] + $voir);
+        $routes->get($base.'/chantiers', [ChantiersController::class, 'liste'], ['nom' => 'maison_patrimoine.chantiers'] + $voir);
+        $routes->get($base.'/chantiers/nouveau', [ChantiersController::class, 'nouveau'], ['nom' => 'maison_patrimoine.chantiers.nouveau'] + $creer);
+        $routes->post($base.'/chantiers', [ChantiersController::class, 'creer'], ['nom' => 'maison_patrimoine.chantiers.creer'] + $creer);
+        $routes->get($chantier, [ChantiersController::class, 'fiche'], ['nom' => 'maison_patrimoine.chantiers.fiche'] + $voir);
+        $routes->get($chantier.'/modifier', [ChantiersController::class, 'edition'], ['nom' => 'maison_patrimoine.chantiers.edition'] + $modifier);
+        $routes->post($chantier, [ChantiersController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.chantiers.enregistrer'] + $modifier);
+        $routes->post($chantier.'/etat', [ChantiersController::class, 'etat'], ['nom' => 'maison_patrimoine.chantiers.etat'] + $modifier);
+        $routes->post($chantier.'/corbeille', [ChantiersController::class, 'corbeille'], ['nom' => 'maison_patrimoine.chantiers.corbeille', 'permission' => Permissions::CORBEILLE]);
+
+        $routes->post($chantier.'/jalons', [JalonsController::class, 'creer'], ['nom' => 'maison_patrimoine.jalons.creer'] + $modifier);
+        $routes->get($chantier.'/jalons/{id:\d+}/modifier', [JalonsController::class, 'edition'], ['nom' => 'maison_patrimoine.jalons.edition'] + $modifier);
+        $routes->post($chantier.'/jalons/{id:\d+}', [JalonsController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.jalons.enregistrer'] + $modifier);
+        foreach (['commencer', 'terminer', 'monter', 'descendre', 'supprimer'] as $action) {
+            $routes->post($chantier.'/jalons/{id:\d+}/'.$action, [JalonsController::class, $action], ['nom' => 'maison_patrimoine.jalons.'.$action] + $modifier);
+        }
+
+        $routes->get($base.'/photos/ajouter', [PhotosController::class, 'choisir'], ['nom' => 'maison_patrimoine.photos.choisir'] + $modifier);
+        $routes->get($chantier.'/images/'.$uuid, [PhotosController::class, 'image'], ['nom' => 'maison_patrimoine.photos.image'] + $voir);
+        $routes->get($chantier.'/images/'.$uuid.'/miniature', [PhotosController::class, 'miniature'], ['nom' => 'maison_patrimoine.photos.miniature'] + $voir);
+        $routes->get($chantier.'/photos/ajouter', [PhotosController::class, 'nouvelles'], ['nom' => 'maison_patrimoine.photos.nouvelles'] + $modifier);
+        $routes->post($chantier.'/photos', [PhotosController::class, 'ajouter'], ['nom' => 'maison_patrimoine.photos.ajouter'] + $modifier);
+        $routes->get($chantier.'/photos/{id:\d+}/modifier', [PhotosController::class, 'edition'], ['nom' => 'maison_patrimoine.photos.edition'] + $modifier);
+        $routes->post($chantier.'/photos/{id:\d+}', [PhotosController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.photos.enregistrer'] + $modifier);
+        foreach (['principale', 'supprimer'] as $action) {
+            $routes->post($chantier.'/photos/{id:\d+}/'.$action, [PhotosController::class, $action], ['nom' => 'maison_patrimoine.photos.'.$action] + $modifier);
+        }
+
+        $routes->get($chantier.'/comparaisons/nouvelle', [ComparaisonsController::class, 'nouvelle'], ['nom' => 'maison_patrimoine.comparaisons.nouvelle'] + $modifier);
+        $routes->post($chantier.'/comparaisons', [ComparaisonsController::class, 'creer'], ['nom' => 'maison_patrimoine.comparaisons.creer'] + $modifier);
+        $routes->get($chantier.'/comparaisons/{id:\d+}/modifier', [ComparaisonsController::class, 'edition'], ['nom' => 'maison_patrimoine.comparaisons.edition'] + $modifier);
+        $routes->post($chantier.'/comparaisons/{id:\d+}', [ComparaisonsController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.comparaisons.enregistrer'] + $modifier);
+        foreach (['monter', 'descendre', 'supprimer'] as $action) {
+            $routes->post($chantier.'/comparaisons/{id:\d+}/'.$action, [ComparaisonsController::class, $action], ['nom' => 'maison_patrimoine.comparaisons.'.$action] + $modifier);
+        }
+
+        $routes->get($base.'/couts', [CoutsController::class, 'page'], ['nom' => 'maison_patrimoine.couts'] + $finances);
+        $routes->get($base.'/couts/export', [CoutsController::class, 'export'], ['nom' => 'maison_patrimoine.couts.export'] + $finances);
+        $routes->get($chantier.'/couts/nouveau', [CoutsController::class, 'nouvelle'], ['nom' => 'maison_patrimoine.couts.nouvelle'] + $finances);
+        $routes->post($chantier.'/couts', [CoutsController::class, 'creer'], ['nom' => 'maison_patrimoine.couts.creer'] + $finances);
+        $routes->get($chantier.'/couts/{id:\d+}/modifier', [CoutsController::class, 'edition'], ['nom' => 'maison_patrimoine.couts.edition'] + $finances);
+        $routes->post($chantier.'/couts/{id:\d+}', [CoutsController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.couts.enregistrer'] + $finances);
+        $routes->post($chantier.'/couts/{id:\d+}/supprimer', [CoutsController::class, 'supprimer'], ['nom' => 'maison_patrimoine.couts.supprimer'] + $finances);
+
+        $routes->get('/admin/maison-patrimoine', [ReglagesController::class, 'page'], ['nom' => 'maison_patrimoine.reglages'] + $gerer);
+        $routes->post('/admin/maison-patrimoine/pieces', [ReglagesController::class, 'creer'], ['nom' => 'maison_patrimoine.pieces.creer'] + $gerer);
+        $routes->post('/admin/maison-patrimoine/pieces/courantes', [ReglagesController::class, 'courantes'], ['nom' => 'maison_patrimoine.pieces.courantes'] + $gerer);
+        $routes->post('/admin/maison-patrimoine/pieces/{id:\d+}', [ReglagesController::class, 'modifier'], ['nom' => 'maison_patrimoine.pieces.modifier'] + $gerer);
+        $routes->post('/admin/maison-patrimoine/pieces/{id:\d+}/supprimer', [ReglagesController::class, 'supprimer'], ['nom' => 'maison_patrimoine.pieces.supprimer'] + $gerer);
+    }
+}

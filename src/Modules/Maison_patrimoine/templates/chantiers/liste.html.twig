@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.chantiers.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/chantiers' %}
+<div class="titre-actions">
+    <h1>{{ t('maison_patrimoine.chantiers.titre') }}</h1>
+    {% if peut('maison_patrimoine.creer') %}<a class="bouton" href="{{ url }}/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.chantiers.nouveau') }}</a>{% endif %}
+</div>
+<form method="get" action="{{ url }}" role="search">
+    <div class="recherche">
+        <label for="recherche-q" class="visuellement-cache">{{ t('maison_patrimoine.chantiers.recherche') }}</label>
+        <input id="recherche-q" name="q" type="search" value="{{ filtres.q }}" maxlength="100" placeholder="{{ t('maison_patrimoine.chantiers.recherche') }}">
+        <button type="submit" class="bouton"><span aria-hidden="true">🔎</span> {{ t('maison_patrimoine.chantiers.chercher') }}</button>
+    </div>
+    <details class="filtres-objets"{% if filtres_actifs > (filtres.q ? 1 : 0) %} open{% endif %}>
+        <summary>{{ t('maison_patrimoine.chantiers.filtres.titre') }}</summary>
+        <div class="filtres">
+            <div class="champ"><label for="filtre-etat">{{ t('maison_patrimoine.chantiers.champs.etat') }}</label>
+                <select id="filtre-etat" name="etat"><option value="">{{ t('maison_patrimoine.chantiers.filtres.tous') }}</option>{% for e in etats %}<option value="{{ e }}"{% if filtres.etat == e %} selected{% endif %}>{{ t('maison_patrimoine.etats.' ~ e) }}</option>{% endfor %}</select></div>
+            <div class="champ"><label for="filtre-type">{{ t('maison_patrimoine.chantiers.champs.type_id') }}</label>
+                <select id="filtre-type" name="type"><option value="">{{ t('maison_patrimoine.chantiers.filtres.tous') }}</option>{% for v in types %}<option value="{{ v.id }}"{% if filtres.type == v.id ~ '' %} selected{% endif %}>{{ v.libelle }}</option>{% endfor %}</select></div>
+            <div class="champ"><label for="filtre-piece">{{ t('maison_patrimoine.photos.champs.piece_id') }}</label>
+                <select id="filtre-piece" name="piece"><option value="">{{ t('maison_patrimoine.chantiers.filtres.toutes') }}</option>{% for p in pieces %}<option value="{{ p.id }}"{% if filtres.piece == p.id ~ '' %} selected{% endif %}>{{ p.nom }}{% if not p.actif %} ({{ t('maison_patrimoine.pieces.archivee') }}){% endif %}</option>{% endfor %}</select></div>
+            <div class="champ"><label for="filtre-annee">{{ t('maison_patrimoine.chantiers.champs.annee') }}</label>
+                <select id="filtre-annee" name="annee"><option value="">{{ t('maison_patrimoine.chantiers.filtres.toutes') }}</option>{% for a in annees %}<option value="{{ a }}"{% if filtres.annee == a ~ '' %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+            {% include 'composants/champs_perso_filtres.html.twig' with {definitions: champs_filtres, cp: cp} only %}
+            <label class="case"><input type="checkbox" name="retard" value="1"{% if filtres.retard %} checked{% endif %}> {{ t('maison_patrimoine.chantiers.filtres.retard') }}</label>
+            <p class="actions"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⏷</span> {{ t('maison_patrimoine.chantiers.filtres.appliquer') }}</button>{% if filtres_actifs > 0 %} <a class="bouton bouton--secondaire" href="{{ url }}"><span aria-hidden="true">✕</span> {{ t('maison_patrimoine.chantiers.filtres.effacer') }}</a>{% endif %}</p>
+        </div>
+    </details>
+</form>
+{% set lien = url ~ '?' ~ (parametres ? parametres ~ '&' : '') %}
+<nav class="onglets" aria-label="{{ t('maison_patrimoine.chantiers.affichage.titre') }}">
+    {% for a in ['cartes', 'tableau'] %}<a href="{{ lien }}affichage={{ a }}"{% if affichage == a %} aria-current="page"{% endif %}>{{ t('maison_patrimoine.chantiers.affichage.' ~ a) }}</a>{% endfor %}
+</nav>
+<p role="status">{{ t('maison_patrimoine.chantiers.nombre', {nombre: total}) }}</p>
+{% if chantiers is empty %}
+    <p class="note">{{ t(filtres_actifs > 0 ? 'maison_patrimoine.chantiers.aucun_filtre' : 'maison_patrimoine.chantiers.aucun') }}</p>
+{% elseif affichage == 'cartes' %}
+    <ul class="mp-grille">{% for c in chantiers %}{% include '@maison_patrimoine/chantiers/_carte.html.twig' with {c: c, avancement: avancements[c.id] ?? null, principale: principales[c.id] ?? null} only %}{% endfor %}</ul>
+{% else %}
+    <div class="tableau-defilant" tabindex="0" role="region" aria-label="{{ t('maison_patrimoine.chantiers.titre') }}"><table class="tableau">
+        <thead><tr>{% for k in ['titre', 'etat', 'type_id', 'annee', 'avancement', 'prochain'] %}<th scope="col">{{ t('maison_patrimoine.chantiers.champs.' ~ k) }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for c in chantiers %}{% set a = avancements[c.id] ?? null %}
+            <tr><th scope="row"><a href="{{ url }}/{{ c.code }}">{{ c.titre }}</a></th><td>{% include '@maison_patrimoine/_etat.html.twig' with {etat: c.etat} only %}</td><td>{{ c.type }}</td><td>{{ c.annee }}</td>
+                <td>{% include '@maison_patrimoine/_avancement.html.twig' with {avancement: a} only %}{% if a and a.retards > 0 and c.etat in ['envisage', 'en_cours'] %} <span class="pastille pastille--erreur">{{ t('maison_patrimoine.jalons.retards', {nombre: a.retards}) }}</span>{% endif %}</td>
+                <td>{% if a and a.prochain %}{{ a.prochain.libelle }}{% if a.prochain.date_prevue %} ({{ a.prochain.date_prevue|date('d/m/Y') }}){% endif %}{% endif %}</td></tr>
+        {% endfor %}</tbody>
+    </table></div>
+{% endif %}
+{% if pages > 1 %}
+    <nav class="pagination" aria-label="{{ t('maison_patrimoine.chantiers.pagination') }}">
+        {% if page > 1 %}<a class="bouton bouton--secondaire" href="{{ lien }}page={{ page - 1 }}">← {{ t('core.journal.precedent') }}</a>{% endif %}
+        <span>{{ t('core.journal.page', {page: page, pages: pages}) }}</span>
+        {% if page < pages %}<a class="bouton bouton--secondaire" href="{{ lien }}page={{ page + 1 }}">{{ t('core.journal.suivant') }} →</a>{% endif %}
+    </nav>
+{% endif %}
+{% endblock %}

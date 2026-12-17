@@ -1,0 +1,28 @@
+{#
+  Comparateur Avant / Après (SPECIFICATION §4.5.2). Sans script : les deux photos, l'une à côté
+  de l'autre ou l'une sous l'autre. comparateur.js les superpose et montre les réglages.
+  Paramètres : x (GestionPhotos::comparaisons), url du chantier, titre du chantier.
+#}
+<div class="comparateur" data-comparateur>
+    <div class="comparateur__cadre" data-comparateur-cadre>
+        {% for cote in ['avant', 'apres'] %}
+            {% set p = x[cote] %}
+            <figure class="comparateur__photo comparateur__photo--{{ cote }}" data-comparateur-{{ cote }}>
+                <img src="{{ url }}/images/{{ p.uuid }}" alt="{{ p.legende ?: t('maison_patrimoine.photos.alt', {moment: t('maison_patrimoine.moments.' ~ p.moment), date: p.prise_le|date('d/m/Y'), titre: titre}) }}"{% if cote == 'apres' and x.largeur and x.hauteur %} width="{{ x.largeur }}" height="{{ x.hauteur }}"{% endif %} draggable="false">
+                <figcaption>{{ t('maison_patrimoine.comparaisons.champs.' ~ cote) }} — {{ p.prise_le|date('d/m/Y') }}</figcaption>
+            </figure>
+        {% endfor %}
+        <span class="comparateur__trait" data-comparateur-trait aria-hidden="true" hidden></span>
+    </div>
+    <div class="comparateur__reglages" data-comparateur-reglages hidden>
+        <div class="mp-boutons" role="group" aria-label="{{ t('maison_patrimoine.comparaisons.modes.titre') }}">
+            {% for mode, icone in {glissiere: '↔', fondu: '◐'} %}<button type="button" class="bouton bouton--secondaire" data-comparateur-mode="{{ mode }}" aria-pressed="{{ mode == 'glissiere' ? 'true' : 'false' }}"><span aria-hidden="true">{{ icone }}</span> {{ t('maison_patrimoine.comparaisons.modes.' ~ mode) }}</button>{% endfor %}
+        </div>
+        <button type="button" class="bouton bouton--secondaire" data-comparateur-sens aria-pressed="false"><span aria-hidden="true">↕</span> {{ t('maison_patrimoine.comparaisons.modes.vertical') }}</button>
+        <div class="comparateur__curseur">
+            <label for="comparateur-{{ x.id }}" data-comparateur-libelle data-glissiere="{{ t('maison_patrimoine.comparaisons.curseur.glissiere') }}" data-fondu="{{ t('maison_patrimoine.comparaisons.curseur.fondu') }}">{{ t('maison_patrimoine.comparaisons.curseur.glissiere') }}</label> <output for="comparateur-{{ x.id }}" data-comparateur-valeur>50 %</output>
+            <input id="comparateur-{{ x.id }}" type="range" min="0" max="100" step="1" value="50" aria-valuetext="50 %" data-comparateur-curseur>
+        </div>
+    </div>
+    {% if x.cadrage %}<p class="note">{{ t('maison_patrimoine.comparaisons.cadrage') }}</p>{% endif %}
+</div>

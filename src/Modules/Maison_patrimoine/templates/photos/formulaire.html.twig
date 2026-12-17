@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = t(p ? 'maison_patrimoine.photos.modifier' : 'maison_patrimoine.photos.ajouter') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/chantiers/' ~ c.code %}
+<p><a href="{{ url }}#photos">← {{ c.titre }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+{% if p %}<p><img class="mp-apercu" src="{{ url }}/images/{{ p.uuid }}" alt="{{ p.legende ?? '' }}"></p>{% endif %}
+<form method="post" action="{{ url }}/photos{{ p ? '/' ~ p.id : '' }}" class="carte"{% if not p %} enctype="multipart/form-data"{% endif %}>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if p %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% else %}
+        <p class="alerte alerte--alerte">{{ t('maison_patrimoine.photos.rappel') }}</p>
+        <div class="champ{{ erreurs.photos is defined ? ' champ--erreur' : '' }}">
+            <label for="champ-photos">{{ t('maison_patrimoine.photos.champs.photos') }}</label>
+            <input id="champ-photos" name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="champ-photos-aide{{ erreurs.photos is defined ? ' champ-photos-erreur' : '' }}">
+            <p class="champ__aide" id="champ-photos-aide">{{ t('maison_patrimoine.photos.aide', {envoi: par_envoi, chantier: par_chantier, taille: taille_max_mo}) }}</p>
+            {% if erreurs.photos is defined %}<p class="champ__erreur" id="champ-photos-erreur">{{ t(erreurs.photos, {max: par_envoi}) }}</p>{% endif %}
+        </div>
+        <div class="champ"><label for="champ-photo">{{ t('maison_patrimoine.photos.champs.photo') }}</label><input id="champ-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></div>
+    {% endif %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'moment', libelle: 'maison_patrimoine.photos.champs.moment', type: 'select', options: moments|map(m => {valeur: m, libelle: 'maison_patrimoine.moments.' ~ m}), valeur: valeurs.moment ?? 'pendant', erreur: erreurs.moment ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'prise_le', libelle: 'maison_patrimoine.photos.champs.prise_le', aide: 'maison_patrimoine.photos.aide_date', type: 'date', requis: false, valeur: valeurs.prise_le ?? '', erreur: erreurs.prise_le ?? null, attributs: {max: aujourdhui}} only %}
+        {% if pieces is not empty %}{% include 'composants/champ.html.twig' with {nom: 'piece_id', libelle: 'maison_patrimoine.photos.champs.piece_id', type: 'select', requis: false, options: [{valeur: '', libelle: 'maison_patrimoine.champs.non_renseigne'}]|merge(pieces), valeur: valeurs.piece_id ?? '', erreur: erreurs.piece_id ?? null} only %}{% endif %}
+        {% if jalons is not empty %}{% include 'composants/champ.html.twig' with {nom: 'jalon_id', libelle: 'maison_patrimoine.photos.champs.jalon_id', type: 'select', requis: false, options: [{valeur: '', libelle: 'maison_patrimoine.champs.non_renseigne'}]|merge(jalons), valeur: valeurs.jalon_id ?? '', erreur: erreurs.jalon_id ?? null} only %}{% endif %}
+    </div>
+    {% include 'composants/champ.html.twig' with {nom: 'legende', libelle: 'maison_patrimoine.photos.champs.legende', aide: 'maison_patrimoine.photos.aide_legende', requis: false, valeur: valeurs.legende ?? '', erreur: erreurs.legende ?? null, attributs: {maxlength: 200}} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">{{ p ? '✓' : '⤒' }}</span> {{ t(p ? 'core.actions.enregistrer' : 'maison_patrimoine.photos.envoyer') }}</button>
+</form>
+{% if p %}<form method="post" action="{{ url }}/photos/{{ p.id }}/supprimer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.photos.supprimer') }}</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.couts.page') }} — {{ parent() }}{% endblock %}
+
+{% macro tableau(chantiers, bilans, titre) %}
+<div class="tableau-defilant" tabindex="0" role="region" aria-labelledby="{{ titre }}"><table class="tableau">
+    <thead><tr>{% for k in ['titre', 'etat', 'budget', 'attendu', 'ecart', 'paye', 'reste', 'aides_percues', 'net'] %}<th scope="col">{{ t('maison_patrimoine.couts.totaux.' ~ k) }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for c in chantiers %}{% set b = bilans[c.id] %}<tr>
+        <th scope="row"><a href="/maison-patrimoine/chantiers/{{ c.code }}#couts">{{ c.titre }}</a></th><td>{{ t('maison_patrimoine.etats.' ~ c.etat) }}</td>
+        <td class="mp-montant">{{ b.budget }}</td><td class="mp-montant">{{ b.attendu }}</td><td class="mp-montant">{{ b.ecart }}{% if b.ecart_pourcent %} ({{ b.ecart_pourcent }}){% endif %}</td><td class="mp-montant">{{ b.paye }}</td>
+        <td class="mp-montant">{% if b.trop_percu %}<span class="note">{{ t('maison_patrimoine.couts.totaux.trop_percu') }}</span> {% endif %}{{ b.reste }}</td><td class="mp-montant">{{ b.aides_percues }}</td><td class="mp-montant">{{ b.net }}</td>
+    </tr>{% endfor %}</tbody>
+</table></div>
+{% endmacro %}
+
+{% block contenu %}
+{% import _self as m %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+<div class="titre-actions"><h1>{{ t('maison_patrimoine.couts.page') }}</h1>
+    <a class="bouton bouton--secondaire" href="/maison-patrimoine/couts/export{{ parametres ? '?' ~ parametres : '' }}"><span aria-hidden="true">⤓</span> {{ t('maison_patrimoine.couts.exporter') }}</a></div>
+<form method="get" action="/maison-patrimoine/couts" class="filtres">
+    <div class="champ"><label for="filtre-etat">{{ t('maison_patrimoine.chantiers.champs.etat') }}</label><select id="filtre-etat" name="etat"><option value="">{{ t('maison_patrimoine.chantiers.filtres.tous') }}</option>{% for e in etats %}<option value="{{ e }}"{% if filtres.etat == e %} selected{% endif %}>{{ t('maison_patrimoine.etats.' ~ e) }}</option>{% endfor %}</select></div>
+    <div class="champ"><label for="filtre-type">{{ t('maison_patrimoine.chantiers.champs.type_id') }}</label><select id="filtre-type" name="type"><option value="">{{ t('maison_patrimoine.chantiers.filtres.tous') }}</option>{% for v in types %}<option value="{{ v.id }}"{% if filtres.type == v.id ~ '' %} selected{% endif %}>{{ v.libelle }}</option>{% endfor %}</select></div>
+    <div class="champ"><label for="filtre-annee">{{ t('maison_patrimoine.chantiers.champs.annee') }}</label><select id="filtre-annee" name="annee"><option value="">{{ t('maison_patrimoine.chantiers.filtres.toutes') }}</option>{% for a in annees %}<option value="{{ a }}"{% if filtres.annee == a ~ '' %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+    <p class="actions"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⏷</span> {{ t('maison_patrimoine.chantiers.filtres.appliquer') }}</button></p>
+</form>
+<section aria-labelledby="titre-engages">
+    <h2 id="titre-engages">{{ t('maison_patrimoine.couts.engages') }}</h2>
+    {% if engages is empty %}<p class="note">{{ t('maison_patrimoine.chantiers.aucun_filtre') }}</p>{% else %}
+        {% include '@maison_patrimoine/_bilan.html.twig' with {b: total} only %}
+        {{ m.tableau(engages, bilans, 'titre-engages') }}
+    {% endif %}
+</section>
+{% if envisages is not empty %}
+<section aria-labelledby="titre-envisages">
+    <h2 id="titre-envisages">{{ t('maison_patrimoine.couts.envisages') }}</h2>
+    <p class="note">{{ t('maison_patrimoine.couts.envisages_aide') }}</p>
+    {% include '@maison_patrimoine/_bilan.html.twig' with {b: total_envisages} only %}
+    {{ m.tableau(envisages, bilans, 'titre-envisages') }}
+</section>
+{% endif %}
+{% endblock %}
