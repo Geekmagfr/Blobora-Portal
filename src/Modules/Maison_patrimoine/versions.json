@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.3.0",
+        "date": "2026-12-18",
+        "notes": "Crédit immobilier : import de l'échéancier de la banque avec aperçu et contrôles, assurance comprise ou séparée, renégociation datée, et indicateurs du jour (remboursé, encore dû, compte à rebours). Réservé aux gestionnaires et aux administrateurs."
+    },
+    {
         "version": "1.2.0",
         "date": "2026-12-17",
         "notes": "Frais fixes de la maison avec échéances, montants successifs datés et totaux annuels ; tarifs de l'énergie avec le détail facultatif des taxes. Un nouveau montant ou tarif ne change aucun total passé. Réservé aux gestionnaires et aux administrateurs."

@@ -11,22 +11,6 @@
 
 ---
 
-## MAI-07 — Crédit immobilier : échéancier CSV et indicateurs · ◐
-Branche `mai-07-credit-immobilier` · choisie par Eric le 18/12/2026 · *Dépend de : MAI-02 ☑*  
-Spécification : `modules/maison_patrimoine/SPECIFICATION.md` §1.4, §9.1, §9.2, §13 à §16
-
-**Fichiers prévus**
-- `src/Modules/Maison_patrimoine/` : migration `0004`, domaine (lecture du CSV, contrôles, échéancier en vigueur, indicateurs, compte à rebours), dépôt, services, contrôleur, gabarits, traductions, aide, démonstration
-- `tests/Unit/MaisonPatrimoine/`, `tests/Integration/MaisonPatrimoine/`
-- `DATABASE.md`, `PRIVACY.md`, `CHANGELOG.md`, `ROADMAP.md`, `ACCEPTANCE_TESTS.md`, documents du module
-
-**Fini quand**
-- [ ] Rien n'est enregistré avant la validation de l'aperçu ; dates croissantes exigées (AUTO)
-- [ ] Capital amorti et capital restant dû contrôlés à 1 € près ; un écart doit être confirmé (AUTO)
-- [ ] Un nouvel échéancier daté remplace l'ancien pour les échéances suivantes seulement ; l'assurance séparée s'additionne par date (AUTO)
-- [ ] Indicateurs du jour (payé, dû, nombres, compte à rebours) exacts au centime (AUTO)
-- [ ] Tout est réservé à `finances` ; corbeille, démonstration, aide (AUTO) ; essai des écrans (LOCAL)
-
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)

@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### MAI-07 — Maison & Patrimoine 1.3.0 : crédit immobilier (noyau 1.44.0)
+
+- **Crédits** : libellé, établissement prêteur, capital emprunté, date de début, assurance comprise ou séparée ; plusieurs crédits possibles (prêt principal, prêt à taux zéro).
+- **Import de l'échéancier** depuis un fichier CSV (UTF-8 ou Windows-1252, séparateur deviné) ou un tableau collé depuis un tableur : colonnes devinées puis choisies, **aperçu**, rien n'est enregistré avant la validation.
+- **Contrôles** : dates strictement croissantes ; capital amorti et capital restant dû cohérents à 1 € près ; un écart doit être confirmé.
+- **Renégociation** ou remboursement anticipé : un nouvel échéancier daté remplace l'ancien pour les échéances suivantes seulement. L'assurance séparée s'additionne par date.
+- **Indicateurs du jour** : déjà remboursé et encore dû (capital, intérêts, assurance), échéances payées et restantes, compte à rebours ; le décompte de la banque fait foi.
+- Réservé à la permission `maison_patrimoine.finances`. Corbeille, journal, démonstration (deux crédits, dont un renégocié) et aide en ligne.
+- Migration `maison_patrimoine/0004_credit_immobilier`. Aucune dépendance ajoutée. MAI-08 (lecture d'un PDF) reportée.
+
 ### MAI-06 — Maison & Patrimoine 1.2.0 : frais fixes, tarifs et taxes de l'énergie (noyau 1.43.0)
 
 - **Frais fixes** : libellé, catégorie (liste modifiable), organisme, périodicité de mensuelle à annuelle, première échéance et fin de contrat facultative. Les échéances se calculent depuis la première, fins de mois comprises.
