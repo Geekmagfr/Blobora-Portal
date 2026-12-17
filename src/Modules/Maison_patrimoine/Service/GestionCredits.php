@@ -129,7 +129,12 @@ final class GestionCredits
             }
         }
         if (NatureEcheancier::Pret === $nature) {
-            $attendu = (int) Montant::depuisBase($c['capital']) - EcheancierCredit::capitalAmortiAvant($existants, $dateEffet);
+            // Premier échéancier : le capital emprunté. Après une renégociation ou un remboursement anticipé,
+            // le capital restant dû que la banque indique avant la première échéance, sinon le calcul.
+            $remplace = [] !== array_filter($existants, static fn (array $e): bool => NatureEcheancier::Pret->value === $e['nature'] && $e['date_effet'] < $dateEffet);
+            $attendu = $remplace && null !== $retenues[0]->restantDu
+                ? $retenues[0]->restantDu + $retenues[0]->capital
+                : (int) Montant::depuisBase($c['capital']) - EcheancierCredit::capitalAmortiAvant($existants, $dateEffet);
             $resultat['ecarts'] = ControleEcheancier::ecarts($retenues, $attendu);
         }
 
