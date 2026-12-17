@@ -96,7 +96,7 @@ final class FraisTest extends StockInstalle
         $this->poster($gestion, $url, $base + ['premiere_echeance' => '2025-01-31', 'fin' => '2025-01-01', 'version' => '1'], 422, $url.'/modifier');
         $this->poster($gestion, $url, $base + ['premiere_echeance' => '2025-01-31', 'fin' => '2025-06-30', 'version' => '1'], 303, $url.'/modifier');
         $this->poster($gestion, $url, $base + ['premiere_echeance' => '2025-01-31', 'version' => '1'], 409, $url.'/modifier');
-        self::assertStringContainsString('150,00', self::texte($gestion->get(self::FRAIS.'?annee=2025')->corps()), 'cinq échéances jusqu\'au 30 juin');
+        self::assertStringContainsString('180,00', self::texte($gestion->get(self::FRAIS.'?annee=2025')->corps()), 'six échéances, du 31 janvier au 30 juin');
         self::assertStringContainsString('Résilié', self::texte($gestion->get(self::FRAIS)->corps()));
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'maison_patrimoine.frais' AND champ = 'fin'"));
     }
