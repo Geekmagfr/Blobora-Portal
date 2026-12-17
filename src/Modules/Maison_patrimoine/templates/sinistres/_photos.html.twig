@@ -1,0 +1,6 @@
+{# Photos d'un moment (constat ou remise en état) d'un sinistre. #}
+<h3 id="titre-photos-{{ moment }}">{{ t('maison_patrimoine.sinistres.photos.' ~ moment) }}</h3>
+{% if photos is empty %}<p class="note">{{ t('maison_patrimoine.photos.aucune') }}</p>{% else %}
+<ul class="mp-photos">{% for p in photos %}<li><a href="{{ url }}/images/{{ p.uuid }}"><img src="{{ url }}/images/{{ p.uuid }}/miniature" alt="{{ t('maison_patrimoine.sinistres.alt', {moment: t('maison_patrimoine.sinistres.photos.' ~ moment), numero: loop.index}) }}" loading="lazy"></a>
+    {% if peut_modifier %}<form method="post" action="{{ url }}/photos/{{ p.id }}/supprimer"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.photos.supprimer') }}<span class="visuellement-cache"> {{ t('maison_patrimoine.sinistres.photos.' ~ moment) }} {{ loop.index }}</span></button></form>{% endif %}</li>{% endfor %}</ul>
+{% endif %}

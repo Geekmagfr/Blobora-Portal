@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.sinistres.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('maison_patrimoine.sinistres.titre') }}</h1>
+    {% if peut_creer %}<a class="bouton" href="/maison-patrimoine/sinistres/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.sinistres.nouveau') }}</a>{% endif %}
+</div>
+{% if sinistres is empty %}
+    <p class="note">{{ t('maison_patrimoine.sinistres.aucun') }}</p>
+{% else %}
+<ul class="mp-jalons">{% for x in sinistres %}
+    <li><div class="mp-jalons__texte">
+        <a href="/maison-patrimoine/sinistres/{{ x.code }}"><strong>{{ t('maison_patrimoine.sinistres.types.' ~ x.type) }}</strong> — {{ x.survenu_le|date('d/m/Y') }}</a>
+        {% include '@maison_patrimoine/sinistres/_etat.html.twig' with {etat: x.etat} only %}
+        {% if x.pieces is not empty %}<br><span class="note">{{ x.pieces|map(p => p.nom)|join(', ') }}</span>{% endif %}
+    </div></li>
+{% endfor %}</ul>
+{% endif %}
+{% endblock %}

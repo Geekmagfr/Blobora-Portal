@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blobora\Modules\Maison_patrimoine\Service;
+
+use Blobora\Core\Domain\Corbeille\CorbeilleInterface;
+use Blobora\Core\Domain\Corbeille\ElementCorbeille;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
+use Blobora\Core\Infrastructure\Persistence\JournalWriter;
+use Blobora\Core\Service\OperationRefusee;
+use Blobora\Core\Service\PhotoService;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\JournalMaisonDepot;
+
+/**
+ * Entrées du journal de la maison dans la corbeille du noyau (SPECIFICATION §7). La suppression
+ * définitive retire les photos ; le journal technique reste.
+ */
+final class CorbeilleJournalMaison implements CorbeilleInterface
+{
+    public function __construct(
+        private readonly JournalMaisonDepot $entrees,
+        private readonly PhotoService $photos,
+        private readonly Connexion $connexion,
+        private readonly JournalWriter $journal,
+    ) {
+    }
+
+    public function type(): string
+    {
+        return GestionJournalMaison::TYPE;
+    }
+
+    public function libelle(): string
+    {
+        return 'maison_patrimoine.corbeille.journal_maison';
+    }
+
+    public function elements(): array
+    {
+        return array_map(static fn (array $x): ElementCorbeille => new ElementCorbeille(GestionJournalMaison::TYPE, (int) $x['id'], (string) $x['code'],
+            (string) $x['titre'], new \DateTimeImmutable((string) $x['supprime_le'], new \DateTimeZone('UTC')), null), $this->entrees->dansLaCorbeille());
+    }
+
+    public function expirees(\DateTimeImmutable $avant): array
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT id FROM maison_patrimoine_journal WHERE supprime_le IS NOT NULL AND supprime_le < :avant');
+        $requete->execute(['avant' => $avant->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s')]);
+
+        return array_map('intval', $requete->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    public function restaurer(int $id, Utilisateur $auteur): void
+    {
+        $this->connexion->transaction(function () use ($id, $auteur): void {
+            $x = $this->trouver($id);
+            $this->entrees->definirCorbeille($id, false);
+            $this->journal->ecrire($auteur, GestionJournalMaison::TYPE, 'restauration', ['entite_id' => $id, 'entite_code' => (string) $x['code']]);
+        });
+    }
+
+    public function supprimerDefinitivement(int $id, ?Utilisateur $auteur): void
+    {
+        $fichiers = $this->connexion->transaction(function () use ($id, $auteur): array {
+            $x = $this->trouver($id);
+            $fichiers = $this->photos->detacherTout(GestionJournalMaison::TYPE_PHOTOS, $id);
+            $this->entrees->supprimer($id);
+            $this->journal->ecrire($auteur, GestionJournalMaison::TYPE, 'suppression_definitive', ['entite_id' => $id, 'entite_code' => (string) $x['code'],
+                'contexte' => ['photos' => \count($fichiers)] + (null === $auteur ? ['purge_automatique' => true] : [])]);
+
+            return $fichiers;
+        });
+        $this->photos->effacerOrphelins($fichiers);
+    }
+
+    /** @return array<string, mixed> */
+    private function trouver(int $id): array
+    {
+        $x = $this->entrees->parId($id, true, true);
+
+        return null !== $x && null !== $x['supprime_le'] ? $x : throw new OperationRefusee('core.corbeille.erreurs.introuvable');
+    }
+}

@@ -28,11 +28,15 @@ use Blobora\Modules\Maison_patrimoine\Http\InterventionsEquipementController;
 use Blobora\Modules\Maison_patrimoine\Http\JalonsController;
 use Blobora\Modules\Maison_patrimoine\Http\PhotosController;
 use Blobora\Modules\Maison_patrimoine\Http\ReglagesController;
+use Blobora\Modules\Maison_patrimoine\Http\JournalMaisonController;
 use Blobora\Modules\Maison_patrimoine\Http\RelevesController;
+use Blobora\Modules\Maison_patrimoine\Http\SinistresController;
 use Blobora\Modules\Maison_patrimoine\Http\TarifsController;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleChantiers;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleCredits;
+use Blobora\Modules\Maison_patrimoine\Service\CorbeilleJournalMaison;
+use Blobora\Modules\Maison_patrimoine\Service\CorbeilleSinistres;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleEquipements;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleFrais;
 use Blobora\Modules\Maison_patrimoine\Service\LiensTiersMaison;
@@ -72,7 +76,9 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'maison_patrimoine.navigation.frais', 'route' => 'maison_patrimoine.frais', 'permission' => Permissions::FINANCES, 'ordre' => 54],
             ['libelle' => 'maison_patrimoine.navigation.credits', 'route' => 'maison_patrimoine.credits', 'permission' => Permissions::FINANCES, 'ordre' => 55],
             ['libelle' => 'maison_patrimoine.navigation.releves', 'route' => 'maison_patrimoine.releves', 'permission' => Permissions::CONSULTER, 'ordre' => 56],
-            ['libelle' => 'maison_patrimoine.navigation.reglages_espace', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 57],
+            ['libelle' => 'maison_patrimoine.navigation.sinistres', 'route' => 'maison_patrimoine.sinistres', 'permission' => Permissions::CONSULTER, 'ordre' => 57],
+            ['libelle' => 'maison_patrimoine.navigation.journal', 'route' => 'maison_patrimoine.journal', 'permission' => Permissions::CONSULTER, 'ordre' => 58],
+            ['libelle' => 'maison_patrimoine.navigation.reglages_espace', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 59],
             ['libelle' => 'maison_patrimoine.navigation.reglages', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 28,
                 'section' => 'administration', 'resume' => 'maison_patrimoine.navigation.reglages_resume', 'prefixe' => '/admin/maison-patrimoine'],
         ];
@@ -103,7 +109,8 @@ final class Module extends ModuleAbstrait
 
     public function corbeilles(Container $conteneur): array
     {
-        return [$conteneur->get(CorbeilleChantiers::class), $conteneur->get(CorbeilleEquipements::class), $conteneur->get(CorbeilleFrais::class), $conteneur->get(CorbeilleCredits::class)];
+        return [$conteneur->get(CorbeilleChantiers::class), $conteneur->get(CorbeilleEquipements::class), $conteneur->get(CorbeilleFrais::class), $conteneur->get(CorbeilleCredits::class),
+            $conteneur->get(CorbeilleSinistres::class), $conteneur->get(CorbeilleJournalMaison::class)];
     }
 
     public function jeuxDemo(Container $conteneur): array
@@ -264,6 +271,33 @@ final class Module extends ModuleAbstrait
         $routes->post($compteur.'/import/apercu', [RelevesController::class, 'apercu'], ['nom' => 'maison_patrimoine.releves.import.apercu'] + $creer);
         $routes->post($compteur.'/import', [RelevesController::class, 'enregistrerImport'], ['nom' => 'maison_patrimoine.releves.import.enregistrer'] + $creer);
         $routes->post($compteur.'/releves/{id:\d+}/supprimer', [RelevesController::class, 'supprimerReleve'], ['nom' => 'maison_patrimoine.releves.supprimer'] + $modifier);
+
+        $sinistre = $base.'/sinistres/{code:'.CodePublic::MOTIF.'}';
+        $routes->get($base.'/sinistres', [SinistresController::class, 'liste'], ['nom' => 'maison_patrimoine.sinistres'] + $voir);
+        $routes->get($base.'/sinistres/nouveau', [SinistresController::class, 'nouveau'], ['nom' => 'maison_patrimoine.sinistres.nouveau'] + $creer);
+        $routes->post($base.'/sinistres', [SinistresController::class, 'creer'], ['nom' => 'maison_patrimoine.sinistres.creer'] + $creer);
+        $routes->get($sinistre, [SinistresController::class, 'fiche'], ['nom' => 'maison_patrimoine.sinistres.fiche'] + $voir);
+        $routes->get($sinistre.'/modifier', [SinistresController::class, 'edition'], ['nom' => 'maison_patrimoine.sinistres.edition'] + $modifier);
+        $routes->post($sinistre, [SinistresController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.sinistres.enregistrer'] + $modifier);
+        $routes->post($sinistre.'/corbeille', [SinistresController::class, 'corbeille'], ['nom' => 'maison_patrimoine.sinistres.corbeille'] + ['permission' => Permissions::CORBEILLE]);
+        $routes->post($sinistre.'/photos', [SinistresController::class, 'ajouterPhotos'], ['nom' => 'maison_patrimoine.sinistres.photos.ajouter'] + $modifier);
+        $routes->post($sinistre.'/photos/{photo:\d+}/supprimer', [SinistresController::class, 'supprimerPhoto'], ['nom' => 'maison_patrimoine.sinistres.photos.supprimer'] + $modifier);
+        $routes->get($sinistre.'/images/'.$uuid, [SinistresController::class, 'image'], ['nom' => 'maison_patrimoine.sinistres.image'] + $voir);
+        $routes->get($sinistre.'/images/'.$uuid.'/miniature', [SinistresController::class, 'miniature'], ['nom' => 'maison_patrimoine.sinistres.miniature'] + $voir);
+        $routes->post($sinistre.'/assurance', [SinistresController::class, 'assurance'], ['nom' => 'maison_patrimoine.sinistres.assurance'] + $finances);
+        $routes->post($sinistre.'/montants', [SinistresController::class, 'ajouterMontant'], ['nom' => 'maison_patrimoine.sinistres.montants.ajouter'] + $finances);
+        $routes->post($sinistre.'/montants/{id:\d+}/supprimer', [SinistresController::class, 'supprimerMontant'], ['nom' => 'maison_patrimoine.sinistres.montants.supprimer'] + $finances);
+
+        $entree = $base.'/journal/{code:'.CodePublic::MOTIF.'}';
+        $routes->get($base.'/journal', [JournalMaisonController::class, 'liste'], ['nom' => 'maison_patrimoine.journal'] + $voir);
+        $routes->post($base.'/journal', [JournalMaisonController::class, 'creer'], ['nom' => 'maison_patrimoine.journal.creer'] + $creer);
+        $routes->get($entree.'/modifier', [JournalMaisonController::class, 'edition'], ['nom' => 'maison_patrimoine.journal.edition'] + $creer);
+        $routes->post($entree, [JournalMaisonController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.journal.enregistrer'] + $creer);
+        $routes->post($entree.'/corbeille', [JournalMaisonController::class, 'corbeille'], ['nom' => 'maison_patrimoine.journal.corbeille'] + $creer);
+        $routes->post($entree.'/photos', [JournalMaisonController::class, 'ajouterPhotos'], ['nom' => 'maison_patrimoine.journal.photos.ajouter'] + $creer);
+        $routes->post($entree.'/photos/{photo:\d+}/supprimer', [JournalMaisonController::class, 'supprimerPhoto'], ['nom' => 'maison_patrimoine.journal.photos.supprimer'] + $creer);
+        $routes->get($entree.'/images/'.$uuid, [JournalMaisonController::class, 'image'], ['nom' => 'maison_patrimoine.journal.image'] + $voir);
+        $routes->get($entree.'/images/'.$uuid.'/miniature', [JournalMaisonController::class, 'miniature'], ['nom' => 'maison_patrimoine.journal.miniature'] + $voir);
 
         $routes->get('/admin/maison-patrimoine', [ReglagesController::class, 'page'], ['nom' => 'maison_patrimoine.reglages'] + $gerer);
         $routes->post('/admin/maison-patrimoine/pieces', [ReglagesController::class, 'creer'], ['nom' => 'maison_patrimoine.pieces.creer'] + $gerer);
