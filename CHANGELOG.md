@@ -7,7 +7,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 ### MAI-01 — Spécification du module Maison & Patrimoine (documentation)
 
 - L'idée ID-48 est convertie : `modules/maison_patrimoine/` (spécification, `MODULE.md`, `ROADMAP.md`, tâches MAI-01 à MAI-12). Version 1.0.0 prévue : pièces, chantiers, jalons, coûts, photos et comparateur Avant / Après.
-- Décisions d'Eric du 17/12/2026 : montants et coffre-fort réservés aux gestionnaires et administrateurs ; coffre documentaire chiffré dans le noyau (nouvelle tâche CORE-67, ADR 0060 proposée) ; visionneuse 3D dans le module. Aucun code modifié.
+- Décisions d'Eric du 17/12/2026 : montants et coffre-fort réservés aux gestionnaires et administrateurs ; coffre documentaire chiffré dans le noyau (nouvelle tâche CORE-67, ADR 0060) ; visionneuse 3D dans le module. Aucun code modifié.
 
 ### Boîte à idées réorganisée (documentation)
 

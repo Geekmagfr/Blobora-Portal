@@ -1,6 +1,6 @@
 # Module Maison & Patrimoine — « Blobora: Maison & Patrimoine »
 
-**Version visée :** 1.0.0 · **Identifiant :** `maison_patrimoine` · **Préfixe des tâches :** `MAI` · **Statut :** spécification en revue (MAI-01), décisions d'Eric du 17/12/2026
+**Version visée :** 1.0.0 · **Identifiant :** `maison_patrimoine` · **Préfixe des tâches :** `MAI` · **Statut :** spécification validée par Eric le 17/12/2026 (MAI-01)
 
 Module de **suivi d'une maison familiale** : travaux et leurs coûts, photos Avant / Après, documents importants, entretien, sinistres, charges, énergie, crédit immobilier, relevés quotidiens et maquette 3D. Il est livré par étapes ; la version 1.0.0 couvre les **pièces et les chantiers**.
 

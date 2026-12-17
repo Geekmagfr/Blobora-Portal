@@ -1,6 +1,6 @@
 # Roadmap — Module Maison & Patrimoine (`MAI`)
 
-**Progression :** 0/12 · **Statut :** spécification en revue (MAI-01) · **Version :** —  
+**Progression :** 1/12 · **Statut :** spécification validée (MAI-01), code à venir (MAI-02) · **Version :** —  
 **Code :** `src/Modules/Maison_patrimoine/` (à créer) · **Branches :** `mai-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-48** ([`docs/idees/ID-48-maison-patrimoine.md`](../../docs/idees/ID-48-maison-patrimoine.md)), convertie le 17/12/2026.
 
@@ -12,11 +12,11 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-- ◐ **MAI-01** Spécification du module Maison & Patrimoine — `mai-01-specification-maison-patrimoine`
+(aucune)
 
 ## Planifiées
 
-- ☐ **MAI-02** Version 1.0.0 : pièces, chantiers, jalons, coûts, photos et comparateur Avant / Après — *Dépend de : MAI-01*
+- ☐ **MAI-02** Version 1.0.0 : pièces, chantiers, jalons, coûts, photos et comparateur Avant / Après — *Dépend de : MAI-01 ☑*
 
 ## À placer
 
@@ -39,4 +39,6 @@ Découpage détaillé : `SPECIFICATION.md §17`. Ordre à fixer par Eric.
 
 ## Livrées
 
-(aucune)
+Critères : `ACCEPTANCE_TESTS.md`.
+
+- ☑ **MAI-01** Spécification du module Maison & Patrimoine — `SPECIFICATION.md`, validée par Eric le 17/12/2026 (PR #204) ; crée CORE-67 et l'ADR 0060

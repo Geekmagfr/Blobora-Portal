@@ -1,6 +1,6 @@
 # ADR 0060 — Coffre documentaire chiffré dans le noyau, visionneuse 3D dans le module
 
-**Statut :** proposé (principe décidé par Eric le 17/12/2026 ; mise en œuvre à valider dans CORE-67) · **Date :** 17/12/2026
+**Statut :** accepté (Eric, 17/12/2026) ; mise en œuvre détaillée dans CORE-67 · **Date :** 17/12/2026
 
 ## Contexte
 

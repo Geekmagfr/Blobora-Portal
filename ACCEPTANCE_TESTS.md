@@ -742,6 +742,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## MAI-01 — Spécification du module Maison & Patrimoine
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-01.1 | Les questions ouvertes d'ID-48 sont arbitrées par Eric le 17/12/2026 ou reprises avec leur proposition, et signalées comme telles (`modules/maison_patrimoine/SPECIFICATION.md` §1) | DOC |
+| MAI-01.2 | La version 1.0.0 est assez détaillée pour être codée : règles, calculs, droits, critères (§4, §13, §18) ; factures dues conservées à l'abandon d'un chantier (revue de la PR #204) | DOC |
+| MAI-01.3 | Chaque fonction d'ID-48 est affectée à une tâche, MAI-02 à MAI-12, ou son écart est écrit (§1.3, §17) | DOC |
+| MAI-01.4 | Besoins envers le noyau identifiés : CORE-65, CORE-67, ADR 0060 | DOC |
+| MAI-01.5 | Spécification validée explicitement par Eric le 17/12/2026 (PR #204) | DOC |
+
 ## JOU-01 — Spécification du module Coffre à jouets
 
 | # | Critère | Vérif. |
