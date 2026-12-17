@@ -1,9 +1,9 @@
-# ID-45 — Gestion des utilisateurs, profils et droits d'accès (RBAC)
+# ID-52 — Gestion des utilisateurs, profils et droits d'accès (RBAC)
 
 > **Origine :** Eric (auteur par défaut du registre) ; date non consignée.  
 > **Adaptation :** mise en fiche le 17/12/2026 au format commun des idées ; le texte d'origine est conservé.  
 > **Nature :** `CORE` (proposition). **Maturité :** non qualifiée. **Priorité :** non arbitrée.  
-> **Numéro en double :** ID-45 désigne aussi l'idée [Pilotage domotique et visualisation 3D](ID-45-domotique-visualisation-3d.md). Renumérotation à arbitrer par Eric.
+> **Ancien numéro :** ID-45, jusqu'au 17/12/2026. ID-45 désigne désormais uniquement [Pilotage domotique et visualisation 3D](ID-45-domotique-visualisation-3d.md).
 
 ---
 

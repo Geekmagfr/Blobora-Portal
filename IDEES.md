@@ -34,7 +34,7 @@ La case dit si l'idée est faite ou non ; le logo indique son avancement. La mat
 | [Jalon d'idées 9 — Amélioration de Blobora Portal](#jalon-didées-9--amélioration-de-blobora-portal-07) | 💡 [ID-27](docs/idees/ID-27-groupes-utilisateurs.md) · 💡 [ID-28](docs/idees/ID-28-authentification-ldap.md) · 💡 [ID-29](docs/idees/ID-29-interface-widgets.md) · 💡 [ID-30](docs/idees/ID-30-a-propos-personnalisation.md) · 💡 [ID-31](docs/idees/ID-31-themes-graphiques.md) · 💡 [ID-32](docs/idees/ID-32-sauvegardes-globales.md) · 💡 [ID-33](docs/idees/ID-33-extension-api-rest.md) | 0/7 |
 | [Jalon d'idées 10 — Écosystème d'applications et découverte](#jalon-didées-10--écosystème-dapplications-et-découverte-01) | 🚧 [ID-34](docs/idees/ID-34-classification-applications.md) | 0/1 |
 | [Jalon d'idées 11 — Conception et visualisation 3D paramétrique](#jalon-didées-11--conception-et-visualisation-3d-paramétrique-01) | 💡 [ID-35](docs/idees/ID-35-visionneuse-3d-parametrique.md) | 0/1 |
-| [Jalon d'idées 11 bis — Administration multi-utilisateurs, profils et droits d'accès](#jalon-didées-11-bis--administration-multi-utilisateurs-profils-et-droits-daccès-01) | 💡 [ID-45](docs/idees/ID-45-utilisateurs-profils-droits.md) | 0/1 |
+| [Jalon d'idées 11 bis — Administration multi-utilisateurs, profils et droits d'accès](#jalon-didées-11-bis--administration-multi-utilisateurs-profils-et-droits-daccès-01) | 💡 [ID-52](docs/idees/ID-52-utilisateurs-profils-droits.md) | 0/1 |
 | [Jalon d'idées 12 — Cartographie et données géographiques](#jalon-didées-12--cartographie-et-données-géographiques-01) | 💡 [ID-36](docs/idees/ID-36-blobora-map.md) | 0/1 |
 | [Jalon d'idées 13 — Plateforme multisports, collecte exhaustive et exploitation des données GPS](#jalon-didées-13--plateforme-multisports-collecte-exhaustive-et-exploitation-des-données-gps-01) | 💡 [ID-37](docs/idees/ID-37-blobora-sport.md) | 0/1 |
 | [Jalon d'idées 14 — API et interopérabilité de l'écosystème](#jalon-didées-14--api-et-interopérabilité-de-lécosystème-01) | 🚧 [ID-38](docs/idees/ID-38-api-interoperabilite.md) | 0/1 |
@@ -44,7 +44,7 @@ La case dit si l'idée est faite ou non ; le logo indique son avancement. La mat
 | [Idées hors jalon — Modules et projets](#idées-hors-jalon--modules-et-projets-15) | 💡 [ID-45](docs/idees/ID-45-domotique-visualisation-3d.md) · 💡 [ID-46](docs/idees/ID-46-portail-apple-containers.md) · ✅ [ID-47](docs/idees/ID-47-coffre-a-jouet.md) · 💡 [ID-48](docs/idees/ID-48-maison-patrimoine.md) · 💡 [ID-49](docs/idees/ID-49-scolarite.md) | 1/5 |
 | [Idées hors jalon — Automotive et Auto Cloud](#idées-hors-jalon--automotive-et-auto-cloud-02) | 💡 [ID-50](docs/idees/ID-50-store-widgets-launcher.md) · 💡 [ID-51](docs/idees/ID-51-bibliotheque-auto-cloud.md) | 0/2 |
 
-> **À arbitrer :** le numéro **ID-45** désigne deux idées différentes (droits d'accès et domotique). Les deux sont conservées, chacune avec sa fiche, en attendant la décision d'Eric.
+> **Renumérotation :** depuis le 17/12/2026, la gestion des utilisateurs, profils et droits d'accès porte le numéro **ID-52**. **ID-45** désigne uniquement la domotique.
 
 ---
 
@@ -261,9 +261,9 @@ La case dit si l'idée est faite ou non ; le logo indique son avancement. La mat
 
 *Ce jalon portait aussi le numéro 11 ; « bis » les distingue.*
 
-### ID-45 — Gestion des utilisateurs, profils et droits d'accès (RBAC)
+### ID-52 — Gestion des utilisateurs, profils et droits d'accès (RBAC)
 
-- ☐ 💡 **ID-45** — [Fiche détaillée](docs/idees/ID-45-utilisateurs-profils-droits.md) — adapter le portail à chaque membre (parents, enfants…) avec des droits réels et centralisés.
+- ☐ 💡 **ID-52** — [Fiche détaillée](docs/idees/ID-52-utilisateurs-profils-droits.md) — adapter le portail à chaque membre (parents, enfants…) avec des droits réels et centralisés.
 - **Origine :** Eric, date non consignée. **Nature :** `CORE` (proposition). **Maturité :** non qualifiée. **Priorité :** non arbitrée.
 
 ## Jalon d'idées 12 — Cartographie et données géographiques (`0/1`)
@@ -370,6 +370,7 @@ La case dit si l'idée est faite ou non ; le logo indique son avancement. La mat
 
 - L'ancienne ligne « caisse / facturation » est retirée, la Caisse existe depuis la version 1.5.0.
 - 17/12/2026 : registre réorganisé à la demande d'Eric. Une fiche par idée dans `docs/idees/`, un résumé seul sur cette page.
+- 17/12/2026 : ID-45 était attribué à deux idées. Les droits d'accès (RBAC) deviennent ID-52, la domotique garde ID-45 (décision d'Eric).
 
 ---
 

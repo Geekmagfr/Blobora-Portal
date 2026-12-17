@@ -12,7 +12,7 @@ Gérer des groupes d'utilisateurs dans le portail.
 
 ## 2. Intégration au portail et dépendances
 
-- À rapprocher d'ID-45 (utilisateurs, profils et droits), pour éviter deux systèmes concurrents.
+- À rapprocher d'ID-52 (utilisateurs, profils et droits), pour éviter deux systèmes concurrents.
 
 ## 3. Périmètre fonctionnel
 

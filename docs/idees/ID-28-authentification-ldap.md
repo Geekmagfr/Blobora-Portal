@@ -12,7 +12,7 @@ Se connecter au portail avec un annuaire LDAP.
 
 ## 2. Intégration au portail et dépendances
 
-- ID-45 (utilisateurs, profils et droits) : l'identité reste séparée des autorisations (rapprochement proposé lors de la mise en fiche).
+- ID-52 (utilisateurs, profils et droits) : l'identité reste séparée des autorisations (rapprochement proposé lors de la mise en fiche).
 
 ## 3. Périmètre fonctionnel
 
