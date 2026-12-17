@@ -13,7 +13,7 @@ voir_aussi: [maison_patrimoine.chantiers]
 
 - Au départ, cochez les **pièces courantes** à ajouter en une fois.
 - Chaque pièce a un nom, un niveau et un ordre d'affichage.
-- Une pièce utilisée ne se supprime pas : décochez **Proposée dans les formulaires** pour l'archiver. Les chantiers qui l'utilisent la gardent.
+- Une pièce utilisée ne se supprime pas : décochez **Proposée dans les formulaires** pour l'archiver. Les chantiers et les équipements qui l'utilisent la gardent.
 
 ## Types de travaux
 

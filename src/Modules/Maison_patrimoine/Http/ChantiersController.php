@@ -7,6 +7,7 @@ namespace Blobora\Modules\Maison_patrimoine\Http;
 use Blobora\Core\Domain\Champ\DefinitionChamp;
 use Blobora\Core\Domain\Champ\TypeChamp;
 use Blobora\Core\Domain\Journal\Evenement;
+use Blobora\Core\Domain\Securite\PermissionsNoyau;
 use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Infrastructure\Persistence\JournalLecteur;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
@@ -22,14 +23,17 @@ use Blobora\Modules\Maison_patrimoine\Domain\EtatChantier;
 use Blobora\Modules\Maison_patrimoine\Domain\ModeleChantier;
 use Blobora\Modules\Maison_patrimoine\Domain\Moment;
 use Blobora\Modules\Maison_patrimoine\Domain\Montant;
+use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\EquipementDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\FiltresChantiers;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\JalonDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\PieceDepot;
 use Blobora\Modules\Maison_patrimoine\Service\ConflitDeVersion;
 use Blobora\Modules\Maison_patrimoine\Service\GestionChantiers;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCouts;
+use Blobora\Modules\Maison_patrimoine\Service\GestionInterventions;
 use Blobora\Modules\Maison_patrimoine\Service\GestionJalons;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPhotos;
 use Blobora\Modules\Maison_patrimoine\Service\PresentationCouts;
@@ -47,6 +51,8 @@ final class ChantiersController extends ControleurMaison
         private readonly GestionChantiers $gestion,
         private readonly GestionPhotos $gestionPhotos,
         private readonly GestionCouts $couts,
+        private readonly GestionInterventions $interventions,
+        private readonly EquipementDepot $equipements,
         private readonly JalonDepot $jalons,
         private readonly PieceDepot $pieces,
         private readonly ListeDepot $listes,
@@ -181,6 +187,7 @@ final class ChantiersController extends ControleurMaison
     {
         $id = (int) $c['id'];
         $finances = $this->finances($requete);
+        $r = Rattachement::chantier($c);
         $jalons = GestionJalons::avecEtat($this->jalons->duChantier($id));
         $galerie = $this->gestionPhotos->galerie($id);
         $filtre = ['moment' => $requete->query('moment'), 'piece_id' => $requete->query('piece'), 'jalon_id' => $requete->query('jalon')];
@@ -205,6 +212,10 @@ final class ChantiersController extends ControleurMaison
             'moments' => array_column(Moment::cases(), 'value'),
             'comparaisons' => $this->gestionPhotos->comparaisons($id, $galerie),
             'couts' => $finances ? ['lignes' => $this->couts->lignes($id), 'bilan' => PresentationCouts::bilan($this->couts->bilans([$c])[$id])] : null,
+            'r' => $r,
+            'equipements' => $this->equipements->duChantier($id),
+            'interventions' => $this->interventions->liste($r, $finances, $this->policy->autorise($this->utilisateur($requete), PermissionsNoyau::TIERS_CONSULTER)),
+            'finances' => $finances,
             'champs' => $this->champs->affichage($this->cible, $this->champs->pour($this->cible), $valeurs),
             'evenements' => $this->historique($id, $finances),
             'aujourdhui' => Saisie::aujourdhui()->format('Y-m-d'),

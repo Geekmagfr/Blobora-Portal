@@ -13,18 +13,23 @@ use Blobora\Core\Service\GestionTiers;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Maison_patrimoine\Domain\ModeleChantier;
 use Blobora\Modules\Maison_patrimoine\Domain\NatureLigne;
+use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\EntretienDepot;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\EquipementDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\JalonDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\PieceDepot;
 use Blobora\Modules\Maison_patrimoine\Service\GestionChantiers;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCouts;
+use Blobora\Modules\Maison_patrimoine\Service\GestionEquipements;
+use Blobora\Modules\Maison_patrimoine\Service\GestionInterventions;
 use Blobora\Modules\Maison_patrimoine\Service\GestionJalons;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPhotos;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPieces;
 
 /**
  * Démonstration (SPECIFICATION §17) : huit pièces, un chantier par modèle dans des états
- * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons. Tout passe
+ * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux équipements. Tout passe
  * par les services, comme une saisie réelle.
  */
 final class JeuDemoMaison implements JeuDemoInterface
@@ -37,6 +42,10 @@ final class JeuDemoMaison implements JeuDemoInterface
         private readonly GestionJalons $gestionJalons,
         private readonly GestionCouts $couts,
         private readonly GestionPhotos $gestionPhotos,
+        private readonly GestionEquipements $gestionEquipements,
+        private readonly GestionInterventions $gestionInterventions,
+        private readonly EquipementDepot $equipements,
+        private readonly EntretienDepot $entretiens,
         private readonly GestionTiers $tiers,
         private readonly PieceDepot $pieces,
         private readonly ChantierDepot $chantiers,
@@ -91,6 +100,18 @@ final class JeuDemoMaison implements JeuDemoInterface
         $eau = $this->chantier(ModeleChantier::EauDePluie, 'Cuve enterrée pour le jardin', [$piece('jardin')], '', $c->jour('-200 days'), '', $g);
         $this->photo($eau, 'jardin', false, ['moment' => 'avant', 'prise_le' => $c->jour('-201 days'), 'piece_id' => $piece('jardin'), 'legende' => 'Emplacement prévu pour la cuve'], $g);
         $this->etat($eau, ['etat' => 'abandonne', 'motif_abandon' => 'Le terrain est trop rocheux pour enterrer la cuve.'], $g);
+
+        // Équipements : un entretien en retard, un proche, une garantie qui finit bientôt, des interventions.
+        $chauffeEau = $this->equipement(['nom' => 'Chauffe-eau', 'piece_id' => $piece('salle_de_bain'), 'marque' => 'Aquatherme', 'modele' => 'CE 200', 'numero_serie' => 'AQ-200-4471', 'date_pose' => $c->jour('-1800 days')], $g);
+        $this->garantie($chauffeEau, 'constructeur', $c->jour('-700 days'), '24', $g);
+        $this->entretien($chauffeEau, 'Contrôler le groupe de sécurité', '6', $c->jour('-200 days'), $g);
+        $this->intervention(Rattachement::equipement($chauffeEau), ['date_intervention' => $c->jour('-90 days'), 'tiers_id' => (string) $chauffagiste, 'description' => 'Remplacement de la résistance et détartrage de la cuve.', 'cout' => '180'], 'cave', $g);
+        $ventilation = $this->equipement(['nom' => 'Ventilation (VMC)', 'piece_id' => $piece('combles'), 'chantier_id' => (string) $combles, 'marque' => 'Ventair', 'modele' => 'Duo 2', 'date_pose' => $c->jour('-340 days')], $g);
+        $this->garantie($ventilation, 'conformite', $c->jour('-340 days'), '24', $g);
+        $this->garantie($ventilation, 'decennale', $c->jour('-335 days'), '120', $g);
+        $bouches = $this->entretien($ventilation, 'Nettoyer les bouches', '3', '', $g);
+        $this->intervention(Rattachement::equipement($ventilation), ['date_intervention' => $c->jour('-82 days'), 'description' => 'Bouches nettoyées à l\'eau savonneuse.', 'entretien_id' => (string) $bouches], null, $g);
+        $this->intervention(Rattachement::chantier($this->fiche($pac)), ['date_intervention' => $c->jour('-15 days'), 'tiers_id' => (string) $chauffagiste, 'description' => 'Visite de contrôle avant la mise en service.'], null, $g);
     }
 
     public function donneesReelles(): array
@@ -99,6 +120,7 @@ final class JeuDemoMaison implements JeuDemoInterface
 
         return [
             'maison_patrimoine.demo.reelles.chantiers' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_chantiers WHERE is_demo = 0')->fetchColumn(),
+            'maison_patrimoine.demo.reelles.equipements' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_equipements WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.pieces' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_pieces WHERE is_demo = 0')->fetchColumn(),
         ];
     }
@@ -107,12 +129,18 @@ final class JeuDemoMaison implements JeuDemoInterface
     {
         $in = [] === $comptes ? '0' : implode(', ', array_map('intval', $comptes));
         $pdo = $this->connexion->pdo();
-        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers'] as $table) {
+        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers', 'maison_patrimoine_equipements'] as $table) {
             $pdo->exec("UPDATE `{$table}` SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
         }
         foreach (['jalons', 'lignes', 'photos', 'comparaisons'] as $table) {
             $pdo->exec("UPDATE `maison_patrimoine_{$table}` x JOIN maison_patrimoine_chantiers c ON c.id = x.chantier_id SET x.is_demo = 1 WHERE c.is_demo = 1");
         }
+        foreach (['garanties', 'entretiens'] as $table) {
+            $pdo->exec("UPDATE `maison_patrimoine_{$table}` x JOIN maison_patrimoine_equipements e ON e.id = x.equipement_id SET x.is_demo = 1 WHERE e.is_demo = 1");
+        }
+        $pdo->exec('UPDATE maison_patrimoine_interventions i LEFT JOIN maison_patrimoine_equipements e ON e.id = i.equipement_id LEFT JOIN maison_patrimoine_chantiers c ON c.id = i.chantier_id
+            SET i.is_demo = 1 WHERE e.is_demo = 1 OR c.is_demo = 1');
+        $this->photos->marquerDemo(GestionInterventions::TYPE_PHOTOS, array_map('intval', $pdo->query('SELECT id FROM maison_patrimoine_interventions WHERE is_demo = 1')->fetchAll(\PDO::FETCH_COLUMN)));
         $this->photos->marquerDemo(GestionChantiers::TYPE, array_map('intval', $pdo->query('SELECT id FROM maison_patrimoine_chantiers WHERE is_demo = 1')->fetchAll(\PDO::FETCH_COLUMN)));
     }
 
@@ -125,14 +153,21 @@ final class JeuDemoMaison implements JeuDemoInterface
             ['cle' => 'maison_patrimoine.demo.liens.chantiers', 'nombre' => (int) $this->connexion->pdo()->query("SELECT COUNT(*) FROM maison_patrimoine_chantiers c WHERE c.is_demo = 0 AND (
                 EXISTS (SELECT 1 FROM maison_patrimoine_chantiers_pieces cp JOIN maison_patrimoine_pieces p ON p.id = cp.piece_id WHERE cp.chantier_id = c.id AND p.is_demo = 1)
                 OR EXISTS (SELECT 1 FROM maison_patrimoine_photos ph JOIN maison_patrimoine_pieces p ON p.id = ph.piece_id WHERE ph.chantier_id = c.id AND p.is_demo = 1)
-                OR EXISTS (SELECT 1 FROM maison_patrimoine_lignes l WHERE l.chantier_id = c.id AND l.tiers_id IN ({$in})))")->fetchColumn()],
+                OR EXISTS (SELECT 1 FROM maison_patrimoine_lignes l WHERE l.chantier_id = c.id AND l.tiers_id IN ({$in}))
+                OR EXISTS (SELECT 1 FROM maison_patrimoine_interventions i WHERE i.chantier_id = c.id AND i.tiers_id IN ({$in})))")->fetchColumn()],
+            ['cle' => 'maison_patrimoine.demo.liens.equipements', 'nombre' => (int) $this->connexion->pdo()->query("SELECT COUNT(*) FROM maison_patrimoine_equipements e WHERE e.is_demo = 0 AND (
+                EXISTS (SELECT 1 FROM maison_patrimoine_pieces p WHERE p.id = e.piece_id AND p.is_demo = 1)
+                OR EXISTS (SELECT 1 FROM maison_patrimoine_chantiers c WHERE c.id = e.chantier_id AND c.is_demo = 1)
+                OR EXISTS (SELECT 1 FROM maison_patrimoine_interventions i WHERE i.equipement_id = e.id AND i.tiers_id IN ({$in})))")->fetchColumn()],
         ];
     }
 
     public function supprimer(): void
     {
         $pdo = $this->connexion->pdo();
-        // Jalons, lignes, photos et comparaisons suivent leur chantier (ON DELETE CASCADE).
+        // Garanties, entretiens et interventions suivent leur équipement (ON DELETE CASCADE).
+        $pdo->exec('DELETE FROM maison_patrimoine_equipements WHERE is_demo = 1');
+        // Jalons, lignes, interventions, photos et comparaisons suivent leur chantier (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_chantiers WHERE is_demo = 1');
         $pdo->exec('DELETE FROM maison_patrimoine_pieces WHERE is_demo = 1');
     }
@@ -216,6 +251,52 @@ final class JeuDemoMaison implements JeuDemoInterface
         try {
             [, $erreurs, $refus] = $this->gestionPhotos->ajouter($this->fiche($id), [['tmp_name' => $chemin, 'name' => $scene.'.png', 'error' => UPLOAD_ERR_OK, 'size' => (int) filesize($chemin)]], $saisie, $auteur, false);
             self::sansErreur($erreurs + (null === $refus ? [] : ['photos' => $refus->cleMessage]));
+        } finally {
+            @unlink($chemin);
+        }
+    }
+
+    /**
+     * @param array<string, string> $saisie
+     *
+     * @return array<string, mixed>
+     */
+    private function equipement(array $saisie, Utilisateur $auteur): array
+    {
+        [$code, $erreurs] = $this->gestionEquipements->creer($saisie, $auteur);
+
+        return (null === $code ? null : $this->equipements->parCode($code)) ?? throw new \LogicException('Équipement de démo refusé : '.json_encode($erreurs));
+    }
+
+    /** @param array<string, mixed> $e */
+    private function garantie(array $e, string $nature, string $debut, string $mois, Utilisateur $auteur): void
+    {
+        self::sansErreur($this->gestionEquipements->garantir($e, null, ['nature' => $nature, 'debut' => $debut, 'duree_mois' => $mois], $auteur));
+    }
+
+    /** @param array<string, mixed> $e */
+    private function entretien(array $e, string $operation, string $mois, string $derniere, Utilisateur $auteur): int
+    {
+        self::sansErreur($this->gestionEquipements->planifier($e, null, ['operation' => $operation, 'frequence_mois' => $mois, 'derniere_realisation' => $derniere], $auteur));
+
+        return (int) ($this->entretiens->liste((int) $e['id'])[0]['id'] ?? 0);
+    }
+
+    /**
+     * @param array<string, string> $saisie
+     * @param string|null $scene photo dessinée, voir ImagesMaison
+     */
+    private function intervention(Rattachement $r, array $saisie, ?string $scene, Utilisateur $auteur): void
+    {
+        [$id, $erreurs] = $this->gestionInterventions->creer($r, $saisie, $auteur, true);
+        self::sansErreur($erreurs);
+        if (null === $id || null === $scene) {
+            return;
+        }
+        $chemin = ImagesMaison::png($scene, true);
+        try {
+            [, $refus] = $this->gestionInterventions->ajouterPhotos($r, ['id' => $id], [['tmp_name' => $chemin, 'name' => $scene.'.png', 'error' => UPLOAD_ERR_OK, 'size' => (int) filesize($chemin)]], $auteur, false);
+            self::sansErreur(null === $refus ? [] : ['photos' => $refus->cleMessage]);
         } finally {
             @unlink($chemin);
         }

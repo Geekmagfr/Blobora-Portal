@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = t(m ? 'maison_patrimoine.entretiens.modifier' : 'maison_patrimoine.entretiens.ajouter') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set url = '/maison-patrimoine/equipements/' ~ e.code %}
+<p><a href="{{ url }}#entretiens">← {{ e.nom }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+<form method="post" action="{{ url }}/entretiens{{ m ? '/' ~ m.id : '' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if m %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'operation', libelle: 'maison_patrimoine.entretiens.champs.operation', aide: 'maison_patrimoine.entretiens.aide_operation', valeur: valeurs.operation ?? '', erreur: erreurs.operation ?? null, attributs: {maxlength: 150, autocomplete: 'off'}} only %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'frequence_mois', libelle: 'maison_patrimoine.entretiens.champs.frequence_mois', aide: 'maison_patrimoine.entretiens.aide_frequence', type: 'number', valeur: valeurs.frequence_mois ?? '', erreur: erreurs.frequence_mois ?? null, attributs: {min: 1, max: mois_max}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'derniere_realisation', libelle: 'maison_patrimoine.entretiens.champs.derniere_realisation', aide: 'maison_patrimoine.entretiens.aide_derniere', type: 'date', requis: false, valeur: valeurs.derniere_realisation ?? '', erreur: erreurs.derniere_realisation ?? null, attributs: {max: aujourdhui}} only %}
+    </div>
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+{% if m %}<form method="post" action="{{ url }}/entretiens/{{ m.id }}/supprimer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.entretiens.supprimer') }}</button></form>{% endif %}
+{% endblock %}

@@ -8,8 +8,8 @@ use Blobora\Core\Domain\Tiers\LiensTiersInterface;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 
 /**
- * Ce que la fiche d'un tiers montre du module (SPECIFICATION §16) : les chantiers où il
- * figure, sans montant ; un chantier en cours retarde l'anonymisation.
+ * Ce que la fiche d'un tiers montre du module (SPECIFICATION §16) : les chantiers et les
+ * équipements où il figure, sans montant ; un chantier en cours retarde l'anonymisation.
  */
 final class LiensTiersMaison implements LiensTiersInterface
 {
@@ -19,12 +19,23 @@ final class LiensTiersMaison implements LiensTiersInterface
 
     public function liens(int $tiersId): array
     {
-        $requete = $this->connexion->pdo()->prepare('SELECT DISTINCT c.code, c.titre FROM maison_patrimoine_lignes l JOIN maison_patrimoine_chantiers c ON c.id = l.chantier_id
-            WHERE l.tiers_id = :id AND c.supprime_le IS NULL ORDER BY c.titre LIMIT 50');
-        $requete->execute(['id' => $tiersId]);
-        $elements = array_map(static fn (array $l): array => ['libelle' => (string) $l['titre'], 'url' => '/maison-patrimoine/chantiers/'.$l['code']], $requete->fetchAll(\PDO::FETCH_ASSOC));
+        $liens = [];
+        foreach ([
+            ['maison_patrimoine.tiers.chantiers', 'chantiers', 'SELECT c.code, c.titre AS nom FROM maison_patrimoine_chantiers c WHERE c.supprime_le IS NULL
+                AND (EXISTS (SELECT 1 FROM maison_patrimoine_lignes l WHERE l.chantier_id = c.id AND l.tiers_id = :ligne)
+                    OR EXISTS (SELECT 1 FROM maison_patrimoine_interventions i WHERE i.chantier_id = c.id AND i.tiers_id = :intervention)) ORDER BY c.titre LIMIT 50', ['ligne' => $tiersId, 'intervention' => $tiersId]],
+            ['maison_patrimoine.tiers.equipements', 'equipements', 'SELECT e.code, e.nom FROM maison_patrimoine_equipements e WHERE e.supprime_le IS NULL
+                AND EXISTS (SELECT 1 FROM maison_patrimoine_interventions i WHERE i.equipement_id = e.id AND i.tiers_id = :intervention) ORDER BY e.nom LIMIT 50', ['intervention' => $tiersId]],
+        ] as [$titre, $adresse, $sql, $parametres]) {
+            $requete = $this->connexion->pdo()->prepare($sql);
+            $requete->execute($parametres);
+            $elements = array_map(static fn (array $l): array => ['libelle' => (string) $l['nom'], 'url' => '/maison-patrimoine/'.$adresse.'/'.$l['code']], $requete->fetchAll(\PDO::FETCH_ASSOC));
+            if ([] !== $elements) {
+                $liens[] = ['titre' => $titre, 'elements' => $elements];
+            }
+        }
 
-        return [] === $elements ? [] : [['titre' => 'maison_patrimoine.tiers.chantiers', 'elements' => $elements]];
+        return $liens;
     }
 
     public function engagementsEnCours(int $tiersId): array

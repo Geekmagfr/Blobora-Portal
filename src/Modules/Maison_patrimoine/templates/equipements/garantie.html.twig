@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = t(g ? 'maison_patrimoine.garanties.modifier' : 'maison_patrimoine.garanties.ajouter') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set url = '/maison-patrimoine/equipements/' ~ e.code %}
+<p><a href="{{ url }}#garanties">← {{ e.nom }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+<form method="post" action="{{ url }}/garanties{{ g ? '/' ~ g.id : '' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if g %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'nature', libelle: 'maison_patrimoine.garanties.champs.nature', type: 'select', options: natures|map(n => {valeur: n, libelle: 'maison_patrimoine.natures_garanties.' ~ n}), valeur: valeurs.nature ?? natures[0], erreur: erreurs.nature ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'debut', libelle: 'maison_patrimoine.garanties.champs.debut', type: 'date', valeur: valeurs.debut ?? '', erreur: erreurs.debut ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'duree_mois', libelle: 'maison_patrimoine.garanties.champs.duree_mois', aide: 'maison_patrimoine.garanties.aide_duree', type: 'number', valeur: valeurs.duree_mois ?? '', erreur: erreurs.duree_mois ?? null, attributs: {min: 1, max: mois_max}} only %}
+    </div>
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+{% if g %}<form method="post" action="{{ url }}/garanties/{{ g.id }}/supprimer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.garanties.supprimer') }}</button></form>{% endif %}
+{% endblock %}

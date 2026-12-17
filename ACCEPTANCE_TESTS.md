@@ -908,6 +908,20 @@ Tests : `tests/Unit/MaisonPatrimoine/`, `tests/Integration/MaisonPatrimoine/Chan
 | MAI-02.11 | La démonstration se charge et se supprime sans toucher aux données réelles | AUTO |
 | MAI-02.12 | Chaque écran a son article d'aide (`ContenuAideTest`) et reste utilisable à 375 px de large | AUTO, LOCAL |
 
+## MAI-04 — Maison & Patrimoine 1.1.0 : équipements, garanties et entretien
+
+Tests : `tests/Unit/MaisonPatrimoine/EcheancesTest.php`, `tests/Integration/MaisonPatrimoine/EquipementsTest.php` et `ChantiersTest.php` (démonstration).
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-04.1 | Fin de garantie et prochaine date d'entretien sont calculées, fins de mois comprises | AUTO |
+| MAI-04.2 | « Fait » crée l'intervention et replanifie à partir de la réalisation réelle ; un double envoi ne compte qu'une fois ; corriger ou retirer l'intervention recalcule la date | AUTO |
+| MAI-04.3 | « À faire » montre les entretiens en retard ou dus dans les 15 jours et les garanties qui finissent dans les 60 jours, sauf pour un équipement à la corbeille | AUTO |
+| MAI-04.4 | Aucun coût d'intervention n'est envoyé sans la permission `finances` ; un coût posté sans elle est refusé (403) et le coût existant est conservé | AUTO |
+| MAI-04.5 | Droits vérifiés sur chaque route ; une garantie, un entretien, une intervention ou une photo ne se trouve que sur sa propre fiche | AUTO |
+| MAI-04.6 | Corbeille, suppression définitive avec photos et démonstration | AUTO |
+| MAI-04.7 | Chaque écran a son article d'aide (`ContenuAideTest`) et reste utilisable à 375 px de large | AUTO, LOCAL |
+
 ## CLD-33 — Réparer la CI du module Cloud
 
 | # | Critère | Vérif. |

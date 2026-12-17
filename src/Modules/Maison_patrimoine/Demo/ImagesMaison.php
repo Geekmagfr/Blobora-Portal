@@ -21,6 +21,7 @@ final class ImagesMaison
         match ($scene) {
             'combles' => self::combles($i, $fini),
             'facade' => self::facade($i, $fini),
+            'cave' => self::cave($i),
             default => self::jardin($i, $fini),
         };
         $chemin = tempnam(sys_get_temp_dir(), 'maison').'.png';
@@ -85,6 +86,20 @@ final class ImagesMaison
         if ($fini) {
             imagefilledellipse($i, 360, 560, 110, 50, self::c($i, '#4b5563'));
         }
+    }
+
+    /** Un ballon d'eau chaude au mur, ses deux tuyaux et son réglage. */
+    private static function cave(\GdImage $i): void
+    {
+        imagefill($i, 0, 0, self::c($i, '#dfe4e8'));
+        imagefilledrectangle($i, 0, 620, 960, 720, self::c($i, '#9aa3ab'));
+        imagefilledrectangle($i, 440, 500, 455, 620, self::c($i, '#2f6fb0'));
+        imagefilledrectangle($i, 505, 500, 520, 620, self::c($i, '#b0432f'));
+        imagefilledrectangle($i, 350, 160, 610, 500, self::c($i, '#ffffff'));
+        imagefilledellipse($i, 480, 160, 260, 90, self::c($i, '#ffffff'));
+        imagefilledellipse($i, 480, 500, 260, 70, self::c($i, '#eef1f3'));
+        imagefilledellipse($i, 480, 420, 60, 60, self::c($i, '#3d4852'));
+        imageline($i, 480, 420, 480, 398, self::c($i, '#ffffff'));
     }
 
     private static function c(\GdImage $i, string $hex): int

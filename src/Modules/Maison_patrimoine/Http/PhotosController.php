@@ -13,7 +13,6 @@ use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Kernel;
 use Blobora\Core\Kernel\Traducteur;
 use Blobora\Core\Kernel\Vues;
-use Blobora\Core\Service\FichierService;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Maison_patrimoine\Domain\Moment;
@@ -38,7 +37,7 @@ final class PhotosController extends ControleurMaison
         private readonly PieceDepot $pieces,
         private readonly JalonDepot $jalons,
         private readonly PhotoService $service,
-        private readonly FichierService $fichiers,
+        private readonly Images $images,
         private readonly Kernel $kernel,
         private readonly Traducteur $traducteur,
     ) {
@@ -141,28 +140,8 @@ final class PhotosController extends ControleurMaison
     private function servir(Request $requete, string $code, string $uuid, bool $miniature): Response
     {
         $c = $this->chantier($code);
-        $fichier = $this->fichiers->parUuid($uuid);
-        $rattachee = [] !== array_filter($this->service->photos(GestionChantiers::TYPE, (int) $c['id']), static fn ($p): bool => $p->uuid === $uuid);
-        if (null === $fichier || !$rattachee) {
-            throw HttpException::introuvable();
-        }
-        $etag = '"'.substr($fichier->sha256, 0, 32).($miniature ? '-m' : '').'"';
-        // Revalidée à chaque affichage : une photo retirée ou un droit perdu s'applique aussitôt.
-        $cache = 'private, no-cache';
-        if ($requete->entete('if-none-match') === $etag) {
-            return (new Response('', 304))->avecEntete('ETag', $etag)->avecEntete('Cache-Control', $cache);
-        }
-        $contenu = @file_get_contents($this->fichiers->cheminAbsolu($fichier, $miniature));
-        if (false === $contenu) {
-            throw HttpException::introuvable();
-        }
 
-        return (new Response($contenu, 200))
-            ->avecEntete('Content-Type', $fichier->typeMime)
-            ->avecEntete('Content-Length', (string) \strlen($contenu))
-            ->avecEntete('Content-Disposition', 'inline')
-            ->avecEntete('Cache-Control', $cache)
-            ->avecEntete('ETag', $etag);
+        return $this->images->servir($requete, $this->service->photos(GestionChantiers::TYPE, (int) $c['id']), $uuid, $miniature);
     }
 
     /** @return array{0: array<string, mixed>, 1: array<string, mixed>} */

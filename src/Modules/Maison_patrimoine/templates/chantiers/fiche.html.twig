@@ -24,7 +24,7 @@
     </form>
 {% endif %}
 <nav class="onglets" aria-label="{{ t('maison_patrimoine.chantiers.sections') }}">
-    {% for s in ['jalons', 'photos', 'comparaisons']|merge(couts ? ['couts'] : [])|merge(['historique']) %}<a href="#{{ s }}">{{ t('maison_patrimoine.' ~ s ~ '.titre') }}</a>{% endfor %}
+    {% for s in ['jalons', 'photos', 'comparaisons']|merge(couts ? ['couts'] : [])|merge(['equipements', 'interventions', 'historique']) %}<a href="#{{ s }}">{{ t('maison_patrimoine.' ~ s ~ '.titre') }}</a>{% endfor %}
 </nav>
 
 <section class="carte" aria-labelledby="titre-resume">
@@ -146,6 +146,15 @@
     <p class="mp-boutons">{% for n in ['devis', 'facture', 'avoir', 'paiement', 'aide'] %}<a class="bouton bouton--secondaire" href="{{ url }}/couts/nouveau?nature={{ n }}"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.couts.ajouter.' ~ n) }}</a>{% endfor %}</p>
 </section>
 {% endif %}
+
+<section id="equipements" aria-labelledby="titre-equipements">
+    <div class="titre-actions"><h2 id="titre-equipements">{{ t('maison_patrimoine.equipements.titre') }}</h2>
+        {% if peut('maison_patrimoine.creer') %}<a class="bouton bouton--secondaire" href="/maison-patrimoine/equipements/nouveau?chantier={{ c.code }}"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.equipements.nouveau') }}</a>{% endif %}</div>
+    {% if equipements is empty %}<p class="note">{{ t('maison_patrimoine.equipements.aucun_chantier') }}</p>{% else %}
+        <ul class="widget-liste">{% for e in equipements %}<li><a href="/maison-patrimoine/equipements/{{ e.code }}">{{ e.nom }}</a> <span class="note">{{ [e.marque, e.modele, e.piece]|filter(x => x)|join(' · ') }}</span></li>{% endfor %}</ul>
+    {% endif %}
+</section>
+{% include '@maison_patrimoine/interventions/_liste.html.twig' with {r: r, interventions: interventions, finances: finances, modifier: modifier} only %}
 
 <section id="historique" aria-labelledby="titre-historique">
     <h2 id="titre-historique">{{ t('maison_patrimoine.historique.titre') }}</h2>

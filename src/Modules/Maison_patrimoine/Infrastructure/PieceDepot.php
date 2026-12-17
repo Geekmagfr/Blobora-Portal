@@ -61,9 +61,10 @@ final class PieceDepot
         $this->connexion->pdo()->prepare('DELETE FROM maison_patrimoine_pieces WHERE id = :id')->execute(['id' => $id]);
     }
 
-    /** Utilisations : chantiers (corbeille comprise) et photos. */
+    /** Utilisations : chantiers et équipements (corbeille comprise), photos. */
     private const SELECT = 'SELECT p.*, (SELECT COUNT(*) FROM maison_patrimoine_chantiers_pieces cp WHERE cp.piece_id = p.id)
-        + (SELECT COUNT(*) FROM maison_patrimoine_photos ph WHERE ph.piece_id = p.id) AS utilisations FROM maison_patrimoine_pieces p';
+        + (SELECT COUNT(*) FROM maison_patrimoine_photos ph WHERE ph.piece_id = p.id)
+        + (SELECT COUNT(*) FROM maison_patrimoine_equipements eq WHERE eq.piece_id = p.id) AS utilisations FROM maison_patrimoine_pieces p';
 
     /**
      * @param array<string, mixed> $l
