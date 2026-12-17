@@ -22,7 +22,7 @@ final readonly class EffetsVolumePrix
 
     /**
      * @param int $depense0 dépense de la période de référence, en centimes
-     * @param int $volume0  volume de la période de référence, strictement positif
+     * @param int $volume0 volume de la période de référence, strictement positif
      *
      * @throws \InvalidArgumentException volume de référence nul ou valeur négative : pas de prix moyen
      */

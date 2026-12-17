@@ -741,7 +741,7 @@ return [
         'liens' => [
             'chantiers' => '{nombre} chantier(s) réel(s) utilisent une pièce ou un tiers de la démonstration.',
             'equipements' => '{nombre} équipement(s) réel(s) utilisent une pièce, un chantier ou un tiers de la démonstration.',
-            'frais' => '{nombre} frais fixe(s) ou tarif(s) réel(s) utilisent un tiers ou une catégorie de la démonstration.',
+            'frais' => '{nombre} frais fixe(s) ou tarif(s) réel(s) utilisent un tiers de la démonstration.',
         ],
     ],
     'journal' => [

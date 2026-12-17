@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Blobora\Tests\Unit\MaisonPatrimoine;
 
-use Blobora\Modules\Maison_patrimoine\Domain\EffetsVolumePrix;
 use Blobora\Modules\Maison_patrimoine\Domain\Echeancier;
+use Blobora\Modules\Maison_patrimoine\Domain\EffetsVolumePrix;
 use Blobora\Modules\Maison_patrimoine\Domain\Energie;
 use Blobora\Modules\Maison_patrimoine\Domain\GrilleTarifs;
 use Blobora\Modules\Maison_patrimoine\Domain\OptionTarifaire;
