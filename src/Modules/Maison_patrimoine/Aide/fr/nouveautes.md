@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.4.0
+
+Compteurs et relevés : eau, électricité, gaz, production et injection solaires, en index ou en consommation du jour, saisis ou importés. Tableau de bord du jour, d'hier, du mois et de la même période l'an passé, avec l'autoconsommation ; un jour sans relevé n'est jamais compté comme zéro. Valeur en euros pour les gestionnaires.
+
 ## Version 1.3.0
 
 Crédit immobilier : import de l'échéancier de la banque (fichier CSV ou tableau collé) avec aperçu et contrôles, assurance comprise ou séparée, nouvel échéancier daté après une renégociation, et indicateurs du jour : déjà remboursé, encore dû, compte à rebours. Réservé aux gestionnaires et aux administrateurs.
