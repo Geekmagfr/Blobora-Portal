@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### MAI-06 — Maison & Patrimoine 1.2.0 : frais fixes, tarifs et taxes de l'énergie (noyau 1.43.0)
+
+- **Frais fixes** : libellé, catégorie (liste modifiable), organisme, périodicité de mensuelle à annuelle, première échéance et fin de contrat facultative. Les échéances se calculent depuis la première, fins de mois comprises.
+- **Montants successifs** datés : un nouveau montant vaut à partir de sa date d'effet ; les totaux des années passées ne changent pas. Totaux par frais, par catégorie et au total, avec l'année précédente.
+- **Tarifs de l'énergie** : électricité (base, heures pleines, heures creuses), gaz, eau et rachat solaire ; prix à cinq décimales, abonnement mensuel, fournisseur. Chaque tarif court jusqu'à la veille du suivant, sans trou ni chevauchement.
+- **Taxes** détaillées à titre d'information (accise, CTA, TVA, acheminement, redevances, autre), sur le prix ou sur l'abonnement ; le portail ne connaît aucun taux.
+- Calcul des effets volume et prix (sans écran : il viendra avec la comparaison des consommations).
+- Tout est réservé à la permission `maison_patrimoine.finances` : rien dans la recherche, sur la page d'un tiers ni dans « À faire ». Corbeille, journal, démonstration et aide en ligne.
+- Migration `maison_patrimoine/0003_frais_fixes_et_tarifs`. Aucune dépendance ajoutée.
+
 ### MAI-04 — Maison & Patrimoine 1.1.0 : équipements, garanties et entretien (noyau 1.42.0)
 
 - **Équipements** de la maison : pièce, chantier d'origine, marque, modèle, numéro de série, date de pose ; liste avec recherche, corbeille, recherche globale.

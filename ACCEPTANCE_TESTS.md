@@ -922,6 +922,18 @@ Tests : `tests/Unit/MaisonPatrimoine/EcheancesTest.php`, `tests/Integration/Mais
 | MAI-04.6 | Corbeille, suppression définitive avec photos et démonstration | AUTO |
 | MAI-04.7 | Chaque écran a son article d'aide (`ContenuAideTest`) et reste utilisable à 375 px de large | AUTO, LOCAL |
 
+## MAI-06 — Maison & Patrimoine 1.2.0 : frais fixes, tarifs et taxes de l'énergie
+
+Tests : `tests/Unit/MaisonPatrimoine/FraisEtTarifsTest.php`, `tests/Integration/MaisonPatrimoine/FraisTest.php` et `ChantiersTest.php` (démonstration).
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-06.1 | Un nouveau montant ou tarif ne change aucun total passé | AUTO |
+| MAI-06.2 | Effet volume + effet prix = écart total, au centime | AUTO |
+| MAI-06.3 | Un tarif court jusqu'au suivant de même énergie et même option, sans trou ni chevauchement | AUTO |
+| MAI-06.4 | Tout le lot est réservé à `finances` : 403 pour un Lecteur et un parent, aucun libellé ni montant ailleurs (recherche, tiers, accueil) | AUTO |
+| MAI-06.5 | Corbeille, démonstration, aide et droits sur chaque route ; conflit 409 ; essai des écrans | AUTO, LOCAL |
+
 ## CLD-33 — Réparer la CI du module Cloud
 
 | # | Critère | Vérif. |
