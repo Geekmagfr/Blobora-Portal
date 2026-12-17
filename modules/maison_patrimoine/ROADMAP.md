@@ -1,6 +1,6 @@
 # Roadmap — Module Maison & Patrimoine (`MAI`)
 
-**Progression :** 2/12 · **Statut :** version 1.0.0 livrée (MAI-02), suite à ordonner · **Version :** 1.0.0  
+**Progression :** 2/12 · **Statut :** version 1.0.0 livrée (MAI-02), MAI-04 en cours · **Version :** 1.0.0  
 **Code :** `src/Modules/Maison_patrimoine/` · **Branches :** `mai-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-48** ([`docs/idees/ID-48-maison-patrimoine.md`](../../docs/idees/ID-48-maison-patrimoine.md)), convertie le 17/12/2026.
 
@@ -12,7 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+- ◐ **MAI-04** Équipements, garanties, interventions et entretien préventif — *Dépend de : MAI-02 ☑* — branche `mai-04-equipements-et-entretien`
 
 ## Planifiées
 
@@ -23,7 +23,6 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 Découpage détaillé : `SPECIFICATION.md §17`. Ordre à fixer par Eric.
 
 - — **MAI-03** Coffre-fort de la maison, devis et factures en fichier — *Dépend de : MAI-02, CORE-65, CORE-67*
-- — **MAI-04** Équipements, garanties, interventions et entretien préventif — *Dépend de : MAI-02*
 - — **MAI-05** Sinistres et journal de la maison — *Dépend de : MAI-02*
 - — **MAI-06** Frais fixes, tarifs et taxes de l'énergie — *Dépend de : MAI-02*
 - — **MAI-07** Crédit immobilier : échéancier CSV et indicateurs — *Dépend de : MAI-02*

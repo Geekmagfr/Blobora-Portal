@@ -11,6 +11,22 @@
 
 ---
 
+## MAI-04 — Équipements, garanties, interventions et entretien préventif · ◐
+Branche `mai-04-equipements-et-entretien` · choisie par Eric le 17/12/2026 · *Dépend de : MAI-02 ☑*  
+Spécification : `modules/maison_patrimoine/SPECIFICATION.md` §6, §13 à §16, §18
+
+**Fichiers prévus**
+- `src/Modules/Maison_patrimoine/` : migration `0002`, domaine (échéances), dépôts, services, contrôleurs, gabarits, traductions, aide, démonstration
+- `tests/Unit/MaisonPatrimoine/`, `tests/Integration/MaisonPatrimoine/`
+- `DATABASE.md`, `PRIVACY.md`, `CHANGELOG.md`, `ROADMAP.md`, `ACCEPTANCE_TESTS.md`, documents du module
+
+**Fini quand**
+- [ ] Fin de garantie et prochaine date d'entretien sont calculées, fins de mois comprises (AUTO)
+- [ ] « Fait » crée l'intervention et replanifie à partir de la réalisation réelle (AUTO)
+- [ ] « À faire » montre les entretiens en retard ou dus dans les 15 jours et les garanties qui finissent dans les 60 jours (AUTO)
+- [ ] Aucun coût d'intervention n'est envoyé sans la permission `finances` ; un coût posté sans elle est refusé (AUTO)
+- [ ] Corbeille, démonstration, aide et droits sur chaque route (AUTO) ; essai des écrans (LOCAL)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)
