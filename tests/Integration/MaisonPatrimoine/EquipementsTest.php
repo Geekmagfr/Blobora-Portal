@@ -144,7 +144,9 @@ final class EquipementsTest extends StockInstalle
         $accueil = self::texte($parent->get('/')->corps());
         self::assertStringContainsString('« Nettoyer les filtres » est à faire', $accueil);
         self::assertStringNotContainsString('Changer le moteur', $accueil);
-        self::assertSame(1, substr_count($accueil, 'Une garantie finit le'));
+        self::assertStringContainsString('Une garantie finit le', $accueil);
+        // Le texte est répété dans le lien pour les lecteurs d'écran : on compte les liens.
+        self::assertSame(1, substr_count($parent->get('/')->corps(), 'href="'.$url.'#garanties"'), 'la décennale, lointaine, n\'est pas rappelée');
         self::assertStringNotContainsString('Nettoyer les filtres', self::texte($this->connecte('lecteur', '192.0.2.13')->get('/')->corps()), '« À faire » : seulement pour qui peut modifier');
         foreach (['/maison-patrimoine', self::URL] as $page) {
             self::assertStringContainsString('à prévoir', self::texte($parent->get($page)->corps()), $page);
