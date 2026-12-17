@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### MAI-02 — Maison & Patrimoine 1.0.0 : pièces et chantiers (noyau 1.41.0)
+
+- Nouveau module **Blobora: Maison & Patrimoine**, sans dépendance envers un autre module et sans page publique. Pièces et zones de la maison ; chantiers vides ou créés depuis cinq modèles ; jalons dont l'état est calculé, avec les retards dans « À faire ».
+- Photos Avant, Pendant et Après ; comparateur à glissière (horizontale ou verticale) ou en fondu, à la souris, au doigt et au clavier ; sans script, les deux photos restent affichées.
+- Coûts : budget, devis, factures, avoirs, paiements et aides ; coût attendu, reste à payer, coût net, écart au budget ; page « Coûts des travaux » et export CSV. Réservés aux gestionnaires et aux administrateurs : aucun montant n'est envoyé aux autres comptes.
+- Accueil, tuile, recherche, champs personnalisés, corbeille, démonstration et aide en ligne. Qualités des tiers : Artisan, Assureur, Notaire, Établissement prêteur.
+- Migration `maison_patrimoine/0001_initial`. Aucune dépendance ajoutée. Les fichiers des devis et factures attendent CORE-65 et MAI-03.
+
 ### CLD-33 — Réparer la CI du module Cloud (Cloud 0.17.1)
 
 - Articles d'aide ajoutés pour **Entretiens et rappels** et **Documentation VAN**.

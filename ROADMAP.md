@@ -1,6 +1,6 @@
 # ROADMAP.md — Roadmap maître de Blobora
 
-**Version du noyau :** 1.40.0 · **Mise à jour :** 15/12/2026
+**Version du noyau :** 1.41.0 · **Mise à jour :** 17/12/2026
 Vue d'ensemble seulement. Le détail des tâches est dans la roadmap de chaque composant ; les tâches actives dans `CURRENT_SPRINT.md` ; les idées dans `IDEES.md`. Historique complet des phases 0 à 66 et correspondance phase → identifiant : `docs/historique/`. Règles de travail : `CLAUDE.md`.
 
 Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
@@ -22,7 +22,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/Catalogue_blobora/` | `CTL` | 1.0.0 ; CTL-02 planifiée (jalon 14) | 1/2 |
 | **Coffre à jouets** | [`modules/coffre_jouets/`](modules/coffre_jouets/ROADMAP.md) | `src/Modules/Coffre_jouets/` | `JOU` | 1.3.0 (JOU-05 ☑), jalons terminés | 5/5 |
 | **Famille** (référentiel des enfants) | [`modules/famille/`](modules/famille/ROADMAP.md) | `src/Modules/Famille/` | `FAM` | Livré : module 1.1.0 (FAM-01 ☑, contrat d'import CORE-66 ☑, noyau 1.38.0) | 1/1 |
-| **Maison & Patrimoine** | [`modules/maison_patrimoine/`](modules/maison_patrimoine/ROADMAP.md) | `src/Modules/Maison_patrimoine/` (à créer) | `MAI` | Spécification validée (MAI-01 ☑), MAI-02 planifiée | 1/12 |
+| **Maison & Patrimoine** | [`modules/maison_patrimoine/`](modules/maison_patrimoine/ROADMAP.md) | `src/Modules/Maison_patrimoine/` | `MAI` | 1.0.0 (MAI-02 ☑) ; MAI-03 à MAI-12 à placer | 2/12 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.1.0, WIK-04 à placer | 3/4 |
 | **Blobora Auto Cloud** | [`modules/cloud/`](modules/cloud/ROADMAP.md) | `src/Modules/Cloud/` | `CLD` | CLD-13 : navigation et référence commune en revue (PR #170) ; CLD-14 : poste de travail Auto Cloud en cours ; CLD-20 : maquette Launcher synchronisée avec Automotive ; CLD-21 : orientation dynamique du widget Voiture ; CLD-22 : vue de conduite côte à côte en revue ; CLD-23 : sélecteur de widgets en revue ; CLD-24 : simulateur lié vitesse/régime/rapport et pack voiture complet, fusionnée (PR #185) ; CLD-25 : galerie des widgets en mode démo ; CLD-29 : localisation maquette FR/EN fusionnée ; CLD-30 : diagnostic Android simulé en revue ; CLD-31 : interfaces Origin/Horizon et widgets universels en revue ; CLD-32 : Pulse, Heritage, Touring, Vision en revue ; CLD-33 : CI du module Cloud réparée, en revue | 2/7 |
@@ -100,7 +100,7 @@ Candidats parmi les tâches « à placer » des composants, à ordonner par Eric
 - Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02, CORE-53 (1.28.0) et WIK-03 (connexion unique, Wiki 1.1.0) livrés ; WIK-04 à placer.
 - Documents PDF : CORE-47, puis STK-12 ; Dons : DON-01, DON-02.
 - Coffre à jouets (idées ID-47 et ID-08, converties le 11/12/2026) : JOU-01 (spécification) ☑ ; référentiel commun des enfants : CORE-64 ☑ (spécification, ADR 0056) puis FAM-01 ☑ (module Famille et contrat, 12/12/2026), préalable à JOU-02 ; documents PDF CORE-65 pour les notices ; puis JOU-02 ☑ (module 1.0.0), JOU-03 ☑ (1.1.0), JOU-04 ☑ (1.2.0), JOU-05 ☑ (1.3.0, 12/12/2026 ; notices PDF en attente de CORE-65) ; reprise des enfants du Vestiaire VDE-03 ☑ (Vestiaire 1.2.0, 12/12/2026), puis migration de rétention VDE-04 ☑ (Vestiaire 1.3.0, 12/12/2026).
-- Maison & Patrimoine (idée ID-48, convertie le 17/12/2026) : MAI-01 (spécification) ☑, puis MAI-02 (version 1.0.0 : pièces et chantiers) ; documents PDF CORE-65 et coffre chiffré CORE-67 avant le coffre-fort MAI-03 ; MAI-04 à MAI-12 à ordonner.
+- Maison & Patrimoine (idée ID-48, convertie le 17/12/2026) : MAI-01 (spécification) ☑, MAI-02 (version 1.0.0 : pièces et chantiers) ☑ ; documents PDF CORE-65 et coffre chiffré CORE-67 avant le coffre-fort MAI-03 ; MAI-04 à MAI-12 à ordonner.
 - Rappels par courriel : STK-11 (retours de prêt), ADH-04 (cotisations).
 - Mise en conformité Adhérents → Caisse : ADH-05.
 - Noyau : détection d'une base copiée (CORE-41), import CSV (CORE-48), rôle par module (CORE-49), API d'écriture (CORE-50), plusieurs organisations (CORE-51) ; Stock : statistiques environnementales (STK-13).

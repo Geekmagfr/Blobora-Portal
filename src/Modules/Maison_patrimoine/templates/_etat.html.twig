@@ -1,0 +1,2 @@
+{# Pastille d'état d'un chantier. Paramètre : etat. #}
+<span class="pastille pastille--{{ {envisage: 'neutre', en_cours: 'info', termine: 'succes', abandonne: 'alerte'}[etat] }}">{{ t('maison_patrimoine.etats.' ~ etat) }}</span>

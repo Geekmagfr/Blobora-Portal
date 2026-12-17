@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.reglages.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+<h1>{{ t('maison_patrimoine.reglages.titre') }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+{% set options = niveaux|map(n => {valeur: n, libelle: 'maison_patrimoine.niveaux.' ~ n}) %}
+<section aria-labelledby="titre-pieces">
+    <h2 id="titre-pieces">{{ t('maison_patrimoine.pieces.titre') }}</h2>
+    <p>{{ t('maison_patrimoine.pieces.intro') }}</p>
+    {% if pieces is empty %}
+        <form method="post" action="/admin/maison-patrimoine/pieces/courantes" class="carte">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <fieldset><legend>{{ t('maison_patrimoine.pieces.selection') }}</legend>
+                <div class="mp-cases">{% for k in courantes %}<label class="case"><input type="checkbox" name="courantes[]" value="{{ k }}" checked> {{ t('maison_patrimoine.pieces.courantes.' ~ k) }}</label>{% endfor %}</div></fieldset>
+            <p><button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.pieces.ajouter_selection') }}</button></p>
+        </form>
+    {% endif %}
+    {% for p in pieces %}
+        <div class="carte" id="piece-{{ p.id }}">
+            <form method="post" action="/admin/maison-patrimoine/pieces/{{ p.id }}" class="formulaire-ligne" aria-label="{{ p.nom }}">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <input type="hidden" name="version" value="{{ p.version }}">
+                {% include 'composants/champ.html.twig' with {nom: 'nom', identifiant: 'piece-' ~ p.id ~ '-nom', libelle: 'maison_patrimoine.pieces.champs.nom', valeur: p.nom, attributs: {maxlength: 80}} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'niveau', identifiant: 'piece-' ~ p.id ~ '-niveau', libelle: 'maison_patrimoine.pieces.champs.niveau', type: 'select', options: options, valeur: p.niveau} only %}
+                {% include 'composants/champ.html.twig' with {nom: 'ordre', identifiant: 'piece-' ~ p.id ~ '-ordre', libelle: 'maison_patrimoine.pieces.champs.ordre', type: 'number', valeur: p.ordre, attributs: {min: 0, max: 999999}} only %}
+                <label class="case"><input type="checkbox" name="actif" value="1"{% if p.actif %} checked{% endif %}> {{ t('maison_patrimoine.pieces.champs.actif') }}</label>
+                <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+            </form>
+            {% if p.utilisations > 0 %}<p class="note">{{ t('maison_patrimoine.pieces.utilisations', {nombre: p.utilisations}) }}</p>{% else %}
+                <form method="post" action="/admin/maison-patrimoine/pieces/{{ p.id }}/supprimer"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.pieces.supprimer') }}<span class="visuellement-cache"> : {{ p.nom }}</span></button></form>
+            {% endif %}
+        </div>
+    {% endfor %}
+    <form method="post" action="/admin/maison-patrimoine/pieces" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <h3>{{ t('maison_patrimoine.pieces.ajouter') }}</h3>
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'maison_patrimoine.pieces.champs.nom', valeur: valeurs.nom ?? '', erreur: erreurs.nom ?? null, attributs: {maxlength: 80}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'niveau', libelle: 'maison_patrimoine.pieces.champs.niveau', type: 'select', options: options, valeur: valeurs.niveau ?? 'rez_de_chaussee', erreur: erreurs.niveau ?? null} only %}
+        </div>
+        <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.pieces.ajouter') }}</button>
+    </form>
+</section>
+<section aria-labelledby="titre-listes">
+    <h2 id="titre-listes">{{ t('maison_patrimoine.reglages.listes') }}</h2>
+    <p>{{ t('maison_patrimoine.reglages.listes_intro') }}</p>
+    <p><a class="bouton bouton--secondaire" href="/admin/listes/{{ liste_types }}"><span aria-hidden="true">☰</span> {{ t('maison_patrimoine.reglages.types_travaux') }}</a></p>
+</section>
+{% endblock %}

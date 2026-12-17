@@ -716,6 +716,42 @@ id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour
 #### Listes de valeurs (`listes`, composant `coffre_jouets`)
 `coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
 
+## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, `modules/maison_patrimoine/SPECIFICATION.md`)
+
+Suivi des travaux d'une maison familiale. Montants en `DECIMAL(10,2)`, en euros TTC, manipulés en centimes entiers dans `Domain/Montant`. Le budget et les lignes financières ne sortent du serveur qu'avec la permission `maison_patrimoine.finances`.
+
+#### `maison_patrimoine_pieces` (`maison_patrimoine/0001`)
+id, nom VARCHAR(80), niveau ('sous_sol' | 'rez_de_chaussee' | 'etage' | 'combles' | 'toiture' | 'exterieur'), ordre, actif, cree_par NULL FK `utilisateurs`, version, is_demo, cree_le, modifie_le.
+- Aucune pièce créée d'office. Une pièce utilisée (chantier, corbeille comprise, ou photo) ne se supprime pas : elle s'archive (`actif = 0`).
+
+#### `maison_patrimoine_chantiers` (`maison_patrimoine/0001`)
+id, code CHAR(10) UNIQUE (alphanumérique aléatoire, comparé en binaire, seul identifiant dans les adresses), titre VARCHAR(150), type_id NULL FK `listes_valeurs`, description TEXT, etat ('envisage' | 'en_cours' | 'termine' | 'abandonne'), motif_abandon VARCHAR(500) (renseigné si et seulement si abandonné), debut_prevu, fin_prevue, debut_reel, fin_reelle DATE NULL (fin réelle renseignée si et seulement si terminé), budget DECIMAL(10,2) NULL, champs_perso JSON (cible `maison_patrimoine.chantier`), cree_par, supprime_le (corbeille), version, is_demo, cree_le, modifie_le.
+- **Année** d'un chantier (filtres) : celle du début réel, sinon du début prévu, de la fin réelle, de la fin prévue, puis de la création.
+- **Dérivés, jamais saisis** : avancement (jalons terminés / jalons) et totaux (`Domain/Bilan`).
+
+#### `maison_patrimoine_chantiers_pieces` (`maison_patrimoine/0001`)
+chantier_id FK (CASCADE), piece_id FK. PK (chantier_id, piece_id).
+
+#### `maison_patrimoine_jalons` (`maison_patrimoine/0001`)
+id, chantier_id FK (CASCADE), libelle VARCHAR(150), ordre, date_prevue, debut_reel, fin_reelle DATE NULL, commentaire VARCHAR(500), version, is_demo, cree_le, modifie_le.
+- **État calculé** (`Domain/EtatJalon`) : terminé, en retard (date prévue strictement avant aujourd'hui), en cours, à venir. Aucune date réelle dans le futur ; fin ≥ début.
+
+#### `maison_patrimoine_lignes` (`maison_patrimoine/0001`)
+id, chantier_id FK (CASCADE), nature ('devis' | 'facture' | 'avoir' | 'paiement' | 'aide'), libelle VARCHAR(150), tiers_id NULL FK `tiers`, reference VARCHAR(80), date_ligne DATE NULL (obligatoire pour un paiement et une aide perçue), montant DECIMAL(10,2) strictement positif, etat (devis : 'recu' | 'retenu' | 'refuse' ; aide : 'demandee' | 'accordee' | 'percue' | 'refusee' ; sinon NULL), solde (devis : plus de facture attendue), devis_id NULL FK `maison_patrimoine_lignes`, cree_par, version, is_demo, cree_le, modifie_le.
+- `devis_id` désigne un devis **retenu du même chantier** ; un devis auquel des lignes sont rattachées reste retenu et ne se supprime pas.
+
+#### `maison_patrimoine_photos` (`maison_patrimoine/0001`)
+id, chantier_id FK (CASCADE), photo_id FK `photos` UNIQUE (CASCADE), moment ('avant' | 'pendant' | 'apres'), prise_le DATE, piece_id NULL FK, jalon_id NULL FK (SET NULL), legende VARCHAR(200), version, is_demo, cree_le, modifie_le.
+- Complète la photo du noyau (`photos.entite_type = 'maison_patrimoine.chantier'`, photo principale comprise) ; 100 photos au plus par chantier. Le jalon est toujours du même chantier.
+
+#### `maison_patrimoine_comparaisons` (`maison_patrimoine/0001`)
+id, chantier_id FK (CASCADE), avant_id et apres_id FK `maison_patrimoine_photos` (CASCADE), titre VARCHAR(150) NULL, ordre, version, is_demo, cree_le, modifie_le.
+- Deux photos différentes du même chantier ; retirer l'une d'elles retire la comparaison (après confirmation).
+
+**Journal** : chantier, jalons, photos et comparaisons sous `maison_patrimoine.chantier` ; budget et lignes financières sous `maison_patrimoine.finance` (entite_id = chantier), montré seulement avec `finances` ; pièces sous `maison_patrimoine.piece`. Un tiers n'y figure que par `T-{id}`.
+
+**Liste de valeurs** : `maison_patrimoine.type_travaux`, créée par la migration et gérée dans `/admin/listes/{code}` (`ReferencesListesInterface`).
+
 ## 17. Module Messagerie (préfixe `messagerie_`)
 
 #### `messagerie_diffusions` (`messagerie/0001`, phase 26)

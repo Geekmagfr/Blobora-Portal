@@ -889,6 +889,25 @@ Fusionnée par [PR #193](https://github.com/Geekmagfr/Blobora-Portal/pull/193). 
 | CLD-29.2 | Identifiants de champ et stockage indépendants de la langue ; aucune donnée véhicule réelle | AUTO, REVUE |
 | CLD-29.3 | Aide, spécification, référence UI et changelog Cloud 0.12.1 à jour ; aucune validation matérielle | DOC |
 
+## MAI-02 — Maison & Patrimoine 1.0.0 : pièces et chantiers
+
+Tests : `tests/Unit/MaisonPatrimoine/`, `tests/Integration/MaisonPatrimoine/ChantiersTest.php`.
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-02.1 | Un chantier se crée avec son seul titre ; un modèle ajoute ses jalons, sans date ni montant | AUTO |
+| MAI-02.2 | L'état d'un jalon est calculé ; un jalon prévu hier et non terminé est « En retard » et figure dans « À faire » ; il en sort si le chantier est terminé, abandonné ou à la corbeille | AUTO |
+| MAI-02.3 | Les deux exemples du §4.4.2 de la spécification donnent exactement les montants indiqués ; devis soldé, avoir et trop-perçu sont testés | AUTO |
+| MAI-02.4 | Abandonner un chantier n'efface pas une facture non réglée : elle reste dans le reste à payer, le coût net et les totaux consolidés | AUTO |
+| MAI-02.5 | Un Lecteur et un [[contributeur]] ne reçoivent aucun montant (pages, export, recherche, historique, « À faire ») ; l'accès direct à une route de coûts renvoie 403 | AUTO |
+| MAI-02.6 | Glissière et fondu fonctionnent à la souris, au doigt et au clavier ; sans script, les deux photos s'affichent | LOCAL |
+| MAI-02.7 | Une photo ne peut être associée au jalon ni à la comparaison d'un autre chantier | AUTO |
+| MAI-02.8 | Un fichier autre que JPEG, PNG ou WebP est refusé ; la position GPS est retirée | AUTO |
+| MAI-02.9 | Une pièce utilisée s'archive et ne se supprime pas | AUTO |
+| MAI-02.10 | Deux modifications simultanées d'un chantier donnent un conflit 409 et un message clair | AUTO |
+| MAI-02.11 | La démonstration se charge et se supprime sans toucher aux données réelles | AUTO |
+| MAI-02.12 | Chaque écran a son article d'aide (`ContenuAideTest`) et reste utilisable à 375 px de large | AUTO, LOCAL |
+
 ## CLD-33 — Réparer la CI du module Cloud
 
 | # | Critère | Vérif. |

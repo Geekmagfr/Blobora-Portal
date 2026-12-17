@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = t(comparaison ? 'maison_patrimoine.comparaisons.modifier' : 'maison_patrimoine.comparaisons.nouvelle') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/chantiers/' ~ c.code %}
+<p><a href="{{ url }}#comparaisons">← {{ c.titre }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+{% if photos|length < 2 %}<p class="note">{{ t('maison_patrimoine.comparaisons.deux_photos') }}</p>{% else %}
+{% set options = [{valeur: '', libelle: 'maison_patrimoine.comparaisons.choisir'}]|merge(photos|map(p => {valeur: p.id ~ '', libelle: t('maison_patrimoine.moments.' ~ p.moment) ~ ' — ' ~ p.prise_le|date('d/m/Y') ~ (p.piece ? ' — ' ~ p.piece : '') ~ (p.legende ? ' — ' ~ p.legende : '') ~ ' (n° ' ~ p.id ~ ')'})) %}
+<form method="post" action="{{ url }}/comparaisons{{ comparaison ? '/' ~ comparaison.id : '' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if comparaison %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    {% for cote in ['avant', 'apres'] %}{% include 'composants/champ.html.twig' with {nom: cote ~ '_id', libelle: 'maison_patrimoine.comparaisons.champs.' ~ cote, type: 'select', options: options, valeur: valeurs[cote ~ '_id'] ?? '', erreur: erreurs[cote ~ '_id'] ?? null} only %}{% endfor %}
+    {% include 'composants/champ.html.twig' with {nom: 'titre', libelle: 'maison_patrimoine.comparaisons.champs.titre', requis: false, valeur: valeurs.titre ?? '', erreur: erreurs.titre ?? null, attributs: {maxlength: 150}} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+<h2>{{ t('maison_patrimoine.comparaisons.reperes') }}</h2>
+<ul class="mp-photos">{% for p in photos %}<li><img src="{{ url }}/images/{{ p.uuid }}/miniature" alt="" loading="lazy"><span>n° {{ p.id }} · {{ t('maison_patrimoine.moments.' ~ p.moment) }} · {{ p.prise_le|date('d/m/Y') }}{% if p.piece %} · {{ p.piece }}{% endif %}</span></li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

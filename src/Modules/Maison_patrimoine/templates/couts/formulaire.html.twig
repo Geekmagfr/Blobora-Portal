@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = l ? t('maison_patrimoine.couts.modifier', {libelle: l.libelle}) : t('maison_patrimoine.couts.ajouter.' ~ nature) %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set url = '/maison-patrimoine/chantiers/' ~ c.code %}
+{% set vide = [{valeur: '', libelle: 'maison_patrimoine.champs.non_renseigne'}] %}
+<p><a href="{{ url }}#couts">← {{ c.titre }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+<p class="note">{{ t('maison_patrimoine.couts.aide_natures.' ~ nature) }}</p>
+<form method="post" action="{{ url }}/couts{{ l ? '/' ~ l.id : '' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if l %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% else %}<input type="hidden" name="nature" value="{{ nature }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'maison_patrimoine.couts.champs.libelle', valeur: valeurs.libelle ?? '', erreur: erreurs.libelle ?? null, attributs: {maxlength: 150, autocomplete: 'off'}} only %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'montant', libelle: 'maison_patrimoine.couts.champs.montant', valeur: valeurs.montant ?? '', erreur: erreurs.montant ?? null, attributs: {inputmode: 'decimal', maxlength: 16, autocomplete: 'off'}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'date_ligne', libelle: 'maison_patrimoine.couts.champs.date_ligne', type: 'date', requis: date_requise, valeur: valeurs.date_ligne ?? '', erreur: erreurs.date_ligne ?? null} only %}
+        {% if etats is not empty %}{% include 'composants/champ.html.twig' with {nom: 'etat', libelle: 'maison_patrimoine.couts.champs.etat', type: 'select', options: etats|map(e => {valeur: e, libelle: 'maison_patrimoine.etats_lignes.' ~ e}), valeur: valeurs.etat ?? etats[0], erreur: erreurs.etat ?? null} only %}{% endif %}
+        {% if accepte_devis and (devis is not empty or erreurs.devis_id is defined) %}{% include 'composants/champ.html.twig' with {nom: 'devis_id', libelle: 'maison_patrimoine.couts.champs.devis_id', type: 'select', requis: false, options: vide|merge(devis), valeur: valeurs.devis_id ?? '', erreur: erreurs.devis_id ?? null} only %}{% endif %}
+        {% include 'composants/champ.html.twig' with {nom: 'tiers_id', libelle: 'maison_patrimoine.couts.champs.tiers_id', type: 'select', requis: false, options: vide|merge(tiers), valeur: valeurs.tiers_id ?? '', erreur: erreurs.tiers_id ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'reference', libelle: 'maison_patrimoine.couts.champs.reference', requis: false, valeur: valeurs.reference ?? '', erreur: erreurs.reference ?? null, attributs: {maxlength: 80}} only %}
+    </div>
+    {% if nature == 'devis' %}<label class="case"><input type="checkbox" name="solde" value="1"{% if (valeurs.solde ?? '') == '1' %} checked{% endif %}> {{ t('maison_patrimoine.couts.champs.solde') }}</label>{% endif %}
+    <p><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+{% if l %}<form method="post" action="{{ url }}/couts/{{ l.id }}/supprimer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.couts.supprimer') }}</button></form>{% endif %}
+{% endblock %}

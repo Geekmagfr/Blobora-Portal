@@ -1,0 +1,5 @@
+{# Avancement d'un chantier, en nombre et en barre ; rien sans jalon. Paramètre : avancement. #}
+{% if avancement %}
+    {% set texte = t('maison_patrimoine.jalons.avancement', {faits: avancement.faits, total: avancement.total}) %}
+    <span class="mp-avancement"><progress max="{{ avancement.total }}" value="{{ avancement.faits }}" aria-label="{{ texte }}">{{ avancement.pourcent }} %</progress> <span>{{ texte }}</span></span>
+{% endif %}

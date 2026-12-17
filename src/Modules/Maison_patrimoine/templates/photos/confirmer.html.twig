@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.photos.supprimer') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/chantiers/' ~ c.code %}
+<h1>{{ t('maison_patrimoine.photos.supprimer') }}</h1>
+<p><img class="mp-apercu" src="{{ url }}/images/{{ p.uuid }}/miniature" alt="{{ p.legende ?? '' }}"></p>
+<p class="alerte alerte--alerte" role="alert">{{ t('maison_patrimoine.photos.confirmer', {nombre: p.nb_comparaisons}) }}</p>
+<form method="post" action="{{ url }}/photos/{{ p.id }}/supprimer" class="actions">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="confirmer" value="1">
+    <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.photos.confirmer_bouton') }}</button>
+    <a class="bouton bouton--secondaire" href="{{ url }}#photos"><span aria-hidden="true">←</span> {{ t('maison_patrimoine.actions.annuler') }}</a>
+</form>
+{% endblock %}

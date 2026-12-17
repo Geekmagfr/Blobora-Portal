@@ -1,0 +1,23 @@
+{# Changement d'état (SPECIFICATION §4.2.2). Paramètres : c, avancement, aujourdhui, erreurs, valeurs, csrf. #}
+{% set action = '/maison-patrimoine/chantiers/' ~ c.code ~ '/etat' %}
+{% set restants = avancement ? avancement.total - avancement.faits : 0 %}
+<details class="carte" id="etat"{% if erreurs is not empty %} open{% endif %}>
+    <summary>{{ t('maison_patrimoine.chantiers.etat.titre') }}</summary>
+    {% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}{% if erreurs.general is defined %} <a href="/maison-patrimoine/chantiers/{{ c.code }}">{{ t('maison_patrimoine.erreurs.recharger') }}</a>{% endif %}</p>{% endif %}
+    {% for e in ['envisage', 'en_cours', 'termine', 'abandonne'] %}{% if e != c.etat %}
+        {% set choisi = (valeurs.etat ?? '') == e %}
+        <form method="post" action="{{ action }}">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="version" value="{{ c.version }}">
+            <input type="hidden" name="etat" value="{{ e }}">
+            <h3>{{ t('maison_patrimoine.etats.' ~ e) }}</h3>
+            {% if e == 'en_cours' %}{% include 'composants/champ.html.twig' with {nom: 'debut_reel', identifiant: 'etat-debut', libelle: 'maison_patrimoine.chantiers.champs.debut_reel', type: 'date', requis: false, valeur: choisi ? valeurs.debut_reel ?? '' : (c.debut_reel ?? aujourdhui), erreur: choisi ? erreurs.debut_reel ?? null : null, attributs: {max: aujourdhui}} only %}{% endif %}
+            {% if e == 'termine' %}
+                {% if restants > 0 %}<p class="alerte alerte--alerte">{{ t('maison_patrimoine.chantiers.etat.jalons_restants', {nombre: restants}) }}</p>{% endif %}
+                {% include 'composants/champ.html.twig' with {nom: 'fin_reelle', identifiant: 'etat-fin', libelle: 'maison_patrimoine.chantiers.champs.fin_reelle', type: 'date', valeur: choisi ? valeurs.fin_reelle ?? '' : aujourdhui, erreur: choisi ? erreurs.fin_reelle ?? null : null, attributs: {max: aujourdhui}} only %}
+            {% endif %}
+            {% if e == 'abandonne' %}{% include 'composants/champ.html.twig' with {nom: 'motif_abandon', identifiant: 'etat-motif', libelle: 'maison_patrimoine.chantiers.champs.motif_abandon', aide: 'maison_patrimoine.chantiers.aide.abandon', valeur: choisi ? valeurs.motif_abandon ?? '' : '', erreur: choisi ? erreurs.motif_abandon ?? null : null, attributs: {maxlength: 500}} only %}{% endif %}
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⇄</span> {{ t('maison_patrimoine.chantiers.etat.actions.' ~ e) }}</button>
+        </form>
+    {% endif %}{% endfor %}
+</details>
