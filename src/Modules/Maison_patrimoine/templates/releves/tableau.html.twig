@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.releves.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/releves' %}
+<div class="titre-actions">
+    <h1>{{ t('maison_patrimoine.releves.titre') }}</h1>
+    {% if peut_gerer %}<a class="bouton bouton--secondaire" href="{{ url }}/compteurs/nouveau"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.releves.nouveau_compteur') }}</a>{% endif %}
+</div>
+
+<section aria-labelledby="titre-tableau">
+    <h2 id="titre-tableau">{{ t('maison_patrimoine.releves.tableau') }}</h2>
+    {% if lignes is empty %}
+        <p class="note">{{ t('maison_patrimoine.releves.aucun_compteur') }}</p>
+    {% else %}
+    <div class="tableau-defilant" tabindex="0" role="region" aria-labelledby="titre-tableau"><table class="tableau">
+        <thead><tr><th scope="col">{{ t('maison_patrimoine.releves.fluide') }}</th>{% for p in periodes %}<th scope="col">{{ t('maison_patrimoine.releves.periodes.' ~ p) }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for l in lignes %}
+            <tr><th scope="row">{{ t('maison_patrimoine.releves.fluides.' ~ l.cle) }}</th>
+            {% for p in periodes %}{% set v = l.affiche[p] %}
+                <td>{% if v.quantite_affichee is null %}<span class="note">{{ t('maison_patrimoine.releves.pas_de_releve') }}</span>{% else %}
+                    <span class="mp-montant">{{ v.quantite_affichee }} {{ t('maison_patrimoine.unites.' ~ l.unite) }}</span>
+                    {% if v.connus < v.total %}<br><span class="note">{{ t('maison_patrimoine.releves.partiel', {connus: v.connus, total: v.total}) }}</span>{% endif %}
+                    {% if euros and v.euros_affiches %}<br><span class="mp-montant">{{ v.euros_affiches }}</span>{% endif %}
+                {% endif %}</td>
+            {% endfor %}</tr>
+        {% endfor %}</tbody>
+    </table></div>
+    <p class="note">{{ t('maison_patrimoine.releves.explication') }}{% if euros %} {{ t('maison_patrimoine.releves.explication_euros') }}{% endif %}</p>
+    {% endif %}
+</section>
+
+{% set actifs = compteurs|filter(c => c.actif == 1) %}
+{% if peut_creer and actifs is not empty %}
+<section aria-labelledby="titre-saisie">
+    <h2 id="titre-saisie">{{ t('maison_patrimoine.releves.saisir') }}</h2>
+    {% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+    {% set choix = [] %}{% for c in actifs %}{% set choix = choix|merge([{valeur: c.code, libelle: c.nom ~ ' (' ~ t('maison_patrimoine.releves.modes.' ~ c.mode) ~ ', ' ~ t('maison_patrimoine.unites.' ~ c.unite) ~ ')'}]) %}{% endfor %}
+    <form method="post" action="{{ url }}" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'compteur', libelle: 'maison_patrimoine.releves.champs.compteur', type: 'select', options: choix, valeur: valeurs.compteur ?? '', erreur: erreurs.compteur ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'date_releve', libelle: 'maison_patrimoine.releves.champs.date_releve', type: 'date', valeur: valeurs.date_releve ?? '', erreur: erreurs.date_releve ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'valeur', libelle: 'maison_patrimoine.releves.champs.valeur', aide: 'maison_patrimoine.releves.aide_valeur', valeur: valeurs.valeur ?? '', erreur: erreurs.valeur ?? null, attributs: {inputmode: 'decimal', autocomplete: 'off'}} only %}
+        </div>
+        <p class="champ"><label><input type="checkbox" name="changement" value="1"{% if valeurs.changement ?? false %} checked{% endif %}> {{ t('maison_patrimoine.releves.champs.changement') }}</label></p>
+        <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('maison_patrimoine.releves.enregistrer') }}</button></p>
+    </form>
+</section>
+{% endif %}
+
+<section aria-labelledby="titre-compteurs">
+    <h2 id="titre-compteurs">{{ t('maison_patrimoine.releves.compteurs') }}</h2>
+    {% if compteurs is empty %}<p class="note">{{ t('maison_patrimoine.releves.aucun_compteur') }}</p>{% else %}
+    <ul>{% for c in compteurs %}<li><a href="{{ url }}/compteurs/{{ c.code }}">{{ c.nom }}</a> — {{ t('maison_patrimoine.releves.fluides.' ~ c.fluide) }}, {{ t('maison_patrimoine.releves.modes.' ~ c.mode) }}, {{ t('maison_patrimoine.unites.' ~ c.unite) }}{% if c.actif != 1 %} <span class="pastille pastille--neutre">{{ t('maison_patrimoine.releves.archive') }}</span>{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+</section>
+{% endblock %}

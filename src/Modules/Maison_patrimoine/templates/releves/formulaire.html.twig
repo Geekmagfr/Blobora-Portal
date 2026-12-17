@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = c ? t('maison_patrimoine.releves.modifier_compteur', {nom: c.nom}) : t('maison_patrimoine.releves.nouveau_compteur') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set action = '/maison-patrimoine/releves/compteurs' ~ (c ? '/' ~ c.code : '') %}
+<p><a href="{{ c ? action : '/maison-patrimoine/releves' }}">← {{ c ? c.nom : t('maison_patrimoine.releves.titre') }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}{% if erreurs.general is defined %} <a href="{{ action }}/modifier">{{ t('maison_patrimoine.erreurs.recharger') }}</a>{% endif %}</p>{% endif %}
+<form method="post" action="{{ action }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if c %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'nom', libelle: 'maison_patrimoine.releves.champs.nom', aide: 'maison_patrimoine.releves.aide_nom', valeur: valeurs.nom ?? '', erreur: erreurs.nom ?? null, attributs: {maxlength: 100, autocomplete: 'off'}} only %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'fluide', libelle: 'maison_patrimoine.releves.champs.fluide', type: 'select', options: fluides, valeur: valeurs.fluide ?? '', erreur: erreurs.fluide ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'unite', libelle: 'maison_patrimoine.releves.champs.unite', aide: 'maison_patrimoine.releves.aide_unite', type: 'select', options: unites, valeur: valeurs.unite ?? '', erreur: erreurs.unite ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'mode', libelle: 'maison_patrimoine.releves.champs.mode', aide: 'maison_patrimoine.releves.aide_mode', type: 'select', options: modes, valeur: valeurs.mode ?? '', erreur: erreurs.mode ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'option_tarifaire', libelle: 'maison_patrimoine.releves.champs.option_tarifaire', aide: 'maison_patrimoine.releves.aide_option', type: 'select', options: options, valeur: valeurs.option_tarifaire ?? 'base', erreur: erreurs.option_tarifaire ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'ordre', libelle: 'maison_patrimoine.releves.champs.ordre', type: 'number', requis: false, valeur: valeurs.ordre ?? '0', attributs: {min: 0, max: 999}} only %}
+    </div>
+    <p class="champ"><label><input type="checkbox" name="actif" value="1"{% if (valeurs.actif ?? '') == '1' %} checked{% endif %}> {{ t('maison_patrimoine.releves.champs.actif') }}</label></p>
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+{% endblock %}
