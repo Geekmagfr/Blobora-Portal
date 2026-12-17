@@ -58,7 +58,8 @@ final class JeuDemoMaison implements JeuDemoInterface
         // Terminé, sous le budget, aide perçue.
         $combles = $this->chantier(ModeleChantier::Combles, 'Isolation des combles perdus', [$piece('combles')], '5000', $c->jour('-400 days'), $c->jour('-330 days'), $g);
         $this->avancerJalons($combles, 4, $c, -400, 20, $g);
-        $this->etat($combles, ['etat' => 'termine', 'debut_reel' => $c->jour('-400 days'), 'fin_reelle' => $c->jour('-335 days')], $g);
+        $this->etat($combles, ['etat' => 'en_cours', 'debut_reel' => $c->jour('-400 days')], $g);
+        $this->etat($combles, ['etat' => 'termine', 'fin_reelle' => $c->jour('-335 days')], $g);
         $this->ligne($combles, NatureLigne::Devis, ['libelle' => 'Soufflage de ouate, 30 cm', 'montant' => '4200', 'etat' => 'retenu', 'date_ligne' => $c->jour('-395 days'), 'tiers_id' => (string) $isolation, 'reference' => 'D-114', 'solde' => '1'], $g);
         $devis = (string) ($this->couts->devisRetenus($combles)[0]['valeur'] ?? '');
         $this->ligne($combles, NatureLigne::Facture, ['libelle' => 'Facture des travaux', 'montant' => '4350', 'date_ligne' => $c->jour('-338 days'), 'tiers_id' => (string) $isolation, 'reference' => 'F-208', 'devis_id' => $devis], $g);

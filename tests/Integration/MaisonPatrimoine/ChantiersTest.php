@@ -316,6 +316,7 @@ final class ChantiersTest extends StockInstalle
         foreach (['pieces', 'chantiers', 'jalons', 'lignes', 'photos', 'comparaisons'] as $table) {
             self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_{$table} WHERE is_demo = 0"), $table);
         }
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_chantiers WHERE etat = 'termine' AND debut_reel IS NOT NULL AND fin_reelle IS NOT NULL"));
         self::assertSame(5, $this->nombre('SELECT COUNT(DISTINCT nature) FROM maison_patrimoine_lignes'));
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_jalons j JOIN maison_patrimoine_chantiers c ON c.id = j.chantier_id WHERE j.fin_reelle IS NULL AND j.date_prevue < CURDATE() AND c.etat IN ('envisage', 'en_cours')"));
         foreach ($this->pdo->query('SELECT code FROM maison_patrimoine_chantiers')->fetchAll(\PDO::FETCH_COLUMN) as $code) {

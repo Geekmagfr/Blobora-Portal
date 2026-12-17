@@ -78,6 +78,15 @@ Le Coffre à jouets tient l'inventaire des jouets de la famille, rangés dans le
 - **Journal** : les proches et les emprunteurs y sont désignés par un identifiant (`T-12`), jamais par leur nom.
 - **Suppression** : la corbeille puis la suppression définitive par un gestionnaire effacent la fiche, ses médias, son historique et ses proches. Un proche reste une personne du portail : son anonymisation suit les règles des tiers (retardée tant qu'un jouet lui est prêté).
 
+### Maison & Patrimoine (module Blobora: Maison & Patrimoine)
+
+Le module garde la mémoire des travaux de la maison : chantiers, jalons, photos et coûts. Il contient peu de données personnelles : les **artisans, fournisseurs et organismes** (personnes ou organisations du portail) rattachés à un devis, une facture, un paiement ou une aide, et le compte qui a saisi chaque fiche. Finalité : suivre les travaux et leurs coûts.
+
+- **Visibilité** : comptes connectés seulement, aucune page publique. Les **montants**, les tiers rattachés et les références sont réservés aux gestionnaires et aux administrateurs ; ils ne sont envoyés à aucun autre compte, ni dans la recherche, ni dans l'historique. Titres, descriptions, commentaires, motifs et légendes sont visibles de tous les membres.
+- **Photos** : ré-encodées sans métadonnées (dont la position GPS) et servies aux seuls comptes connectés. Elles sont visibles de tous les membres : ne photographiez ni devis, ni facture, ni document personnel.
+- **Journal** : les tiers y sont désignés par un identifiant (`T-12`), jamais par leur nom.
+- **Suppression** : la corbeille puis la suppression définitive par un gestionnaire effacent le chantier, ses jalons, ses photos, ses comparaisons et ses lignes de coût. L'anonymisation d'un tiers est retardée tant qu'un chantier non terminé compte une ligne à son nom.
+
 ### Vérification des versions disponibles
 
 Une fois par jour, le portail télécharge le catalogue des versions du projet (`blobora.geekmag.fr`, puis GitHub en secours). Aucune donnée du portail n'est envoyée ; ces serveurs voient seulement l'adresse IP du serveur, comme pour toute page web. La vérification se coupe dans la configuration (`'mises_a_jour' => ['verifier' => false]`).
