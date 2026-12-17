@@ -106,7 +106,16 @@ Les informations inconnues sont indiquées comme telles. Une qualification indic
 
 ## Organisation et volume
 
-Les fichiers `IDEES.md` et `IDEES_IA.md` restent les registres canoniques et les points d'entrée. Ils doivent commencer par une synthèse de pilotage, puis conserver les fiches détaillées. Si leur volume devient difficile à parcourir, des vues ou fiches complémentaires peuvent être extraites, à condition de préserver un index stable et les liens ; ne pas fragmenter par anticipation.
+Les fichiers `IDEES.md` et `IDEES_IA.md` restent les registres canoniques et les points d'entrée.
+
+Pour `IDEES.md`, depuis le 17/12/2026 :
+
+- la page principale ne contient, par idée, qu'un résumé court, la case ☐/☑ (non faite / faite), le logo d'avancement et la ligne origine, nature, maturité, priorité ;
+- le détail est dans une fiche par idée, `docs/idees/ID-xx-nom-court.md`, sur le modèle de [ID-49](idees/ID-49-scolarite.md) : en-tête de pilotage, puis sections numérotées ;
+- logos : 💡 en réflexion, 🚧 basculée en développement et pas encore terminée, ✅ réalisée, ⊘ écartée. Seules les idées réalisées sont cochées ;
+- une nouvelle idée crée sa fiche et sa ligne dans la même PR, et met à jour les compteurs et le sommaire.
+
+`IDEES_IA.md` garde son format : synthèse, puis propositions détaillées.
 
 Les registres ne remplacent pas :
 - la roadmap, qui ordonne le travail approuvé ;
@@ -124,3 +133,4 @@ Pour une idée d'Eric, l'agent peut enrichir l'analyse et proposer une classific
 ## Historique
 
 - 2026-12-09 — Création de la gouvernance commune des registres, adaptée du template Blobora Project Template.
+- 2026-12-17 — Une fiche par idée dans `docs/idees/` ; `IDEES.md` ne garde que les résumés et l'avancement (demande d'Eric).

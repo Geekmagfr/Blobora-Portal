@@ -1,8 +1,11 @@
-# 💡 Idée : Pilotage domotique et visualisation 3D de l'exécution de scénarios
+# ID-45 — Pilotage domotique et visualisation 3D
 
-* **Statut :** `Brouillon / Exploration`
-* **Contexte :** Portail applicatif web
-* **Périmètre :** Fonctionnel et exploratoire (sans choix d'implémentation définitifs)
+> **Origine :** Eric, 09/12/2026.  
+> **Adaptation :** mise en fiche le 17/12/2026 au format commun des idées ; le texte d'origine est conservé.  
+> **Nature :** à qualifier. **Maturité :** brouillon / exploration. **Priorité :** non arbitrée.  
+> **Indications de la fiche d'origine :** **Statut :** `Brouillon / Exploration` · **Contexte :** Portail applicatif web · **Périmètre :** Fonctionnel et exploratoire (sans choix d'implémentation définitifs).  
+> **Numéro en double :** ID-45 désigne aussi l'idée [Gestion des utilisateurs, profils et droits d'accès](ID-45-utilisateurs-profils-droits.md). Renumérotation à arbitrer par Eric.  
+> **Titre d'origine :** 💡 Idée : Pilotage domotique et visualisation 3D de l'exécution de scénarios
 
 ---
 
