@@ -16,8 +16,11 @@ use Blobora\Modules\Maison_patrimoine\Domain\LigneEcheance;
 use Blobora\Modules\Maison_patrimoine\Domain\ModeleChantier;
 use Blobora\Modules\Maison_patrimoine\Domain\NatureEcheancier;
 use Blobora\Modules\Maison_patrimoine\Domain\NatureLigne;
+use Blobora\Modules\Maison_patrimoine\Domain\Quantite;
 use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
+use Blobora\Modules\Maison_patrimoine\Domain\TableauCsv;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\CompteurDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CreditDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\EntretienDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\EquipementDepot;
@@ -25,6 +28,7 @@ use Blobora\Modules\Maison_patrimoine\Infrastructure\FraisDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\JalonDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\PieceDepot;
 use Blobora\Modules\Maison_patrimoine\Service\GestionChantiers;
+use Blobora\Modules\Maison_patrimoine\Service\GestionCompteurs;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCouts;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCredits;
 use Blobora\Modules\Maison_patrimoine\Service\GestionEquipements;
@@ -33,11 +37,12 @@ use Blobora\Modules\Maison_patrimoine\Service\GestionInterventions;
 use Blobora\Modules\Maison_patrimoine\Service\GestionJalons;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPhotos;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPieces;
+use Blobora\Modules\Maison_patrimoine\Service\GestionReleves;
 use Blobora\Modules\Maison_patrimoine\Service\GestionTarifs;
 
 /**
  * Démonstration (SPECIFICATION §17) : huit pièces, un chantier par modèle dans des états
- * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux équipements, quatre frais fixes, sept tarifs et deux crédits. Tout passe
+ * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux équipements, quatre frais fixes, sept tarifs, deux crédits et quatre compteurs relevés. Tout passe
  * par les services, comme une saisie réelle.
  */
 final class JeuDemoMaison implements JeuDemoInterface
@@ -60,6 +65,9 @@ final class JeuDemoMaison implements JeuDemoInterface
         private readonly ListeDepot $listes,
         private readonly GestionCredits $gestionCredits,
         private readonly CreditDepot $creditDepot,
+        private readonly GestionCompteurs $gestionCompteurs,
+        private readonly GestionReleves $gestionReleves,
+        private readonly CompteurDepot $compteurDepot,
         private readonly GestionTiers $tiers,
         private readonly PieceDepot $pieces,
         private readonly ChantierDepot $chantiers,
@@ -159,6 +167,35 @@ final class JeuDemoMaison implements JeuDemoInterface
         $this->echeancier($principal, NatureEcheancier::Assurance, null, array_map(static fn (LigneEcheance $l): LigneEcheance => new LigneEcheance($l->date, assurance: 1800), $ancien), $g);
         $ptz = $this->credit(['libelle' => 'Prêt à taux zéro', 'tiers_id' => (string) $banque, 'capital' => '20000', 'date_debut' => $debut, 'assurance' => 'comprise'], $g);
         $this->echeancier($ptz, NatureEcheancier::Pret, null, self::amortissement(2_000_000, 0, 180, $debut), $g);
+
+        // Compteurs : Linky relevé chaque semaine sur plus d'un an (comparaison avec l'an passé), eau chaque mois,
+        // production et injection solaires au jour le jour, un jour manquant pour montrer « Pas de relevé ».
+        $b = $c->compte(Role::Contributeur);
+        $linky = $this->compteur(['nom' => 'Linky — heures pleines', 'fluide' => 'electricite', 'unite' => 'kwh', 'mode' => 'index', 'option_tarifaire' => 'heures_pleines', 'ordre' => '1'], $g);
+        $index = 42_000_000;
+        $lignes = [];
+        for ($jour = -420; $jour <= 0; $jour += 7) {
+            $lignes[] = [$c->jour($jour.' days'), $index];
+            // Plus en hiver qu'en été : de 6 à 14 kWh par jour selon la saison.
+            $index += 7 * (10_000 + (int) round(4_000 * cos(2 * M_PI * $jour / 365)));
+        }
+        $this->releves($linky, $lignes, $b);
+        $eau = $this->compteur(['nom' => 'Compteur d\'eau', 'fluide' => 'eau', 'unite' => 'm3', 'mode' => 'index', 'ordre' => '2'], $g);
+        $this->releves($eau, array_map(static fn (int $mois): array => [$c->jour(($mois * 30 - 400).' days'), 812_000 + $mois * 9_300], range(0, 13)), $b);
+        $production = $this->compteur(['nom' => 'Onduleur — production', 'fluide' => 'solaire_production', 'unite' => 'kwh', 'mode' => 'consommation', 'ordre' => '3'], $g);
+        $injection = $this->compteur(['nom' => 'Linky — injection', 'fluide' => 'solaire_injection', 'unite' => 'kwh', 'mode' => 'consommation', 'ordre' => '4'], $g);
+        $produits = [];
+        $injectes = [];
+        for ($jour = -45; $jour <= -1; ++$jour) {
+            if (-3 === $jour) {
+                continue;
+            }
+            $kwh = 6_000 + 500 * ((($jour * 7) % 9 + 9) % 9);
+            $produits[] = [$c->jour($jour.' days'), $kwh];
+            $injectes[] = [$c->jour($jour.' days'), intdiv($kwh * 2, 5)];
+        }
+        $this->releves($production, $produits, $b);
+        $this->releves($injection, $injectes, $b);
     }
 
     public function donneesReelles(): array
@@ -169,6 +206,7 @@ final class JeuDemoMaison implements JeuDemoInterface
             'maison_patrimoine.demo.reelles.chantiers' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_chantiers WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.frais' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_frais WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.credits' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_credits WHERE is_demo = 0')->fetchColumn(),
+            'maison_patrimoine.demo.reelles.compteurs' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_compteurs WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.tarifs' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_tarifs WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.equipements' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_equipements WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.pieces' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_pieces WHERE is_demo = 0')->fetchColumn(),
@@ -179,7 +217,7 @@ final class JeuDemoMaison implements JeuDemoInterface
     {
         $in = [] === $comptes ? '0' : implode(', ', array_map('intval', $comptes));
         $pdo = $this->connexion->pdo();
-        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers', 'maison_patrimoine_equipements', 'maison_patrimoine_frais', 'maison_patrimoine_tarifs', 'maison_patrimoine_credits'] as $table) {
+        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers', 'maison_patrimoine_equipements', 'maison_patrimoine_frais', 'maison_patrimoine_tarifs', 'maison_patrimoine_credits', 'maison_patrimoine_compteurs'] as $table) {
             $pdo->exec("UPDATE `{$table}` SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
         }
         foreach (['jalons', 'lignes', 'photos', 'comparaisons'] as $table) {
@@ -191,6 +229,7 @@ final class JeuDemoMaison implements JeuDemoInterface
         $pdo->exec('UPDATE maison_patrimoine_frais_montants m JOIN maison_patrimoine_frais f ON f.id = m.frais_id SET m.is_demo = 1 WHERE f.is_demo = 1');
         $pdo->exec('UPDATE maison_patrimoine_echeanciers e JOIN maison_patrimoine_credits c ON c.id = e.credit_id SET e.is_demo = 1 WHERE c.is_demo = 1');
         $pdo->exec('UPDATE maison_patrimoine_echeances l JOIN maison_patrimoine_echeanciers e ON e.id = l.echeancier_id SET l.is_demo = 1 WHERE e.is_demo = 1');
+        $pdo->exec('UPDATE maison_patrimoine_releves r JOIN maison_patrimoine_compteurs c ON c.id = r.compteur_id SET r.is_demo = 1 WHERE c.is_demo = 1');
         $pdo->exec('UPDATE maison_patrimoine_tarifs_taxes x JOIN maison_patrimoine_tarifs t ON t.id = x.tarif_id SET x.is_demo = 1 WHERE t.is_demo = 1');
         $pdo->exec('UPDATE maison_patrimoine_interventions i LEFT JOIN maison_patrimoine_equipements e ON e.id = i.equipement_id LEFT JOIN maison_patrimoine_chantiers c ON c.id = i.chantier_id
             SET i.is_demo = 1 WHERE e.is_demo = 1 OR c.is_demo = 1');
@@ -227,6 +266,8 @@ final class JeuDemoMaison implements JeuDemoInterface
         $pdo->exec('DELETE FROM maison_patrimoine_tarifs WHERE is_demo = 1');
         // Échéanciers et échéances suivent leur crédit (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_credits WHERE is_demo = 1');
+        // Les relevés suivent leur compteur (ON DELETE CASCADE).
+        $pdo->exec('DELETE FROM maison_patrimoine_compteurs WHERE is_demo = 1');
         // Garanties, entretiens et interventions suivent leur équipement (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_equipements WHERE is_demo = 1');
         // Jalons, lignes, interventions, photos et comparaisons suivent leur chantier (ON DELETE CASCADE).
@@ -387,6 +428,33 @@ final class JeuDemoMaison implements JeuDemoInterface
     private function tarif(array $saisie, Utilisateur $auteur): void
     {
         self::sansErreur($this->gestionTarifs->enregistrer(null, $saisie, $auteur)[1]);
+    }
+
+    /**
+     * @param array<string, string> $saisie
+     *
+     * @return array<string, mixed>
+     */
+    private function compteur(array $saisie, Utilisateur $auteur): array
+    {
+        [$code, $erreurs] = $this->gestionCompteurs->creer($saisie + ['actif' => '1'], $auteur);
+
+        return (null === $code ? null : $this->compteurDepot->parCode($code)) ?? throw new \LogicException('Compteur de démo refusé : '.json_encode($erreurs));
+    }
+
+    /**
+     * Relevés importés d'un bloc, comme un fichier collé : tout ou rien.
+     *
+     * @param array<string, mixed> $compteur
+     * @param list<array{0: string, 1: int}> $releves date, millièmes
+     */
+    private function releves(array $compteur, array $releves, Utilisateur $auteur): void
+    {
+        $texte = implode("\n", array_map(static fn (array $r): string => $r[0].';'.Quantite::saisie($r[1]), $releves));
+        $resultat = $this->gestionReleves->importer($compteur, TableauCsv::lire($texte), 0, 1, false, $auteur);
+        if ([] !== $resultat['erreurs'] || [] !== $resultat['doublons']) {
+            throw new \LogicException('Relevés de démo refusés : '.json_encode($resultat['erreurs']));
+        }
     }
 
     /**
