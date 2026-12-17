@@ -9,9 +9,9 @@ use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Modules\Cloud\Domain\CatalogueVan;
 use Blobora\Modules\Cloud\Domain\GalerieWidgets;
 use Blobora\Modules\Cloud\Domain\HorlogeLauncher;
-use Blobora\Modules\Cloud\Domain\CatalogueVan;
 use Blobora\Modules\Cloud\Service\GaragePacks;
 use Blobora\Modules\Cloud\Service\SimulateurEnLigne;
 
