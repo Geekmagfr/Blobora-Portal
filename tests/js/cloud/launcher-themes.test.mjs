@@ -72,10 +72,21 @@ test('Six themes reuse all widgets and preserve state at 800×480 and 1280×720'
     const pages = [{layout:'left-large',widgets:types.slice(0,5).map((type,i)=>({type,id:'test-'+type,zone:i===0?'large':'small-'+i}))},
       {layout:'equal',widgets:types.slice(5).map((type,i)=>({type,id:'test-'+type,zone:'cell-'+(i+1)}))}];
     const config={layout:'equal',activePage:0,pages};
-    await ev(`localStorage.setItem('${layoutKey}',${JSON.stringify(JSON.stringify(config))})`);
-    await navigate('Page.reload');
+    const seed=async()=>{await ev(`localStorage.setItem('${layoutKey}',${JSON.stringify(JSON.stringify(config))})`);await navigate('Page.reload');};
     const inventory=()=>ev("Array.from(document.querySelectorAll('[data-widget-id]')).map(w=>[w.dataset.widgetId,w.dataset.widgetType,w.dataset.zone,w.dataset.pageIndex])");
-    const initial=await inventory(); assert.equal(initial.length,types.length);
+    await seed();
+    // The launcher adds one widget per decoded VAN IDEN to a layout that has none,
+    // without moving the widgets already placed.
+    const vanTypes=await ev("window.BloboraVanSimulatorWidgets.IDENS.map(iden=>'van-'+iden.id)");
+    assert.equal(vanTypes.length,21);
+    const completed=await inventory();
+    assert.deepEqual(completed.map(w=>w[1]).sort(),[...types,...vanTypes].sort(),'each widget type exactly once');
+    const placed=pages.flatMap((page,index)=>page.widgets.map(w=>[w.id,w.type,w.zone,String(index)]));
+    assert.deepEqual(completed.filter(w=>types.includes(w[1])).sort(),placed.sort(),'placed widgets are not moved');
+    // Then give the VAN widgets their own desktops: the first two stay as seeded.
+    for(let i=0;i<vanTypes.length;i+=8) pages.push({layout:'equal',widgets:vanTypes.slice(i,i+8).map((type,j)=>({type,id:'test-'+type,zone:'cell-'+(j+1)}))});
+    await seed();
+    const initial=await inventory(); assert.equal(initial.length,types.length+vanTypes.length);
     await ev("window.savedWidgets = Array.from(document.querySelectorAll('[data-widget-id]')); window.savedMedia = document.querySelector('.media-card');");
     const snapshot=JSON.stringify({type:'blobora.simulator.snapshot.v1',protocolVersion:1,state:{origin:'SIMULATED',speedKph:73,rpm:2300}});
     await ev(`window.postMessage(${snapshot},location.origin)`);
