@@ -111,14 +111,15 @@ final class CatalogueVan
 
         return array_map(static function (array $item) use ($longueurs, $details, $launcherSupported, $notIntegrated): array {
             if (\in_array($item['iden'], $launcherSupported, true) && !\in_array($item['iden'], ['8A4', '564', '664', '4FC', '464', '4DC', '824'], true)) {
-                $item['launcher'] = $item['iden'] === 'E24'
+                $item['launcher'] = 'E24' === $item['iden']
                     ? 'Décodé et conservé localement ; jamais journalisé ni transmis.'
                     : $notIntegrated;
             } elseif (\in_array($item['iden'], ['8A4', '564', '664', '4FC', '464', '4DC', '824'], true)) {
                 $item['launcher'] = 'Signaux de base décodés ; champs détaillés à compléter.';
             }
-            $item['longueur'] = $longueurs[$item['iden']] ?? 'non documentée';
-            $item['detail'] = $details[$item['iden']] ?? $item['champs'];
+            $item['longueur'] = $longueurs[$item['iden']];
+            $item['detail'] = $details[$item['iden']];
+
             return $item;
         }, $items);
     }

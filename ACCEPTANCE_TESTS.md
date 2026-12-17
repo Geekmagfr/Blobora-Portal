@@ -907,3 +907,13 @@ Tests : `tests/Unit/MaisonPatrimoine/`, `tests/Integration/MaisonPatrimoine/Chan
 | MAI-02.10 | Deux modifications simultanées d'un chantier donnent un conflit 409 et un message clair | AUTO |
 | MAI-02.11 | La démonstration se charge et se supprime sans toucher aux données réelles | AUTO |
 | MAI-02.12 | Chaque écran a son article d'aide (`ContenuAideTest`) et reste utilisable à 375 px de large | AUTO, LOCAL |
+
+## CLD-33 — Réparer la CI du module Cloud
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CLD-33.1 | `composer cs` et `composer analyse` sans erreur | AUTO |
+| CLD-33.2 | Articles d’aide pour `cloud.entretien` et `cloud.van` (`ContenuAideTest`) | AUTO, DOC |
+| CLD-33.3 | Aucun texte en dur dans les gabarits du module (`GabaritsTest`) ; HTML rendu identique avant et après, à l’indentation près | AUTO |
+| CLD-33.4 | Les 32 widgets (11 du Launcher et 21 VAN) sont présents une seule fois et conservés dans les six thèmes ; l’ajout d’office ne déplace aucun widget placé (`launcher-themes.test.mjs`) | AUTO |
+| CLD-33.5 | Écrans Entretiens et rappels, Documentation VAN et Simuler l’ordinateur de bord inchangés ; aide accessible depuis les deux premiers | LOCAL |
