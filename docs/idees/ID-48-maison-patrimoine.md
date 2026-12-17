@@ -2,7 +2,7 @@
 
 > **Origine :** cahier des charges « Maison & Patrimoine » (Version 1) transmis par Eric le 12/12/2026, élaboré à partir des besoins de suivi de rénovation énergétique, de budget familial, de domotique, de visualisation 3D et d'archivage patrimonial.
 > **Adaptation :** structurée le 12/12/2026 selon les standards et conventions de Blobora Portal (`CLAUDE.md §3`, `SPECIFICATION.md`, `docs/DEVELOPPER_UN_MODULE.md`). Le module s'intègre au noyau du portail en réutilisant les services communs (tiers, listes de valeurs, service de photos, coffre documentaire, journal, corbeille) et en adoptant la même logique de rôles et de permissions que les modules existants.
-> **Nature :** `MODULE` (module natif du portail, `modules/maison_patrimoine/`). **Maturité :** `QUALIFIED` (brouillon du cahier des charges) — prête pour conversion en tâche de spécification (`MAI-01`) après arbitrage des questions ouvertes du §9. **Priorité :** à fixer lors de la planification.
+> **Nature :** `MODULE` (module natif du portail, `modules/maison_patrimoine/`). **Maturité :** `CONVERTED` — convertie le 17/12/2026 en tâche **MAI-01** (spécification, [`modules/maison_patrimoine/`](../../modules/maison_patrimoine/ROADMAP.md)), après arbitrage des questions du §9. **Priorité :** fixée par Eric (réalisation lancée).
 > **Lien :** centralise la gestion patrimoniale, énergétique, technique et documentaire du foyer au sein du portail familial.
 > **Idées voisines :** **ID-45** (pilotage domotique et visualisation 3D de scénarios), **jalon d'idées 11** (visionneuse 3D paramétrique), **ID-11** (coffre-fort administratif et santé), **ID-25** (stations météo Netatmo). La visionneuse 3D et le coffre-fort documentaire devront être arbitrés avec ces idées pour éviter deux implémentations concurrentes (voir §9, question 6).
 
@@ -249,6 +249,8 @@ Aucun logiciel existant ne couvre à lui seul l'ensemble de ce périmètre fonct
 ---
 
 ## 9. Questions ouvertes à arbitrer avant spécification (`MAI-01`)
+
+> **Arbitrées le 17/12/2026.** Les décisions, qui l'emportent sur les propositions ci-dessous, sont dans [`modules/maison_patrimoine/SPECIFICATION.md` §1](../../modules/maison_patrimoine/SPECIFICATION.md). Le tableau est conservé pour mémoire.
 
 | # | Question | Options / Proposition par défaut |
 |---|---|---|

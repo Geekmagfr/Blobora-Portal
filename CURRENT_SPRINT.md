@@ -27,6 +27,21 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 - [ ] Sécurité, migration, tests, critères d'acceptation et découpage futur couvrent l'intégralité d'ID-34 (DOC)
 - [ ] Eric valide explicitement la spécification avant toute implémentation (DOC)
 
+## MAI-01 — Spécification du module Maison & Patrimoine · ◐
+Branche `mai-01-specification-maison-patrimoine` · documentation · demandée par Eric le 17/12/2026 (idée ID-48)
+
+**Fichiers prévus**
+- `modules/maison_patrimoine/SPECIFICATION.md`, `MODULE.md`, `ROADMAP.md`
+- `docs/adr/0060-coffre-documentaire-du-noyau.md`
+- Mises à jour de `IDEES.md`, `docs/idees/ID-48-maison-patrimoine.md`, `ROADMAP.md`, `noyau/ROADMAP.md`, `ARCHITECTURE.md` et `CHANGELOG.md`
+
+**Fini quand**
+- [x] Les questions ouvertes d'ID-48 sont arbitrées ou reprises avec leur proposition, et signalées comme telles (DOC)
+- [x] La version 1.0.0 est assez détaillée pour être codée : règles, calculs, droits, critères (DOC)
+- [x] Chaque fonction d'ID-48 est affectée à une tâche, ou son écart est écrit (DOC)
+- [x] Les besoins envers le noyau sont identifiés (CORE-65, CORE-67, ADR 0060) (DOC)
+- [ ] Eric valide la spécification avant toute implémentation (DOC)
+
 ## CLD-13 — Sous-navigation et maquette Auto Cloud alignée · ◐
 Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.
 
