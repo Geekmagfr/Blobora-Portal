@@ -118,7 +118,7 @@ Un modèle ne contient ni date, ni montant, ni conseil sur les aides ou la régl
 | **Envisagé** | par défaut |
 | **En cours** | choisi, ou proposé quand un premier jalon commence |
 | **Terminé** | choisi ; exige une date de fin réelle. Des jalons non terminés déclenchent un avertissement, pas un refus |
-| **Abandonné** | choisi ; motif obligatoire. Les dépenses déjà payées restent comptées |
+| **Abandonné** | choisi ; motif obligatoire. Les factures reçues et les acomptes versés restent comptés (§4.4.2) |
 
 Un chantier terminé ou abandonné peut être rouvert ; chaque changement est journalisé.
 
@@ -152,7 +152,7 @@ Réservés à `maison_patrimoine.finances`, en lecture comme en écriture.
 | **Devis** | Reçu, Retenu, Refusé ; case « Soldé » | « Soldé » : plus aucune facture n'est attendue pour ce devis |
 | **Facture** | — | peut être liée à un devis retenu |
 | **Avoir** | — | se déduit des factures ; peut être lié à un devis |
-| **Paiement** | — | acompte ou solde |
+| **Paiement** | — | acompte ou solde ; peut être lié à un devis |
 | **Aide** | Demandée, Accordée, Perçue, Refusée | prime, subvention |
 
 Chaque montant saisi est strictement positif ; c'est la nature qui donne le sens du calcul. Le tiers, la référence et la date sont facultatifs, sauf la date d'un paiement et d'une aide perçue.
@@ -168,9 +168,11 @@ Règles du domaine, testées unitairement :
 - **Aides perçues** = aides à l'état Perçue ; **aides attendues** = aides à l'état Accordée. Une aide seulement demandée n'entre dans aucun calcul.
 - **Coût net à charge** = coût attendu − aides perçues. Le coût net après aides attendues est affiché à part, jamais confondu avec lui.
 - **Écart** = coût attendu − budget prévisionnel, en euros et en pourcentage, seulement si un budget est saisi.
-- Pour un chantier **abandonné**, coût attendu = payé.
+- Pour un chantier **abandonné**, les travaux prévus mais non facturés ne comptent plus ; **les factures reçues restent dues**. Le coût attendu est la somme, pour chaque devis puis pour les lignes sans devis, du facturé s'il existe au moins une facture, sinon du payé (acompte versé sans facture). Le reste à payer et le coût net suivent les règles ci-dessus.
 
 Exemple de contrôle : budget 12 000 € ; devis retenu 11 500 €, non soldé ; facture liée 4 000 € ; facture sans devis 300 € ; paiements 4 300 € ; aide perçue 2 000 € ; aide accordée 1 500 €. Coût attendu 11 800 €, reste à payer 7 500 €, coût net 9 800 € (8 300 € après aides attendues), écart −200 € (−1,7 %).
+
+Exemple d'abandon : devis A retenu 10 000 €, facture liée 4 000 €, paiement lié 1 000 € ; devis B retenu 3 000 €, sans facture, acompte lié 500 €. Après abandon : coût attendu 4 500 €, payé 1 500 €, reste à payer 3 000 €.
 
 #### 4.4.3. Vue consolidée
 
@@ -380,7 +382,8 @@ Hors du module : **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire
 **MAI-02**
 - [ ] Un chantier se crée avec son seul titre ; un modèle ajoute ses jalons, sans date ni montant.
 - [ ] L'état d'un jalon est calculé ; un jalon prévu hier et non terminé est « En retard » et figure dans « À faire » ; il en sort si le chantier est terminé, abandonné ou à la corbeille.
-- [ ] L'exemple du §4.4.2 donne exactement les montants indiqués ; devis soldé, avoir, trop-perçu et chantier abandonné sont testés.
+- [ ] Les deux exemples du §4.4.2 donnent exactement les montants indiqués ; devis soldé, avoir et trop-perçu sont testés.
+- [ ] Abandonner un chantier n'efface pas une facture non réglée : elle reste dans le reste à payer, le coût net et les totaux consolidés.
 - [ ] Un Lecteur et un [[contributeur]] ne reçoivent aucun montant : pages, fragments, export, recherche, historique, « À faire » ; l'accès direct à une route de coûts renvoie 403.
 - [ ] Glissière et fondu fonctionnent à la souris, au doigt et au clavier ; sans script, les deux photos s'affichent.
 - [ ] Une photo ne peut être associée au jalon ni à la comparaison d'un autre chantier.
