@@ -1,6 +1,6 @@
 # Roadmap — Module Maison & Patrimoine (`MAI`)
 
-**Progression :** 4/12 · **Statut :** version 1.2.0 (MAI-06) · **Version :** 1.2.0  
+**Progression :** 4/12 · **Statut :** version 1.2.0 (MAI-06), MAI-07 en cours · **Version :** 1.2.0  
 **Code :** `src/Modules/Maison_patrimoine/` · **Branches :** `mai-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-48** ([`docs/idees/ID-48-maison-patrimoine.md`](../../docs/idees/ID-48-maison-patrimoine.md)), convertie le 17/12/2026.
 
@@ -12,24 +12,24 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+- ◐ **MAI-07** Crédit immobilier : échéancier CSV et indicateurs — *Dépend de : MAI-02 ☑* — branche `mai-07-credit-immobilier`
 
 ## Planifiées
 
-(aucune)
+Ordre fixé par Eric le 18/12/2026.
+
+- ☐ **MAI-09** Compteurs, relevés et tableau de bord quotidien — *Dépend de : MAI-02 ☑*
+- ☐ **MAI-05** Sinistres et journal de la maison — *Dépend de : MAI-02 ☑*
+- ☐ **MAI-10** Statistiques et rentabilité énergétique — *Dépend de : MAI-05, MAI-06 ☑, MAI-07, MAI-09*
+- ☐ **MAI-12** Maquette 3D et repères — *Dépend de : MAI-02 ☑*
+- ☐ **MAI-11** Connecteur domotique (Home Assistant, interrogé par le portail) — *Dépend de : MAI-09*
 
 ## À placer
 
-Découpage détaillé : `SPECIFICATION.md §17`. Ordre à fixer par Eric.
+Découpage détaillé : `SPECIFICATION.md §17`. MAI-03 n'est pas traitée pour le moment (Eric, 18/12/2026).
 
 - — **MAI-03** Coffre-fort de la maison, devis et factures en fichier — *Dépend de : MAI-02, CORE-65, CORE-67*
-- — **MAI-05** Sinistres et journal de la maison — *Dépend de : MAI-02*
-- — **MAI-07** Crédit immobilier : échéancier CSV et indicateurs — *Dépend de : MAI-02*
-- — **MAI-08** Lecture d'un échéancier PDF — *Dépend de : MAI-07, CORE-65*
-- — **MAI-09** Compteurs, relevés et tableau de bord quotidien — *Dépend de : MAI-02*
-- — **MAI-10** Statistiques et rentabilité énergétique — *Dépend de : MAI-05, MAI-06, MAI-07, MAI-09*
-- — **MAI-11** Connecteur domotique (Home Assistant) — *Dépend de : MAI-09 ; CORE-50 selon le sens retenu*
-- — **MAI-12** Maquette 3D et repères — *Dépend de : MAI-02*
+- — **MAI-08** Lecture d'un échéancier PDF — *Dépend de : MAI-07, CORE-65* — reportée par Eric le 18/12/2026 (attend CORE-65 et des échéanciers anonymisés)
 
 ## Abandonnées
 
