@@ -11,8 +11,8 @@ Les agents consultent ce registre lorsque leur tâche touche aux idées, ressour
 
 | Case | Logo | Avancement | Idées |
 |:---:|:---:|---|---:|
-| ☐ | 💡 | En réflexion | 44 |
-| ☐ | 🚧 | Basculée en développement, pas encore terminée | 3 |
+| ☐ | 💡 | En réflexion | 43 |
+| ☐ | 🚧 | Basculée en développement, pas encore terminée | 4 |
 | ☑ | ✅ | Réalisée | 5 |
 | ☐ | ⊘ | Écartée | 0 |
 | | | **Total** | **52** |
@@ -41,7 +41,7 @@ La case dit si l'idée est faite ou non ; le logo indique son avancement. La mat
 | [Jalon d'idées 15 — Installation accessible et distributions Blobora](#jalon-didées-15--installation-accessible-et-distributions-blobora-04) | 💡 [ID-39](docs/idees/ID-39-multilingue.md) · 💡 [ID-40](docs/idees/ID-40-installation-fichier-declencheur.md) · 💡 [ID-41](docs/idees/ID-41-installation-archive-complete.md) · 💡 [ID-42](docs/idees/ID-42-packs-distributions.md) | 0/4 |
 | [Jalon d'idées 16 — Portabilité des données et ressources des modules](#jalon-didées-16--portabilité-des-données-et-ressources-des-modules-01) | 💡 [ID-43](docs/idees/ID-43-export-donnees-module.md) | 0/1 |
 | [Jalon d'idées 17 — Gestion du profil d'environnement](#jalon-didées-17--gestion-du-profil-denvironnement-01) | 💡 [ID-44](docs/idees/ID-44-type-environnement.md) | 0/1 |
-| [Idées hors jalon — Modules et projets](#idées-hors-jalon--modules-et-projets-15) | 💡 [ID-45](docs/idees/ID-45-domotique-visualisation-3d.md) · 💡 [ID-46](docs/idees/ID-46-portail-apple-containers.md) · ✅ [ID-47](docs/idees/ID-47-coffre-a-jouet.md) · 💡 [ID-48](docs/idees/ID-48-maison-patrimoine.md) · 💡 [ID-49](docs/idees/ID-49-scolarite.md) | 1/5 |
+| [Idées hors jalon — Modules et projets](#idées-hors-jalon--modules-et-projets-15) | 💡 [ID-45](docs/idees/ID-45-domotique-visualisation-3d.md) · 💡 [ID-46](docs/idees/ID-46-portail-apple-containers.md) · ✅ [ID-47](docs/idees/ID-47-coffre-a-jouet.md) · 🚧 [ID-48](docs/idees/ID-48-maison-patrimoine.md) · 💡 [ID-49](docs/idees/ID-49-scolarite.md) | 1/5 |
 | [Idées hors jalon — Automotive et Auto Cloud](#idées-hors-jalon--automotive-et-auto-cloud-02) | 💡 [ID-50](docs/idees/ID-50-store-widgets-launcher.md) · 💡 [ID-51](docs/idees/ID-51-bibliotheque-auto-cloud.md) | 0/2 |
 
 > **Renumérotation :** depuis le 17/12/2026, la gestion des utilisateurs, profils et droits d'accès porte le numéro **ID-52**. **ID-45** désigne uniquement la domotique.
@@ -342,8 +342,8 @@ La case dit si l'idée est faite ou non ; le logo indique son avancement. La mat
 
 ### ID-48 — Module « Maison & Patrimoine »
 
-- ☐ 💡 **ID-48** — [Fiche détaillée](docs/idees/ID-48-maison-patrimoine.md) — suivre les travaux, le budget, l'énergie, le crédit, les sinistres et les documents de la maison. Recoupe ID-45 (domotique), ID-11 et ID-35.
-- **Origine :** Eric, 12/12/2026. **Nature :** `MODULE` (proposition : `maison_patrimoine`, préfixe `MAI`). **Maturité :** `QUALIFIED` — six questions à arbitrer avant MAI-01. **Priorité :** non arbitrée.
+- ☐ 🚧 **ID-48** — [Fiche détaillée](docs/idees/ID-48-maison-patrimoine.md) — suivre les travaux, le budget, l'énergie, le crédit, les sinistres et les documents de la maison. Recoupe ID-45 (domotique), ID-11 et ID-35. → MAI-01 livrée (spécification), MAI-02 planifiée, [`modules/maison_patrimoine/`](modules/maison_patrimoine/ROADMAP.md)
+- **Origine :** Eric, 12/12/2026. **Nature :** `MODULE` (`maison_patrimoine`, préfixe `MAI`). **Maturité :** `CONVERTED` — convertie le 17/12/2026 en tâche MAI-01 (spécification validée). **Priorité :** réalisation lancée par Eric.
 
 ### ID-49 — Module « Scolarité »
 
