@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Boîte à idées réorganisée (documentation)
+
+- `IDEES.md` ne garde qu'un résumé par idée, avec une case (faite ou non), un logo d'avancement et un sommaire ; le détail passe dans une fiche par idée, `docs/idees/ID-xx-….md`, au format d'ID-49. Aucun contenu retiré.
+- ID-23 (WIK-04, reportée), ID-34 et ID-38 ne sont plus cochées : elles sont basculées en développement, pas terminées.
+- Le numéro ID-45 était attribué à deux idées : la gestion des utilisateurs, profils et droits d'accès devient ID-52 ; la domotique garde ID-45. `docs/IDEES-GOUVERNANCE.md` et `ROADMAP.md` mis à jour. Aucun code modifié.
+
 ### CLD-24 — Simulateur lié vitesse, régime et rapport ; pack voiture complet (Cloud 0.17.0)
 
 - Mode lié par défaut : la vitesse engage le rapport adapté (montée, descente avec hystérésis, repli sur la 1re) et donne le régime ; point mort à l’arrêt, embrayage patiné au démarrage, rapport imposé avec ralenti ou coupure d’injection, marche arrière calculée quand le pack la décrit (307 : pignons 12 × 40, 9,17 km/h à 1 000 tr/min, jusqu’à la coupure à 44 km/h), sinon limitée à 25 km/h à régime inconnu ; marche arrière non synchronisée : engagée ou quittée seulement à l’arrêt, avec un message. Mode libre conservé.
