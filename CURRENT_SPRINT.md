@@ -11,6 +11,22 @@
 
 ---
 
+## MAI-06 — Frais fixes, tarifs et taxes de l'énergie · ◐
+Branche `mai-06-frais-fixes-et-tarifs` · choisie par Eric le 17/12/2026 · *Dépend de : MAI-02 ☑*  
+Spécification : `modules/maison_patrimoine/SPECIFICATION.md` §8 (décisions du 17/12/2026), §13 à §16, §18
+
+**Fichiers prévus**
+- `src/Modules/Maison_patrimoine/` : migration `0003`, domaine (périodicité, échéances, grille de tarifs, effets volume et prix), dépôts, services, contrôleurs, gabarits, traductions, aide, démonstration
+- `tests/Unit/MaisonPatrimoine/`, `tests/Integration/MaisonPatrimoine/`
+- `DATABASE.md`, `PRIVACY.md`, `CHANGELOG.md`, `ROADMAP.md`, `ACCEPTANCE_TESTS.md`, documents du module
+
+**Fini quand**
+- [ ] Un nouveau montant ou tarif ne change aucun total passé (AUTO)
+- [ ] Effet volume + effet prix = écart total, au centime (AUTO)
+- [ ] Un tarif court jusqu'au suivant de même énergie et même option, sans trou ni chevauchement (AUTO)
+- [ ] Tout le lot est réservé à `finances` : 403 pour un Lecteur et un parent, aucun libellé ni montant ailleurs (AUTO)
+- [ ] Corbeille, démonstration, aide et droits sur chaque route (AUTO) ; essai des écrans (LOCAL)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)

@@ -253,6 +253,12 @@ Tout ce lot est réservé à `finances`.
 - **Taxes** : détail facultatif du prix TTC (accise, CTA, TVA, acheminement, redevances), pour information. Le module ne fournit aucun taux : l'utilisateur recopie sa facture.
 - **Effet volume et effet prix** entre deux périodes, pour un volume V et un prix moyen P : effet volume = (V₁ − V₀) × P₀ ; effet prix = (P₁ − P₀) × V₁. Leur somme égale exactement l'écart de dépense.
 
+Décisions d'Eric du 17/12/2026 (ouverture de MAI-06) :
+- **Échéances** déduites de la date de la première échéance, de la périodicité (mensuelle, bimestrielle, trimestrielle, semestrielle, annuelle) et d'une date de fin facultative (résiliation). Une échéance du 31 tombe le dernier jour des mois plus courts.
+- **Catégories** des frais fixes : liste de valeurs du portail, modifiable par les gestionnaires, comme les types de travaux.
+- **Effets volume et prix** : calcul écrit et testé dans MAI-06 ; l'écran qui l'utilise vient avec les relevés (MAI-09, MAI-10), qui fournissent les volumes. Au centime, l'effet volume est arrondi et l'effet prix en est le complément : la somme reste exacte.
+- **Aucun rappel** dans « À faire » pour les frais fixes.
+
 ## 9. Crédit immobilier (MAI-07, MAI-08)
 
 Tout ce lot est réservé à `finances`.
