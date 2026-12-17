@@ -14,3 +14,5 @@ En bas de la fiche, choisissez **Mettre à la corbeille**. Si le chantier a un d
 Les gestionnaires peuvent ensuite le restaurer depuis la **corbeille** du portail, ou le supprimer définitivement avec ses jalons, ses photos, ses interventions et ses coûts. Le journal garde la trace de l'opération.
 
 Un **équipement** se retire de la même façon, en bas de sa fiche. Sa suppression définitive efface ses garanties, ses entretiens et ses interventions. Supprimer un chantier ne supprime pas les équipements qu'il a permis de poser.
+
+Un **frais fixe** se met à la corbeille en bas de sa fiche, par un gestionnaire ou un administrateur. Sa suppression définitive efface ses montants.

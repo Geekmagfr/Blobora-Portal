@@ -15,6 +15,8 @@ voir_aussi: [maison_patrimoine.chantiers]
 - Chaque pièce a un nom, un niveau et un ordre d'affichage.
 - Une pièce utilisée ne se supprime pas : décochez **Proposée dans les formulaires** pour l'archiver. Les chantiers et les équipements qui l'utilisent la gardent.
 
+Les **catégories de frais fixes** se gèrent aussi dans **Administration → Listes**.
+
 ## Types de travaux
 
 Le bouton ouvre la liste de valeurs du portail, où vous pouvez ajouter, renommer, ordonner ou désactiver un type.

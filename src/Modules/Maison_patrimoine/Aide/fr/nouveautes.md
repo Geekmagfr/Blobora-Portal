@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.2.0
+
+Frais fixes de la maison, avec leurs échéances et leurs montants successifs, et tarifs de l'énergie, avec le détail facultatif des taxes. Un nouveau montant ou un nouveau tarif ne change aucun total passé. Ces pages sont réservées aux gestionnaires et aux administrateurs.
+
 ## Version 1.1.0
 
 Équipements de la maison, avec leurs garanties, leur entretien préventif et leurs interventions en photos. Les entretiens en retard ou à faire dans les 15 jours et les garanties qui finissent dans les 60 jours apparaissent dans « À faire ».
