@@ -1,6 +1,6 @@
 # Roadmap — Module Maison & Patrimoine (`MAI`)
 
-**Progression :** 2/12 · **Statut :** version 1.0.0 livrée (MAI-02), MAI-04 en cours · **Version :** 1.0.0  
+**Progression :** 3/12 · **Statut :** version 1.1.0 (MAI-04) · **Version :** 1.1.0  
 **Code :** `src/Modules/Maison_patrimoine/` · **Branches :** `mai-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-48** ([`docs/idees/ID-48-maison-patrimoine.md`](../../docs/idees/ID-48-maison-patrimoine.md)), convertie le 17/12/2026.
 
@@ -12,7 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-- ◐ **MAI-04** Équipements, garanties, interventions et entretien préventif — *Dépend de : MAI-02 ☑* — branche `mai-04-equipements-et-entretien`
+(aucune)
 
 ## Planifiées
 
@@ -42,3 +42,4 @@ Critères : `ACCEPTANCE_TESTS.md`.
 
 - ☑ **MAI-01** Spécification du module Maison & Patrimoine — `SPECIFICATION.md`, validée par Eric le 17/12/2026 (PR #204) ; crée CORE-67 et l'ADR 0060
 - ☑ **MAI-02** Version 1.0.0 : pièces, chantiers, jalons, coûts, photos et comparateur Avant / Après — *Dépend de : MAI-01 ☑* — 17/12/2026, module 1.0.0, noyau 1.41.0
+- ☑ **MAI-04** Équipements, garanties, interventions et entretien préventif — *Dépend de : MAI-02 ☑* — 17/12/2026, module 1.1.0, noyau 1.42.0

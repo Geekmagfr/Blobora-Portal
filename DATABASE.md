@@ -716,13 +716,13 @@ id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour
 #### Listes de valeurs (`listes`, composant `coffre_jouets`)
 `coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
 
-## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, `modules/maison_patrimoine/SPECIFICATION.md`)
+## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, `modules/maison_patrimoine/SPECIFICATION.md`)
 
 Suivi des travaux d'une maison familiale. Montants en `DECIMAL(10,2)`, en euros TTC, manipulés en centimes entiers dans `Domain/Montant`. Le budget et les lignes financières ne sortent du serveur qu'avec la permission `maison_patrimoine.finances`.
 
 #### `maison_patrimoine_pieces` (`maison_patrimoine/0001`)
 id, nom VARCHAR(80), niveau ('sous_sol' | 'rez_de_chaussee' | 'etage' | 'combles' | 'toiture' | 'exterieur'), ordre, actif, cree_par NULL FK `utilisateurs`, version, is_demo, cree_le, modifie_le.
-- Aucune pièce créée d'office. Une pièce utilisée (chantier, corbeille comprise, ou photo) ne se supprime pas : elle s'archive (`actif = 0`).
+- Aucune pièce créée d'office. Une pièce utilisée (chantier ou équipement, corbeille comprise, ou photo) ne se supprime pas : elle s'archive (`actif = 0`).
 
 #### `maison_patrimoine_chantiers` (`maison_patrimoine/0001`)
 id, code CHAR(10) UNIQUE (alphanumérique aléatoire, comparé en binaire, seul identifiant dans les adresses), titre VARCHAR(150), type_id NULL FK `listes_valeurs`, description TEXT, etat ('envisage' | 'en_cours' | 'termine' | 'abandonne'), motif_abandon VARCHAR(500) (renseigné si et seulement si abandonné), debut_prevu, fin_prevue, debut_reel, fin_reelle DATE NULL (fin réelle renseignée si et seulement si terminé), budget DECIMAL(10,2) NULL, champs_perso JSON (cible `maison_patrimoine.chantier`), cree_par, supprime_le (corbeille), version, is_demo, cree_le, modifie_le.
@@ -748,7 +748,24 @@ id, chantier_id FK (CASCADE), photo_id FK `photos` UNIQUE (CASCADE), moment ('av
 id, chantier_id FK (CASCADE), avant_id et apres_id FK `maison_patrimoine_photos` (CASCADE), titre VARCHAR(150) NULL, ordre, version, is_demo, cree_le, modifie_le.
 - Deux photos différentes du même chantier ; retirer l'une d'elles retire la comparaison (après confirmation).
 
-**Journal** : chantier, jalons, photos et comparaisons sous `maison_patrimoine.chantier` ; budget et lignes financières sous `maison_patrimoine.finance` (entite_id = chantier), montré seulement avec `finances` ; pièces sous `maison_patrimoine.piece`. Un tiers n'y figure que par `T-{id}`.
+#### `maison_patrimoine_equipements` (`maison_patrimoine/0002`)
+id, code CHAR(10) UNIQUE (même règle que les chantiers), nom VARCHAR(150), piece_id NULL FK, chantier_id NULL FK (chantier d'origine, SET NULL), marque, modele, numero_serie VARCHAR(80) NULL, date_pose DATE NULL, cree_par, supprime_le (corbeille), version, is_demo, cree_le, modifie_le.
+
+#### `maison_patrimoine_garanties` (`maison_patrimoine/0002`)
+id, equipement_id FK (CASCADE), nature ('constructeur' | 'conformite' | 'commerciale' | 'parfait_achevement' | 'bon_fonctionnement' | 'decennale' | 'autre'), debut DATE, duree_mois (1 à 600), version, is_demo, cree_le, modifie_le.
+- **Fin calculée** (`Domain/Echeance`) : même quantième, sinon dernier jour du mois ; le jour de fin est couvert. État par `Domain/EtatGarantie`.
+
+#### `maison_patrimoine_entretiens` (`maison_patrimoine/0002`)
+id, equipement_id FK (CASCADE), operation VARCHAR(150), frequence_mois (1 à 600), derniere_realisation DATE NULL (connue avant le suivi), version, is_demo, cree_le, modifie_le.
+- **Dernière réalisation effective** : la plus récente entre `derniere_realisation` et les interventions rattachées. **Prochaine date** = cette date, sinon la date de pose, plus la fréquence. Rien de cela n'est enregistré : corriger ou retirer une intervention replanifie.
+
+#### `maison_patrimoine_interventions` (`maison_patrimoine/0002`)
+id, equipement_id NULL FK (CASCADE), chantier_id NULL FK (CASCADE), entretien_id NULL FK (SET NULL), date_intervention DATE, tiers_id NULL FK `tiers`, description VARCHAR(2000), cout DECIMAL(10,2) NULL, cree_par, version, is_demo, cree_le, modifie_le.
+- Porte sur **un équipement ou un chantier, jamais les deux** (`Domain/Rattachement`). L'entretien est toujours du même équipement. Le coût suit la règle des montants et n'entre pas dans le bilan du chantier.
+- Photos : table `photos` du noyau (`entite_type = 'maison_patrimoine.intervention'`), 20 au plus.
+
+**Journal** : équipement, garanties, entretiens et interventions sous `maison_patrimoine.equipement` ; interventions d'un chantier sous `maison_patrimoine.chantier` ; leur coût sous `maison_patrimoine.finance_equipement` ou `maison_patrimoine.finance` ; photos d'une intervention sous `maison_patrimoine.intervention`.  
+Chantier, jalons, photos et comparaisons sous `maison_patrimoine.chantier` ; budget et lignes financières sous `maison_patrimoine.finance` (entite_id = chantier), montré seulement avec `finances` ; pièces sous `maison_patrimoine.piece`. Un tiers n'y figure que par `T-{id}`.
 
 **Liste de valeurs** : `maison_patrimoine.type_travaux`, créée par la migration et gérée dans `/admin/listes/{code}` (`ReferencesListesInterface`).
 

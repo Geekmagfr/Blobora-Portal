@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### MAI-04 — Maison & Patrimoine 1.1.0 : équipements, garanties et entretien (noyau 1.42.0)
+
+- **Équipements** de la maison : pièce, chantier d'origine, marque, modèle, numéro de série, date de pose ; liste avec recherche, corbeille, recherche globale.
+- **Garanties** : la fin est calculée à partir du début et de la durée, fins de mois comprises.
+- **Entretien préventif** : la prochaine date part de la dernière réalisation réelle. « Fait » note l'intervention du jour et replanifie ; corriger ou retirer l'intervention recalcule la date.
+- **Interventions** sur un équipement ou un chantier : date, intervenant, description, photos. Leur coût est réservé aux gestionnaires et aux administrateurs.
+- « À faire » : entretiens en retard ou dus dans les 15 jours, garanties qui finissent dans les 60 jours.
+- Migration `maison_patrimoine/0002_equipements_et_entretien`. Aucune dépendance ajoutée.
+
 ### MAI-02 — Maison & Patrimoine 1.0.0 : pièces et chantiers (noyau 1.41.0)
 
 - Nouveau module **Blobora: Maison & Patrimoine**, sans dépendance envers un autre module et sans page publique. Pièces et zones de la maison ; chantiers vides ou créés depuis cinq modèles ; jalons dont l'état est calculé, avec les retards dans « À faire ».
