@@ -716,7 +716,7 @@ id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour
 #### Listes de valeurs (`listes`, composant `coffre_jouets`)
 `coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
 
-## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, `modules/maison_patrimoine/SPECIFICATION.md`)
+## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, `modules/maison_patrimoine/SPECIFICATION.md`)
 
 Suivi des travaux d'une maison familiale. Montants en `DECIMAL(10,2)`, en euros TTC, manipulés en centimes entiers dans `Domain/Montant`. Le budget et les lignes financières ne sortent du serveur qu'avec la permission `maison_patrimoine.finances`.
 
@@ -764,6 +764,23 @@ id, equipement_id NULL FK (CASCADE), chantier_id NULL FK (CASCADE), entretien_id
 - Porte sur **un équipement ou un chantier, jamais les deux** (`Domain/Rattachement`). L'entretien est toujours du même équipement. Le coût suit la règle des montants et n'entre pas dans le bilan du chantier.
 - Photos : table `photos` du noyau (`entite_type = 'maison_patrimoine.intervention'`), 20 au plus.
 
+#### `maison_patrimoine_frais` (`maison_patrimoine/0003`)
+id, code CHAR(10) UNIQUE, libelle VARCHAR(150), categorie_id FK `listes_valeurs` (liste `maison_patrimoine.categorie_frais`), tiers_id NULL FK `tiers`, periodicite ('mensuelle' | 'bimestrielle' | 'trimestrielle' | 'semestrielle' | 'annuelle'), premiere_echeance DATE, fin DATE NULL (résiliation, ≥ première échéance), cree_par, supprime_le (corbeille), version, is_demo, cree_le, modifie_le.
+- **Échéances calculées** (`Domain/Echeancier`) : la première, puis tous les 1, 2, 3, 6 ou 12 mois à partir d'elle, quantième gardé ou ramené au dernier jour du mois, jusqu'à `fin` comprise. Total d'une période = somme des échéances qui y tombent.
+
+#### `maison_patrimoine_frais_montants` (`maison_patrimoine/0003`)
+id, frais_id FK (CASCADE), date_effet DATE, montant DECIMAL(10,2) > 0, cree_par, is_demo, cree_le. UNIQUE (frais_id, date_effet).
+- Jamais modifié : un nouveau montant s'ajoute et vaut pour les échéances à partir de sa date d'effet. Le plus ancien, saisi à la création, prend effet au plus tard à la première échéance et ne se supprime pas.
+
+#### `maison_patrimoine_tarifs` (`maison_patrimoine/0003`)
+id, energie ('electricite' | 'gaz' | 'eau' | 'rachat_solaire'), option_tarifaire ('base' | 'heures_pleines' | 'heures_creuses' ; options autres que base pour l'électricité seulement), date_effet DATE, prix_unitaire DECIMAL(10,5) > 0 (€ TTC par kWh, par m³ pour l'eau), abonnement_mensuel DECIMAL(10,2) NULL, tiers_id NULL FK `tiers` (fournisseur), cree_par, version, is_demo, cree_le, modifie_le. UNIQUE (energie, option_tarifaire, date_effet).
+- **Validité calculée** (`Domain/GrilleTarifs`) : de la date d'effet à la veille du tarif suivant de même énergie et même option, sans trou ni chevauchement ; aucune date de fin enregistrée. Manipulé en cent-millièmes d'euro entiers (`Domain/PrixUnitaire`).
+
+#### `maison_patrimoine_tarifs_taxes` (`maison_patrimoine/0003`)
+id, tarif_id FK (CASCADE), nature ('accise' | 'cta' | 'tva' | 'acheminement' | 'redevance' | 'autre'), porte_sur ('prix' | 'abonnement'), montant DECIMAL(10,5) > 0, is_demo. UNIQUE (tarif_id, nature, porte_sur).
+- Pour information : recopié de la facture, aucun taux fourni. La somme des parts ne dépasse ni le prix unitaire ni l'abonnement.
+
+**Journal** : frais fixe et ses montants sous `maison_patrimoine.frais`, tarif et ses taxes sous `maison_patrimoine.tarif` ; ces écrans sont réservés à `finances`.  
 **Journal** : équipement, garanties, entretiens et interventions sous `maison_patrimoine.equipement` ; interventions d'un chantier sous `maison_patrimoine.chantier` ; leur coût sous `maison_patrimoine.finance_equipement` ou `maison_patrimoine.finance` ; photos d'une intervention sous `maison_patrimoine.intervention`.  
 Chantier, jalons, photos et comparaisons sous `maison_patrimoine.chantier` ; budget et lignes financières sous `maison_patrimoine.finance` (entite_id = chantier), montré seulement avec `finances` ; pièces sous `maison_patrimoine.piece`. Un tiers n'y figure que par `T-{id}`.
 
