@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Blobora\Modules\Maison_patrimoine\Service;
 
 use Blobora\Modules\Maison_patrimoine\Domain\Dates;
+use Blobora\Modules\Maison_patrimoine\Domain\Echeance;
 
 /** Lecture prudente d'un formulaire : textes nettoyés, dates et identifiants vérifiés, erreurs par champ. */
 final class Saisie
@@ -62,6 +63,19 @@ final class Saisie
     public function id(string $champ): ?int
     {
         return 1 === preg_match('/^[1-9]\d{0,17}$/', $this->brut($champ)) ? (int) $this->brut($champ) : null;
+    }
+
+    /** Nombre de mois, de 1 à Echeance::MOIS_MAX. */
+    public function mois(string $champ): ?int
+    {
+        $mois = 1 === preg_match('/^\d{1,3}$/', $this->brut($champ)) ? (int) $this->brut($champ) : 0;
+        if ($mois < 1 || $mois > Echeance::MOIS_MAX) {
+            $this->erreurs[$champ] = 'maison_patrimoine.erreurs.mois';
+
+            return null;
+        }
+
+        return $mois;
     }
 
     /** @return list<int> */

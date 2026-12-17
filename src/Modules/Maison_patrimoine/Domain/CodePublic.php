@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Maison_patrimoine\Domain;
 
-/** Code d'un chantier dans les adresses : 10 caractères aléatoires (base 62), jamais la clé SQL. */
+/** Code d'un chantier ou d'un équipement dans les adresses : 10 caractères aléatoires (base 62), jamais la clé SQL. */
 final class CodePublic
 {
     public const MOTIF = '[A-Za-z0-9]{10}';
