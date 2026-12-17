@@ -65,7 +65,7 @@ final class EcheancesController extends ControleurMaison
     public function supprimerGarantie(Request $requete, string $code, string $id): Response
     {
         [$e, $g] = $this->trouverGarantie($code, $id);
-        $this->gestion->supprimerGarantie($e, $g, $this->utilisateur($requete));
+        self::surFiche(fn () => $this->gestion->supprimerGarantie($e, $g, $this->utilisateur($requete)));
 
         return $this->retour($requete, $e, '#garanties', 'maison_patrimoine.garanties.messages.supprimee');
     }
@@ -95,7 +95,7 @@ final class EcheancesController extends ControleurMaison
     public function supprimerEntretien(Request $requete, string $code, string $id): Response
     {
         [$e, $m] = $this->trouverEntretien($code, $id);
-        $this->gestion->supprimerEntretien($e, $m, $this->utilisateur($requete));
+        self::surFiche(fn () => $this->gestion->supprimerEntretien($e, $m, $this->utilisateur($requete)));
 
         return $this->retour($requete, $e, '#entretiens', 'maison_patrimoine.entretiens.messages.supprime');
     }
@@ -105,7 +105,7 @@ final class EcheancesController extends ControleurMaison
     {
         [$e, $m] = $this->trouverEntretien($code, $id);
         try {
-            $this->interventions->noterFait(Rattachement::equipement($e), $m, (int) $requete->post('version', '0'), $this->utilisateur($requete));
+            self::surFiche(fn () => $this->interventions->noterFait(Rattachement::equipement($e), $m, (int) $requete->post('version', '0'), $this->utilisateur($requete)));
         } catch (ConflitDeVersion) {
             return $this->rediriger($requete, Rattachement::equipement($e)->adresse('#entretiens'), ConflitDeVersion::CLE, 'erreur');
         }
@@ -122,7 +122,7 @@ final class EcheancesController extends ControleurMaison
     private function garantir(Request $requete, array $e, ?array $g): Response
     {
         try {
-            $erreurs = $this->gestion->garantir($e, $g, $requete->toutPost(), $this->utilisateur($requete));
+            $erreurs = self::surFiche(fn (): array => $this->gestion->garantir($e, $g, $requete->toutPost(), $this->utilisateur($requete)));
         } catch (ConflitDeVersion) {
             return $this->garantie($requete, $e, $g, self::saisie($requete), ['general' => ConflitDeVersion::CLE], 409);
         }
@@ -140,7 +140,7 @@ final class EcheancesController extends ControleurMaison
     private function planifier(Request $requete, array $e, ?array $m): Response
     {
         try {
-            $erreurs = $this->gestion->planifier($e, $m, $requete->toutPost(), $this->utilisateur($requete));
+            $erreurs = self::surFiche(fn (): array => $this->gestion->planifier($e, $m, $requete->toutPost(), $this->utilisateur($requete)));
         } catch (ConflitDeVersion) {
             return $this->entretien($requete, $e, $m, self::saisie($requete), ['general' => ConflitDeVersion::CLE], 409);
         }

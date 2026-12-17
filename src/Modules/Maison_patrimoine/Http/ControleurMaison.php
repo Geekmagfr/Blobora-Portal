@@ -8,6 +8,7 @@ use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Http\Controller\ControleurAbstrait;
 use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
+use Blobora\Core\Service\OperationRefusee;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
 use Blobora\Modules\Maison_patrimoine\Permissions;
 
@@ -35,6 +36,25 @@ abstract class ControleurMaison extends ControleurAbstrait
     protected static function adresse(string $code, string $suite = ''): string
     {
         return '/maison-patrimoine/chantiers/'.$code.$suite;
+    }
+
+    /**
+     * Écriture refusée parce que la fiche vient de partir à la corbeille : 404, comme si elle
+     * l'était déjà à l'ouverture de la page.
+     *
+     * @template T
+     *
+     * @param callable(): T $ecriture
+     *
+     * @return T
+     */
+    protected static function surFiche(callable $ecriture): mixed
+    {
+        try {
+            return $ecriture();
+        } catch (OperationRefusee) {
+            throw HttpException::introuvable();
+        }
     }
 
     /** @return array<string, mixed> saisie réaffichée après une erreur */

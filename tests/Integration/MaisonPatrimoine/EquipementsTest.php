@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Blobora\Tests\Integration\MaisonPatrimoine;
 
 use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Service\OperationRefusee;
 use Blobora\Modules\Maison_patrimoine\Domain\Echeance;
+use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
 use Blobora\Modules\Maison_patrimoine\Module as ModuleMaison;
+use Blobora\Modules\Maison_patrimoine\Service\GestionInterventions;
 use Blobora\Tests\Integration\Stock\StockInstalle;
 use Blobora\Tests\Support\Images;
 use Blobora\Tests\Support\Navigateur;
@@ -196,6 +200,44 @@ final class EquipementsTest extends StockInstalle
         $fiche = self::texte($gestion->get('/tiers/'.$tiers)->corps());
         self::assertStringContainsString('Équipements de la maison', $fiche);
         self::assertStringContainsString('Chantiers de la maison', $fiche);
+    }
+
+    /** Page ouverte avant la mise à la corbeille : la fiche est relue sous verrou, aucun coût ne s'y ajoute. */
+    public function testFicheRetireeEntreTempsRefuseToutCout(): void
+    {
+        $gestion = $this->connecte('gestion', '192.0.2.60');
+        $this->equipement($gestion, ['nom' => 'Volet']);
+        self::assertSame(303, $gestion->post(self::CHANTIERS, ['titre' => 'Volets'], true, self::CHANTIERS.'/nouveau')->statut());
+        $fiches = [
+            'maison_patrimoine_equipements' => Rattachement::equipement($this->ligne('SELECT * FROM maison_patrimoine_equipements')),
+            'maison_patrimoine_chantiers' => Rattachement::chantier($this->ligne('SELECT * FROM maison_patrimoine_chantiers')),
+        ];
+        $kernel = $this->navigateur(ip: '192.0.2.61')->kernel();
+        $kernel->demarrer();
+        $service = $kernel->conteneur()->get(GestionInterventions::class);
+        $auteur = $kernel->conteneur()->get(UtilisateurDepot::class)->parId($this->idDe('gestion'));
+        self::assertNotNull($auteur);
+        $saisie = ['date_intervention' => self::jour(), 'description' => 'Moteur', 'version' => '1'];
+        foreach ($fiches as $table => $r) {
+            [$id] = $service->creer($r, $saisie, $auteur, true);
+            $i = $this->ligne('SELECT i.*, NULL AS operation FROM maison_patrimoine_interventions i WHERE i.id = '.$id);
+            $this->pdo->exec("UPDATE {$table} SET supprime_le = UTC_TIMESTAMP()");
+            $ecritures = [
+                'modifier' => static fn () => $service->modifier($r, $i, ['cout' => '90'] + $saisie, $auteur, true),
+                'creer' => static fn () => $service->creer($r, ['cout' => '90'] + $saisie, $auteur, true),
+                'supprimer' => static fn () => $service->supprimer($r, $i, $auteur, true),
+            ];
+            foreach ($ecritures as $nom => $ecriture) {
+                try {
+                    $ecriture();
+                    self::fail($table.' : '.$nom);
+                } catch (OperationRefusee $e) {
+                    self::assertSame('maison_patrimoine.erreurs.introuvable', $e->cleMessage, $nom);
+                }
+            }
+            self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_interventions WHERE cout IS NULL AND '.$r->colonne().' = '.$r->id), $table);
+        }
+        self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_interventions'));
     }
 
     public function testDroitsSurChaqueRoute(): void

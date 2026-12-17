@@ -14,7 +14,9 @@ use Blobora\Core\Service\OperationRefusee;
 use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Maison_patrimoine\Domain\Montant;
 use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\EntretienDepot;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\EquipementDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\InterventionDepot;
 
 /**
@@ -34,6 +36,8 @@ final class GestionInterventions
     public function __construct(
         private readonly InterventionDepot $interventions,
         private readonly EntretienDepot $entretiens,
+        private readonly EquipementDepot $equipements,
+        private readonly ChantierDepot $chantiers,
         private readonly TiersDepot $tiers,
         private readonly PhotoService $photos,
         private readonly Connexion $connexion,
@@ -73,6 +77,8 @@ final class GestionInterventions
      * @param array<string, mixed> $saisie
      *
      * @return array{0: ?int, 1: array<string, string>} identifiant, erreurs
+     *
+     * @throws OperationRefusee fiche mise à la corbeille entre-temps
      */
     public function creer(Rattachement $r, array $saisie, Utilisateur $auteur, bool $finances): array
     {
@@ -82,7 +88,13 @@ final class GestionInterventions
             return [null, $s->erreurs];
         }
 
-        return [$this->connexion->transaction(fn (): int => $this->ajouter($r, $d, $cout, $auteur)), []];
+        $id = $this->connexion->transaction(function () use ($r, $d, $cout, $auteur): int {
+            $this->verrouillerFiche($r);
+
+            return $this->ajouter($r, $d, $cout, $auteur);
+        });
+
+        return [$id, []];
     }
 
     /**
@@ -91,10 +103,12 @@ final class GestionInterventions
      * @param array<string, mixed> $m entretien
      *
      * @throws ConflitDeVersion entretien déjà noté ou modifié entre-temps
+     * @throws OperationRefusee fiche mise à la corbeille entre-temps
      */
     public function noterFait(Rattachement $r, array $m, int $version, Utilisateur $auteur): void
     {
         $this->connexion->transaction(function () use ($r, $m, $version, $auteur): void {
+            $this->verrouillerFiche($r);
             if (!$this->entretiens->avancerVersion((int) $m['id'], $version)) {
                 throw new ConflitDeVersion();
             }
@@ -109,6 +123,7 @@ final class GestionInterventions
      * @return array<string, string> erreurs
      *
      * @throws ConflitDeVersion
+     * @throws OperationRefusee fiche mise à la corbeille entre-temps
      */
     public function modifier(Rattachement $r, array $i, array $saisie, Utilisateur $auteur, bool $finances): array
     {
@@ -119,6 +134,7 @@ final class GestionInterventions
         }
         $id = (int) $i['id'];
         $this->connexion->transaction(function () use ($r, $i, $d, $cout, $finances, $s, $id, $auteur): void {
+            $this->verrouillerFiche($r);
             $ancien = $finances ? $this->cout($r, $id) : null;
             if (!$this->interventions->modifier($id, $s->version(), $d)) {
                 throw new ConflitDeVersion();
@@ -150,6 +166,7 @@ final class GestionInterventions
     {
         $id = (int) $i['id'];
         $fichiers = $this->connexion->transaction(function () use ($r, $i, $id, $auteur, $finances): array {
+            $this->verrouillerFiche($r);
             $this->interventions->verrouiller($id);
             if (!$finances && $this->interventions->porteUnCout($r, $id)) {
                 throw new OperationRefusee('maison_patrimoine.interventions.erreurs.suppression_finances');
@@ -184,6 +201,7 @@ final class GestionInterventions
         foreach (\array_slice($televersements, 0, GestionPhotos::PAR_ENVOI) as $televersement) {
             try {
                 $this->connexion->transaction(function () use ($r, $id, $televersement, $auteur, $verifierOrigine): void {
+                    $this->verrouillerFiche($r);
                     $this->interventions->verrouiller($id);
                     $this->interventions->parId($id, $r) ?? throw new OperationRefusee('maison_patrimoine.erreurs.introuvable');
                     if (\count($this->photos($id)) >= self::PHOTOS_MAX) {
@@ -232,6 +250,20 @@ final class GestionInterventions
         }
 
         return $fichiers;
+    }
+
+    /**
+     * Toute écriture verrouille d'abord la fiche et la relit hors corbeille, comme la mise à la
+     * corbeille elle-même : un coût ne s'ajoute pas à une fiche que l'on est en train de retirer.
+     *
+     * @throws OperationRefusee
+     */
+    private function verrouillerFiche(Rattachement $r): void
+    {
+        $fiche = $r->estEquipement() ? $this->equipements->parId($r->id, false, true) : $this->chantiers->parId($r->id, false, true);
+        if (null === $fiche) {
+            throw new OperationRefusee('maison_patrimoine.erreurs.introuvable');
+        }
     }
 
     /** @param array{date_intervention: string, entretien_id: ?int, tiers_id: ?int, description: string} $d */

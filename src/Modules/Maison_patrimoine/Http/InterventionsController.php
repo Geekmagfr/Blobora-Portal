@@ -69,7 +69,7 @@ abstract class InterventionsController extends ControleurMaison
     public function creer(Request $requete, string $code): Response
     {
         $r = $this->rattachement($code);
-        [$id, $erreurs] = $this->gestion->creer($r, $requete->toutPost(), $this->utilisateur($requete), $this->refuserCout($requete));
+        [$id, $erreurs] = self::surFiche(fn (): array => $this->gestion->creer($r, $requete->toutPost(), $this->utilisateur($requete), $this->refuserCout($requete)));
         if (null === $id) {
             return $this->formulaire($requete, $r, null, self::saisie($requete), $erreurs, 422);
         }
@@ -88,7 +88,7 @@ abstract class InterventionsController extends ControleurMaison
     {
         [$r, $i] = $this->trouver($code, $id);
         try {
-            $erreurs = $this->gestion->modifier($r, $i, $requete->toutPost(), $this->utilisateur($requete), $this->refuserCout($requete));
+            $erreurs = self::surFiche(fn (): array => $this->gestion->modifier($r, $i, $requete->toutPost(), $this->utilisateur($requete), $this->refuserCout($requete)));
         } catch (ConflitDeVersion) {
             return $this->formulaire($requete, $r, $i, self::saisie($requete), ['general' => ConflitDeVersion::CLE], 409);
         }
