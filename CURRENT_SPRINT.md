@@ -11,6 +11,22 @@
 
 ---
 
+## MAI-09 — Compteurs, relevés et tableau de bord quotidien · ◐
+Branche `mai-09-compteurs-et-releves` · ordre fixé par Eric le 18/12/2026 · *Dépend de : MAI-02 ☑*  
+Spécification : `modules/maison_patrimoine/SPECIFICATION.md` §1.4, §10.1, §13 à §16
+
+**Fichiers prévus**
+- `src/Modules/Maison_patrimoine/` : migration `0005`, domaine (consommation par jour, index et changement de compteur, valorisation), dépôt, services, contrôleurs, gabarits, traductions, aide, démonstration
+- `tests/Unit/MaisonPatrimoine/`, `tests/Integration/MaisonPatrimoine/`
+- `DATABASE.md`, `PRIVACY.md`, `CHANGELOG.md`, `ROADMAP.md`, `ACCEPTANCE_TESTS.md`, documents du module
+
+**Fini quand**
+- [ ] Un index inférieur au précédent est refusé, sauf « Changement de compteur » (AUTO)
+- [ ] Import CSV : aperçu, doublons signalés, tout ou rien (AUTO)
+- [ ] Tableau de bord : eau, électricité, production, autoconsommation ; aujourd'hui, hier, mois en cours, même période de l'an passé ; « Pas de relevé », jamais zéro (AUTO)
+- [ ] Volumes visibles de tous ; valeur en euros seulement avec `finances` (AUTO)
+- [ ] Droits sur chaque route, démonstration, aide (AUTO) ; essai des écrans (LOCAL)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)
