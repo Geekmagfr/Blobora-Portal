@@ -7,13 +7,13 @@
     <div class="cloud-config-page__content cloud-van-doc">
         <header class="cloud-config-heading">
             <div>
-                <p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }} · Documentation technique</p>
+                <p class="cloud-workbench__eyebrow">{{ t('cloud.ui.marque') }} · {{ t('cloud.van_reference.surtitre') }}</p>
                 <h1 id="van-reference-title">{{ t('cloud.navigation.van') }}</h1>
                 <p>{{ t('cloud.van_reference.intro') }}</p>
             </div>
             <div class="cloud-actions">
-                <a class="cloud-action" href="https://github.com/0xCAFEDECAF/VanLiveConnect/blob/main/VanLiveConnect/VanIden.h" target="_blank" rel="noopener noreferrer">Définitions IDEN ↗</a>
-                <a class="cloud-action" href="https://github.com/0xCAFEDECAF/VanLiveConnect/blob/main/VanLiveConnect/PacketToJson.ino" target="_blank" rel="noopener noreferrer">Code du parseur ↗</a>
+                <a class="cloud-action" href="https://github.com/0xCAFEDECAF/VanLiveConnect/blob/main/VanLiveConnect/VanIden.h" target="_blank" rel="noopener noreferrer">{{ t('cloud.van_reference.lien_definitions') }}</a>
+                <a class="cloud-action" href="https://github.com/0xCAFEDECAF/VanLiveConnect/blob/main/VanLiveConnect/PacketToJson.ino" target="_blank" rel="noopener noreferrer">{{ t('cloud.van_reference.lien_parseur') }}</a>
             </div>
         </header>
 
@@ -22,44 +22,44 @@
             <p>{{ t('cloud.van_reference.note_detail') }}</p>
         </aside>
 
-        <nav class="cloud-van-toc" aria-label="Sommaire de la documentation">
-            <a href="#van-trajet">Trame et décodage</a>
-            <a href="#van-identifiants">Les 35 IDEN</a>
-            <a href="#van-climatisation">Climatisation</a>
-            <a href="#van-lexique">Lexique</a>
+        <nav class="cloud-van-toc" aria-label="{{ t('cloud.van_reference.sommaire') }}">
+            <a href="#van-trajet">{{ t('cloud.van_reference.sommaire_trajet') }}</a>
+            <a href="#van-identifiants">{{ t('cloud.van_reference.sommaire_iden') }}</a>
+            <a href="#van-climatisation">{{ t('cloud.van_reference.sommaire_climatisation') }}</a>
+            <a href="#van-lexique">{{ t('cloud.van_reference.sommaire_lexique') }}</a>
         </nav>
 
         <section class="cloud-van-section" id="van-trajet" aria-labelledby="van-trajet-title">
-            <h2 id="van-trajet-title">De la trame brute aux informations Launcher</h2>
+            <h2 id="van-trajet-title">{{ t('cloud.van_reference.trajet_titre') }}</h2>
             <div class="cloud-van-flow">
-                <div><strong>1 · Trame VAN brute</strong><p>Suite d’octets reçue sur le bus : identifiant, longueur, contenu binaire et contrôle d’intégrité. À ce stade, aucune valeur n’est encore « température » ou « porte ouverte ».</p></div>
+                <div><strong>{{ t('cloud.van_reference.etape_trame') }}</strong><p>{{ t('cloud.van_reference.etape_trame_detail') }}</p></div>
                 <span aria-hidden="true">→</span>
-                <div><strong>2 · Parseur VanLiveConnect</strong><p>Contrôle de la trame, sélection du parseur selon l’IDEN, lecture des bits et octets, puis conversion des unités et des indicateurs de validité.</p></div>
+                <div><strong>{{ t('cloud.van_reference.etape_parseur') }}</strong><p>{{ t('cloud.van_reference.etape_parseur_detail') }}</p></div>
                 <span aria-hidden="true">→</span>
-                <div><strong>3 · Adaptateur Launcher</strong><p>Renomme les valeurs selon le contrat du Launcher, ajoute unité, source et fraîcheur, puis écarte les champs absents ou invalides.</p></div>
+                <div><strong>{{ t('cloud.van_reference.etape_adaptateur') }}</strong><p>{{ t('cloud.van_reference.etape_adaptateur_detail') }}</p></div>
             </div>
             <figure class="cloud-van-figure cloud-van-figure--bus">
-                <img src="{{ ressource('/assets/img/cloud/van/blobby-van-connect.gif') }}" alt="Blobby raccorde un petit adaptateur au système électronique du véhicule.">
-                <figcaption>Blobby repère le bus et son interface de lecture. L’illustration situe le matériel ; elle ne décrit pas un brochage électrique.</figcaption>
+                <img src="{{ ressource('/assets/img/cloud/van/blobby-van-connect.gif') }}" alt="{{ t('cloud.van_reference.image_bus') }}">
+                <figcaption>{{ t('cloud.van_reference.legende_bus') }}</figcaption>
             </figure>
             <div class="cloud-van-callout">
-                <strong>Brut et parsé, ce n’est pas le même niveau.</strong>
-                <p>La trame brute est la donnée telle qu’elle circule, sans interprétation humaine. Le parseur transforme, par exemple, un octet en température avec une formule, ou un bit en état marche/arrêt. Le JSON de VanLiveConnect est déjà une représentation décodée, avec des noms de champs et souvent des valeurs formatées. Le Launcher doit consommer des valeurs normalisées et typées ; il n’a pas à afficher les octets bruts comme s’il s’agissait de mesures.</p>
+                <strong>{{ t('cloud.van_reference.brut_parse') }}</strong>
+                <p>{{ t('cloud.van_reference.brut_parse_detail') }}</p>
             </div>
         </section>
 
         <section class="cloud-van-section" id="van-identifiants" aria-labelledby="van-identifiants-title">
-            <h2 id="van-identifiants-title">Les 35 IDEN de VanLiveConnect</h2>
-            <p class="cloud-van-section__intro">La table distingue les 30 entrées de parseur actives et les cinq IDEN seulement déclarés. Le Launcher accepte localement les champs JSON des familles véhicule, écran, commandes et radio/CD demandées ; il expose les commandes du commodo, mais la passerelle USB/réseau n’est pas encore raccordée. La navigation reste documentée ici mais hors du périmètre Launcher. La variante exacte de la Peugeot 307 reste à confirmer.</p>
-            <div class="cloud-van-table-wrap" role="region" aria-label="Identifiants VAN documentés" tabindex="0">
+            <h2 id="van-identifiants-title">{{ t('cloud.van_reference.iden_titre') }}</h2>
+            <p class="cloud-van-section__intro">{{ t('cloud.van_reference.iden_intro') }}</p>
+            <div class="cloud-van-table-wrap" role="region" aria-label="{{ t('cloud.van_reference.table_region') }}" tabindex="0">
                 <table class="cloud-van-table cloud-van-table--focused">
                     <caption>{{ t('cloud.van_reference.table_title') }} · {{ t('cloud.van_reference.license') }}</caption>
                     <thead><tr>
-                        <th scope="col">IDEN</th>
-                        <th scope="col">Nom amont</th>
-                        <th scope="col">Interprétation</th>
-                        <th scope="col">Longueur du payload</th>
-                        <th scope="col">À transmettre au Launcher</th>
+                        <th scope="col">{{ t('cloud.van_reference.colonne_iden') }}</th>
+                        <th scope="col">{{ t('cloud.van_reference.colonne_nom') }}</th>
+                        <th scope="col">{{ t('cloud.van_reference.colonne_interpretation') }}</th>
+                        <th scope="col">{{ t('cloud.van_reference.colonne_longueur') }}</th>
+                        <th scope="col">{{ t('cloud.van_reference.colonne_launcher') }}</th>
                     </tr></thead>
                     <tbody>
                     {% for item in iden_van %}
@@ -79,8 +79,8 @@
                 {% for item in iden_van %}
                     <article class="cloud-van-detail" id="van-iden-{{ item.iden|lower }}">
                         <h3><code>0x{{ item.iden }}</code> · {{ item.nom }} — {{ item.domaine }}</h3>
-                        <p><strong>Payload : {{ item.longueur }}.</strong> {{ item.detail }}</p>
-                        <p><strong>Champs publiés :</strong> {{ item.champs }} <strong>· Launcher :</strong> {{ item.launcher }}</p>
+                        <p><strong>{{ t('cloud.van_reference.payload') }} {{ item.longueur }}.</strong> {{ item.detail }}</p>
+                        <p><strong>{{ t('cloud.van_reference.champs_publies') }}</strong> {{ item.champs }} <strong>· {{ t('cloud.van_reference.launcher') }}</strong> {{ item.launcher }}</p>
                     </article>
                 {% endfor %}
             </div>
@@ -89,48 +89,41 @@
         <section class="cloud-van-section" id="van-climatisation" aria-labelledby="van-climatisation-title">
             <div class="cloud-van-section__heading">
                 <div>
-                    <h2 id="van-climatisation-title">Climatisation : deux messages complémentaires</h2>
-                    <p>Les états de climatisation sont conservés comme observations. Les catégories radio et navigation sont décrites dans l’inventaire complet ci-dessus.</p>
+                    <h2 id="van-climatisation-title">{{ t('cloud.van_reference.clim_titre') }}</h2>
+                    <p>{{ t('cloud.van_reference.clim_intro') }}</p>
                 </div>
             </div>
             <figure class="cloud-van-figure cloud-van-figure--climate">
-                <img src="{{ ressource('/assets/img/cloud/van/blobby-climatisation-peugeot.jpg') }}" alt="Blobby près des aérateurs et des commandes de climatisation d’une Peugeot 307 équipée d’un autoradio Android.">
-                <figcaption>Blobby distingue les commandes de confort du véhicule de l’autoradio Android installé. L’image est illustrative, pas un schéma de câblage.</figcaption>
+                <img src="{{ ressource('/assets/img/cloud/van/blobby-climatisation-peugeot.jpg') }}" alt="{{ t('cloud.van_reference.image_clim') }}">
+                <figcaption>{{ t('cloud.van_reference.legende_clim') }}</figcaption>
             </figure>
             <div class="cloud-van-detail-grid cloud-van-detail-grid--climate">
                 <article class="cloud-van-detail">
-                    <h3><code>0x464</code> · AIRCON1</h3>
-                    <p><strong>Longueur attendue : 5 octets.</strong> Décrit l’icône d’activation de climatisation, le recyclage d’air, le dégivrage arrière, la vitesse de soufflerie rapportée et une consigne de vitesse de ventilation dérivée.</p>
-                    <p>La vitesse effectivement rapportée et la valeur dérivée doivent rester séparées dans le modèle Launcher.</p>
+                    <h3><code>{{ t('cloud.van_reference.aircon1_iden') }}</code> · {{ t('cloud.van_reference.aircon1') }}</h3>
+                    <p><strong>{{ t('cloud.van_reference.aircon1_longueur') }}</strong> {{ t('cloud.van_reference.aircon1_detail') }}</p>
+                    <p>{{ t('cloud.van_reference.aircon1_note') }}</p>
                 </article>
                 <article class="cloud-van-detail">
-                    <h3><code>0x4DC</code> · AIRCON2</h3>
-                    <p><strong>Longueur attendue : 7 octets.</strong> Complète l’état avec contact, climatisation activée, chauffage arrière, compresseur, transition de contact, pression du condenseur (bar et psi) et température de l’évaporateur.</p>
-                    <p>Ces champs décrivent des états et mesures lus. Ils ne constituent pas une commande permettant d’activer ou de régler la climatisation.</p>
+                    <h3><code>{{ t('cloud.van_reference.aircon2_iden') }}</code> · {{ t('cloud.van_reference.aircon2') }}</h3>
+                    <p><strong>{{ t('cloud.van_reference.aircon2_longueur') }}</strong> {{ t('cloud.van_reference.aircon2_detail') }}</p>
+                    <p>{{ t('cloud.van_reference.aircon2_note') }}</p>
                 </article>
             </div>
         </section>
 
         <section class="cloud-van-section" id="van-lexique" aria-labelledby="van-lexique-title">
-            <h2 id="van-lexique-title">Lexique des sigles</h2>
+            <h2 id="van-lexique-title">{{ t('cloud.van_reference.lexique_titre') }}</h2>
             <div class="cloud-van-table-wrap">
                 <table class="cloud-van-table cloud-van-glossary">
-                    <thead><tr><th scope="col">Sigle</th><th scope="col">Terme original anglais</th><th scope="col">Équivalence française</th></tr></thead>
+                    <thead><tr><th scope="col">{{ t('cloud.van_reference.lexique_sigle') }}</th><th scope="col">{{ t('cloud.van_reference.lexique_anglais') }}</th><th scope="col">{{ t('cloud.van_reference.lexique_francais') }}</th></tr></thead>
                     <tbody>
-                        <tr><th scope="row">A/C, AC</th><td><i>Air Conditioning</i></td><td>Climatisation</td></tr>
-                        <tr><th scope="row">CRC</th><td><i>Cyclic Redundancy Check</i></td><td>Contrôle de redondance cyclique, utilisé pour détecter les erreurs de transmission</td></tr>
-                        <tr><th scope="row">ESP</th><td><i>Electronic Stability Program</i></td><td>Programme électronique de stabilité</td></tr>
-                        <tr><th scope="row">IDEN</th><td><i>IDENtifier</i> (nommage du projet VanLiveConnect)</td><td>Identifiant de message qui sélectionne le type de données du bus</td></tr>
-                        <tr><th scope="row">JSON</th><td><i>JavaScript Object Notation</i></td><td>Notation textuelle structurée pour échanger des données</td></tr>
-                        <tr><th scope="row">MIT</th><td><i>Massachusetts Institute of Technology</i></td><td>Institut de technologie du Massachusetts (nom de la licence open source utilisée par le projet amont)</td></tr>
-                        <tr><th scope="row">MFD</th><td><i>Multi-Function Display</i></td><td>Écran multifonction</td></tr>
-                        <tr><th scope="row">psi</th><td><i>Pound-force per Square Inch</i></td><td>Livre-force par pouce carré, unité de pression</td></tr>
-                        <tr><th scope="row">RPM</th><td><i>Revolutions Per Minute</i></td><td>Tours par minute, unité du régime moteur</td></tr>
-                        <tr><th scope="row">VAN</th><td><i>Vehicle Area Network</i></td><td>Réseau local de données du véhicule</td></tr>
+                    {% for sigle in ['ac', 'crc', 'esp', 'iden', 'json', 'mit', 'mfd', 'psi', 'rpm', 'van'] %}
+                        <tr><th scope="row">{{ t('cloud.van_reference.lexique.' ~ sigle ~ '.sigle') }}</th><td><i>{{ t('cloud.van_reference.lexique.' ~ sigle ~ '.anglais') }}</i>{% if sigle == 'iden' %} {{ t('cloud.van_reference.lexique.iden.precision') }}{% endif %}</td><td>{{ t('cloud.van_reference.lexique.' ~ sigle ~ '.francais') }}</td></tr>
+                    {% endfor %}
                     </tbody>
                 </table>
             </div>
-            <p class="cloud-van-footnote">La source logicielle de référence est <a href="https://github.com/0xCAFEDECAF/VanLiveConnect" target="_blank" rel="noopener noreferrer">VanLiveConnect (licence MIT)</a>. Son implémentation a été conçue et testée sur un autre véhicule ; le raccordement et les longueurs de messages de la Peugeot 307 restent à qualifier. Les champs absents, invalides ou périmés doivent être transmis comme indisponibles, jamais remplacés silencieusement par zéro.</p>
+            <p class="cloud-van-footnote">{{ t('cloud.van_reference.source_avant') }} <a href="https://github.com/0xCAFEDECAF/VanLiveConnect" target="_blank" rel="noopener noreferrer">{{ t('cloud.van_reference.source_lien') }}</a>. {{ t('cloud.van_reference.source_apres') }}</p>
         </section>
     </div>
 </main>

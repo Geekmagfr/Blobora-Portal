@@ -32,11 +32,11 @@
                 </div>
                 <section class="cloud-van-simulator" aria-labelledby="cloud-van-simulator-title">
                     <header class="cloud-panel-heading">
-                        <div><p class="cloud-workbench__eyebrow">VAN · SIMULATION MANUELLE</p><h3 id="cloud-van-simulator-title">Signaux IDEN</h3></div>
-                        <span class="cloud-state cloud-state--demo">21 IDEN décodés</span>
+                        <div><p class="cloud-workbench__eyebrow">{{ t('cloud.simulateur.van_surtitre') }}</p><h3 id="cloud-van-simulator-title">{{ t('cloud.simulateur.van_titre') }}</h3></div>
+                        <span class="cloud-state cloud-state--demo">{{ t('cloud.simulateur.van_nombre') }}</span>
                     </header>
-                    <p class="cloud-panel-note">Chaque IDEN possède son widget. Les commandes ci-dessous produisent des signaux synthétiques pour la maquette Launcher. Le VIN brut reste local et n’est jamais transmis.</p>
-                    <div class="cloud-van-simulator__grid" data-van-simulator-controls aria-label="Commandes synthétiques par IDEN"></div>
+                    <p class="cloud-panel-note">{{ t('cloud.simulateur.van_note') }}</p>
+                    <div class="cloud-van-simulator__grid" data-van-simulator-controls aria-label="{{ t('cloud.simulateur.van_commandes') }}"></div>
                 </section>
             </section>
             <section class="cloud-simulator-panel" data-workbench-panel="simulator-inspector" aria-labelledby="cloud-inspector-title">
