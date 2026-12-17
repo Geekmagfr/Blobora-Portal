@@ -12,11 +12,11 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+- ◐ **MAI-02** Version 1.0.0 : pièces, chantiers, jalons, coûts, photos et comparateur Avant / Après — *Dépend de : MAI-01 ☑* — branche `mai-02-pieces-et-chantiers`
 
 ## Planifiées
 
-- ☐ **MAI-02** Version 1.0.0 : pièces, chantiers, jalons, coûts, photos et comparateur Avant / Après — *Dépend de : MAI-01 ☑*
+(aucune)
 
 ## À placer
 

@@ -88,3 +88,27 @@ Branche `cld-31-themes-origin-horizon` · explicitement autorisée par Eric le 1
 - [x] Quatre interfaces originales, compositions distinctes, même catalogue et mêmes bureaux ; tests unitaires du moteur : 6/6.
 - [ ] CI : vérifier les six thèmes et les instances de widgets en navigateur (800 × 480 et 1280 × 720). Test étendu ; Chrome non disponible localement.
 - [ ] Validation visuelle par Eric dans Auto Cloud (clair/sombre, lisibilité, commandes et personnalisation). Aucun report Android avant validation.
+
+## MAI-02 — Maison & Patrimoine 1.0.0 : pièces et chantiers · ◐
+Branche `mai-02-pieces-et-chantiers` · lancée par Eric le 17/12/2026 · *Dépend de : MAI-01 ☑*  
+Spécification : `modules/maison_patrimoine/SPECIFICATION.md` §1 à §4 et §13 à §18.
+
+**Fichiers prévus**
+- `src/Modules/Maison_patrimoine/` : `Module.php`, `module.json`, `versions.json`, `migrations/0001_initial.sql`, `Domain/`, `Infrastructure/`, `Service/`, `Http/`, `Accueil/`, `Demo/`, `templates/`, `translations/fr/`, `Aide/fr/`
+- `public/assets/js/maison-patrimoine/comparateur.js`
+- `tests/Unit/MaisonPatrimoine/`, `tests/Integration/MaisonPatrimoine/`, `tests/Unit/Kernel/LibellesJournalTest.php`
+- `DATABASE.md`, `PRIVACY.md`, `CHANGELOG.md`, `ROADMAP.md`, `ACCEPTANCE_TESTS.md`, `modules/maison_patrimoine/`, version du noyau (1.41.0)
+
+**Fini quand**
+- [ ] Un chantier se crée avec son seul titre ; un modèle ajoute ses jalons, sans date ni montant.
+- [ ] L'état d'un jalon est calculé ; un jalon prévu hier et non terminé est « En retard » et figure dans « À faire » ; il en sort si le chantier est terminé, abandonné ou à la corbeille.
+- [ ] Les deux exemples du §4.4.2 donnent exactement les montants indiqués ; devis soldé, avoir et trop-perçu sont testés.
+- [ ] Abandonner un chantier n'efface pas une facture non réglée : elle reste dans le reste à payer, le coût net et les totaux consolidés.
+- [ ] Un Lecteur et un [[contributeur]] ne reçoivent aucun montant : pages, fragments, export, recherche, historique, « À faire » ; l'accès direct à une route de coûts renvoie 403.
+- [ ] Glissière et fondu fonctionnent à la souris, au doigt et au clavier ; sans script, les deux photos s'affichent.
+- [ ] Une photo ne peut être associée au jalon ni à la comparaison d'un autre chantier.
+- [ ] Un fichier autre que JPEG, PNG ou WebP est refusé ; la position GPS est retirée.
+- [ ] Une pièce utilisée s'archive et ne se supprime pas.
+- [ ] Deux modifications simultanées d'un chantier donnent un conflit 409 et un message clair.
+- [ ] La démonstration se charge et se supprime sans toucher aux données réelles.
+- [ ] Chaque écran a son article d'aide (`ContenuAideTest`) et reste utilisable à 375 px de large.
