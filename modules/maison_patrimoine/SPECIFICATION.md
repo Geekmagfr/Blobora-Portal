@@ -47,7 +47,7 @@ Eric peut les revoir à la relecture.
 |---|---|
 | Ordre | MAI-07, puis MAI-09, puis les autres tâches ; **MAI-03 n'est pas traitée** pour le moment |
 | MAI-08 | **Reportée** : elle attend CORE-65 et des échéanciers anonymisés fournis par Eric. MAI-07 livre l'import CSV |
-| MAI-09 | Relevés au plus **journaliers**, **tous conservés** : aucun détail plus fin, aucune agrégation automatique |
+| MAI-09 | Relevés au plus **journaliers**, **tous conservés** : aucun détail plus fin, aucune agrégation automatique. **Aucune donnée de démonstration** pour les compteurs et les relevés |
 | MAI-11 | **Le portail interroge Home Assistant** (tâche planifiée, jeton chiffré) ; CORE-50 n'est pas nécessaire |
 | MAI-12 | Rendu par **three.js** (licence MIT), embarqué dans `public/assets/vendor/` et crédité dans « À propos » |
 

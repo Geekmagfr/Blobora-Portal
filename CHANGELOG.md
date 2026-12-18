@@ -10,7 +10,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - **Relevés** (`creer`) : un par jour, tous conservés ; un index ne recule pas, sauf **changement de compteur**. **Import CSV** ou tableau collé, avec aperçu, doublons signalés, **tout ou rien**. Retrait d'un relevé avec `modifier`, journalisé.
 - **Tableau de bord** : aujourd'hui, hier, mois en cours, même période l'an passé, par mesure, avec l'**autoconsommation** (production − injection). Écart entre deux index réparti également sur les jours ; un jour sans relevé est « Pas de relevé », jamais zéro.
 - **Volumes** visibles de tous ; **valeur en euros** avec `finances` seulement, au tarif en vigueur chaque jour.
-- Démonstration (quatre compteurs, plus d'un an de relevés), aide en ligne. Migration `maison_patrimoine/0005_compteurs_et_releves`. Aucune dépendance ajoutée.
+- Aide en ligne ; pas de données de démonstration pour les compteurs (décision d'Eric). Migration `maison_patrimoine/0005_compteurs_et_releves`. Aucune dépendance ajoutée.
 
 ### MAI-07 — Maison & Patrimoine 1.3.0 : crédit immobilier (noyau 1.44.0)
 

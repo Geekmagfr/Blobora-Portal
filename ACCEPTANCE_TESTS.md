@@ -936,7 +936,7 @@ Tests : `tests/Unit/MaisonPatrimoine/FraisEtTarifsTest.php`, `tests/Integration/
 
 ## MAI-09 — Maison & Patrimoine 1.4.0 : compteurs, relevés et tableau de bord quotidien
 
-Tests : `tests/Unit/MaisonPatrimoine/RelevesTest.php`, `tests/Integration/MaisonPatrimoine/RelevesTest.php` et `ChantiersTest.php` (démonstration).
+Tests : `tests/Unit/MaisonPatrimoine/RelevesTest.php`, `tests/Integration/MaisonPatrimoine/RelevesTest.php`. Pas de données de démonstration (décision d'Eric du 18/12/2026).
 
 | # | Critère | Vérif. |
 |---|---|---|
@@ -944,7 +944,7 @@ Tests : `tests/Unit/MaisonPatrimoine/RelevesTest.php`, `tests/Integration/Maison
 | MAI-09.2 | Import CSV : aperçu sans écriture, doublons signalés, tout ou rien | AUTO |
 | MAI-09.3 | Tableau de bord : aujourd'hui, hier, mois en cours, même période l'an passé, autoconsommation ; « Pas de relevé », jamais zéro | AUTO |
 | MAI-09.4 | Volumes visibles de tous ; valeur en euros seulement avec `finances`, au tarif en vigueur chaque jour | AUTO |
-| MAI-09.5 | Droits sur chaque route, compteur relevé archivé et figé, démonstration, aide ; essai des écrans | AUTO, LOCAL |
+| MAI-09.5 | Droits sur chaque route, compteur relevé archivé et figé, aide ; essai des écrans | AUTO, LOCAL |
 
 ## MAI-07 — Maison & Patrimoine 1.3.0 : crédit immobilier
 

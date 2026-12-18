@@ -954,7 +954,6 @@ return [
             'frais' => 'frais fixes de la maison',
             'tarifs' => 'tarifs de l\'énergie',
             'credits' => 'crédits de la maison',
-            'compteurs' => 'compteurs de la maison',
             'pieces' => 'pièces de la maison',
         ],
         'liens' => [
