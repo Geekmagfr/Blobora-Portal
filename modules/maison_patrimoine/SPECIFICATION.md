@@ -41,6 +41,18 @@ Eric peut les revoir à la relecture.
 - La conversion automatique OBJ vers GLB n'est pas faite par le serveur : l'hébergement mutualisé visé n'a pas d'outil pour cela (§12).
 - L'import d'un échéancier commence par le **CSV** ; la lecture de PDF est une tâche séparée (§9.3).
 
+### 1.4. Décisions d'Eric du 18/12/2026 (suite du module)
+
+| Sujet | Décision |
+|---|---|
+| Ordre | MAI-07, puis MAI-09, puis les autres tâches ; **MAI-03 n'est pas traitée** pour le moment |
+| MAI-08 | **Reportée** : elle attend CORE-65 et des échéanciers anonymisés fournis par Eric. MAI-07 livre l'import CSV |
+| MAI-09 | Relevés au plus **journaliers**, **tous conservés** : aucun détail plus fin, aucune agrégation automatique |
+| MAI-11 | **Le portail interroge Home Assistant** (tâche planifiée, jeton chiffré) ; CORE-50 n'est pas nécessaire |
+| MAI-12 | Rendu par **three.js** (licence MIT), embarqué dans `public/assets/vendor/` et crédité dans « À propos » |
+
+Choix de MAI-07, sans effet sur les décisions ci-dessus : un portail peut suivre **plusieurs crédits** (prêt principal, prêt à taux zéro…) ; l'échéancier s'importe d'un fichier CSV ou d'un tableau **collé** depuis un tableur, avec le même aperçu.
+
 ## 2. Ce que le noyau prend en charge
 
 Le module ne réécrit aucune fonction du noyau.

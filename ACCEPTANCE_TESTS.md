@@ -934,6 +934,18 @@ Tests : `tests/Unit/MaisonPatrimoine/FraisEtTarifsTest.php`, `tests/Integration/
 | MAI-06.4 | Tout le lot est réservé à `finances` : 403 pour un Lecteur et un parent, aucun libellé ni montant ailleurs (recherche, tiers, accueil) | AUTO |
 | MAI-06.5 | Corbeille, démonstration, aide et droits sur chaque route ; conflit 409 ; essai des écrans | AUTO, LOCAL |
 
+## MAI-07 — Maison & Patrimoine 1.3.0 : crédit immobilier
+
+Tests : `tests/Unit/MaisonPatrimoine/CreditTest.php`, `tests/Integration/MaisonPatrimoine/CreditsTest.php` et `ChantiersTest.php` (démonstration).
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-07.1 | Rien n'est enregistré avant la validation de l'aperçu ; dates strictement croissantes exigées | AUTO |
+| MAI-07.2 | Capital amorti et capital restant dû contrôlés à 1 € près ; un écart doit être confirmé | AUTO |
+| MAI-07.3 | Un nouvel échéancier daté remplace l'ancien pour les échéances suivantes seulement ; l'assurance séparée s'additionne par date | AUTO |
+| MAI-07.4 | Indicateurs du jour (payé, dû, nombres, compte à rebours) exacts au centime | AUTO |
+| MAI-07.5 | Tout est réservé à `finances` ; corbeille, démonstration, aide ; essai des écrans | AUTO, LOCAL |
+
 ## CLD-33 — Réparer la CI du module Cloud
 
 | # | Critère | Vérif. |

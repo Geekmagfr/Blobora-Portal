@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.3.0
+
+Crédit immobilier : import de l'échéancier de la banque (fichier CSV ou tableau collé) avec aperçu et contrôles, assurance comprise ou séparée, nouvel échéancier daté après une renégociation, et indicateurs du jour : déjà remboursé, encore dû, compte à rebours. Réservé aux gestionnaires et aux administrateurs.
+
 ## Version 1.2.0
 
 Frais fixes de la maison, avec leurs échéances et leurs montants successifs, et tarifs de l'énergie, avec le détail facultatif des taxes. Un nouveau montant ou un nouveau tarif ne change aucun total passé. Ces pages sont réservées aux gestionnaires et aux administrateurs.

@@ -19,6 +19,7 @@ use Blobora\Modules\Maison_patrimoine\Http\AccueilController;
 use Blobora\Modules\Maison_patrimoine\Http\ChantiersController;
 use Blobora\Modules\Maison_patrimoine\Http\ComparaisonsController;
 use Blobora\Modules\Maison_patrimoine\Http\CoutsController;
+use Blobora\Modules\Maison_patrimoine\Http\CreditsController;
 use Blobora\Modules\Maison_patrimoine\Http\EcheancesController;
 use Blobora\Modules\Maison_patrimoine\Http\EquipementsController;
 use Blobora\Modules\Maison_patrimoine\Http\FraisController;
@@ -30,6 +31,7 @@ use Blobora\Modules\Maison_patrimoine\Http\ReglagesController;
 use Blobora\Modules\Maison_patrimoine\Http\TarifsController;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleChantiers;
+use Blobora\Modules\Maison_patrimoine\Service\CorbeilleCredits;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleEquipements;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleFrais;
 use Blobora\Modules\Maison_patrimoine\Service\LiensTiersMaison;
@@ -38,7 +40,7 @@ use Blobora\Modules\Maison_patrimoine\Service\ReferencesListesMaison;
 /**
  * Module Maison & Patrimoine (modules/maison_patrimoine/SPECIFICATION.md) : pièces de la
  * maison, chantiers avec jalons, coûts et photos, comparateur Avant / Après, équipements avec
- * garanties et entretien, frais fixes et tarifs de l'énergie. Aucune page publique, aucune dépendance envers un autre module.
+ * garanties et entretien, frais fixes et tarifs de l'énergie, crédit immobilier. Aucune page publique, aucune dépendance envers un autre module.
  */
 final class Module extends ModuleAbstrait
 {
@@ -67,6 +69,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'maison_patrimoine.navigation.couts', 'route' => 'maison_patrimoine.couts', 'permission' => Permissions::FINANCES, 'ordre' => 52],
             ['libelle' => 'maison_patrimoine.navigation.equipements', 'route' => 'maison_patrimoine.equipements', 'permission' => Permissions::CONSULTER, 'ordre' => 53],
             ['libelle' => 'maison_patrimoine.navigation.frais', 'route' => 'maison_patrimoine.frais', 'permission' => Permissions::FINANCES, 'ordre' => 54],
+            ['libelle' => 'maison_patrimoine.navigation.credits', 'route' => 'maison_patrimoine.credits', 'permission' => Permissions::FINANCES, 'ordre' => 55],
             ['libelle' => 'maison_patrimoine.navigation.reglages_espace', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 55],
             ['libelle' => 'maison_patrimoine.navigation.reglages', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 28,
                 'section' => 'administration', 'resume' => 'maison_patrimoine.navigation.reglages_resume', 'prefixe' => '/admin/maison-patrimoine'],
@@ -98,7 +101,7 @@ final class Module extends ModuleAbstrait
 
     public function corbeilles(Container $conteneur): array
     {
-        return [$conteneur->get(CorbeilleChantiers::class), $conteneur->get(CorbeilleEquipements::class), $conteneur->get(CorbeilleFrais::class)];
+        return [$conteneur->get(CorbeilleChantiers::class), $conteneur->get(CorbeilleEquipements::class), $conteneur->get(CorbeilleFrais::class), $conteneur->get(CorbeilleCredits::class)];
     }
 
     public function jeuxDemo(Container $conteneur): array
@@ -231,6 +234,20 @@ final class Module extends ModuleAbstrait
         $routes->get($base.'/tarifs/{id:\d+}/modifier', [TarifsController::class, 'edition'], ['nom' => 'maison_patrimoine.tarifs.edition'] + $finances);
         $routes->post($base.'/tarifs/{id:\d+}', [TarifsController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.tarifs.enregistrer'] + $finances);
         $routes->post($base.'/tarifs/{id:\d+}/supprimer', [TarifsController::class, 'supprimer'], ['nom' => 'maison_patrimoine.tarifs.supprimer'] + $finances);
+
+        // Crédit immobilier : tout est réservé à `finances` (SPECIFICATION §9).
+        $credit = $base.'/credits/{code:'.CodePublic::MOTIF.'}';
+        $routes->get($base.'/credits', [CreditsController::class, 'liste'], ['nom' => 'maison_patrimoine.credits'] + $finances);
+        $routes->get($base.'/credits/nouveau', [CreditsController::class, 'nouveau'], ['nom' => 'maison_patrimoine.credits.nouveau'] + $finances);
+        $routes->post($base.'/credits', [CreditsController::class, 'creer'], ['nom' => 'maison_patrimoine.credits.creer'] + $finances);
+        $routes->get($credit, [CreditsController::class, 'fiche'], ['nom' => 'maison_patrimoine.credits.fiche'] + $finances);
+        $routes->get($credit.'/modifier', [CreditsController::class, 'edition'], ['nom' => 'maison_patrimoine.credits.edition'] + $finances);
+        $routes->post($credit, [CreditsController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.credits.enregistrer'] + $finances);
+        $routes->get($credit.'/import', [CreditsController::class, 'importer'], ['nom' => 'maison_patrimoine.credits.import'] + $finances);
+        $routes->post($credit.'/import/apercu', [CreditsController::class, 'apercu'], ['nom' => 'maison_patrimoine.credits.import.apercu'] + $finances);
+        $routes->post($credit.'/import', [CreditsController::class, 'enregistrerImport'], ['nom' => 'maison_patrimoine.credits.import.enregistrer'] + $finances);
+        $routes->post($credit.'/echeanciers/{id:\d+}/supprimer', [CreditsController::class, 'supprimerEcheancier'], ['nom' => 'maison_patrimoine.credits.echeanciers.supprimer'] + $finances);
+        $routes->post($credit.'/corbeille', [CreditsController::class, 'corbeille'], ['nom' => 'maison_patrimoine.credits.corbeille'] + $finances);
 
         $routes->get('/admin/maison-patrimoine', [ReglagesController::class, 'page'], ['nom' => 'maison_patrimoine.reglages'] + $gerer);
         $routes->post('/admin/maison-patrimoine/pieces', [ReglagesController::class, 'creer'], ['nom' => 'maison_patrimoine.pieces.creer'] + $gerer);

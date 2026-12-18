@@ -12,10 +12,13 @@ use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
 use Blobora\Core\Service\GestionTiers;
 use Blobora\Core\Service\PhotoService;
+use Blobora\Modules\Maison_patrimoine\Domain\LigneEcheance;
 use Blobora\Modules\Maison_patrimoine\Domain\ModeleChantier;
+use Blobora\Modules\Maison_patrimoine\Domain\NatureEcheancier;
 use Blobora\Modules\Maison_patrimoine\Domain\NatureLigne;
 use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\CreditDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\EntretienDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\EquipementDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\FraisDepot;
@@ -23,6 +26,7 @@ use Blobora\Modules\Maison_patrimoine\Infrastructure\JalonDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\PieceDepot;
 use Blobora\Modules\Maison_patrimoine\Service\GestionChantiers;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCouts;
+use Blobora\Modules\Maison_patrimoine\Service\GestionCredits;
 use Blobora\Modules\Maison_patrimoine\Service\GestionEquipements;
 use Blobora\Modules\Maison_patrimoine\Service\GestionFrais;
 use Blobora\Modules\Maison_patrimoine\Service\GestionInterventions;
@@ -33,7 +37,7 @@ use Blobora\Modules\Maison_patrimoine\Service\GestionTarifs;
 
 /**
  * Démonstration (SPECIFICATION §17) : huit pièces, un chantier par modèle dans des états
- * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux équipements, quatre frais fixes et sept tarifs. Tout passe
+ * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux équipements, quatre frais fixes, sept tarifs et deux crédits. Tout passe
  * par les services, comme une saisie réelle.
  */
 final class JeuDemoMaison implements JeuDemoInterface
@@ -54,6 +58,8 @@ final class JeuDemoMaison implements JeuDemoInterface
         private readonly GestionTarifs $gestionTarifs,
         private readonly FraisDepot $fraisDepot,
         private readonly ListeDepot $listes,
+        private readonly GestionCredits $gestionCredits,
+        private readonly CreditDepot $creditDepot,
         private readonly GestionTiers $tiers,
         private readonly PieceDepot $pieces,
         private readonly ChantierDepot $chantiers,
@@ -139,6 +145,20 @@ final class JeuDemoMaison implements JeuDemoInterface
         $this->tarif(['energie' => 'gaz', 'option_tarifaire' => 'base', 'date_effet' => $c->jour('-400 days'), 'prix_unitaire' => '0,1100', 'abonnement_mensuel' => '9,80'], $g);
         $this->tarif(['energie' => 'eau', 'option_tarifaire' => 'base', 'date_effet' => $c->jour('-365 days'), 'prix_unitaire' => '4,35', 'abonnement_mensuel' => '4,10', 'taxe_redevance_prix' => '0,58'], $g);
         $this->tarif(['energie' => 'rachat_solaire', 'option_tarifaire' => 'base', 'date_effet' => $c->jour('-250 days'), 'prix_unitaire' => '0,1300'], $g);
+
+        // Crédit : prêt principal renégocié, assurance séparée ; prêt à taux zéro sans intérêts.
+        $banque = $this->organisme('Banque des Coteaux', 'preteur', $g);
+        $debut = $c->jour('-2900 days');
+        $principal = $this->credit(['libelle' => 'Prêt principal', 'tiers_id' => (string) $banque, 'capital' => '180000', 'date_debut' => $debut, 'assurance' => 'separee'], $g);
+        $ancien = self::amortissement(18_000_000, 320, 240, $debut);
+        $this->echeancier($principal, NatureEcheancier::Pret, null, $ancien, $g);
+        $renegociation = $c->jour('-500 days');
+        $restant = 18_000_000 - array_sum(array_map(static fn (LigneEcheance $l): int => $l->date < $renegociation ? $l->capital : 0, $ancien));
+        $suite = array_values(array_filter($ancien, static fn (LigneEcheance $l): bool => $l->date >= $renegociation));
+        $this->echeancier($principal, NatureEcheancier::Pret, $renegociation, self::amortissement($restant, 210, \count($suite), $suite[0]->date), $g);
+        $this->echeancier($principal, NatureEcheancier::Assurance, null, array_map(static fn (LigneEcheance $l): LigneEcheance => new LigneEcheance($l->date, assurance: 1800), $ancien), $g);
+        $ptz = $this->credit(['libelle' => 'Prêt à taux zéro', 'tiers_id' => (string) $banque, 'capital' => '20000', 'date_debut' => $debut, 'assurance' => 'comprise'], $g);
+        $this->echeancier($ptz, NatureEcheancier::Pret, null, self::amortissement(2_000_000, 0, 180, $debut), $g);
     }
 
     public function donneesReelles(): array
@@ -148,6 +168,7 @@ final class JeuDemoMaison implements JeuDemoInterface
         return [
             'maison_patrimoine.demo.reelles.chantiers' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_chantiers WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.frais' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_frais WHERE is_demo = 0')->fetchColumn(),
+            'maison_patrimoine.demo.reelles.credits' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_credits WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.tarifs' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_tarifs WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.equipements' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_equipements WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.pieces' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_pieces WHERE is_demo = 0')->fetchColumn(),
@@ -158,7 +179,7 @@ final class JeuDemoMaison implements JeuDemoInterface
     {
         $in = [] === $comptes ? '0' : implode(', ', array_map('intval', $comptes));
         $pdo = $this->connexion->pdo();
-        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers', 'maison_patrimoine_equipements', 'maison_patrimoine_frais', 'maison_patrimoine_tarifs'] as $table) {
+        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers', 'maison_patrimoine_equipements', 'maison_patrimoine_frais', 'maison_patrimoine_tarifs', 'maison_patrimoine_credits'] as $table) {
             $pdo->exec("UPDATE `{$table}` SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
         }
         foreach (['jalons', 'lignes', 'photos', 'comparaisons'] as $table) {
@@ -168,6 +189,8 @@ final class JeuDemoMaison implements JeuDemoInterface
             $pdo->exec("UPDATE `maison_patrimoine_{$table}` x JOIN maison_patrimoine_equipements e ON e.id = x.equipement_id SET x.is_demo = 1 WHERE e.is_demo = 1");
         }
         $pdo->exec('UPDATE maison_patrimoine_frais_montants m JOIN maison_patrimoine_frais f ON f.id = m.frais_id SET m.is_demo = 1 WHERE f.is_demo = 1');
+        $pdo->exec('UPDATE maison_patrimoine_echeanciers e JOIN maison_patrimoine_credits c ON c.id = e.credit_id SET e.is_demo = 1 WHERE c.is_demo = 1');
+        $pdo->exec('UPDATE maison_patrimoine_echeances l JOIN maison_patrimoine_echeanciers e ON e.id = l.echeancier_id SET l.is_demo = 1 WHERE e.is_demo = 1');
         $pdo->exec('UPDATE maison_patrimoine_tarifs_taxes x JOIN maison_patrimoine_tarifs t ON t.id = x.tarif_id SET x.is_demo = 1 WHERE t.is_demo = 1');
         $pdo->exec('UPDATE maison_patrimoine_interventions i LEFT JOIN maison_patrimoine_equipements e ON e.id = i.equipement_id LEFT JOIN maison_patrimoine_chantiers c ON c.id = i.chantier_id
             SET i.is_demo = 1 WHERE e.is_demo = 1 OR c.is_demo = 1');
@@ -191,7 +214,8 @@ final class JeuDemoMaison implements JeuDemoInterface
                 OR EXISTS (SELECT 1 FROM maison_patrimoine_chantiers c WHERE c.id = e.chantier_id AND c.is_demo = 1)
                 OR EXISTS (SELECT 1 FROM maison_patrimoine_interventions i WHERE i.equipement_id = e.id AND i.tiers_id IN ({$in})))")->fetchColumn()],
             ['cle' => 'maison_patrimoine.demo.liens.frais', 'nombre' => (int) $this->connexion->pdo()->query("SELECT (SELECT COUNT(*) FROM maison_patrimoine_frais WHERE is_demo = 0 AND tiers_id IN ({$in}))
-                + (SELECT COUNT(*) FROM maison_patrimoine_tarifs WHERE is_demo = 0 AND tiers_id IN ({$in}))")->fetchColumn()],
+                + (SELECT COUNT(*) FROM maison_patrimoine_tarifs WHERE is_demo = 0 AND tiers_id IN ({$in}))
+                + (SELECT COUNT(*) FROM maison_patrimoine_credits WHERE is_demo = 0 AND tiers_id IN ({$in}))")->fetchColumn()],
         ];
     }
 
@@ -201,6 +225,8 @@ final class JeuDemoMaison implements JeuDemoInterface
         // Montants et taxes suivent leur frais ou leur tarif (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_frais WHERE is_demo = 1');
         $pdo->exec('DELETE FROM maison_patrimoine_tarifs WHERE is_demo = 1');
+        // Échéanciers et échéances suivent leur crédit (ON DELETE CASCADE).
+        $pdo->exec('DELETE FROM maison_patrimoine_credits WHERE is_demo = 1');
         // Garanties, entretiens et interventions suivent leur équipement (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_equipements WHERE is_demo = 1');
         // Jalons, lignes, interventions, photos et comparaisons suivent leur chantier (ON DELETE CASCADE).
@@ -361,6 +387,57 @@ final class JeuDemoMaison implements JeuDemoInterface
     private function tarif(array $saisie, Utilisateur $auteur): void
     {
         self::sansErreur($this->gestionTarifs->enregistrer(null, $saisie, $auteur)[1]);
+    }
+
+    /**
+     * @param array<string, string> $saisie
+     *
+     * @return array<string, mixed>
+     */
+    private function credit(array $saisie, Utilisateur $auteur): array
+    {
+        [$code, $erreurs] = $this->gestionCredits->creer($saisie, $auteur);
+
+        return (null === $code ? null : $this->creditDepot->parCode($code)) ?? throw new \LogicException('Crédit de démo refusé : '.json_encode($erreurs));
+    }
+
+    /**
+     * @param array<string, mixed> $credit
+     * @param list<LigneEcheance> $lignes
+     */
+    private function echeancier(array $credit, NatureEcheancier $nature, ?string $dateEffet, array $lignes, Utilisateur $auteur): void
+    {
+        $resultat = $this->gestionCredits->importer($credit, $nature, $dateEffet, $lignes, false, $auteur);
+        if ([] !== $resultat['erreurs'] || [] !== $resultat['ecarts']) {
+            throw new \LogicException('Échéancier de démo refusé : '.json_encode($resultat));
+        }
+    }
+
+    /**
+     * Tableau d'amortissement à mensualités constantes, au centime : la mensualité vient de la
+     * formule usuelle, chaque échéance en déduit ses intérêts, la dernière solde le capital.
+     * Sert seulement à fabriquer la démonstration.
+     *
+     * @param int $tauxCentiemes taux annuel en centièmes de pour cent (320 = 3,20 %)
+     *
+     * @return list<LigneEcheance>
+     */
+    private static function amortissement(int $capital, int $tauxCentiemes, int $mois, string $premiere): array
+    {
+        $taux = $tauxCentiemes / 120000;
+        $mensualite = 0 === $tauxCentiemes ? intdiv($capital, $mois) : (int) round($capital * $taux / (1 - (1 + $taux) ** -$mois));
+        $restant = $capital;
+        $lignes = [];
+        $date = new \DateTimeImmutable($premiere);
+        for ($i = 1; $i <= $mois; ++$i) {
+            $interets = (int) round($restant * $taux);
+            $part = $i === $mois ? $restant : min($restant, $mensualite - $interets);
+            $restant -= $part;
+            $lignes[] = new LigneEcheance($date->format('Y-m-d'), $part, $interets, 0, $restant, $i);
+            $date = $date->modify('+1 month');
+        }
+
+        return $lignes;
     }
 
     /** @param array<string, string> $erreurs */

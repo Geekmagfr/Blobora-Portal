@@ -15,4 +15,4 @@ Les gestionnaires peuvent ensuite le restaurer depuis la **corbeille** du portai
 
 Un **équipement** se retire de la même façon, en bas de sa fiche. Sa suppression définitive efface ses garanties, ses entretiens et ses interventions. Supprimer un chantier ne supprime pas les équipements qu'il a permis de poser.
 
-Un **frais fixe** se met à la corbeille en bas de sa fiche, par un gestionnaire ou un administrateur. Sa suppression définitive efface ses montants.
+Un **frais fixe** se met à la corbeille en bas de sa fiche, par un gestionnaire ou un administrateur. Sa suppression définitive efface ses montants. Il en va de même pour un **crédit**, dont la suppression définitive efface les échéanciers.

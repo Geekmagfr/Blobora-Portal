@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.credits.importer') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set url = '/maison-patrimoine/credits/' ~ c.code %}
+<p><a href="{{ url }}">← {{ c.libelle }}</a></p>
+<h1>{{ t('maison_patrimoine.credits.importer') }}</h1>
+<p class="note">{{ t('maison_patrimoine.credits.import.intro') }}</p>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+<form method="post" action="{{ url }}/import/apercu" class="carte" enctype="multipart/form-data">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'nature', libelle: 'maison_patrimoine.credits.import.nature', type: 'select', options: natures, valeur: valeurs.nature ?? 'pret', erreur: erreurs.nature ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'date_effet', libelle: 'maison_patrimoine.credits.import.date_effet', aide: 'maison_patrimoine.credits.import.aide_date_effet', type: 'date', requis: false, valeur: valeurs.date_effet ?? '', erreur: erreurs.date_effet ?? null} only %}
+    </div>
+    {% include 'composants/champ.html.twig' with {nom: 'fichier', libelle: 'maison_patrimoine.credits.import.fichier', aide: 'maison_patrimoine.credits.import.aide_fichier', type: 'file', requis: false, erreur: erreurs.fichier ?? null, attributs: {accept: '.csv,.txt,text/csv,text/plain'}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'texte', libelle: 'maison_patrimoine.credits.import.texte', aide: 'maison_patrimoine.credits.import.aide_texte', type: 'textarea', requis: false, lignes: 8, valeur: valeurs.texte ?? ''} only %}
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">👁</span> {{ t('maison_patrimoine.credits.import.voir_apercu') }}</button></p>
+</form>
+{% endblock %}
