@@ -1069,12 +1069,15 @@ return [
             'frais' => 'frais fixes de la maison',
             'tarifs' => 'tarifs de l\'énergie',
             'credits' => 'crédits de la maison',
+            'sinistres' => 'sinistres de la maison',
+            'journal' => 'entrées du journal de la maison',
             'pieces' => 'pièces de la maison',
         ],
         'liens' => [
             'chantiers' => '{nombre} chantier(s) réel(s) utilisent une pièce ou un tiers de la démonstration.',
             'equipements' => '{nombre} équipement(s) réel(s) utilisent une pièce, un chantier ou un tiers de la démonstration.',
             'frais' => '{nombre} frais fixe(s), tarif(s) ou crédit(s) réel(s) utilisent un tiers de la démonstration.',
+            'sinistres' => '{nombre} sinistre(s) réel(s) concernent une pièce de la démonstration.',
         ],
     ],
     'journal' => [
