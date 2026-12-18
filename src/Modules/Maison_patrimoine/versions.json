@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.5.0",
+        "date": "2026-12-18",
+        "notes": "Sinistres de la maison : type, date, pièces, circonstances, photos du constat et de la remise en état, état jusqu'à la clôture ; suivi d'assurance et reste à charge pour les gestionnaires. Journal de la maison : entrées datées avec texte et photos, visibles de tous les membres."
+    },
+    {
         "version": "1.4.0",
         "date": "2026-12-18",
         "notes": "Compteurs et relevés (eau, électricité, gaz, solaire), saisis ou importés tout ou rien. Tableau de bord du jour, d'hier, du mois et de l'an passé, avec l'autoconsommation ; un jour sans relevé n'est jamais compté zéro. Valeur en euros pour les gestionnaires."

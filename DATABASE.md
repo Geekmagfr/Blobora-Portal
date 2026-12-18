@@ -716,7 +716,7 @@ id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour
 #### Listes de valeurs (`listes`, composant `coffre_jouets`)
 `coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
 
-## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, MAI-07, MAI-09, `modules/maison_patrimoine/SPECIFICATION.md`)
+## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, MAI-07, MAI-09, MAI-05, `modules/maison_patrimoine/SPECIFICATION.md`)
 
 Suivi des travaux d'une maison familiale. Montants en `DECIMAL(10,2)`, en euros TTC, manipulés en centimes entiers dans `Domain/Montant`. Le budget et les lignes financières ne sortent du serveur qu'avec la permission `maison_patrimoine.finances`.
 
@@ -801,6 +801,21 @@ id, compteur_id FK (CASCADE), date_releve DATE, valeur DECIMAL(15,3) ≥ 0 (inde
 - Un index doit croître avec la date, sauf au changement de compteur (`Domain/ConsommationJournaliere::controlerIndex`). Import CSV tout ou rien.
 - **Calculé**, jamais enregistré : consommation par jour (écart entre deux index réparti également, au millième, sans perte), autoconsommation (production − injection), valeur en euros avec le tarif en vigueur chaque jour (`finances` seulement). Un jour sans relevé est inconnu, jamais zéro.
 
+#### `maison_patrimoine_sinistres` (`maison_patrimoine/0006`)
+id, code CHAR(10) UNIQUE, type ('inondation' | 'degat_des_eaux' | 'incendie' | 'tempete' | 'grele' | 'panne' | 'autre'), survenu_le DATETIME (pas dans le futur ; 00:00 quand l'heure est inconnue), circonstances TEXT, etat ('ouvert' | 'declare' | 'expertise' | 'indemnise' | 'clos', chacun choisissable), numero_dossier VARCHAR(60) NULL, expertise_le DATE NULL, expertise TEXT NULL, cree_par, supprime_le, version, is_demo, cree_le, modifie_le.
+- **Suivi d'assurance** (`numero_dossier`, `expertise_le`, `expertise`) : jamais dans la fiche lue par `SinistreDepot::parCode()`, `parId()` ou `tous()` ; écrit par `assurance()`, lu par `assuranceDe()`, avec `finances` seulement.
+
+#### `maison_patrimoine_sinistres_pieces` (`maison_patrimoine/0006`)
+sinistre_id FK (CASCADE), piece_id FK `maison_patrimoine_pieces`. PK (sinistre_id, piece_id). Une pièce archivée reste liée ; elle ne s'ajoute plus.
+
+#### `maison_patrimoine_sinistres_montants` (`maison_patrimoine/0006`)
+id, sinistre_id FK (CASCADE), nature ('depense' | 'indemnisation'), libelle VARCHAR(150), montant DECIMAL(12,2) > 0, date_montant DATE, percue TINYINT(1) (indemnisation perçue ou seulement annoncée ; toujours 1 pour une dépense), cree_par, is_demo, cree_le. Lu et écrit avec `finances` seulement.
+- **Calculé**, jamais enregistré (`Domain/BilanSinistre`) : reste à charge = dépenses − indemnisations perçues ; les indemnisations annoncées sont montrées à part. Avec un montant, mettre le sinistre à la corbeille exige aussi `finances`.
+
+#### `maison_patrimoine_journal` (`maison_patrimoine/0006`)
+id, code CHAR(10) UNIQUE, date_entree DATE, titre VARCHAR(150), texte TEXT, cree_par (l'auteur : seul à modifier l'entrée et ses photos ; il ou un compte qui a `gerer` la met à la corbeille), supprime_le, version, is_demo, cree_le, modifie_le. Photos dans `photos` (`maison_patrimoine.journal_maison`). Distinct du journal technique `journal` du noyau.
+
+**Journal** : sinistre, pièces, photos et état sous `maison_patrimoine.sinistre`, visible de `consulter` ; dossier, expertise et montants sous `maison_patrimoine.finance_sinistre`, réservé à `finances`. Entrées du journal de la maison sous `maison_patrimoine.journal_maison`.  
 **Journal** : compteur et ses relevés sous `maison_patrimoine.compteur` (`releve_ajoute`, `releves_importes`, `releve_supprime`), visible de `consulter` : volumes seulement.  
 **Journal** : crédit et ses échéanciers sous `maison_patrimoine.credit`, réservé à `finances`.  
 **Journal** : frais fixe et ses montants sous `maison_patrimoine.frais`, tarif et ses taxes sous `maison_patrimoine.tarif` ; ces écrans sont réservés à `finances`.  

@@ -1,6 +1,6 @@
 # Roadmap — Module Maison & Patrimoine (`MAI`)
 
-**Progression :** 6/12 · **Statut :** version 1.4.0 (MAI-09), MAI-05 en cours · **Version :** 1.4.0  
+**Progression :** 7/12 · **Statut :** version 1.5.0 (MAI-05) · **Version :** 1.5.0  
 **Code :** `src/Modules/Maison_patrimoine/` · **Branches :** `mai-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-48** ([`docs/idees/ID-48-maison-patrimoine.md`](../../docs/idees/ID-48-maison-patrimoine.md)), convertie le 17/12/2026.
 
@@ -12,13 +12,13 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-- ◐ **MAI-05** Sinistres et journal de la maison — *Dépend de : MAI-02 ☑* — branche `mai-05-sinistres-et-journal`
+(aucune)
 
 ## Planifiées
 
 Ordre fixé par Eric le 18/12/2026.
 
-- ☐ **MAI-10** Statistiques et rentabilité énergétique — *Dépend de : MAI-05, MAI-06 ☑, MAI-07 ☑, MAI-09 ☑*
+- ☐ **MAI-10** Statistiques et rentabilité énergétique — *Dépend de : MAI-05 ☑, MAI-06 ☑, MAI-07 ☑, MAI-09 ☑*
 - ☐ **MAI-12** Maquette 3D et repères — *Dépend de : MAI-02 ☑*
 - ☐ **MAI-11** Connecteur domotique (Home Assistant, interrogé par le portail) — *Dépend de : MAI-09 ☑*
 
@@ -43,3 +43,4 @@ Critères : `ACCEPTANCE_TESTS.md`.
 - ☑ **MAI-06** Frais fixes, tarifs et taxes de l'énergie — *Dépend de : MAI-02 ☑* — 17/12/2026, module 1.2.0, noyau 1.43.0
 - ☑ **MAI-07** Crédit immobilier : échéancier CSV et indicateurs — *Dépend de : MAI-02 ☑* — 18/12/2026, module 1.3.0, noyau 1.44.0
 - ☑ **MAI-09** Compteurs, relevés et tableau de bord quotidien — *Dépend de : MAI-02 ☑* — 18/12/2026, module 1.4.0, noyau 1.45.0
+- ☑ **MAI-05** Sinistres et journal de la maison — *Dépend de : MAI-02 ☑* — 18/12/2026, module 1.5.0, noyau 1.46.0
