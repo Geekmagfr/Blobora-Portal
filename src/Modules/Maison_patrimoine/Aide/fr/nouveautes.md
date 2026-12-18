@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.5.0
+
+Sinistres de la maison : type, date et heure, pièces touchées, circonstances, photos du constat et de la remise en état, état du dossier jusqu'à sa clôture. Suivi d'assurance pour les gestionnaires : numéro de dossier, expertise, dépenses, indemnisations et reste à charge calculé. Journal de la maison : des entrées datées avec texte et photos, visibles de tous les membres.
+
 ## Version 1.4.0
 
 Compteurs et relevés : eau, électricité, gaz, production et injection solaires, en index ou en consommation du jour, saisis ou importés. Tableau de bord du jour, d'hier, du mois et de la même période l'an passé, avec l'autoconsommation ; un jour sans relevé n'est jamais compté comme zéro. Valeur en euros pour les gestionnaires.

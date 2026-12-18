@@ -1,0 +1,5 @@
+<div class="champs-groupe">
+    {% include 'composants/champ.html.twig' with {nom: 'date_entree', libelle: 'maison_patrimoine.journal_maison.champs.date_entree', type: 'date', valeur: valeurs.date_entree ?? '', erreur: erreurs.date_entree ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'titre', libelle: 'maison_patrimoine.journal_maison.champs.titre', valeur: valeurs.titre ?? '', erreur: erreurs.titre ?? null, attributs: {maxlength: 150}} only %}
+</div>
+{% include 'composants/champ.html.twig' with {nom: 'texte', libelle: 'maison_patrimoine.journal_maison.champs.texte', type: 'textarea', lignes: 6, valeur: valeurs.texte ?? '', erreur: erreurs.texte ?? null, attributs: {maxlength: 8000}} only %}

@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### MAI-05 — Maison & Patrimoine 1.5.0 : sinistres et journal de la maison (noyau 1.46.0)
+
+- **Sinistres** (`consulter`, déclaration avec `creer`, modification et photos avec `modifier`) : type (inondation, dégât des eaux, incendie, tempête ou arbre tombé, grêle, panne majeure, autre), date et heure, pièces touchées, circonstances, photos du **constat** et de la **remise en état**, état (Ouvert, Déclaré, Expertisé, Indemnisé, Clos), historique.
+- **Suivi d'assurance** (`finances` seulement) : numéro de dossier, expertise, dépenses de réparation et indemnisations, perçues ou annoncées ; **reste à charge** calculé (`Domain/BilanSinistre`). Rien n'en sort sans `finances`, ni sur la fiche, ni dans l'historique ; la corbeille d'un sinistre qui a des montants l'exige aussi.
+- **Journal de la maison** : entrées datées avec titre, texte et photos, visibles de tous les membres ; seul l'auteur modifie la sienne, l'auteur ou un gestionnaire la met à la corbeille.
+- Corbeilles `maison_patrimoine.sinistre` et `maison_patrimoine.journal_maison`, démonstration (deux sinistres, trois entrées), aide en ligne. Migration `maison_patrimoine/0006_sinistres_et_journal`. Aucune dépendance ajoutée.
+
 ### MAI-09 — Maison & Patrimoine 1.4.0 : compteurs, relevés et tableau de bord quotidien (noyau 1.45.0)
 
 - **Compteurs** (gérés avec `gerer`) : électricité, gaz, eau, production et injection solaires ; en **index** ou en **consommation du jour** ; option tarifaire pour l'électricité. Un compteur relevé garde son type et s'archive au lieu d'être supprimé.
