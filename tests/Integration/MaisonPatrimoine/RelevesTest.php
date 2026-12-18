@@ -134,7 +134,7 @@ final class RelevesTest extends StockInstalle
         $ok = $gestion->post($import, ['contenu' => base64_encode($bon)] + $colonnes, true, $import);
         self::assertSame(303, $ok->statut(), self::texte($ok->corps()));
         self::assertSame(3, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_releves'));
-        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'maison_patrimoine.compteur' AND type = 'releves_importes'"));
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'maison_patrimoine.compteur' AND type_evenement = 'releves_importes'"));
     }
 
     public function testUnChangementDeCompteurSuiviNeSeRetirePas(): void
