@@ -54,7 +54,10 @@ final class LiensTiersMaison implements LiensTiersInterface
         // Crédit non remboursé (ou sans échéancier) : même discrétion que pour les frais.
         $credits = $this->connexion->pdo()->prepare('SELECT COUNT(*) FROM maison_patrimoine_credits c WHERE c.tiers_id = :id AND c.supprime_le IS NULL AND (
             NOT EXISTS (SELECT 1 FROM maison_patrimoine_echeanciers e WHERE e.credit_id = c.id)
-            OR EXISTS (SELECT 1 FROM maison_patrimoine_echeanciers e JOIN maison_patrimoine_echeances l ON l.echeancier_id = e.id WHERE e.credit_id = c.id AND l.date_echeance > CURDATE()))');
+            OR EXISTS (SELECT 1 FROM maison_patrimoine_echeanciers e JOIN maison_patrimoine_echeances l ON l.echeancier_id = e.id WHERE e.credit_id = c.id AND l.date_echeance > CURDATE()
+                AND l.date_echeance >= e.date_effet
+                -- Une échéance remplacée par un échéancier plus récent de même nature ne compte plus (EcheancierCredit::enVigueur).
+                AND NOT EXISTS (SELECT 1 FROM maison_patrimoine_echeanciers r WHERE r.credit_id = c.id AND r.nature = e.nature AND r.date_effet > e.date_effet AND r.date_effet <= l.date_echeance)))');
         $credits->execute(['id' => $tiersId]);
 
         return (int) $credits->fetchColumn() > 0 ? [...$engagements, 'maison_patrimoine.tiers.credit_en_cours'] : $engagements;

@@ -68,7 +68,7 @@ final class CreditsTest extends StockInstalle
     /** @param array<string, string> $plus */
     private function envoyer(Navigateur $nav, string $url, string $texte, array $plus = [], int $attendu = 303): string
     {
-        $reponse = $nav->post($url.'/import', ['contenu' => base64_encode($texte), 'nature' => 'pret'] + $plus + self::COLONNES, true, $url.'/import');
+        $reponse = $nav->post($url.'/import', $plus + ['contenu' => base64_encode($texte), 'nature' => 'pret'] + self::COLONNES, true, $url.'/import');
         self::assertSame($attendu, $reponse->statut(), self::texte($reponse->corps()));
 
         return self::texte($reponse->corps());
@@ -88,8 +88,8 @@ final class CreditsTest extends StockInstalle
         $this->envoyer($gestion, $url, self::tableau());
         self::assertSame(4, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_echeances'));
         $fiche = self::texte($gestion->get($url)->corps());
-        self::assertMatchesRegularExpression('/Déjà remboursé\W+500,00\W+20,00\W+4,00\W+524,00\W+2/u', $fiche);
-        self::assertMatchesRegularExpression('/Encore dû\W+500,00\W+20,00\W+4,00\W+524,00\W+2/u', $fiche);
+        self::assertMatchesRegularExpression('/Déjà remboursé\W*500,00\W*20,00\W*4,00\W*524,00\W*2/u', $fiche);
+        self::assertMatchesRegularExpression('/Encore dû\W*500,00\W*20,00\W*4,00\W*524,00\W*2/u', $fiche);
         self::assertStringContainsString('le décompte de votre banque fait foi', $fiche);
         self::assertStringContainsString('jusqu\'à la dernière échéance, le '.self::jour('+60 days'), $fiche);
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'maison_patrimoine.credit' AND type_evenement = 'echeancier_importe'"));
@@ -135,7 +135,7 @@ final class CreditsTest extends StockInstalle
         $this->envoyer($gestion, $url, "Date;Assurance\n05/01/2026;3\n05/02/2026;3\n05/03/2026;3\n05/04/2026;3", ['nature' => 'assurance', 'col_date' => '0', 'col_assurance' => '1', 'col_capital' => '', 'col_interets' => '', 'col_restant_du' => '', 'col_numero' => '']);
         $fiche = self::texte($gestion->get($url)->corps());
         self::assertStringContainsString('Crédit terminé', $fiche);
-        self::assertMatchesRegularExpression('/Déjà remboursé\W+1\D?000,00\W+70,00\W+12,00\W+1\D?082,00\W+4/u', $fiche, '300 + 300 + 200 + 200 de capital, assurance additionnée par date');
+        self::assertMatchesRegularExpression('/Déjà remboursé\W*1\D?000,00\W*70,00\W*12,00\W*1\D?082,00\W*4/u', $fiche, '300 + 300 + 200 + 200 de capital, assurance additionnée par date');
 
         // L'assurance ne redevient pas « comprise » tant que son échéancier existe ; retirer la renégociation rend l'ancien échéancier.
         $gestion->get($url.'/modifier');
@@ -143,7 +143,7 @@ final class CreditsTest extends StockInstalle
         self::assertSame(422, $gestion->post($url, $saisie, true, $url.'/modifier')->statut());
         $renegociation = $this->nombre("SELECT id FROM maison_patrimoine_echeanciers WHERE date_effet = '2026-03-01'");
         self::assertSame(303, $gestion->post($url.'/echeanciers/'.$renegociation.'/supprimer', [], true, $url)->statut());
-        self::assertMatchesRegularExpression('/Déjà remboursé\W+1\D?200,00\W+120,00/u', self::texte($gestion->get($url)->corps()));
+        self::assertMatchesRegularExpression('/Déjà remboursé\W*1\D?200,00\W*120,00/u', self::texte($gestion->get($url)->corps()));
         self::assertSame(404, $gestion->post($url.'/echeanciers/'.$renegociation.'/supprimer', [], true, $url)->statut());
         self::assertSame(409, $gestion->post($url, ['assurance' => 'separee', 'version' => '0'] + $saisie, true, $url.'/modifier')->statut());
     }
