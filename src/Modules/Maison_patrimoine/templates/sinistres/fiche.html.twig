@@ -66,7 +66,7 @@
             {% include 'composants/champ.html.twig' with {nom: 'montant', libelle: 'maison_patrimoine.sinistres.montant.montant', valeur: valeurs.montant ?? '', erreur: erreurs.montant ?? null, attributs: {inputmode: 'decimal', autocomplete: 'off'}} only %}
             {% include 'composants/champ.html.twig' with {nom: 'date_montant', libelle: 'maison_patrimoine.sinistres.montant.date_montant', type: 'date', valeur: valeurs.date_montant ?? '', erreur: erreurs.date_montant ?? null} only %}
         </div>
-        <p class="champ"><label><input type="checkbox" name="percue" value="1" checked> {{ t('maison_patrimoine.sinistres.montant.percue') }}</label></p>
+        <p class="champ"><label><input type="checkbox" name="percue" value="1"{% if valeurs.libelle is not defined or valeurs.percue is defined %} checked{% endif %}> {{ t('maison_patrimoine.sinistres.montant.percue') }}</label></p>
         <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.sinistres.montant.ajouter') }}</button></p>
     </form>
     <form method="post" action="{{ url }}/assurance" class="carte">
@@ -74,10 +74,10 @@
         <input type="hidden" name="version" value="{{ x.version }}">
         <h3>{{ t('maison_patrimoine.sinistres.assurance.dossier') }}</h3>
         <div class="champs-groupe">
-            {% include 'composants/champ.html.twig' with {nom: 'numero_dossier', libelle: 'maison_patrimoine.sinistres.assurance.numero_dossier', requis: false, valeur: valeurs.numero_dossier ?? x.numero_dossier ?? '', erreur: erreurs.numero_dossier ?? null, attributs: {maxlength: 60, autocomplete: 'off'}} only %}
-            {% include 'composants/champ.html.twig' with {nom: 'expertise_le', libelle: 'maison_patrimoine.sinistres.assurance.expertise_le', type: 'date', requis: false, valeur: valeurs.expertise_le ?? x.expertise_le ?? '', erreur: erreurs.expertise_le ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'numero_dossier', libelle: 'maison_patrimoine.sinistres.assurance.numero_dossier', requis: false, valeur: valeurs.numero_dossier ?? dossier.numero_dossier ?? '', erreur: erreurs.numero_dossier ?? null, attributs: {maxlength: 60, autocomplete: 'off'}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'expertise_le', libelle: 'maison_patrimoine.sinistres.assurance.expertise_le', type: 'date', requis: false, valeur: valeurs.expertise_le ?? dossier.expertise_le ?? '', erreur: erreurs.expertise_le ?? null} only %}
         </div>
-        {% include 'composants/champ.html.twig' with {nom: 'expertise', libelle: 'maison_patrimoine.sinistres.assurance.expertise', type: 'textarea', requis: false, lignes: 4, valeur: valeurs.expertise ?? x.expertise ?? '', erreur: erreurs.expertise ?? null, attributs: {maxlength: 4000}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'expertise', libelle: 'maison_patrimoine.sinistres.assurance.expertise', type: 'textarea', requis: false, lignes: 4, valeur: valeurs.expertise ?? dossier.expertise ?? '', erreur: erreurs.expertise ?? null, attributs: {maxlength: 4000}} only %}
         <p class="actions"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✓</span> {{ t('maison_patrimoine.sinistres.assurance.enregistrer') }}</button></p>
     </form>
 </section>

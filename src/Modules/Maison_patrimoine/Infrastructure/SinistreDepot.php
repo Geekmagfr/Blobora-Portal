@@ -9,10 +9,14 @@ use Blobora\Modules\Maison_patrimoine\Domain\Montant;
 
 /**
  * Tables `maison_patrimoine_sinistres`, `_sinistres_pieces` et `_sinistres_montants`
- * (SPECIFICATION §7). Les colonnes du suivi d'assurance ne sont écrites que par `assurance()`.
+ * (SPECIFICATION §7). Les colonnes du suivi d'assurance ne sont jamais dans la fiche lue par
+ * `parCode()`, `parId()` ou `tous()` : elles s'écrivent par `assurance()` et se lisent par
+ * `assuranceDe()`, appelée seulement avec `finances` (comme le budget d'un chantier).
  */
 final class SinistreDepot
 {
+    private const COLONNES = 'id, code, type, survenu_le, circonstances, etat, cree_par, supprime_le, version, is_demo, cree_le, modifie_le';
+
     public function __construct(private readonly Connexion $connexion)
     {
     }
@@ -44,6 +48,17 @@ final class SinistreDepot
         $requete->execute(['id' => $id, 'version' => $version] + $d);
 
         return 1 === $requete->rowCount();
+    }
+
+    /** @return array{numero_dossier: ?string, expertise_le: ?string, expertise: ?string} suivi d'assurance, `finances` seulement */
+    public function assuranceDe(int $id): array
+    {
+        $requete = $this->connexion->pdo()->prepare('SELECT numero_dossier, expertise_le, expertise FROM maison_patrimoine_sinistres WHERE id = :id');
+        $requete->execute(['id' => $id]);
+        $l = $requete->fetch(\PDO::FETCH_ASSOC) ?: [];
+        $texte = static fn (mixed $v): ?string => null === $v ? null : (string) $v;
+
+        return ['numero_dossier' => $texte($l['numero_dossier'] ?? null), 'expertise_le' => $texte($l['expertise_le'] ?? null), 'expertise' => $texte($l['expertise'] ?? null)];
     }
 
     public function definirCorbeille(int $id, bool $corbeille): void
@@ -146,7 +161,7 @@ final class SinistreDepot
      */
     private function lire(string $where, array $parametres): array
     {
-        $requete = $this->connexion->pdo()->prepare('SELECT * FROM maison_patrimoine_sinistres'.$where);
+        $requete = $this->connexion->pdo()->prepare('SELECT '.self::COLONNES.' FROM maison_patrimoine_sinistres'.$where);
         $requete->execute($parametres);
 
         return array_values($requete->fetchAll(\PDO::FETCH_ASSOC));

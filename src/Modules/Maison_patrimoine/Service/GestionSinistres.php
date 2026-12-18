@@ -122,11 +122,12 @@ final class GestionSinistres
         }
         $id = (int) $x['id'];
         $this->connexion->transaction(function () use ($x, $d, $s, $id, $auteur): void {
+            $avant = $this->sinistres->assuranceDe($id);
             if (!$this->sinistres->assurance($id, $s->version(), $d)) {
                 throw new ConflitDeVersion();
             }
             $this->journal->ecrireModifications($auteur, self::TYPE_FINANCE, $id, (string) $x['code'], [
-                'numero_dossier' => [$x['numero_dossier'], $d['numero_dossier']], 'expertise_le' => [$x['expertise_le'], $d['expertise_le']], 'expertise' => [$x['expertise'], $d['expertise']],
+                'numero_dossier' => [$avant['numero_dossier'], $d['numero_dossier']], 'expertise_le' => [$avant['expertise_le'], $d['expertise_le']], 'expertise' => [$avant['expertise'], $d['expertise']],
             ]);
         });
 
@@ -194,13 +195,13 @@ final class GestionSinistres
     /**
      * @param array<string, mixed> $x
      *
-     * @return array{montants: list<array<string, mixed>>, bilan: array{depenses: int, percues: int, attendues: int, reste: int}}
+     * @return array{dossier: array{numero_dossier: ?string, expertise_le: ?string, expertise: ?string}, montants: list<array<string, mixed>>, bilan: array{depenses: int, percues: int, attendues: int, reste: int}}
      */
     public function suiviAssurance(array $x): array
     {
         $montants = $this->sinistres->montants((int) $x['id']);
 
-        return ['montants' => $montants, 'bilan' => BilanSinistre::calculer($montants)];
+        return ['dossier' => $this->sinistres->assuranceDe((int) $x['id']), 'montants' => $montants, 'bilan' => BilanSinistre::calculer($montants)];
     }
 
     /**

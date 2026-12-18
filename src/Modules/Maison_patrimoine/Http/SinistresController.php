@@ -204,7 +204,8 @@ final class SinistresController extends ControleurMaison
         $suivi = $finances ? $this->gestion->suiviAssurance($x) : null;
 
         return $this->vues->reponse('@maison_patrimoine/sinistres/fiche.html.twig', [
-            'x' => $finances ? $x : array_diff_key($x, array_flip(['numero_dossier', 'expertise_le', 'expertise'])),
+            'x' => $x,
+            'dossier' => $suivi['dossier'] ?? null,
             'pieces' => $this->sinistres->pieces((int) $x['id']),
             'photos' => $this->gestion->photos($x),
             'finances' => $finances,
