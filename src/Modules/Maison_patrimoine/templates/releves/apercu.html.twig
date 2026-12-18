@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.releves.import.apercu') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/releves/compteurs/' ~ c.code %}
+<p><a href="{{ url }}/import">← {{ t('maison_patrimoine.releves.importer') }}</a></p>
+<h1>{{ t('maison_patrimoine.releves.import.apercu') }} — {{ c.nom }}</h1>
+<p class="note">{{ t('maison_patrimoine.releves.import.tout_ou_rien') }}</p>
+
+{% if erreurs is not empty or doublons is not empty %}
+<div class="alerte alerte--erreur" role="alert">
+    <p>{{ t('maison_patrimoine.credits.import.a_corriger') }}</p>
+    <ul>
+        {% for e in erreurs %}<li>{% if e.ligne > 0 %}{{ t('maison_patrimoine.credits.import.ligne', {ligne: e.ligne}) }} : {% endif %}{{ t('maison_patrimoine.releves.import.erreurs.' ~ e.cle, {date: e.date ? e.date|date('d/m/Y') : ''}) }}</li>{% endfor %}
+        {% for d in doublons %}<li>{{ t('maison_patrimoine.credits.import.ligne', {ligne: d.ligne}) }} : {{ t('maison_patrimoine.releves.import.doublon', {date: d.date|date('d/m/Y')}) }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url }}/import" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="contenu" value="{{ contenu }}">
+    <input type="hidden" name="colonnes_choisies" value="1">
+    <fieldset>
+        <legend>{{ t('maison_patrimoine.credits.import.colonnes') }}</legend>
+        <p class="champ"><label><input type="checkbox" name="entete" value="1"{% if entete %} checked{% endif %}> {{ t('maison_patrimoine.credits.import.entete') }}</label></p>
+        {% set options = [{valeur: '', libelle: 'maison_patrimoine.credits.import.aucune'}] %}
+        {% for n in 0..(nombre_colonnes - 1) %}{% set options = options|merge([{valeur: n ~ '', libelle: t('maison_patrimoine.credits.import.colonne', {numero: n + 1, titre: titres[n] ?? ''})}]) %}{% endfor %}
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'col_date', libelle: 'maison_patrimoine.releves.champs.date_releve', type: 'select', requis: false, options: options, valeur: (colonnes.date ?? '') ~ ''} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'col_valeur', libelle: 'maison_patrimoine.releves.champs.valeur', type: 'select', requis: false, options: options, valeur: (colonnes.valeur ?? '') ~ ''} only %}
+        </div>
+    </fieldset>
+    {% if nombre > 0 %}
+    <section aria-labelledby="titre-apercu">
+        <h2 id="titre-apercu">{{ t('maison_patrimoine.releves.import.resume', {nombre: nombre}) }}</h2>
+        <div class="tableau-defilant" tabindex="0" role="region" aria-labelledby="titre-apercu"><table class="tableau">
+            <thead><tr><th scope="col">{{ t('maison_patrimoine.releves.champs.date_releve') }}</th><th scope="col">{{ t('maison_patrimoine.releves.champs.valeur') }}</th></tr></thead>
+            <tbody>{% for r in apercu %}<tr><th scope="row">{{ r.date|date('d/m/Y') }}</th><td class="mp-montant">{{ r.valeur }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </section>
+    {% endif %}
+    <p class="actions">
+        <button type="submit" class="bouton bouton--secondaire" formaction="{{ url }}/import/apercu"><span aria-hidden="true">↻</span> {{ t('maison_patrimoine.credits.import.actualiser') }}</button>
+        <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('maison_patrimoine.releves.import.enregistrer') }}</button>
+    </p>
+</form>
+{% endblock %}

@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### MAI-09 — Maison & Patrimoine 1.4.0 : compteurs, relevés et tableau de bord quotidien (noyau 1.45.0)
+
+- **Compteurs** (gérés avec `gerer`) : électricité, gaz, eau, production et injection solaires ; en **index** ou en **consommation du jour** ; option tarifaire pour l'électricité. Un compteur relevé garde son type et s'archive au lieu d'être supprimé.
+- **Relevés** (`creer`) : un par jour, tous conservés ; un index ne recule pas, sauf **changement de compteur**. **Import CSV** ou tableau collé, avec aperçu, doublons signalés, **tout ou rien**. Retrait d'un relevé avec `modifier`, journalisé.
+- **Tableau de bord** : aujourd'hui, hier, mois en cours, même période l'an passé, par mesure, avec l'**autoconsommation** (production − injection). Écart entre deux index réparti également sur les jours ; un jour sans relevé est « Pas de relevé », jamais zéro.
+- **Volumes** visibles de tous ; **valeur en euros** avec `finances` seulement, au tarif en vigueur chaque jour.
+- Aide en ligne ; pas de données de démonstration pour les compteurs (décision d'Eric). Migration `maison_patrimoine/0005_compteurs_et_releves`. Aucune dépendance ajoutée.
+
 ### MAI-07 — Maison & Patrimoine 1.3.0 : crédit immobilier (noyau 1.44.0)
 
 - **Crédits** : libellé, établissement prêteur, capital emprunté, date de début, assurance comprise ou séparée ; plusieurs crédits possibles (prêt principal, prêt à taux zéro).

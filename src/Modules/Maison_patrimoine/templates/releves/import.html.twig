@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.releves.importer') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set url = '/maison-patrimoine/releves/compteurs/' ~ c.code %}
+<p><a href="{{ url }}">← {{ c.nom }}</a></p>
+<h1>{{ t('maison_patrimoine.releves.importer') }} — {{ c.nom }}</h1>
+<p class="note">{{ t('maison_patrimoine.releves.import.intro') }}</p>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+<form method="post" action="{{ url }}/import/apercu" class="carte" enctype="multipart/form-data">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% include 'composants/champ.html.twig' with {nom: 'fichier', libelle: 'maison_patrimoine.credits.import.fichier', aide: 'maison_patrimoine.credits.import.aide_fichier', type: 'file', requis: false, erreur: erreurs.fichier ?? null, attributs: {accept: '.csv,.txt,text/csv,text/plain'}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'texte', libelle: 'maison_patrimoine.credits.import.texte', aide: 'maison_patrimoine.credits.import.aide_texte', type: 'textarea', requis: false, lignes: 8, valeur: ''} only %}
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">👁</span> {{ t('maison_patrimoine.credits.import.voir_apercu') }}</button></p>
+</form>
+{% endblock %}

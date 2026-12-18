@@ -28,6 +28,7 @@ use Blobora\Modules\Maison_patrimoine\Http\InterventionsEquipementController;
 use Blobora\Modules\Maison_patrimoine\Http\JalonsController;
 use Blobora\Modules\Maison_patrimoine\Http\PhotosController;
 use Blobora\Modules\Maison_patrimoine\Http\ReglagesController;
+use Blobora\Modules\Maison_patrimoine\Http\RelevesController;
 use Blobora\Modules\Maison_patrimoine\Http\TarifsController;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
 use Blobora\Modules\Maison_patrimoine\Service\CorbeilleChantiers;
@@ -70,7 +71,8 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'maison_patrimoine.navigation.equipements', 'route' => 'maison_patrimoine.equipements', 'permission' => Permissions::CONSULTER, 'ordre' => 53],
             ['libelle' => 'maison_patrimoine.navigation.frais', 'route' => 'maison_patrimoine.frais', 'permission' => Permissions::FINANCES, 'ordre' => 54],
             ['libelle' => 'maison_patrimoine.navigation.credits', 'route' => 'maison_patrimoine.credits', 'permission' => Permissions::FINANCES, 'ordre' => 55],
-            ['libelle' => 'maison_patrimoine.navigation.reglages_espace', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 55],
+            ['libelle' => 'maison_patrimoine.navigation.releves', 'route' => 'maison_patrimoine.releves', 'permission' => Permissions::CONSULTER, 'ordre' => 56],
+            ['libelle' => 'maison_patrimoine.navigation.reglages_espace', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 57],
             ['libelle' => 'maison_patrimoine.navigation.reglages', 'route' => 'maison_patrimoine.reglages', 'permission' => Permissions::GERER, 'ordre' => 28,
                 'section' => 'administration', 'resume' => 'maison_patrimoine.navigation.reglages_resume', 'prefixe' => '/admin/maison-patrimoine'],
         ];
@@ -248,6 +250,20 @@ final class Module extends ModuleAbstrait
         $routes->post($credit.'/import', [CreditsController::class, 'enregistrerImport'], ['nom' => 'maison_patrimoine.credits.import.enregistrer'] + $finances);
         $routes->post($credit.'/echeanciers/{id:\d+}/supprimer', [CreditsController::class, 'supprimerEcheancier'], ['nom' => 'maison_patrimoine.credits.echeanciers.supprimer'] + $finances);
         $routes->post($credit.'/corbeille', [CreditsController::class, 'corbeille'], ['nom' => 'maison_patrimoine.credits.corbeille'] + $finances);
+
+        $compteur = $base.'/releves/compteurs/{code:'.CodePublic::MOTIF.'}';
+        $routes->get($base.'/releves', [RelevesController::class, 'tableau'], ['nom' => 'maison_patrimoine.releves'] + $voir);
+        $routes->post($base.'/releves', [RelevesController::class, 'saisir'], ['nom' => 'maison_patrimoine.releves.saisir'] + $creer);
+        $routes->get($base.'/releves/compteurs/nouveau', [RelevesController::class, 'nouveauCompteur'], ['nom' => 'maison_patrimoine.releves.compteurs.nouveau'] + $gerer);
+        $routes->post($base.'/releves/compteurs', [RelevesController::class, 'creerCompteur'], ['nom' => 'maison_patrimoine.releves.compteurs.creer'] + $gerer);
+        $routes->get($compteur, [RelevesController::class, 'compteur'], ['nom' => 'maison_patrimoine.releves.compteurs.fiche'] + $voir);
+        $routes->get($compteur.'/modifier', [RelevesController::class, 'editionCompteur'], ['nom' => 'maison_patrimoine.releves.compteurs.edition'] + $gerer);
+        $routes->post($compteur, [RelevesController::class, 'enregistrerCompteur'], ['nom' => 'maison_patrimoine.releves.compteurs.enregistrer'] + $gerer);
+        $routes->post($compteur.'/supprimer', [RelevesController::class, 'supprimerCompteur'], ['nom' => 'maison_patrimoine.releves.compteurs.supprimer'] + $gerer);
+        $routes->get($compteur.'/import', [RelevesController::class, 'importer'], ['nom' => 'maison_patrimoine.releves.import'] + $creer);
+        $routes->post($compteur.'/import/apercu', [RelevesController::class, 'apercu'], ['nom' => 'maison_patrimoine.releves.import.apercu'] + $creer);
+        $routes->post($compteur.'/import', [RelevesController::class, 'enregistrerImport'], ['nom' => 'maison_patrimoine.releves.import.enregistrer'] + $creer);
+        $routes->post($compteur.'/releves/{id:\d+}/supprimer', [RelevesController::class, 'supprimerReleve'], ['nom' => 'maison_patrimoine.releves.supprimer'] + $modifier);
 
         $routes->get('/admin/maison-patrimoine', [ReglagesController::class, 'page'], ['nom' => 'maison_patrimoine.reglages'] + $gerer);
         $routes->post('/admin/maison-patrimoine/pieces', [ReglagesController::class, 'creer'], ['nom' => 'maison_patrimoine.pieces.creer'] + $gerer);
