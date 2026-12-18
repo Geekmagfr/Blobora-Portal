@@ -608,6 +608,7 @@ return [
             'index_superieur' => 'Cet index est supérieur au relevé suivant.',
             'unite' => 'Cette unité ne convient pas à cette mesure.',
             'fige' => 'Ce compteur a des relevés : sa mesure, son unité et son type de relevé ne changent plus.',
+            'changement_suivi' => 'Ce relevé marque un changement de compteur et des relevés du nouveau compteur le suivent : retirez d\'abord ces relevés.',
             'compteur_utilise' => 'Ce compteur a des relevés : décochez « en service » pour l\'archiver.',
         ],
     ],

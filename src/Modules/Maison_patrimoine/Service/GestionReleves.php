@@ -173,6 +173,18 @@ final class GestionReleves
             if (null === $r || $r['compteur_id'] !== (int) $c['id']) {
                 throw new OperationRefusee('maison_patrimoine.erreurs.introuvable');
             }
+            // Un changement de compteur sépare deux suites d'index : le retirer alors qu'un relevé
+            // du nouveau compteur le suit joindrait les deux suites et fausserait les consommations.
+            if ($r['releve']->changement) {
+                foreach ($this->compteurs->releves((int) $c['id'], $r['releve']->date) as $suivant) {
+                    if ($suivant['releve']->date > $r['releve']->date) {
+                        if (!$suivant['releve']->changement) {
+                            throw new OperationRefusee('maison_patrimoine.releves.erreurs.changement_suivi');
+                        }
+                        break;
+                    }
+                }
+            }
             $this->compteurs->supprimerReleve($releveId);
             $this->journal->ecrire($auteur, GestionCompteurs::TYPE, 'releve_supprime', ['entite_id' => (int) $c['id'], 'entite_code' => (string) $c['code'],
                 'ancienne' => Quantite::versBase($r['releve']->valeur), 'commentaire' => $r['releve']->date]);

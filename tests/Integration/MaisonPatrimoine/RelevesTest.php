@@ -137,6 +137,25 @@ final class RelevesTest extends StockInstalle
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'maison_patrimoine.compteur' AND type = 'releves_importes'"));
     }
 
+    public function testUnChangementDeCompteurSuiviNeSeRetirePas(): void
+    {
+        $gestion = $this->connecte('gestion', '192.0.2.18', self::URL);
+        $code = $this->compteur($gestion, ['nom' => 'Linky']);
+        $this->releve($gestion, $code, self::jour('-3 days'), '1000');
+        $this->releve($gestion, $code, self::jour('-2 days'), '0', 303, ['changement' => '1']);
+        $this->releve($gestion, $code, self::jour('-1 day'), '10');
+        $fiche = self::URL.'/compteurs/'.$code;
+        $id = (int) $this->ligne('SELECT id FROM maison_patrimoine_releves WHERE changement = 1')['id'];
+        $gestion->get($fiche);
+        self::assertSame(303, $gestion->post($fiche.'/releves/'.$id.'/supprimer', [], true, $fiche)->statut());
+        self::assertSame(3, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_releves'), 'les deux suites d\'index ne sont pas jointes');
+        self::assertStringContainsString('retirez d\'abord ces relevés', self::texte($gestion->get($fiche)->corps()));
+        $dernier = (int) $this->ligne('SELECT id FROM maison_patrimoine_releves ORDER BY date_releve DESC LIMIT 1')['id'];
+        self::assertSame(303, $gestion->post($fiche.'/releves/'.$dernier.'/supprimer', [], true, $fiche)->statut());
+        self::assertSame(303, $gestion->post($fiche.'/releves/'.$id.'/supprimer', [], true, $fiche)->statut());
+        self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_releves'));
+    }
+
     public function testDroits(): void
     {
         $gestion = $this->connecte('gestion', '192.0.2.15', self::URL);

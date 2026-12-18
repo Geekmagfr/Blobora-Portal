@@ -23,7 +23,7 @@ Une fois qu'un compteur a des relevés, sa mesure, son unité et son type de rel
 
 Choisissez le compteur, la date et la valeur, puis **Enregistrer le relevé**. Un seul relevé par jour et par compteur ; tous les relevés sont conservés.
 
-Un index ne peut pas être inférieur au relevé précédent. Si le compteur a été remplacé, cochez **Changement de compteur** : le nouvel index repart de sa propre valeur, et la consommation entre l'ancien et le nouveau compteur reste inconnue.
+Un index ne peut pas être inférieur au relevé précédent. Si le compteur a été remplacé, cochez **Changement de compteur** : le nouvel index repart de sa propre valeur, et la consommation entre l'ancien et le nouveau compteur reste inconnue. Un relevé marqué « Changement de compteur » ne peut pas être retiré tant que des relevés du nouveau compteur le suivent : retirez d'abord ceux-ci.
 
 ## Importer des relevés
 

@@ -102,7 +102,15 @@ final class RelevesController extends ControleurMaison
     public function supprimerReleve(Request $requete, string $code, string $id): Response
     {
         $c = $this->trouver($code);
-        self::surFiche(fn () => $this->gestion->supprimer($c, (int) $id, $this->utilisateur($requete)));
+        try {
+            $this->gestion->supprimer($c, (int) $id, $this->utilisateur($requete));
+        } catch (OperationRefusee $e) {
+            if ('maison_patrimoine.erreurs.introuvable' === $e->cleMessage) {
+                throw HttpException::introuvable();
+            }
+
+            return $this->rediriger($requete, self::URL.'/compteurs/'.$code.'#releves', $e->cleMessage, 'erreur');
+        }
 
         return $this->rediriger($requete, self::URL.'/compteurs/'.$code.'#releves', 'maison_patrimoine.releves.messages.supprime');
     }
