@@ -347,8 +347,8 @@ La case dit si l'idée est faite ou non ; le logo indique son avancement. La mat
 
 ### ID-49 — Module « Vie scolaire » (ex-« Scolarité »)
 
-- ☐ 🚧 **ID-49** — [Fiche détaillée](docs/idees/ID-49-scolarite.md) — suivre la scolarité des enfants, de la Petite Section à la Terminale : planning, photos de classe, bulletins et sorties. → SCO-01 en revue, [`modules/sco/`](modules/sco/ROADMAP.md)
-- **Origine :** Eric, 12/12/2026. **Nature :** `MODULE` (« Vie scolaire », `sco`, préfixe `SCO`). **Maturité :** `CONVERTED` — qualifiée et convertie le 20/12/2026 en tâche SCO-01 (spécification en revue), après arbitrage d'Eric ([§9 de la fiche](docs/idees/ID-49-scolarite.md#9-arbitrages-deric-20122026)). **Priorité :** réalisation lancée par Eric.
+- ☐ 🚧 **ID-49** — [Fiche détaillée](docs/idees/ID-49-scolarite.md) — suivre la scolarité des enfants, de la Petite Section à la Terminale : planning, photos de classe, bulletins et sorties. → SCO-01 livrée (spécification), SCO-02 planifiée, [`modules/sco/`](modules/sco/ROADMAP.md)
+- **Origine :** Eric, 12/12/2026. **Nature :** `MODULE` (« Vie scolaire », `sco`, préfixe `SCO`). **Maturité :** `CONVERTED` — qualifiée et convertie le 20/12/2026 en tâche SCO-01 (spécification validée), après arbitrage d'Eric ([§9 de la fiche](docs/idees/ID-49-scolarite.md#9-arbitrages-deric-20122026)). **Priorité :** réalisation lancée par Eric.
 
 ## Idées hors jalon — Automotive et Auto Cloud (`0/2`)
 

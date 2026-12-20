@@ -1,6 +1,6 @@
 # Roadmap — Module Vie scolaire (`SCO`)
 
-**Progression :** 0/9 · **Statut :** spécification en revue (SCO-01) · **Version :** —  
+**Progression :** 1/9 · **Statut :** spécification validée (SCO-01), code à venir (SCO-02) · **Version :** —  
 **Code :** `src/Modules/Sco/` (à créer) · **Branches :** `sco-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-49** ([`docs/idees/ID-49-scolarite.md`](../../docs/idees/ID-49-scolarite.md)), qualifiée et convertie le 20/12/2026.
 
@@ -12,11 +12,11 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-- ◐ **SCO-01** Spécification du module Vie scolaire — `SPECIFICATION.md`, à valider par Eric ; crée CORE-68 et l'ADR 0061 (proposée)
+(aucune)
 
 ## Planifiées
 
-- ☐ **SCO-02** Version 1.0.0 : années, inscriptions, emploi du temps, devoirs, fournitures, signalements, rappel la veille — *Dépend de : SCO-01*
+- ☐ **SCO-02** Version 1.0.0 : années, inscriptions, emploi du temps, devoirs, fournitures, signalements, rappel la veille — *Dépend de : SCO-01 ☑*
 
 ## À placer
 
@@ -38,4 +38,4 @@ Découpage détaillé : `SPECIFICATION.md §15`.
 
 Critères : `ACCEPTANCE_TESTS.md`.
 
-(aucune)
+- ☑ **SCO-01** Spécification du module Vie scolaire — `SPECIFICATION.md`, validée par Eric le 20/12/2026 (PR #213) ; crée CORE-68 et l'ADR 0061

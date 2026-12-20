@@ -12,7 +12,7 @@ Rôle : suivi de la scolarité des enfants de la famille — années, classes, e
 - Corbeille, démonstration, `LiensTiersInterface`, `LiensEnfants` (`liensEnfants()`), listes de valeurs (niveaux, matières, fournitures, types de signalement), champs personnalisés sur l'inscription.
 
 ## Consomme du noyau
-Policy et rôles, JournalWriter, TiersDepot, ListeDepot, ChampsPersonnalises, `Courriels` (boîte d'envoi), planificateur, corbeille, démonstration, aide, **référentiel commun des enfants** (`EnfantsInterface`, fourni par Famille ; aucune dépendance déclarée : sans Famille, l'espace invite à l'activer). À venir : **hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061 proposée), documents PDF (CORE-65), coffre documentaire chiffré (CORE-67), photos (`PhotoService`).
+Policy et rôles, JournalWriter, TiersDepot, ListeDepot, ChampsPersonnalises, `Courriels` (boîte d'envoi), planificateur, corbeille, démonstration, aide, **référentiel commun des enfants** (`EnfantsInterface`, fourni par Famille ; aucune dépendance déclarée : sans Famille, l'espace invite à l'activer). À venir : **hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061), documents PDF (CORE-65), coffre documentaire chiffré (CORE-67), photos (`PhotoService`).
 
 ## Règles propres — arbitrées (Eric, 20/12/2026)
 - Accès des Lecteurs réglable **par enfant** : liens, documents et notes privées fermés par défaut.

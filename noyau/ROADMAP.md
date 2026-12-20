@@ -54,7 +54,7 @@ Aucune tâche du noyau planifiée.
   Décision d'Eric du 11/12/2026 (spécification JOU-01) : le service de fichiers n'accepte que des images ; ajouter les documents PDF (type vérifié par le contenu, taille limitée, nom aléatoire, stockage hors racine, toujours servis à un compte connecté en téléchargement avec `nosniff`, jamais publics), sans ré-encodage possible : risques et parade décrits dans une ADR. Utilisé pour les notices du Coffre à jouets. Distinct de CORE-47 (génération de PDF). Critère : ADR validée, PDF piégé refusé ou neutralisé, tests de droits.
 - — **CORE-67** Coffre documentaire chiffré — *Dépend de : CORE-65* · touche aussi MAI, SCO · ADR 0060
   Décision d'Eric du 17/12/2026 (spécification MAI-01) : service du noyau qui chiffre, range, sert et journalise des documents sensibles ; le module propriétaire décide des accès. Réutilisable par ID-11. Critère : fichier illisible hors du portail, altération détectée, accès refusé par défaut et journalisé, sauvegarde et restauration avec `app.cle` testées.
-- — **CORE-68** Contrat d'hébergement de l'enfant (`HebergementEnfantsInterface`) — touche aussi SCO · ADR 0061 (proposée)
+- — **CORE-68** Contrat d'hébergement de l'enfant (`HebergementEnfantsInterface`) — touche aussi SCO · ADR 0061
   Décision d'Eric du 20/12/2026 (spécification SCO-01) : la garde alternée est optionnelle et passe par un contrat du noyau ; implémentation neutre qui ne renvoie rien, remplacée par un futur module de garde alternée. Même visibilité que `EnfantsInterface`. Critère : sans fournisseur, `disponible()` faux et aucun module ne change de comportement ; enfant non visible → liste vide ; tests du contrat.
 
 ## Abandonnées

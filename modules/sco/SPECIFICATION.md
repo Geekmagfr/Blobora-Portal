@@ -1,6 +1,6 @@
 # Module Vie scolaire — « Blobora: Vie scolaire »
 
-**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification en revue (SCO-01), à valider par Eric avant toute implémentation
+**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01)
 
 Module de **suivi de la scolarité des enfants de la famille**, de la Petite Section à la Terminale : années, niveaux et classes ; emploi du temps, devoirs et fournitures ; professeurs absents et cours déplacés ; rappels la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Il est livré par étapes ; la version 1.0.0 couvre le **socle scolaire et le planning de la semaine**.
 
@@ -19,7 +19,7 @@ Cette spécification décrit le comportement. Le schéma des données sera écri
 | Nom et identité | Module **« Vie scolaire »**, identifiant technique **`sco`**, tâches **`SCO`** |
 | Accès des comptes Lecteur (enfants) | **Réglable par enfant** (§3.3) |
 | Module « Carte » | **Optionnel**. Ce module n'existe pas : le module affiche l'**adresse en texte et un lien externe** vers un site de cartes. Une carte intégrée viendra avec ID-36 |
-| Garde alternée | **Optionnelle**, par un **contrat du noyau** (CORE-68, ADR 0061 proposée) dont l'implémentation neutre n'affiche rien ; un futur module de garde alternée la remplacera, sans dépendance entre modules |
+| Garde alternée | **Optionnelle**, par un **contrat du noyau** (CORE-68, ADR 0061) dont l'implémentation neutre n'affiche rien ; un futur module de garde alternée la remplacera, sans dépendance entre modules |
 | Rappels | **Oui**, la veille, à une **heure réglable** (18h00 par défaut) |
 | Camarades sur les photos de classe | **Nom complet par défaut**, avec une option de masquage partiel (prénom et initiale du nom) |
 | Identifiants scolaires (ENT, Pronote…) | **KeePass, version simple** : le portail ne stocke ni ne lit **aucun mot de passe**. Le module range les liens et, pour chacun, un **renvoi** vers l'entrée du fichier KeePass de la famille. Le fichier `.kdbx` peut être déposé dans le **coffre documentaire du noyau** (CORE-67). Le « Vault CORE » de la fiche n'est pas créé |
@@ -50,7 +50,7 @@ Le module ne réécrit aucune fonction du noyau.
 | Niveaux scolaires, matières, fournitures types, types de signalement, types de document | **Listes de valeurs** du noyau |
 | Champs propres à une famille | **Champs personnalisés** du noyau sur l'inscription annuelle |
 | Courriels de rappel | **Boîte d'envoi** du noyau (`Courriels`, ADR 0042) et **planificateur** |
-| Hébergement de l'enfant chez l'un ou l'autre parent | **Contrat du noyau** `HebergementEnfantsInterface` (**CORE-68**, ADR 0061 proposée), implémentation neutre par défaut |
+| Hébergement de l'enfant chez l'un ou l'autre parent | **Contrat du noyau** `HebergementEnfantsInterface` (**CORE-68**, ADR 0061), implémentation neutre par défaut |
 | Bulletins et livrets PDF | **Service de fichiers** du noyau, étendu par **CORE-65** |
 | Fichier KeePass de la famille | **Coffre documentaire chiffré** du noyau, **CORE-67** (ADR 0060) |
 | Photos de classe et de sorties | **Service de photos** du noyau : type vérifié, ré-encodage, suppression des métadonnées dont le GPS, miniature, visionneuse |
@@ -241,7 +241,7 @@ Journal du noyau pour : années, inscriptions, créneaux, devoirs (dont « Fait 
 | **SCO-08** | Sorties scolaires et accompagnement (§9) | SCO-02 |
 | **SCO-09** | Souvenirs de sorties et carnet de l'année (§10) | SCO-08 |
 
-Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâche du noyau, ADR 0061 proposée), **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire chiffré), tâches du noyau à placer. SCO-04, SCO-07 et SCO-08 n'en dépendent pas et peuvent passer avant si Eric le décide.
+Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâche du noyau, ADR 0061), **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire chiffré), tâches du noyau à placer. SCO-04, SCO-07 et SCO-08 n'en dépendent pas et peuvent passer avant si Eric le décide.
 
 ## 16. Critères d'acceptation
 

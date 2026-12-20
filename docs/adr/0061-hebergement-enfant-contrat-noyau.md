@@ -1,6 +1,6 @@
 # ADR 0061 — Hébergement de l'enfant par un contrat du noyau
 
-**Statut :** proposé (SCO-01, 20/12/2026) ; à valider par Eric ; mise en œuvre dans CORE-68 · **Date :** 20/12/2026
+**Statut :** accepté (Eric, 20/12/2026) ; mise en œuvre détaillée dans CORE-68 · **Date :** 20/12/2026
 
 ## Contexte
 
@@ -16,7 +16,7 @@ L'ADR 0048 classe les échanges entre modules : contrat du noyau ou événement 
 
 ## Décision
 
-Option 1 (proposée).
+Option 1.
 
 - Interface dans `src/Core/` :
   - `disponible(): bool` ;
