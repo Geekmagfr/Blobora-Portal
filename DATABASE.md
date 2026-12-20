@@ -809,7 +809,7 @@ Chantier, jalons, photos et comparaisons sous `maison_patrimoine.chantier` ; bud
 
 **Liste de valeurs** : `maison_patrimoine.type_travaux`, créée par la migration et gérée dans `/admin/listes/{code}` (`ReferencesListesInterface`).
 
-## 25. Module Vie scolaire (préfixe `sco_`, SCO-02, `modules/sco/SPECIFICATION.md`)
+## 25. Module Vie scolaire (préfixe `sco_`, SCO-02 et SCO-04, `modules/sco/SPECIFICATION.md`)
 
 Scolarité des enfants de la famille. Les enfants viennent du contrat du noyau `EnfantsInterface` (module Famille) : `enfant_id` est gardé **sans clé étrangère** et la visibilité de l'enfant est revérifiée par le contrat à chaque requête. Établissements et enseignants sont des `tiers` (clé étrangère, qualités « Établissement » et « Enseignant »). Créneaux, devoirs, fournitures et signalements sont supprimés en cascade avec leur inscription.
 
@@ -841,6 +841,11 @@ enfant_id PK (sans FK), liens / documents / notes TINYINT (fermés par défaut ;
 
 #### `sco_rappels_coupes` et `sco_rappels_envoyes` (`sco/0001`)
 `sco_rappels_coupes` : utilisateur_id PK FK (CASCADE), cree_le — comptes qui ont coupé le rappel de la veille. `sco_rappels_envoyes` : PK (jour, utilisateur_id), cree_le — réservation d'un rappel par jour et par compte (`INSERT IGNORE`), purgée après 30 jours. Paramètre `sco.rappel_heure` (table `parametres`, 18:00 par défaut).
+
+#### `sco_liens`, `sco_liens_niveaux`, `sco_liens_enfants` (`sco/0002`, SCO-04)
+`sco_liens` : id, code CHAR(10) UNIQUE (adresse publique), titre VARCHAR(100), adresse VARCHAR(500) (`https://` seulement, sans identifiant dans l'adresse), renvoi VARCHAR(150) NULL (chemin de l'entrée dans le fichier KeePass de la famille ; **jamais un identifiant ni un mot de passe**), ordre INT, cree_par FK `utilisateurs`, supprime_le (corbeille), version, is_demo, cree_le, modifie_le. Journal `sco.lien`.
+`sco_liens_niveaux` : PK (lien_id FK CASCADE, niveau_id FK `listes_valeurs`). `sco_liens_enfants` : PK (lien_id FK CASCADE, enfant_id sans FK). Sans ligne dans l'une ou l'autre : le lien concerne tous les enfants, ou tous les niveaux.
+- Visibilité calculée (`Domain/PorteeLien`) : gestionnaire, tout ; Contributeur, tout sauf un lien qui ne vise que des enfants qu'il ne voit pas ; Lecteur, seulement si l'interrupteur `liens` d'un enfant visible concerné est ouvert.
 
 #### Listes de valeurs (`listes`, composant `sco`)
 `sco.niveaux` (TPS … Terminale, Études supérieures, dans l'ordre), `sco.matieres` (avec couleur), `sco.fournitures`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).

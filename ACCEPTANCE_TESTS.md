@@ -742,6 +742,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-04 — Vie scolaire 1.2.0 : liens scolaires et renvois KeePass
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-04.1 | Un lien non `https` est refusé, comme une adresse avec identifiant (`https://nom:secret@…`) | AUTO |
+| SCO-04.2 | Interrupteur fermé : aucun lien ni renvoi pour un Lecteur, y compris dans la recherche ; ouvert, seulement les liens qui concernent cet enfant | AUTO |
+| SCO-04.3 | Un Contributeur ne vise que des enfants qu'il voit et ne voit pas un lien réservé à un enfant qu'il ne voit pas (404) | AUTO |
+| SCO-04.4 | Modification concurrente → 409 ; corbeille et restauration journalisées | AUTO |
+| SCO-04.5 | Aucun champ ne demande d'identifiant ni de mot de passe ; le formulaire et l'aide le rappellent | MANUEL |
+| SCO-04.6 | Liste et formulaire utilisables à 375 px | MANUEL |
+
 ## SCO-03 — Vie scolaire 1.1.0 : hébergement du jour
 
 | # | Critère | Vérif. |

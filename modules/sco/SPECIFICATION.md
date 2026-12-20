@@ -1,6 +1,6 @@
 # Module Vie scolaire — « Blobora: Vie scolaire »
 
-**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17) ; hébergement du jour en 1.1.0 (SCO-03)
+**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17) ; hébergement du jour en 1.1.0 (SCO-03) ; liens scolaires en 1.2.0 (SCO-04, précisions au §17)
 
 Module de **suivi de la scolarité des enfants de la famille**, de la Petite Section à la Terminale : années, niveaux et classes ; emploi du temps, devoirs et fournitures ; professeurs absents et cours déplacés ; rappels la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Il est livré par étapes ; la version 1.0.0 couvre le **socle scolaire et le planning de la semaine**.
 
@@ -280,3 +280,10 @@ Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâch
 - **Champs personnalisés** sur l'inscription : reportés.
 - **Purge des devoirs et fournitures anciens** (§4.7) : non livrée en 1.0.0 ; ils restent attachés à leur inscription et disparaissent avec elle.
 - **Préférence du rappel** : coupée ou rétablie depuis la vue « Demain » (le portail n'a pas d'écran de préférences par module).
+
+### Précisions de la version 1.2.0 (SCO-04), à valider
+
+- **Portée d'un lien** : sans enfant ni niveau coché, il concerne tous les enfants. Le niveau d'un enfant est celui de son inscription de l'année en cours.
+- **Visibilité** : un [[contributeur]] voit tous les liens, sauf ceux qui ne visent que des enfants qu'il ne voit pas ; il ne peut viser que des enfants qu'il voit, et ceux qu'il ne voit pas sont conservés à la modification. Un Lecteur voit un lien si l'interrupteur « Liens scolaires » d'un enfant visible concerné est ouvert.
+- **Adresse** : `https://` avec un hôte, sans identifiant ni mot de passe dans l'adresse (`https://nom:secret@…` refusé).
+- Pas de fiche par lien : la liste montre tout, la modification se fait depuis la liste. Un lien qui vise un enfant empêche la suppression de cet enfant, comme une inscription.
