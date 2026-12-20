@@ -1,6 +1,6 @@
 # Module Vie scolaire — « Blobora: Vie scolaire »
 
-**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17) ; hébergement du jour en 1.1.0 (SCO-03) ; liens scolaires en 1.2.0 (SCO-04) et sorties en 1.3.0 (SCO-08), précisions au §17
+**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17) ; hébergement du jour en 1.1.0 (SCO-03) ; liens scolaires en 1.2.0 (SCO-04), sorties en 1.3.0 (SCO-08) et souvenirs en 1.4.0 (SCO-09), précisions au §17
 
 Module de **suivi de la scolarité des enfants de la famille**, de la Petite Section à la Terminale : années, niveaux et classes ; emploi du temps, devoirs et fournitures ; professeurs absents et cours déplacés ; rappels la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Il est livré par étapes ; la version 1.0.0 couvre le **socle scolaire et le planning de la semaine**.
 
@@ -295,3 +295,12 @@ Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâch
 - **Coût indicatif** : montant affiché, sans lien avec la Caisse ni suivi de paiement.
 - **Lieu** : texte libre et lien « Voir sur une carte » (OpenStreetMap), comme l'adresse de l'établissement ; lien externe facultatif en `https` seulement.
 - **« À faire »** : sortie sans réponse du parent connecté, jusqu'à la date de réponse incluse, ou jusqu'à la veille de la sortie sans date de réponse.
+
+### Précisions de la version 1.4.0 (SCO-09), à valider
+
+- **Le souvenir existe à partir du jour de la sortie** (inclus) : avant, sa page et ses photos sont introuvables.
+- **Photos** : 30 au plus par sortie, par le `PhotoService` du noyau (JPEG, PNG, WebP ré-encodés, métadonnées retirées). Elles sont servies **par le module**, après vérification que le compte voit l'enfant, en `private, no-store`, jamais par `/media/{uuid}`. Le compte de l'enfant les voit ; seuls les [[contributeur]] et au-dessus les ajoutent ou les retirent.
+- **Écart : pas de vidéos.** Le service de fichiers du noyau ne reçoit que des images ; les vidéos courtes du §10 attendent une tâche du noyau à placer.
+- **Écart : pas d'export PDF du carnet**, qui attend CORE-47 (service PDF du noyau) ; le carnet l'annonce.
+- **Carnet** : sorties passées des enfants visibles comprises dans les dates de l'année choisie (par défaut l'année du jour), de la plus ancienne à la plus récente, filtrables par enfant, avec la première photo et le début du récit.
+- La suppression définitive d'une sortie, d'une inscription ou de la démonstration efface ses photos et leurs fichiers devenus orphelins.

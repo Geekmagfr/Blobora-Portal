@@ -742,6 +742,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-09 — Vie scolaire 1.4.0 : souvenirs de sorties et carnet de l'année
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-09.1 | Chaque photo du souvenir est servie selon la visibilité de l'enfant : parent et compte de l'enfant oui, autre compte 404, photo d'une autre sortie 404, `private, no-store`, aucun UUID de fichier dans la page | AUTO |
+| SCO-09.2 | Pas de souvenir avant le jour de la sortie ; le compte de l'enfant ne modifie pas | AUTO |
+| SCO-09.3 | Récit et mots d'enfants enregistrés, modification concurrente → 409 | AUTO |
+| SCO-09.4 | Le carnet montre les sorties passées des enfants visibles, pas les sorties à venir ni celles d'enfants non visibles | AUTO |
+| SCO-09.5 | Retrait d'une photo ; suppression définitive de la sortie ou de l'inscription : photos et fichiers effacés | AUTO |
+| SCO-09.6 | Fiche souvenir, formulaire et carnet utilisables à 375 px | MANUEL |
+
 ## SCO-08 — Vie scolaire 1.3.0 : sorties scolaires et accompagnement
 
 | # | Critère | Vérif. |
