@@ -1,6 +1,6 @@
 # ADR 0061 — Hébergement de l'enfant par un contrat du noyau
 
-**Statut :** accepté (Eric, 20/12/2026) ; mise en œuvre détaillée dans CORE-68 · **Date :** 20/12/2026
+**Statut :** accepté (Eric, 20/12/2026) ; mis en œuvre par CORE-68 (noyau 1.47.0) · **Date :** 20/12/2026
 
 ## Contexte
 

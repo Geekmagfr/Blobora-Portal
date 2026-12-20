@@ -11,7 +11,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 
 | Composant | Pilotage | Code | Préfixe | Statut | Progression |
 |---|---|---|---|---|---|
-| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours | 49/68 |
+| **Noyau Blobora** | [`noyau/`](noyau/ROADMAP.md) | `src/Core/` | `CORE` | En cours | 50/68 |
 | **Stock** | [`modules/stock/`](modules/stock/ROADMAP.md) | `src/Modules/Stock/` | `STK` | Stable | 10/13 |
 | **Adhérents** | [`modules/adherents/`](modules/adherents/ROADMAP.md) | `src/Modules/Adherents/` | `ADH` | Stable, conformité à faire (ADH-05) | 3/5 |
 | **Caisse** | [`modules/caisse/`](modules/caisse/ROADMAP.md) | `src/Modules/Caisse/` | `CAI` | Stable | 2/2 |
@@ -102,7 +102,7 @@ Candidats parmi les tâches « à placer » des composants, à ordonner par Eric
 - Documents PDF : CORE-47, puis STK-12 ; Dons : DON-01, DON-02.
 - Coffre à jouets (idées ID-47 et ID-08, converties le 11/12/2026) : JOU-01 (spécification) ☑ ; référentiel commun des enfants : CORE-64 ☑ (spécification, ADR 0056) puis FAM-01 ☑ (module Famille et contrat, 12/12/2026), préalable à JOU-02 ; documents PDF CORE-65 pour les notices ; puis JOU-02 ☑ (module 1.0.0), JOU-03 ☑ (1.1.0), JOU-04 ☑ (1.2.0), JOU-05 ☑ (1.3.0, 12/12/2026 ; notices PDF en attente de CORE-65) ; reprise des enfants du Vestiaire VDE-03 ☑ (Vestiaire 1.2.0, 12/12/2026), puis migration de rétention VDE-04 ☑ (Vestiaire 1.3.0, 12/12/2026).
 - Maison & Patrimoine (idée ID-48, convertie le 17/12/2026) : MAI-01 (spécification) ☑, MAI-02 (version 1.0.0 : pièces et chantiers) ☑, MAI-04 (version 1.1.0 : équipements et entretien) ☑, MAI-06 (version 1.2.0 : frais fixes et tarifs) ☑, MAI-07 (version 1.3.0 : crédit immobilier) ☑, MAI-09 (version 1.4.0 : compteurs et relevés) ☑ ; documents PDF CORE-65 et coffre chiffré CORE-67 avant le coffre-fort MAI-03 ; MAI-05 à MAI-12 à ordonner.
-- Vie scolaire (idée ID-49, convertie le 20/12/2026) : SCO-01 (spécification) ☑, SCO-02 (version 1.0.0 : socle scolaire et planning) ☑ ; contrat d'hébergement CORE-68 avant SCO-03 ; documents PDF CORE-65 avant SCO-05 ; coffre CORE-67 avant SCO-06 ; SCO-04, SCO-07 à SCO-09 à ordonner.
+- Vie scolaire (idée ID-49, convertie le 20/12/2026) : SCO-01 (spécification) ☑, SCO-02 (version 1.0.0 : socle scolaire et planning) ☑ ; contrat d'hébergement CORE-68 ☑ avant SCO-03 ; documents PDF CORE-65 avant SCO-05 ; coffre CORE-67 avant SCO-06 ; SCO-04, SCO-07 à SCO-09 à ordonner.
 - Rappels par courriel : STK-11 (retours de prêt), ADH-04 (cotisations).
 - Mise en conformité Adhérents → Caisse : ADH-05.
 - Noyau : détection d'une base copiée (CORE-41), import CSV (CORE-48), rôle par module (CORE-49), API d'écriture (CORE-50), plusieurs organisations (CORE-51) ; Stock : statistiques environnementales (STK-13).
