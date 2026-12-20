@@ -114,7 +114,7 @@ final class JourneeController extends ControleurSco
     }
 
     /**
-     * @param array<string, mixed>  $valeurs
+     * @param array<string, mixed> $valeurs
      * @param array<string, string> $erreurs
      */
     private function formulaire(Request $requete, string $nature, array $valeurs, array $erreurs, int $statut): Response

@@ -159,7 +159,7 @@ final class InscriptionsController extends ControleurSco
 
     /**
      * @param array<string, string> $erreurs
-     * @param array<string, mixed>  $valeurs créneau à réafficher
+     * @param array<string, mixed> $valeurs créneau à réafficher
      */
     private function afficher(Request $requete, string $code, array $erreurs, array $valeurs, int $statut): Response
     {
@@ -181,8 +181,8 @@ final class InscriptionsController extends ControleurSco
 
     /**
      * @param array<string, mixed>|null $i
-     * @param array<string, mixed>      $valeurs
-     * @param array<string, string>     $erreurs
+     * @param array<string, mixed> $valeurs
+     * @param array<string, string> $erreurs
      */
     private function formulaire(Request $requete, ?array $i, array $valeurs, array $erreurs, int $statut): Response
     {

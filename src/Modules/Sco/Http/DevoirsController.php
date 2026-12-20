@@ -150,8 +150,8 @@ final class DevoirsController extends ControleurSco
 
     /**
      * @param array<string, mixed>|null $d
-     * @param array<string, mixed>      $valeurs
-     * @param array<string, string>     $erreurs
+     * @param array<string, mixed> $valeurs
+     * @param array<string, string> $erreurs
      */
     private function formulaire(Request $requete, ?array $d, array $valeurs, array $erreurs, int $statut): Response
     {

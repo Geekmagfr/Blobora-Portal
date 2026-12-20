@@ -85,7 +85,7 @@ final class ReglagesController extends ControleurAbstrait
 
     /**
      * @param array<string, string> $erreurs
-     * @param array<string, mixed>  $valeurs
+     * @param array<string, mixed> $valeurs
      * @param array<string, string> $erreursRappel
      */
     private function afficher(Request $requete, array $erreurs, array $valeurs, array $erreursRappel, int $statut): Response

@@ -6,7 +6,6 @@ namespace Blobora\Modules\Sco\Service;
 
 use Blobora\Core\Domain\Corbeille\CorbeilleInterface;
 use Blobora\Core\Domain\Corbeille\ElementCorbeille;
-use Blobora\Core\Domain\Enfant\EnfantsInterface;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;

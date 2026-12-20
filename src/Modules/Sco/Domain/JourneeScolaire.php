@@ -18,7 +18,7 @@ final class JourneeScolaire
     public const DEPLACE = 'deplace';
 
     /**
-     * @param list<array{debut: string, fin: string}&array<string, mixed>>                                                               $creneaux     créneaux qui ont lieu ce jour, triés par début
+     * @param list<array{debut: string, fin: string}&array<string, mixed>> $creneaux créneaux qui ont lieu ce jour, triés par début
      * @param list<array{type: string, debut: ?string, fin: ?string, arrivee: ?string, sortie: ?string}&array<string, mixed>> $signalements dans l'ordre de saisie
      *
      * @return array{creneaux: list<array<string, mixed>>, arrivee: ?string, sortie: ?string, pas_de_cours: bool}
