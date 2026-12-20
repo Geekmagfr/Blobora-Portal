@@ -6,12 +6,15 @@ namespace Blobora\Modules\Sco\Service;
 
 use Blobora\Core\Domain\Enfant\LiensEnfantsInterface;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
+use Blobora\Modules\Sco\Infrastructure\LienDepot;
 
 /** Ce que la fiche d'un enfant du référentiel commun montre du module : ses inscriptions ; une inscription empêche de supprimer l'enfant. */
 final class LiensEnfantsSco implements LiensEnfantsInterface
 {
-    public function __construct(private readonly InscriptionDepot $inscriptions)
-    {
+    public function __construct(
+        private readonly InscriptionDepot $inscriptions,
+        private readonly LienDepot $liensScolaires,
+    ) {
     }
 
     public function liens(int $enfantId): array
@@ -24,6 +27,6 @@ final class LiensEnfantsSco implements LiensEnfantsInterface
 
     public function utilisations(int $enfantId): array
     {
-        return $this->inscriptions->nombreDeLEnfant($enfantId) > 0 ? ['sco.enfants.utilise'] : [];
+        return $this->inscriptions->nombreDeLEnfant($enfantId) + $this->liensScolaires->nombreDeLEnfant($enfantId) > 0 ? ['sco.enfants.utilise'] : [];
     }
 }

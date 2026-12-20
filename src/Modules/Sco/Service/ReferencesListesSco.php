@@ -11,7 +11,7 @@ use Blobora\Core\Infrastructure\Persistence\Connexion;
 final class ReferencesListesSco implements ReferencesListesInterface
 {
     /** Table => colonnes qui référencent une valeur de liste. */
-    private const COLONNES = [['sco_inscriptions', 'niveau_id'], ['sco_creneaux', 'matiere_id'], ['sco_devoirs', 'matiere_id'], ['sco_fournitures', 'fourniture_id']];
+    private const COLONNES = [['sco_inscriptions', 'niveau_id'], ['sco_creneaux', 'matiere_id'], ['sco_devoirs', 'matiere_id'], ['sco_fournitures', 'fourniture_id'], ['sco_liens_niveaux', 'niveau_id']];
 
     public function __construct(private readonly Connexion $connexion)
     {
@@ -33,9 +33,13 @@ final class ReferencesListesSco implements ReferencesListesInterface
     {
         $total = 0;
         foreach ($this->colonnes() as [$table, $colonne]) {
-            $requete = $this->connexion->pdo()->prepare('UPDATE '.$table.' SET '.$colonne.' = :nouvelle WHERE '.$colonne.' = :ancienne');
+            // sco_liens_niveaux a une clé (lien, niveau) : un lien qui vise déjà la nouvelle valeur garde une seule ligne.
+            $requete = $this->connexion->pdo()->prepare('UPDATE IGNORE '.$table.' SET '.$colonne.' = :nouvelle WHERE '.$colonne.' = :ancienne');
             $requete->execute(['nouvelle' => $nouvelle, 'ancienne' => $ancienne]);
             $total += $requete->rowCount();
+            if ('sco_liens_niveaux' === $table) {
+                $this->connexion->pdo()->prepare('DELETE FROM sco_liens_niveaux WHERE niveau_id = :ancienne')->execute(['ancienne' => $ancienne]);
+            }
         }
 
         return $total;

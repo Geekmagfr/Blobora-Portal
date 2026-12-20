@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% set titre = l ? 'sco.liens.modifier' : 'sco.liens.ajouter' %}
+{% block titre %}{{ t(titre) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<p><a href="/vie-scolaire/liens">← {{ t('sco.navigation.liens') }}</a></p>
+<h1>{{ t(titre) }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+<form method="post" action="{{ l ? '/vie-scolaire/liens/' ~ l.code : '/vie-scolaire/liens' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if l %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'titre', libelle: 'sco.liens.champs.titre', valeur: valeurs.titre ?? '', erreur: erreurs.titre ?? null, attributs: {maxlength: 100}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'adresse', libelle: 'sco.liens.champs.adresse', type: 'url', valeur: valeurs.adresse ?? '', erreur: erreurs.adresse ?? null, aide: 'sco.liens.aide_adresse', attributs: {maxlength: 500, inputmode: 'url'}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'renvoi', libelle: 'sco.liens.champs.renvoi', requis: false, valeur: valeurs.renvoi ?? '', erreur: erreurs.renvoi ?? null, aide: 'sco.liens.aide_renvoi', autocomplete: 'off', attributs: {maxlength: 150}} only %}
+    <p class="alerte alerte--info">{{ t('sco.liens.jamais_mot_de_passe') }}</p>
+    {% for groupe in [{nom: 'enfants', options: enfants, legende: 'sco.liens.champs.enfants', aide: 'sco.liens.aide_enfants'}, {nom: 'niveaux', options: niveaux, legende: 'sco.liens.champs.niveaux', aide: 'sco.liens.aide_niveaux'}] %}
+        <fieldset class="sco-groupe{{ erreurs[groupe.nom] is defined ? ' champ--erreur' : '' }}">
+            <legend>{{ t(groupe.legende) }}</legend>
+            <p class="note">{{ t(groupe.aide) }}</p>
+            <div class="sco-cases">
+                {% for o in groupe.options %}
+                    <label class="case"><input type="checkbox" name="{{ groupe.nom }}[]" value="{{ o.valeur }}"{% if o.valeur in (valeurs[groupe.nom] ?? []) %} checked{% endif %}> {{ o.libelle }}</label>
+                {% endfor %}
+            </div>
+            {% if erreurs[groupe.nom] is defined %}<p class="champ__erreur">{{ t(erreurs[groupe.nom]) }}</p>{% endif %}
+        </fieldset>
+    {% endfor %}
+    {% include 'composants/champ.html.twig' with {nom: 'ordre', libelle: 'sco.liens.champs.ordre', requis: false, valeur: valeurs.ordre ?? '', erreur: erreurs.ordre ?? null, aide: 'sco.liens.aide_ordre', attributs: {inputmode: 'numeric', maxlength: 5}} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

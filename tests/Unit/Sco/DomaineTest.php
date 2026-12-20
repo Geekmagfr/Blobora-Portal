@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Blobora\Tests\Unit\Sco;
 
+use Blobora\Modules\Sco\Domain\AdresseLien;
 use Blobora\Modules\Sco\Domain\Horaire;
 use Blobora\Modules\Sco\Domain\JourneeScolaire;
+use Blobora\Modules\Sco\Domain\PorteeLien;
 use Blobora\Modules\Sco\Domain\RappelVeille;
 use Blobora\Modules\Sco\Domain\Semaine;
 use Blobora\Modules\Sco\Domain\SemaineAlternee;
@@ -104,5 +106,34 @@ final class DomaineTest extends TestCase
         self::assertTrue(RappelVeille::estDu(self::d('2026-12-20 23:45'), '18:00'));
         self::assertSame('2026-12-21', RappelVeille::jourAnnonce(self::d('2026-12-20 18:30')));
         self::assertSame('2027-01-01', RappelVeille::jourAnnonce(self::d('2026-12-31 20:00')));
+    }
+
+    public function testAdresseDeLienHttpsSeulement(): void
+    {
+        self::assertSame('https://ent.example.org/accueil?x=1', AdresseLien::valider('  https://ent.example.org/accueil?x=1 '));
+        foreach (['http://ent.example.org', 'javascript:alert(1)', 'ftp://example.org', 'https://', 'https://eleve:secret@ent.example.org', 'https://ent example.org', 'ent.example.org', '',
+            'https://example.org/'.str_repeat('a', AdresseLien::LONGUEUR_MAX)] as $refusee) {
+            self::assertNull(AdresseLien::valider($refusee), $refusee);
+        }
+    }
+
+    public function testPorteeEtVisibiliteDUnLien(): void
+    {
+        self::assertTrue(PorteeLien::concerne([], [], 7, null), 'sans portée : tous');
+        self::assertTrue(PorteeLien::concerne([7], [], 7, null));
+        self::assertFalse(PorteeLien::concerne([8], [], 7, 3));
+        self::assertTrue(PorteeLien::concerne([], [3], 7, 3));
+        self::assertFalse(PorteeLien::concerne([], [3], 7, null), 'pas inscrit cette année : niveau inconnu');
+
+        $visibles = [7 => 3, 9 => 4];
+        // Lecteur : seulement par un enfant concerné dont l'interrupteur est ouvert.
+        self::assertFalse(PorteeLien::visible([], [], $visibles, [7 => false, 9 => false], false, false), 'tout fermé');
+        self::assertTrue(PorteeLien::visible([], [], $visibles, [7 => true], false, false));
+        self::assertFalse(PorteeLien::visible([9], [], $visibles, [7 => true, 9 => false], false, false), 'ouvert pour un autre enfant');
+        self::assertFalse(PorteeLien::visible([], [4], $visibles, [7 => true], false, false), 'niveau d\'un autre enfant');
+        // Rédacteur : tout, sauf un lien qui ne vise que des enfants qu'il ne voit pas.
+        self::assertTrue(PorteeLien::visible([], [5], $visibles, [], false, true));
+        self::assertFalse(PorteeLien::visible([12], [], $visibles, [], false, true));
+        self::assertTrue(PorteeLien::visible([12], [], $visibles, [], true, false), 'gestionnaire');
     }
 }

@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-04 — Vie scolaire 1.2.0 : liens scolaires et renvois KeePass
+
+- Nouvel onglet **Liens** : ENT, Pronote, site de l'école, cantine… Chaque lien a un titre, une adresse `https://` (autres schémas et adresses avec identifiant refusés), des enfants et des niveaux visés (aucun : tous), un ordre et un **renvoi KeePass** facultatif qui dit où trouver l'identifiant dans le fichier de la famille.
+- **Aucun mot de passe** n'est saisi ni stocké : le formulaire et l'aide le rappellent.
+- L'interrupteur « Liens scolaires » de l'écran **Accès de l'enfant** prend effet : un compte en lecture ne voit un lien, y compris dans la recherche, que s'il est ouvert pour un enfant concerné.
+- Liens dans la recherche globale, corbeille (`sco.lien`), journal, démonstration (adresses fictives), aide « Liens scolaires et renvois KeePass ».
+- Migration `sco/0002_liens`. Aucune dépendance ajoutée.
+
 ### SCO-03 — Vie scolaire 1.1.0 : hébergement du jour
 
 - Quand un module fournit l'hébergement de l'enfant (contrat du noyau `HebergementEnfantsInterface`, CORE-68), Aujourd'hui, Demain, Semaine et la tuile de l'accueil indiquent où dort l'enfant (« Nuit : chez Papa »).

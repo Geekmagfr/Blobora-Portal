@@ -13,6 +13,7 @@ return [
         'court' => 'École',
     ],
     'navigation' => [
+        'liens' => 'Liens',
         'vues' => 'Vues de la vie scolaire',
         'aujourdhui' => 'Aujourd\'hui',
         'demain' => 'Demain',
@@ -244,11 +245,46 @@ return [
             'plage' => 'Indiquez le début et la fin, ou laissez les deux vides.',
         ],
     ],
+    'liens' => [
+        'intro' => 'Les sites de l\'école et leurs renvois KeePass. Le portail ne garde aucun mot de passe : le renvoi dit où trouver l\'identifiant dans le fichier KeePass de la famille.',
+        'ajouter' => 'Ajouter un lien',
+        'modifier' => 'Modifier le lien',
+        'aucun' => 'Aucun lien pour l\'instant. Ajoutez l\'ENT, Pronote, la cantine…',
+        'aucun_lecteur' => 'Aucun lien ne vous est ouvert.',
+        'tous' => 'Tous les enfants',
+        'nouvel_onglet' => '(s\'ouvre dans un nouvel onglet)',
+        'renvoi_affiche' => 'Dans KeePass :',
+        'mettre_corbeille' => 'Mettre à la corbeille',
+        'jamais_mot_de_passe' => 'N\'écrivez jamais d\'identifiant ni de mot de passe ici : le portail ne les protège pas. Indiquez seulement où les trouver dans KeePass.',
+        'aide_adresse' => 'Adresse complète commençant par https://',
+        'aide_renvoi' => 'Chemin de l\'entrée dans le fichier KeePass, par exemple « Scolarité/ENT collège ».',
+        'aide_enfants' => 'Aucun enfant coché : le lien concerne tous les enfants.',
+        'aide_niveaux' => 'Aucun niveau coché : tous les niveaux.',
+        'aide_ordre' => 'Les liens sont triés par ordre croissant, puis par titre.',
+        'champs' => [
+            'titre' => 'Titre',
+            'adresse' => 'Adresse',
+            'renvoi' => 'Renvoi KeePass',
+            'enfants' => 'Enfants concernés',
+            'niveaux' => 'Niveaux concernés',
+            'ordre' => 'Ordre',
+        ],
+        'erreurs' => [
+            'adresse' => 'Indiquez une adresse complète qui commence par https://, sans identifiant ni mot de passe.',
+            'ordre' => 'Indiquez un nombre entier.',
+            'enfant' => 'Choisissez seulement des enfants que vous voyez.',
+        ],
+        'messages' => [
+            'ajoute' => 'Lien ajouté.',
+            'enregistre' => 'Lien enregistré.',
+            'corbeille' => 'Le lien est dans la corbeille.',
+        ],
+    ],
     'acces' => [
         'titre' => 'Accès de l\'enfant',
         'intro' => 'Ces réglages concernent les comptes en lecture seule (par exemple le compte de l\'enfant). Ils sont tous fermés par défaut ; l\'emploi du temps, les devoirs et les fournitures restent toujours visibles.',
         'ouvrir' => 'Ouvrir en lecture',
-        'a_venir' => 'Les liens scolaires, les bulletins et les notes arriveront dans les prochaines versions : le réglage prendra effet à ce moment-là.',
+        'effets' => '« Liens scolaires » montre au compte en lecture seule les liens qui concernent cet enfant, avec leurs renvois KeePass. Les bulletins et les notes arriveront dans une prochaine version : leur réglage prendra effet à ce moment-là.',
         'interrupteurs' => [
             'liens' => 'Liens scolaires',
             'documents' => 'Bulletins et livrets',
@@ -290,6 +326,7 @@ return [
     ],
     'corbeille' => [
         'libelle' => 'Inscriptions scolaires',
+        'liens' => 'Liens scolaires',
         'erreurs' => [
             'deja_inscrit' => 'L\'enfant a déjà une autre inscription pour cette année.',
         ],
@@ -308,13 +345,14 @@ return [
     'demo' => [
         'reelles' => [
             'inscriptions' => 'inscriptions scolaires',
+            'liens' => 'liens scolaires',
         ],
         'liens' => [
             'inscriptions' => 'inscriptions scolaires réelles liées à une année ou un tiers de démonstration',
         ],
     ],
     'journal' => [
-        'entites' => ['annee' => 'Année scolaire', 'inscription' => 'Inscription scolaire', 'acces' => 'Accès de l\'enfant (vie scolaire)'],
+        'entites' => ['annee' => 'Année scolaire', 'inscription' => 'Inscription scolaire', 'acces' => 'Accès de l\'enfant (vie scolaire)', 'lien' => 'Lien scolaire'],
         'parametres' => [
             'rappel_heure' => 'heure du rappel de la veille (vie scolaire)',
         ],
@@ -346,6 +384,12 @@ return [
             'liens' => 'Liens scolaires',
             'documents' => 'Bulletins et livrets',
             'notes' => 'Notes privées des parents',
+            'titre' => 'Titre',
+            'adresse' => 'Adresse',
+            'renvoi' => 'Renvoi KeePass',
+            'ordre' => 'Ordre',
+            'niveaux' => 'Niveaux concernés',
+            'enfants' => 'Enfants concernés',
         ],
     ],
 ];
