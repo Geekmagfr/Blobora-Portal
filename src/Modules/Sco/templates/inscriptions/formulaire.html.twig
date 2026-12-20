@@ -24,7 +24,10 @@
         <summary>{{ t('sco.inscriptions.options') }}</summary>
         {% include 'composants/champ.html.twig' with {nom: 'etablissement_id', libelle: 'sco.inscriptions.champs.etablissement', type: 'select', requis: false, options: options.etablissement_id, valeur: valeurs.etablissement_id ?? '', erreur: erreurs.etablissement_id ?? null, aide: 'sco.inscriptions.aide_tiers'} only %}
         {% include 'composants/champ.html.twig' with {nom: 'enseignant_id', libelle: 'sco.inscriptions.champs.enseignant', type: 'select', requis: false, options: options.enseignant_id, valeur: valeurs.enseignant_id ?? '', erreur: erreurs.enseignant_id ?? null} only %}
-        <label class="case"><input type="checkbox" name="alternance" value="1"{% if (valeurs.alternance ?? '') in ['1', 'on'] %} checked{% endif %}> {{ t('sco.inscriptions.champs.alternance') }}</label>
+        <div class="champ{{ erreurs.alternance is defined ? ' champ--erreur' : '' }}">
+            <label class="case"><input type="checkbox" name="alternance" value="1"{% if (valeurs.alternance ?? '') in ['1', 'on'] %} checked{% endif %}{% if erreurs.alternance is defined %} aria-invalid="true" aria-describedby="alternance-erreur"{% endif %}> {{ t('sco.inscriptions.champs.alternance') }}</label>
+            {% if erreurs.alternance is defined %}<p class="champ__erreur" id="alternance-erreur">{{ t(erreurs.alternance) }}</p>{% endif %}
+        </div>
         {% include 'composants/champ.html.twig' with {nom: 'semaine_a', libelle: 'sco.inscriptions.champs.semaine_a', type: 'date', requis: false, valeur: valeurs.semaine_a ?? '', erreur: erreurs.semaine_a ?? null, aide: 'sco.inscriptions.aide_semaine_a'} only %}
     </details>
     <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>

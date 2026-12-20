@@ -127,9 +127,17 @@ final class VieScolaireTest extends StockInstalle
         self::assertSame(303, $this->creneau($maman, $code, 2, '14:00', '15:00', ['semaine' => 'B']));
         self::assertSame(422, $this->creneau($maman, $code, 2, '14:30', '15:30', ['semaine' => 'toutes']));
 
+        // Désactiver l'alternance est refusé tant que des créneaux A ou B existent : ils auraient lieu en même temps.
+        $actuelle = $this->ligne('SELECT version FROM sco_inscriptions WHERE code = ?', [$code]);
+        $sansAlternance = $maman->post('/vie-scolaire/inscriptions/'.$code, ['annee_id' => (string) $this->annee, 'niveau_id' => (string) $this->valeurId('sco.niveaux', '5e'),
+            'version' => (string) $actuelle['version']], true, '/vie-scolaire/inscriptions/'.$code.'/modifier');
+        self::assertSame(422, $sansAlternance->statut());
+        self::assertStringContainsString('désactiver l\'alternance', self::texte($sansAlternance->corps()));
+        self::assertSame(1, (int) $this->ligne('SELECT alternance FROM sco_inscriptions WHERE code = ?', [$code])['alternance']);
+
         // Conflit : une modification sur une version dépassée → 409.
         $perime = $maman->post('/vie-scolaire/inscriptions/'.$code, ['annee_id' => (string) $this->annee, 'niveau_id' => (string) $this->valeurId('sco.niveaux', '4e'),
-            'version' => (string) $i['version']], true, '/vie-scolaire/inscriptions/'.$code.'/modifier');
+            'alternance' => '1', 'semaine_a' => '2026-01-07', 'version' => (string) $i['version']], true, '/vie-scolaire/inscriptions/'.$code.'/modifier');
         self::assertSame(409, $perime->statut());
         self::assertStringContainsString('modifiée par quelqu', self::texte($perime->corps()));
         self::assertGreaterThanOrEqual(5, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'sco.inscription'"));
@@ -208,6 +216,27 @@ final class VieScolaireTest extends StockInstalle
         self::assertStringContainsString('Semaine B', self::texte($maman->get('/vie-scolaire/semaine?date='.$lundi->modify('+7 days')->format('Y-m-d'))->corps()));
         self::assertStringContainsString('Semaine A', self::texte($maman->get('/vie-scolaire/semaine?date='.$lundi->modify('+14 days')->format('Y-m-d'))->corps()));
         self::assertNotSame('', $code);
+    }
+
+    public function testSemaineAChevalSurDeuxAnnees(): void
+    {
+        // L'année test finit un lundi ; la suivante commence le mardi.
+        $lundi = SemaineAlternee::lundi((new \DateTimeImmutable('today'))->modify('+150 days'));
+        $this->pdo->prepare('UPDATE sco_annees SET fin = ? WHERE id = ?')->execute([$lundi->format('Y-m-d'), $this->annee]);
+        $reponse = $this->gestionnaire('/admin/vie-scolaire')->post('/admin/vie-scolaire/annees', ['libelle' => 'Année suivante',
+            'debut' => $lundi->modify('+1 day')->format('Y-m-d'), 'fin' => $lundi->modify('+300 days')->format('Y-m-d')], true, '/admin/vie-scolaire');
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+        $suivante = $this->nombre("SELECT id FROM sco_annees WHERE libelle = 'Année suivante'");
+
+        $maman = $this->connecte('maman', '192.0.2.170');
+        $this->inscrire($maman, $this->lina);
+        $code = $this->inscrire($maman, $this->lina, ['annee_id' => (string) $suivante, 'classe' => '4e A', 'niveau_id' => (string) $this->valeurId('sco.niveaux', '4e')]);
+        $maman->post('/vie-scolaire/devoirs', ['inscription' => $code, 'echeance' => $lundi->modify('+2 days')->format('Y-m-d'), 'consigne' => 'Rédaction de rentrée'],
+            true, '/vie-scolaire/devoirs/nouveau');
+
+        $texte = self::texte($maman->get('/vie-scolaire/semaine?date='.$lundi->format('Y-m-d'))->corps());
+        self::assertStringContainsString('1 devoir(s) à rendre', $texte, 'le mercredi relève de la nouvelle année');
+        self::assertStringContainsString('4e A', $texte);
     }
 
     public function testCompteDeLEnfantCocheSesDevoirsEtRienDAutre(): void

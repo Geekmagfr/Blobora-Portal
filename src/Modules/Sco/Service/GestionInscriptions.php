@@ -11,8 +11,10 @@ use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
 use Blobora\Core\Infrastructure\Persistence\TiersDepot;
 use Blobora\Modules\Sco\Domain\CodePublic;
+use Blobora\Modules\Sco\Domain\Semaine;
 use Blobora\Modules\Sco\Domain\SemaineAlternee;
 use Blobora\Modules\Sco\Infrastructure\AnneeDepot;
+use Blobora\Modules\Sco\Infrastructure\CreneauDepot;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 
 /** Inscriptions annuelles d'un enfant (SPECIFICATION §4.1), journalisées sur la fiche de l'inscription. */
@@ -28,6 +30,7 @@ final class GestionInscriptions
 
     public function __construct(
         private readonly InscriptionDepot $inscriptions,
+        private readonly CreneauDepot $creneaux,
         private readonly AnneeDepot $annees,
         private readonly ListeDepot $listes,
         private readonly TiersDepot $tiers,
@@ -113,6 +116,10 @@ final class GestionInscriptions
             if ($this->inscriptions->existe((int) $i['enfant_id'], $d['annee_id'], (int) $i['id'])) {
                 return ['annee_id' => 'sco.inscriptions.erreurs.deja'];
             }
+            // Sans alternance, un créneau de semaine A ou B aurait lieu chaque semaine et pourrait en chevaucher un autre.
+            if (0 === $d['alternance'] && $this->aDesCreneauxAlternes((int) $i['id'])) {
+                return ['alternance' => 'sco.inscriptions.erreurs.creneaux_alternes'];
+            }
             if (!$this->inscriptions->modifier((int) $i['id'], $s->version(), $d)) {
                 throw new ConflitDeVersion();
             }
@@ -159,6 +166,17 @@ final class GestionInscriptions
         return ['annee_id' => (int) $anneeId, 'niveau_id' => (int) $niveauId, 'classe' => $s->ligne('classe', 40), 'etablissement_id' => $tiers['etablissement_id'],
             'enseignant_id' => $tiers['enseignant_id'], 'alternance' => $alternance ? 1 : 0,
             'semaine_a' => null === $semaineA ? null : SemaineAlternee::lundi(new \DateTimeImmutable($semaineA))->format('Y-m-d')];
+    }
+
+    private function aDesCreneauxAlternes(int $inscriptionId): bool
+    {
+        foreach ($this->creneaux->desInscriptions([$inscriptionId])[$inscriptionId] ?? [] as $c) {
+            if (Semaine::Toutes !== Semaine::from((string) $c['semaine'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param list<\Blobora\Core\Domain\Listes\ValeurListe> $valeurs */

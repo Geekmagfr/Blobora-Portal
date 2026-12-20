@@ -63,12 +63,16 @@ final class Planning
     private function periode(Utilisateur $compte, \DateTimeImmutable $du, \DateTimeImmutable $au): array
     {
         $enfants = $this->enfants->visibles($compte);
-        // L'inscription retenue est celle de l'année qui contient le premier jour de la période.
-        $inscriptions = $this->inscriptions->duJour(array_keys($enfants), $du->format('Y-m-d'));
-        if ([] === $inscriptions) {
-            $inscriptions = $this->inscriptions->duJour(array_keys($enfants), $au->format('Y-m-d'));
+        // L'inscription est cherchée jour par jour : une semaine peut chevaucher la fin d'une année et le début de la suivante.
+        $parJour = [];
+        $ids = [];
+        for ($d = $du; $d <= $au; $d = $d->modify('+1 day')) {
+            $parJour[$d->format('Y-m-d')] = $this->inscriptions->duJour(array_keys($enfants), $d->format('Y-m-d'));
+            foreach ($parJour[$d->format('Y-m-d')] as $i) {
+                $ids[(int) $i['id']] = (int) $i['id'];
+            }
         }
-        $ids = array_map(static fn (array $i): int => (int) $i['id'], array_values($inscriptions));
+        $ids = array_values($ids);
         $creneaux = $this->creneaux->desInscriptions($ids);
         [$debut, $fin] = [$du->format('Y-m-d'), $au->format('Y-m-d')];
         $devoirs = self::parInscriptionEtJour($this->devoirs->entre($ids, $debut, $fin), 'echeance');
@@ -77,16 +81,19 @@ final class Planning
 
         $resultat = [];
         foreach ($enfants as $id => $enfant) {
-            $i = $inscriptions[$id] ?? null;
+            $affichee = null;
             $jours = [];
             for ($d = $du; $d <= $au; $d = $d->modify('+1 day')) {
                 $cle = $d->format('Y-m-d');
-                if (null === $i || $cle < $i['annee_debut'] || $cle > $i['annee_fin']) {
+                $i = $parJour[$cle][$id] ?? null;
+                if (null === $i) {
                     $jours[$cle] = ['date' => $d, 'inscrit' => false, 'creneaux' => [], 'arrivee' => null, 'sortie' => null, 'pas_de_cours' => false,
                         'signalements' => [], 'devoirs' => [], 'fournitures' => [], 'lettre' => null];
                     continue;
                 }
                 $iid = (int) $i['id'];
+                // En tête de la semaine : l'inscription du dernier jour couvert, la plus utile pour la suite.
+                $affichee = $i;
                 $lettre = 1 === (int) $i['alternance'] && null !== $i['semaine_a'] ? SemaineAlternee::lettre(new \DateTimeImmutable((string) $i['semaine_a']), $d) : null;
                 $duJour = array_values(array_filter($creneaux[$iid] ?? [], static fn (array $c): bool => (int) $c['jour'] === (int) $d->format('N')
                     && Semaine::from((string) $c['semaine'])->aLieu($lettre)));
@@ -94,7 +101,7 @@ final class Planning
                 $jours[$cle] = ['date' => $d, 'inscrit' => true, 'lettre' => $lettre?->value, 'signalements' => $sig, 'devoirs' => $devoirs[$iid][$cle] ?? [],
                     'fournitures' => $fournitures[$iid][$cle] ?? []] + JourneeScolaire::calculer($duJour, $sig);
             }
-            $resultat[] = ['enfant' => $enfant, 'inscription' => $i, 'jours' => $jours];
+            $resultat[] = ['enfant' => $enfant, 'inscription' => $affichee, 'jours' => $jours];
         }
 
         return $resultat;

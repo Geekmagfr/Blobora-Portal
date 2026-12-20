@@ -18,7 +18,7 @@ Un enfant n'a qu'**une inscription par année** : une seconde est refusée.
 Sous **Plus d'options** :
 
 - **Établissement** et **enseignant principal** : à prendre parmi les tiers du portail. Ajoutez d'abord l'établissement dans les tiers s'il n'y est pas encore. Sur la fiche, son adresse s'affiche avec un lien **Voir sur une carte**, qui s'ouvre dans un nouvel onglet.
-- **Semaines A et B** : cochez si l'emploi du temps alterne, et indiquez une date de la **semaine A**. La semaine de chaque date est ensuite calculée.
+- **Semaines A et B** : cochez si l'emploi du temps alterne, et indiquez une date de la **semaine A**. La semaine de chaque date est ensuite calculée. Pour désactiver l'alternance, passez d'abord les créneaux des semaines A ou B en « Toutes les semaines », ou supprimez-les.
 
 ## Corbeille
 

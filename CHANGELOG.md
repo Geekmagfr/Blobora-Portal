@@ -14,6 +14,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - **Rappel de la veille** (tâche `sco.rappels`, toutes les 15 minutes, à partir de l'heure réglée, 18 h par défaut) : un courriel par jour et par parent rattaché, avec les fournitures du lendemain, sans classe ni établissement ; coupable par chaque parent.
 - **Accès de l'enfant** : trois interrupteurs (liens, bulletins, notes) fermés par défaut et journalisés, qui prendront effet avec SCO-04 et SCO-05.
 - Tuile, « À faire », actions rapides, recherche (consignes, classes), corbeille, démonstration (CE2 et 5e B avec semaines A/B), aide en ligne de chaque écran.
+- La vue Semaine retrouve l'inscription de chaque jour quand elle chevauche deux années scolaires. Désactiver l'alternance A/B est refusé tant que des créneaux sont réservés à la semaine A ou B.
 - Noyau : dans un tableau qui défile (`.tableau-defilant`), les libellés réservés aux lecteurs d'écran ne débordent plus de l'écran sur mobile.
 - Migration `sco/0001_initial`. Aucune dépendance ajoutée.
 

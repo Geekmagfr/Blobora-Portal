@@ -160,6 +160,7 @@ return [
         ],
         'erreurs' => [
             'deja' => 'Cet enfant est déjà inscrit pour cette année.',
+            'creneaux_alternes' => 'Des créneaux sont réservés à la semaine A ou B. Passez-les en « Toutes les semaines » ou supprimez-les avant de désactiver l\'alternance.',
         ],
     ],
     'creneaux' => [
