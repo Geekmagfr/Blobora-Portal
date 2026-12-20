@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<h1>{{ t('sco.espace.libelle') }}</h1>
+<p class="alerte alerte--info">{{ t('sco.invitation.texte') }}{% if peut('core.module.gerer') %} <a href="/admin/modules">{{ t('sco.invitation.activer') }}</a>{% endif %}</p>
+{% endblock %}

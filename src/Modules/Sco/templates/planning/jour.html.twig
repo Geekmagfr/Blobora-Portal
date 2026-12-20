@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.navigation.' ~ vue) }} — {{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<h1>{{ t('sco.navigation.' ~ vue) }} <span class="note"><time datetime="{{ jour|date('Y-m-d') }}">{{ t('sco.jours.' ~ jour|date('N')) }} {{ jour|date('d/m/Y') }}</time></span></h1>
+{% include '@sco/_onglets.html.twig' %}
+{% if aucun_enfant %}
+    <p class="note">{{ t('sco.planning.aucun_enfant') }}</p>
+{% else %}
+    {% if vue == 'demain' %}<p class="note">{{ t('sco.planning.cartable_intro') }}</p>{% endif %}
+    <div class="sco-cartes">
+        {% for carte in cartes %}{% include '@sco/_carte_jour.html.twig' with {carte: carte, retour: '/vie-scolaire/' ~ vue, cartable: vue == 'demain', csrf: csrf} only %}{% endfor %}
+    </div>
+    {% if vue == 'demain' %}
+        <form method="post" action="/vie-scolaire/rappel" class="carte">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <input type="hidden" name="couper" value="{{ rappel_coupe ? '0' : '1' }}">
+            <p>{{ t(rappel_coupe ? 'sco.rappel.coupe' : 'sco.rappel.actif') }}</p>
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✉</span> {{ t(rappel_coupe ? 'sco.rappel.activer' : 'sco.rappel.couper') }}</button>
+        </form>
+    {% endif %}
+{% endif %}
+{% endblock %}

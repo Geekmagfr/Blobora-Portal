@@ -1,0 +1,20 @@
+{% if donnees.cartes is empty %}
+    <p class="note">{{ t('sco.tuile.aucun') }}</p>
+{% else %}
+    <ul class="widget-liste">
+        {% for c in donnees.cartes %}
+            {% set a = c.aujourdhui %}
+            <li><strong>{{ a.enfant.prenom }}</strong> ·
+                {% if not a.inscrit or (a.creneaux is empty and not a.pas_de_cours) %}{{ t('sco.planning.aucun_cours') }}
+                {% elseif a.pas_de_cours %}{{ t('sco.planning.pas_de_cours') }}
+                {% else %}{{ t('sco.planning.heures', {arrivee: a.arrivee|slice(0, 5), sortie: a.sortie|slice(0, 5)}) }}{% endif %}
+                {% for s in a.signalements %}<span class="pastille pastille--alerte">{{ t('sco.signalements.types.' ~ s.type) }}</span> {% endfor %}
+                {% if c.demain %}
+                    {% for s in c.demain.signalements %}<span class="pastille pastille--alerte">{{ t('sco.tuile.demain') }} : {{ t('sco.signalements.types.' ~ s.type) }}</span> {% endfor %}
+                    {% if c.demain.fournitures is not empty %}<br><span class="note"><span aria-hidden="true">🎒</span> {{ t('sco.tuile.fournitures', {liste: c.demain.fournitures|map(f => f.nom)|join(', ')}) }}</span>{% endif %}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+<p><a class="bouton bouton--secondaire" href="/vie-scolaire/demain"><span aria-hidden="true">🎒</span> {{ t('sco.planning.cartable') }}</a></p>

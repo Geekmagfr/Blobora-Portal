@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.navigation.semaine') }} — {{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<h1>{{ t('sco.navigation.semaine') }} <span class="note">{{ t('sco.planning.semaine_du', {date: lundi|date('d/m/Y')}) }}</span></h1>
+{% include '@sco/_onglets.html.twig' %}
+<p class="actions">
+    <a class="bouton bouton--secondaire" href="/vie-scolaire/semaine?date={{ precedente }}"><span aria-hidden="true">←</span> {{ t('sco.planning.precedente') }}</a>
+    <a class="bouton bouton--secondaire" href="/vie-scolaire/semaine"><span aria-hidden="true">•</span> {{ t('sco.planning.cette_semaine') }}</a>
+    <a class="bouton bouton--secondaire" href="/vie-scolaire/semaine?date={{ suivante }}">{{ t('sco.planning.suivante') }} <span aria-hidden="true">→</span></a>
+</p>
+{% if enfants is empty %}<p class="note">{{ t('sco.planning.aucun_enfant') }}</p>{% endif %}
+{% for e in enfants %}
+    <section class="carte">
+        <h2>{{ e.enfant.prenom }}{% if e.inscription %} <span class="note">{{ e.inscription.niveau }} {{ e.inscription.classe }}</span>{% endif %}</h2>
+        {% if e.inscription is null %}
+            <p class="note">{{ t('sco.planning.pas_inscrit') }}</p>
+        {% else %}
+        <table class="sco-grille">
+            <caption class="visuellement-cache">{{ t('sco.planning.grille_de', {prenom: e.enfant.prenom}) }}</caption>
+            <thead><tr>{% for cle, j in e.jours %}<th scope="col">{{ t('sco.jours.' ~ j.date|date('N')) }} {{ j.date|date('d/m') }}{% if j.lettre %} <span class="pastille">{{ t('sco.semaines.' ~ j.lettre) }}</span>{% endif %}</th>{% endfor %}</tr></thead>
+            <tbody><tr>
+                {% for cle, j in e.jours %}
+                    <td data-jour="{{ t('sco.jours.' ~ j.date|date('N')) }} {{ j.date|date('d/m') }}">
+                        {% if j.pas_de_cours %}<p class="pastille">{{ t('sco.planning.pas_de_cours') }}</p>
+                        {% elseif j.creneaux is not empty %}<p class="note">{{ t('sco.planning.heures', {arrivee: j.arrivee|slice(0, 5), sortie: j.sortie|slice(0, 5)}) }}</p>{% endif %}
+                        <ul class="sco-cours">
+                            {% for c in j.creneaux %}<li{% if c.statut == 'supprime' %} class="sco-supprime"{% endif %}><span class="sco-heure">{{ c.debut|slice(0, 5) }}–{{ c.fin|slice(0, 5) }}</span> {% include '@sco/_matiere.html.twig' with {nom: c.matiere, couleur: c.couleur} only %}{% if c.statut != 'normal' %} <span class="pastille">{{ t('sco.planning.statuts.' ~ c.statut) }}</span>{% endif %}</li>{% endfor %}
+                        </ul>
+                        {% for s in j.signalements %}<p class="alerte alerte--alerte">{{ t('sco.signalements.types.' ~ s.type) }}{% if s.debut %} {{ t('sco.planning.plage', {debut: s.debut|slice(0, 5), fin: s.fin|slice(0, 5)}) }}{% endif %}</p>{% endfor %}
+                        {% if j.devoirs is not empty %}<p class="note">{{ t('sco.planning.nb_devoirs', {nombre: j.devoirs|length}) }}</p>{% endif %}
+                        {% for f in j.fournitures %}<p class="note"><span aria-hidden="true">🎒</span> {{ f.nom }}</p>{% endfor %}
+                    </td>
+                {% endfor %}
+            </tr></tbody>
+        </table>
+        <p><a href="/vie-scolaire/inscriptions/{{ e.inscription.code }}#emploi-du-temps">{{ t('sco.planning.voir_emploi') }}</a></p>
+        {% endif %}
+    </section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.acces.titre') }} — {{ enfant.prenom }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/vie-scolaire/inscriptions">← {{ t('sco.navigation.inscriptions') }}</a></p>
+<h1>{{ t('sco.acces.titre') }} — {{ enfant.prenom }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+<p>{{ t('sco.acces.intro') }}</p>
+<form method="post" action="/vie-scolaire/enfants/{{ enfant.id }}/acces" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ acces.version }}">
+    <fieldset>
+        <legend>{{ t('sco.acces.ouvrir') }}</legend>
+        {% for cle in ['liens', 'documents', 'notes'] %}
+            <label class="case"><input type="checkbox" name="{{ cle }}" value="1"{% if acces[cle] %} checked{% endif %}> {{ t('sco.acces.interrupteurs.' ~ cle) }}</label>
+        {% endfor %}
+    </fieldset>
+    <p class="note">{{ t('sco.acces.a_venir') }}</p>
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

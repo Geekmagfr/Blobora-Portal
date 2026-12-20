@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ enfant.prenom }} — {{ i.annee }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<p><a href="/vie-scolaire/inscriptions">← {{ t('sco.navigation.inscriptions') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ enfant.prenom }} — {{ i.niveau }}{% if i.classe %} {{ i.classe }}{% endif %} <span class="note">{{ i.annee }}</span></h1>
+    {% if peut_modifier %}<a class="bouton bouton--secondaire" href="/vie-scolaire/inscriptions/{{ i.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('core.actions.modifier') }}</a>{% endif %}
+</div>
+<dl class="carte">
+    <dt>{{ t('sco.inscriptions.champs.etablissement') }}</dt>
+    <dd>{% if etablissement %}{{ etablissement.nomComplet() }}{% if etablissement.adresse %}<br>{{ etablissement.adresse }} — <a href="https://www.openstreetmap.org/search?query={{ etablissement.adresse|url_encode }}" target="_blank" rel="noopener noreferrer">{{ t('sco.inscriptions.voir_carte') }} <span class="visuellement-cache">{{ t('sco.inscriptions.nouvel_onglet') }}</span></a>{% endif %}{% else %}—{% endif %}</dd>
+    <dt>{{ t('sco.inscriptions.champs.enseignant') }}</dt>
+    <dd>{{ enseignant ? enseignant.nomComplet() : '—' }}</dd>
+    <dt>{{ t('sco.inscriptions.champs.alternance') }}</dt>
+    <dd>{% if i.alternance %}{{ t('sco.inscriptions.alternance_depuis', {date: i.semaine_a|date('d/m/Y')}) }}{% else %}{{ t('sco.non') }}{% endif %}</dd>
+</dl>
+
+<h2 id="emploi-du-temps">{{ t('sco.creneaux.titre') }}</h2>
+{% if grille is empty %}<p class="note">{{ t('sco.creneaux.aucun') }}</p>{% endif %}
+{% for jour, creneaux in grille %}
+    <h3>{{ t('sco.jours.' ~ jour) }}</h3>
+    <ul class="sco-cours">
+        {% for c in creneaux %}
+            <li><span class="sco-heure">{{ c.debut|slice(0, 5) }}–{{ c.fin|slice(0, 5) }}</span> {% include '@sco/_matiere.html.twig' with {nom: c.matiere, couleur: c.couleur} only %}{% if c.semaine != 'toutes' %} <span class="pastille">{{ t('sco.semaines.' ~ c.semaine) }}</span>{% endif %}{% if c.salle %} <span class="note">{{ c.salle }}</span>{% endif %}
+            {% if peut_modifier %}<a href="/vie-scolaire/inscriptions/{{ i.code }}/creneaux/{{ c.id }}">{{ t('core.actions.modifier') }}<span class="visuellement-cache"> {{ c.matiere }}</span></a>{% endif %}</li>
+        {% endfor %}
+    </ul>
+{% endfor %}
+{% if peut_creer %}
+    <form method="post" action="/vie-scolaire/inscriptions/{{ i.code }}/creneaux" class="carte">
+        <h3>{{ t('sco.creneaux.ajouter') }}</h3>
+        {% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.debut ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include '@sco/inscriptions/_creneau_champs.html.twig' with {valeurs: valeurs, erreurs: erreurs, options: options} only %}
+        <button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('sco.creneaux.ajouter') }}</button>
+    </form>
+{% endif %}
+{% if peut_corbeille %}
+    <form method="post" action="/vie-scolaire/inscriptions/{{ i.code }}/corbeille" class="actions">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('sco.inscriptions.corbeille') }}</button>
+    </form>
+{% endif %}
+{% endblock %}

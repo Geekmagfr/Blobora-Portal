@@ -1,0 +1,15 @@
+<style nonce="{{ csp_nonce }}">
+.sco-onglets { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.sco-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; }
+.sco-heures { font-size: 1.1rem; font-weight: 600; margin: .25rem 0 .5rem; }
+.sco-cours { list-style: none; margin: 0 0 .75rem; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+.sco-cours li { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+.sco-cours .sco-supprime { text-decoration: line-through; color: var(--couleur-texte-attenue, #555); }
+.sco-matiere { display: inline-flex; align-items: center; gap: .3rem; }
+.sco-heure { font-variant-numeric: tabular-nums; min-width: 6.5rem; }
+.sco-grille { width: 100%; border-collapse: collapse; }
+.sco-grille th, .sco-grille td { vertical-align: top; padding: .35rem; border: 1px solid var(--couleur-bordure); }
+.sco-devoir-fait { color: #166534; }
+.sco-replie summary { cursor: pointer; }
+@media (max-width: 40rem) { .sco-grille thead { display: none; } .sco-grille td { display: block; } .sco-grille td::before { content: attr(data-jour); font-weight: 600; display: block; } }
+</style>

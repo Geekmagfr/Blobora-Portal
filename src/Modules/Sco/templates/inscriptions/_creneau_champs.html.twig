@@ -1,0 +1,15 @@
+{# Champs d'un créneau. Paramètres : valeurs, erreurs, options. #}
+<div class="champs-groupe">
+    {% include 'composants/champ.html.twig' with {nom: 'jour', libelle: 'sco.creneaux.champs.jour', type: 'select', options: options.jours, valeur: valeurs.jour ?? '1', erreur: erreurs.jour ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'debut', libelle: 'sco.creneaux.champs.debut', type: 'time', valeur: (valeurs.debut ?? '')|slice(0, 5), erreur: erreurs.debut ?? null} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'fin', libelle: 'sco.creneaux.champs.fin', type: 'time', valeur: (valeurs.fin ?? '')|slice(0, 5), erreur: erreurs.fin ?? null} only %}
+</div>
+{% include 'composants/champ.html.twig' with {nom: 'matiere_id', libelle: 'sco.creneaux.champs.matiere', type: 'select', options: options.matieres, valeur: valeurs.matiere_id ?? '', erreur: erreurs.matiere_id ?? null} only %}
+{% if options.semaines is not empty %}
+    {% include 'composants/champ.html.twig' with {nom: 'semaine', libelle: 'sco.creneaux.champs.semaine', type: 'select', options: options.semaines, valeur: valeurs.semaine ?? 'toutes', erreur: erreurs.semaine ?? null} only %}
+{% endif %}
+<details class="sco-replie"{% if (valeurs.salle ?? '') != '' or (valeurs.enseignant_id ?? '') != '' %} open{% endif %}>
+    <summary>{{ t('sco.inscriptions.options') }}</summary>
+    {% include 'composants/champ.html.twig' with {nom: 'salle', libelle: 'sco.creneaux.champs.salle', requis: false, valeur: valeurs.salle ?? '', erreur: erreurs.salle ?? null, attributs: {maxlength: 40}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'enseignant_id', libelle: 'sco.creneaux.champs.enseignant', type: 'select', requis: false, options: options.enseignants, valeur: valeurs.enseignant_id ?? '', erreur: erreurs.enseignant_id ?? null} only %}
+</details>

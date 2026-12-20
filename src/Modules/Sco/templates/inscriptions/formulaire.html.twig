@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% set titre = i ? 'sco.inscriptions.modifier' : 'sco.inscriptions.nouvelle' %}
+{% block titre %}{{ t(titre) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ i ? '/vie-scolaire/inscriptions/' ~ i.code : '/vie-scolaire/inscriptions' }}">← {{ t(i ? 'sco.inscriptions.retour_fiche' : 'sco.navigation.inscriptions') }}</a></p>
+<h1>{{ t(titre) }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+{% if annees is empty %}<p class="alerte alerte--info">{{ t('sco.inscriptions.sans_annee') }}</p>{% endif %}
+<form method="post" action="{{ i ? '/vie-scolaire/inscriptions/' ~ i.code : '/vie-scolaire/inscriptions' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if i %}
+        <input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">
+    {% else %}
+        {% include 'composants/champ.html.twig' with {nom: 'enfant_id', libelle: 'sco.inscriptions.champs.enfant', type: 'select', options: enfants, valeur: valeurs.enfant_id ?? '', erreur: erreurs.enfant_id ?? null} only %}
+    {% endif %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'annee_id', libelle: 'sco.inscriptions.champs.annee', type: 'select', options: annees, valeur: valeurs.annee_id ?? '', erreur: erreurs.annee_id ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'niveau_id', libelle: 'sco.inscriptions.champs.niveau', type: 'select', options: niveaux, valeur: valeurs.niveau_id ?? '', erreur: erreurs.niveau_id ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'classe', libelle: 'sco.inscriptions.champs.classe', requis: false, valeur: valeurs.classe ?? '', erreur: erreurs.classe ?? null, attributs: {maxlength: 40}} only %}
+    </div>
+    <details class="sco-replie"{% if erreurs is not empty or (valeurs.etablissement_id ?? '') != '' %} open{% endif %}>
+        <summary>{{ t('sco.inscriptions.options') }}</summary>
+        {% include 'composants/champ.html.twig' with {nom: 'etablissement_id', libelle: 'sco.inscriptions.champs.etablissement', type: 'select', requis: false, options: options.etablissement_id, valeur: valeurs.etablissement_id ?? '', erreur: erreurs.etablissement_id ?? null, aide: 'sco.inscriptions.aide_tiers'} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'enseignant_id', libelle: 'sco.inscriptions.champs.enseignant', type: 'select', requis: false, options: options.enseignant_id, valeur: valeurs.enseignant_id ?? '', erreur: erreurs.enseignant_id ?? null} only %}
+        <label class="case"><input type="checkbox" name="alternance" value="1"{% if (valeurs.alternance ?? '') in ['1', 'on'] %} checked{% endif %}> {{ t('sco.inscriptions.champs.alternance') }}</label>
+        {% include 'composants/champ.html.twig' with {nom: 'semaine_a', libelle: 'sco.inscriptions.champs.semaine_a', type: 'date', requis: false, valeur: valeurs.semaine_a ?? '', erreur: erreurs.semaine_a ?? null, aide: 'sco.inscriptions.aide_semaine_a'} only %}
+    </details>
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}
