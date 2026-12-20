@@ -3,7 +3,7 @@
 > **Origine :** cahier des charges du module « Scolarité » rédigé le 12/12/2026 à partir des besoins fonctionnels et des arbitrages d'Eric.
 > **Adaptation :** structuré selon les standards architecturaux, ergonomiques et documentaires de **Blobora Portal** (`CLAUDE.md §3`, `SPECIFICATION.md`, `docs/DEVELOPPER_UN_MODULE.md`). Aucun choix de technologie propriétaire ni nom de table physique n'est figé ici ; le module réutilise les services transversaux du noyau (notamment le référentiel enfants **CORE-64**, le coffre-fort de mots de passe CORE, les services de fichiers/photos) et interagit via API publique avec les modules connexes (**Carte**, **Garde alternée**).
 > **Nature :** `MODULE` (module natif du portail, `modules/scolarite/`).
-> **Maturité :** `DRAFT` — prêt pour ouverture de la tâche de spécification (**SCO-01**) et arbitrage des questions ouvertes du §10.
+> **Maturité :** `QUALIFIED` — qualifiée le 20/12/2026 : les six questions du §9 ont été tranchées par Eric. Prochaine étape : ouverture de la tâche de spécification **SCO-01**. **Priorité :** non arbitrée.
 
 ---
 
@@ -248,15 +248,15 @@ Ces plateformes commerciales constituent des références d'ergonomie pour les p
 
 ---
 
-## 9. Points d'arbitrage à valider avant ouverture de `SCO-01`
+## 9. Arbitrages d'Eric (20/12/2026)
 
-Sur le modèle de l'ID-47, voici les questions ouvertes à trancher pour figer définitivement la spécification :
+Les six questions ouvertes de la fiche ont été tranchées par Eric le 20/12/2026, lors de la qualification de l'idée. Ces décisions priment sur les propositions des sections précédentes. Les propositions d'origine restent consultables dans l'historique du dépôt.
 
-| # | Question | Options / Proposition par défaut |
+| # | Question | Décision |
 |---|---|---|
-| 1 | **Identifiant et préfixe des tâches** | Identifiant `scolarite`, préfixe de tâches `SCO`. |
-| 2 | **Accès des comptes « Lecteur » (enfants)** | Les enfants ayant un compte sur le portail peuvent-ils consulter uniquement le *Planning + Album photo + Souvenirs de sorties*, tout en masquant par défaut les *Identifiants (Vault CORE)* et les *Notes privées sur les bulletins PDF* ? |
-| 3 | **Couplage avec le module « Carte »** | Rendre le module `carte` **optionnel** (si actif, affichage de la carte interactive ; sinon, affichage de l'adresse textuelle et lien externe) ou **requis** ? |
-| 4 | **Couplage avec le module « Garde alternée »** | Rendre l'appel au module de garde alternée **optionnel** (affiché uniquement si le module est activé et configuré pour l'enfant concerné) ? |
-| 5 | **Notifications / Rappels automatiques** | Activer un rappel automatique (ex. la veille à 18h00) lorsqu'une fourniture ponctuelle (*compas*, *instrument*, *EPS*) ou une sortie scolaire est prévue le lendemain ? |
-| 6 | **Format d'identité des camarades sur les photos** | Autoriser la saisie *Prénom + Nom complet* ou proposer une option de masquage partiel (*Prénom + Initiale du nom*) selon la préférence familiale ? |
+| 1 | Nom, identifiant et préfixe des tâches | Module nommé **« Vie scolaire »** (et non plus « Scolarité »), tâches **`SCO`**. Identifiant technique proposé par l'assistant, à confirmer à l'ouverture de SCO-01 : **`vie_scolaire`** (`modules/vie_scolaire/`). |
+| 2 | Accès des comptes « Lecteur » (enfants) | **Réglable par enfant.** Les permissions `vie_scolaire.identifiants.lire` et `vie_scolaire.documents.consulter` (et la visibilité des notes privées sur les bulletins) s'ouvrent ou se ferment enfant par enfant, par exemple selon l'âge. Réglage par défaut à fixer dans SCO-01 (proposition : accès restreint au planning, à l'album photo et aux souvenirs de sorties). |
+| 3 | Couplage avec le module « Carte » | **Optionnel.** Si le module `carte` est actif, affichage de la carte interactive ; sinon, adresse en texte et lien externe. |
+| 4 | Couplage avec le module « Garde alternée » | **Optionnel.** L'hébergement du jour n'est affiché que si le module est activé et configuré pour l'enfant concerné. |
+| 5 | Notifications et rappels automatiques | **Oui, avec une heure réglable par famille** (18h00 par défaut), la veille d'une fourniture ponctuelle ou d'une sortie scolaire. |
+| 6 | Identité des camarades sur les photos | **Nom complet par défaut**, avec une option de masquage partiel (prénom et initiale du nom) selon la préférence de la famille. |
