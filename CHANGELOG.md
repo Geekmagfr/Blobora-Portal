@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CORE-68 — Contrat d'hébergement de l'enfant (noyau 1.47.0)
+
+- Nouveau contrat du noyau `HebergementEnfantsInterface` (ADR 0061) : chez qui dort un enfant, jour par jour, avec la même visibilité que le référentiel des enfants. Valeur `HebergementJour` (date, libellé court, tiers ou compte facultatifs).
+- Implémentation neutre par défaut, sans aucun jour connu : aucun écran ne change. Un futur module de garde alternée la remplacera ; Vie scolaire l'affichera avec SCO-03.
+- Aucune migration, aucune dépendance ajoutée.
+
 ### SCO-02 — Vie scolaire 1.0.0 : socle scolaire et planning (noyau 1.46.0)
 
 - Nouveau module **Blobora: Vie scolaire** (`sco`, `/vie-scolaire`) pour les enfants du module Famille ; sans Famille, l'espace affiche une invitation.

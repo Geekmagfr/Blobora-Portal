@@ -742,6 +742,14 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## CORE-68 — Contrat d'hébergement de l'enfant
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-68.1 | Sans module fournisseur, le conteneur donne l'implémentation neutre : `disponible()` faux, aucune journée | AUTO |
+| CORE-68.2 | Un hébergement a un libellé court non vide (60 caractères au plus) et au plus une valeur par jour ; un jour inconnu est absent | AUTO |
+| CORE-68.3 | Le contrat est décrit dans `docs/DEVELOPPER_UN_MODULE.md` (visibilité, jours inconnus, erreur du fournisseur) | DOC |
+
 ## SCO-02 — Vie scolaire 1.0.0 : socle scolaire et planning
 
 | # | Critère | Vérif. |
