@@ -8,16 +8,16 @@
 <section class="carte">
     <h2>{{ t('sco.annees.titre') }}</h2>
     {% if annees is empty %}<p class="note">{{ t('sco.annees.aucune') }}</p>{% else %}
-    <table class="tableau">
+    <div class="tableau-defilant"><table class="tableau">
         <caption class="visuellement-cache">{{ t('sco.annees.titre') }}</caption>
-        <thead><tr><th scope="col">{{ t('sco.annees.champs.libelle') }}</th><th scope="col">{{ t('sco.annees.champs.debut') }}</th><th scope="col">{{ t('sco.annees.champs.fin') }}</th><th scope="col">{{ t('sco.annees.inscriptions') }}</th><th scope="col"><span class="visuellement-cache">{{ t('sco.annees.actions') }}</span></th></tr></thead>
+        <thead><tr><th scope="col">{{ t('sco.annees.colonne_annee') }}</th><th scope="col">{{ t('sco.annees.champs.debut') }}</th><th scope="col">{{ t('sco.annees.champs.fin') }}</th><th scope="col">{{ t('sco.annees.inscriptions') }}</th><th scope="col"><span class="visuellement-cache">{{ t('sco.annees.actions') }}</span></th></tr></thead>
         <tbody>
             {% for a in annees %}
                 <tr><th scope="row">{{ a.libelle }}</th><td>{{ a.debut|date('d/m/Y') }}</td><td>{{ a.fin|date('d/m/Y') }}</td><td>{{ a.nb_inscriptions }}</td>
                 <td><a href="/admin/vie-scolaire/annees/{{ a.id }}">{{ t('core.actions.modifier') }}<span class="visuellement-cache"> {{ a.libelle }}</span></a></td></tr>
             {% endfor %}
         </tbody>
-    </table>
+    </table></div>
     {% endif %}
     <form method="post" action="/admin/vie-scolaire/annees">
         <h3>{{ t('sco.annees.nouvelle') }}</h3>

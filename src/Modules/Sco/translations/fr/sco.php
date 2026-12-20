@@ -104,6 +104,7 @@ return [
     ],
     'annees' => [
         'titre' => 'Années scolaires',
+        'colonne_annee' => 'Année',
         'aucune' => 'Aucune année scolaire. Créez-en une pour pouvoir inscrire les enfants.',
         'nouvelle' => 'Nouvelle année scolaire',
         'ajouter' => 'Ajouter l\'année',
@@ -138,7 +139,7 @@ return [
         'options' => 'Plus d\'options',
         'aide_tiers' => 'Choisissez parmi les tiers ; ajoutez d\'abord l\'établissement dans les tiers s\'il n\'y est pas.',
         'aide_semaine_a' => 'Une date de la semaine A ; la semaine des autres dates est calculée.',
-        'alternance_depuis' => 'Semaines A et B (semaine A du {date})',
+        'alternance_depuis' => 'Oui : la semaine du {date} est une semaine A',
         'voir_carte' => 'Voir sur une carte',
         'nouvel_onglet' => '(nouvel onglet)',
         'corbeille' => 'Mettre l\'inscription à la corbeille',

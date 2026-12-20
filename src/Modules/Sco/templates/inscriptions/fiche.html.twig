@@ -6,7 +6,7 @@
 {% include '@sco/_styles.html.twig' %}
 <p><a href="/vie-scolaire/inscriptions">← {{ t('sco.navigation.inscriptions') }}</a></p>
 <div class="titre-actions">
-    <h1>{{ enfant.prenom }} — {{ i.niveau }}{% if i.classe %} {{ i.classe }}{% endif %} <span class="note">{{ i.annee }}</span></h1>
+    <h1>{{ enfant.prenom }} — {% include '@sco/_classe.html.twig' with {niveau: i.niveau, classe: i.classe} only %} <span class="note">{{ i.annee }}</span></h1>
     {% if peut_modifier %}<a class="bouton bouton--secondaire" href="/vie-scolaire/inscriptions/{{ i.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('core.actions.modifier') }}</a>{% endif %}
 </div>
 <dl class="carte">

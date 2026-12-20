@@ -11,7 +11,7 @@
 {% else %}
     {% if vue == 'demain' %}<p class="note">{{ t('sco.planning.cartable_intro') }}</p>{% endif %}
     <div class="sco-cartes">
-        {% for carte in cartes %}{% include '@sco/_carte_jour.html.twig' with {carte: carte, retour: '/vie-scolaire/' ~ vue, cartable: vue == 'demain', csrf: csrf} only %}{% endfor %}
+        {% for carte in cartes %}{% include '@sco/_carte_jour.html.twig' with {carte: carte, retour: '/vie-scolaire/' ~ vue, cartable: vue == 'demain', csrf: csrf, utilisateur: utilisateur} only %}{% endfor %}
     </div>
     {% if vue == 'demain' %}
         <form method="post" action="/vie-scolaire/rappel" class="carte">

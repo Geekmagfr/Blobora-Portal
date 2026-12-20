@@ -185,6 +185,10 @@ final class VieScolaireTest extends StockInstalle
         $texte = self::texte($maman->get('/vie-scolaire/demain')->corps());
         self::assertStringContainsString('Arrivée 09:00 · sortie 12:15', $texte, 'absent en première et en dernière heure');
         self::assertStringContainsString('Professeur absent', $texte);
+        // Les boutons d'ajout et de suppression s'affichent sur la carte du jour (permission lue dans le gabarit inclus).
+        $page = $maman->get('/vie-scolaire/demain')->corps();
+        self::assertStringContainsString('/vie-scolaire/signalements/nouveau?inscription='.$code, $page);
+        self::assertStringContainsString('/vie-scolaire/inscriptions/'.$code.'/signalements/', $page);
 
         // Plage incomplète refusée ; nouvelle heure d'arrivée annoncée prioritaire.
         self::assertSame(422, $maman->post('/vie-scolaire/signalements', ['inscription' => $code, 'jour' => $demain->format('Y-m-d'), 'type' => 'annule', 'debut' => '10:15'],
@@ -218,6 +222,7 @@ final class VieScolaireTest extends StockInstalle
 
         $lina = $this->connecte('lina', '192.0.2.167', '/vie-scolaire/devoirs?semaine='.$echeance);
         self::assertStringContainsString('Exercice 4', self::texte($lina->get('/vie-scolaire/devoirs?semaine='.$echeance)->corps()));
+        self::assertStringNotContainsString('/vie-scolaire/signalements/nouveau', $lina->get('/vie-scolaire/demain')->corps(), 'pas de bouton d\'ajout pour le compte de l\'enfant');
         $reponse = $lina->post('/vie-scolaire/devoirs/'.$devoir.'/fait', ['fait' => '1', 'version' => '1', 'retour' => '/vie-scolaire/devoirs'], true, '/vie-scolaire/devoirs');
         self::assertSame(303, $reponse->statut());
         $ligne = $this->ligne('SELECT fait_le, fait_par FROM sco_devoirs WHERE id = ?', [$devoir]);

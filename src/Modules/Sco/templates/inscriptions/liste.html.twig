@@ -17,7 +17,7 @@
         <h2>{{ e.prenom }}</h2>
         {% if inscriptions[id] is defined %}
             <ul>
-                {% for i in inscriptions[id] %}<li><a href="/vie-scolaire/inscriptions/{{ i.code }}">{{ i.annee }} — {{ i.niveau }}{% if i.classe %} {{ i.classe }}{% endif %}</a></li>{% endfor %}
+                {% for i in inscriptions[id] %}<li><a href="/vie-scolaire/inscriptions/{{ i.code }}">{{ i.annee }} — {% include '@sco/_classe.html.twig' with {niveau: i.niveau, classe: i.classe} only %}</a></li>{% endfor %}
             </ul>
         {% else %}
             <p class="note">{{ t('sco.inscriptions.aucune') }}</p>

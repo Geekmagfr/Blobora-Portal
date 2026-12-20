@@ -60,7 +60,7 @@ abstract class ControleurSco extends ControleurAbstrait
         $enfants = $this->enfants->visibles($this->utilisateur($requete));
         $choix = [];
         foreach ($this->inscriptions->duJour(array_keys($enfants), $jour ?? (new \DateTimeImmutable('today'))->format('Y-m-d')) as $enfantId => $i) {
-            $choix[(string) $i['code']] = $enfants[$enfantId]->prenom.' — '.trim($i['niveau'].' '.($i['classe'] ?? ''));
+            $choix[(string) $i['code']] = $enfants[$enfantId]->prenom.' — '.self::classe((string) $i['niveau'], (string) ($i['classe'] ?? ''));
         }
 
         return $choix;
@@ -90,5 +90,18 @@ abstract class ControleurSco extends ControleurAbstrait
         $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $texte);
 
         return false === $date || $date->format('Y-m-d') !== $texte ? null : $date;
+    }
+
+    /**
+     * Niveau et classe sans répéter le niveau (« 5e B » plutôt que « 5e 5e B »), comme le gabarit _classe.
+     */
+    protected static function classe(string $niveau, string $classe): string
+    {
+        $classe = trim($classe);
+        if ('' === $classe) {
+            return $niveau;
+        }
+
+        return '' !== $niveau && str_starts_with(mb_strtolower($classe), mb_strtolower($niveau)) ? $classe : $niveau.' '.$classe;
     }
 }
