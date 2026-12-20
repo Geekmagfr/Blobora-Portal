@@ -600,6 +600,11 @@ final class VieScolaireTest extends StockInstalle
         self::assertSame(404, $papa->get('/vie-scolaire/sorties/'.$avenir.'/photos/'.$photos[0]['id'])->statut());
         // Une photo d'une autre sortie ne se sert pas sous cette adresse.
         self::assertSame(404, $maman->get('/vie-scolaire/sorties/'.$avenir.'/photos/'.$photos[0]['id'])->statut());
+        // Sortie redevenue à venir (date modifiée) : ses photos ne sont plus servies.
+        $this->pdo->exec("UPDATE sco_sorties SET jour = DATE_ADD(CURDATE(), INTERVAL 2 DAY) WHERE code = '{$passee}'");
+        self::assertSame(404, $maman->get($url)->statut());
+        self::assertSame(404, $maman->get($url.'/miniature')->statut());
+        $this->pdo->exec("UPDATE sco_sorties SET jour = CURDATE() WHERE code = '{$passee}'");
 
         // Récit et mots d'enfants, verrou optimiste, carnet.
         $version = (string) $this->nombre('SELECT version FROM sco_sorties WHERE code = ?', [$passee]);
@@ -704,8 +709,22 @@ final class VieScolaireTest extends StockInstalle
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM sco_signalements WHERE type = 'absent' AND is_demo = 1"));
         self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM sco_inscriptions WHERE alternance = 1'));
 
+        // Photo ajoutée au souvenir d'une sortie de démonstration : retirée avec la démo, fichier effacé après validation.
+        $this->pdo->exec('UPDATE sco_sorties SET jour = CURDATE() WHERE is_demo = 1');
+        $sortie = (string) $this->ligne('SELECT code FROM sco_sorties WHERE is_demo = 1')['code'];
+        $sources = $this->racine->chemin.'/sources';
+        mkdir($sources);
+        $admin->get('/vie-scolaire/sorties/'.$sortie.'/souvenir');
+        $admin->televerserPlusieurs('/vie-scolaire/sorties/'.$sortie.'/photos', [], 'photos', [Images::png($sources, 400, 300, 'demo.png')], '/vie-scolaire/sorties/'.$sortie.'/souvenir');
+        $fichier = $this->ligne("SELECT f.uuid, f.chemin FROM photos p JOIN fichiers f ON f.id = p.fichier_id WHERE p.entite_type = 'sco.sortie'");
+        $chemin = $this->racine->chemin.'/var/uploads/'.$fichier['chemin'];
+        self::assertFileExists($chemin);
+
         $admin->get('/admin/demo');
         $admin->post('/admin/demo/supprimer', ['confirmer' => '1'], true, '/admin/demo');
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'sco.sortie'"));
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM fichiers WHERE uuid = ?', [$fichier['uuid']]));
+        self::assertFileDoesNotExist($chemin);
         foreach (['sco_inscriptions', 'sco_creneaux', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_annees'] as $table) {
             self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM '.$table), $table);
         }

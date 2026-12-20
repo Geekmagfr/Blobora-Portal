@@ -121,7 +121,8 @@ final class SouvenirsController extends ControleurSco
 
     private function servir(Request $requete, string $code, int $id, bool $miniature): Response
     {
-        $s = $this->sorties->sortie($this->utilisateur($requete), $code) ?? throw HttpException::introuvable();
+        // Même règle que la page : une sortie redevenue à venir (date modifiée) ne sert plus ses photos.
+        $s = $this->souvenir($requete, $code);
         $photo = $this->souvenirs->photo($s, $id);
         $fichier = null === $photo ? null : $this->fichiers->parUuid($photo->uuid);
         $contenu = null === $fichier ? false : @file_get_contents($this->fichiers->cheminAbsolu($fichier, $miniature));

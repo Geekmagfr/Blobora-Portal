@@ -10,6 +10,7 @@ use Blobora\Core\Domain\Enfant\EnfantsInterface;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Sco\Domain\CodePublic;
 use Blobora\Modules\Sco\Domain\SemaineAlternee;
 use Blobora\Modules\Sco\Infrastructure\AnneeDepot;
@@ -20,7 +21,7 @@ use Blobora\Modules\Sco\Infrastructure\JourneeDepot;
 use Blobora\Modules\Sco\Infrastructure\LienDepot;
 use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 use Blobora\Modules\Sco\Service\GestionInscriptions;
-use Blobora\Modules\Sco\Service\GestionSouvenirs;
+use Blobora\Modules\Sco\Service\GestionSorties;
 
 /**
  * Démonstration de Vie scolaire (SPECIFICATION §12) : avec les deux premiers enfants de
@@ -56,7 +57,7 @@ final class JeuDemoSco implements JeuDemoInterface
         private readonly ListeDepot $listes,
         private readonly LienDepot $liensScolaires,
         private readonly SortieDepot $sorties,
-        private readonly GestionSouvenirs $souvenirs,
+        private readonly PhotoService $photos,
         private readonly Connexion $connexion,
     ) {
     }
@@ -118,6 +119,8 @@ final class JeuDemoSco implements JeuDemoInterface
         foreach (['sco_creneaux', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_sorties'] as $table) {
             $pdo->exec("UPDATE `{$table}` x JOIN sco_inscriptions i ON i.id = x.inscription_id SET x.is_demo = 1 WHERE i.is_demo = 1");
         }
+        // Photos des souvenirs de démonstration : GestionDemo les détache dans sa transaction et efface les fichiers après validation.
+        $this->photos->marquerDemo(GestionSorties::TYPE, $this->sorties->idsDeDemonstration());
     }
 
     public function liens(array $tiersDemo): array
@@ -134,15 +137,12 @@ final class JeuDemoSco implements JeuDemoInterface
     public function supprimer(): void
     {
         $pdo = $this->connexion->pdo();
-        // Photos des souvenirs de démonstration (table du noyau) : détachées avant que les sorties partent.
-        $uuids = $this->souvenirs->detacherPhotos($this->sorties->idsDeDemonstration());
         $pdo->exec('DELETE FROM sco_inscriptions WHERE is_demo = 1');
         $pdo->exec('DELETE FROM sco_liens WHERE is_demo = 1');
         foreach (['sco_sorties', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_creneaux', 'sco_acces_enfants'] as $table) {
             $pdo->exec("DELETE FROM `{$table}` WHERE is_demo = 1");
         }
         $pdo->exec('DELETE a FROM sco_annees a WHERE a.is_demo = 1 AND NOT EXISTS (SELECT 1 FROM sco_inscriptions i WHERE i.annee_id = a.id)');
-        $this->souvenirs->effacerOrphelins($uuids);
     }
 
     public function apresSuppression(): void
