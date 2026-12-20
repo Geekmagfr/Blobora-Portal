@@ -290,7 +290,7 @@ Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâch
 
 ### Précisions de la version 1.3.0 (SCO-08), décisions d'Eric du 20/12/2026
 
-- **Une sortie concerne un seul enfant** : elle est rattachée à son inscription et disparaît avec elle ; pour deux enfants, elle se saisit deux fois.
+- **Une sortie concerne un seul enfant** : elle est rattachée à son inscription et disparaît avec elle ; pour deux enfants, elle se saisit deux fois. Sa date tombe dans l'année scolaire de cette inscription.
 - **Réponses d'accompagnement** visibles des **seuls parents rattachés** à l'enfant : ni le compte de l'enfant, ni un gestionnaire non rattaché ne les voient (ils voient la sortie). Chaque parent répond pour lui-même, jusqu'au jour de la sortie inclus ; « Confirmé » est déclaré par le parent quand l'école a retenu son aide. Le journal note qu'une réponse a été donnée, sans sa valeur.
 - **Coût indicatif** : montant affiché, sans lien avec la Caisse ni suivi de paiement.
 - **Lieu** : texte libre et lien « Voir sur une carte » (OpenStreetMap), comme l'adresse de l'établissement ; lien externe facultatif en `https` seulement.
