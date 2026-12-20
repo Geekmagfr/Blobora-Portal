@@ -58,10 +58,11 @@ final class GestionLiens
         $ouverts = $this->acces->liensOuverts(array_keys($enfants));
         $gestionnaire = $this->policy->autorise($compte, Permissions::GERER);
         $redacteur = $this->policy->autorise($compte, Permissions::CREER);
-        $libellesNiveaux = $this->niveaux();
+        $tous = $this->liens->tous();
+        $libellesNiveaux = $this->niveaux(array_merge([], ...array_column($tous, 'niveaux')));
 
         $visibles = [];
-        foreach ($this->liens->tous() as $l) {
+        foreach ($tous as $l) {
             if (!PorteeLien::visible($l['enfants'], $l['niveaux'], $niveauDe, $ouverts, $gestionnaire, $redacteur)) {
                 continue;
             }
@@ -93,12 +94,22 @@ final class GestionLiens
         return null;
     }
 
-    /** @return array<int, string> niveau => libellé, dans l'ordre de la liste */
-    public function niveaux(): array
+    /**
+     * Niveaux proposés : les actifs, plus ceux déjà visés par le lien même s'ils ont été désactivés depuis,
+     * pour qu'une modification ne supprime pas en silence une restriction (le lien s'ouvrirait à tous les niveaux).
+     *
+     * @param list<int> $garder niveaux déjà visés
+     *
+     * @return array<int, string> niveau => libellé, dans l'ordre de la liste
+     */
+    public function niveaux(array $garder = []): array
     {
+        $liste = $this->listes->liste(GestionInscriptions::NIVEAUX);
         $niveaux = [];
-        foreach ($this->listes->valeursActives(GestionInscriptions::NIVEAUX) as $v) {
-            $niveaux[$v->id] = $v->libelle;
+        foreach (null === $liste ? [] : $this->listes->valeurs($liste->id) as $v) {
+            if ($v->actif || \in_array($v->id, $garder, true)) {
+                $niveaux[$v->id] = $v->libelle;
+            }
         }
 
         return $niveaux;
@@ -112,7 +123,7 @@ final class GestionLiens
     public function creer(array $saisie, Utilisateur $auteur): array
     {
         $s = new Saisie($saisie);
-        [$d, $niveaux, $enfants] = $this->valider($s, $saisie, $auteur, []);
+        [$d, $niveaux, $enfants] = $this->valider($s, $saisie, $auteur, [], []);
         if ([] !== $s->erreurs) {
             return [$s->erreurs, null];
         }
@@ -136,7 +147,7 @@ final class GestionLiens
     public function modifier(array $lien, array $saisie, Utilisateur $auteur): array
     {
         $s = new Saisie($saisie);
-        [$d, $niveaux, $enfants] = $this->valider($s, $saisie, $auteur, $lien['enfants']);
+        [$d, $niveaux, $enfants] = $this->valider($s, $saisie, $auteur, $lien['enfants'], $lien['niveaux']);
         if ([] !== $s->erreurs) {
             return $s->erreurs;
         }
@@ -168,10 +179,11 @@ final class GestionLiens
     /**
      * @param array<string, mixed> $saisie
      * @param list<int> $anciensEnfants enfants déjà visés : ceux que l'auteur ne voit pas sont conservés
+     * @param list<int> $anciensNiveaux niveaux déjà visés : restent acceptés même désactivés
      *
      * @return array{0: array{titre: string, adresse: string, renvoi: ?string, ordre: int}, 1: list<int>, 2: list<int>}
      */
-    private function valider(Saisie $s, array $saisie, Utilisateur $auteur, array $anciensEnfants): array
+    private function valider(Saisie $s, array $saisie, Utilisateur $auteur, array $anciensEnfants, array $anciensNiveaux): array
     {
         $titre = $s->ligne('titre', self::LONGUEUR_TITRE, true) ?? '';
         $adresse = AdresseLien::valider($s->brut('adresse'));
@@ -185,7 +197,7 @@ final class GestionLiens
         }
 
         $niveaux = self::ids($saisie['niveaux'] ?? []);
-        if ([] !== array_diff($niveaux, array_keys($this->niveaux()))) {
+        if ([] !== array_diff($niveaux, array_keys($this->niveaux($anciensNiveaux)))) {
             $s->erreurs['niveaux'] = 'sco.erreurs.requis';
         }
         $visibles = $this->enfants->visibles($auteur);

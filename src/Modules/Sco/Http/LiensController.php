@@ -105,7 +105,7 @@ final class LiensController extends ControleurSco
     private function formulaire(Request $requete, ?array $l, array $valeurs, array $erreurs, int $statut): Response
     {
         $niveaux = [];
-        foreach ($this->gestion->niveaux() as $id => $libelle) {
+        foreach ($this->gestion->niveaux(null === $l ? [] : $l['niveaux']) as $id => $libelle) {
             $niveaux[] = ['valeur' => (string) $id, 'libelle' => $libelle];
         }
         $enfants = [];

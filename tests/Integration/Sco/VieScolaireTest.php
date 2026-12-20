@@ -459,6 +459,24 @@ final class VieScolaireTest extends StockInstalle
         self::assertGreaterThanOrEqual(4, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'sco.lien' AND entite_id = ?", [$id]));
     }
 
+    public function testNiveauDesactiveGardeLaRestrictionDuLien(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.183', '/vie-scolaire/liens/nouveau');
+        $cinquieme = $this->valeurId('sco.niveaux', '5e');
+        $maman->post('/vie-scolaire/liens', ['titre' => 'ENT', 'adresse' => 'https://ent.example.org', 'niveaux' => [(string) $cinquieme]], true, '/vie-scolaire/liens/nouveau');
+        $code = (string) $this->ligne("SELECT code FROM sco_liens WHERE titre = 'ENT'")['code'];
+        $this->pdo->prepare('UPDATE listes_valeurs SET actif = 0 WHERE id = ?')->execute([$cinquieme]);
+
+        // Le niveau désactivé reste proposé et coché : enregistrer sans y toucher garde la restriction.
+        $page = $maman->get('/vie-scolaire/liens/'.$code)->corps();
+        self::assertMatchesRegularExpression('/value="'.$cinquieme.'" checked/', $page);
+        self::assertSame(303, $maman->post('/vie-scolaire/liens/'.$code, ['titre' => 'ENT du collège', 'adresse' => 'https://ent.example.org', 'niveaux' => [(string) $cinquieme], 'version' => (string) $this->nombre('SELECT version FROM sco_liens WHERE code = ?', [$code])], true, '/vie-scolaire/liens/'.$code)->statut());
+        self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM sco_liens_niveaux WHERE niveau_id = ?', [$cinquieme]));
+        // Un nouveau lien ne peut pas viser un niveau désactivé.
+        $maman->get('/vie-scolaire/liens/nouveau');
+        self::assertSame(422, $maman->post('/vie-scolaire/liens', ['titre' => 'Autre', 'adresse' => 'https://autre.example.org', 'niveaux' => [(string) $cinquieme]], true, '/vie-scolaire/liens/nouveau')->statut());
+    }
+
     public function testSansModuleFamilleInvitation(): void
     {
         $nav = $this->navigateur([new ModuleSco()], '192.0.2.174');
