@@ -742,6 +742,16 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-01 — Spécification du module Vie scolaire
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-01.1 | Les questions ouvertes d'ID-49 sont arbitrées par Eric le 20/12/2026, et les choix propres à la spécification signalés comme tels (`modules/sco/SPECIFICATION.md` §1) | DOC |
+| SCO-01.2 | La version 1.0.0 est assez détaillée pour être codée : règles, calculs, droits, critères (§4, §11, §16) | DOC |
+| SCO-01.3 | Chaque fonction d'ID-49 est affectée à une tâche, SCO-02 à SCO-09, ou son écart est écrit (§1, §15) ; le « Vault CORE » est remplacé par des renvois KeePass | DOC |
+| SCO-01.4 | Besoins envers le noyau identifiés : CORE-68 et ADR 0061, CORE-65, CORE-67 | DOC |
+| SCO-01.5 | Spécification et ADR 0061 validées explicitement par Eric le 20/12/2026 (PR #213) | DOC |
+
 ## MAI-01 — Spécification du module Maison & Patrimoine
 
 | # | Critère | Vérif. |

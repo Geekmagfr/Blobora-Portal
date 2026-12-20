@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-01 — Spécification du module Vie scolaire (documentation)
+
+- L'idée ID-49 est convertie : `modules/sco/` (spécification, `MODULE.md`, `ROADMAP.md`, tâches SCO-01 à SCO-09). Version 1.0.0 prévue : années, inscriptions, emploi du temps, devoirs, fournitures, professeurs absents, rappel la veille.
+- Décisions d'Eric du 20/12/2026 : identifiant `sco` ; accès des Lecteurs réglable par enfant ; carte remplacée par adresse et lien externe ; garde alternée par un contrat du noyau (nouvelle tâche CORE-68, ADR 0061) ; aucun mot de passe dans le portail, renvois vers le fichier KeePass de la famille, déposable dans le coffre CORE-67. Spécification validée par Eric le 20/12/2026. Aucun code modifié.
+
 ### MAI-09 — Maison & Patrimoine 1.4.0 : compteurs, relevés et tableau de bord quotidien (noyau 1.45.0)
 
 - **Compteurs** (gérés avec `gerer`) : électricité, gaz, eau, production et injection solaires ; en **index** ou en **consommation du jour** ; option tarifaire pour l'électricité. Un compteur relevé garde son type et s'archive au lieu d'être supprimé.

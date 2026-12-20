@@ -1,0 +1,26 @@
+# MODULE.md — Vie scolaire (`sco`, préfixe SCO)
+
+**Version :** à créer (1.0.0 visée par SCO-02) · **Dépend de :** aucun module · **Code :** `src/Modules/Sco/` (à créer) · **Tables :** `sco_*` (à décrire dans `DATABASE.md` par SCO-02)
+Rôle : suivi de la scolarité des enfants de la famille — années, classes, emploi du temps, devoirs, fournitures, professeurs absents, rappel la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Spéc. : `SPECIFICATION.md` (ce dossier). Origine : idée ID-49.
+
+## Expose au noyau (prévu, SCO-02)
+- **Espace** « Vie scolaire » (`/vie-scolaire`) : Aujourd'hui, Demain, Semaine, Devoirs, Années et inscriptions ; réglages dans *Administration → Vie scolaire*.
+- **Permissions** `sco.*` : `consulter` (Lecteur) ; `creer`, `modifier`, `corbeille` ([[contributeur]]) ; `gerer` (Gestionnaire) ; `coffre` (Gestionnaire, SCO-06).
+- **Accueil** : tuile du jour par enfant ; « À faire » (devoirs dus aujourd'hui ou demain, inscription manquante) ; actions rapides « Ajouter un devoir », « Ajouter une fourniture », « Signaler un professeur absent » ; recherche globale limitée aux enfants visibles.
+- **Tâche planifiée** `sco.rappels` (15 minutes) : courriel de la veille aux parents, à l'heure réglée (18h00 par défaut).
+- **Qualités des tiers** : Enseignant, Établissement. **Vocabulaire** : [[contributeur]] = « parent ».
+- Corbeille, démonstration, `LiensTiersInterface`, `LiensEnfants` (`liensEnfants()`), listes de valeurs (niveaux, matières, fournitures, types de signalement), champs personnalisés sur l'inscription.
+
+## Consomme du noyau
+Policy et rôles, JournalWriter, TiersDepot, ListeDepot, ChampsPersonnalises, `Courriels` (boîte d'envoi), planificateur, corbeille, démonstration, aide, **référentiel commun des enfants** (`EnfantsInterface`, fourni par Famille ; aucune dépendance déclarée : sans Famille, l'espace invite à l'activer). À venir : **hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061), documents PDF (CORE-65), coffre documentaire chiffré (CORE-67), photos (`PhotoService`).
+
+## Règles propres — arbitrées (Eric, 20/12/2026)
+- Accès des Lecteurs réglable **par enfant** : liens, documents et notes privées fermés par défaut.
+- Aucune carte intégrée : adresse en texte et lien externe.
+- Hébergement par contrat du noyau seulement ; rien affiché sans fournisseur.
+- Rappel la veille à heure réglable ; un courriel par jour et par parent au plus.
+- **Aucun mot de passe dans le portail** : liens et renvois vers le fichier KeePass de la famille, qui peut être déposé dans le coffre du noyau sans être ouvert.
+- Camarades sur les photos : nom complet par défaut, masquage partiel en réglage.
+
+## Tenir ce fichier à jour
+Dans la même PR que tout changement d'une déclaration de `Module.php` ou de `module.json` (route, permission, espace, tâche, service, dépendance, effet).
