@@ -32,6 +32,7 @@
                         </ul>
                         {% for s in j.signalements %}<p class="alerte alerte--alerte">{{ t('sco.signalements.types.' ~ s.type) }}{% if s.debut %} {{ t('sco.planning.plage', {debut: s.debut|slice(0, 5), fin: s.fin|slice(0, 5)}) }}{% endif %}</p>{% endfor %}
                         {% if j.devoirs is not empty %}<p class="note">{{ t('sco.planning.nb_devoirs', {nombre: j.devoirs|length}) }}</p>{% endif %}
+                        {% for so in j.sorties %}<p class="note"><span aria-hidden="true">🚌</span> <a href="/vie-scolaire/sorties/{{ so.code }}">{{ so.titre }}</a></p>{% endfor %}
                         {% for f in j.fournitures %}<p class="note"><span aria-hidden="true">🎒</span> {{ f.nom }}</p>{% endfor %}
                     </td>
                 {% endfor %}

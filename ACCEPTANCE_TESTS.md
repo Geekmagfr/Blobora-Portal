@@ -742,6 +742,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-08 — Vie scolaire 1.3.0 : sorties scolaires et accompagnement
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-08.1 | Le statut d'accompagnement d'un parent est visible des autres parents de l'enfant et de personne d'autre (ni gestionnaire non rattaché, ni compte d'un autre enfant, ni journal) | AUTO |
+| SCO-08.2 | Saisie refusée : coût invalide, retour avant le départ, lien non `https`, date de réponse après la sortie | AUTO |
+| SCO-08.3 | La sortie apparaît dans la semaine et dans « À faire » tant que le parent n'a pas répondu | AUTO |
+| SCO-08.4 | Le rappel de la veille annonce la sortie et son matériel | AUTO |
+| SCO-08.5 | Modification concurrente → 409 ; seuls les champs changés sont journalisés ; corbeille et restauration | AUTO |
+| SCO-08.6 | Liste, fiche, formulaire et réponse utilisables à 375 px | MANUEL |
+
 ## SCO-04 — Vie scolaire 1.2.0 : liens scolaires et renvois KeePass
 
 | # | Critère | Vérif. |

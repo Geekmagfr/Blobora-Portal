@@ -18,6 +18,7 @@ use Blobora\Modules\Sco\Infrastructure\DevoirDepot;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Infrastructure\JourneeDepot;
 use Blobora\Modules\Sco\Infrastructure\LienDepot;
+use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 use Blobora\Modules\Sco\Service\GestionInscriptions;
 
 /**
@@ -53,6 +54,7 @@ final class JeuDemoSco implements JeuDemoInterface
         private readonly JourneeDepot $journee,
         private readonly ListeDepot $listes,
         private readonly LienDepot $liensScolaires,
+        private readonly SortieDepot $sorties,
         private readonly Connexion $connexion,
     ) {
     }
@@ -111,7 +113,7 @@ final class JeuDemoSco implements JeuDemoInterface
         $pdo = $this->connexion->pdo();
         $pdo->exec("UPDATE sco_inscriptions SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
         $pdo->exec("UPDATE sco_liens SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
-        foreach (['sco_creneaux', 'sco_devoirs', 'sco_fournitures', 'sco_signalements'] as $table) {
+        foreach (['sco_creneaux', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_sorties'] as $table) {
             $pdo->exec("UPDATE `{$table}` x JOIN sco_inscriptions i ON i.id = x.inscription_id SET x.is_demo = 1 WHERE i.is_demo = 1");
         }
     }
@@ -132,7 +134,7 @@ final class JeuDemoSco implements JeuDemoInterface
         $pdo = $this->connexion->pdo();
         $pdo->exec('DELETE FROM sco_inscriptions WHERE is_demo = 1');
         $pdo->exec('DELETE FROM sco_liens WHERE is_demo = 1');
-        foreach (['sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_creneaux', 'sco_acces_enfants'] as $table) {
+        foreach (['sco_sorties', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_creneaux', 'sco_acces_enfants'] as $table) {
             $pdo->exec("DELETE FROM `{$table}` WHERE is_demo = 1");
         }
         $pdo->exec('DELETE a FROM sco_annees a WHERE a.is_demo = 1 AND NOT EXISTS (SELECT 1 FROM sco_inscriptions i WHERE i.annee_id = a.id)');
@@ -143,7 +145,7 @@ final class JeuDemoSco implements JeuDemoInterface
     }
 
     /**
-     * Une inscription de démonstration, sa grille, trois devoirs, une fourniture et, en 5e, un professeur absent demain.
+     * Une inscription de démonstration, sa grille, trois devoirs, une fourniture ; en CE2 une sortie, en 5e un professeur absent demain.
      *
      * @param list<array{0: int, 1: string, 2: string, 3: string, 4: string}> $grille
      */
@@ -165,6 +167,12 @@ final class JeuDemoSco implements JeuDemoInterface
         $this->devoirs->creer($inscription, ['matiere_id' => $francais, 'consigne' => 'Lire le chapitre 4', 'echeance' => $aujourdhui->modify('+4 days')->format('Y-m-d')], $auteur);
         $this->journee->creerFourniture($inscription, ['jour' => $demain, 'fourniture_id' => $this->valeur(GestionInscriptions::FOURNITURES, $alternance ? 'compas' : 'eps'),
             'libelle' => null, 'commentaire' => null], $auteur);
+        if (!$alternance) {
+            // Sortie de démonstration : dans six jours, réponse attendue dans deux jours.
+            $this->sorties->creer(CodePublic::generer(), $inscription, ['titre' => 'Ferme pédagogique', 'jour' => $aujourdhui->modify('+6 days')->format('Y-m-d'),
+                'depart' => '08:30', 'retour' => '16:30', 'lieu' => 'Ferme de démonstration', 'lien' => null, 'materiel' => 'Pique-nique, casquette, bottes',
+                'cout' => '8.00', 'reponse_avant' => $aujourdhui->modify('+2 days')->format('Y-m-d'), 'commentaire' => null], $auteur);
+        }
         if ($alternance) {
             $this->journee->creerSignalement($inscription, ['jour' => $demain, 'type' => 'absent', 'debut' => '08:00', 'fin' => '09:00', 'arrivee' => null, 'sortie' => null,
                 'commentaire' => 'Message du collège sur l\'ENT'], $auteur);

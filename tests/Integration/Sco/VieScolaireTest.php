@@ -11,8 +11,10 @@ use Blobora\Core\Domain\Enfant\ImportEnfantsInterface;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Module\ElementAFaire;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Modules\Famille\Module as ModuleFamille;
+use Blobora\Modules\Sco\Accueil\AFaireSco;
 use Blobora\Modules\Sco\Domain\SemaineAlternee;
 use Blobora\Modules\Sco\Module as ModuleSco;
 use Blobora\Modules\Sco\Service\Planning;
@@ -72,6 +74,14 @@ final class VieScolaireTest extends StockInstalle
     private function service(string $classe): object
     {
         return $this->navigateur()->kernel()->conteneur()->get($classe);
+    }
+
+    /** @return list<string> libellés « À faire » du module pour ce compte */
+    private function aFaire(int $compteId): array
+    {
+        $compte = $this->service(UtilisateurDepot::class)->parId($compteId) ?? throw new \LogicException('compte');
+
+        return array_map(static fn (ElementAFaire $e): string => $e->libelle, $this->service(AFaireSco::class)->elements($compte));
     }
 
     /** @param list<int> $comptes */
@@ -475,6 +485,97 @@ final class VieScolaireTest extends StockInstalle
         // Un nouveau lien ne peut pas viser un niveau désactivé.
         $maman->get('/vie-scolaire/liens/nouveau');
         self::assertSame(422, $maman->post('/vie-scolaire/liens', ['titre' => 'Autre', 'adresse' => 'https://autre.example.org', 'niveaux' => [(string) $cinquieme]], true, '/vie-scolaire/liens/nouveau')->statut());
+    }
+
+    public function testSortieEtAccompagnementVisiblesDesSeulsParents(): void
+    {
+        $zoe = $this->enfant('Zoé', [$this->maman, $this->papa]);
+        $maman = $this->connecte('maman', '192.0.2.190', '/vie-scolaire/sorties/nouvelle');
+        $code = $this->inscrire($maman, $zoe);
+        $jour = (new \DateTimeImmutable('today'))->modify('+5 days')->format('Y-m-d');
+        $sortie = static fn (array $autres = []): array => $autres + ['inscription' => $code, 'titre' => 'Musée des Beaux-Arts', 'jour' => $jour, 'depart' => '08:30', 'retour' => '16:00',
+            'lieu' => '20 quai Émile Zola, Rennes', 'materiel' => 'Pique-nique et casquette', 'cout' => '12,50'];
+        $maman->get('/vie-scolaire/sorties/nouvelle');
+        foreach ([['cout' => 'gratuit'], ['retour' => '08:00'], ['lien' => 'http://musee.example.org'], ['reponse_avant' => (new \DateTimeImmutable($jour))->modify('+1 day')->format('Y-m-d')]] as $erreur) {
+            self::assertSame(422, $maman->post('/vie-scolaire/sorties', $sortie($erreur), true, '/vie-scolaire/sorties/nouvelle')->statut(), (string) json_encode($erreur));
+        }
+        $reponse = $maman->post('/vie-scolaire/sorties', $sortie(), true, '/vie-scolaire/sorties/nouvelle');
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+        $codeSortie = substr((string) $reponse->entete('Location'), \strlen('/vie-scolaire/sorties/'));
+        self::assertSame('12.50', (string) $this->ligne('SELECT cout FROM sco_sorties WHERE code = ?', [$codeSortie])['cout']);
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'sco.sortie' AND type_evenement = 'creation'"));
+
+        // Dans les vues du jour et dans « À faire » tant que la maman n'a pas répondu.
+        self::assertStringContainsString('Musée des Beaux-Arts', self::texte($maman->get('/vie-scolaire/semaine?date='.$jour)->corps()));
+        self::assertContains('sco.a_faire.sortie', $this->aFaire($this->maman));
+
+        $maman->get('/vie-scolaire/sorties/'.$codeSortie);
+        self::assertSame(303, $maman->post('/vie-scolaire/sorties/'.$codeSortie.'/accompagnement', ['statut' => 'disponible'], true, '/vie-scolaire/sorties/'.$codeSortie)->statut());
+        self::assertSame('disponible', (string) $this->ligne('SELECT statut FROM sco_sorties_accompagnement WHERE utilisateur_id = ?', [$this->maman])['statut']);
+        self::assertNotContains('sco.a_faire.sortie', $this->aFaire($this->maman));
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'sco.sortie' AND (nouvelle_valeur = 'disponible' OR commentaire LIKE '%disponible%' OR contexte LIKE '%disponible%')"), 'le statut ne va pas au journal');
+
+        // L'autre parent de Zoé voit la réponse ; le gestionnaire voit la sortie, pas les réponses.
+        $papa = $this->connecte('papa', '192.0.2.191', '/vie-scolaire/sorties/'.$codeSortie);
+        $page = self::texte($papa->get('/vie-scolaire/sorties/'.$codeSortie)->corps());
+        self::assertStringContainsString('Disponible', $page);
+        $gestion = $this->gestionnaire('/vie-scolaire/sorties/'.$codeSortie);
+        $page = $gestion->get('/vie-scolaire/sorties/'.$codeSortie);
+        self::assertSame(200, $page->statut());
+        self::assertStringNotContainsString('Disponible', self::texte($page->corps()));
+        self::assertSame(403, $gestion->post('/vie-scolaire/sorties/'.$codeSortie.'/accompagnement', ['statut' => 'confirme'], true, '/vie-scolaire/sorties/'.$codeSortie)->statut());
+
+        // Le compte de Lina ne voit pas la sortie de Zoé (enfant invisible) ; ni le statut d'aucune sortie.
+        $lina = $this->connecte('lina', '192.0.2.192', '/vie-scolaire/sorties');
+        self::assertSame(404, $lina->get('/vie-scolaire/sorties/'.$codeSortie)->statut());
+
+        // Modification (verrou optimiste) puis corbeille et restauration.
+        $maman->get('/vie-scolaire/sorties/'.$codeSortie.'/modifier');
+        $champs = $sortie(['version' => '1', 'titre' => 'Musée et jardin']);
+        self::assertSame(303, $maman->post('/vie-scolaire/sorties/'.$codeSortie.'/modifier', $champs, true, '/vie-scolaire/sorties/'.$codeSortie.'/modifier')->statut());
+        self::assertSame(409, $maman->post('/vie-scolaire/sorties/'.$codeSortie.'/modifier', $champs, true, '/vie-scolaire/sorties/'.$codeSortie.'/modifier')->statut());
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'sco.sortie' AND type_evenement = 'modification'"), 'seul le titre a changé');
+        self::assertSame(303, $maman->post('/vie-scolaire/sorties/'.$codeSortie.'/corbeille', [], true, '/vie-scolaire/sorties/'.$codeSortie)->statut());
+        self::assertSame(404, $maman->get('/vie-scolaire/sorties/'.$codeSortie)->statut());
+        $id = $this->nombre('SELECT id FROM sco_sorties WHERE code = ?', [$codeSortie]);
+        $this->gestionnaire('/corbeille')->post('/corbeille/sco.sortie/'.$id.'/restaurer', [], true, '/corbeille');
+        self::assertSame(200, $maman->get('/vie-scolaire/sorties/'.$codeSortie)->statut());
+    }
+
+    public function testSortieLointaineEtDateHorsDeLAnnee(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.195', '/vie-scolaire/sorties/nouvelle');
+        $code = $this->inscrire($maman, $this->lina);
+        $aujourdhui = new \DateTimeImmutable('today');
+        $maman->get('/vie-scolaire/sorties/nouvelle');
+        // Hors de l'année scolaire de l'inscription (elle finit dans 200 jours) : refusé.
+        self::assertSame(422, $maman->post('/vie-scolaire/sorties', ['inscription' => $code, 'titre' => 'Voyage', 'jour' => $aujourdhui->modify('+250 days')->format('Y-m-d')], true, '/vie-scolaire/sorties/nouvelle')->statut());
+        // Sortie dans cinq mois, réponse attendue demain : dans « À faire » dès aujourd'hui.
+        $reponse = $maman->post('/vie-scolaire/sorties', ['inscription' => $code, 'titre' => 'Voyage', 'jour' => $aujourdhui->modify('+150 days')->format('Y-m-d'),
+            'reponse_avant' => $aujourdhui->modify('+1 day')->format('Y-m-d')], true, '/vie-scolaire/sorties/nouvelle');
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+        self::assertContains('sco.a_faire.sortie', $this->aFaire($this->maman));
+        $codeSortie = substr((string) $reponse->entete('Location'), \strlen('/vie-scolaire/sorties/'));
+        $maman->get('/vie-scolaire/sorties/'.$codeSortie.'/modifier');
+        self::assertSame(422, $maman->post('/vie-scolaire/sorties/'.$codeSortie.'/modifier', ['titre' => 'Voyage', 'jour' => $aujourdhui->modify('+250 days')->format('Y-m-d'), 'version' => '1'],
+            true, '/vie-scolaire/sorties/'.$codeSortie.'/modifier')->statut(), 'modification hors de l\'année refusée');
+    }
+
+    public function testRappelDeLaVeilleAnnonceLaSortie(): void
+    {
+        $admin = $this->navigateur(ip: '192.0.2.194');
+        $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
+        $admin->get('/admin/parametres/courriels');
+        $admin->post('/admin/parametres/courriels', ['actif' => '1', 'expediteur' => 'portail@exemple.fr', 'mode' => 'php'], true, '/admin/parametres/courriels');
+        $maman = $this->connecte('maman', '192.0.2.193', '/vie-scolaire/sorties/nouvelle');
+        $code = $this->inscrire($maman, $this->lina);
+        $demain = (new \DateTimeImmutable('tomorrow'))->format('Y-m-d');
+        $maman->get('/vie-scolaire/sorties/nouvelle');
+        $maman->post('/vie-scolaire/sorties', ['inscription' => $code, 'titre' => 'Classe verte', 'jour' => $demain, 'materiel' => 'Bottes'], true, '/vie-scolaire/sorties/nouvelle');
+        self::assertSame(1, $this->service(Rappels::class)->preparer(new \DateTimeImmutable('today 21:00'))['courriels']);
+        $corps = (string) $this->pdo->query("SELECT corps FROM courriels_sortants WHERE origine = 'sco.rappel.veille'")->fetchColumn();
+        self::assertStringContainsString('Sortie : Classe verte', $corps);
+        self::assertStringContainsString('Bottes', $corps);
     }
 
     public function testSansModuleFamilleInvitation(): void

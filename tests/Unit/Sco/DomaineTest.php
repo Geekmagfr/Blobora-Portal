@@ -9,6 +9,7 @@ use Blobora\Modules\Sco\Domain\Horaire;
 use Blobora\Modules\Sco\Domain\JourneeScolaire;
 use Blobora\Modules\Sco\Domain\PorteeLien;
 use Blobora\Modules\Sco\Domain\RappelVeille;
+use Blobora\Modules\Sco\Domain\ReponseSortie;
 use Blobora\Modules\Sco\Domain\Semaine;
 use Blobora\Modules\Sco\Domain\SemaineAlternee;
 use PHPUnit\Framework\TestCase;
@@ -135,5 +136,16 @@ final class DomaineTest extends TestCase
         self::assertTrue(PorteeLien::visible([], [5], $visibles, [], false, true));
         self::assertFalse(PorteeLien::visible([12], [], $visibles, [], false, true));
         self::assertTrue(PorteeLien::visible([12], [], $visibles, [], true, false), 'gestionnaire');
+    }
+
+    public function testReponseDeSortieAttendueJusquALaDateLimite(): void
+    {
+        self::assertTrue(ReponseSortie::attendue('2026-12-20', '2026-12-15', false, '2026-12-15'), 'jour limite inclus');
+        self::assertFalse(ReponseSortie::attendue('2026-12-20', '2026-12-15', false, '2026-12-16'), 'date limite passée');
+        self::assertFalse(ReponseSortie::attendue('2026-12-20', '2026-12-15', true, '2026-12-10'), 'déjà répondu');
+        self::assertTrue(ReponseSortie::attendue('2026-12-20', null, false, '2026-12-19'), 'sans date limite : jusqu\'à la veille');
+        self::assertFalse(ReponseSortie::attendue('2026-12-20', null, false, '2026-12-20'));
+        self::assertTrue(ReponseSortie::ouverte('2026-12-20', '2026-12-20'));
+        self::assertFalse(ReponseSortie::ouverte('2026-12-20', '2026-12-21'));
     }
 }

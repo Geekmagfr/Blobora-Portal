@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.3.0
+
+Sorties scolaires : un onglet **Sorties** annonce les sorties (date, horaires, lieu, matériel, coût indicatif). Chaque parent dit s'il peut accompagner, et seuls les parents de l'enfant voient les réponses. Le rappel de la veille annonce la sortie et son matériel ; « À faire » signale une sortie sans votre réponse.
+
 ## Version 1.2.0
 
 Liens scolaires : un onglet **Liens** range l'ENT, Pronote, la cantine… avec, pour chacun, un renvoi vers l'entrée du fichier KeePass de la famille. Le portail ne garde aucun mot de passe. Un compte en lecture seule ne voit un lien que si l'interrupteur « Liens scolaires » de l'enfant est ouvert.

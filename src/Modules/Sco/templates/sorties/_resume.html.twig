@@ -1,0 +1,6 @@
+{# Une sortie en une ligne de liste. Paramètre : s (sortie complétée). #}
+<li class="carte">
+    <p><a href="/vie-scolaire/sorties/{{ s.code }}"><strong>{{ s.titre }}</strong></a>{% if s.attendue %} <span class="pastille pastille--alerte">{{ t('sco.sorties.reponse_attendue') }}</span>{% endif %}</p>
+    <p class="note">{{ s.prenom }} · {{ s.jour|date('d/m/Y') }}{% if s.depart %} · {{ t('sco.sorties.horaires', {depart: s.depart|slice(0, 5), retour: s.retour ? s.retour|slice(0, 5) : '?'}) }}{% endif %}{% if s.lieu %} · {{ s.lieu }}{% endif %}</p>
+    {% if s.rattache and s.ma_reponse %}<p class="note">{{ t('sco.sorties.ma_reponse') }} <span class="pastille">{{ t('sco.sorties.statuts.' ~ s.ma_reponse) }}</span></p>{% endif %}
+</li>
