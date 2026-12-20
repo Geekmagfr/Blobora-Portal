@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-03 — Vie scolaire 1.1.0 : hébergement du jour
+
+- Quand un module fournit l'hébergement de l'enfant (contrat du noyau `HebergementEnfantsInterface`, CORE-68), Aujourd'hui, Demain, Semaine et la tuile de l'accueil indiquent où dort l'enfant (« Nuit : chez Papa »).
+- Sans fournisseur, rien ne s'affiche. Une erreur du fournisseur est journalisée et la ligne omise, sans bloquer la page. Rien n'est enregistré par le module ; le rappel de la veille n'en dit rien.
+- Vie scolaire demande désormais le noyau 1.47 ou plus. Aucune migration.
+
 ### CORE-68 — Contrat d'hébergement de l'enfant (noyau 1.47.0)
 
 - Nouveau contrat du noyau `HebergementEnfantsInterface` (ADR 0061) : chez qui dort un enfant, jour par jour, avec la même visibilité que le référentiel des enfants. Valeur `HebergementJour` (date, libellé court, tiers ou compte facultatifs).

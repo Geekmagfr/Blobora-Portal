@@ -1,6 +1,6 @@
 # Module Vie scolaire — « Blobora: Vie scolaire »
 
-**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17)
+**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17) ; hébergement du jour en 1.1.0 (SCO-03)
 
 Module de **suivi de la scolarité des enfants de la famille**, de la Petite Section à la Terminale : années, niveaux et classes ; emploi du temps, devoirs et fournitures ; professeurs absents et cours déplacés ; rappels la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Il est livré par étapes ; la version 1.0.0 couvre le **socle scolaire et le planning de la semaine**.
 

@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace Blobora\Tests\Integration\Sco;
 
 use Blobora\Core\Domain\Enfant\EnfantAImporter;
+use Blobora\Core\Domain\Enfant\HebergementEnfantsInterface;
+use Blobora\Core\Domain\Enfant\HebergementJour;
 use Blobora\Core\Domain\Enfant\ImportEnfantsInterface;
 use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Vues;
 use Blobora\Modules\Famille\Module as ModuleFamille;
 use Blobora\Modules\Sco\Domain\SemaineAlternee;
 use Blobora\Modules\Sco\Module as ModuleSco;
+use Blobora\Modules\Sco\Service\Planning;
 use Blobora\Modules\Sco\Service\Rappels;
 use Blobora\Tests\Integration\Stock\StockInstalle;
 use Blobora\Tests\Support\Navigateur;
@@ -237,6 +243,68 @@ final class VieScolaireTest extends StockInstalle
         $texte = self::texte($maman->get('/vie-scolaire/semaine?date='.$lundi->format('Y-m-d'))->corps());
         self::assertStringContainsString('1 devoir(s) à rendre', $texte, 'le mercredi relève de la nouvelle année');
         self::assertStringContainsString('4e A', $texte);
+    }
+
+    public function testHebergementDuJour(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.171');
+        $this->inscrire($maman, $this->lina);
+        $demain = new \DateTimeImmutable('tomorrow');
+
+        // Sans fournisseur (implémentation neutre du noyau) : aucune ligne, aucun message.
+        self::assertStringNotContainsString('Nuit :', self::texte($maman->get('/vie-scolaire/demain')->corps()));
+
+        // Avec un fournisseur : « chez Papa » sur la carte du jour, la semaine et la tuile.
+        $fournisseur = new class($this->lina, $demain) implements HebergementEnfantsInterface {
+            public function __construct(private readonly int $enfant, private readonly \DateTimeImmutable $jour)
+            {
+            }
+
+            public function disponible(): bool
+            {
+                return true;
+            }
+
+            public function hebergements(Utilisateur $compte, int $enfantId, \DateTimeImmutable $du, \DateTimeImmutable $au): array
+            {
+                return $enfantId === $this->enfant && $this->jour >= $du && $this->jour <= $au ? [new HebergementJour($this->jour, 'chez Papa')] : [];
+            }
+        };
+        $carte = $this->carteDeLina($fournisseur, $demain);
+        self::assertSame('chez Papa', $carte['hebergement']);
+        $html = $this->navigateur()->kernel()->conteneur()->get(Vues::class)->rendre('@sco/_carte_jour.html.twig', ['carte' => $carte, 'retour' => '/vie-scolaire/demain', 'cartable' => true, 'csrf' => null]);
+        self::assertStringContainsString('Nuit : chez Papa', self::texte($html));
+
+        // Un fournisseur en erreur n'empêche pas l'affichage : la ligne est omise.
+        $enPanne = new class implements HebergementEnfantsInterface {
+            public function disponible(): bool
+            {
+                return true;
+            }
+
+            public function hebergements(Utilisateur $compte, int $enfantId, \DateTimeImmutable $du, \DateTimeImmutable $au): array
+            {
+                throw new \RuntimeException('calendrier injoignable');
+            }
+        };
+        $carte = $this->carteDeLina($enPanne, $demain);
+        self::assertNull($carte['hebergement']);
+        self::assertTrue($carte['inscrit']);
+    }
+
+    /** @return array<string, mixed> */
+    private function carteDeLina(HebergementEnfantsInterface $fournisseur, \DateTimeImmutable $jour): array
+    {
+        $conteneur = $this->navigateur()->kernel()->conteneur();
+        $conteneur->instance(HebergementEnfantsInterface::class, $fournisseur);
+        $compte = $conteneur->get(UtilisateurDepot::class)->parId($this->maman);
+        self::assertNotNull($compte);
+        foreach ($conteneur->get(Planning::class)->jour($compte, $jour) as $carte) {
+            if ($carte['enfant']->id === $this->lina) {
+                return $carte;
+            }
+        }
+        self::fail('Lina absente du planning');
     }
 
     public function testCompteDeLEnfantCocheSesDevoirsEtRienDAutre(): void

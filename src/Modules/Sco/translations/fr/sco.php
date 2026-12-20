@@ -69,6 +69,7 @@ return [
         'tiers' => 'Ce tiers n\'existe pas ou plus.',
     ],
     'planning' => [
+        'hebergement' => 'Nuit : {lieu}',
         'aucun_enfant' => 'Aucun enfant n\'est visible depuis votre compte. Les enfants se déclarent dans le module Famille.',
         'pas_inscrit' => 'Pas d\'inscription pour cette date.',
         'aucun_cours' => 'Pas de cours ce jour-là.',

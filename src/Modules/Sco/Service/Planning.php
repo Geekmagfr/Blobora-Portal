@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Blobora\Modules\Sco\Service;
 
 use Blobora\Core\Domain\Enfant\Enfant;
+use Blobora\Core\Domain\Enfant\HebergementEnfantsInterface;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Modules\Sco\Domain\JourneeScolaire;
 use Blobora\Modules\Sco\Domain\Semaine;
@@ -13,6 +14,7 @@ use Blobora\Modules\Sco\Infrastructure\CreneauDepot;
 use Blobora\Modules\Sco\Infrastructure\DevoirDepot;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Infrastructure\JourneeDepot;
+use Psr\Log\LoggerInterface;
 
 /**
  * Vues Aujourd'hui, Demain et Semaine (SPECIFICATION §4.4) : pour chaque enfant visible
@@ -27,6 +29,8 @@ final class Planning
         private readonly CreneauDepot $creneaux,
         private readonly DevoirDepot $devoirs,
         private readonly JourneeDepot $journee,
+        private readonly HebergementEnfantsInterface $hebergement,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -83,12 +87,13 @@ final class Planning
         foreach ($enfants as $id => $enfant) {
             $affichee = null;
             $jours = [];
+            $hebergements = $this->hebergements($compte, $id, $du, $au);
             for ($d = $du; $d <= $au; $d = $d->modify('+1 day')) {
                 $cle = $d->format('Y-m-d');
                 $i = $parJour[$cle][$id] ?? null;
                 if (null === $i) {
                     $jours[$cle] = ['date' => $d, 'inscrit' => false, 'creneaux' => [], 'arrivee' => null, 'sortie' => null, 'pas_de_cours' => false,
-                        'signalements' => [], 'devoirs' => [], 'fournitures' => [], 'lettre' => null];
+                        'signalements' => [], 'devoirs' => [], 'fournitures' => [], 'lettre' => null, 'hebergement' => $hebergements[$cle] ?? null];
                     continue;
                 }
                 $iid = (int) $i['id'];
@@ -98,7 +103,7 @@ final class Planning
                 $duJour = array_values(array_filter($creneaux[$iid] ?? [], static fn (array $c): bool => (int) $c['jour'] === (int) $d->format('N')
                     && Semaine::from((string) $c['semaine'])->aLieu($lettre)));
                 $sig = $signalements[$iid][$cle] ?? [];
-                $jours[$cle] = ['date' => $d, 'inscrit' => true, 'lettre' => $lettre?->value, 'signalements' => $sig, 'devoirs' => $devoirs[$iid][$cle] ?? [],
+                $jours[$cle] = ['date' => $d, 'inscrit' => true, 'lettre' => $lettre?->value, 'hebergement' => $hebergements[$cle] ?? null, 'signalements' => $sig, 'devoirs' => $devoirs[$iid][$cle] ?? [],
                     'fournitures' => $fournitures[$iid][$cle] ?? []] + JourneeScolaire::calculer($duJour, $sig);
             }
             $resultat[] = ['enfant' => $enfant, 'inscription' => $affichee, 'jours' => $jours];
@@ -120,5 +125,30 @@ final class Planning
         }
 
         return $groupes;
+    }
+
+    /**
+     * Libellé d'hébergement par jour (« chez Papa »), SPECIFICATION §5. Sans fournisseur : rien.
+     * Une erreur du fournisseur n'empêche jamais l'affichage : la ligne est omise et l'erreur journalisée.
+     *
+     * @return array<string, string>
+     */
+    private function hebergements(Utilisateur $compte, int $enfantId, \DateTimeImmutable $du, \DateTimeImmutable $au): array
+    {
+        $parJour = [];
+        try {
+            if (!$this->hebergement->disponible()) {
+                return [];
+            }
+            foreach ($this->hebergement->hebergements($compte, $enfantId, $du, $au) as $jour) {
+                $parJour[$jour->cle()] ??= $jour->libelle;
+            }
+        } catch (\Throwable $e) {
+            $this->logger->warning('Vie scolaire : hébergement indisponible', ['fournisseur' => $this->hebergement::class, 'erreur' => $e->getMessage()]);
+
+            return [];
+        }
+
+        return $parJour;
     }
 }

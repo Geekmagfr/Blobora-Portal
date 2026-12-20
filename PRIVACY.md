@@ -99,6 +99,8 @@ Le module Vie scolaire suit la scolarité des enfants de la famille : année, ni
 - **Journal** : les inscriptions y sont désignées par leur code, l'accès de l'enfant par son identifiant.
 - **Suppression** : la corbeille puis la suppression définitive par un gestionnaire effacent l'inscription, son emploi du temps, ses devoirs, ses fournitures et ses signalements ; le journal garde la trace des opérations. Un enfant qui a une inscription ne peut pas être supprimé du module Famille.
 
+
+Depuis la version 1.1.0, quand un module fournit l'**hébergement de l'enfant** (contrat du noyau, ADR 0061), les vues du jour indiquent où dort l'enfant (« chez Papa »). Vie scolaire **n'enregistre** pas cette information : elle est lue à chaque affichage, avec la même visibilité que les enfants, et n'apparaît dans aucun courriel.
 ### Vérification des versions disponibles
 
 Une fois par jour, le portail télécharge le catalogue des versions du projet (`blobora.geekmag.fr`, puis GitHub en secours). Aucune donnée du portail n'est envoyée ; ces serveurs voient seulement l'adresse IP du serveur, comme pour toute page web. La vérification se coupe dans la configuration (`'mises_a_jour' => ['verifier' => false]`).
