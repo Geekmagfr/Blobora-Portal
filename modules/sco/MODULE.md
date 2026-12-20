@@ -1,6 +1,6 @@
 # MODULE.md — Vie scolaire (`sco`, préfixe SCO)
 
-**Version :** 1.0.0 (SCO-02, noyau ≥ 1.46) · **Dépend de :** aucun module · **Code :** `src/Modules/Sco/` · **Tables :** `sco_*` (`DATABASE.md` §25)
+**Version :** 1.1.0 (SCO-03, noyau ≥ 1.47) · **Dépend de :** aucun module · **Code :** `src/Modules/Sco/` · **Tables :** `sco_*` (`DATABASE.md` §25)
 Rôle : suivi de la scolarité des enfants de la famille — années, classes, emploi du temps, devoirs, fournitures, professeurs absents, rappel la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Spéc. : `SPECIFICATION.md` (ce dossier). Origine : idée ID-49.
 
 ## Expose au noyau (SCO-02)
@@ -12,7 +12,7 @@ Rôle : suivi de la scolarité des enfants de la famille — années, classes, e
 - Corbeille des inscriptions (`sco.inscription`), démonstration, `LiensTiersInterface` (inscriptions d'un établissement ou d'un enseignant), `LiensEnfantsInterface` (inscriptions de l'enfant, qui empêchent sa suppression), listes de valeurs `sco.niveaux`, `sco.matieres`, `sco.fournitures` (`ReferencesListesInterface`). Les types de signalement sont fixes (énumération) ; les champs personnalisés sur l'inscription sont reportés.
 
 ## Consomme du noyau
-Policy et rôles, JournalWriter, TiersDepot, ListeDepot, ParametreDepot, `Courriels` (boîte d'envoi), planificateur, corbeille, démonstration, aide, **référentiel commun des enfants** (`EnfantsInterface`, fourni par Famille ; aucune dépendance déclarée : sans Famille, l'espace invite à l'activer). À venir : **hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061), documents PDF (CORE-65), coffre documentaire chiffré (CORE-67), photos (`PhotoService`).
+Policy et rôles, JournalWriter, TiersDepot, ListeDepot, ParametreDepot, `Courriels` (boîte d'envoi), planificateur, corbeille, démonstration, aide, **référentiel commun des enfants** (`EnfantsInterface`, fourni par Famille ; aucune dépendance déclarée : sans Famille, l'espace invite à l'activer). À venir : **hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061), documents PDF (CORE-65), coffre documentaire chiffré (CORE-67), photos (`PhotoService`). **Hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061, depuis SCO-03) : lecture seule, ligne omise sans fournisseur ou en cas d'erreur.
 
 ## Règles propres — arbitrées (Eric, 20/12/2026)
 - Accès des Lecteurs réglable **par enfant** : liens, documents et notes privées fermés par défaut.

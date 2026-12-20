@@ -742,6 +742,14 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-03 — Vie scolaire 1.1.0 : hébergement du jour
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-03.1 | Sans fournisseur d'hébergement, aucune ligne ni message | AUTO |
+| SCO-03.2 | Avec un fournisseur, le libellé du jour (« Nuit : chez Papa ») s'affiche sur la carte du jour | AUTO |
+| SCO-03.3 | Une erreur du fournisseur n'empêche pas l'affichage : la ligne est omise | AUTO |
+
 ## CORE-68 — Contrat d'hébergement de l'enfant
 
 | # | Critère | Vérif. |
