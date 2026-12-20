@@ -1,6 +1,6 @@
 # Roadmap — Module Vie scolaire (`SCO`)
 
-**Progression :** 1/9 · **Statut :** spécification validée (SCO-01), code à venir (SCO-02) · **Version :** —  
+**Progression :** 1/9 · **Statut :** SCO-02 en cours (version 1.0.0) · **Version :** —  
 **Code :** `src/Modules/Sco/` (à créer) · **Branches :** `sco-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-49** ([`docs/idees/ID-49-scolarite.md`](../../docs/idees/ID-49-scolarite.md)), qualifiée et convertie le 20/12/2026.
 
@@ -12,11 +12,11 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+- ◐ **SCO-02** Version 1.0.0 : années, inscriptions, emploi du temps, devoirs, fournitures, signalements, rappel la veille — `sco-02-socle-planning` · *Dépend de : SCO-01 ☑*
 
 ## Planifiées
 
-- ☐ **SCO-02** Version 1.0.0 : années, inscriptions, emploi du temps, devoirs, fournitures, signalements, rappel la veille — *Dépend de : SCO-01 ☑*
+(aucune)
 
 ## À placer
 

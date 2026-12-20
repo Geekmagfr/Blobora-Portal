@@ -27,6 +27,23 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 - [ ] Sécurité, migration, tests, critères d'acceptation et découpage futur couvrent l'intégralité d'ID-34 (DOC)
 - [ ] Eric valide explicitement la spécification avant toute implémentation (DOC)
 
+## SCO-02 — Vie scolaire 1.0.0 : socle scolaire et planning · ◐
+Branche `sco-02-socle-planning` · code · demandée par Eric le 20/12/2026 · *Dépend de : SCO-01 ☑*  
+Spécification `modules/sco/SPECIFICATION.md` §4, §11 à §14, §16
+
+**Fichiers prévus**
+- `src/Modules/Sco/` : `Module.php`, `module.json`, `Permissions.php`, migration `0001_initial.sql`, `Domain/`, `Infrastructure/`, `Service/`, `Http/`, `Accueil/`, `Demo/`, `Taches/`, gabarits, traductions, `Aide/fr/`
+- `tests/Unit/Sco/`, `tests/Integration/Sco/`
+- `DATABASE.md`, `PRIVACY.md`, `CHANGELOG.md`, `ACCEPTANCE_TESTS.md`, `modules/sco/MODULE.md` et `ROADMAP.md`, `ROADMAP.md`, `Kernel::VERSION`
+
+**Fini quand**
+- [ ] Années, inscriptions, emploi du temps (semaines A/B), devoirs, fournitures, signalements, vues Aujourd'hui / Demain / Semaine (AUTO)
+- [ ] Rappel la veille : une fois par jour et par parent, à l'heure réglée, coupable, rien depuis une copie d'essai (AUTO)
+- [ ] Enfant non visible → 404 partout ; Lecteur → 403 en écriture sauf « Fait » de ses devoirs ; interrupteurs d'accès fermés par défaut et journalisés (AUTO)
+- [ ] Tuile, « À faire », actions rapides, recherche, démonstration, aide de chaque écran (AUTO)
+- [ ] `composer test`, `composer analyse`, `bin/console aide:verifier` passent (AUTO)
+- [ ] Eric vérifie le module sur une instance locale (LOCAL)
+
 ## CLD-13 — Sous-navigation et maquette Auto Cloud alignée · ◐
 Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.
 
