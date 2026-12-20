@@ -11,7 +11,8 @@ voir_aussi: [sco.devoirs, sco.fournitures-rappel, sco.signalements]
 - les heures d'**arrivée** et de **sortie**, calculées à partir de l'emploi du temps et des signalements ;
 - les **cours**, avec ceux qui sont annulés ou déplacés ;
 - les **signalements** du jour ;
-- les **devoirs** à rendre et les **fournitures** à prévoir.
+- les **devoirs** à rendre et les **fournitures** à prévoir ;
+- où **dort** l'enfant ce soir-là (« Nuit : chez Papa »), si un module de garde alternée est installé. Sinon, cette ligne n'apparaît pas.
 
 ## Préparer le cartable
 

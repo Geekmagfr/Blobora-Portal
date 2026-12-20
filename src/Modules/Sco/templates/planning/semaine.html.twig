@@ -24,6 +24,7 @@
             <tbody><tr>
                 {% for cle, j in e.jours %}
                     <td data-jour="{{ t('sco.jours.' ~ j.date|date('N')) }} {{ j.date|date('d/m') }}">
+                        {% if j.hebergement %}<p class="sco-hebergement"><span aria-hidden="true">🌙</span> {{ t('sco.planning.hebergement', {lieu: j.hebergement}) }}</p>{% endif %}
                         {% if j.pas_de_cours %}<p class="pastille">{{ t('sco.planning.pas_de_cours') }}</p>
                         {% elseif j.creneaux is not empty %}<p class="note">{{ t('sco.planning.heures', {arrivee: j.arrivee|slice(0, 5), sortie: j.sortie|slice(0, 5)}) }}</p>{% endif %}
                         <ul class="sco-cours">

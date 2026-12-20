@@ -1,6 +1,7 @@
 {# Carte d'un enfant pour un jour. Paramètres : carte, retour, cartable (bool). #}
 <article class="carte">
     <h2>{{ carte.enfant.prenom }}{% if carte.inscription %} <span class="note">{% include '@sco/_classe.html.twig' with {niveau: carte.inscription.niveau, classe: carte.inscription.classe} only %}</span>{% endif %}{% if carte.lettre %} <span class="pastille">{{ t('sco.semaines.' ~ carte.lettre) }}</span>{% endif %}</h2>
+    {% if carte.hebergement %}<p class="sco-hebergement"><span aria-hidden="true">🌙</span> {{ t('sco.planning.hebergement', {lieu: carte.hebergement}) }}</p>{% endif %}
     {% if not carte.inscrit %}
         <p class="note">{{ t('sco.planning.pas_inscrit') }}{% if peut('sco.creer') %} <a href="/vie-scolaire/inscriptions/nouvelle?enfant={{ carte.enfant.id }}">{{ t('sco.a_faire.inscrire') }}</a>{% endif %}</p>
     {% elseif carte.pas_de_cours %}

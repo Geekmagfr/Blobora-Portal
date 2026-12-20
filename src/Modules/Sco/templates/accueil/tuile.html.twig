@@ -4,7 +4,7 @@
     <ul class="widget-liste">
         {% for c in donnees.cartes %}
             {% set a = c.aujourdhui %}
-            <li><strong>{{ a.enfant.prenom }}</strong> ·
+            <li><strong>{{ a.enfant.prenom }}</strong>{% if a.hebergement %} <span class="note">(<span aria-hidden="true">🌙</span> {{ t('sco.planning.hebergement', {lieu: a.hebergement}) }})</span>{% endif %} ·
                 {% if not a.inscrit or (a.creneaux is empty and not a.pas_de_cours) %}{{ t('sco.planning.aucun_cours') }}
                 {% elseif a.pas_de_cours %}{{ t('sco.planning.pas_de_cours') }}
                 {% else %}{{ t('sco.planning.heures', {arrivee: a.arrivee|slice(0, 5), sortie: a.sortie|slice(0, 5)}) }}{% endif %}
