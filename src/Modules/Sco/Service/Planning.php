@@ -14,6 +14,7 @@ use Blobora\Modules\Sco\Infrastructure\CreneauDepot;
 use Blobora\Modules\Sco\Infrastructure\DevoirDepot;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Infrastructure\JourneeDepot;
+use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -29,6 +30,7 @@ final class Planning
         private readonly CreneauDepot $creneaux,
         private readonly DevoirDepot $devoirs,
         private readonly JourneeDepot $journee,
+        private readonly SortieDepot $sorties,
         private readonly HebergementEnfantsInterface $hebergement,
         private readonly LoggerInterface $logger,
     ) {
@@ -82,6 +84,7 @@ final class Planning
         $devoirs = self::parInscriptionEtJour($this->devoirs->entre($ids, $debut, $fin), 'echeance');
         $fournitures = self::parInscriptionEtJour($this->journee->fournitures($ids, $debut, $fin), 'jour');
         $signalements = self::parInscriptionEtJour($this->journee->signalements($ids, $debut, $fin), 'jour');
+        $sorties = self::parInscriptionEtJour($this->sorties->desInscriptions($ids, $debut, $fin), 'jour');
 
         $resultat = [];
         foreach ($enfants as $id => $enfant) {
@@ -93,7 +96,7 @@ final class Planning
                 $i = $parJour[$cle][$id] ?? null;
                 if (null === $i) {
                     $jours[$cle] = ['date' => $d, 'inscrit' => false, 'creneaux' => [], 'arrivee' => null, 'sortie' => null, 'pas_de_cours' => false,
-                        'signalements' => [], 'devoirs' => [], 'fournitures' => [], 'lettre' => null, 'hebergement' => $hebergements[$cle] ?? null];
+                        'signalements' => [], 'devoirs' => [], 'fournitures' => [], 'sorties' => [], 'lettre' => null, 'hebergement' => $hebergements[$cle] ?? null];
                     continue;
                 }
                 $iid = (int) $i['id'];
@@ -104,7 +107,7 @@ final class Planning
                     && Semaine::from((string) $c['semaine'])->aLieu($lettre)));
                 $sig = $signalements[$iid][$cle] ?? [];
                 $jours[$cle] = ['date' => $d, 'inscrit' => true, 'lettre' => $lettre?->value, 'hebergement' => $hebergements[$cle] ?? null, 'signalements' => $sig, 'devoirs' => $devoirs[$iid][$cle] ?? [],
-                    'fournitures' => $fournitures[$iid][$cle] ?? []] + JourneeScolaire::calculer($duJour, $sig);
+                    'fournitures' => $fournitures[$iid][$cle] ?? [], 'sorties' => $sorties[$iid][$cle] ?? []] + JourneeScolaire::calculer($duJour, $sig);
             }
             $resultat[] = ['enfant' => $enfant, 'inscription' => $affichee, 'jours' => $jours];
         }

@@ -15,6 +15,9 @@
         <p class="alerte alerte--alerte">{{ t('sco.signalements.types.' ~ s.type) }}{% if s.debut %} {{ t('sco.planning.plage', {debut: s.debut|slice(0, 5), fin: s.fin|slice(0, 5)}) }}{% endif %}{% if s.arrivee %} · {{ t('sco.signalements.champs.arrivee') }} {{ s.arrivee|slice(0, 5) }}{% endif %}{% if s.sortie %} · {{ t('sco.signalements.champs.sortie') }} {{ s.sortie|slice(0, 5) }}{% endif %}{% if s.commentaire %} — {{ s.commentaire }}{% endif %}
         {% if peut('sco.modifier') %}<form method="post" action="/vie-scolaire/inscriptions/{{ carte.inscription.code }}/signalements/{{ s.id }}/supprimer" class="en-ligne"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="retour" value="{{ retour }}"><button type="submit" class="bouton bouton--petit bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('sco.actions.supprimer') }}</button></form>{% endif %}</p>
     {% endfor %}
+    {% for so in carte.sorties %}
+        <p class="alerte alerte--info"><span aria-hidden="true">🚌</span> <a href="/vie-scolaire/sorties/{{ so.code }}">{{ t('sco.sorties.sortie', {titre: so.titre}) }}</a>{% if so.depart %} · {{ t('sco.sorties.horaires', {depart: so.depart|slice(0, 5), retour: so.retour ? so.retour|slice(0, 5) : '?'}) }}{% endif %}{% if so.materiel %}<br>{{ t('sco.sorties.prevoir', {materiel: so.materiel}) }}{% endif %}</p>
+    {% endfor %}
     {% if carte.creneaux is not empty and not carte.pas_de_cours %}
         <h3>{{ t(cartable ? 'sco.planning.cartable' : 'sco.planning.cours') }}</h3>
         <ul class="sco-cours">

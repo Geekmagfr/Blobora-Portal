@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.navigation.sorties') }} — {{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('sco.navigation.sorties') }}</h1>
+    {% if peut_creer %}<a class="bouton" href="/vie-scolaire/sorties/nouvelle"><span aria-hidden="true">＋</span> {{ t('sco.sorties.ajouter') }}</a>{% endif %}
+</div>
+{% include '@sco/_onglets.html.twig' with {vue: 'sorties'} %}
+<h2>{{ t('sco.sorties.a_venir') }}</h2>
+{% if avenir is empty %}<p class="note">{{ t('sco.sorties.aucune') }}</p>{% endif %}
+<ul class="liste-simple">
+    {% for s in avenir %}{% include '@sco/sorties/_resume.html.twig' with {s: s} only %}{% endfor %}
+</ul>
+{% if passees is not empty %}
+    <h2>{{ t('sco.sorties.passees') }}</h2>
+    <ul class="liste-simple">
+        {% for s in passees %}{% include '@sco/sorties/_resume.html.twig' with {s: s} only %}{% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

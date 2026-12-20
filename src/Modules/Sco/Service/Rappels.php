@@ -7,15 +7,17 @@ namespace Blobora\Modules\Sco\Service;
 use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
+use Blobora\Core\Kernel\Traducteur;
 use Blobora\Modules\Sco\Domain\RappelVeille;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Infrastructure\JourneeDepot;
 use Blobora\Modules\Sco\Infrastructure\RappelDepot;
+use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 use Blobora\Modules\Sco\Permissions;
 
 /**
  * Rappel de la veille (SPECIFICATION §4.5) : à partir de l'heure réglée, un seul courriel
- * par jour et par parent, listant par enfant rattaché les fournitures du lendemain.
+ * par jour et par parent, listant par enfant rattaché les sorties (SCO-08) et les fournitures du lendemain.
  */
 final class Rappels
 {
@@ -25,6 +27,8 @@ final class Rappels
         private readonly EnfantsSco $enfants,
         private readonly InscriptionDepot $inscriptions,
         private readonly JourneeDepot $journee,
+        private readonly SortieDepot $sorties,
+        private readonly Traducteur $traducteur,
         private readonly RappelDepot $rappels,
         private readonly NotificationsSco $notifications,
         private readonly ReglagesSco $reglages,
@@ -59,7 +63,14 @@ final class Rappels
             $enfants = array_filter($this->enfants->visibles($compte), static fn ($e): bool => $e->estRattache($compte->id));
             $inscriptions = $this->inscriptions->duJour(array_keys($enfants), $demain);
             $parEnfant = [];
-            foreach ($this->journee->fournitures(array_map(static fn (array $i): int => (int) $i['id'], array_values($inscriptions)), $demain, $demain) as $f) {
+            $ids = array_map(static fn (array $i): int => (int) $i['id'], array_values($inscriptions));
+            foreach ($this->sorties->desInscriptions($ids, $demain, $demain) as $so) {
+                $ligne = $this->traducteur->t('sco.courriels.rappel.sortie', ['titre' => (string) $so['titre']])
+                    .(null === $so['depart'] ? '' : ' '.$this->traducteur->t('sco.sorties.horaires', ['depart' => substr((string) $so['depart'], 0, 5), 'retour' => null === $so['retour'] ? '?' : substr((string) $so['retour'], 0, 5)]))
+                    .(null === $so['materiel'] ? '' : ' — '.$this->traducteur->t('sco.sorties.prevoir', ['materiel' => (string) $so['materiel']]));
+                $parEnfant[$enfants[(int) $so['enfant_id']]->prenom][] = $ligne;
+            }
+            foreach ($this->journee->fournitures($ids, $demain, $demain) as $f) {
                 foreach ($inscriptions as $enfantId => $i) {
                     if ((int) $i['id'] === (int) $f['inscription_id']) {
                         $parEnfant[$enfants[$enfantId]->prenom][] = (string) $f['nom'].(null === $f['commentaire'] ? '' : ' ('.$f['commentaire'].')');

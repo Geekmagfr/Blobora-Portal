@@ -14,9 +14,13 @@ use Blobora\Modules\Sco\Infrastructure\DevoirDepot;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Permissions;
 use Blobora\Modules\Sco\Service\EnfantsSco;
+use Blobora\Modules\Sco\Service\GestionSorties;
 use Blobora\Modules\Sco\Service\Saisie;
 
-/** « À faire » (SPECIFICATION §4.6) : devoirs non faits dus aujourd'hui ou demain ; enfant sans inscription pour l'année en cours. */
+/**
+ * « À faire » (SPECIFICATION §4.6, §9) : devoirs non faits dus aujourd'hui ou demain ; enfant sans inscription pour l'année en cours ;
+ * sorties qui attendent la réponse d'accompagnement du parent connecté.
+ */
 final class AFaireSco implements AFaireInterface
 {
     public function __construct(
@@ -25,6 +29,7 @@ final class AFaireSco implements AFaireInterface
         private readonly DevoirDepot $devoirs,
         private readonly AnneeDepot $annees,
         private readonly Policy $policy,
+        private readonly GestionSorties $sorties,
     ) {
     }
 
@@ -54,6 +59,14 @@ final class AFaireSco implements AFaireInterface
                 $d['echeance'] === $aujourdhui ? 'sco.a_faire.devoir_aujourdhui' : 'sco.a_faire.devoir_demain',
                 ['enfant' => $prenoms[(int) $d['inscription_id']], 'devoir' => mb_strimwidth((string) $d['consigne'], 0, 80, '…'), 'matiere' => (string) ($d['matiere'] ?? '')],
                 '/vie-scolaire/devoirs', 'sco.a_faire.ouvrir');
+        }
+        foreach ($this->sorties->sorties($utilisateur, $aujourdhui, $jour->modify('+3 months')->format('Y-m-d')) as $s) {
+            if (true === $s['attendue']) {
+                $limite = (string) ($s['reponse_avant'] ?? $s['jour']);
+                $elements[] = new ElementAFaire($limite <= $demain ? Urgence::Urgent : Urgence::Attention, 'sco.a_faire.etiquette', 'sco.a_faire.sortie',
+                    ['enfant' => (string) $s['prenom'], 'sortie' => (string) $s['titre'], 'date' => (new \DateTimeImmutable((string) $s['jour']))->format('d/m')],
+                    '/vie-scolaire/sorties/'.$s['code'], 'sco.a_faire.repondre');
+            }
         }
         if ($this->policy->autorise($utilisateur, Permissions::CREER) && null !== $this->annees->duJour($aujourdhui)) {
             $inscrits = $this->inscriptions->duJour(array_keys($enfants), $aujourdhui);

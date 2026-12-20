@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ s.titre }} — {{ t('sco.navigation.sorties') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<p><a href="/vie-scolaire/sorties">← {{ t('sco.navigation.sorties') }}</a></p>
+<h1>{{ s.titre }}</h1>
+<dl class="fiche carte">
+    <dt>{{ t('sco.champs.enfant') }}</dt><dd>{{ s.prenom }}</dd>
+    <dt>{{ t('sco.sorties.champs.jour') }}</dt><dd>{{ s.jour|date('d/m/Y') }}{% if s.depart or s.retour %} · {{ t('sco.sorties.horaires', {depart: s.depart ? s.depart|slice(0, 5) : '?', retour: s.retour ? s.retour|slice(0, 5) : '?'}) }}{% endif %}</dd>
+    {% if s.lieu %}<dt>{{ t('sco.sorties.champs.lieu') }}</dt><dd>{{ s.lieu }} — <a href="https://www.openstreetmap.org/search?query={{ s.lieu|url_encode }}" target="_blank" rel="noopener noreferrer">{{ t('sco.inscriptions.voir_carte') }}<span class="visuellement-cache"> {{ t('sco.inscriptions.nouvel_onglet') }}</span></a></dd>{% endif %}
+    {% if s.lien %}<dt>{{ t('sco.sorties.champs.lien') }}</dt><dd class="sco-renvoi"><a href="{{ s.lien }}" target="_blank" rel="noopener noreferrer">{{ s.lien }}<span class="visuellement-cache"> {{ t('sco.inscriptions.nouvel_onglet') }}</span></a></dd>{% endif %}
+    {% if s.materiel %}<dt>{{ t('sco.sorties.champs.materiel') }}</dt><dd>{{ s.materiel }}</dd>{% endif %}
+    {% if s.cout is not null %}<dt>{{ t('sco.sorties.champs.cout') }}</dt><dd>{{ s.cout|replace({'.': ','}) }} €</dd>{% endif %}
+    {% if s.reponse_avant %}<dt>{{ t('sco.sorties.champs.reponse_avant') }}</dt><dd>{{ s.reponse_avant|date('d/m/Y') }}</dd>{% endif %}
+    {% if s.commentaire %}<dt>{{ t('sco.champs.commentaire') }}</dt><dd>{{ s.commentaire }}</dd>{% endif %}
+</dl>
+
+{% if s.rattache %}
+    <section class="carte" aria-labelledby="titre-accompagnement">
+        <h2 id="titre-accompagnement">{{ t('sco.sorties.accompagnement') }}</h2>
+        <ul>
+            {% for p in s.accompagnement %}
+                <li>{{ p.nom }}{% if p.moi %} <span class="note">({{ t('sco.sorties.vous') }})</span>{% endif %} : {% if p.statut %}<span class="pastille{{ p.statut == 'confirme' ? ' pastille--succes' : '' }}">{{ t('sco.sorties.statuts.' ~ p.statut) }}</span>{% else %}<span class="note">{{ t('sco.sorties.sans_reponse') }}</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
+        {% if s.peut_repondre %}
+            <form method="post" action="/vie-scolaire/sorties/{{ s.code }}/accompagnement">
+                <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                <fieldset class="sco-groupe">
+                    <legend>{{ t('sco.sorties.votre_reponse') }}</legend>
+                    <div class="sco-cases">
+                        {% for st in statuts %}<label class="case"><input type="radio" name="statut" value="{{ st.value }}"{% if s.ma_reponse == st.value %} checked{% endif %} required> {{ t('sco.sorties.statuts.' ~ st.value) }}</label>{% endfor %}
+                    </div>
+                </fieldset>
+                <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('sco.sorties.repondre') }}</button>
+            </form>
+        {% endif %}
+    </section>
+{% endif %}
+
+{% if peut_modifier or peut_corbeille %}
+    <div class="actions">
+        {% if peut_modifier %}<a class="bouton bouton--secondaire" href="/vie-scolaire/sorties/{{ s.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('core.actions.modifier') }}</a>{% endif %}
+        {% if peut_corbeille %}<form method="post" action="/vie-scolaire/sorties/{{ s.code }}/corbeille" class="en-ligne"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('sco.liens.mettre_corbeille') }}</button></form>{% endif %}
+    </div>
+{% endif %}
+{% endblock %}
