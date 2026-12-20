@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.actions_rapides.fourniture') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/vie-scolaire/demain">← {{ t('sco.navigation.demain') }}</a></p>
+<h1>{{ t('sco.actions_rapides.fourniture') }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.fournitures ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+{% if inscriptions is empty %}<p class="alerte alerte--info">{{ t('sco.devoirs.aucune_inscription') }}</p>{% endif %}
+<form method="post" action="/vie-scolaire/fournitures" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'inscription', libelle: 'sco.champs.enfant', type: 'select', options: inscriptions, valeur: valeurs.inscription ?? '', erreur: erreurs.inscription ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'jour', libelle: 'sco.champs.jour', type: 'date', valeur: valeurs.jour ?? '', erreur: erreurs.jour ?? null} only %}
+    </div>
+    <fieldset>
+        <legend>{{ t('sco.fournitures.choisir') }}</legend>
+        {% for f in fournitures %}<label class="case"><input type="checkbox" name="fournitures[]" value="{{ f.id }}"{% if (f.id ~ '') in (valeurs.fournitures ?? []) %} checked{% endif %}> {{ f.libelle }}</label>{% endfor %}
+    </fieldset>
+    <details class="sco-replie"{% if (valeurs.libelle ?? '') != '' or (valeurs.commentaire ?? '') != '' %} open{% endif %}>
+        <summary>{{ t('sco.inscriptions.options') }}</summary>
+        {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'sco.fournitures.champs.libelle', requis: false, valeur: valeurs.libelle ?? '', erreur: erreurs.libelle ?? null, attributs: {maxlength: 100}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'sco.champs.commentaire', requis: false, valeur: valeurs.commentaire ?? '', erreur: erreurs.commentaire ?? null, attributs: {maxlength: 200}} only %}
+    </details>
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

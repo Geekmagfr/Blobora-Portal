@@ -1,0 +1,7 @@
+<nav aria-label="{{ t('sco.navigation.vues') }}">
+<ul class="sco-onglets">
+    {% for cle, url in {aujourdhui: '/vie-scolaire/aujourdhui', demain: '/vie-scolaire/demain', semaine: '/vie-scolaire/semaine', devoirs: '/vie-scolaire/devoirs', inscriptions: '/vie-scolaire/inscriptions'} %}
+        <li><a class="bouton {{ vue == cle ? '' : 'bouton--secondaire' }}" href="{{ url }}"{% if vue == cle %} aria-current="page"{% endif %}>{{ t('sco.navigation.' ~ cle) }}</a></li>
+    {% endfor %}
+</ul>
+</nav>

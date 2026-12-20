@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blobora\Tests\Unit\Sco;
+
+use Blobora\Modules\Sco\Domain\Horaire;
+use Blobora\Modules\Sco\Domain\JourneeScolaire;
+use Blobora\Modules\Sco\Domain\RappelVeille;
+use Blobora\Modules\Sco\Domain\Semaine;
+use Blobora\Modules\Sco\Domain\SemaineAlternee;
+use PHPUnit\Framework\TestCase;
+
+/** SCO-02 — règles du domaine de Vie scolaire (modules/sco/SPECIFICATION.md §4). */
+final class DomaineTest extends TestCase
+{
+    private static function d(string $jour): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable($jour);
+    }
+
+    public function testHorairesEtChevauchements(): void
+    {
+        self::assertSame('08:05', Horaire::lire('08:05:00'));
+        self::assertNull(Horaire::lire(''));
+        self::assertSame(485, Horaire::minutes('08:05'));
+        self::assertTrue(Horaire::chevauchent('08:00', '09:00', '08:30', '09:30'));
+        self::assertFalse(Horaire::chevauchent('08:00', '09:00', '09:00', '10:00'), 'des créneaux qui se touchent ne se chevauchent pas');
+        $this->expectException(\InvalidArgumentException::class);
+        Horaire::lire('24:00');
+    }
+
+    public function testSemaineAOuBDePartEtDAutreDuNouvelAn(): void
+    {
+        $a = self::d('2026-12-28'); // lundi, semaine A
+        self::assertSame(Semaine::A, SemaineAlternee::lettre($a, self::d('2026-12-31')));
+        self::assertSame(Semaine::B, SemaineAlternee::lettre($a, self::d('2027-01-04')));
+        self::assertSame(Semaine::A, SemaineAlternee::lettre($a, self::d('2027-01-11')));
+        self::assertSame(Semaine::B, SemaineAlternee::lettre($a, self::d('2026-12-27')), 'le dimanche d\'avant est dans la semaine précédente');
+        self::assertSame(Semaine::A, SemaineAlternee::lettre(self::d('2026-12-30'), self::d('2027-01-13')), 'la référence peut être un autre jour que le lundi');
+        self::assertSame('2026-12-28', SemaineAlternee::lundi(self::d('2027-01-03'))->format('Y-m-d'));
+    }
+
+    public function testSemainesQuiSeRencontrent(): void
+    {
+        self::assertTrue(Semaine::Toutes->rencontre(Semaine::B));
+        self::assertTrue(Semaine::A->rencontre(Semaine::A));
+        self::assertFalse(Semaine::A->rencontre(Semaine::B));
+        self::assertTrue(Semaine::B->aLieu(null), 'sans alternance, tout créneau a lieu');
+        self::assertFalse(Semaine::B->aLieu(Semaine::A));
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function journee(): array
+    {
+        return [
+            ['id' => 1, 'debut' => '08:00', 'fin' => '09:00'],
+            ['id' => 2, 'debut' => '09:00', 'fin' => '10:00'],
+            ['id' => 3, 'debut' => '14:00', 'fin' => '16:00'],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function signalement(string $type, ?string $debut = null, ?string $fin = null, ?string $arrivee = null, ?string $sortie = null): array
+    {
+        return ['type' => $type, 'debut' => $debut, 'fin' => $fin, 'arrivee' => $arrivee, 'sortie' => $sortie];
+    }
+
+    public function testProfesseurAbsentEnPremiereEtEnDerniereHeure(): void
+    {
+        $sans = JourneeScolaire::calculer(self::journee(), []);
+        self::assertSame(['08:00', '16:00', false], [$sans['arrivee'], $sans['sortie'], $sans['pas_de_cours']]);
+
+        $premiere = JourneeScolaire::calculer(self::journee(), [self::signalement('absent', '08:00', '09:00')]);
+        self::assertSame('09:00', $premiere['arrivee']);
+        self::assertSame(JourneeScolaire::SUPPRIME, $premiere['creneaux'][0]['statut']);
+
+        $derniere = JourneeScolaire::calculer(self::journee(), [self::signalement('annule', '14:00', '16:00')]);
+        self::assertSame(['08:00', '10:00'], [$derniere['arrivee'], $derniere['sortie']]);
+    }
+
+    public function testCoursDeplaceEtHeuresAnnoncees(): void
+    {
+        $j = JourneeScolaire::calculer(self::journee(), [self::signalement('deplace', '09:00', '10:00', null, '17:00')]);
+        self::assertSame(JourneeScolaire::DEPLACE, $j['creneaux'][1]['statut']);
+        self::assertSame(['08:00', '17:00'], [$j['arrivee'], $j['sortie']], 'l\'heure de sortie annoncée l\'emporte');
+
+        $journee = JourneeScolaire::calculer(self::journee(), [self::signalement('absent')]);
+        self::assertSame([null, null], [$journee['arrivee'], $journee['sortie']], 'sans plage, toute la journée');
+    }
+
+    public function testPasDeCours(): void
+    {
+        $j = JourneeScolaire::calculer(self::journee(), [self::signalement('pas_de_cours', '08:00', '09:00', '10:00')]);
+        self::assertTrue($j['pas_de_cours']);
+        self::assertSame([null, null], [$j['arrivee'], $j['sortie']]);
+        self::assertSame([JourneeScolaire::SUPPRIME], array_values(array_unique(array_column($j['creneaux'], 'statut'))));
+    }
+
+    public function testRappelDuAPartirDeLHeureReglee(): void
+    {
+        self::assertFalse(RappelVeille::estDu(self::d('2026-12-20 17:59'), '18:00'));
+        self::assertTrue(RappelVeille::estDu(self::d('2026-12-20 18:00'), '18:00'));
+        self::assertTrue(RappelVeille::estDu(self::d('2026-12-20 23:45'), '18:00'));
+        self::assertSame('2026-12-21', RappelVeille::jourAnnonce(self::d('2026-12-20 18:30')));
+        self::assertSame('2027-01-01', RappelVeille::jourAnnonce(self::d('2026-12-31 20:00')));
+    }
+}

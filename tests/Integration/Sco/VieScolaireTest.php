@@ -1,0 +1,392 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blobora\Tests\Integration\Sco;
+
+use Blobora\Core\Domain\Enfant\EnfantAImporter;
+use Blobora\Core\Domain\Enfant\ImportEnfantsInterface;
+use Blobora\Core\Domain\Securite\Role;
+use Blobora\Modules\Famille\Module as ModuleFamille;
+use Blobora\Modules\Sco\Domain\SemaineAlternee;
+use Blobora\Modules\Sco\Module as ModuleSco;
+use Blobora\Modules\Sco\Service\Rappels;
+use Blobora\Tests\Integration\Stock\StockInstalle;
+use Blobora\Tests\Support\Navigateur;
+
+/**
+ * SCO-02 — Vie scolaire 1.0.0 (modules/sco/SPECIFICATION.md §16) : visibilité des enfants,
+ * inscription unique par année, créneaux sans chevauchement, heures effectives, devoirs et
+ * compte de l'enfant, rappel de la veille, accès de l'enfant, conflits, invitation sans
+ * Famille, démonstration.
+ */
+final class VieScolaireTest extends StockInstalle
+{
+    private int $maman;
+
+    private int $papa;
+
+    private int $lina;
+
+    private int $tom;
+
+    private int $annee;
+
+    protected function modulesInstalles(): array
+    {
+        return [new ModuleFamille(), new ModuleSco()];
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->maman = $this->creerCompte('maman', Role::Contributeur);
+        $this->papa = $this->creerCompte('papa', Role::Contributeur);
+        $compteLina = $this->creerCompte('lina', Role::Lecteur);
+        $this->pdo->exec("UPDATE utilisateurs SET email = CONCAT(identifiant, '@exemple.fr')");
+        $this->lina = $this->enfant('Lina', [$this->maman]);
+        $this->tom = $this->enfant('Tom', [$this->papa]);
+        $this->pdo->prepare('UPDATE famille_enfants SET compte_id = ? WHERE id = ?')->execute([$compteLina, $this->lina]);
+
+        $aujourdhui = new \DateTimeImmutable('today');
+        $gestion = $this->gestionnaire('/admin/vie-scolaire');
+        $reponse = $gestion->post('/admin/vie-scolaire/annees', ['libelle' => 'Année test', 'debut' => $aujourdhui->modify('-60 days')->format('Y-m-d'),
+            'fin' => $aujourdhui->modify('+200 days')->format('Y-m-d')], true, '/admin/vie-scolaire');
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+        $this->annee = $this->nombre("SELECT id FROM sco_annees WHERE libelle = 'Année test'");
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $classe
+     *
+     * @return T
+     */
+    private function service(string $classe): object
+    {
+        return $this->navigateur()->kernel()->conteneur()->get($classe);
+    }
+
+    /** @param list<int> $comptes */
+    private function enfant(string $prenom, array $comptes): int
+    {
+        return $this->service(ImportEnfantsInterface::class)->creer(new EnfantAImporter($prenom, '2016-05-02', comptes: $comptes), null);
+    }
+
+    private function connecte(string $identifiant, string $ip, string $page = '/vie-scolaire/aujourdhui'): Navigateur
+    {
+        $nav = $this->navigateur(ip: $ip);
+        $nav->connecter($identifiant, self::MOT_DE_PASSE);
+        $nav->oublierJeton();
+        $nav->get($page);
+
+        return $nav;
+    }
+
+    /** @param array<string, string> $donnees */
+    private function inscrire(Navigateur $nav, int $enfant, array $donnees = []): string
+    {
+        $reponse = $nav->post('/vie-scolaire/inscriptions', $donnees + ['enfant_id' => (string) $enfant, 'annee_id' => (string) $this->annee,
+            'niveau_id' => (string) $this->valeurId('sco.niveaux', '5e'), 'classe' => '5e B'], true, '/vie-scolaire/inscriptions/nouvelle');
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+
+        return substr((string) $reponse->entete('Location'), \strlen('/vie-scolaire/inscriptions/'));
+    }
+
+    /** @param array<string, string> $donnees */
+    private function creneau(Navigateur $nav, string $code, int $jour, string $debut, string $fin, array $donnees = []): int
+    {
+        return $nav->post('/vie-scolaire/inscriptions/'.$code.'/creneaux', $donnees + ['jour' => (string) $jour, 'debut' => $debut, 'fin' => $fin,
+            'matiere_id' => (string) $this->valeurId('sco.matieres', 'mathematiques')], true, '/vie-scolaire/inscriptions/'.$code)->statut();
+    }
+
+    public function testInscriptionUniqueEtCreneauxSansChevauchement(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.160');
+        $code = $this->inscrire($maman, $this->lina);
+        $double = $maman->post('/vie-scolaire/inscriptions', ['enfant_id' => (string) $this->lina, 'annee_id' => (string) $this->annee,
+            'niveau_id' => (string) $this->valeurId('sco.niveaux', '5e')], true, '/vie-scolaire/inscriptions/nouvelle');
+        self::assertSame(422, $double->statut());
+        self::assertStringContainsString('déjà inscrit', self::texte($double->corps()));
+        self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM sco_inscriptions'));
+
+        self::assertSame(303, $this->creneau($maman, $code, 1, '08:00', '09:00'));
+        self::assertSame(422, $this->creneau($maman, $code, 1, '08:30', '09:30'), 'chevauchement refusé');
+        self::assertSame(303, $this->creneau($maman, $code, 1, '09:00', '10:00'), 'créneaux bout à bout');
+        self::assertSame(422, $this->creneau($maman, $code, 1, '10:00', '09:30'), 'heures inversées');
+
+        // Avec l'alternance, un créneau A et un créneau B partagent la même heure.
+        $i = $this->ligne('SELECT version FROM sco_inscriptions WHERE code = ?', [$code]);
+        $maman->get('/vie-scolaire/inscriptions/'.$code.'/modifier');
+        $reponse = $maman->post('/vie-scolaire/inscriptions/'.$code, ['annee_id' => (string) $this->annee, 'niveau_id' => (string) $this->valeurId('sco.niveaux', '5e'),
+            'alternance' => '1', 'semaine_a' => '2026-01-07', 'version' => (string) $i['version']], true, '/vie-scolaire/inscriptions/'.$code.'/modifier');
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+        self::assertSame('2026-01-05', $this->ligne('SELECT semaine_a FROM sco_inscriptions WHERE code = ?', [$code])['semaine_a'], 'ramenée au lundi');
+        self::assertSame(303, $this->creneau($maman, $code, 2, '14:00', '15:00', ['semaine' => 'A']));
+        self::assertSame(303, $this->creneau($maman, $code, 2, '14:00', '15:00', ['semaine' => 'B']));
+        self::assertSame(422, $this->creneau($maman, $code, 2, '14:30', '15:30', ['semaine' => 'toutes']));
+
+        // Désactiver l'alternance est refusé tant que des créneaux A ou B existent : ils auraient lieu en même temps.
+        $actuelle = $this->ligne('SELECT version FROM sco_inscriptions WHERE code = ?', [$code]);
+        $sansAlternance = $maman->post('/vie-scolaire/inscriptions/'.$code, ['annee_id' => (string) $this->annee, 'niveau_id' => (string) $this->valeurId('sco.niveaux', '5e'),
+            'version' => (string) $actuelle['version']], true, '/vie-scolaire/inscriptions/'.$code.'/modifier');
+        self::assertSame(422, $sansAlternance->statut());
+        self::assertStringContainsString('désactiver l\'alternance', self::texte($sansAlternance->corps()));
+        self::assertSame(1, (int) $this->ligne('SELECT alternance FROM sco_inscriptions WHERE code = ?', [$code])['alternance']);
+
+        // Conflit : une modification sur une version dépassée → 409.
+        $perime = $maman->post('/vie-scolaire/inscriptions/'.$code, ['annee_id' => (string) $this->annee, 'niveau_id' => (string) $this->valeurId('sco.niveaux', '4e'),
+            'alternance' => '1', 'semaine_a' => '2026-01-07', 'version' => (string) $i['version']], true, '/vie-scolaire/inscriptions/'.$code.'/modifier');
+        self::assertSame(409, $perime->statut());
+        self::assertStringContainsString('modifiée par quelqu', self::texte($perime->corps()));
+        self::assertGreaterThanOrEqual(5, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'sco.inscription'"));
+    }
+
+    public function testEnfantNonVisibleIntrouvablePartout(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.161');
+        $code = $this->inscrire($maman, $this->lina, ['classe' => 'Classe-des-lynx']);
+        $maman->post('/vie-scolaire/devoirs', ['inscription' => $code, 'echeance' => (new \DateTimeImmutable('tomorrow'))->format('Y-m-d'), 'consigne' => 'Poésie secrète'], true, '/vie-scolaire/devoirs/nouveau');
+        self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM sco_devoirs'));
+        self::assertStringContainsString('Lina', self::texte($maman->get('/vie-scolaire/aujourdhui')->corps()));
+
+        $papa = $this->connecte('papa', '192.0.2.162');
+        foreach (['/vie-scolaire/aujourdhui', '/vie-scolaire/demain', '/vie-scolaire/semaine', '/vie-scolaire/devoirs', '/vie-scolaire/inscriptions', '/', '/recherche?q=lynx', '/recherche?q=secrète'] as $page) {
+            $texte = self::texte($papa->get($page)->corps());
+            self::assertStringNotContainsString('Lina', $texte, $page);
+            self::assertStringNotContainsString('Poésie secrète', $texte, $page);
+            self::assertStringNotContainsString('Classe-des-lynx', $texte, $page);
+        }
+        self::assertSame(404, $papa->get('/vie-scolaire/inscriptions/'.$code)->statut());
+        self::assertSame(404, $papa->post('/vie-scolaire/inscriptions/'.$code.'/creneaux', ['jour' => '1', 'debut' => '08:00', 'fin' => '09:00',
+            'matiere_id' => (string) $this->valeurId('sco.matieres', 'francais')], true, '/vie-scolaire/aujourdhui')->statut());
+        self::assertSame(404, $papa->get('/vie-scolaire/enfants/'.$this->lina.'/acces')->statut());
+        $devoir = $this->nombre('SELECT id FROM sco_devoirs');
+        self::assertSame(404, $papa->post('/vie-scolaire/devoirs/'.$devoir.'/fait', ['fait' => '1', 'version' => '1'], true, '/vie-scolaire/aujourdhui')->statut());
+        self::assertSame(404, $papa->post('/vie-scolaire/devoirs', ['inscription' => $code, 'echeance' => '2027-01-04', 'consigne' => 'Intrusion'], true, '/vie-scolaire/aujourdhui')->statut());
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM sco_devoirs WHERE consigne = 'Intrusion'"));
+
+        // Le gestionnaire voit tous les enfants.
+        self::assertStringContainsString('Lina', self::texte($this->gestionnaire('/vie-scolaire/inscriptions')->get('/vie-scolaire/inscriptions')->corps()));
+    }
+
+    public function testHeuresEffectivesAvecProfesseurAbsent(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.163');
+        $code = $this->inscrire($maman, $this->lina);
+        $demain = new \DateTimeImmutable('tomorrow');
+        $jour = (int) $demain->format('N');
+        if ($jour > 6) {
+            self::markTestSkipped('demain est un dimanche : pas de créneau possible');
+        }
+        foreach ([['08:00', '09:00'], ['09:00', '10:00'], ['10:15', '12:15'], ['14:00', '16:00']] as [$debut, $fin]) {
+            self::assertSame(303, $this->creneau($maman, $code, $jour, $debut, $fin));
+        }
+        self::assertStringContainsString('Arrivée 08:00 · sortie 16:00', self::texte($maman->get('/vie-scolaire/demain')->corps()));
+
+        foreach ([['08:00', '09:00'], ['14:00', '16:00']] as [$debut, $fin]) {
+            $reponse = $maman->post('/vie-scolaire/signalements', ['inscription' => $code, 'jour' => $demain->format('Y-m-d'), 'type' => 'absent', 'debut' => $debut, 'fin' => $fin],
+                true, '/vie-scolaire/signalements/nouveau');
+            self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+        }
+        $texte = self::texte($maman->get('/vie-scolaire/demain')->corps());
+        self::assertStringContainsString('Arrivée 09:00 · sortie 12:15', $texte, 'absent en première et en dernière heure');
+        self::assertStringContainsString('Professeur absent', $texte);
+        // Les boutons d'ajout et de suppression s'affichent sur la carte du jour (permission lue dans le gabarit inclus).
+        $page = $maman->get('/vie-scolaire/demain')->corps();
+        self::assertStringContainsString('/vie-scolaire/signalements/nouveau?inscription='.$code, $page);
+        self::assertStringContainsString('/vie-scolaire/inscriptions/'.$code.'/signalements/', $page);
+
+        // Plage incomplète refusée ; nouvelle heure d'arrivée annoncée prioritaire.
+        self::assertSame(422, $maman->post('/vie-scolaire/signalements', ['inscription' => $code, 'jour' => $demain->format('Y-m-d'), 'type' => 'annule', 'debut' => '10:15'],
+            true, '/vie-scolaire/signalements/nouveau')->statut());
+        $maman->post('/vie-scolaire/signalements', ['inscription' => $code, 'jour' => $demain->format('Y-m-d'), 'type' => 'deplace', 'debut' => '10:15', 'fin' => '12:15', 'arrivee' => '10:00'],
+            true, '/vie-scolaire/signalements/nouveau');
+        self::assertStringContainsString('Arrivée 10:00 · sortie 12:15', self::texte($maman->get('/vie-scolaire/demain')->corps()));
+        self::assertSame(3, $this->nombre("SELECT COUNT(*) FROM journal WHERE type_evenement = 'signalement_ajoute'"));
+    }
+
+    public function testSemaineAEtBCalculee(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.164');
+        $code = $this->inscrire($maman, $this->lina, ['alternance' => '1', 'semaine_a' => (new \DateTimeImmutable('today'))->format('Y-m-d')]);
+        $lundi = SemaineAlternee::lundi(new \DateTimeImmutable('today'));
+        self::assertStringContainsString('Semaine A', self::texte($maman->get('/vie-scolaire/semaine?date='.$lundi->format('Y-m-d'))->corps()));
+        self::assertStringContainsString('Semaine B', self::texte($maman->get('/vie-scolaire/semaine?date='.$lundi->modify('+7 days')->format('Y-m-d'))->corps()));
+        self::assertStringContainsString('Semaine A', self::texte($maman->get('/vie-scolaire/semaine?date='.$lundi->modify('+14 days')->format('Y-m-d'))->corps()));
+        self::assertNotSame('', $code);
+    }
+
+    public function testSemaineAChevalSurDeuxAnnees(): void
+    {
+        // L'année test finit un lundi ; la suivante commence le mardi.
+        $lundi = SemaineAlternee::lundi((new \DateTimeImmutable('today'))->modify('+150 days'));
+        $this->pdo->prepare('UPDATE sco_annees SET fin = ? WHERE id = ?')->execute([$lundi->format('Y-m-d'), $this->annee]);
+        $reponse = $this->gestionnaire('/admin/vie-scolaire')->post('/admin/vie-scolaire/annees', ['libelle' => 'Année suivante',
+            'debut' => $lundi->modify('+1 day')->format('Y-m-d'), 'fin' => $lundi->modify('+300 days')->format('Y-m-d')], true, '/admin/vie-scolaire');
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+        $suivante = $this->nombre("SELECT id FROM sco_annees WHERE libelle = 'Année suivante'");
+
+        $maman = $this->connecte('maman', '192.0.2.170');
+        $this->inscrire($maman, $this->lina);
+        $code = $this->inscrire($maman, $this->lina, ['annee_id' => (string) $suivante, 'classe' => '4e A', 'niveau_id' => (string) $this->valeurId('sco.niveaux', '4e')]);
+        $maman->post('/vie-scolaire/devoirs', ['inscription' => $code, 'echeance' => $lundi->modify('+2 days')->format('Y-m-d'), 'consigne' => 'Rédaction de rentrée'],
+            true, '/vie-scolaire/devoirs/nouveau');
+
+        $texte = self::texte($maman->get('/vie-scolaire/semaine?date='.$lundi->format('Y-m-d'))->corps());
+        self::assertStringContainsString('1 devoir(s) à rendre', $texte, 'le mercredi relève de la nouvelle année');
+        self::assertStringContainsString('4e A', $texte);
+    }
+
+    public function testCompteDeLEnfantCocheSesDevoirsEtRienDAutre(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.165');
+        $code = $this->inscrire($maman, $this->lina);
+        $papa = $this->connecte('papa', '192.0.2.166');
+        $codeTom = $this->inscrire($papa, $this->tom);
+        $echeance = (new \DateTimeImmutable('tomorrow'))->format('Y-m-d');
+        $maman->post('/vie-scolaire/devoirs', ['inscription' => $code, 'echeance' => $echeance, 'consigne' => 'Exercice 4'], true, '/vie-scolaire/devoirs/nouveau');
+        $devoir = $this->nombre("SELECT id FROM sco_devoirs WHERE consigne = 'Exercice 4'");
+
+        $lina = $this->connecte('lina', '192.0.2.167', '/vie-scolaire/devoirs?semaine='.$echeance);
+        self::assertStringContainsString('Exercice 4', self::texte($lina->get('/vie-scolaire/devoirs?semaine='.$echeance)->corps()));
+        self::assertStringNotContainsString('/vie-scolaire/signalements/nouveau', $lina->get('/vie-scolaire/demain')->corps(), 'pas de bouton d\'ajout pour le compte de l\'enfant');
+        $reponse = $lina->post('/vie-scolaire/devoirs/'.$devoir.'/fait', ['fait' => '1', 'version' => '1', 'retour' => '/vie-scolaire/devoirs'], true, '/vie-scolaire/devoirs');
+        self::assertSame(303, $reponse->statut());
+        $ligne = $this->ligne('SELECT fait_le, fait_par FROM sco_devoirs WHERE id = ?', [$devoir]);
+        self::assertNotNull($ligne['fait_le']);
+        self::assertSame($this->idDe('lina'), (int) $ligne['fait_par']);
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE type_evenement = 'devoir_fait'"));
+
+        // Toute autre écriture d'un Lecteur → 403.
+        foreach ([['/vie-scolaire/devoirs', ['inscription' => $code, 'echeance' => $echeance, 'consigne' => 'Non']],
+            ['/vie-scolaire/devoirs/'.$devoir, ['consigne' => 'Non', 'echeance' => $echeance, 'version' => '2']],
+            ['/vie-scolaire/devoirs/'.$devoir.'/supprimer', []],
+            ['/vie-scolaire/fournitures', ['inscription' => $code, 'jour' => $echeance, 'libelle' => 'Non']],
+            ['/vie-scolaire/signalements', ['inscription' => $code, 'jour' => $echeance, 'type' => 'absent']],
+            ['/vie-scolaire/inscriptions/'.$code.'/creneaux', ['jour' => '1', 'debut' => '08:00', 'fin' => '09:00']],
+            ['/vie-scolaire/inscriptions/'.$code.'/corbeille', []],
+            ['/vie-scolaire/enfants/'.$this->lina.'/acces', ['liens' => '1', 'version' => '0']],
+            ['/admin/vie-scolaire/annees', ['libelle' => 'X', 'debut' => '2030-01-01', 'fin' => '2030-06-01']]] as [$url, $donnees]) {
+            self::assertSame(403, $lina->post($url, $donnees, true, '/vie-scolaire/devoirs')->statut(), $url);
+        }
+        // Un autre Lecteur (non enfant) ne coche pas.
+        $this->creerCompte('mamie', Role::Lecteur);
+        $this->pdo->prepare('INSERT INTO famille_rattachements (enfant_id, utilisateur_id) VALUES (?, ?)')->execute([$this->lina, $this->idDe('mamie')]);
+        $mamie = $this->connecte('mamie', '192.0.2.168', '/vie-scolaire/devoirs');
+        self::assertSame(403, $mamie->post('/vie-scolaire/devoirs/'.$devoir.'/fait', ['fait' => '0', 'version' => '2'], true, '/vie-scolaire/devoirs')->statut());
+        self::assertNotSame('', $codeTom);
+    }
+
+    public function testRappelDeLaVeilleUneSeuleFois(): void
+    {
+        $admin = $this->navigateur(ip: '192.0.2.169');
+        $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
+        $admin->get('/admin/parametres/courriels');
+        $admin->post('/admin/parametres/courriels', ['actif' => '1', 'expediteur' => 'portail@exemple.fr', 'mode' => 'php'], true, '/admin/parametres/courriels');
+
+        $maman = $this->connecte('maman', '192.0.2.170');
+        $code = $this->inscrire($maman, $this->lina, ['classe' => 'Classe-des-lynx']);
+        $papa = $this->connecte('papa', '192.0.2.171');
+        $this->inscrire($papa, $this->tom);
+        $rappels = $this->service(Rappels::class);
+        $soir = new \DateTimeImmutable('today 18:30');
+
+        $rappels->preparer($soir);
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM courriels_sortants WHERE origine = 'sco.rappel.veille'"), 'rien à prévoir : aucun courriel');
+
+        $demain = $soir->modify('+1 day')->format('Y-m-d');
+        $reponse = $maman->post('/vie-scolaire/fournitures', ['inscription' => $code, 'jour' => $demain, 'fournitures' => [(string) $this->valeurId('sco.fournitures', 'compas')],
+            'libelle' => 'Photo d\'identité'], true, '/vie-scolaire/fournitures/nouvelle');
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+
+        self::assertFalse($rappels->preparer(new \DateTimeImmutable('today 17:59'))['du'], 'avant l\'heure réglée');
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM courriels_sortants WHERE origine = 'sco.rappel.veille'"));
+        $rappels->preparer($soir);
+        $rappels->preparer($soir->modify('+15 minutes'));
+        $rappels->preparer($soir->modify('+2 hours'));
+        $courriels = $this->pdo->query("SELECT destinataire, sujet, corps FROM courriels_sortants WHERE origine = 'sco.rappel.veille'")->fetchAll(\PDO::FETCH_ASSOC);
+        self::assertCount(1, $courriels, 'un seul courriel, à la mère seulement (ni le père, ni le compte de l\'enfant)');
+        self::assertSame('maman@exemple.fr', $courriels[0]['destinataire']);
+        self::assertStringContainsString('Compas', (string) $courriels[0]['corps']);
+        self::assertStringContainsString('Photo d\'identité', (string) $courriels[0]['corps']);
+        self::assertStringContainsString('Lina', (string) $courriels[0]['corps']);
+        self::assertStringNotContainsString('lynx', (string) $courriels[0]['corps'], 'ni classe ni établissement');
+
+        // Un parent qui a coupé le rappel ne reçoit rien le lendemain.
+        $this->pdo->exec('DELETE FROM courriels_sortants');
+        $maman->get('/vie-scolaire/demain');
+        $maman->post('/vie-scolaire/rappel', ['couper' => '1'], true, '/vie-scolaire/demain');
+        $maman->post('/vie-scolaire/fournitures', ['inscription' => $code, 'jour' => $soir->modify('+2 days')->format('Y-m-d'), 'libelle' => 'Gourde'], true, '/vie-scolaire/fournitures/nouvelle');
+        $rappels->preparer($soir->modify('+1 day'));
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM courriels_sortants WHERE origine = 'sco.rappel.veille'"));
+    }
+
+    public function testAccesDeLEnfantFermeParDefautEtJournalise(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.172', '/vie-scolaire/enfants/'.$this->lina.'/acces');
+        $page = $maman->get('/vie-scolaire/enfants/'.$this->lina.'/acces');
+        self::assertSame(200, $page->statut());
+        self::assertStringNotContainsString('checked', $page->corps(), 'tout fermé par défaut');
+        self::assertSame(303, $maman->post('/vie-scolaire/enfants/'.$this->lina.'/acces', ['liens' => '1', 'version' => '0'], true, '/vie-scolaire/enfants/'.$this->lina.'/acces')->statut());
+        self::assertSame(['liens' => 1, 'documents' => 0, 'notes' => 0], array_map('intval', array_intersect_key($this->ligne('SELECT * FROM sco_acces_enfants WHERE enfant_id = ?', [$this->lina]), ['liens' => 1, 'documents' => 1, 'notes' => 1])));
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'sco.acces' AND champ = 'liens'"));
+        self::assertSame(409, $maman->post('/vie-scolaire/enfants/'.$this->lina.'/acces', ['notes' => '1', 'version' => '0'], true, '/vie-scolaire/enfants/'.$this->lina.'/acces')->statut());
+        // Un parent non rattaché ne règle pas l'accès (enfant invisible → 404).
+        $papa = $this->connecte('papa', '192.0.2.173');
+        self::assertSame(404, $papa->get('/vie-scolaire/enfants/'.$this->lina.'/acces')->statut());
+    }
+
+    public function testSansModuleFamilleInvitation(): void
+    {
+        $nav = $this->navigateur([new ModuleSco()], '192.0.2.174');
+        $nav->connecter('maman', self::MOT_DE_PASSE);
+        foreach (['/vie-scolaire/aujourdhui', '/vie-scolaire/inscriptions', '/vie-scolaire/devoirs', '/'] as $page) {
+            $reponse = $nav->get($page);
+            self::assertSame(200, $reponse->statut(), $page);
+        }
+        self::assertStringContainsString('module Famille', self::texte($nav->get('/vie-scolaire/aujourdhui')->corps()));
+    }
+
+    public function testCorbeilleEtRestauration(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.175');
+        $code = $this->inscrire($maman, $this->lina);
+        $maman->get('/vie-scolaire/inscriptions/'.$code);
+        self::assertSame(303, $maman->post('/vie-scolaire/inscriptions/'.$code.'/corbeille', [], true, '/vie-scolaire/inscriptions/'.$code)->statut());
+        self::assertSame(404, $maman->get('/vie-scolaire/inscriptions/'.$code)->statut());
+        $this->inscrire($maman, $this->lina);
+        $id = $this->nombre('SELECT id FROM sco_inscriptions WHERE code = ?', [$code]);
+        $gestion = $this->gestionnaire('/corbeille');
+        $gestion->post('/corbeille/sco.inscription/'.$id.'/restaurer', [], true, '/corbeille');
+        self::assertNotNull($this->ligne('SELECT supprime_le FROM sco_inscriptions WHERE id = ?', [$id])['supprime_le'], 'déjà réinscrit : restauration refusée');
+    }
+
+    public function testDemonstrationChargeeEtSupprimeeSansToucherAuReel(): void
+    {
+        $this->pdo->exec('DELETE FROM sco_annees');
+        $this->pdo->exec('DELETE FROM famille_rattachements');
+        $this->pdo->exec('DELETE FROM famille_enfants');
+        $this->pdo->exec('DELETE FROM journal');
+        $admin = $this->navigateur(ip: '192.0.2.176');
+        $admin->connecter(self::ADMIN, self::MOT_DE_PASSE);
+        $admin->oublierJeton();
+        $admin->get('/admin/demo');
+        $charge = $admin->post('/admin/demo/charger', [], true, '/admin/demo');
+        self::assertSame(200, $charge->statut(), self::texte($charge->corps()));
+        self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM sco_inscriptions WHERE is_demo = 1'));
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM sco_inscriptions WHERE is_demo = 0'));
+        self::assertGreaterThan(25, $this->nombre('SELECT COUNT(*) FROM sco_creneaux WHERE is_demo = 1'));
+        self::assertSame(6, $this->nombre('SELECT COUNT(*) FROM sco_devoirs WHERE is_demo = 1'));
+        self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM sco_devoirs WHERE fait_le IS NOT NULL'));
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM sco_signalements WHERE type = 'absent' AND is_demo = 1"));
+        self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM sco_inscriptions WHERE alternance = 1'));
+
+        $admin->get('/admin/demo');
+        $admin->post('/admin/demo/supprimer', ['confirmer' => '1'], true, '/admin/demo');
+        foreach (['sco_inscriptions', 'sco_creneaux', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_annees'] as $table) {
+            self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM '.$table), $table);
+        }
+    }
+}

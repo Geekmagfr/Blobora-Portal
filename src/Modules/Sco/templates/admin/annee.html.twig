@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.annees.modifier') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/admin/vie-scolaire">← {{ t('sco.navigation.reglages') }}</a></p>
+<h1>{{ t('sco.annees.modifier') }} {{ a.libelle }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? erreurs.debut ?? erreurs.fin ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+<form method="post" action="/admin/vie-scolaire/annees/{{ a.id }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'sco.annees.champs.libelle', valeur: valeurs.libelle ?? '', erreur: erreurs.libelle ?? null, attributs: {maxlength: 20}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'debut', libelle: 'sco.annees.champs.debut', type: 'date', valeur: valeurs.debut ?? '', erreur: erreurs.debut ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'fin', libelle: 'sco.annees.champs.fin', type: 'date', valeur: valeurs.fin ?? '', erreur: erreurs.fin ?? null} only %}
+    </div>
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% if a.nb_inscriptions == 0 %}
+<form method="post" action="/admin/vie-scolaire/annees/{{ a.id }}/supprimer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('sco.annees.supprimer') }}</button></form>
+{% endif %}
+{% endblock %}

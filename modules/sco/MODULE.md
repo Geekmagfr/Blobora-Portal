@@ -1,18 +1,18 @@
 # MODULE.md — Vie scolaire (`sco`, préfixe SCO)
 
-**Version :** à créer (1.0.0 visée par SCO-02) · **Dépend de :** aucun module · **Code :** `src/Modules/Sco/` (à créer) · **Tables :** `sco_*` (à décrire dans `DATABASE.md` par SCO-02)
+**Version :** 1.0.0 (SCO-02, noyau ≥ 1.46) · **Dépend de :** aucun module · **Code :** `src/Modules/Sco/` · **Tables :** `sco_*` (`DATABASE.md` §25)
 Rôle : suivi de la scolarité des enfants de la famille — années, classes, emploi du temps, devoirs, fournitures, professeurs absents, rappel la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Spéc. : `SPECIFICATION.md` (ce dossier). Origine : idée ID-49.
 
-## Expose au noyau (prévu, SCO-02)
-- **Espace** « Vie scolaire » (`/vie-scolaire`) : Aujourd'hui, Demain, Semaine, Devoirs, Années et inscriptions ; réglages dans *Administration → Vie scolaire*.
+## Expose au noyau (SCO-02)
+- **Espace** « Vie scolaire » (`/vie-scolaire`, puis `/aujourdhui`, `/demain`, `/semaine`, `/devoirs`, `/inscriptions/{code}`, `/fournitures`, `/signalements`, `/enfants/{id}/acces`) : Aujourd'hui, Demain, Semaine, Devoirs, Années et inscriptions ; réglages dans *Administration → Vie scolaire* (`/admin/vie-scolaire`).
 - **Permissions** `sco.*` : `consulter` (Lecteur) ; `creer`, `modifier`, `corbeille` ([[contributeur]]) ; `gerer` (Gestionnaire) ; `coffre` (Gestionnaire, SCO-06).
 - **Accueil** : tuile du jour par enfant ; « À faire » (devoirs dus aujourd'hui ou demain, inscription manquante) ; actions rapides « Ajouter un devoir », « Ajouter une fourniture », « Signaler un professeur absent » ; recherche globale limitée aux enfants visibles.
 - **Tâche planifiée** `sco.rappels` (15 minutes) : courriel de la veille aux parents, à l'heure réglée (18h00 par défaut).
 - **Qualités des tiers** : Enseignant, Établissement. **Vocabulaire** : [[contributeur]] = « parent ».
-- Corbeille, démonstration, `LiensTiersInterface`, `LiensEnfants` (`liensEnfants()`), listes de valeurs (niveaux, matières, fournitures, types de signalement), champs personnalisés sur l'inscription.
+- Corbeille des inscriptions (`sco.inscription`), démonstration, `LiensTiersInterface` (inscriptions d'un établissement ou d'un enseignant), `LiensEnfantsInterface` (inscriptions de l'enfant, qui empêchent sa suppression), listes de valeurs `sco.niveaux`, `sco.matieres`, `sco.fournitures` (`ReferencesListesInterface`). Les types de signalement sont fixes (énumération) ; les champs personnalisés sur l'inscription sont reportés.
 
 ## Consomme du noyau
-Policy et rôles, JournalWriter, TiersDepot, ListeDepot, ChampsPersonnalises, `Courriels` (boîte d'envoi), planificateur, corbeille, démonstration, aide, **référentiel commun des enfants** (`EnfantsInterface`, fourni par Famille ; aucune dépendance déclarée : sans Famille, l'espace invite à l'activer). À venir : **hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061), documents PDF (CORE-65), coffre documentaire chiffré (CORE-67), photos (`PhotoService`).
+Policy et rôles, JournalWriter, TiersDepot, ListeDepot, ParametreDepot, `Courriels` (boîte d'envoi), planificateur, corbeille, démonstration, aide, **référentiel commun des enfants** (`EnfantsInterface`, fourni par Famille ; aucune dépendance déclarée : sans Famille, l'espace invite à l'activer). À venir : **hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061), documents PDF (CORE-65), coffre documentaire chiffré (CORE-67), photos (`PhotoService`).
 
 ## Règles propres — arbitrées (Eric, 20/12/2026)
 - Accès des Lecteurs réglable **par enfant** : liens, documents et notes privées fermés par défaut.

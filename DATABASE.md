@@ -809,6 +809,42 @@ Chantier, jalons, photos et comparaisons sous `maison_patrimoine.chantier` ; bud
 
 **Liste de valeurs** : `maison_patrimoine.type_travaux`, créée par la migration et gérée dans `/admin/listes/{code}` (`ReferencesListesInterface`).
 
+## 25. Module Vie scolaire (préfixe `sco_`, SCO-02, `modules/sco/SPECIFICATION.md`)
+
+Scolarité des enfants de la famille. Les enfants viennent du contrat du noyau `EnfantsInterface` (module Famille) : `enfant_id` est gardé **sans clé étrangère** et la visibilité de l'enfant est revérifiée par le contrat à chaque requête. Établissements et enseignants sont des `tiers` (clé étrangère, qualités « Établissement » et « Enseignant »). Créneaux, devoirs, fournitures et signalements sont supprimés en cascade avec leur inscription.
+
+#### `sco_annees` (`sco/0001`)
+id, libelle VARCHAR(20), debut DATE, fin DATE, version, is_demo, cree_le, modifie_le.
+- Deux années ne se chevauchent pas (contrôlé par `GestionAnnees`) : à une date, une seule année est en cours. Une année qui a des inscriptions ne se supprime pas.
+
+#### `sco_inscriptions` (`sco/0001`)
+id, code CHAR(10) UNIQUE (alphanumérique aléatoire, comparé en binaire), enfant_id (sans FK), annee_id FK, niveau_id FK `listes_valeurs`, classe VARCHAR(40) NULL, etablissement_id / enseignant_id NULL FK `tiers`, alternance TINYINT, semaine_a DATE NULL (lundi de la semaine A de référence), cree_par FK `utilisateurs`, supprime_le, version, is_demo, cree_le, modifie_le.
+- **Une inscription par enfant et par année** hors corbeille (contrôlé par `GestionInscriptions` et à la restauration). Une inscription empêche la mise à la corbeille de l'enfant (`LiensEnfantsInterface`).
+- **Journal** : `sco.inscription`, désignée par son code ; les créneaux, devoirs, fournitures et signalements y écrivent leurs opérations.
+
+#### `sco_creneaux` (`sco/0001`)
+id, inscription_id FK (CASCADE), jour TINYINT (1 = lundi … 6 = samedi), debut / fin TIME, matiere_id FK `listes_valeurs`, salle VARCHAR(40) NULL, enseignant_id NULL FK `tiers`, semaine ('toutes' | 'A' | 'B'), version, is_demo, cree_le, modifie_le.
+- Deux créneaux d'une inscription ne se chevauchent pas sur des semaines compatibles (« toutes » rencontre A et B). La semaine A/B d'une date est **calculée** (`Domain/SemaineAlternee`), jamais enregistrée.
+
+#### `sco_devoirs` (`sco/0001`)
+id, inscription_id FK (CASCADE), matiere_id NULL FK `listes_valeurs`, consigne VARCHAR(500), echeance DATE, fait_le DATETIME NULL, fait_par NULL FK `utilisateurs`, cree_par, version, is_demo, cree_le, modifie_le.
+
+#### `sco_fournitures` (`sco/0001`)
+id, inscription_id FK (CASCADE), jour DATE, fourniture_id NULL FK `listes_valeurs` ou libelle VARCHAR(100) libre, commentaire VARCHAR(200), cree_par, is_demo, cree_le.
+
+#### `sco_signalements` (`sco/0001`)
+id, inscription_id FK (CASCADE), jour DATE, type ('absent' | 'annule' | 'deplace' | 'pas_de_cours'), debut / fin TIME NULL (plage concernée ; vide = toute la journée), arrivee / sortie TIME NULL (heures annoncées par l'établissement), commentaire VARCHAR(300), cree_par, is_demo, cree_le.
+- Les heures effectives d'arrivée et de sortie sont **calculées** (`Domain/JourneeScolaire`) à partir des créneaux et des signalements, jamais enregistrées.
+
+#### `sco_acces_enfants` (`sco/0001`)
+enfant_id PK (sans FK), liens / documents / notes TINYINT (fermés par défaut ; absence de ligne = tout fermé), version, is_demo, modifie_le. Journal `sco.acces` (un champ par interrupteur).
+
+#### `sco_rappels_coupes` et `sco_rappels_envoyes` (`sco/0001`)
+`sco_rappels_coupes` : utilisateur_id PK FK (CASCADE), cree_le — comptes qui ont coupé le rappel de la veille. `sco_rappels_envoyes` : PK (jour, utilisateur_id), cree_le — réservation d'un rappel par jour et par compte (`INSERT IGNORE`), purgée après 30 jours. Paramètre `sco.rappel_heure` (table `parametres`, 18:00 par défaut).
+
+#### Listes de valeurs (`listes`, composant `sco`)
+`sco.niveaux` (TPS … Terminale, Études supérieures, dans l'ordre), `sco.matieres` (avec couleur), `sco.fournitures`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
+
 ## 17. Module Messagerie (préfixe `messagerie_`)
 
 #### `messagerie_diffusions` (`messagerie/0001`, phase 26)

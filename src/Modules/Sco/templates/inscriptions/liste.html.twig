@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.navigation.inscriptions') }} — {{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('sco.navigation.inscriptions') }}</h1>
+    {% if peut_creer %}<a class="bouton" href="/vie-scolaire/inscriptions/nouvelle"><span aria-hidden="true">＋</span> {{ t('sco.inscriptions.nouvelle') }}</a>{% endif %}
+</div>
+{% include '@sco/_onglets.html.twig' with {vue: 'inscriptions'} %}
+{% if annee %}<p class="note">{{ t('sco.inscriptions.annee_en_cours', {annee: annee.libelle}) }}</p>
+{% else %}<p class="alerte alerte--info">{{ t('sco.inscriptions.sans_annee') }}{% if peut('sco.gerer') %} <a href="/admin/vie-scolaire">{{ t('sco.navigation.reglages') }}</a>{% endif %}</p>{% endif %}
+{% if enfants is empty %}<p class="note">{{ t('sco.planning.aucun_enfant') }}</p>{% endif %}
+{% for id, e in enfants %}
+    <section class="carte">
+        <h2>{{ e.prenom }}</h2>
+        {% if inscriptions[id] is defined %}
+            <ul>
+                {% for i in inscriptions[id] %}<li><a href="/vie-scolaire/inscriptions/{{ i.code }}">{{ i.annee }} — {% include '@sco/_classe.html.twig' with {niveau: i.niveau, classe: i.classe} only %}</a></li>{% endfor %}
+            </ul>
+        {% else %}
+            <p class="note">{{ t('sco.inscriptions.aucune') }}</p>
+        {% endif %}
+        <p class="actions">
+            {% if peut_creer %}<a class="bouton bouton--secondaire" href="/vie-scolaire/inscriptions/nouvelle?enfant={{ id }}"><span aria-hidden="true">＋</span> {{ t('sco.inscriptions.inscrire') }}</a>{% endif %}
+            {% if peut_gerer[id] %}<a class="bouton bouton--secondaire" href="/vie-scolaire/enfants/{{ id }}/acces"><span aria-hidden="true">🔒</span> {{ t('sco.acces.titre') }}</a>{% endif %}
+        </p>
+    </section>
+{% endfor %}
+{% endblock %}

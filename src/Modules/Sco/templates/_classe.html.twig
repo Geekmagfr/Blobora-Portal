@@ -1,0 +1,8 @@
+{#- Niveau et classe, sans répéter le niveau quand la classe le contient déjà (« 5e B » plutôt que « 5e 5e B »). -#}
+{%- if classe and niveau and classe|lower starts with niveau|lower -%}
+    {{ classe }}
+{%- elseif classe -%}
+    {{ niveau }} {{ classe }}
+{%- else -%}
+    {{ niveau }}
+{%- endif -%}

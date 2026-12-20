@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.signalements.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/vie-scolaire">← {{ t('sco.espace.libelle') }}</a></p>
+<h1>{{ t('sco.signalements.titre') }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.fin ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+{% if inscriptions is empty %}<p class="alerte alerte--info">{{ t('sco.devoirs.aucune_inscription') }}</p>{% endif %}
+<form method="post" action="/vie-scolaire/signalements" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'inscription', libelle: 'sco.champs.enfant', type: 'select', options: inscriptions, valeur: valeurs.inscription ?? '', erreur: erreurs.inscription ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'jour', libelle: 'sco.champs.jour', type: 'date', valeur: valeurs.jour ?? '', erreur: erreurs.jour ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'type', libelle: 'sco.signalements.champs.type', type: 'select', options: types, valeur: valeurs.type ?? '', erreur: erreurs.type ?? null} only %}
+    </div>
+    <fieldset>
+        <legend>{{ t('sco.signalements.plage') }}</legend>
+        <p class="note">{{ t('sco.signalements.plage_aide') }}</p>
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'debut', libelle: 'sco.creneaux.champs.debut', type: 'time', requis: false, valeur: valeurs.debut ?? '', erreur: erreurs.debut ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'fin', libelle: 'sco.creneaux.champs.fin', type: 'time', requis: false, valeur: valeurs.fin ?? '', erreur: erreurs.fin ?? null} only %}
+        </div>
+    </fieldset>
+    <details class="sco-replie"{% if (valeurs.arrivee ?? '') != '' or (valeurs.sortie ?? '') != '' or (valeurs.commentaire ?? '') != '' %} open{% endif %}>
+        <summary>{{ t('sco.inscriptions.options') }}</summary>
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'arrivee', libelle: 'sco.signalements.champs.arrivee', type: 'time', requis: false, valeur: valeurs.arrivee ?? '', erreur: erreurs.arrivee ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'sortie', libelle: 'sco.signalements.champs.sortie', type: 'time', requis: false, valeur: valeurs.sortie ?? '', erreur: erreurs.sortie ?? null} only %}
+        </div>
+        {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'sco.champs.commentaire', requis: false, valeur: valeurs.commentaire ?? '', erreur: erreurs.commentaire ?? null, attributs: {maxlength: 300}} only %}
+    </details>
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

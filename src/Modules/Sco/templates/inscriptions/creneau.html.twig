@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.creneaux.modifier') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+{% set url = '/vie-scolaire/inscriptions/' ~ i.code %}
+<p><a href="{{ url }}#emploi-du-temps">← {{ t('sco.inscriptions.retour_fiche') }}</a></p>
+<h1>{{ t('sco.creneaux.modifier') }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? erreurs.debut ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+<form method="post" action="{{ url }}/creneaux/{{ c.id }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">
+    {% include '@sco/inscriptions/_creneau_champs.html.twig' with {valeurs: valeurs, erreurs: erreurs, options: options} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+<form method="post" action="{{ url }}/creneaux/{{ c.id }}/supprimer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('sco.creneaux.supprimer') }}</button></form>
+{% endblock %}
