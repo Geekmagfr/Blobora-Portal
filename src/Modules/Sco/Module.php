@@ -17,9 +17,11 @@ use Blobora\Modules\Sco\Http\AccesController;
 use Blobora\Modules\Sco\Http\DevoirsController;
 use Blobora\Modules\Sco\Http\InscriptionsController;
 use Blobora\Modules\Sco\Http\JourneeController;
+use Blobora\Modules\Sco\Http\LiensController;
 use Blobora\Modules\Sco\Http\PlanningController;
 use Blobora\Modules\Sco\Http\ReglagesController;
 use Blobora\Modules\Sco\Service\CorbeilleInscriptions;
+use Blobora\Modules\Sco\Service\CorbeilleLiens;
 use Blobora\Modules\Sco\Service\LiensEnfantsSco;
 use Blobora\Modules\Sco\Service\LiensTiersSco;
 use Blobora\Modules\Sco\Service\ReferencesListesSco;
@@ -59,7 +61,8 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'sco.navigation.semaine', 'route' => 'sco.semaine', 'permission' => $voir, 'ordre' => 42],
             ['libelle' => 'sco.navigation.devoirs', 'route' => 'sco.devoirs', 'permission' => $voir, 'ordre' => 43],
             ['libelle' => 'sco.navigation.inscriptions', 'route' => 'sco.inscriptions', 'permission' => $voir, 'ordre' => 44],
-            ['libelle' => 'sco.navigation.reglages_espace', 'route' => 'sco.reglages', 'permission' => Permissions::GERER, 'ordre' => 45],
+            ['libelle' => 'sco.navigation.liens', 'route' => 'sco.liens', 'permission' => $voir, 'ordre' => 45],
+            ['libelle' => 'sco.navigation.reglages_espace', 'route' => 'sco.reglages', 'permission' => Permissions::GERER, 'ordre' => 46],
             ['libelle' => 'sco.navigation.reglages', 'route' => 'sco.reglages', 'permission' => Permissions::GERER, 'ordre' => 28,
                 'section' => 'administration', 'resume' => 'sco.navigation.reglages_resume', 'prefixe' => '/admin/vie-scolaire'],
         ];
@@ -96,7 +99,7 @@ final class Module extends ModuleAbstrait
 
     public function corbeilles(Container $conteneur): array
     {
-        return [$conteneur->get(CorbeilleInscriptions::class)];
+        return [$conteneur->get(CorbeilleInscriptions::class), $conteneur->get(CorbeilleLiens::class)];
     }
 
     public function jeuxDemo(Container $conteneur): array
@@ -160,6 +163,14 @@ final class Module extends ModuleAbstrait
         $routes->post('/vie-scolaire/fournitures', [JourneeController::class, 'creerFourniture'], ['nom' => 'sco.fournitures.creer'] + $creer);
         $routes->get('/vie-scolaire/signalements/nouveau', [JourneeController::class, 'nouveauSignalement'], ['nom' => 'sco.signalements.nouveau'] + $creer);
         $routes->post('/vie-scolaire/signalements', [JourneeController::class, 'creerSignalement'], ['nom' => 'sco.signalements.creer'] + $creer);
+
+        $lien = '/vie-scolaire/liens/{code:'.CodePublic::MOTIF.'}';
+        $routes->get('/vie-scolaire/liens', [LiensController::class, 'liste'], ['nom' => 'sco.liens'] + $voir);
+        $routes->get('/vie-scolaire/liens/nouveau', [LiensController::class, 'nouveau'], ['nom' => 'sco.liens.nouveau'] + $creer);
+        $routes->post('/vie-scolaire/liens', [LiensController::class, 'creer'], ['nom' => 'sco.liens.creer'] + $creer);
+        $routes->get($lien, [LiensController::class, 'edition'], ['nom' => 'sco.liens.edition'] + $modifier);
+        $routes->post($lien, [LiensController::class, 'enregistrer'], ['nom' => 'sco.liens.enregistrer'] + $modifier);
+        $routes->post($lien.'/corbeille', [LiensController::class, 'corbeille'], ['nom' => 'sco.liens.corbeille', 'permission' => Permissions::CORBEILLE]);
 
         $routes->get('/vie-scolaire/enfants/{enfant:\d+}/acces', [AccesController::class, 'page'], ['nom' => 'sco.acces'] + $modifier);
         $routes->post('/vie-scolaire/enfants/{enfant:\d+}/acces', [AccesController::class, 'enregistrer'], ['nom' => 'sco.acces.enregistrer'] + $modifier);

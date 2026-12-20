@@ -29,6 +29,28 @@ final class AccesDepot
     }
 
     /**
+     * Interrupteur « Liens scolaires » de plusieurs enfants (fermé quand aucune ligne).
+     *
+     * @param list<int> $enfants
+     *
+     * @return array<int, bool> enfant => ouvert
+     */
+    public function liensOuverts(array $enfants): array
+    {
+        $ouverts = array_fill_keys($enfants, false);
+        if ([] === $enfants) {
+            return $ouverts;
+        }
+        $requete = $this->connexion->pdo()->prepare('SELECT enfant_id FROM sco_acces_enfants WHERE liens = 1 AND enfant_id IN ('.InscriptionDepot::marques($enfants).')');
+        $requete->execute($enfants);
+        foreach ($requete->fetchAll(\PDO::FETCH_COLUMN) as $id) {
+            $ouverts[(int) $id] = true;
+        }
+
+        return $ouverts;
+    }
+
+    /**
      * @param array{liens: bool, documents: bool, notes: bool} $valeurs
      *
      * @return bool faux si la ligne a changé entre-temps

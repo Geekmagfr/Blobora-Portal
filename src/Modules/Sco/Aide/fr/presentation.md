@@ -27,4 +27,4 @@ En entrant dans l'espace, vous arrivez sur **Aujourd'hui**, puis sur **Demain** 
 - Les [[contributeurs]] inscrivent, saisissent et modifient.
 - Les gestionnaires gèrent les années et l'heure du rappel.
 
-Le module ne garde ni mots de passe ni identifiants d'espaces numériques de travail.
+Le module ne garde ni mots de passe ni identifiants d'espaces numériques de travail. L'onglet **Liens** range les adresses de ces espaces et dit seulement où trouver chaque identifiant dans le fichier KeePass de la famille.

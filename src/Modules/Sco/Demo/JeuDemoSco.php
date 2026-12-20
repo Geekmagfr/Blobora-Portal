@@ -17,6 +17,7 @@ use Blobora\Modules\Sco\Infrastructure\CreneauDepot;
 use Blobora\Modules\Sco\Infrastructure\DevoirDepot;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Infrastructure\JourneeDepot;
+use Blobora\Modules\Sco\Infrastructure\LienDepot;
 use Blobora\Modules\Sco\Service\GestionInscriptions;
 
 /**
@@ -51,6 +52,7 @@ final class JeuDemoSco implements JeuDemoInterface
         private readonly DevoirDepot $devoirs,
         private readonly JourneeDepot $journee,
         private readonly ListeDepot $listes,
+        private readonly LienDepot $liensScolaires,
         private readonly Connexion $connexion,
     ) {
     }
@@ -85,12 +87,22 @@ final class JeuDemoSco implements JeuDemoInterface
                 $this->inscrire($enfant->id, (int) $annee['id'], $parent->id, $niveau, $classe, $alternance, $grille, $aujourdhui);
             }
         }
+        if (0 === (int) $pdo->query('SELECT COUNT(*) FROM sco_liens WHERE is_demo = 1')->fetchColumn()) {
+            // Liens scolaires : adresses fictives (example.org) ; renvois vers des entrées KeePass, jamais de mot de passe.
+            $cinquieme = $this->valeur(GestionInscriptions::NIVEAUX, '5e');
+            foreach ([['ENT du collège', 'https://ent.example.org', 'Scolarité/ENT collège', 10, [$cinquieme]],
+                ['Vie scolaire en ligne', 'https://notes.example.org', 'Scolarité/Notes et absences', 20, []],
+                ['Menus de la cantine', 'https://cantine.example.org/menus', null, 30, []]] as [$titre, $adresse, $renvoi, $ordre, $niveaux]) {
+                $this->liensScolaires->creer(CodePublic::generer(), ['titre' => $titre, 'adresse' => $adresse, 'renvoi' => $renvoi, 'ordre' => $ordre], $niveaux, [], $parent->id, true);
+            }
+        }
         $this->marquer([$parent->id]);
     }
 
     public function donneesReelles(): array
     {
-        return ['sco.demo.reelles.inscriptions' => (int) $this->connexion->pdo()->query('SELECT COUNT(*) FROM sco_inscriptions WHERE is_demo = 0')->fetchColumn()];
+        return ['sco.demo.reelles.inscriptions' => (int) $this->connexion->pdo()->query('SELECT COUNT(*) FROM sco_inscriptions WHERE is_demo = 0')->fetchColumn(),
+            'sco.demo.reelles.liens' => (int) $this->connexion->pdo()->query('SELECT COUNT(*) FROM sco_liens WHERE is_demo = 0')->fetchColumn()];
     }
 
     public function marquer(array $comptes): void
@@ -98,6 +110,7 @@ final class JeuDemoSco implements JeuDemoInterface
         $in = [] === $comptes ? '0' : implode(', ', array_map('intval', $comptes));
         $pdo = $this->connexion->pdo();
         $pdo->exec("UPDATE sco_inscriptions SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
+        $pdo->exec("UPDATE sco_liens SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
         foreach (['sco_creneaux', 'sco_devoirs', 'sco_fournitures', 'sco_signalements'] as $table) {
             $pdo->exec("UPDATE `{$table}` x JOIN sco_inscriptions i ON i.id = x.inscription_id SET x.is_demo = 1 WHERE i.is_demo = 1");
         }
@@ -118,6 +131,7 @@ final class JeuDemoSco implements JeuDemoInterface
     {
         $pdo = $this->connexion->pdo();
         $pdo->exec('DELETE FROM sco_inscriptions WHERE is_demo = 1');
+        $pdo->exec('DELETE FROM sco_liens WHERE is_demo = 1');
         foreach (['sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_creneaux', 'sco_acces_enfants'] as $table) {
             $pdo->exec("DELETE FROM `{$table}` WHERE is_demo = 1");
         }

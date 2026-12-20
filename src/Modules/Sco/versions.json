@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.2.0",
+        "date": "2026-12-20",
+        "notes": "Liens scolaires : onglet Liens (ENT, Pronote, cantine…) avec renvoi vers l'entrée KeePass de la famille, sans aucun mot de passe. Un compte en lecture ne les voit que si l'interrupteur « Liens scolaires » de l'enfant est ouvert."
+    },
+    {
         "version": "1.1.0",
         "date": "2026-12-20",
         "notes": "Hébergement du jour : quand un module le fournit, chaque jour indique où dort l'enfant (« chez Papa »), dans Aujourd'hui, Demain, Semaine et la tuile de l'accueil."

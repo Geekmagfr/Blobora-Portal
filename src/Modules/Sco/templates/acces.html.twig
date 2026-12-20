@@ -16,7 +16,7 @@
             <label class="case"><input type="checkbox" name="{{ cle }}" value="1"{% if acces[cle] %} checked{% endif %}> {{ t('sco.acces.interrupteurs.' ~ cle) }}</label>
         {% endfor %}
     </fieldset>
-    <p class="note">{{ t('sco.acces.a_venir') }}</p>
+    <p class="note">{{ t('sco.acces.effets') }}</p>
     <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
 </form>
 {% endblock %}

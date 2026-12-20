@@ -406,6 +406,59 @@ final class VieScolaireTest extends StockInstalle
         self::assertSame(404, $papa->get('/vie-scolaire/enfants/'.$this->lina.'/acces')->statut());
     }
 
+    public function testLiensScolairesEtRenvoisKeePass(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.180', '/vie-scolaire/liens/nouveau');
+        $lien = static fn (string $adresse, array $autres = []): array => $autres + ['titre' => 'ENT du collège', 'adresse' => $adresse, 'renvoi' => 'Scolarité/ENT collège'];
+        foreach (['http://ent.example.org', 'javascript:alert(1)', 'https://eleve:secret@ent.example.org'] as $refusee) {
+            self::assertSame(422, $maman->post('/vie-scolaire/liens', $lien($refusee), true, '/vie-scolaire/liens/nouveau')->statut(), $refusee);
+        }
+        self::assertSame(422, $maman->post('/vie-scolaire/liens', $lien('https://ent.example.org', ['enfants' => [(string) $this->tom]]), true, '/vie-scolaire/liens/nouveau')->statut(),
+            'enfant que la maman ne voit pas');
+        self::assertSame(303, $maman->post('/vie-scolaire/liens', $lien('https://ent.example.org', ['enfants' => [(string) $this->lina]]), true, '/vie-scolaire/liens/nouveau')->statut());
+        $code = (string) $this->ligne("SELECT code FROM sco_liens WHERE titre = 'ENT du collège'")['code'];
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'sco.lien' AND type_evenement = 'creation'"));
+
+        $page = $maman->get('/vie-scolaire/liens')->corps();
+        self::assertStringContainsString('href="https://ent.example.org"', $page);
+        self::assertStringContainsString('rel="noopener noreferrer"', $page);
+        self::assertStringContainsString('Scolarité/ENT collège', self::texte($page));
+
+        // Lien réservé à Tom (créé par papa) : invisible pour la maman, qui ne voit pas Tom.
+        $papa = $this->connecte('papa', '192.0.2.181', '/vie-scolaire/liens/nouveau');
+        $papa->post('/vie-scolaire/liens', ['titre' => 'Rallye Lecture', 'adresse' => 'https://rallye.example.org', 'enfants' => [(string) $this->tom]], true, '/vie-scolaire/liens/nouveau');
+        $codeTom = (string) $this->ligne("SELECT code FROM sco_liens WHERE titre = 'Rallye Lecture'")['code'];
+        self::assertStringNotContainsString('Rallye Lecture', self::texte($maman->get('/vie-scolaire/liens')->corps()));
+        self::assertSame(404, $maman->get('/vie-scolaire/liens/'.$codeTom)->statut());
+
+        // Compte de l'enfant (Lecteur) : rien tant que l'interrupteur est fermé, y compris dans la recherche.
+        $lina = $this->connecte('lina', '192.0.2.182', '/vie-scolaire/liens');
+        self::assertStringNotContainsString('ENT du collège', self::texte($lina->get('/vie-scolaire/liens')->corps()));
+        self::assertStringNotContainsString('Scolarité/ENT', $lina->get('/vie-scolaire/liens')->corps());
+        self::assertStringNotContainsString('ENT du collège', self::texte($lina->get('/recherche?q=ENT')->corps()));
+        self::assertSame(403, $lina->get('/vie-scolaire/liens/'.$code)->statut(), 'aucune modification pour un Lecteur');
+
+        $maman->get('/vie-scolaire/enfants/'.$this->lina.'/acces');
+        $maman->post('/vie-scolaire/enfants/'.$this->lina.'/acces', ['liens' => '1', 'version' => '0'], true, '/vie-scolaire/enfants/'.$this->lina.'/acces');
+        $texte = self::texte($lina->get('/vie-scolaire/liens')->corps());
+        self::assertStringContainsString('ENT du collège', $texte);
+        self::assertStringContainsString('Scolarité/ENT collège', $texte);
+        self::assertStringNotContainsString('Rallye Lecture', $texte, 'lien de Tom');
+        self::assertStringContainsString('ENT du collège', self::texte($lina->get('/recherche?q=ENT')->corps()));
+
+        // Modification avec verrou optimiste, puis corbeille et restauration.
+        $maman->get('/vie-scolaire/liens/'.$code);
+        $champs = $lien('https://ent.example.org/v2', ['enfants' => [(string) $this->lina], 'version' => '1']);
+        self::assertSame(303, $maman->post('/vie-scolaire/liens/'.$code, $champs, true, '/vie-scolaire/liens/'.$code)->statut());
+        self::assertSame(409, $maman->post('/vie-scolaire/liens/'.$code, $champs, true, '/vie-scolaire/liens/'.$code)->statut());
+        self::assertSame(303, $maman->post('/vie-scolaire/liens/'.$code.'/corbeille', [], true, '/vie-scolaire/liens')->statut());
+        self::assertStringNotContainsString('ENT du collège', self::texte($lina->get('/vie-scolaire/liens')->corps()));
+        $id = $this->nombre('SELECT id FROM sco_liens WHERE code = ?', [$code]);
+        $this->gestionnaire('/corbeille')->post('/corbeille/sco.lien/'.$id.'/restaurer', [], true, '/corbeille');
+        self::assertNull($this->ligne('SELECT supprime_le FROM sco_liens WHERE id = ?', [$id])['supprime_le']);
+        self::assertGreaterThanOrEqual(4, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'sco.lien' AND entite_id = ?", [$id]));
+    }
+
     public function testSansModuleFamilleInvitation(): void
     {
         $nav = $this->navigateur([new ModuleSco()], '192.0.2.174');

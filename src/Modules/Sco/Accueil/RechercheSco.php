@@ -11,14 +11,16 @@ use Blobora\Modules\Sco\Infrastructure\DevoirDepot;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Permissions;
 use Blobora\Modules\Sco\Service\EnfantsSco;
+use Blobora\Modules\Sco\Service\GestionLiens;
 
-/** Recherche globale : consignes des devoirs et noms de classe, des seuls enfants visibles. */
+/** Recherche globale : consignes des devoirs, noms de classe et titres des liens scolaires, dans la seule portée du compte. */
 final class RechercheSco implements RechercheInterface
 {
     public function __construct(
         private readonly EnfantsSco $enfants,
         private readonly InscriptionDepot $inscriptions,
         private readonly DevoirDepot $devoirs,
+        private readonly GestionLiens $liens,
     ) {
     }
 
@@ -52,6 +54,13 @@ final class RechercheSco implements RechercheInterface
         foreach ($this->devoirs->rechercher($texte, array_keys($prenoms), $limite) as $d) {
             $resultats[] = new ResultatRecherche(mb_strimwidth((string) $d['consigne'], 0, 100, '…'), $prenoms[(int) $d['inscription_id']].' · '.(new \DateTimeImmutable((string) $d['echeance']))->format('d/m/Y'),
                 '/vie-scolaire/devoirs?semaine='.$d['echeance']);
+        }
+
+        // Liens scolaires : seulement ceux que le compte peut voir (interrupteur « Liens scolaires » pour un Lecteur).
+        foreach ($this->liens->visibles($utilisateur) as $l) {
+            if (str_contains(mb_strtolower((string) $l['titre']), mb_strtolower($texte))) {
+                $resultats[] = new ResultatRecherche((string) $l['titre'], (string) parse_url((string) $l['adresse'], PHP_URL_HOST), '/vie-scolaire/liens');
+            }
         }
 
         return \array_slice($resultats, 0, max(1, $limite));
