@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.4.0
+
+Souvenirs de sorties : à partir du jour de la sortie, ajoutez des photos, un récit et les mots d'enfants. Le **Carnet de l'année** les rassemble dans l'ordre chronologique. Les photos ne sont montrées qu'aux comptes qui voient l'enfant.
+
 ## Version 1.3.0
 
 Sorties scolaires : un onglet **Sorties** annonce les sorties (date, horaires, lieu, matériel, coût indicatif). Chaque parent dit s'il peut accompagner, et seuls les parents de l'enfant voient les réponses. Le rappel de la veille annonce la sortie et son matériel ; « À faire » signale une sortie sans votre réponse.

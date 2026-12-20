@@ -21,6 +21,7 @@ use Blobora\Modules\Sco\Http\LiensController;
 use Blobora\Modules\Sco\Http\PlanningController;
 use Blobora\Modules\Sco\Http\ReglagesController;
 use Blobora\Modules\Sco\Http\SortiesController;
+use Blobora\Modules\Sco\Http\SouvenirsController;
 use Blobora\Modules\Sco\Service\CorbeilleInscriptions;
 use Blobora\Modules\Sco\Service\CorbeilleLiens;
 use Blobora\Modules\Sco\Service\CorbeilleSorties;
@@ -176,6 +177,13 @@ final class Module extends ModuleAbstrait
         $routes->post($sortie.'/modifier', [SortiesController::class, 'enregistrer'], ['nom' => 'sco.sorties.enregistrer'] + $modifier);
         $routes->post($sortie.'/accompagnement', [SortiesController::class, 'accompagnement'], ['nom' => 'sco.sorties.accompagnement'] + $modifier);
         $routes->post($sortie.'/corbeille', [SortiesController::class, 'corbeille'], ['nom' => 'sco.sorties.corbeille', 'permission' => Permissions::CORBEILLE]);
+        $routes->get($sortie.'/souvenir', [SouvenirsController::class, 'edition'], ['nom' => 'sco.souvenirs.edition'] + $modifier);
+        $routes->post($sortie.'/souvenir', [SouvenirsController::class, 'enregistrer'], ['nom' => 'sco.souvenirs.enregistrer'] + $modifier);
+        $routes->post($sortie.'/photos', [SouvenirsController::class, 'ajouterPhotos'], ['nom' => 'sco.souvenirs.photos'] + $modifier);
+        $routes->post($sortie.'/photos/{id:\d+}/retirer', [SouvenirsController::class, 'retirerPhoto'], ['nom' => 'sco.souvenirs.retirer'] + $modifier);
+        $routes->get($sortie.'/photos/{id:\d+}', [SouvenirsController::class, 'photo'], ['nom' => 'sco.souvenirs.photo'] + $voir);
+        $routes->get($sortie.'/photos/{id:\d+}/miniature', [SouvenirsController::class, 'miniature'], ['nom' => 'sco.souvenirs.miniature'] + $voir);
+        $routes->get('/vie-scolaire/carnet', [SouvenirsController::class, 'carnet'], ['nom' => 'sco.carnet'] + $voir);
 
         $lien = '/vie-scolaire/liens/{code:'.CodePublic::MOTIF.'}';
         $routes->get('/vie-scolaire/liens', [LiensController::class, 'liste'], ['nom' => 'sco.liens'] + $voir);

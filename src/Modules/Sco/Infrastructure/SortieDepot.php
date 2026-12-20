@@ -90,6 +90,39 @@ final class SortieDepot
         return 1 === $requete->rowCount();
     }
 
+    /** Récit et mots d'enfants de la fiche souvenir (SCO-09), avec verrou optimiste. */
+    public function souvenir(int $id, int $version, ?string $recit, ?string $mots): bool
+    {
+        $requete = $this->connexion->pdo()->prepare('UPDATE sco_sorties SET recit = :recit, mots_enfants = :mots, version = version + 1 WHERE id = :id AND version = :version AND supprime_le IS NULL');
+        $requete->execute(['id' => $id, 'version' => $version, 'recit' => $recit, 'mots' => $mots]);
+
+        return 1 === $requete->rowCount();
+    }
+
+    /**
+     * Identifiants des sorties de ces inscriptions, corbeille comprise : leurs photos sont détachées avant une suppression définitive.
+     *
+     * @param list<int> $inscriptions
+     *
+     * @return list<int>
+     */
+    public function idsDesInscriptions(array $inscriptions): array
+    {
+        if ([] === $inscriptions) {
+            return [];
+        }
+        $requete = $this->connexion->pdo()->prepare('SELECT id FROM sco_sorties WHERE inscription_id IN ('.InscriptionDepot::marques($inscriptions).')');
+        $requete->execute($inscriptions);
+
+        return array_map('intval', $requete->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /** @return list<int> sorties de démonstration, ou rattachées à une inscription de démonstration */
+    public function idsDeDemonstration(): array
+    {
+        return array_map('intval', $this->connexion->pdo()->query('SELECT s.id FROM sco_sorties s JOIN sco_inscriptions i ON i.id = s.inscription_id WHERE s.is_demo = 1 OR i.is_demo = 1')->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
     public function definirCorbeille(int $id, bool $dedans): void
     {
         $this->connexion->pdo()->prepare('UPDATE sco_sorties SET supprime_le = '.($dedans ? 'UTC_TIMESTAMP()' : 'NULL').', version = version + 1 WHERE id = :id')->execute(['id' => $id]);

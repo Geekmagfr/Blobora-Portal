@@ -15,6 +15,7 @@ use Blobora\Modules\Sco\Permissions;
 use Blobora\Modules\Sco\Service\ConflitDeVersion;
 use Blobora\Modules\Sco\Service\EnfantsSco;
 use Blobora\Modules\Sco\Service\GestionSorties;
+use Blobora\Modules\Sco\Service\GestionSouvenirs;
 use Blobora\Modules\Sco\Service\Saisie;
 
 /** Sorties scolaires et accompagnement (SPECIFICATION §9). Une sortie d'un enfant invisible est introuvable (404). */
@@ -25,6 +26,7 @@ final class SortiesController extends ControleurSco
         EnfantsSco $enfants,
         InscriptionDepot $inscriptions,
         private readonly GestionSorties $gestion,
+        private readonly GestionSouvenirs $souvenirs,
         private readonly Policy $policy,
     ) {
         parent::__construct($vues, $enfants, $inscriptions);
@@ -48,8 +50,11 @@ final class SortiesController extends ControleurSco
     public function fiche(Request $requete, string $code): Response
     {
         $compte = $this->utilisateur($requete);
+        $s = $this->trouver($requete, $code);
+        $souvenir = GestionSouvenirs::estSouvenir($s);
 
-        return $this->vues->reponse('@sco/sorties/fiche.html.twig', ['s' => $this->trouver($requete, $code), 'statuts' => StatutAccompagnement::cases(),
+        return $this->vues->reponse('@sco/sorties/fiche.html.twig', ['s' => $s, 'statuts' => StatutAccompagnement::cases(),
+            'souvenir' => $souvenir, 'photos' => $souvenir ? $this->souvenirs->photos($s) : [],
             'peut_modifier' => $this->policy->autorise($compte, Permissions::MODIFIER), 'peut_corbeille' => $this->policy->autorise($compte, Permissions::CORBEILLE)], $requete);
     }
 

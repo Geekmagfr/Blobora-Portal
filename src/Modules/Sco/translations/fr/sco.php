@@ -15,6 +15,7 @@ return [
     'navigation' => [
         'liens' => 'Liens',
         'sorties' => 'Sorties',
+        'carnet' => 'Carnet de l\'année',
         'vues' => 'Vues de la vie scolaire',
         'aujourdhui' => 'Aujourd\'hui',
         'demain' => 'Demain',
@@ -56,6 +57,7 @@ return [
     ],
     'champs' => [
         'enfant' => 'Enfant',
+        'annee' => 'Année scolaire',
         'jour' => 'Date',
         'commentaire' => 'Commentaire (facultatif)',
     ],
@@ -295,6 +297,37 @@ return [
             'reponse_refusee' => 'La sortie est passée : la réponse n\'est plus possible.',
         ],
     ],
+    'souvenirs' => [
+        'titre' => 'Souvenir',
+        'vide' => 'Pas encore de photos ni de récit.',
+        'completer' => 'Compléter le souvenir',
+        'photos' => 'Photos ({nombre} sur {max})',
+        'ajouter_photos' => 'Ajouter des photos',
+        'aide_photos' => 'JPEG, PNG ou WebP, {taille} Mo au plus chacune. Les métadonnées (dont la position GPS) sont retirées.',
+        'envoyer' => 'Envoyer les photos',
+        'retirer' => 'Retirer',
+        'alt' => 'Photo {numero} de la sortie « {titre} »',
+        'aide_recit' => 'Ce que vous voulez garder de la journée.',
+        'aide_mots' => 'Les phrases des enfants, telles qu\'ils les ont dites.',
+        'champs' => [
+            'recit' => 'Récit',
+            'mots_enfants' => 'Mots d\'enfants',
+        ],
+        'tous_enfants' => 'Tous les enfants',
+        'afficher' => 'Afficher',
+        'carnet_vide' => 'Aucune sortie passée pour cette année.',
+        'nombre_photos' => '{nombre} photo(s)',
+        'pdf_plus_tard' => 'L\'export du carnet en PDF arrivera avec la génération de PDF du portail.',
+        'erreurs' => [
+            'aucune_photo' => 'Choisissez au moins une photo.',
+            'trop_de_photos' => 'Une sortie garde {max} photos au plus.',
+        ],
+        'messages' => [
+            'enregistre' => 'Souvenir enregistré.',
+            'photos' => '{nombre} photo(s) ajoutée(s).',
+            'photo_retiree' => 'Photo retirée.',
+        ],
+    ],
     'liens' => [
         'intro' => 'Les sites de l\'école et leurs renvois KeePass. Le portail ne garde aucun mot de passe : le renvoi dit où trouver l\'identifiant dans le fichier KeePass de la famille.',
         'ajouter' => 'Ajouter un lien',
@@ -454,6 +487,8 @@ return [
             'cout' => 'Coût',
             'reponse_avant' => 'Réponse attendue avant le',
             'commentaire' => 'Commentaire',
+            'recit' => 'Récit',
+            'mots_enfants' => 'Mots d\'enfants',
         ],
     ],
 ];

@@ -20,6 +20,7 @@ use Blobora\Modules\Sco\Module as ModuleSco;
 use Blobora\Modules\Sco\Service\Planning;
 use Blobora\Modules\Sco\Service\Rappels;
 use Blobora\Tests\Integration\Stock\StockInstalle;
+use Blobora\Tests\Support\Images;
 use Blobora\Tests\Support\Navigateur;
 
 /**
@@ -559,6 +560,86 @@ final class VieScolaireTest extends StockInstalle
         $maman->get('/vie-scolaire/sorties/'.$codeSortie.'/modifier');
         self::assertSame(422, $maman->post('/vie-scolaire/sorties/'.$codeSortie.'/modifier', ['titre' => 'Voyage', 'jour' => $aujourdhui->modify('+250 days')->format('Y-m-d'), 'version' => '1'],
             true, '/vie-scolaire/sorties/'.$codeSortie.'/modifier')->statut(), 'modification hors de l\'année refusée');
+    }
+
+    public function testSouvenirPhotosServiesSelonLaVisibiliteDeLEnfant(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.196', '/vie-scolaire/sorties/nouvelle');
+        $code = $this->inscrire($maman, $this->lina);
+        $aujourdhui = new \DateTimeImmutable('today');
+        $creer = static fn (string $titre, string $jour): string => substr((string) $maman->post('/vie-scolaire/sorties', ['inscription' => $code, 'titre' => $titre, 'jour' => $jour],
+            true, '/vie-scolaire/sorties/nouvelle')->entete('Location'), \strlen('/vie-scolaire/sorties/'));
+        $maman->get('/vie-scolaire/sorties/nouvelle');
+        $avenir = $creer('Piscine', $aujourdhui->modify('+3 days')->format('Y-m-d'));
+        $passee = $creer('Musée', $aujourdhui->format('Y-m-d'));
+        self::assertSame(404, $maman->get('/vie-scolaire/sorties/'.$avenir.'/souvenir')->statut(), 'pas de souvenir avant le jour de la sortie');
+
+        $sources = $this->racine->chemin.'/sources';
+        mkdir($sources);
+        $page = '/vie-scolaire/sorties/'.$passee.'/souvenir';
+        self::assertSame(200, $maman->get($page)->statut());
+        $reponse = $maman->televerserPlusieurs('/vie-scolaire/sorties/'.$passee.'/photos', [], 'photos', [Images::png($sources, 400, 300, 'a.png'), Images::png($sources, 300, 400, 'b.png')], $page);
+        self::assertSame(303, $reponse->statut());
+        $photos = $this->pdo->query("SELECT p.id, f.uuid FROM photos p JOIN fichiers f ON f.id = p.fichier_id WHERE p.entite_type = 'sco.sortie' ORDER BY p.ordre")->fetchAll(\PDO::FETCH_ASSOC);
+        self::assertCount(2, $photos);
+        $url = '/vie-scolaire/sorties/'.$passee.'/photos/'.$photos[0]['id'];
+
+        // Servie au parent et au compte de l'enfant, jamais en cache partagé ; l'adresse publique n'apparaît pas.
+        $image = $maman->get($url.'/miniature');
+        self::assertSame(200, $image->statut());
+        self::assertSame('private, no-store', $image->entete('Cache-Control'));
+        $fiche = $maman->get('/vie-scolaire/sorties/'.$passee)->corps();
+        self::assertStringContainsString($url.'/miniature', $fiche);
+        self::assertStringNotContainsString((string) $photos[0]['uuid'], $fiche);
+        $lina = $this->connecte('lina', '192.0.2.197', '/vie-scolaire/sorties');
+        self::assertSame(200, $lina->get($url)->statut(), 'le compte de l\'enfant voit ses souvenirs');
+        self::assertSame(403, $lina->get($page)->statut(), 'mais ne les modifie pas');
+        // Un parent qui ne voit pas Lina : introuvable, même avec l'identifiant de la photo.
+        $papa = $this->connecte('papa', '192.0.2.198');
+        self::assertSame(404, $papa->get($url)->statut());
+        self::assertSame(404, $papa->get('/vie-scolaire/sorties/'.$avenir.'/photos/'.$photos[0]['id'])->statut());
+        // Une photo d'une autre sortie ne se sert pas sous cette adresse.
+        self::assertSame(404, $maman->get('/vie-scolaire/sorties/'.$avenir.'/photos/'.$photos[0]['id'])->statut());
+
+        // Récit et mots d'enfants, verrou optimiste, carnet.
+        $version = (string) $this->nombre('SELECT version FROM sco_sorties WHERE code = ?', [$passee]);
+        $texte = ['recit' => "Visite guidée.\nPique-nique au parc.", 'mots_enfants' => '« Les momies, c\'est des vrais gens ? »', 'version' => $version];
+        self::assertSame(303, $maman->post($page, $texte, true, $page)->statut());
+        self::assertSame(409, $maman->post($page, $texte, true, $page)->statut());
+        $carnet = self::texte($maman->get('/vie-scolaire/carnet')->corps());
+        self::assertStringContainsString('Musée', $carnet);
+        self::assertStringContainsString('Pique-nique au parc', $carnet);
+        self::assertStringNotContainsString('Piscine', $carnet, 'sortie à venir : pas encore dans le carnet');
+        self::assertStringNotContainsString('Musée', self::texte($papa->get('/vie-scolaire/carnet')->corps()));
+
+        // Retrait d'une photo, puis suppression définitive : photos et fichiers effacés.
+        $maman->post($url.'/retirer', [], true, $page);
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'sco.sortie'"));
+        $maman->post('/vie-scolaire/sorties/'.$passee.'/corbeille', [], true, '/vie-scolaire/sorties/'.$passee);
+        $id = $this->nombre('SELECT id FROM sco_sorties WHERE code = ?', [$passee]);
+        $this->gestionnaire('/corbeille')->post('/corbeille/sco.sortie/'.$id.'/supprimer', ['confirmer' => '1'], true, '/corbeille');
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM sco_sorties WHERE id = ?', [$id]));
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'sco.sortie'"));
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM fichiers WHERE uuid IN (?, ?)', [$photos[0]['uuid'], $photos[1]['uuid']]), 'fichiers effacés');
+    }
+
+    public function testSuppressionDefinitiveDeLInscriptionEffaceLesPhotosDesSouvenirs(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.199', '/vie-scolaire/sorties/nouvelle');
+        $code = $this->inscrire($maman, $this->lina);
+        $sortie = substr((string) $maman->post('/vie-scolaire/sorties', ['inscription' => $code, 'titre' => 'Zoo', 'jour' => (new \DateTimeImmutable('today'))->format('Y-m-d')],
+            true, '/vie-scolaire/sorties/nouvelle')->entete('Location'), \strlen('/vie-scolaire/sorties/'));
+        $sources = $this->racine->chemin.'/sources';
+        mkdir($sources);
+        $maman->televerserPlusieurs('/vie-scolaire/sorties/'.$sortie.'/photos', [], 'photos', [Images::png($sources, 400, 300, 'zoo.png')], '/vie-scolaire/sorties/'.$sortie.'/souvenir');
+        $uuid = (string) $this->ligne("SELECT f.uuid FROM photos p JOIN fichiers f ON f.id = p.fichier_id WHERE p.entite_type = 'sco.sortie'")['uuid'];
+        $maman->get('/vie-scolaire/inscriptions/'.$code);
+        $maman->post('/vie-scolaire/inscriptions/'.$code.'/corbeille', [], true, '/vie-scolaire/inscriptions/'.$code);
+        $id = $this->nombre('SELECT id FROM sco_inscriptions WHERE code = ?', [$code]);
+        $this->gestionnaire('/corbeille')->post('/corbeille/sco.inscription/'.$id.'/supprimer', ['confirmer' => '1'], true, '/corbeille');
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM sco_sorties'));
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'sco.sortie'"), 'aucune photo orpheline');
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM fichiers WHERE uuid = ?', [$uuid]));
     }
 
     public function testRappelDeLaVeilleAnnonceLaSortie(): void

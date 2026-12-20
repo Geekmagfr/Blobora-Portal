@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.4.0",
+        "date": "2026-12-20",
+        "notes": "Souvenirs de sorties : photos, récit et mots d'enfants à partir du jour de la sortie, et carnet de l'année chronologique. Les photos ne sont servies qu'aux comptes qui voient l'enfant."
+    },
+    {
         "version": "1.3.0",
         "date": "2026-12-20",
         "notes": "Sorties scolaires : date, horaires, lieu, matériel et coût indicatif ; chaque parent indique s'il accompagne, visible des seuls parents de l'enfant. Rappel de la veille et « À faire » complétés."

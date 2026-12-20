@@ -4,7 +4,7 @@ resume: Annoncer une sortie, savoir quoi prévoir et dire si vous pouvez accompa
 ordre: 45
 routes: [sco.sorties, sco.sorties.nouvelle, sco.sorties.fiche, sco.sorties.edition]
 mots_cles: [sortie, sortie scolaire, voyage, classe verte, musée, accompagner, accompagnateur, pique-nique, matériel]
-voir_aussi: [sco.fournitures-rappel, sco.presentation]
+voir_aussi: [sco.souvenirs, sco.fournitures-rappel, sco.presentation]
 ---
 L'onglet **Sorties** liste les sorties à venir de vos enfants, puis celles des trois derniers mois.
 
@@ -31,3 +31,5 @@ Les réponses ne sont visibles que des **parents rattachés à l'enfant**. Le co
 Tant que vous n'avez pas répondu, la sortie figure dans **À faire** sur l'accueil, jusqu'à la date de réponse.
 
 Une sortie annulée se met à la **corbeille**, d'où un gestionnaire peut la restaurer.
+
+À partir du jour de la sortie, sa page permet de garder des photos et un récit : voyez **Souvenirs de sorties et carnet de l'année**.

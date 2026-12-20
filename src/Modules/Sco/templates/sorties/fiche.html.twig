@@ -17,6 +17,24 @@
     {% if s.commentaire %}<dt>{{ t('sco.champs.commentaire') }}</dt><dd>{{ s.commentaire }}</dd>{% endif %}
 </dl>
 
+{% if souvenir %}
+    <section class="carte" aria-labelledby="titre-souvenir">
+        <h2 id="titre-souvenir">{{ t('sco.souvenirs.titre') }}</h2>
+        {% if photos is empty and not s.recit and not s.mots_enfants %}<p class="note">{{ t('sco.souvenirs.vide') }}</p>{% endif %}
+        {% if photos is not empty %}
+            <ul class="sco-galerie">
+                {% for p in photos %}<li><a href="/vie-scolaire/sorties/{{ s.code }}/photos/{{ p.id }}"><img src="/vie-scolaire/sorties/{{ s.code }}/photos/{{ p.id }}/miniature" alt="{{ t('sco.souvenirs.alt', {numero: loop.index, titre: s.titre}) }}" width="160" height="120" loading="lazy"></a></li>{% endfor %}
+            </ul>
+        {% endif %}
+        {% if s.recit %}<h3>{{ t('sco.souvenirs.champs.recit') }}</h3><p class="sco-texte">{{ s.recit }}</p>{% endif %}
+        {% if s.mots_enfants %}<h3>{{ t('sco.souvenirs.champs.mots_enfants') }}</h3><blockquote class="sco-texte">{{ s.mots_enfants }}</blockquote>{% endif %}
+        <p class="actions">
+            {% if peut_modifier %}<a class="bouton bouton--secondaire" href="/vie-scolaire/sorties/{{ s.code }}/souvenir"><span aria-hidden="true">📷</span> {{ t('sco.souvenirs.completer') }}</a>{% endif %}
+            <a class="bouton bouton--secondaire" href="/vie-scolaire/carnet"><span aria-hidden="true">📖</span> {{ t('sco.navigation.carnet') }}</a>
+        </p>
+    </section>
+{% endif %}
+
 {% if s.rattache %}
     <section class="carte" aria-labelledby="titre-accompagnement">
         <h2 id="titre-accompagnement">{{ t('sco.sorties.accompagnement') }}</h2>
