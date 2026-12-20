@@ -1,0 +1,41 @@
+# Roadmap — Module Vie scolaire (`SCO`)
+
+**Progression :** 0/9 · **Statut :** spécification en revue (SCO-01) · **Version :** —  
+**Code :** `src/Modules/Sco/` (à créer) · **Branches :** `sco-<nn>-<nom-court>`  
+Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-49** ([`docs/idees/ID-49-scolarite.md`](../../docs/idees/ID-49-scolarite.md)), qualifiée et convertie le 20/12/2026.
+
+Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
+
+Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandonnée reste ici avec sa date et sa raison ; l'état change dans la même PR que le code, avec la progression de ce fichier et celle de `ROADMAP.md`.
+
+---
+
+## En cours
+
+- ◐ **SCO-01** Spécification du module Vie scolaire — `SPECIFICATION.md`, à valider par Eric ; crée CORE-68 et l'ADR 0061 (proposée)
+
+## Planifiées
+
+- ☐ **SCO-02** Version 1.0.0 : années, inscriptions, emploi du temps, devoirs, fournitures, signalements, rappel la veille — *Dépend de : SCO-01*
+
+## À placer
+
+Découpage détaillé : `SPECIFICATION.md §15`.
+
+- — **SCO-03** Hébergement du jour — *Dépend de : SCO-02, CORE-68*
+- — **SCO-04** Liens scolaires et renvois KeePass — *Dépend de : SCO-02*
+- — **SCO-05** Bulletins, livrets et évaluations PDF — *Dépend de : SCO-02, CORE-65*
+- — **SCO-06** Fichier KeePass dans le coffre du noyau — *Dépend de : SCO-04, CORE-67*
+- — **SCO-07** Photos de classe et identification — *Dépend de : SCO-02*
+- — **SCO-08** Sorties scolaires et accompagnement — *Dépend de : SCO-02*
+- — **SCO-09** Souvenirs de sorties et carnet de l'année — *Dépend de : SCO-08*
+
+## Abandonnées
+
+(aucune)
+
+## Livrées
+
+Critères : `ACCEPTANCE_TESTS.md`.
+
+(aucune)

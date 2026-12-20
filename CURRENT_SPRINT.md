@@ -27,6 +27,21 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 - [ ] Sécurité, migration, tests, critères d'acceptation et découpage futur couvrent l'intégralité d'ID-34 (DOC)
 - [ ] Eric valide explicitement la spécification avant toute implémentation (DOC)
 
+## SCO-01 — Spécification du module Vie scolaire · ◐
+Branche `sco-01-specification-vie-scolaire` · documentation · demandée par Eric le 20/12/2026 (idée ID-49)
+
+**Fichiers prévus**
+- `modules/sco/SPECIFICATION.md`, `MODULE.md`, `ROADMAP.md`
+- `docs/adr/0061-hebergement-enfant-contrat-noyau.md`
+- Mises à jour de `IDEES.md`, `docs/idees/ID-49-scolarite.md`, `ROADMAP.md`, `noyau/ROADMAP.md`, `ARCHITECTURE.md` et `CHANGELOG.md`
+
+**Fini quand**
+- [x] Les questions ouvertes d'ID-49 sont arbitrées, et les choix propres à la spécification signalés comme tels (DOC)
+- [x] La version 1.0.0 est assez détaillée pour être codée : règles, calculs, droits, critères (DOC)
+- [x] Chaque fonction d'ID-49 est affectée à une tâche, ou son écart est écrit (DOC)
+- [x] Les besoins envers le noyau sont identifiés (CORE-68, ADR 0061 ; CORE-65, CORE-67) (DOC)
+- [ ] Eric valide la spécification avant toute implémentation (DOC)
+
 ## CLD-13 — Sous-navigation et maquette Auto Cloud alignée · ◐
 Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.
 
