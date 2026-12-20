@@ -1,6 +1,6 @@
 # Module Vie scolaire — « Blobora: Vie scolaire »
 
-**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01)
+**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17)
 
 Module de **suivi de la scolarité des enfants de la famille**, de la Petite Section à la Terminale : années, niveaux et classes ; emploi du temps, devoirs et fournitures ; professeurs absents et cours déplacés ; rappels la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Il est livré par étapes ; la version 1.0.0 couvre le **socle scolaire et le planning de la semaine**.
 
@@ -271,3 +271,12 @@ Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâch
 **SCO-08** — [ ] Le statut d'accompagnement d'un parent est visible des autres parents de l'enfant et de personne d'autre.
 
 **SCO-09** — [ ] Chaque média du souvenir est servi selon la visibilité de l'enfant.
+
+## 17. Écarts de la version 1.0.0 (SCO-02), à valider
+
+- **Signalement** : il désigne une **plage horaire** (début et fin, ou toute la journée), pas une sélection de créneaux ; les créneaux qui chevauchent la plage sont concernés. Les types (absent, annulé, déplacé, pas de cours) sont une **énumération fixe**, pas une liste de valeurs.
+- **Établissement et enseignant** : choisis parmi les tiers existants ; la création d'un tiers depuis le formulaire d'inscription est reportée (l'aide invite à l'ajouter d'abord dans les tiers).
+- **Préparer l'année suivante** : la proposition (niveau suivant, même établissement) se fait enfant par enfant, à l'ouverture du formulaire d'inscription ; pas d'écran groupé.
+- **Champs personnalisés** sur l'inscription : reportés.
+- **Purge des devoirs et fournitures anciens** (§4.7) : non livrée en 1.0.0 ; ils restent attachés à leur inscription et disparaissent avec elle.
+- **Préférence du rappel** : coupée ou rétablie depuis la vue « Demain » (le portail n'a pas d'écran de préférences par module).

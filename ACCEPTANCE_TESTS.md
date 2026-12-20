@@ -742,6 +742,24 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-02 — Vie scolaire 1.0.0 : socle scolaire et planning
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-02.1 | Un enfant non visible du compte n'apparaît nulle part (pages, tuile, « À faire », recherche, courriels) ; son adresse directe renvoie 404 | AUTO |
+| SCO-02.2 | Deux inscriptions d'un même enfant sur une même année sont refusées ; deux créneaux qui se chevauchent aussi (A et B compatibles) | AUTO |
+| SCO-02.3 | La semaine A/B d'une date est juste de part et d'autre d'un changement d'année civile et sans alternance | AUTO |
+| SCO-02.4 | Les heures effectives d'arrivée et de sortie tiennent compte d'un professeur absent en première ou en dernière heure et des heures annoncées | AUTO |
+| SCO-02.5 | Le rappel part une seule fois par jour et par parent rattaché, à partir de l'heure réglée, même si le planificateur passe plusieurs fois ; aucun courriel s'il n'y a rien ; un parent qui a coupé le rappel ne reçoit rien ; courriel sans classe ni établissement | AUTO |
+| SCO-02.6 | Aucun envoi depuis une copie d'essai (garde d'environnement de la boîte d'envoi du noyau, ADR 0043) | AUTO (noyau) |
+| SCO-02.7 | Le compte personnel d'un enfant coche « Fait » sur ses devoirs et rien d'autre ; toute autre écriture d'un Lecteur → 403 | AUTO |
+| SCO-02.8 | Les interrupteurs de l'accès de l'enfant sont fermés par défaut et leur changement est journalisé | AUTO |
+| SCO-02.9 | Sans module Famille, l'espace affiche une invitation et aucune erreur | AUTO |
+| SCO-02.10 | Deux modifications simultanées donnent un conflit 409 et un message clair | AUTO |
+| SCO-02.11 | La démonstration se charge et se supprime sans toucher aux données réelles | AUTO |
+| SCO-02.12 | Chaque écran a son article d'aide (`ContenuAideTest`) | AUTO |
+| SCO-02.13 | Chaque écran reste utilisable à 375 px de large | LOCAL |
+
 ## SCO-01 — Spécification du module Vie scolaire
 
 | # | Critère | Vérif. |

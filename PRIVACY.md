@@ -87,6 +87,18 @@ Le module garde la mémoire des travaux de la maison : chantiers, jalons, photos
 - **Journal** : les tiers y sont désignés par un identifiant (`T-12`), jamais par leur nom.
 - **Suppression** : la corbeille puis la suppression définitive par un gestionnaire effacent le chantier, ses jalons, ses photos, ses comparaisons, ses interventions et ses lignes de coût ; celle d'un équipement efface ses garanties, ses entretiens, ses interventions et leurs photos ; celle d'un frais fixe efface ses montants, celle d'un crédit ses échéanciers. Le fichier d'un échéancier ou de relevés importés n'est jamais conservé : seules les lignes lues sont enregistrées. Un relevé se retire un par un ; un compteur sans relevé se supprime. L'anonymisation d'un tiers est retardée tant qu'un chantier non terminé compte une ligne à son nom ou qu'un frais fixe non résilié ou un crédit non remboursé est à son nom.
 
+### Vie scolaire (module Blobora: Vie scolaire)
+
+Le module Vie scolaire suit la scolarité des enfants de la famille : année, niveau, classe, établissement et enseignant ; emploi du temps de la semaine ; devoirs, fournitures à prévoir et signalements (professeur absent, cours annulé…). Ces données concernent des **mineurs** : l'emploi du temps et l'établissement disent où se trouve un enfant à une heure donnée. Finalité : organiser la semaine de la famille.
+
+- **Visibilité** : comptes connectés seulement, **aucune page publique**, aucun export. Chacun ne voit que les enfants que le module Famille lui rend visibles (parents rattachés, compte de l'enfant, gestionnaires) ; ailleurs, l'enfant n'apparaît nulle part, ni dans la recherche, ni dans l'accueil.
+- **Compte de l'enfant** : il voit son planning et ses devoirs et peut seulement cocher « Fait ». L'accès des comptes en lecture aux liens scolaires, bulletins et notes des parents (versions suivantes) se règle enfant par enfant et reste fermé par défaut.
+- **Établissements et enseignants** : personnes ou organisations du portail (information, conservation, export et anonymisation suivent les règles des tiers) ; leur fiche indique les inscriptions liées, sans le prénom des enfants.
+- **Rappel de la veille** : un courriel par jour au plus, aux parents rattachés qui ne l'ont pas coupé ; il ne contient que les prénoms, la date et les fournitures — ni classe, ni établissement, ni enseignant. Une copie d'essai du portail n'envoie rien.
+- **Mots de passe** : le portail n'enregistre aucun identifiant d'espace numérique de travail ni aucun mot de passe.
+- **Journal** : les inscriptions y sont désignées par leur code, l'accès de l'enfant par son identifiant.
+- **Suppression** : la corbeille puis la suppression définitive par un gestionnaire effacent l'inscription, son emploi du temps, ses devoirs, ses fournitures et ses signalements ; le journal garde la trace des opérations. Un enfant qui a une inscription ne peut pas être supprimé du module Famille.
+
 ### Vérification des versions disponibles
 
 Une fois par jour, le portail télécharge le catalogue des versions du projet (`blobora.geekmag.fr`, puis GitHub en secours). Aucune donnée du portail n'est envoyée ; ces serveurs voient seulement l'adresse IP du serveur, comme pour toute page web. La vérification se coupe dans la configuration (`'mises_a_jour' => ['verifier' => false]`).

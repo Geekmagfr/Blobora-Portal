@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-02 — Vie scolaire 1.0.0 : socle scolaire et planning (noyau 1.46.0)
+
+- Nouveau module **Blobora: Vie scolaire** (`sco`, `/vie-scolaire`) pour les enfants du module Famille ; sans Famille, l'espace affiche une invitation.
+- **Années scolaires** sans chevauchement (*Administration → Vie scolaire*) ; **inscriptions** : une par enfant et par année, niveau (liste TPS … Études supérieures), classe, établissement et enseignant choisis parmi les tiers ; niveau suivant et même établissement proposés d'une année sur l'autre.
+- **Emploi du temps** par inscription, avec **semaines A et B** calculées ; créneaux qui se chevauchent refusés ; couleur par matière, libellé toujours affiché.
+- **Devoirs** avec case « Fait », cochable aussi par le **compte de l'enfant** (sa seule écriture) ; **fournitures ponctuelles** ; **signalements** (professeur absent, cours annulé ou déplacé, pas de cours) avec plage horaire et heures annoncées.
+- Vues **Aujourd'hui**, **Demain** (« Préparer le cartable ») et **Semaine** : heures effectives d'arrivée et de sortie calculées. L'espace s'ouvre sur Demain à partir de 17 h.
+- **Rappel de la veille** (tâche `sco.rappels`, toutes les 15 minutes, à partir de l'heure réglée, 18 h par défaut) : un courriel par jour et par parent rattaché, avec les fournitures du lendemain, sans classe ni établissement ; coupable par chaque parent.
+- **Accès de l'enfant** : trois interrupteurs (liens, bulletins, notes) fermés par défaut et journalisés, qui prendront effet avec SCO-04 et SCO-05.
+- Tuile, « À faire », actions rapides, recherche (consignes, classes), corbeille, démonstration (CE2 et 5e B avec semaines A/B), aide en ligne de chaque écran.
+- Migration `sco/0001_initial`. Aucune dépendance ajoutée.
+
 ### SCO-01 — Spécification du module Vie scolaire (documentation)
 
 - L'idée ID-49 est convertie : `modules/sco/` (spécification, `MODULE.md`, `ROADMAP.md`, tâches SCO-01 à SCO-09). Version 1.0.0 prévue : années, inscriptions, emploi du temps, devoirs, fournitures, professeurs absents, rappel la veille.
