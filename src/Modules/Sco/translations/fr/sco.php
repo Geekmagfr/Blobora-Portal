@@ -285,6 +285,7 @@ return [
         'erreurs' => [
             'cout' => 'Indiquez un montant en euros, par exemple 12,50.',
             'reponse_avant' => 'La date de réponse doit précéder la sortie ou être le jour même.',
+            'annee' => 'Choisissez une date dans l\'année scolaire de l\'inscription. Pour une autre année, ajoutez la sortie à l\'inscription de cette année-là.',
         ],
         'messages' => [
             'ajoutee' => 'Sortie ajoutée.',

@@ -15,6 +15,7 @@ use Blobora\Modules\Sco\Domain\CodePublic;
 use Blobora\Modules\Sco\Domain\Horaire;
 use Blobora\Modules\Sco\Domain\ReponseSortie;
 use Blobora\Modules\Sco\Domain\StatutAccompagnement;
+use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 use Blobora\Modules\Sco\Permissions;
 
@@ -28,6 +29,7 @@ final class GestionSorties
 
     public function __construct(
         private readonly SortieDepot $sorties,
+        private readonly InscriptionDepot $inscriptions,
         private readonly EnfantsSco $enfants,
         private readonly UtilisateurDepot $utilisateurs,
         private readonly Policy $policy,
@@ -106,7 +108,7 @@ final class GestionSorties
     public function creer(array $i, array $saisie, Utilisateur $auteur): array
     {
         $s = new Saisie($saisie);
-        $d = $this->valider($s);
+        $d = $this->valider($s, $i);
         if ([] !== $s->erreurs) {
             return [$s->erreurs, null];
         }
@@ -130,7 +132,7 @@ final class GestionSorties
     public function modifier(array $sortie, array $saisie, Utilisateur $auteur): array
     {
         $s = new Saisie($saisie);
-        $d = $this->valider($s);
+        $d = $this->valider($s, $this->inscriptions->parId((int) $sortie['inscription_id']) ?? []);
         if ([] !== $s->erreurs) {
             return $s->erreurs;
         }
@@ -177,8 +179,13 @@ final class GestionSorties
         return true;
     }
 
-    /** @return array{titre: string, jour: string, depart: ?string, retour: ?string, lieu: ?string, lien: ?string, materiel: ?string, cout: ?string, reponse_avant: ?string, commentaire: ?string} */
-    private function valider(Saisie $s): array
+    /**
+     * @param array<string, mixed> $i inscription de la sortie : la date doit tomber dans son année scolaire,
+     *                                sans quoi la sortie disparaîtrait du planning et du rappel
+     *
+     * @return array{titre: string, jour: string, depart: ?string, retour: ?string, lieu: ?string, lien: ?string, materiel: ?string, cout: ?string, reponse_avant: ?string, commentaire: ?string}
+     */
+    private function valider(Saisie $s, array $i): array
     {
         $d = [
             'titre' => $s->ligne('titre', 100, true) ?? '',
@@ -192,6 +199,9 @@ final class GestionSorties
             'reponse_avant' => $s->date('reponse_avant'),
             'commentaire' => $s->ligne('commentaire', 500),
         ];
+        if ('' !== $d['jour'] && ($d['jour'] < (string) ($i['annee_debut'] ?? '') || $d['jour'] > (string) ($i['annee_fin'] ?? ''))) {
+            $s->erreurs['jour'] = 'sco.sorties.erreurs.annee';
+        }
         if (null !== $d['depart'] && null !== $d['retour'] && '' !== $d['jour'] && Horaire::minutes($d['retour']) <= Horaire::minutes($d['depart'])) {
             $s->erreurs['retour'] = 'sco.erreurs.heures_inversees';
         }

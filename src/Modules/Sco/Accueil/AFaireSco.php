@@ -60,7 +60,8 @@ final class AFaireSco implements AFaireInterface
                 ['enfant' => $prenoms[(int) $d['inscription_id']], 'devoir' => mb_strimwidth((string) $d['consigne'], 0, 80, '…'), 'matiere' => (string) ($d['matiere'] ?? '')],
                 '/vie-scolaire/devoirs', 'sco.a_faire.ouvrir');
         }
-        foreach ($this->sorties->sorties($utilisateur, $aujourdhui, $jour->modify('+3 months')->format('Y-m-d')) as $s) {
+        // Toutes les sorties à venir : une sortie lointaine peut attendre une réponse très tôt.
+        foreach ($this->sorties->sorties($utilisateur, $aujourdhui, '9999-12-31') as $s) {
             if (true === $s['attendue']) {
                 $limite = (string) ($s['reponse_avant'] ?? $s['jour']);
                 $elements[] = new ElementAFaire($limite <= $demain ? Urgence::Urgent : Urgence::Attention, 'sco.a_faire.etiquette', 'sco.a_faire.sortie',

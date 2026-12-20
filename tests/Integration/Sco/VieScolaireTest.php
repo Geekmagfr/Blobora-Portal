@@ -542,6 +542,25 @@ final class VieScolaireTest extends StockInstalle
         self::assertSame(200, $maman->get('/vie-scolaire/sorties/'.$codeSortie)->statut());
     }
 
+    public function testSortieLointaineEtDateHorsDeLAnnee(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.195', '/vie-scolaire/sorties/nouvelle');
+        $code = $this->inscrire($maman, $this->lina);
+        $aujourdhui = new \DateTimeImmutable('today');
+        $maman->get('/vie-scolaire/sorties/nouvelle');
+        // Hors de l'année scolaire de l'inscription (elle finit dans 200 jours) : refusé.
+        self::assertSame(422, $maman->post('/vie-scolaire/sorties', ['inscription' => $code, 'titre' => 'Voyage', 'jour' => $aujourdhui->modify('+250 days')->format('Y-m-d')], true, '/vie-scolaire/sorties/nouvelle')->statut());
+        // Sortie dans cinq mois, réponse attendue demain : dans « À faire » dès aujourd'hui.
+        $reponse = $maman->post('/vie-scolaire/sorties', ['inscription' => $code, 'titre' => 'Voyage', 'jour' => $aujourdhui->modify('+150 days')->format('Y-m-d'),
+            'reponse_avant' => $aujourdhui->modify('+1 day')->format('Y-m-d')], true, '/vie-scolaire/sorties/nouvelle');
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+        self::assertContains('sco.a_faire.sortie', $this->aFaire($this->maman));
+        $codeSortie = substr((string) $reponse->entete('Location'), \strlen('/vie-scolaire/sorties/'));
+        $maman->get('/vie-scolaire/sorties/'.$codeSortie.'/modifier');
+        self::assertSame(422, $maman->post('/vie-scolaire/sorties/'.$codeSortie.'/modifier', ['titre' => 'Voyage', 'jour' => $aujourdhui->modify('+250 days')->format('Y-m-d'), 'version' => '1'],
+            true, '/vie-scolaire/sorties/'.$codeSortie.'/modifier')->statut(), 'modification hors de l\'année refusée');
+    }
+
     public function testRappelDeLaVeilleAnnonceLaSortie(): void
     {
         $admin = $this->navigateur(ip: '192.0.2.194');
