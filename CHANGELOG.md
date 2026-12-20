@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-08 — Vie scolaire 1.3.0 : sorties scolaires et accompagnement
+
+- Nouvel onglet **Sorties** : une sortie par enfant, avec date, heures de départ et de retour, lieu (lien vers une carte), matériel à prévoir, coût indicatif, date de réponse et lien `https` facultatif. Fiche, modification (verrou optimiste) et corbeille (`sco.sortie`).
+- **Accompagnement** : chaque parent rattaché répond Disponible, Confirmé ou Indisponible jusqu'au jour de la sortie ; les réponses ne sont visibles que des parents rattachés à l'enfant, et le journal ne garde pas leur valeur.
+- La sortie apparaît dans Aujourd'hui, Demain et Semaine ; le **rappel de la veille** l'annonce avec son matériel ; **« À faire »** signale une sortie sans votre réponse.
+- Démonstration (sortie « Ferme pédagogique »), aide « Sorties scolaires et accompagnement ».
+- Migration `sco/0003_sorties`. Aucune dépendance ajoutée.
+
 ### SCO-04 — Vie scolaire 1.2.0 : liens scolaires et renvois KeePass
 
 - Nouvel onglet **Liens** : ENT, Pronote, site de l'école, cantine… Chaque lien a un titre, une adresse `https://` (autres schémas et adresses avec identifiant refusés), des enfants et des niveaux visés (aucun : tous), un ordre et un **renvoi KeePass** facultatif qui dit où trouver l'identifiant dans le fichier de la famille.

@@ -1,6 +1,6 @@
 # Roadmap — Module Vie scolaire (`SCO`)
 
-**Progression :** 4/9 · **Statut :** version 1.2.0 livrée (SCO-04) · **Version :** 1.2.0  
+**Progression :** 5/9 · **Statut :** version 1.3.0 livrée (SCO-08) · **Version :** 1.3.0  
 **Code :** `src/Modules/Sco/` · **Branches :** `sco-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-49** ([`docs/idees/ID-49-scolarite.md`](../../docs/idees/ID-49-scolarite.md)), qualifiée et convertie le 20/12/2026.
 
@@ -25,7 +25,6 @@ Découpage détaillé : `SPECIFICATION.md §15`.
 - — **SCO-05** Bulletins, livrets et évaluations PDF — *Dépend de : SCO-02, CORE-65*
 - — **SCO-06** Fichier KeePass dans le coffre du noyau — *Dépend de : SCO-04, CORE-67*
 - — **SCO-07** Photos de classe et identification — *Dépend de : SCO-02*
-- — **SCO-08** Sorties scolaires et accompagnement — *Dépend de : SCO-02*
 - — **SCO-09** Souvenirs de sorties et carnet de l'année — *Dépend de : SCO-08*
 
 ## Abandonnées
@@ -36,6 +35,7 @@ Découpage détaillé : `SPECIFICATION.md §15`.
 
 Critères : `ACCEPTANCE_TESTS.md`.
 
+- ☑ **SCO-08** Sorties scolaires et accompagnement : onglet Sorties (date, horaires, lieu avec carte, matériel, coût indicatif, date de réponse), une sortie par enfant, réponses Disponible / Confirmé / Indisponible visibles des seuls parents rattachés, rappel de la veille, « À faire », corbeille, démonstration — `sco-08-sorties`, version 1.3.0, migration `sco/0003`
 - ☑ **SCO-04** Liens scolaires et renvois KeePass : onglet Liens (adresse `https` seulement, renvoi KeePass, enfants et niveaux visés), interrupteur « Liens scolaires » effectif pour les Lecteurs, recherche, corbeille, démonstration — `sco-04-liens-keepass`, version 1.2.0, migration `sco/0002`
 - ☑ **SCO-03** Hébergement du jour : ligne « Nuit : … » dans Aujourd'hui, Demain, Semaine et la tuile, par `HebergementEnfantsInterface` — `sco-03-hebergement-du-jour`, version 1.1.0, noyau ≥ 1.47 (CORE-68)
 - ☑ **SCO-02** Version 1.0.0 : années, inscriptions, emploi du temps, devoirs, fournitures, signalements, vues du jour, rappel la veille, accès de l'enfant — `sco-02-socle-planning`, noyau 1.46.0
