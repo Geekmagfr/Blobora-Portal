@@ -6,7 +6,6 @@ namespace Blobora\Modules\Coparentalite\Service;
 
 use Blobora\Modules\Coparentalite\Domain\CalculateurCalendrier;
 use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
-use Blobora\Modules\Coparentalite\Domain\JourCalcule;
 use Blobora\Modules\Coparentalite\Domain\JoursFeriesFrance;
 use Blobora\Modules\Coparentalite\Domain\MotifGarde;
 use Blobora\Modules\Coparentalite\Domain\PartageVacances;
