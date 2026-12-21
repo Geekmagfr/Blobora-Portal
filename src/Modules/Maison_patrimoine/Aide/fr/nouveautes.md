@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.6.0
+
+Cahier des charges d'un chantier : rubriques avec listes, tableaux et photos, téléchargé en PDF pour un artisan ou pour vous-même. Il peut contenir le plan d'un abri à vélos : vous réglez les dimensions, la porte, le toit végétalisé et les engins à ranger, et les sept planches cotées, la liste de débit et les fournitures se recalculent. Nouveau modèle de chantier « Abri à vélos ».
+
 ## Version 1.4.0
 
 Compteurs et relevés : eau, électricité, gaz, production et injection solaires, en index ou en consommation du jour, saisis ou importés. Tableau de bord du jour, d'hier, du mois et de la même période l'an passé, avec l'autoconsommation ; un jour sans relevé n'est jamais compté comme zéro. Valeur en euros pour les gestionnaires.

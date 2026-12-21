@@ -24,6 +24,7 @@ use Blobora\Modules\Maison_patrimoine\Domain\ModeleChantier;
 use Blobora\Modules\Maison_patrimoine\Domain\Moment;
 use Blobora\Modules\Maison_patrimoine\Domain\Montant;
 use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\CahierDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\EquipementDepot;
@@ -36,6 +37,7 @@ use Blobora\Modules\Maison_patrimoine\Service\GestionCouts;
 use Blobora\Modules\Maison_patrimoine\Service\GestionInterventions;
 use Blobora\Modules\Maison_patrimoine\Service\GestionJalons;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPhotos;
+use Blobora\Modules\Maison_patrimoine\Service\ImpressionCahier;
 use Blobora\Modules\Maison_patrimoine\Service\PresentationCouts;
 use Blobora\Modules\Maison_patrimoine\Service\Saisie;
 
@@ -55,6 +57,7 @@ final class ChantiersController extends ControleurMaison
         private readonly EquipementDepot $equipements,
         private readonly JalonDepot $jalons,
         private readonly PieceDepot $pieces,
+        private readonly CahierDepot $cahiers,
         private readonly ListeDepot $listes,
         private readonly TiersDepot $tiers,
         private readonly PhotoService $photos,
@@ -190,6 +193,7 @@ final class ChantiersController extends ControleurMaison
         $r = Rattachement::chantier($c);
         $jalons = GestionJalons::avecEtat($this->jalons->duChantier($id));
         $galerie = $this->gestionPhotos->galerie($id);
+        $cahier = $this->cahiers->duChantier($id);
         $filtre = ['moment' => $requete->query('moment'), 'piece_id' => $requete->query('piece'), 'jalon_id' => $requete->query('jalon')];
         $filtre = array_filter($filtre, static fn (mixed $v): bool => \is_string($v) && '' !== $v);
         $valeurs = ChampsPersonnalises::decoder($c['champs_perso']);
@@ -203,6 +207,7 @@ final class ChantiersController extends ControleurMaison
             // Un premier jalon a commencé : passer « En cours » est proposé, jamais imposé (§4.2.2).
             'proposer_en_cours' => EtatChantier::Envisage->value === $c['etat'] && [] !== $debuts,
             'debut_propose' => [] === $debuts ? Saisie::aujourdhui()->format('Y-m-d') : min($debuts),
+            'cahier' => null === $cahier ? null : ['plan' => $cahier['plan'], 'remplies' => \count(ImpressionCahier::remplies($this->cahiers->rubriques($id)))],
             'nb_photos' => \count($galerie),
             'photos' => array_values(array_filter($galerie, static fn (array $p): bool => [] === array_filter($filtre, static fn (mixed $v, string $cle): bool => (string) $p[$cle] !== $v, \ARRAY_FILTER_USE_BOTH))),
             'photos_pieces' => array_filter(array_column($galerie, 'piece', 'piece_id')),

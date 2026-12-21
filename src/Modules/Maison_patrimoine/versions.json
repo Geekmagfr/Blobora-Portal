@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.6.0",
+        "date": "2026-12-21",
+        "notes": "Cahier des charges d'un chantier : rubriques avec listes, tableaux et photos, imprimé en PDF. Plan d'abri à vélos paramétrable : sept planches cotées recalculées selon vos dimensions, avec sections de bois, liste de débit et fournitures. Nouveau modèle de chantier « Abri à vélos »."
+    },
+    {
         "version": "1.4.0",
         "date": "2026-12-18",
         "notes": "Compteurs et relevés (eau, électricité, gaz, solaire), saisis ou importés tout ou rien. Tableau de bord du jour, d'hier, du mois et de l'an passé, avec l'autoconsommation ; un jour sans relevé n'est jamais compté zéro. Valeur en euros pour les gestionnaires."

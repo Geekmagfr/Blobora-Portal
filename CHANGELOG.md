@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### MAI-13 — Maison & Patrimoine 1.6.0 : cahier des charges et plan d'abri à vélos
+
+- Chaque chantier peut porter un **cahier des charges** : rubriques ordonnées avec listes, sous-titres, tableaux et photo du chantier, proposées au départ puis libres.
+- **Plan d'abri à vélos paramétrable** : dimensions, porte, pente, substrat, neige, plancher, rampe, plots et deux engins à ranger. Sept planches cotées (sol, plots et plancher, façades, coupe, murs à plat, toiture, débit et fournitures) recalculées à chaque réglage. Un abri qui ne tiendrait pas est refusé avec le réglage à changer.
+- **PDF** réunissant rubriques (A4) et planches (A3), calculé à la demande, jamais enregistré, sans dépendance ajoutée. Prédimensionnement simplifié, à faire valider par un charpentier : c'est écrit à l'écran, dans le PDF et sur les planches.
+- Nouveau modèle de chantier **Abri à vélos**, qui ouvre le cahier et son plan. Démonstration et deux articles d'aide.
+- Lecture avec `maison_patrimoine.consulter`, écriture avec `modifier` ; aucun montant dans le cahier. Migration `maison_patrimoine/0007_cahier_des_charges` (0006 et la version 1.5.0 restent réservées à MAI-05).
+
 ### SCO-11 — Vie scolaire 1.7.0 : quatre opérations et niveaux du CP à la 6e
 
 - Calcul mental : **addition, soustraction et division** s'ajoutent à la multiplication ; une ou plusieurs opérations par exercice, à parts égales.

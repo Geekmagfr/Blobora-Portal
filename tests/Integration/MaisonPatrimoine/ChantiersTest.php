@@ -310,10 +310,10 @@ final class ChantiersTest extends StockInstalle
 
         $charge = $admin->post('/admin/demo/charger', [], true, '/admin/demo');
         self::assertSame(200, $charge->statut(), self::texte($charge->corps()));
-        foreach (['pieces' => 8, 'chantiers' => 5, 'comparaisons' => 2, 'equipements' => 2, 'garanties' => 3, 'entretiens' => 2, 'interventions' => 3, 'frais' => 4, 'frais_montants' => 6, 'tarifs' => 7, 'tarifs_taxes' => 9, 'credits' => 2, 'echeanciers' => 4] as $table => $attendu) {
+        foreach (['pieces' => 8, 'chantiers' => 6, 'cahiers' => 2, 'rubriques' => 12, 'comparaisons' => 2, 'equipements' => 2, 'garanties' => 3, 'entretiens' => 2, 'interventions' => 3, 'frais' => 4, 'frais_montants' => 6, 'tarifs' => 7, 'tarifs_taxes' => 9, 'credits' => 2, 'echeanciers' => 4] as $table => $attendu) {
             self::assertSame($attendu, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_{$table} WHERE is_demo = 1"), $table);
         }
-        foreach (['pieces', 'chantiers', 'jalons', 'lignes', 'photos', 'comparaisons', 'equipements', 'garanties', 'entretiens', 'interventions', 'frais', 'frais_montants', 'tarifs', 'tarifs_taxes', 'credits', 'echeanciers', 'echeances'] as $table) {
+        foreach (['pieces', 'chantiers', 'cahiers', 'rubriques', 'jalons', 'lignes', 'photos', 'comparaisons', 'equipements', 'garanties', 'entretiens', 'interventions', 'frais', 'frais_montants', 'tarifs', 'tarifs_taxes', 'credits', 'echeanciers', 'echeances'] as $table) {
             self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_{$table} WHERE is_demo = 0"), $table);
         }
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_chantiers WHERE etat = 'termine' AND debut_reel IS NOT NULL AND fin_reelle IS NOT NULL"));
@@ -321,6 +321,7 @@ final class ChantiersTest extends StockInstalle
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM maison_patrimoine_jalons j JOIN maison_patrimoine_chantiers c ON c.id = j.chantier_id WHERE j.fin_reelle IS NULL AND j.date_prevue < CURDATE() AND c.etat IN ('envisage', 'en_cours')"));
         foreach ($this->pdo->query('SELECT code FROM maison_patrimoine_chantiers')->fetchAll(\PDO::FETCH_COLUMN) as $code) {
             self::assertSame(200, $admin->get(self::URL.'/'.$code)->statut());
+            self::assertSame(200, $admin->get(self::URL.'/'.$code.'/cahier')->statut());
         }
 
         foreach ($this->pdo->query('SELECT code FROM maison_patrimoine_equipements')->fetchAll(\PDO::FETCH_COLUMN) as $code) {

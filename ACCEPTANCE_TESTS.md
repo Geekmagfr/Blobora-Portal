@@ -1045,6 +1045,20 @@ Tests : `tests/Unit/MaisonPatrimoine/FraisEtTarifsTest.php`, `tests/Integration/
 | MAI-06.4 | Tout le lot est réservé à `finances` : 403 pour un Lecteur et un parent, aucun libellé ni montant ailleurs (recherche, tiers, accueil) | AUTO |
 | MAI-06.5 | Corbeille, démonstration, aide et droits sur chaque route ; conflit 409 ; essai des écrans | AUTO, LOCAL |
 
+## MAI-13 — Maison & Patrimoine 1.6.0 : cahier des charges et plan d'abri à vélos
+
+Tests : `tests/Unit/MaisonPatrimoine/PlanAbriTest.php`, `tests/Integration/MaisonPatrimoine/CahierTest.php` et `ChantiersTest.php` (démonstration).
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-13.1 | Avec les réglages proposés, le calcul redonne les cotes, sections et métrés du plan 3 × 3 m d'origine | AUTO |
+| MAI-13.2 | Sur une grille de dimensions et de charges, aucune pièce ne dépasse sa contrainte ni sa flèche ; un abri impossible est refusé avec le réglage à changer, rien n'est enregistré | AUTO |
+| MAI-13.3 | Les sept planches n'ont ni texte manquant ni texte hors du cadre, pour un petit abri, l'abri proposé et un grand | AUTO, LOCAL |
+| MAI-13.4 | Rubriques : liste, sous-titre, tableau, photo, ordre, 409 en cas de conflit ; contenu échappé à l'écran et dans les planches | AUTO |
+| MAI-13.5 | Photo ou rubrique d'un autre chantier refusée ; Lecteur : lecture et PDF, 403 en écriture ; chantier à la corbeille : 404 | AUTO |
+| MAI-13.6 | Le budget du chantier ne figure pas dans le PDF, même pour un gestionnaire | AUTO |
+| MAI-13.7 | PDF lisible dans un lecteur courant : rubriques en A4, planches en A3 ; écrans utilisables à 375 px | LOCAL |
+
 ## MAI-09 — Maison & Patrimoine 1.4.0 : compteurs, relevés et tableau de bord quotidien
 
 Tests : `tests/Unit/MaisonPatrimoine/RelevesTest.php`, `tests/Integration/MaisonPatrimoine/RelevesTest.php`. Pas de données de démonstration (décision d'Eric du 18/12/2026).
