@@ -207,4 +207,30 @@ final class PlanAbriTest extends TestCase
             }
         }
     }
+
+    /** @return iterable<string, array{0: string}> */
+    public static function textesDemesures(): iterable
+    {
+        yield 'case' => ["| A | B |\n| début | ".str_repeat('description ', 600).'FIN |'];
+        yield 'en-tête' => ['| '.str_repeat('description ', 600)."FIN | B |\n| a | b |"];
+        yield 'sous-titre' => ['# '.str_repeat('description ', 800).'FIN'];
+    }
+
+    #[DataProvider('textesDemesures')]
+    public function testAucunTexteNeSortDeLaPage(string $contenu): void
+    {
+        $pages = new PagesCahier('Titre');
+        $pages->rubrique('1. Texte', MiseEnForme::blocs($contenu), null);
+        $mots = '';
+        foreach ($pages->terminer(static fn (int $n): string => 'Page '.$n) as $feuille) {
+            foreach ($feuille->traces() as [$type, $t]) {
+                if ('texte' === $type) {
+                    self::assertGreaterThanOrEqual(10, $t['y']);
+                    $mots .= ' '.$t['texte'];
+                }
+            }
+        }
+        self::assertSame(substr_count($contenu, 'description'), substr_count($mots, 'description'), 'rien n\'est perdu ni répété');
+        self::assertStringContainsString('FIN', $mots);
+    }
 }

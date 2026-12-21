@@ -26,6 +26,12 @@ final class PagesCahier
 
     private const PHOTO_HAUTEUR = 105;
 
+    /** Lignes de texte au plus dans une rangée de tableau d'un seul tenant : elle tient toujours sur une page. */
+    private const RANGEE_LIGNES = 40;
+
+    /** Au-delà, l'en-tête d'un tableau n'est pas répété à chaque page. */
+    private const ENTETE_LIGNES = 5;
+
     private Feuille $page;
 
     private float $y = 0;
@@ -126,7 +132,12 @@ final class PagesCahier
     {
         $this->y -= 1.5;
         $this->place(14);
-        $this->y = $this->page->paragraphe(self::MARGE, $this->y, $texte, $this->utile(), 4.1, true, Feuille::ROUGE) - .8;
+        foreach (Police::couper($texte, 4.1, $this->utile(), true) as $morceau) {
+            $this->place(4.1);
+            $this->page->texte(self::MARGE, $this->y, $morceau, 4.1, true, 'gauche', Feuille::ROUGE);
+            $this->y -= 4.1 * 1.38;
+        }
+        $this->y -= .8;
     }
 
     private function texte(string $texte, float $retrait = 0): void
@@ -163,31 +174,67 @@ final class PagesCahier
         $largeurs = $this->colonnes($entete, $lignes, $corps);
         $this->place(18);
         --$this->y;
-        $this->rangee($entete, $largeurs, $corps, true);
+        $titres = self::decouper($entete, $largeurs, $corps, true);
+        // Un en-tête démesuré s'écrit une fois, comme une ligne : répété, il remplirait chaque page.
+        $repete = 1 === \count($titres) && max(array_map(\count(...), $titres[0])) <= self::ENTETE_LIGNES;
+        foreach ($titres as $morceau) {
+            $this->rangee($morceau, $largeurs, $corps, true, null);
+        }
         foreach ($lignes as $ligne) {
-            $hauteur = max(1, ...array_map(static fn (string $case, float $l): int => \count(Police::couper($case, $corps, $l - 3)), $ligne, $largeurs)) * $corps * 1.38 + 2;
-            if ($this->y - $hauteur < self::BAS) {
-                $this->page = $this->nouvelle();
-                $this->rangee($entete, $largeurs, $corps, true);
+            foreach (self::decouper($ligne, $largeurs, $corps, false) as $morceau) {
+                $this->rangee($morceau, $largeurs, $corps, false, $repete ? $titres[0] : null);
             }
-            $this->rangee($ligne, $largeurs, $corps, false);
         }
         $this->y -= 3;
     }
 
     /**
+     * Texte de chaque case, coupé en lignes ; une rangée plus haute qu'une page en donne plusieurs.
+     *
      * @param list<string> $cases
      * @param list<float> $largeurs
+     *
+     * @return non-empty-list<non-empty-list<list<string>>>
      */
-    private function rangee(array $cases, array $largeurs, float $corps, bool $entete): void
+    private static function decouper(array $cases, array $largeurs, float $corps, bool $gras): array
     {
-        $x = self::MARGE;
-        $bas = $this->y;
+        $textes = [];
         foreach ($cases as $i => $case) {
-            $bas = min($bas, $this->page->paragraphe($x, $this->y, $case, $largeurs[$i] - 3, $corps, $entete));
+            $textes[] = Police::couper($case, $corps, $largeurs[$i] - 3, $gras);
+        }
+        $textes = [] === $textes ? [['']] : $textes;
+        $morceaux = [];
+        $total = max(1, ...array_map(\count(...), $textes));
+        for ($debut = 0; $debut < $total; $debut += self::RANGEE_LIGNES) {
+            $morceaux[] = array_map(static fn (array $t): array => \array_slice($t, $debut, self::RANGEE_LIGNES), $textes);
+        }
+
+        return $morceaux;
+    }
+
+    /**
+     * @param non-empty-list<list<string>> $cases lignes de chaque case
+     * @param list<float> $largeurs
+     * @param non-empty-list<list<string>>|null $titres en-tête à répéter sur une nouvelle page
+     */
+    private function rangee(array $cases, array $largeurs, float $corps, bool $entete, ?array $titres): void
+    {
+        $interligne = $corps * 1.38;
+        $nombre = max(1, ...array_map(\count(...), $cases));
+        if ($this->y - $nombre * $interligne - 2 < self::BAS) {
+            $this->page = $this->nouvelle();
+            if (null !== $titres) {
+                $this->rangee($titres, $largeurs, $corps, true, null);
+            }
+        }
+        $x = self::MARGE;
+        foreach ($cases as $i => $textes) {
+            foreach ($textes as $rang => $texte) {
+                $this->page->texte($x, $this->y - $rang * $interligne, $texte, $corps, $entete);
+            }
             $x += $largeurs[$i];
         }
-        $filet = $bas + $corps * 1.38 - 1.8;
+        $filet = $this->y - ($nombre - 1) * $interligne - 1.8;
         $this->page->ligne(self::MARGE, $filet, self::LARGEUR - self::MARGE, $filet, $entete ? .35 : .1, $entete ? Feuille::ENCRE : Feuille::GRIS);
         $this->y = $filet - $corps - 1.2;
     }
