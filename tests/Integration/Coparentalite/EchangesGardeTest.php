@@ -32,7 +32,7 @@ final class EchangesGardeTest extends PortailInstalle
         $this->pere = $this->creerCompte('pere', Role::Contributeur);
         $this->compteEnfant = $this->creerCompte('lea', Role::Lecteur);
         $this->enfant = $this->creerEnfant();
-        $mere = $this->connecte('mere', '192.0.2.160');
+        $mere = $this->connecte('mere', '192.0.2.160', '/coparentalite/enfants/'.$this->enfant);
         $reponse = $mere->post('/coparentalite/enfants/'.$this->enfant, [
             'version' => '0', 'parent_a_compte_id' => (string) $this->mere, 'parent_a_libelle' => 'Mère',
             'parent_b_compte_id' => (string) $this->pere, 'parent_b_libelle' => 'Père', 'date_debut' => '2027-01-01',
@@ -107,7 +107,7 @@ final class EchangesGardeTest extends PortailInstalle
         return $id;
     }
 
-    private function connecte(string $identifiant, string $ip, string $page): Navigateur
+    private function connecte(string $identifiant, string $ip, string $page = '/'): Navigateur
     {
         $nav = $this->navigateur(ip: $ip);
         $nav->connecter($identifiant, self::MOT_DE_PASSE);
@@ -115,5 +115,26 @@ final class EchangesGardeTest extends PortailInstalle
         $nav->get($page);
 
         return $nav;
+    }
+
+    /** @param list<mixed> $parametres */
+    private function nombre(string $sql, array $parametres = []): int
+    {
+        $requete = $this->pdo->prepare($sql);
+        $requete->execute($parametres);
+
+        return (int) $requete->fetchColumn();
+    }
+
+    /** @param list<mixed> $parametres
+     *  @return array<string, mixed>
+     */
+    private function ligne(string $sql, array $parametres = []): array
+    {
+        $requete = $this->pdo->prepare($sql);
+        $requete->execute($parametres);
+        $ligne = $requete->fetch(\PDO::FETCH_ASSOC);
+
+        return \is_array($ligne) ? $ligne : [];
     }
 }

@@ -96,7 +96,11 @@ final class PropositionDepot
         return $resultat;
     }
 
-    /** @param array<string, mixed> $ligne @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $ligne
+     *
+     * @return array<string, mixed>
+     */
     private static function normaliser(array $ligne): array
     {
         foreach (['id', 'enfant_id', 'propose_par', 'destinataire_id', 'version_planning', 'version'] as $champ) {
