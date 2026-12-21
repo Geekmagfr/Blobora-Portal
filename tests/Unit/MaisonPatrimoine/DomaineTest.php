@@ -96,7 +96,7 @@ final class DomaineTest extends TestCase
     public function testModelesEtNatures(): void
     {
         self::assertSame(['etude_devis', 'aides', 'travaux', 'reception'], ModeleChantier::Combles->jalons());
-        self::assertCount(5, ModeleChantier::cases());
+        self::assertCount(6, ModeleChantier::cases());
         self::assertTrue(NatureLigne::Paiement->exigeDate(null));
         self::assertTrue(NatureLigne::Aide->exigeDate(NatureLigne::PERCUE));
         self::assertFalse(NatureLigne::Aide->exigeDate(NatureLigne::ACCORDEE));

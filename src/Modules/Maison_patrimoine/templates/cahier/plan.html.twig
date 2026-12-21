@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.cahier.plan.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/chantiers/' ~ c.code ~ '/cahier' %}
+<p><a href="{{ url }}">← {{ t('maison_patrimoine.cahier.titre') }}</a></p>
+<h1>{{ t('maison_patrimoine.cahier.plan.titre') }}</h1>
+<p>{{ t('maison_patrimoine.cahier.plan.intro') }}</p>
+{% if alerte %}<p class="alerte alerte--erreur" role="alert">{{ t(alerte) }}</p>{% endif %}
+<form method="post" action="{{ url }}/plan">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">
+    {% for groupe, champs in groupes %}
+        <fieldset class="carte">
+            <legend>{{ t('maison_patrimoine.cahier.plan.groupes.' ~ groupe) }}</legend>
+            <div class="champs-groupe">
+                {% if groupe in ['engin1', 'engin2'] %}
+                    <div class="champ"><label for="champ-{{ groupe }}">{{ t('maison_patrimoine.cahier.plan.champs.engin') }}</label>
+                        <select id="champ-{{ groupe }}" name="{{ groupe }}"{% if erreurs[groupe] is defined %} aria-invalid="true" aria-describedby="champ-{{ groupe }}-erreur"{% endif %}>{% for type in types_engins %}<option value="{{ type }}"{% if (valeurs[groupe] ?? '') == type %} selected{% endif %}>{{ t('maison_patrimoine.cahier.engins.' ~ type) }}</option>{% endfor %}</select>
+                        {% if erreurs[groupe] is defined %}<p class="champ__erreur" id="champ-{{ groupe }}-erreur">{{ t(erreurs[groupe].cle, erreurs[groupe].parametres) }}</p>{% endif %}</div>
+                {% endif %}
+                {% for nom, champ in champs %}
+                    {% set erreur = erreurs[nom] ?? null %}
+                    <div class="champ{{ erreur ? ' champ--erreur' : '' }}">
+                        <label for="champ-{{ nom }}">{{ t('maison_patrimoine.cahier.plan.champs.' ~ nom|replace({engin1_: 'engin_', engin2_: 'engin_'})) }} <span aria-hidden="true">*</span></label>
+                        <input id="champ-{{ nom }}" name="{{ nom }}" type="text" inputmode="{{ champ.decimales ? 'decimal' : 'numeric' }}" maxlength="8" required value="{{ champ.valeur }}" aria-describedby="champ-{{ nom }}-aide{{ erreur ? ' champ-' ~ nom ~ '-erreur' : '' }}"{% if erreur %} aria-invalid="true"{% endif %}>
+                        <p class="champ__aide" id="champ-{{ nom }}-aide">{{ t('maison_patrimoine.cahier.plan.bornes', {min: champ.min, max: champ.max}) }}</p>
+                        {% if erreur %}<p class="champ__erreur" id="champ-{{ nom }}-erreur">{{ t(erreur.cle, erreur.parametres) }}</p>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            {% if groupe == 'toit' %}<p class="note">{{ t('maison_patrimoine.cahier.plan.neige') }}</p>{% endif %}
+        </fieldset>
+    {% endfor %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('maison_patrimoine.cahier.actions.calculer') }}</button>
+</form>
+{% if cahier.plan %}
+    <form method="post" action="{{ url }}/plan/retirer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="version" value="{{ cahier.version }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.cahier.actions.retirer_plan') }}</button></form>
+{% endif %}
+{% endblock %}

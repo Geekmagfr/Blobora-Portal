@@ -6,17 +6,19 @@ namespace Blobora\Modules\Maison_patrimoine\Infrastructure;
 
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 
-/** Ordre manuel des jalons et des comparaisons d'un chantier (« Monter », « Descendre »). */
+/** Ordre manuel des jalons, des comparaisons et des rubriques du cahier d'un chantier (« Monter », « Descendre »). */
 final class Rangement
 {
     public const JALONS = 'maison_patrimoine_jalons';
 
     public const COMPARAISONS = 'maison_patrimoine_comparaisons';
 
+    public const RUBRIQUES = 'maison_patrimoine_rubriques';
+
     /**
      * Échange l'élément avec son voisin et renumérote ; faux s'il est déjà au bout.
      *
-     * @param self::JALONS|self::COMPARAISONS $table
+     * @param self::JALONS|self::COMPARAISONS|self::RUBRIQUES $table
      */
     public static function deplacer(Connexion $connexion, string $table, int $chantierId, int $id, int $sens): bool
     {
@@ -37,7 +39,7 @@ final class Rangement
         return true;
     }
 
-    /** @param self::JALONS|self::COMPARAISONS $table */
+    /** @param self::JALONS|self::COMPARAISONS|self::RUBRIQUES $table */
     public static function prochain(Connexion $connexion, string $table, int $chantierId): int
     {
         $requete = $connexion->pdo()->prepare("SELECT COALESCE(MAX(ordre), 0) + 10 FROM {$table} WHERE chantier_id = :chantier");

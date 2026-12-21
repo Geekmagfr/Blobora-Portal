@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = x ? t('maison_patrimoine.sinistres.modifier') : t('maison_patrimoine.sinistres.nouveau') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set action = '/maison-patrimoine/sinistres' ~ (x ? '/' ~ x.code : '') %}
+<p><a href="{{ x ? action : '/maison-patrimoine/sinistres' }}">← {{ t('maison_patrimoine.sinistres.titre') }}</a></p>
+<h1>{{ titre_page }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}{% if erreurs.general is defined %} <a href="{{ action }}/modifier">{{ t('maison_patrimoine.erreurs.recharger') }}</a>{% endif %}</p>{% endif %}
+<form method="post" action="{{ action }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if x %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'type', libelle: 'maison_patrimoine.sinistres.champs.type', type: 'select', options: types, valeur: valeurs.type ?? '', erreur: erreurs.type ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'date', libelle: 'maison_patrimoine.sinistres.champs.date', type: 'date', valeur: valeurs.date ?? '', erreur: erreurs.date ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'heure', libelle: 'maison_patrimoine.sinistres.champs.heure', type: 'time', requis: false, valeur: valeurs.heure ?? '', erreur: erreurs.heure ?? null} only %}
+        {% if x %}{% include 'composants/champ.html.twig' with {nom: 'etat', libelle: 'maison_patrimoine.sinistres.champs.etat', type: 'select', options: etats, valeur: valeurs.etat ?? '', erreur: erreurs.etat ?? null} only %}{% endif %}
+    </div>
+    {% if pieces is not empty %}
+    <fieldset><legend>{{ t('maison_patrimoine.sinistres.champs.pieces') }}</legend>
+        <div class="mp-cases">{% for p in pieces %}<label class="case"><input type="checkbox" name="pieces[]" value="{{ p.id }}"{% if (p.id ~ '') in (valeurs.pieces ?? []) %} checked{% endif %}> {{ p.nom }}</label>{% endfor %}</div>
+        {% if erreurs.pieces is defined %}<p class="champ__erreur">{{ t(erreurs.pieces) }}</p>{% endif %}
+    </fieldset>
+    {% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'circonstances', libelle: 'maison_patrimoine.sinistres.champs.circonstances', aide: 'maison_patrimoine.sinistres.aide_circonstances', type: 'textarea', lignes: 6, valeur: valeurs.circonstances ?? '', erreur: erreurs.circonstances ?? null, attributs: {maxlength: 4000}} only %}
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+{% endblock %}

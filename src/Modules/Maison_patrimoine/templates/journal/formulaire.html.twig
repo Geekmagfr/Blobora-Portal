@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.journal_maison.modifier', {titre: e.titre}) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/journal/' ~ e.code %}
+<p><a href="/maison-patrimoine/journal#entree-{{ e.code }}">← {{ t('maison_patrimoine.journal_maison.titre') }}</a></p>
+<h1>{{ t('maison_patrimoine.journal_maison.modifier', {titre: e.titre}) }}</h1>
+{% if erreurs is not empty and erreurs.photos is not defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}{% if erreurs.general is defined %} <a href="{{ url }}/modifier">{{ t('maison_patrimoine.erreurs.recharger') }}</a>{% endif %}</p>{% endif %}
+<form method="post" action="{{ url }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">
+    {% include '@maison_patrimoine/journal/_champs.html.twig' with {valeurs: valeurs, erreurs: erreurs} only %}
+    <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button></p>
+</form>
+
+<section id="photos" aria-labelledby="titre-photos">
+    <h2 id="titre-photos">{{ t('maison_patrimoine.photos.titre') }}</h2>
+    {% if photos is empty %}<p class="note">{{ t('maison_patrimoine.photos.aucune') }}</p>{% else %}
+    <ul class="mp-photos">{% for p in photos %}<li><a href="{{ url }}/images/{{ p.uuid }}"><img src="{{ url }}/images/{{ p.uuid }}/miniature" alt="{{ t('maison_patrimoine.journal_maison.alt', {titre: e.titre, numero: loop.index}) }}" loading="lazy"></a>
+        <form method="post" action="{{ url }}/photos/{{ p.id }}/supprimer"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.photos.supprimer') }}<span class="visuellement-cache"> {{ loop.index }}</span></button></form></li>{% endfor %}</ul>
+    {% endif %}
+    {% if photos|length < photos_max %}
+    <form method="post" action="{{ url }}/photos" class="carte" enctype="multipart/form-data">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <p class="alerte alerte--alerte">{{ t('maison_patrimoine.photos.rappel') }}</p>
+        <div class="champ{{ erreurs.photos is defined ? ' champ--erreur' : '' }}">
+            <label for="champ-photos">{{ t('maison_patrimoine.photos.champs.photos') }}</label>
+            <input id="champ-photos" name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="champ-photos-aide{{ erreurs.photos is defined ? ' champ-photos-erreur' : '' }}">
+            <p class="champ__aide" id="champ-photos-aide">{{ t('maison_patrimoine.interventions.aide_photos', {envoi: par_envoi, max: photos_max, taille: taille_max_mo}) }}</p>
+            {% if erreurs.photos is defined %}<p class="champ__erreur" id="champ-photos-erreur">{{ t(erreurs.photos, {max: par_envoi}) }}</p>{% endif %}
+        </div>
+        <div class="champ"><label for="champ-photo">{{ t('maison_patrimoine.photos.champs.photo') }}</label><input id="champ-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></div>
+        <button type="submit" class="bouton"><span aria-hidden="true">⤒</span> {{ t('maison_patrimoine.photos.envoyer') }}</button>
+    </form>
+    {% endif %}
+</section>
+<form method="post" action="{{ url }}/corbeille" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.journal_maison.corbeille') }}</button></form>
+{% endblock %}

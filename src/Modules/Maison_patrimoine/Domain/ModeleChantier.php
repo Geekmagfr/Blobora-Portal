@@ -16,6 +16,7 @@ enum ModeleChantier: string
     case Domotique = 'domotique';
     case Photovoltaique = 'photovoltaique';
     case EauDePluie = 'eau_de_pluie';
+    case AbriVelos = 'abri_velos';
 
     /** Code de la valeur dans la liste `maison_patrimoine.type_travaux`. */
     public function typeTravaux(): string
@@ -26,6 +27,7 @@ enum ModeleChantier: string
             self::Domotique => 'domotique',
             self::Photovoltaique => 'solaire',
             self::EauDePluie => 'eau_pluie',
+            self::AbriVelos => 'exterieur',
         };
     }
 
@@ -38,6 +40,13 @@ enum ModeleChantier: string
             self::Domotique => ['choix_materiel', 'commande', 'installation', 'mise_en_service'],
             self::Photovoltaique => ['etude_devis', 'demarches_urbanisme', 'aides', 'commande', 'pose', 'raccordement', 'mise_en_service'],
             self::EauDePluie => ['etude_devis', 'demarches', 'terrassement', 'pose', 'raccordement', 'mise_en_service'],
+            self::AbriVelos => ['conception', 'demarches_urbanisme', 'commande', 'fondations', 'ossature', 'toiture', 'facades', 'reception'],
         };
+    }
+
+    /** Plan paramétrable joint au cahier des charges, ouvert avec le chantier (§4.8). */
+    public function plan(): ?PlanCahier
+    {
+        return self::AbriVelos === $this ? PlanCahier::Abri : null;
     }
 }
