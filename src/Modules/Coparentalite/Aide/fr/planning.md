@@ -6,7 +6,7 @@ routes: [coparentalite.enfant, coparentalite.enregistrer]
 mots_cles: [planning, garde, alternance, vacances]
 ---
 
-# Planning de garde
+## Règles du planning
 
 Le planning est rattaché à un enfant visible dans votre espace. Les parents rattachés peuvent configurer et consulter les règles; les autres comptes visibles disposent de la consultation selon leurs droits.
 
