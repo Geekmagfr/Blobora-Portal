@@ -15,6 +15,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - La position d'un repère est toujours un pourcentage : un visage à moins de 1 % du bord n'est plus déplacé au milieu de la photo. Le repère d'un enfant que le compte ne voit pas se déplace sans perdre son identification.
 - Vie scolaire demande désormais le noyau 1.48 ou plus. Migration `sco/0005_photos_classe`. Aucune dépendance ajoutée.
 
+### Correctif de sécurité — Twig 3.32.1 (noyau 1.47.1)
+
+- **`twig/twig` passe de 3.31.1 à 3.32.1** : quatre avis publiés le 21/12/2026 touchent toutes les versions antérieures. Deux concernent le bac à sable (CVE-2026-156287, gravité haute ; CVE-2026-156288, moyenne), deux l'échappement des macros et des blocs `embed` placés dans une balise `autoescape` (CVE-2026-156286 et CVE-2026-156285, faibles).
+- Le portail n'était pas exposé : il n'utilise ni le bac à sable de Twig (l'éditeur de gabarits « Personnaliser » de l'ADR 0038 n'est pas livré), ni les balises `autoescape` et `embed`. Aucun gabarit ni code n'est modifié.
+- La CI (« Audit de sécurité des dépendances ») échouait sur toutes les branches depuis la publication des avis.
+
 ### SCO-09 — Vie scolaire 1.4.0 : souvenirs de sorties et carnet de l'année
 
 - À partir du jour de la sortie, sa fiche porte une partie **Souvenir** : photos (30 au plus, métadonnées retirées), récit et mots d'enfants, modifiables par un parent (verrou optimiste, journal `sco.sortie`).
