@@ -6,6 +6,7 @@ namespace Blobora\Tests\Unit\Modules\Coparentalite;
 
 use Blobora\Modules\Coparentalite\Domain\CalculateurCalendrier;
 use Blobora\Modules\Coparentalite\Domain\MotifGarde;
+use Blobora\Modules\Coparentalite\Domain\RythmesStandards;
 use Blobora\Modules\Coparentalite\Domain\SegmentGarde;
 use PHPUnit\Framework\TestCase;
 
@@ -38,5 +39,22 @@ final class CalculateurCalendrierTest extends TestCase
         self::assertNull($jour->parentNuit);
         self::assertSame(0.0, $jour->joursA);
         self::assertSame(0.0, $jour->joursB);
+    }
+
+    public function testLeRythmeWeekEndAlterneChangeDeParentChaqueWeekEnd(): void
+    {
+        $segments = array_map(static fn (array $segment): SegmentGarde => new SegmentGarde($segment['parent'], $segment['jours'], $segment['heure_passage']), RythmesStandards::tous()['weekend_alterne']);
+        $motif = new MotifGarde(new \DateTimeImmutable('2026-12-21', new \DateTimeZone('Europe/Paris')), $segments);
+        $jours = (new CalculateurCalendrier())->calculer($motif,
+            new \DateTimeImmutable('2026-12-26', new \DateTimeZone('Europe/Paris')),
+            new \DateTimeImmutable('2027-01-17', new \DateTimeZone('Europe/Paris')));
+        $weekends = [];
+        foreach ($jours as $jour) {
+            if ('6' === $jour->date->format('N')) {
+                $weekends[] = $jour->parentNuit;
+            }
+        }
+
+        self::assertSame(['b', 'a', 'b', 'a'], $weekends);
     }
 }
