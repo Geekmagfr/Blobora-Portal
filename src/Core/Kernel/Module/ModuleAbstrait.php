@@ -141,6 +141,11 @@ abstract class ModuleAbstrait implements ModuleInterface
         return [];
     }
 
+    public function photosRestreintes(): array
+    {
+        return [];
+    }
+
     public function publications(Container $conteneur): array
     {
         return [];

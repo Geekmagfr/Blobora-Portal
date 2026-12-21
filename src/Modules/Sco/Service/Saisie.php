@@ -27,6 +27,14 @@ final class Saisie
         return \is_scalar($this->valeurs[$champ] ?? null) ? trim(str_replace("\r\n", "\n", (string) $this->valeurs[$champ])) : '';
     }
 
+    /** @return list<string> valeurs d'un champ multiple (`nom[]`), textes non vides et sans doublon */
+    public function brutListe(string $champ): array
+    {
+        $valeurs = \is_array($this->valeurs[$champ] ?? null) ? $this->valeurs[$champ] : [];
+
+        return array_values(array_unique(array_filter(array_map(static fn (mixed $v): string => \is_scalar($v) ? trim((string) $v) : '', $valeurs), static fn (string $v): bool => '' !== $v)));
+    }
+
     /** Texte sur une ligne, ou null s'il est vide. */
     public function ligne(string $champ, int $max, bool $requis = false): ?string
     {

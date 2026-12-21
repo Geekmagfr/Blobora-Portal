@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-07 — Vie scolaire 1.5.0 : photos de classe et identification
+
+- Nouvel onglet **Photos de classe** : une photo, un titre, une date et un ou plusieurs enfants de la famille inscrits la même année (frères et sœurs dans la même classe). Classe, niveau et établissement viennent des inscriptions.
+- **Identification** : un repère par visage, posé d'un toucher sur la photo ou saisi en pourcentage au clavier ; enfant de la famille, enseignant (tiers), camarade ou autre adulte de l'école (ATSEM, AESH…) saisis en texte, ou repère sans nom en attendant. Les positions sont relatives à l'image : le calque SVG suit toutes les tailles d'affichage.
+- Trois affichages (tous les noms, une personne, photo seule) et la liste numérotée des personnes ; filtres par enfant, année, établissement, personne et photos à identifier ; « À faire » et recherche globale.
+- Réglage **« Prénom et initiale du nom »** (*Administration → Vie scolaire*) pour les camarades et les adultes saisis en texte, appliqué partout, recherche comprise.
+- Image servie par le module selon la visibilité des enfants (`private, no-store`) ; le journal ne garde aucun nom de camarade. Corbeille (`sco.photo_classe`) ; une photo part avec la dernière inscription qui la porte. Démonstration avec une photo dessinée.
+- **Noyau 1.48.0** : un module déclare les photos qu'il se réserve (`ModuleInterface::photosRestreintes()`). `/media/{uuid}` et sa miniature les refusent à tous (403), même avec leur identifiant et même si le module est désactivé. Appliqué aux photos de classe et aux **photos de souvenirs** de la 1.4.0, jusque-là accessibles par cette adresse à tout compte connecté qui en connaissait l'identifiant.
+- La position d'un repère est toujours un pourcentage : un visage à moins de 1 % du bord n'est plus déplacé au milieu de la photo. Le repère d'un enfant que le compte ne voit pas se déplace sans perdre son identification.
+- Vie scolaire demande désormais le noyau 1.48 ou plus. Migration `sco/0005_photos_classe`. Aucune dépendance ajoutée.
+
 ### Correctif de sécurité — Twig 3.32.1 (noyau 1.47.1)
 
 - **`twig/twig` passe de 3.31.1 à 3.32.1** : quatre avis publiés le 21/12/2026 touchent toutes les versions antérieures. Deux concernent le bac à sable (CVE-2026-156287, gravité haute ; CVE-2026-156288, moyenne), deux l'échappement des macros et des blocs `embed` placés dans une balise `autoescape` (CVE-2026-156286 et CVE-2026-156285, faibles).

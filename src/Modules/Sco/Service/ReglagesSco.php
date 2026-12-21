@@ -9,10 +9,13 @@ use Blobora\Core\Infrastructure\Persistence\ParametreDepot;
 use Blobora\Modules\Sco\Domain\Horaire;
 use Blobora\Modules\Sco\Domain\RappelVeille;
 
-/** Réglages du module (SPECIFICATION §4.5) : heure du rappel de la veille. */
+/** Réglages du module (SPECIFICATION §4.5, §8) : heure du rappel de la veille, format des noms des camarades. */
 final class ReglagesSco
 {
     public const HEURE_RAPPEL = 'sco.rappel_heure';
+
+    /** Vrai : « Prénom et initiale du nom » pour les camarades et les adultes saisis en texte (défaut : nom complet). */
+    public const INITIALE_CAMARADES = 'sco.camarades_initiale';
 
     public function __construct(private readonly ParametreDepot $parametres)
     {
@@ -25,6 +28,17 @@ final class ReglagesSco
         } catch (\InvalidArgumentException) {
             return RappelVeille::HEURE_DEFAUT;
         }
+    }
+
+    public function initialeCamarades(): bool
+    {
+        return true === $this->parametres->lire(self::INITIALE_CAMARADES, false);
+    }
+
+    /** @param array<string, mixed> $saisie */
+    public function enregistrerCamarades(array $saisie, Utilisateur $auteur): void
+    {
+        $this->parametres->ecrire(self::INITIALE_CAMARADES, 'initiale' === ($saisie['noms'] ?? null), $auteur);
     }
 
     /**

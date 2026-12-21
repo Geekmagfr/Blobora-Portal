@@ -6,6 +6,7 @@ namespace Blobora\Tests\Unit\Sco;
 
 use Blobora\Modules\Sco\Domain\AdresseLien;
 use Blobora\Modules\Sco\Domain\Horaire;
+use Blobora\Modules\Sco\Domain\IdentificationPhoto;
 use Blobora\Modules\Sco\Domain\JourneeScolaire;
 use Blobora\Modules\Sco\Domain\PorteeLien;
 use Blobora\Modules\Sco\Domain\RappelVeille;
@@ -136,6 +137,29 @@ final class DomaineTest extends TestCase
         self::assertTrue(PorteeLien::visible([], [5], $visibles, [], false, true));
         self::assertFalse(PorteeLien::visible([12], [], $visibles, [], false, true));
         self::assertTrue(PorteeLien::visible([12], [], $visibles, [], true, false), 'gestionnaire');
+    }
+
+    public function testNomMasquePositionEtPhotoAIdentifier(): void
+    {
+        self::assertSame('Jules Martin', IdentificationPhoto::nom('Jules', 'Martin', false));
+        self::assertSame('Jules M.', IdentificationPhoto::nom('Jules', 'martin', true));
+        self::assertSame('Élise É.', IdentificationPhoto::nom(' Élise ', 'éléonore', true));
+        self::assertSame('Zoé', IdentificationPhoto::nom('Zoé', null, true));
+
+        self::assertSame(0.255, IdentificationPhoto::position('25,5'));
+        self::assertSame(0.005, IdentificationPhoto::position('0.5'), 'toujours un pourcentage, même sous 1');
+        self::assertSame(0.01, IdentificationPhoto::position('1'));
+        self::assertSame(1.0, IdentificationPhoto::position('100'));
+        self::assertSame(0.0, IdentificationPhoto::position('0'));
+        foreach (['', '-3', '101', 'abc', '1e2'] as $invalide) {
+            self::assertNull(IdentificationPhoto::position($invalide), $invalide);
+        }
+
+        $aujourdhui = new \DateTimeImmutable('2026-12-21');
+        self::assertTrue(IdentificationPhoto::aIdentifier([], new \DateTimeImmutable('2026-11-01'), $aujourdhui), 'sans repère, récente');
+        self::assertFalse(IdentificationPhoto::aIdentifier([], new \DateTimeImmutable('2026-09-01'), $aujourdhui), 'sans repère depuis plus de 60 jours');
+        self::assertTrue(IdentificationPhoto::aIdentifier(['enfant', null], new \DateTimeImmutable('2025-01-01'), $aujourdhui), 'repère sans nom, quelle que soit la date');
+        self::assertFalse(IdentificationPhoto::aIdentifier(['enfant', 'camarade'], new \DateTimeImmutable('2026-12-20'), $aujourdhui));
     }
 
     public function testReponseDeSortieAttendueJusquALaDateLimite(): void

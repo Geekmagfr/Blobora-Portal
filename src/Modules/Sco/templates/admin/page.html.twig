@@ -42,5 +42,19 @@
     </form>
 </section>
 
+<section class="carte" aria-labelledby="titre-camarades">
+    <h2 id="titre-camarades">{{ t('sco.reglages.camarades') }}</h2>
+    <form method="post" action="/admin/vie-scolaire/camarades">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <fieldset class="sco-groupe">
+            <legend>{{ t('sco.reglages.camarades_format') }}</legend>
+            <p class="champ__aide" id="camarades-aide">{{ t('sco.reglages.camarades_aide') }}</p>
+            <label class="case"><input type="radio" name="noms" value="complet" aria-describedby="camarades-aide"{% if not initiale_camarades %} checked{% endif %}> {{ t('sco.reglages.camarades_complet') }}</label>
+            <label class="case"><input type="radio" name="noms" value="initiale" aria-describedby="camarades-aide"{% if initiale_camarades %} checked{% endif %}> {{ t('sco.reglages.camarades_initiale') }}</label>
+        </fieldset>
+        <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+    </form>
+</section>
+
 <p><a href="/admin/listes">{{ t('sco.reglages.listes') }}</a></p>
 {% endblock %}

@@ -1,0 +1,16 @@
+{# Équivalent accessible du calque : la liste numérotée des personnes. Paramètres : p, lien (bool : lien vers le mode individu). #}
+<ol class="sco-noms">
+    {% for r in p.reperes %}
+        <li>
+            {% if r.libelle == '' %}
+                <span class="note">{{ t('sco.photos_classe.sans_nom') }}</span>
+            {% elseif lien %}
+                <a href="/vie-scolaire/photos-classe/{{ p.code }}?repere={{ r.id }}">{{ r.libelle }}</a>
+            {% else %}
+                {{ r.libelle }}
+            {% endif %}
+            {% if r.type == 'enseignant' %}<span class="note"> · {{ t('sco.photos_classe.types.enseignant') }}</span>
+            {% elseif r.type == 'adulte' and r.role %}<span class="note"> · {{ t('sco.photos_classe.roles.' ~ r.role) }}</span>{% endif %}
+        </li>
+    {% endfor %}
+</ol>
