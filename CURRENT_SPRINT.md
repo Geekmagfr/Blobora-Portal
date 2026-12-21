@@ -11,6 +11,22 @@
 
 ---
 
+## MAI-15 — Abri sur cuve enterrée et abri renforcé · ◐
+Branche `mai-15-abri-sur-cuve` · code · *Dépend de : MAI-13 ☑, MAI-14 ☑* · demandée par Eric le 22/12/2026  
+Spécification `modules/maison_patrimoine/SPECIFICATION.md §4.8`
+
+**Fichiers prévus**
+- `src/Modules/Maison_patrimoine/Domain/Plan/` : `ParametresAbri`, `CalculAbri`, nouvelle `FondationsCuve`, planches (dont `PlanchesCuve`), `MaquetteAbri`
+- Formulaire du plan, traductions, aide `plan-abri.md` et `maquette-3d.md`
+- Tests `CalculAbriTest`, `FondationsCuveTest`, `MaquetteAbriTest`, `CahierTest`
+
+**Fini quand**
+- [ ] Le plan 3 × 3 m sur cuve 4rain retrouve les cotes du plan local (AUTO)
+- [ ] Les cas impossibles sont refusés avec le réglage à changer (AUTO)
+- [ ] Un cahier existant garde ses plots et ses sept planches (AUTO)
+- [ ] L'abri renforcé change OSB, porte et fournitures (AUTO)
+- [ ] Planches, PDF et maquette lus et vérifiés à l'œil (LOCAL)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)

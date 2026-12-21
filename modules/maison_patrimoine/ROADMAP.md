@@ -1,6 +1,6 @@
 # Roadmap — Module Maison & Patrimoine (`MAI`)
 
-**Progression :** 9/14 · **Statut :** version 1.8.0 (MAI-14) · **Version :** 1.8.0  
+**Progression :** 9/15 · **Statut :** version 1.8.0 (MAI-14) · **Version :** 1.8.0  
 **Code :** `src/Modules/Maison_patrimoine/` · **Branches :** `mai-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-48** ([`docs/idees/ID-48-maison-patrimoine.md`](../../docs/idees/ID-48-maison-patrimoine.md)), convertie le 17/12/2026.
 
@@ -12,7 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
+- ◐ **MAI-15** Abri sur cuve enterrée : pieux et poutres acier, regard sous trappe, situation par rapport à la maison ; option abri renforcé contre le vol — *Dépend de : MAI-13 ☑, MAI-14 ☑* — demandée par Eric le 22/12/2026, branche `mai-15-abri-sur-cuve`
 
 ## Planifiées
 

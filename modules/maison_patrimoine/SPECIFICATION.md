@@ -243,6 +243,11 @@ Demandé par Eric le 21/12/2026. Un cahier au plus par chantier, ouvert à la de
 - **PDF** : rubriques et photos en A4, planches en A3, calculé à chaque demande et jamais enregistré. Écrit sans dépendance ; CORE-65 le remplacera s'il convient.
 - **Maquette 3D (MAI-14, demandée par Eric le 21/12/2026)** : tirée des mêmes cotes que les planches, 11 calques, calculée à chaque demande et jamais enregistrée. Visionneuse dans la page (three.js, chargé au clic) et fichier COLLADA (`.dae`) pour SketchUp. Même droit que les planches (`consulter`).
 - **Historique** : sur le chantier, un événement par réglage ou champ changé.
+- **Abri sur cuve enterrée et abri renforcé (MAI-15, demandée par Eric le 22/12/2026)** : trois réglages s'ajoutent au plan, sans migration ; un cahier existant garde les plots.
+  - *Fondations* : « plots » ou « pieux au-dessus d'une cuve enterrée ». La cuve est saisie : longueur, largeur, hauteur, couverture de terre, diamètre et position du regard ; la 4rain PROMO 4100 L (3250 × 1240 × 1380, regard Ø 580 à 578 du bout) est proposée. La cuve est centrée sous l'abri. Deux files de pieux acier Ø 114 à 1 m au moins du flanc de la cuve portent des poutres IPE (180 au moins, choisies en contrainte et en flèche) ; rien ne s'appuie sur la cuve. Le regard est sous une trappe du plancher, entre deux poutres. Le plan est refusé, avec le réglage à changer, si les pieux sortent de plus de 300 de l'ossature, si la fouille touche les appuis de la rampe, si le regard sort de la cuve ou tombe sur une poutre, ou s'il reste moins de 80 sous l'acier.
+  - *Situation* (avec la cuve) : côté de la maison face à la porte (gauche ou droite) et distance entre la façade et le bardage de l'abri, de 1 à 15 m. Elle donne le tracé de l'arrivée d'eau et du trop-plein et les points à contrôler sur place.
+  - *Abri renforcé contre le vol* (oui ou non, avec plots comme avec cuve) : OSB 18 au lieu de 12, tôle d'acier dans les vantaux, battue en cornière, serrure 3 points, pentures anti-dégondage, deux ancrages au sol pour les antivols.
+  - Avec la cuve, neuf planches : plan, pieux et plancher, cuve et fouille, façades, coupe, murs, toiture, débit, situation. La maquette 3D montre pieux, poutres, cuve, trappe et façade de la maison. Le cahier ne contient toujours aucun montant : l'annexe de prix du plan local n'est pas reprise.
 
 ## 5. Coffre-fort de la maison (MAI-03)
 
@@ -408,6 +413,7 @@ Les tableaux d'amortissement diffèrent d'une banque à l'autre et peuvent être
 | **MAI-12** | Maquette 3D et repères (§12) | MAI-02 |
 | **MAI-13** | Cahier des charges d'un chantier, plan d'abri paramétrable, PDF (§4.8) | MAI-02 |
 | **MAI-14** | Maquette 3D du plan d'abri, visionneuse et export SketchUp (§4.8) | MAI-13 |
+| **MAI-15** | Abri sur cuve enterrée, situation par rapport à la maison, abri renforcé (§4.8) | MAI-13, MAI-14 |
 
 Hors du module : **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire chiffré), tâches du noyau à placer. MAI-04 à MAI-07, MAI-09 et MAI-12 n'en dépendent pas et peuvent passer avant MAI-03 si Eric le décide.
 
@@ -430,6 +436,8 @@ Hors du module : **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire
 **MAI-13** — [ ] Les valeurs du plan 3 × 3 m d'origine sont retrouvées. [ ] Aucune pièce retenue ne dépasse sa limite. [ ] Un plan impossible n'est jamais enregistré. [ ] Aucun montant du chantier dans le cahier. [ ] Une photo ou une rubrique d'un autre chantier est refusée.
 
 **MAI-14** — [ ] La maquette suit les cotes des planches. [ ] Le fichier `.dae` s'importe dans SketchUp à la bonne taille. [ ] La visionneuse ne charge rien avant le clic, ni d'un autre site.
+
+**MAI-15** — [ ] Avec la cuve 4rain proposée, l'abri 3 × 3 m retrouve le plan local : 6 pieux à 3500 entre axes, IPE 180 de 3600, 99 sous l'acier, regard sous la trappe. [ ] Aucune cuve ni aucun regard impossible n'est enregistré. [ ] Un cahier existant garde ses plots et ses sept planches. [ ] L'abri renforcé change l'OSB, la porte et les fournitures, avec plots comme avec cuve. [ ] Planches et maquette suivent le côté et la distance de la maison.
 
 **MAI-03** — [ ] Sans `coffre`, aucun titre ni nombre de documents n'est révélé. [ ] Le fichier stocké est illisible hors du portail. [ ] Chaque consultation et téléchargement est journalisé.
 

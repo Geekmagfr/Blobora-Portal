@@ -22,7 +22,7 @@ Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifié
 | **Gestion du catalogue** | [`modules/catalogue_blobora/`](modules/catalogue_blobora/ROADMAP.md) | `src/Modules/Catalogue_blobora/` | `CTL` | 1.0.0 ; CTL-02 planifiée (jalon 14) | 1/2 |
 | **Coffre à jouets** | [`modules/coffre_jouets/`](modules/coffre_jouets/ROADMAP.md) | `src/Modules/Coffre_jouets/` | `JOU` | 1.3.0 (JOU-05 ☑), jalons terminés | 5/5 |
 | **Famille** (référentiel des enfants) | [`modules/famille/`](modules/famille/ROADMAP.md) | `src/Modules/Famille/` | `FAM` | Livré : module 1.1.0 (FAM-01 ☑, contrat d'import CORE-66 ☑, noyau 1.38.0) | 1/1 |
-| **Maison & Patrimoine** | [`modules/maison_patrimoine/`](modules/maison_patrimoine/ROADMAP.md) | `src/Modules/Maison_patrimoine/` | `MAI` | 1.8.0 (MAI-14 ☑) ; MAI-10, MAI-12, MAI-11 planifiées ; MAI-03 et MAI-08 en attente | 9/14 |
+| **Maison & Patrimoine** | [`modules/maison_patrimoine/`](modules/maison_patrimoine/ROADMAP.md) | `src/Modules/Maison_patrimoine/` | `MAI` | 1.8.0 (MAI-14 ☑) ; MAI-15 en cours ; MAI-10, MAI-12, MAI-11 planifiées ; MAI-03 et MAI-08 en attente | 9/15 |
 | **Vie scolaire** | [`modules/sco/`](modules/sco/ROADMAP.md) | `src/Modules/Sco/` | `SCO` | version 1.7.1 (SCO-11) | 9/11 |
 | **Dons** | [`modules/dons/`](modules/dons/ROADMAP.md) | — | `DON` | À spécifier | 0/2 |
 | **Wiki** (BookStack) | [`modules/wiki/`](modules/wiki/ROADMAP.md) | `src/Modules/Wiki/` | `WIK` | 1.1.0, WIK-04 à placer | 3/4 |
