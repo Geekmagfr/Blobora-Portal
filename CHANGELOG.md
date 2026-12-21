@@ -17,6 +17,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Compteurs annuels jours/nuits, fériés de week-end et modes de partage des vacances; contrat `HebergementEnfantsInterface` fourni par le module.
 - Migration de planning versionnée; tests unitaires ciblés ajoutés. Échanges et exports restent aux jalons suivants.
 
+### COP-03 — Propositions d'échange et décisions bilatérales
+
+- Un parent peut proposer un changement ponctuel; le destinataire peut accepter, refuser ou contre-proposer. Les exceptions ne touchent au calendrier qu'après acceptation.
+- Chaque décision est conservée dans un historique append-only; une proposition liée à une version de planning dépassée devient obsolète.
+- Le compte enfant reste exclu des négociations; le partage de son planning est une option fermée par défaut.
+
 ### SCO-11 — Vie scolaire 1.7.0 : quatre opérations et niveaux du CP à la 6e
 
 - Calcul mental : **addition, soustraction et division** s'ajoutent à la multiplication ; une ou plusieurs opérations par exercice, à parts égales.

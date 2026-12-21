@@ -1,6 +1,6 @@
 # Module Coparentalité (`coparentalite`, préfixe COP)
 
-**Version en cours :** 0.1.0 · **Code :** `src/Modules/Coparentalite/` · **Tables :** `coparentalite_*`
+**Version en cours :** 0.2.0 · **Code :** `src/Modules/Coparentalite/` · **Tables :** `coparentalite_*`
 Rôle : organiser les plannings de résidence et les échanges entre parents, enfant par enfant, puis fournir l'hébergement journalier au contrat neutre du noyau. La spécification est confirmée en COP-01 et l'implémentation est en cours. Licence : AGPL-3.0-or-later.
 
 ## Expose au noyau
@@ -8,7 +8,7 @@ Rôle : organiser les plannings de résidence et les échanges entre parents, en
 - Espace **Coparentalité** : assistant de configuration, calendrier, répartition annuelle jours/nuits, jours fériés, vacances par zone scolaire française et demandes d'échange.
 - Permissions `coparentalite.*` : consultation des enfants visibles, gestion du planning par leurs parents rattachés, administration des données de calendrier.
 - Remplace `HebergementEnfantsInterface` par son service de résolution journalier. Le contrat du noyau reste indépendant du module et ne révèle que les jours et libellés demandés.
-- Historique append-only des propositions et décisions, écrit dans la même transaction que le changement de calendrier.
+- Historique append-only des propositions et décisions, écrit dans la même transaction que le changement de calendrier. Le compte enfant reste exclu des négociations; sa consultation du planning est une option fermée par défaut.
 
 ## Consomme du noyau
 
@@ -23,5 +23,5 @@ Rôle : organiser les plannings de résidence et les échanges entre parents, en
 
 - Un planning actif au plus par enfant ; seuls les comptes rattachés à cet enfant participent aux décisions de coparentalité.
 - Les dates de calendrier scolaire et les jours fériés sont des données de référence versionnées, distinctes des règles de garde.
-- Toute modification d'une règle récurrente devra être une proposition explicite ; cette validation bilatérale appartient au jalon COP-03 et n'est pas encore implémentée.
+- Toute modification d'une règle récurrente ou ponctuelle doit être une proposition explicite ; le calendrier ne change qu'après acceptation de l'autre parent.
 - La spécification `SPECIFICATION.md` fixe le calcul des jours, nuits, exceptions, vacances et exports avant l'implémentation.

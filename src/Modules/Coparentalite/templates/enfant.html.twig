@@ -34,6 +34,7 @@
 <label for="vacances-mode">{{ t('coparentalite.assistant.partage_vacances') }}</label><select id="vacances-mode" name="vacances_mode">{% for mode in ['aucun','moitie','alternee','personnalise'] %}<option value="{{ mode }}"{{ formulaire.vacances_mode == mode ? ' selected' : '' }}>{{ t('coparentalite.vacances_modes.' ~ mode) }}</option>{% endfor %}</select>
 <label for="vacances-parent">{{ t('coparentalite.assistant.parent_vacances') }}</label><select id="vacances-parent" name="vacances_parent_debut"><option value="a"{{ formulaire.vacances_parent_debut == 'a' ? ' selected' : '' }}>{{ formulaire.parent_a_libelle }}</option><option value="b"{{ formulaire.vacances_parent_debut == 'b' ? ' selected' : '' }}>{{ formulaire.parent_b_libelle }}</option></select>
 <label for="vacances-dates">{{ t('coparentalite.assistant.dates_vacances') }}</label><textarea id="vacances-dates" name="vacances_dates" rows="3" placeholder="2027-02-13/2027-02-20:a; 2027-02-20/2027-02-28:b">{{ formulaire.vacances_dates ?? '' }}</textarea><p class="note">{{ t('coparentalite.assistant.vacances_note') }}</p>
+<label class="case"><input type="checkbox" name="partage_compte_enfant" value="1"{{ formulaire.partage_compte_enfant == '1' ? ' checked' : '' }}> {{ t('coparentalite.assistant.partage_enfant') }}</label>
 </fieldset>
 <button type="submit" class="bouton">{{ t('coparentalite.assistant.enregistrer') }}</button>
 </form></section>
@@ -48,4 +49,5 @@
 <h3>{{ t('coparentalite.compteurs.liste_feries') }}</h3><ul>{% for f in rapport.feries.dates %}<li>{{ f.date|date('d/m/Y') }} — {{ f.libelle }}{% if f.weekend %} <strong>{{ t('coparentalite.compteurs.weekend') }}</strong>{% endif %}: {{ planning.parent_a_libelle }} {{ f.a|number_format(2, ',', ' ') }}, {{ planning.parent_b_libelle }} {{ f.b|number_format(2, ',', ' ') }}</li>{% else %}<li>{{ t('coparentalite.compteurs.aucun_ferie') }}</li>{% endfor %}</ul>
 <h3>{{ t('coparentalite.compteurs.vacances') }}</h3>{% if vacances is empty %}<p>{{ t('coparentalite.compteurs.vacances_absentes') }}</p>{% else %}<ul>{% for p in vacances %}<li>{{ p.nom }} : du {{ p.debut|date('d/m/Y') }} au {{ p.reprise|date_modify('-1 day')|date('d/m/Y') }} ({{ p.zone }})</li>{% endfor %}</ul>{% endif %}
 </section>{% endif %}
+{% if planning and parent_participant %}{% include '@coparentalite/_echanges.html.twig' with {enfant: enfant, planning: planning, propositions: propositions, compte_courant_id: compte_courant_id, modifiable: modifiable} only %}{% endif %}
 {% endblock %}

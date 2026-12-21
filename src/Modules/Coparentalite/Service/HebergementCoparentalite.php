@@ -14,6 +14,7 @@ use Blobora\Modules\Coparentalite\Domain\MotifGarde;
 use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
 use Blobora\Modules\Coparentalite\Domain\PartageVacances;
 use Blobora\Modules\Coparentalite\Infrastructure\PlanningDepot;
+use Blobora\Modules\Coparentalite\Infrastructure\PropositionDepot;
 
 /** Fournit au CORE les nuits résolues, sans exposer la règle ou les comptes de l'autre enfant. */
 final class HebergementCoparentalite implements HebergementEnfantsInterface
@@ -24,6 +25,7 @@ final class HebergementCoparentalite implements HebergementEnfantsInterface
         private readonly CalculateurCalendrier $calculateur,
         private readonly CalendrierScolaireOfficiel $calendriers,
         private readonly PartageVacances $partageVacances,
+        private readonly PropositionDepot $propositions,
     ) {
     }
 
@@ -42,6 +44,9 @@ final class HebergementCoparentalite implements HebergementEnfantsInterface
         if (null === $planning || !\is_array($planning['motif'])) {
             return [];
         }
+        if ($enfant->compteEnfant === $compte->id && empty($planning['partage_compte_enfant'])) {
+            return [];
+        }
         $motif = MotifGarde::depuisTableau($planning['motif']);
         $resultat = [];
         $jours = $this->calculateur->calculer($motif, $du, $au);
@@ -49,7 +54,9 @@ final class HebergementCoparentalite implements HebergementEnfantsInterface
         foreach (range((int) $du->format('Y') - 1, (int) $au->format('Y') + 1) as $annee) {
             try { array_push($periodes, ...$this->calendriers->periodes((string) $planning['zone_scolaire'], $annee)); } catch (\OutOfBoundsException) { }
         }
-        foreach ($this->partageVacances->appliquer($jours, $periodes, $planning['vacances'] ?? ['mode' => 'aucun', 'parent_debut' => 'a']) as $jour) {
+        $jours = $this->partageVacances->appliquer($jours, $periodes, $planning['vacances'] ?? ['mode' => 'aucun', 'parent_debut' => 'a']);
+        $jours = $this->calculateur->appliquerExceptions($jours, $this->propositions->exceptions($enfantId, $du, $au));
+        foreach ($jours as $jour) {
             if (!$jour->connu || null === $jour->parentNuit) {
                 continue;
             }

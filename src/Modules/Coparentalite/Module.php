@@ -41,11 +41,26 @@ final class Module extends ModuleAbstrait
         return [['libelle' => 'coparentalite.navigation.plannings', 'route' => 'coparentalite.accueil', 'permission' => Permissions::CONSULTER, 'ordre' => 31]];
     }
 
+    public function evenements(): array
+    {
+        $evenements = [];
+        foreach (['proposer', 'accepter', 'refuser', 'contreproposer', 'obsolete'] as $action) {
+            $evenements['coparentalite.proposition.'.$action] = ['libelle' => 'coparentalite.evenements.'.$action.'.libelle', 'message' => 'coparentalite.evenements.'.$action.'.message'];
+        }
+        foreach (['creer', 'modifier'] as $action) {
+            $evenements['coparentalite.planning.'.$action] = ['libelle' => 'coparentalite.evenements.planning_'.$action.'.libelle', 'message' => 'coparentalite.evenements.planning_'.$action.'.message'];
+        }
+
+        return $evenements;
+    }
+
     public function routes(RouteCollection $routes): void
     {
         $routes->get('/coparentalite', [PlanningController::class, 'liste'], ['nom' => 'coparentalite.accueil', 'permission' => Permissions::CONSULTER]);
         $fiche = '/coparentalite/enfants/{id:\\d+}';
         $routes->get($fiche, [PlanningController::class, 'enfant'], ['nom' => 'coparentalite.enfant', 'permission' => Permissions::CONSULTER]);
         $routes->post($fiche, [PlanningController::class, 'enregistrer'], ['nom' => 'coparentalite.enregistrer', 'permission' => Permissions::CREER]);
+        $routes->post($fiche.'/propositions', [\Blobora\Modules\Coparentalite\Http\EchangeController::class, 'proposer'], ['nom' => 'coparentalite.proposer', 'permission' => Permissions::CREER]);
+        $routes->post($fiche.'/propositions/{propositionId:\\d+}', [\Blobora\Modules\Coparentalite\Http\EchangeController::class, 'repondre'], ['nom' => 'coparentalite.repondre', 'permission' => Permissions::CREER]);
     }
 }

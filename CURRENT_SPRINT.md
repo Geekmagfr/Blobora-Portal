@@ -27,7 +27,7 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 - [ ] Sécurité, migration, tests, critères d'acceptation et découpage futur couvrent l'intégralité d'ID-34 (DOC)
 - [ ] Eric valide explicitement la spécification avant toute implémentation (DOC)
 
-## COP-01 — Spécification Coparentalité et exports documentaires · ☑
+## COP-01 — Spécification Coparentalité et exports documentaires · ◐
 Branche `cop-01-specification-coparentalite` · explicitement demandé par Eric le 21/12/2026.
 
 **Fichiers prévus**
@@ -55,6 +55,16 @@ Branche `cop-02-moteur-calendrier` · autorisé par Eric le 21/12/2026 après co
 - [ ] Le calendrier français affiche les fériés nationaux/locaux et les périodes scolaires officielles publiées de la zone sélectionnée.
 - [ ] Le contrat `HebergementEnfantsInterface` fournit les nuits connues sans dépendance du noyau à ce module.
 - [ ] Le jalon, le rendu et les limites fonctionnelles sont documentés; contrôles statiques réussis.
+
+## COP-03 — Propositions d'échange Coparentalité · ◐
+Branche `cop-03-echanges` · autorisé par Eric le 21/12/2026.
+
+**Fini quand**
+- [ ] Une proposition privée au parent destinataire permet acceptation, refus ou contre-proposition.
+- [ ] Le calendrier et l'hébergement ne sont modifiés qu'après acceptation; une version de planning dépassée rend la proposition obsolète.
+- [ ] Chaque décision est append-only et journalisée sans notes privées.
+- [ ] Le compte enfant reste en lecture seule et n'accède pas aux échanges; son partage du planning est fermé par défaut.
+- [ ] Les tests couvrent les états, l'accès et l'absence d'effet avant accord.
 
 ## CLD-13 — Sous-navigation et maquette Auto Cloud alignée · ◐
 Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.

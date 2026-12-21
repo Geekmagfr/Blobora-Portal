@@ -39,4 +39,18 @@ final class CalculateurCalendrierTest extends TestCase
         self::assertSame(0.0, $jour->joursA);
         self::assertSame(0.0, $jour->joursB);
     }
+
+    public function testExceptionAcceptéeRemplaceLeParentDeLaDateEntiere(): void
+    {
+        $motif = new MotifGarde(new \DateTimeImmutable('2027-01-01', new \DateTimeZone('Europe/Paris')), [new SegmentGarde('a', 7)]);
+        $calculateur = new CalculateurCalendrier();
+        $jours = $calculateur->calculer($motif,
+            new \DateTimeImmutable('2027-01-03', new \DateTimeZone('Europe/Paris')),
+            new \DateTimeImmutable('2027-01-03', new \DateTimeZone('Europe/Paris')));
+        $jour = $calculateur->appliquerExceptions($jours, ['2027-01-03' => 'b'])[0];
+
+        self::assertSame('b', $jour->parentNuit);
+        self::assertSame(0.0, $jour->joursA);
+        self::assertSame(1.0, $jour->joursB);
+    }
 }

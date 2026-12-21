@@ -105,6 +105,15 @@ Le module Vie scolaire suit la scolarité des enfants de la famille : année, ni
 
 
 Depuis la version 1.1.0, quand un module fournit l'**hébergement de l'enfant** (contrat du noyau, ADR 0061), les vues du jour indiquent où dort l'enfant (« chez Papa »). Vie scolaire **n'enregistre** pas cette information : elle est lue à chaque affichage, avec la même visibilité que les enfants, et n'apparaît dans aucun courriel.
+
+### Coparentalité (module Blobora: Coparentalité)
+
+Le module enregistre les règles de résidence d'un enfant, les heures et lieux de passage, les zones et périodes de vacances, les compteurs annuels ainsi que les propositions ponctuelles d'échange et leurs décisions. Ces informations décrivent les habitudes de présence d'un mineur et les arrangements de ses parents.
+
+- **Visibilité** : seuls les comptes parents rattachés à l'enfant et les gestionnaires autorisés consultent les négociations. L'accès du compte propre de l'enfant au planning peut être ouvert par les parents; il est fermé par défaut et n'inclut jamais les propositions ni leurs notes.
+- **Décisions** : proposer, contre-proposer, accepter et refuser est réservé aux parents rattachés. Le calendrier ne reçoit une exception qu'après acceptation. Les notes de proposition sont privées à ces parents et ne sont pas copiées au journal; le journal ne conserve que l'action, l'identifiant de proposition, l'enfant par identifiant et la version du planning.
+- **Exports et services externes** : les documents sont générés uniquement après action du parent. Aucun calendrier n'est publié et aucun service externe ne reçoit les informations.
+- **Données** : le nom affiché des parents, les plages de garde, les motifs facultatifs et les décisions sont des données personnelles. Ne saisissez pas de détail médical, juridique ou autre donnée sensible dans les notes.
 ### Vérification des versions disponibles
 
 Une fois par jour, le portail télécharge le catalogue des versions du projet (`blobora.geekmag.fr`, puis GitHub en secours). Aucune donnée du portail n'est envoyée ; ces serveurs voient seulement l'adresse IP du serveur, comme pour toute page web. La vérification se coupe dans la configuration (`'mises_a_jour' => ['verifier' => false]`).
