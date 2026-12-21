@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### MAI-14 — Maison & Patrimoine 1.8.0 : maquette 3D du plan d'abri
+
+- Le cahier des charges d'un chantier qui porte un plan d'abri à vélos montre une **maquette 3D** tirée des mêmes cotes que les planches (`Domain/Plan/MaquetteAbri`) : plots, plancher, ossature avec ses montants à tête biaise, OSB, bardage, porte, charpente, toiture végétalisée, rampe et encombrement des engins, en 11 calques.
+- **Visionneuse** dans la page (`public/assets/js/maison-patrimoine/maquette.js`) : rotation, zoom et déplacement à la souris, au doigt ou au clavier, cinq points de vue, calques à masquer. Chargée seulement au clic, poids annoncé ; rendu à la demande.
+- **Téléchargement pour SketchUp** au format COLLADA 1.4.1 (`.dae`, millimètres, z vers le haut), un groupe par calque et une pièce nommée par volume ; Blender et FreeCAD l'ouvrent aussi.
+- Routes `cahier/maquette` (données) et `cahier/maquette/sketchup`, en lecture avec `consulter`. Aucune migration.
+- **Dépendance** : three.js 0.180.0 (MIT), embarqué dans `public/assets/vendor/three/` (version minifiée publiée sur npm, avec `OrbitControls` et la licence), crédité dans « À propos ». Retenu par Eric pour MAI-12 le 18/12/2026 ; la dernière version publiée (0.188.0) ne fournit plus de fichier minifié.
+
 ### Vie scolaire 1.7.1 — corrections du calcul mental (SCO-11)
 
 - À la première visite, le chronomètre propose 20 secondes par calcul, le temps prévu au CP ; il restait sur 10.

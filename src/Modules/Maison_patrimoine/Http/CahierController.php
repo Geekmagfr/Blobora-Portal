@@ -11,6 +11,7 @@ use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Modules\Maison_patrimoine\Domain\MiseEnForme;
+use Blobora\Modules\Maison_patrimoine\Domain\Plan\CalculAbri;
 use Blobora\Modules\Maison_patrimoine\Domain\Plan\ParametresAbri;
 use Blobora\Modules\Maison_patrimoine\Domain\Plan\PlanchesAbri;
 use Blobora\Modules\Maison_patrimoine\Domain\Plan\PlanImpossible;
@@ -22,7 +23,7 @@ use Blobora\Modules\Maison_patrimoine\Service\GestionCahier;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPhotos;
 use Blobora\Modules\Maison_patrimoine\Service\ImpressionCahier;
 
-/** Cahier des charges d'un chantier : lecture, planches, PDF et réglages du plan (SPECIFICATION §4.8). */
+/** Cahier des charges d'un chantier : lecture, planches, maquette 3D, PDF et réglages du plan (SPECIFICATION §4.8). */
 final class CahierController extends ControleurMaison
 {
     public function __construct(
@@ -109,17 +110,25 @@ final class CahierController extends ControleurMaison
 
     public function planche(Request $requete, string $code, string $numero): Response
     {
-        [, $cahier] = $this->trouver($code);
-        try {
-            $calcul = GestionCahier::calcul($cahier);
-        } catch (PlanImpossible) {
-            $calcul = null;
-        }
-        if (null === $calcul) {
-            throw HttpException::introuvable();
-        }
+        $calcul = $this->calculOuIntrouvable($code);
 
         return new Response($this->impression->planche($calcul, (int) $numero), 200, ['Content-Type' => 'image/svg+xml; charset=utf-8', 'Cache-Control' => 'private, no-cache']);
+    }
+
+    /** Maquette 3D en données pour la visionneuse. */
+    public function maquette(Request $requete, string $code): Response
+    {
+        $calcul = $this->calculOuIntrouvable($code);
+
+        return new Response(json_encode($this->impression->maquette($calcul), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION), 200, ['Content-Type' => 'application/json; charset=utf-8', 'Cache-Control' => 'private, no-cache']);
+    }
+
+    /** Maquette 3D au format COLLADA, pour SketchUp. */
+    public function sketchup(Request $requete, string $code): Response
+    {
+        $calcul = $this->calculOuIntrouvable($code);
+
+        return new Response($this->impression->collada($calcul), 200, ['Content-Type' => 'model/vnd.collada+xml; charset=utf-8', 'Content-Disposition' => 'attachment; filename="abri-'.$code.'.dae"', 'Cache-Control' => 'private, no-store']);
     }
 
     public function pdf(Request $requete, string $code): Response
@@ -134,6 +143,19 @@ final class CahierController extends ControleurMaison
         $corps = $this->impression->pdf($c, array_map(static fn (array $p): string => (string) $p['nom'], array_values($this->chantiers->pieces($id))), $this->cahiers->rubriques($id), $this->photos->galerie($id), $calcul);
 
         return new Response($corps, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="cahier-des-charges-'.$code.'.pdf"', 'Cache-Control' => 'private, no-store']);
+    }
+
+    /** Plan calculable du cahier, sinon 404. */
+    private function calculOuIntrouvable(string $code): CalculAbri
+    {
+        [, $cahier] = $this->trouver($code);
+        try {
+            $calcul = GestionCahier::calcul($cahier);
+        } catch (PlanImpossible) {
+            $calcul = null;
+        }
+
+        return $calcul ?? throw HttpException::introuvable();
     }
 
     /** @return array{0: array<string, mixed>, 1: array<string, mixed>} chantier et son cahier */

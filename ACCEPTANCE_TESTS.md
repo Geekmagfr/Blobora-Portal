@@ -1057,6 +1057,18 @@ Tests : `tests/Unit/MaisonPatrimoine/SinistresTest.php`, `tests/Integration/Mais
 | MAI-05.4 | Journal de la maison visible de tous ; seul l'auteur modifie son entrée et ses photos ; l'auteur ou un gestionnaire la met à la corbeille | AUTO |
 | MAI-05.5 | Corbeille, droits sur chaque route, conflit 409, démonstration, aide ; essai des écrans | AUTO, LOCAL |
 
+## MAI-14 — Maison & Patrimoine 1.8.0 : maquette 3D du plan d'abri
+
+Tests : `tests/Unit/MaisonPatrimoine/MaquetteAbriTest.php`, `tests/Integration/MaisonPatrimoine/CahierTest.php`, `tests/js/maison-patrimoine/maquette-cadrage.test.mjs`.
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-14.1 | La maquette suit les cotes des planches (plancher fini, hauteur maximale, nombre de plots) ; chaque volume est fermé, faces vers l'extérieur, pour un petit abri, l'abri proposé et un grand | AUTO |
+| MAI-14.2 | Le fichier COLLADA est du XML valide, en millimètres, z vers le haut ; noms de pièces et de calques échappés | AUTO |
+| MAI-14.3 | Lecteur : maquette et fichier SketchUp ; sans compte : refusé ; sans plan ou chantier à la corbeille : 404 | AUTO |
+| MAI-14.4 | Visionneuse chargée au clic seulement, sans ressource tierce ; vues, calques et clavier ; message si la 3D manque | LOCAL |
+| MAI-14.5 | Le fichier `.dae` s'importe dans SketchUp à la bonne taille | LOCAL |
+
 ## MAI-13 — Maison & Patrimoine 1.6.0 : cahier des charges et plan d'abri à vélos
 
 Tests : `tests/Unit/MaisonPatrimoine/PlanAbriTest.php`, `tests/Integration/MaisonPatrimoine/CahierTest.php` et `ChantiersTest.php` (démonstration).

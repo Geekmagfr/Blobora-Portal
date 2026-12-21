@@ -168,6 +168,8 @@ final class Module extends ModuleAbstrait
         $routes->post($cahier, [CahierController::class, 'creer'], ['nom' => 'maison_patrimoine.cahier.creer'] + $modifier);
         $routes->get($cahier.'/pdf', [CahierController::class, 'pdf'], ['nom' => 'maison_patrimoine.cahier.pdf'] + $voir);
         $routes->get($cahier.'/planches/{numero:[1-7]}', [CahierController::class, 'planche'], ['nom' => 'maison_patrimoine.cahier.planche'] + $voir);
+        $routes->get($cahier.'/maquette', [CahierController::class, 'maquette'], ['nom' => 'maison_patrimoine.cahier.maquette'] + $voir);
+        $routes->get($cahier.'/maquette/sketchup', [CahierController::class, 'sketchup'], ['nom' => 'maison_patrimoine.cahier.sketchup'] + $voir);
         $routes->get($cahier.'/plan', [CahierController::class, 'plan'], ['nom' => 'maison_patrimoine.cahier.plan'] + $modifier);
         $routes->post($cahier.'/plan', [CahierController::class, 'enregistrerPlan'], ['nom' => 'maison_patrimoine.cahier.plan.enregistrer'] + $modifier);
         $routes->post($cahier.'/plan/retirer', [CahierController::class, 'retirerPlan'], ['nom' => 'maison_patrimoine.cahier.plan.retirer'] + $modifier);
