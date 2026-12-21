@@ -10,8 +10,8 @@ use Blobora\Core\Domain\Enfant\HebergementEnfantsInterface;
 use Blobora\Core\Domain\Enfant\HebergementJour;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Modules\Coparentalite\Domain\CalculateurCalendrier;
-use Blobora\Modules\Coparentalite\Domain\MotifGarde;
 use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
+use Blobora\Modules\Coparentalite\Domain\MotifGarde;
 use Blobora\Modules\Coparentalite\Domain\PartageVacances;
 use Blobora\Modules\Coparentalite\Infrastructure\PlanningDepot;
 
@@ -47,14 +47,17 @@ final class HebergementCoparentalite implements HebergementEnfantsInterface
         $jours = $this->calculateur->calculer($motif, $du, $au);
         $periodes = [];
         foreach (range((int) $du->format('Y') - 1, (int) $au->format('Y') + 1) as $annee) {
-            try { array_push($periodes, ...$this->calendriers->periodes((string) $planning['zone_scolaire'], $annee)); } catch (\OutOfBoundsException) { }
+            try {
+                array_push($periodes, ...$this->calendriers->periodes((string) $planning['zone_scolaire'], $annee));
+            } catch (\OutOfBoundsException) {
+            }
         }
         foreach ($this->partageVacances->appliquer($jours, $periodes, $planning['vacances'] ?? ['mode' => 'aucun', 'parent_debut' => 'a']) as $jour) {
             if (!$jour->connu || null === $jour->parentNuit) {
                 continue;
             }
             $parentA = 'a' === $jour->parentNuit;
-            $libelle = (string) ($planning[$parentA ? 'parent_a_libelle' : 'parent_b_libelle']);
+            $libelle = (string) $planning[$parentA ? 'parent_a_libelle' : 'parent_b_libelle'];
             $compteId = $planning[$parentA ? 'parent_a_compte_id' : 'parent_b_compte_id'];
             $resultat[] = new HebergementJour($jour->date, 'Chez '.mb_substr($libelle, 0, 55), null, $compteId);
         }

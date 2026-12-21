@@ -7,8 +7,12 @@ namespace Blobora\Modules\Coparentalite\Domain;
 /** Applique la règle familiale aux dates officielles de vacances scolaires. */
 final class PartageVacances
 {
-    /** @param list<JourCalcule> $jours @param list<PeriodeScolaire> $periodes @param array{mode: string, parent_debut: string, dates?: list<array{debut: string, fin: string, parent: string}>} $regle
-     *  @return list<JourCalcule>
+    /**
+     * @param list<JourCalcule> $jours
+     * @param list<PeriodeScolaire> $periodes
+     * @param array{mode: string, parent_debut: string, dates?: list<array{debut: string, fin: string, parent: string}>} $regle
+     *
+     * @return list<JourCalcule>
      */
     public function appliquer(array $jours, array $periodes, array $regle): array
     {

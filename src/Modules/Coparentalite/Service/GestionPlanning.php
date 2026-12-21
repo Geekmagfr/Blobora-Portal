@@ -6,9 +6,9 @@ namespace Blobora\Modules\Coparentalite\Service;
 
 use Blobora\Core\Domain\Enfant\Enfant;
 use Blobora\Core\Domain\Securite\Utilisateur;
+use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Infrastructure\Persistence\UtilisateurDepot;
-use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Modules\Coparentalite\Domain\MotifGarde;
 use Blobora\Modules\Coparentalite\Domain\PartageVacances;
 use Blobora\Modules\Coparentalite\Domain\RythmesStandards;
