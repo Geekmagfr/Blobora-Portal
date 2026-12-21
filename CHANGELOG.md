@@ -11,7 +11,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Trois affichages (tous les noms, une personne, photo seule) et la liste numérotée des personnes ; filtres par enfant, année, établissement, personne et photos à identifier ; « À faire » et recherche globale.
 - Réglage **« Prénom et initiale du nom »** (*Administration → Vie scolaire*) pour les camarades et les adultes saisis en texte, appliqué partout, recherche comprise.
 - Image servie par le module selon la visibilité des enfants (`private, no-store`) ; le journal ne garde aucun nom de camarade. Corbeille (`sco.photo_classe`) ; une photo part avec la dernière inscription qui la porte. Démonstration avec une photo dessinée.
-- Migration `sco/0005_photos_classe`. Aucune dépendance ajoutée.
+- **Noyau 1.48.0** : un module déclare les photos qu'il se réserve (`ModuleInterface::photosRestreintes()`). `/media/{uuid}` et sa miniature les refusent à tous (403), même avec leur identifiant et même si le module est désactivé. Appliqué aux photos de classe et aux **photos de souvenirs** de la 1.4.0, jusque-là accessibles par cette adresse à tout compte connecté qui en connaissait l'identifiant.
+- La position d'un repère est toujours un pourcentage : un visage à moins de 1 % du bord n'est plus déplacé au milieu de la photo. Le repère d'un enfant que le compte ne voit pas se déplace sans perdre son identification.
+- Vie scolaire demande désormais le noyau 1.48 ou plus. Migration `sco/0005_photos_classe`. Aucune dépendance ajoutée.
 
 ### SCO-09 — Vie scolaire 1.4.0 : souvenirs de sorties et carnet de l'année
 

@@ -1,6 +1,6 @@
 # MODULE.md — Vie scolaire (`sco`, préfixe SCO)
 
-**Version :** 1.5.0 (SCO-07, noyau ≥ 1.47) · **Dépend de :** aucun module · **Code :** `src/Modules/Sco/` · **Tables :** `sco_*` (`DATABASE.md` §25)
+**Version :** 1.5.0 (SCO-07, noyau ≥ 1.48) · **Dépend de :** aucun module · **Code :** `src/Modules/Sco/` · **Tables :** `sco_*` (`DATABASE.md` §25)
 Rôle : suivi de la scolarité des enfants de la famille — années, classes, emploi du temps, devoirs, fournitures, professeurs absents, rappel la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Spéc. : `SPECIFICATION.md` (ce dossier). Origine : idée ID-49.
 
 ## Expose au noyau (SCO-02)
@@ -10,6 +10,8 @@ Rôle : suivi de la scolarité des enfants de la famille — années, classes, e
 - **Tâche planifiée** `sco.rappels` (15 minutes) : courriel de la veille aux parents, à l'heure réglée (18h00 par défaut) : sorties (SCO-08) et fournitures du lendemain.
 - **Qualités des tiers** : Enseignant, Établissement. **Vocabulaire** : [[contributeur]] = « parent ».
 - Corbeille des inscriptions (`sco.inscription`) des liens scolaires (`sco.lien`, SCO-04) et des sorties (`sco.sortie`, SCO-08) et des photos de classe (`sco.photo_classe`, SCO-07), démonstration, `LiensTiersInterface` (inscriptions d'un établissement ou d'un enseignant), `LiensEnfantsInterface` (inscriptions de l'enfant, qui empêchent sa suppression), listes de valeurs `sco.niveaux`, `sco.matieres`, `sco.fournitures` (`ReferencesListesInterface`). Les types de signalement sont fixes (énumération) ; les champs personnalisés sur l'inscription sont reportés.
+
+- **Photos restreintes** (`photosRestreintes()`) : `sco.sortie` et `sco.photo_classe`, refusées par `/media/{uuid}`.
 
 ## Consomme du noyau
 Policy et rôles, JournalWriter, TiersDepot, ListeDepot, ParametreDepot, `Courriels` (boîte d'envoi), planificateur, corbeille, démonstration, aide, **référentiel commun des enfants** (`EnfantsInterface`, fourni par Famille ; aucune dépendance déclarée : sans Famille, l'espace invite à l'activer). À venir : **hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061), documents PDF (CORE-65), coffre documentaire chiffré (CORE-67), photos (`PhotoService`, depuis SCO-09 : photos des souvenirs, `entite_type = 'sco.sortie'`, servies par le module). **Hébergement de l'enfant** (`HebergementEnfantsInterface`, CORE-68, ADR 0061, depuis SCO-03) : lecture seule, ligne omise sans fournisseur ou en cas d'erreur.

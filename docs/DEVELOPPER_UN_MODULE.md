@@ -148,6 +148,8 @@ Trois cas seulement, du préféré au toléré (ADR 0048, `CLAUDE.md §3`) :
 
 **Hébergement de l'enfant** (ADR 0061) : `HebergementEnfantsInterface::hebergements($compte, $enfantId, $du, $au)` donne, pour chaque jour connu, une valeur `HebergementJour` (date, libellé court prêt à afficher comme « chez Papa », tiers ou compte facultatifs) ; un jour inconnu est absent, jamais deviné, et un enfant non visible du compte donne une liste vide. L'implémentation neutre n'a aucun jour (`disponible()` faux) : n'affichez alors rien, sans message. Traitez une exception du fournisseur comme « inconnu », sans bloquer votre écran. Un module de garde alternée fournit le contrat en le remplaçant dans `services()`.
 
+**Photos à accès restreint** (noyau 1.48) : une photo ajoutée par `PhotoService` est lisible par tout compte connecté à l'adresse `/media/{uuid}`. Si tous ne doivent pas la voir, déclarez son type d'entité dans `photosRestreintes()` (ex. `['sco.photo_classe']`) : `/media` la refuse alors à tous, même quand votre module est inactif. Servez-la par une route de votre module, qui vérifie la visibilité et répond en `private, no-store`. Ne pas afficher l'UUID ne suffit pas : il figure aussi dans le journal.
+
 ## 4 ter. Fichiers de pilotage (modules officiels)
 
 Chaque module officiel a, hors de son dossier de code, un dossier `modules/<id>/` (non distribué) avec `MODULE.md` (ce que le module expose au noyau et ce qu'il en consomme, une vingtaine de lignes), `ROADMAP.md` (tâches `<PRÉFIXE>-xx`) et sa spécification. Un module d'un autre auteur peut suivre le même modèle ; ce n'est pas obligatoire.
