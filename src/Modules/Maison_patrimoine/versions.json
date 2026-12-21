@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.8.0",
+        "date": "2026-12-21",
+        "notes": "Maquette 3D du plan d'abri à vélos : visionneuse dans le cahier des charges (rotation, points de vue, calques), chargée à la demande, et téléchargement pour SketchUp au format COLLADA (.dae). Rendu par three.js, embarqué dans le portail."
+    },
+    {
         "version": "1.7.0",
         "date": "2026-12-21",
         "notes": "Sinistres de la maison : type, date, pièces, circonstances, photos du constat et de la remise en état, état jusqu'à la clôture ; suivi d'assurance et reste à charge pour les gestionnaires. Journal de la maison : entrées datées avec texte et photos, visibles de tous les membres."
