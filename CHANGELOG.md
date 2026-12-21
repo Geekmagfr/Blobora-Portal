@@ -4,11 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### COP-01 — Spécification initiale de Coparentalité
+### COP-01 — Spécification confirmée de Coparentalité
 
 - Nouveau module proposé : assistant de planning par enfant, rythmes courants/personnalisés, calendrier français et compteurs annuels séparés jours/nuits.
 - Les échanges restent en attente jusqu'à décision explicite de l'autre parent; le module fournira l'hébergement au contrat `HebergementEnfantsInterface`.
-- ICS reste spécifique au module. PDF et Portable Markdown sont proposés via le modèle documentaire du CORE (CORE-47); PMD 0.1 doit d'abord être qualifié. Spécification en revue, aucune implémentation ni donnée de calendrier officielle embarquée à ce stade.
+- Eric confirme les règles : métropole et Corse, fériés selon le rythme hors exception, vacances configurées par enfant, compteurs en jours équivalents selon les heures et nuits séparées.
+- ICS reste spécifique au module. PDF et Portable Markdown passent par le modèle documentaire du CORE (CORE-47); PMD 0.1 doit d'abord être qualifié.
+
+### COP-02 — Assistant et calendrier de garde
+
+- Module Portal initial : rythmes standards et personnalisés, heures/lieux de passage, calendrier français et périodes scolaires officiellement publiées.
+- Compteurs annuels jours/nuits, fériés de week-end et modes de partage des vacances; contrat `HebergementEnfantsInterface` fourni par le module.
+- Migration de planning versionnée; tests unitaires ciblés ajoutés. Échanges et exports restent aux jalons suivants.
 
 ### SCO-11 — Vie scolaire 1.7.0 : quatre opérations et niveaux du CP à la 6e
 
