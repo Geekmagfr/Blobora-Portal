@@ -885,3 +885,7 @@ Les tables du module Sécurité sont préfixées `securite_` et sont créées pa
 - `securite_credits_publics` : projection publique indépendante, non publiée par défaut.
 
 Le modèle détaillé et les responsabilités des dépôts PDO sont documentés dans `modules/securite/PERSISTENCE.md`.
+
+## Module Coparentalité (préfixe `coparentalite_`, COP-02)
+
+`coparentalite_plannings` (`src/Modules/Coparentalite/migrations/0001_plannings.sql`) contient au plus un planning actif par `enfant_id` (référence au référentiel d’enfants sans clé étrangère inter-module). Les comptes parents et le créateur référencent `utilisateurs`. Le motif de garde est conservé en JSON versionné avec sa date de départ, ses segments et ses heures de passage. La table porte le département, la zone scolaire, le lieu de passage, un numéro de version optimiste et `is_demo`. Les propositions d’échange auront leurs propres tables dans la migration COP-03; les entrées de décision ne modifieront le motif actif qu’après accord.
