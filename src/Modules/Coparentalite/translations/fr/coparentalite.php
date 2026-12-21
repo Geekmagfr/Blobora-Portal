@@ -43,5 +43,5 @@ return [
         'contreproposer' => ['libelle' => 'Contre-proposition envoyée', 'message' => 'Une contre-proposition d’échange a été envoyée.'],
         'obsolete' => ['libelle' => 'Proposition à reformuler', 'message' => 'La version du planning a changé; la proposition est obsolète.'],
     ],
-
-    'journal' => ['types' => ['creer' => 'Planning de garde créé', 'modifier' => 'Planning de garde modifié']],];
+    'journal' => ['types' => ['creer' => 'Planning de garde créé', 'modifier' => 'Planning de garde modifié']],
+];
