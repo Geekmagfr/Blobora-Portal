@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-11 — Vie scolaire 1.7.0 : quatre opérations et niveaux du CP à la 6e
+
+- Calcul mental : **addition, soustraction et division** s'ajoutent à la multiplication ; une ou plusieurs opérations par exercice, à parts égales.
+- **Le programme d'une classe** : CP, CE1, CE2, CM1, CM2 ou 6e. Les 62 compétences viennent des programmes de mathématiques en vigueur (BO du 31 octobre 2024 pour le cycle 2, du 17 avril 2025 pour le cycle 3) ; « Ce qui sera travaillé » en donne la liste. Le signe ÷ n'apparaît qu'au CE2, les nombres décimaux au CM1.
+- **Des tables au choix** : les tables de 1 à 10 existent pour les quatre opérations.
+- Réponses décimales acceptées, avec virgule ou point ; égalités à trou ; nombres écrits à la française ; temps par calcul proposé selon la classe (chronomètre toujours facultatif).
+- Toujours aucun enregistrement, aucune migration ni dépendance.
+
 ### SCO-10 — Vie scolaire 1.6.0 : exercices de calcul mental
 
 - Nouvel onglet **Exercices**, rubrique Mathématiques, page **Calcul mental** : tables de multiplication de 1 à 10. Addition, soustraction et division annoncées « Bientôt ».

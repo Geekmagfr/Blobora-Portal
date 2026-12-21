@@ -841,12 +841,22 @@ final class VieScolaireTest extends StockInstalle
         $jeu = $enfant->get($page);
         self::assertSame(200, $jeu->statut());
         self::assertSame(10, substr_count($jeu->corps(), 'name="tables"'));
-        self::assertSame(3, substr_count($jeu->corps(), 'Bientôt'), 'addition, soustraction et division annoncées');
+        self::assertSame(4, substr_count($jeu->corps(), 'name="operations"'));
+        self::assertSame(6, substr_count($jeu->corps(), 'name="niveau"'));
+        self::assertStringNotContainsString('Bientôt', $jeu->corps());
         self::assertSame(4, substr_count($jeu->corps(), 'data-cm-choix'));
         self::assertSame(1, preg_match('/data-textes="([^"]+)"/', $jeu->corps(), $m));
         $textes = json_decode(html_entity_decode($m[1], \ENT_QUOTES | \ENT_HTML5), true, flags: \JSON_THROW_ON_ERROR);
-        self::assertSame('Opération {numero} sur {total}', $textes['avancee']);
-        self::assertSame([], array_filter($textes, static fn (string $t): bool => str_starts_with($t, 'sco.')), 'textes tous traduits');
+        self::assertSame('Calcul {numero} sur {total}', $textes['avancee']);
+        $competences = $textes['competences'];
+        unset($textes['competences']);
+        self::assertSame([], array_filter([...array_values($textes), ...array_values($competences)], static fn (string $t): bool => str_starts_with($t, 'sco.')), 'textes tous traduits');
+        $moteur = (string) file_get_contents(\dirname(__DIR__, 3).'/public/assets/js/sco/calcul-mental-moteur.js');
+        preg_match_all("/^        (\w+): \['(?:addition|soustraction|multiplication|division)', /m", $moteur, $m);
+        self::assertSame($m[1], array_keys($competences), 'une compétence du moteur = un libellé');
+        preg_match_all('/^        (\w+): \{ secondes: /m', $moteur, $m);
+        preg_match_all('/name="niveau" value="(\w+)"/', $jeu->corps(), $n);
+        self::assertSame($m[1], $n[1], 'mêmes classes dans le moteur et dans la page');
         foreach (['reussite', 'ecrit', 'try_again'] as $palier) {
             foreach (['', '_fixe'] as $variante) {
                 $image = '/assets/img/sco/blobby_'.$palier.$variante.'.webp';
