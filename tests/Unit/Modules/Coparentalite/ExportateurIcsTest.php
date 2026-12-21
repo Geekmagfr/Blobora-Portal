@@ -50,6 +50,52 @@ final class ExportateurIcsTest extends TestCase
         self::assertStringNotContainsString('passage-2027-01-03', $ics);
     }
 
+    public function testLesIdentifiantsDesEvenementsInchangesRestentStablesApresUnEchange(): void
+    {
+        $exportateur = $this->exportateur();
+        $initial = $exportateur->exporter(42, $this->planning(), 2027);
+        $avecEchange = $exportateur->exporter(42, $this->planning(), 2027, ['2027-01-03' => 'a']);
+
+        self::assertSame($this->uidDuJourFerie($initial), $this->uidDuJourFerie($avecEchange));
+    }
+
+    public function testExporteUnPassageConfigureAMinuit(): void
+    {
+        $planning = $this->planning();
+        $planning['motif'] = ['debut' => '2026-12-31', 'fuseau' => 'Europe/Paris', 'segments' => [
+            ['parent' => 'a', 'jours' => 1, 'heure_passage' => '00:00'], ['parent' => 'b', 'jours' => 1, 'heure_passage' => '09:00'],
+        ]];
+        $ics = $this->exportateur()->exporter(42, $planning, 2027);
+
+        self::assertStringContainsString('DTSTART:20261231T230000Z', $ics);
+        self::assertStringContainsString('SUMMARY:Passage de Parent A vers Parent B', $ics);
+    }
+
+    public function testUnPassageDuPremierJanvierUtiliseLHeureDuParentSortant(): void
+    {
+        $planning = $this->planning();
+        $planning['motif'] = ['debut' => '2026-12-28', 'fuseau' => 'Europe/Paris', 'segments' => [
+            ['parent' => 'a', 'jours' => 2, 'heure_passage' => '16:45'], ['parent' => 'b', 'jours' => 2, 'heure_passage' => '09:00'],
+        ]];
+        $ics = $this->exportateur()->exporter(42, $planning, 2027);
+
+        self::assertStringContainsString('DTSTART:20270101T080000Z', $ics);
+        self::assertStringContainsString('SUMMARY:Passage de Parent B vers Parent A', $ics);
+        self::assertStringNotContainsString('DTSTART;VALUE=DATE:20261231', $ics);
+    }
+
+    private function uidDuJourFerie(string $ics): ?string
+    {
+        foreach (explode("BEGIN:VEVENT\r\n", $ics) as $evenement) {
+            $evenement = str_replace("\r\n ", '', $evenement);
+            if (str_contains($evenement, 'SUMMARY:Jour férié — Jour de l’an') && preg_match('/^UID:(.+)$/m', $evenement, $correspondance)) {
+                return $correspondance[1];
+            }
+        }
+
+        return null;
+    }
+
     private function exportateur(): ExportateurIcs
     {
         return new ExportateurIcs(new CalculateurCalendrier(), new CalendrierScolaireOfficiel(), new PartageVacances(), new JoursFeriesFrance());

@@ -35,7 +35,8 @@ final class ExportateurIcs
         $zone = new \DateTimeZone($motif->zone);
         $du = new \DateTimeImmutable(sprintf('%04d-01-01', $annee), $zone);
         $au = new \DateTimeImmutable(sprintf('%04d-12-31', $annee), $zone);
-        $jours = $this->calculateur->calculer($motif, $du, $au);
+        // Le jour précédent fournit le parent sortant d'un passage le 1er janvier.
+        $jours = $this->calculateur->calculer($motif, $du->modify('-1 day'), $au);
         $periodes = [];
         foreach ([$annee - 1, $annee, $annee + 1] as $anneeScolaire) {
             try {
@@ -48,11 +49,16 @@ final class ExportateurIcs
         $jours = $this->calculateur->appliquerExceptions($jours, $exceptions);
 
         $evenements = [];
-        $empreinte = hash('sha256', json_encode([$enfantId, $annee, $planning['motif'], $planning['vacances'] ?? [], array_map(static fn (JourCalcule $j): array => [$j->date->format('Y-m-d'), $j->parentNuit, $j->joursA, $j->joursB], $jours)], JSON_THROW_ON_ERROR));
+        // L'identité des événements dépend de l'enfant et de leur clé stable,
+        // jamais de l'instantané complet du planning qui change après un échange.
+        $empreinte = hash('sha256', 'enfant:'.$enfantId);
         $debutPlage = null;
         $finPlage = null;
         $parentPlage = null;
         foreach ($jours as $i => $jour) {
+            if ($jour->date < $du) {
+                continue;
+            }
             if (!$jour->connu || null === $jour->parentNuit) {
                 $this->ajouterPlage($evenements, $debutPlage, $finPlage, $parentPlage, $planning, $empreinte, $inclureNomEnfant ? $nomEnfant : null);
                 $debutPlage = $finPlage = $parentPlage = null;
@@ -69,9 +75,9 @@ final class ExportateurIcs
             }
             $finPlage = (new \DateTimeImmutable($date, $zone))->modify('+1 day')->format('Y-m-d');
 
-            // Une fraction des deux parents signale un passage à l'heure configurée.
-            if ($jour->joursA > 0.000001 && $jour->joursB > 0.000001) {
-                $precedent = $i > 0 ? $jours[$i - 1]->parentNuit : null;
+            // Une transition de parent signale un passage, y compris à 00:00.
+            $precedent = $i > 0 ? $jours[$i - 1]->parentNuit : null;
+            if (null !== $precedent && $precedent !== $jour->parentNuit) {
                 $heure = $this->heurePassage($motif, $jour->date, $precedent, $jour->parentNuit);
                 $local = new \DateTimeImmutable($date.' '.$heure, $zone);
                 $utc = $local->setTimezone(new \DateTimeZone('UTC'));
