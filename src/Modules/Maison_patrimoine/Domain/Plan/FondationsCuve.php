@@ -36,6 +36,9 @@ final class FondationsCuve
     /** Vide minimal sous l'acier : le sol peut bouger sans pousser l'abri. */
     public const VIDE_MIN = 80;
 
+    /** Plus courte solive coupée par la trappe : de quoi la tenir par deux sabots. */
+    public const COUPEE_MIN = 100;
+
     /** Dessus du couvercle du regard au-dessus du sol. */
     public const COUVERCLE = 50;
 
@@ -192,7 +195,8 @@ final class FondationsCuve
         }
         $y1 = null === $rang ? 0 : $rangs[$rang] + ceil($this->aile / 2);
         $y2 = $y1 + ceil(($this->regardY + $r + 100 - $y1) / 50) * 50;
-        if (null === $rang || $this->regardY - $r - 50 < $y1 || $y2 + 90 > $rangs[$rang + 1] - $this->aile / 2) {
+        // Le chevêtre laisse au moins COUPEE_MIN de solive jusqu'à l'aile de la poutre suivante, jeu de pose compris.
+        if (null === $rang || $this->regardY - $r - 50 < $y1 || $y2 + 90 + 2 + self::COUPEE_MIN > $rangs[$rang + 1] - $this->aile / 2) {
             throw new PlanImpossible('regard_poutre', 'regard_position');
         }
         [$this->travee, $this->trappeY1, $this->trappeY2] = [$rang, $y1, $y2];

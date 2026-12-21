@@ -55,8 +55,8 @@ final class AbriSurCuveTest extends TestCase
         $possibles = 0;
         foreach ([2400, 3000, 4500] as $largeur) {
             foreach ([2500, 3000, 4500] as $profondeur) {
-                foreach ([[1240, 3250, 578], [800, 2000, 400], [2000, 4500, 3600], [1600, 3000, 2500]] as [$cuveL, $cuveP, $regard]) {
-                    foreach ([45, 250] as $neige) {
+                foreach ([[1240, 3250, 578], [800, 2000, 400], [2000, 4500, 3600], [1600, 3000, 2500]] as [$cuveL, $cuveP, $premier]) {
+                    foreach ([[$premier, 45], [$premier, 250], [$premier + 150, 45], [$premier - 150, 250]] as [$regard, $neige]) {
                         try {
                             $c = self::calcul(['largeur' => $largeur, 'profondeur' => $profondeur, 'neige' => $neige, 'porte_largeur' => 1200, 'plancher' => 350,
                                 'cuve_largeur' => $cuveL, 'cuve_longueur' => $cuveP, 'regard_position' => $regard]);
@@ -74,7 +74,7 @@ final class AbriSurCuveTest extends TestCase
                         self::assertLessThanOrEqual($k->trappeX, $k->regardRayon + 50);
                         self::assertLessThanOrEqual($k->regardY - $k->regardRayon - 50, $k->trappeY1);
                         self::assertGreaterThanOrEqual($k->regardY + $k->regardRayon + 50, $k->trappeY2);
-                        self::assertLessThanOrEqual($c->plotsY[$k->travee + 1] - $k->aile / 2, $k->trappeY2 + 90);
+                        self::assertGreaterThanOrEqual(FondationsCuve::COUPEE_MIN, $k->longueurCoupee($c->plotsY[$k->travee + 1]));
                         self::assertGreaterThanOrEqual($c->plotsY[$k->travee] + $k->aile / 2, $k->trappeY1);
                         foreach ($c->verifications as $piece => $v) {
                             self::assertLessThanOrEqual($v['limite'], $v['contrainte'], $piece);
@@ -84,7 +84,7 @@ final class AbriSurCuveTest extends TestCase
                 }
             }
         }
-        self::assertGreaterThan(15, $possibles);
+        self::assertGreaterThan(10, $possibles);
     }
 
     /** @return iterable<string, array{0: array<string, int|float>, 1: string, 2: string}> */
@@ -94,6 +94,7 @@ final class AbriSurCuveTest extends TestCase
         yield 'fouille sous la rampe' => [['profondeur' => 2000, 'cuve_longueur' => 4500, 'porte_largeur' => 1200], 'cuve_longue', 'cuve_longueur'];
         yield 'regard hors de la cuve' => [['regard_position' => 3000], 'regard_cuve', 'regard_position'];
         yield 'regard sur une poutre' => [['regard_position' => 1600], 'regard_poutre', 'regard_position'];
+        yield 'chevêtre contre la poutre suivante' => [['plancher' => 350, 'profondeur' => 2063, 'regard_position' => 1050], 'regard_poutre', 'regard_position'];
         yield 'acier trop près du sol' => [['plancher' => 270], 'plancher_bas', 'plancher'];
     }
 
