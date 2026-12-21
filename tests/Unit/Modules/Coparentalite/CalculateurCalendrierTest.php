@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blobora\Tests\Unit\Modules\Coparentalite;
+
+use Blobora\Modules\Coparentalite\Domain\CalculateurCalendrier;
+use Blobora\Modules\Coparentalite\Domain\MotifGarde;
+use Blobora\Modules\Coparentalite\Domain\SegmentGarde;
+use PHPUnit\Framework\TestCase;
+
+final class CalculateurCalendrierTest extends TestCase
+{
+    public function testPassageEnFinDeJourFractionneLesEquivalentsEtCompteLaNuitSuivante(): void
+    {
+        $motif = new MotifGarde(new \DateTimeImmutable('2026-01-01', new \DateTimeZone('Europe/Paris')), [
+            new SegmentGarde('a', 2, '16:45'),
+            new SegmentGarde('b', 2, '16:45'),
+        ]);
+
+        $jours = (new CalculateurCalendrier())->calculer($motif,
+            new \DateTimeImmutable('2026-01-03', new \DateTimeZone('Europe/Paris')),
+            new \DateTimeImmutable('2026-01-03', new \DateTimeZone('Europe/Paris')));
+
+        self::assertEqualsWithDelta(16.75 / 24, $jours[0]->joursA, 0.000001);
+        self::assertEqualsWithDelta(7.25 / 24, $jours[0]->joursB, 0.000001);
+        self::assertSame('b', $jours[0]->parentNuit);
+    }
+
+    public function testDateAvantLeDepartEstNonAttribuee(): void
+    {
+        $motif = new MotifGarde(new \DateTimeImmutable('2026-01-02', new \DateTimeZone('Europe/Paris')), [new SegmentGarde('a', 7)]);
+        $jour = (new CalculateurCalendrier())->calculer($motif,
+            new \DateTimeImmutable('2026-01-01', new \DateTimeZone('Europe/Paris')),
+            new \DateTimeImmutable('2026-01-01', new \DateTimeZone('Europe/Paris')))[0];
+
+        self::assertFalse($jour->connu);
+        self::assertNull($jour->parentNuit);
+        self::assertSame(0.0, $jour->joursA);
+        self::assertSame(0.0, $jour->joursB);
+    }
+}

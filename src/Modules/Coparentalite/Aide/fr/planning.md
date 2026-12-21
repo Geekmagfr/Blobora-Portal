@@ -17,4 +17,3 @@ En mode « moitié », le premier parent choisi reçoit la première moitié de 
 ## Compteurs
 
 Le rapport est regroupé par année civile. Il présente pour chacun des parents les jours équivalents, les nuits, les jours fériés et la part des fériés tombant le week-end. Un changement de planning augmente sa version et est ajouté au journal du portail.
-
