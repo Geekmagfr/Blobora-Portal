@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.journal_maison.titre') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/journal' %}
+<h1>{{ t('maison_patrimoine.journal_maison.titre') }}</h1>
+<p class="note">{{ t('maison_patrimoine.journal_maison.intro') }}</p>
+
+{% if peut_creer %}
+<details{% if erreurs is not empty %} open{% endif %}>
+    <summary class="bouton"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.journal_maison.nouvelle') }}</summary>
+    {% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t('maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+    <form method="post" action="{{ url }}" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        {% include '@maison_patrimoine/journal/_champs.html.twig' with {valeurs: valeurs, erreurs: erreurs} only %}
+        <p class="note">{{ t('maison_patrimoine.journal_maison.photos_apres') }}</p>
+        <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('maison_patrimoine.journal_maison.ajouter') }}</button></p>
+    </form>
+</details>
+{% endif %}
+
+{% if entrees is empty %}
+    <p class="note">{{ t('maison_patrimoine.journal_maison.aucune') }}</p>
+{% else %}
+{% for e in entrees %}
+<article id="entree-{{ e.code }}" class="carte" aria-labelledby="titre-entree-{{ e.code }}">
+    <h2 id="titre-entree-{{ e.code }}">{{ e.titre }}</h2>
+    <p class="note">{{ e.date_entree|date('d/m/Y') }}{% if e.auteur %} · {{ t('maison_patrimoine.journal_maison.par', {auteur: e.auteur}) }}{% endif %}</p>
+    <p>{{ e.texte|nl2br }}</p>
+    {% if e.photos is not empty %}
+    <ul class="mp-photos">{% for p in e.photos %}<li><a href="{{ url }}/{{ e.code }}/images/{{ p.uuid }}"><img src="{{ url }}/{{ e.code }}/images/{{ p.uuid }}/miniature" alt="{{ t('maison_patrimoine.journal_maison.alt', {titre: e.titre, numero: loop.index}) }}" loading="lazy"></a></li>{% endfor %}</ul>
+    {% endif %}
+    {% if e.mienne or gestionnaire %}
+    <p class="mp-boutons">
+        {% if e.mienne %}<a class="bouton bouton--secondaire" href="{{ url }}/{{ e.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('maison_patrimoine.actions.modifier') }}<span class="visuellement-cache"> : {{ e.titre }}</span></a>{% endif %}
+        <form method="post" action="{{ url }}/{{ e.code }}/corbeille"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.journal_maison.corbeille') }}<span class="visuellement-cache"> : {{ e.titre }}</span></button></form>
+    </p>
+    {% endif %}
+</article>
+{% endfor %}
+{% if pages > 1 %}
+<nav aria-label="{{ t('maison_patrimoine.journal_maison.pages') }}"><p class="mp-boutons">
+    {% if page > 1 %}<a class="bouton bouton--secondaire" href="{{ url }}?page={{ page - 1 }}">← {{ t('maison_patrimoine.journal_maison.plus_recentes') }}</a>{% endif %}
+    <span>{{ t('maison_patrimoine.journal_maison.page', {page: page, pages: pages}) }}</span>
+    {% if page < pages %}<a class="bouton bouton--secondaire" href="{{ url }}?page={{ page + 1 }}">{{ t('maison_patrimoine.journal_maison.plus_anciennes') }} →</a>{% endif %}
+</p></nav>
+{% endif %}
+{% endif %}
+{% endblock %}

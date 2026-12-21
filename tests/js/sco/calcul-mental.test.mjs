@@ -147,6 +147,24 @@ test('tables au choix : les quatre opérations, sans division par zéro', () => 
   assert.equal(new Set(textes(melange)).size, 30);
 });
 
+test('tables au choix : opérations à parts égales, même dans un exercice court', () => {
+  const signe = (q) => q.texte.match(/ ([+−×÷]) /)[1];
+  for (const [operations, tables, nombre] of [[['addition', 'division'], [7], 10], [['addition', 'soustraction', 'multiplication'], [2, 5], 20], [OPERATIONS, [3], 50]]) {
+    for (let graine = 0; graine < 200; graine += 1) {
+      const serie = creerQuestions({ operations, tables, nombre }, hasard(graine));
+      assert.equal(serie.length, nombre);
+      const comptes = Object.values(Object.groupBy(serie, signe)).map((liste) => liste.length);
+      assert.equal(comptes.length, operations.length);
+      assert.ok(Math.max(...comptes) - Math.min(...comptes) <= 1, `${operations} : ${comptes}`);
+      assert.ok(serie.every((q, i) => i === 0 || q.texte !== serie[i - 1].texte));
+      for (const liste of Object.values(Object.groupBy(serie, signe))) {
+        const tour = liste.slice(0, 11 * tables.length);
+        assert.equal(new Set(textes(tour)).size, tour.length, 'tous les calculs passent avant qu’un seul revienne');
+      }
+    }
+  }
+});
+
 test('les nombres s’écrivent à la française', () => {
   assert.equal(ecrireNombre(0.35), '0,35');
   assert.equal(ecrireNombre(1000), '1\u202f000');

@@ -1,6 +1,6 @@
 # Roadmap — Module Vie scolaire (`SCO`)
 
-**Progression :** 9/11 · **Statut :** version 1.7.0 livrée (SCO-11) · **Version :** 1.7.0  
+**Progression :** 9/11 · **Statut :** version 1.7.1 livrée (SCO-11) · **Version :** 1.7.1  
 **Code :** `src/Modules/Sco/` · **Branches :** `sco-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-49** ([`docs/idees/ID-49-scolarite.md`](../../docs/idees/ID-49-scolarite.md)), qualifiée et convertie le 20/12/2026.
 
