@@ -18,6 +18,24 @@ return [
         'debit' => 'Liste de débit, fournitures et ordre de montage',
     ],
     'engins' => ['velomobile' => 'Vélomobile', 'triporteur' => 'Triporteur', 'biporteur' => 'Biporteur', 'velo' => 'Vélo'],
+    'maquette' => [
+        'titre' => 'Abri vélos {largeur} × {profondeur} m',
+        'calques' => [
+            'terrain' => 'Terrain', 'fondations' => 'Plots et pieds réglables', 'plancher' => 'Plancher', 'ossature' => 'Ossature des murs',
+            'osb' => 'OSB des murs', 'bardage' => 'Bardage', 'porte' => 'Porte', 'charpente' => 'Charpente', 'toiture' => 'Toiture végétalisée',
+            'rampe' => 'Rampe', 'engins' => 'Engins à ranger',
+        ],
+        'pieces' => [
+            'terrain' => 'Terrain naturel', 'plot' => 'Plot béton {cote} × {cote}', 'pied' => 'Pied de poteau réglable', 'poutre' => 'Poutre 45×{section}',
+            'solive' => 'Solive 45×{section}', 'ctbx' => 'Plancher CTB-X 21', 'lisse_basse' => 'Lisse basse 45×95', 'montant' => 'Montant 45×95',
+            'montant_court' => 'Montant court 45×95', 'montant_cote' => 'Montant latéral 45×95, tête biaise', 'linteau' => 'Linteau 2 × 45×{section}',
+            'sabliere' => 'Sablière 45×95', 'lisse_rampante' => 'Lisse haute rampante 45×95', 'osb' => 'OSB {epaisseur}', 'bardage' => 'Bardage 21',
+            'dormant' => 'Dormant', 'vantail' => 'Vantail', 'penture' => 'Penture', 'serrure' => 'Serrure', 'chevron' => 'Chevron 45×{section}',
+            'entretoise' => 'Entretoise 45×{section}', 'osb_toit' => 'OSB 18 de toiture', 'epdm' => 'EPDM, géotextile et nappe drainante',
+            'sedums' => 'Substrat {epaisseur} et sedums', 'gravier' => 'Bande de gravier', 'bandeau' => 'Bandeau', 'gouttiere' => 'Gouttière',
+            'descente' => 'Descente Ø 80', 'rampe' => 'Rampe {pente} %', 'longrine' => 'Longrine béton',
+        ],
+    ],
     'alertes' => [
         'large' => 'À vérifier : {engin} de {largeur} de large, trop juste pour une porte de {porte}. Prévoir 100 de jeu.',
         'long' => 'À vérifier : {engin} de {longueur} de long. Il faut au moins {profondeur} de profondeur intérieure.',
