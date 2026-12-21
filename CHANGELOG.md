@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-07 — Vie scolaire 1.5.0 : photos de classe et identification
+
+- Nouvel onglet **Photos de classe** : une photo, un titre, une date et un ou plusieurs enfants de la famille inscrits la même année (frères et sœurs dans la même classe). Classe, niveau et établissement viennent des inscriptions.
+- **Identification** : un repère par visage, posé d'un toucher sur la photo ou saisi en pourcentage au clavier ; enfant de la famille, enseignant (tiers), camarade ou autre adulte de l'école (ATSEM, AESH…) saisis en texte, ou repère sans nom en attendant. Les positions sont relatives à l'image : le calque SVG suit toutes les tailles d'affichage.
+- Trois affichages (tous les noms, une personne, photo seule) et la liste numérotée des personnes ; filtres par enfant, année, établissement, personne et photos à identifier ; « À faire » et recherche globale.
+- Réglage **« Prénom et initiale du nom »** (*Administration → Vie scolaire*) pour les camarades et les adultes saisis en texte, appliqué partout, recherche comprise.
+- Image servie par le module selon la visibilité des enfants (`private, no-store`) ; le journal ne garde aucun nom de camarade. Corbeille (`sco.photo_classe`) ; une photo part avec la dernière inscription qui la porte. Démonstration avec une photo dessinée.
+- Migration `sco/0005_photos_classe`. Aucune dépendance ajoutée.
+
 ### SCO-09 — Vie scolaire 1.4.0 : souvenirs de sorties et carnet de l'année
 
 - À partir du jour de la sortie, sa fiche porte une partie **Souvenir** : photos (30 au plus, métadonnées retirées), récit et mots d'enfants, modifiables par un parent (verrou optimiste, journal `sco.sortie`).

@@ -742,6 +742,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-07 — Vie scolaire 1.5.0 : photos de classe et identification
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-07.1 | Les repères restent en place quelle que soit la taille d'affichage : calque aux proportions de l'image, positions relatives | AUTO + MANUEL |
+| SCO-07.2 | Le réglage « Prénom et initiale » masque le nom des camarades et des adultes saisis en texte partout (fiche, liste, filtre, recherche), pas celui des enfants de la famille | AUTO |
+| SCO-07.3 | Image et fiche servies selon la visibilité des enfants : parent et compte de l'enfant oui, autre compte 404 ; `private, no-store` ; aucun UUID dans la page ; le compte de l'enfant ne modifie pas | AUTO |
+| SCO-07.4 | « À identifier » (repère sans nom, ou aucun repère depuis moins de 60 jours) dans « À faire » et le filtre ; saisie refusée : position hors de la photo, prénom manquant, enfant non visible, enfants d'années différentes ; 409 sur un repère modifié entre-temps | AUTO |
+| SCO-07.5 | Une photo partagée par deux enfants reste à l'autre quand une inscription est supprimée ; suppression définitive : image, repères et noms effacés ; démonstration chargée et supprimée ; journal sans nom de camarade | AUTO |
+| SCO-07.6 | Liste, fiche, formulaire, identification (toucher pour placer) et réglage utilisables à 375 px | MANUEL |
+
 ## SCO-09 — Vie scolaire 1.4.0 : souvenirs de sorties et carnet de l'année
 
 | # | Critère | Vérif. |

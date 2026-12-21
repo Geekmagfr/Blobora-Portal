@@ -1,6 +1,6 @@
 # Module Vie scolaire — « Blobora: Vie scolaire »
 
-**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17) ; hébergement du jour en 1.1.0 (SCO-03) ; liens scolaires en 1.2.0 (SCO-04), sorties en 1.3.0 (SCO-08) et souvenirs en 1.4.0 (SCO-09), précisions au §17
+**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17) ; hébergement du jour en 1.1.0 (SCO-03) ; liens scolaires en 1.2.0 (SCO-04), sorties en 1.3.0 (SCO-08), souvenirs en 1.4.0 (SCO-09) et photos de classe en 1.5.0 (SCO-07), précisions au §17
 
 Module de **suivi de la scolarité des enfants de la famille**, de la Petite Section à la Terminale : années, niveaux et classes ; emploi du temps, devoirs et fournitures ; professeurs absents et cours déplacés ; rappels la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Il est livré par étapes ; la version 1.0.0 couvre le **socle scolaire et le planning de la semaine**.
 
@@ -304,3 +304,12 @@ Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâch
 - **Écart : pas d'export PDF du carnet**, qui attend CORE-47 (service PDF du noyau) ; le carnet l'annonce.
 - **Carnet** : sorties passées des enfants visibles comprises dans les dates de l'année choisie (par défaut l'année du jour), de la plus ancienne à la plus récente, filtrables par enfant, avec la première photo et le début du récit.
 - La suppression définitive d'une sortie, d'une inscription ou de la démonstration efface ses photos et leurs fichiers devenus orphelins.
+
+### Précisions de la version 1.5.0 (SCO-07), décisions d'Eric du 21/12/2026
+
+- **Une photo, plusieurs enfants** : une photo porte une ou plusieurs inscriptions de la **même année** ; elle est visible d'un compte qui voit au moins un de ces enfants. Un [[contributeur]] ne coche que des enfants qu'il voit ; les autres sont conservés à la modification. Une photo part quand plus aucune inscription ne la porte. Classe, niveau et établissement viennent des inscriptions.
+- **« À identifier »** : la photo a au moins un repère sans nom, ou n'a aucun repère depuis moins de 60 jours. Elle apparaît dans « À faire » pour qui peut la modifier, et dans le filtre.
+- **Autres adultes de l'école** (ATSEM, AESH, autre) : prénom et nom en texte avec leur rôle, **masqués comme les camarades** par le réglage « Prénom et initiale du nom ». Seuls les enseignants sont pris parmi les tiers.
+- **Repères** : posés d'un toucher sur la photo, ou saisis en pourcentage (équivalent clavier) ; dessinés dans un calque SVG aux proportions de l'image, sans style en ligne. Un enfant de la famille qu'un compte ne voit pas n'est pas nommé pour lui.
+- **Filtre « personne identifiée »** : texte cherché dans les noms tels qu'ils s'affichent ; le niveau et la classe ne sont pas des filtres séparés (ils figurent sur chaque photo).
+- Le journal note l'ajout, la modification et le retrait des repères avec leur type, jamais le nom d'un camarade.
