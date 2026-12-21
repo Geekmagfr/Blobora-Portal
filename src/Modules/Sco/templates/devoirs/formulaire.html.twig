@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% set titre = d ? 'sco.devoirs.modifier' : 'sco.actions_rapides.devoir' %}
+{% block titre %}{{ t(titre) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="/vie-scolaire/devoirs">← {{ t('sco.navigation.devoirs') }}</a></p>
+<h1>{{ t(titre) }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+{% if not d and inscriptions is empty %}<p class="alerte alerte--info">{{ t('sco.devoirs.aucune_inscription') }}</p>{% endif %}
+<form method="post" action="{{ d ? '/vie-scolaire/devoirs/' ~ d.id : '/vie-scolaire/devoirs' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if d %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">
+    {% else %}{% include 'composants/champ.html.twig' with {nom: 'inscription', libelle: 'sco.champs.enfant', type: 'select', options: inscriptions, valeur: valeurs.inscription ?? '', erreur: erreurs.inscription ?? null} only %}{% endif %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'echeance', libelle: 'sco.devoirs.champs.echeance', type: 'date', valeur: valeurs.echeance ?? '', erreur: erreurs.echeance ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'matiere_id', libelle: 'sco.devoirs.champs.matiere', type: 'select', requis: false, options: matieres, valeur: valeurs.matiere_id ?? '', erreur: erreurs.matiere_id ?? null} only %}
+    </div>
+    {% include 'composants/champ.html.twig' with {nom: 'consigne', libelle: 'sco.devoirs.champs.consigne', type: 'textarea', lignes: 3, valeur: valeurs.consigne ?? '', erreur: erreurs.consigne ?? null, attributs: {maxlength: 500}} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% if d %}<form method="post" action="/vie-scolaire/devoirs/{{ d.id }}/supprimer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('sco.devoirs.supprimer') }}</button></form>{% endif %}
+{% endblock %}

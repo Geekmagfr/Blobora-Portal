@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.navigation.devoirs') }} — {{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('sco.navigation.devoirs') }} <span class="note">{{ t('sco.planning.semaine_du', {date: lundi|date('d/m/Y')}) }}</span></h1>
+    {% if peut_creer %}<a class="bouton" href="/vie-scolaire/devoirs/nouveau"><span aria-hidden="true">＋</span> {{ t('sco.actions_rapides.devoir') }}</a>{% endif %}
+</div>
+{% include '@sco/_onglets.html.twig' with {vue: 'devoirs'} %}
+<p class="actions">
+    <a class="bouton bouton--secondaire" href="/vie-scolaire/devoirs?semaine={{ precedente }}"><span aria-hidden="true">←</span> {{ t('sco.planning.precedente') }}</a>
+    <a class="bouton bouton--secondaire" href="/vie-scolaire/devoirs"><span aria-hidden="true">•</span> {{ t('sco.planning.cette_semaine') }}</a>
+    <a class="bouton bouton--secondaire" href="/vie-scolaire/devoirs?semaine={{ suivante }}">{{ t('sco.planning.suivante') }} <span aria-hidden="true">→</span></a>
+</p>
+{% if devoirs is empty %}<p class="note">{{ t('sco.devoirs.aucun') }}</p>{% endif %}
+<ul class="liste-simple">
+    {% for d in devoirs %}
+        <li class="carte{% if d.fait_le %} sco-devoir-fait{% endif %}">
+            <p><strong>{{ d.prenom }}</strong> · <time datetime="{{ d.echeance }}">{{ t('sco.jours.' ~ d.echeance|date('N')) }} {{ d.echeance|date('d/m') }}</time>{% if d.matiere %} · {% include '@sco/_matiere.html.twig' with {nom: d.matiere, couleur: d.couleur} only %}{% endif %}</p>
+            <p>{{ d.consigne }}</p>
+            <div class="actions">
+                {% if d.peut_cocher %}
+                    <form method="post" action="/vie-scolaire/devoirs/{{ d.id }}/fait" class="en-ligne">
+                        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+                        <input type="hidden" name="version" value="{{ d.version }}">
+                        <input type="hidden" name="fait" value="{{ d.fait_le ? '0' : '1' }}">
+                        <input type="hidden" name="retour" value="/vie-scolaire/devoirs?semaine={{ lundi|date('Y-m-d') }}">
+                        <button type="submit" class="bouton bouton--petit{{ d.fait_le ? ' bouton--secondaire' : '' }}"><span aria-hidden="true">{{ d.fait_le ? '↺' : '✓' }}</span> {{ t(d.fait_le ? 'sco.devoirs.rouvrir' : 'sco.devoirs.marquer_fait') }}</button>
+                    </form>
+                {% elseif d.fait_le %}<span class="pastille pastille--succes">{{ t('sco.devoirs.fait') }}</span>{% endif %}
+                {% if peut_modifier %}<a class="bouton bouton--petit bouton--secondaire" href="/vie-scolaire/devoirs/{{ d.id }}"><span aria-hidden="true">✎</span> {{ t('core.actions.modifier') }}</a>{% endif %}
+            </div>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}

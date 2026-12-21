@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.navigation.liens') }} — {{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('sco.navigation.liens') }}</h1>
+    {% if peut_creer %}<a class="bouton" href="/vie-scolaire/liens/nouveau"><span aria-hidden="true">＋</span> {{ t('sco.liens.ajouter') }}</a>{% endif %}
+</div>
+{% include '@sco/_onglets.html.twig' with {vue: 'liens'} %}
+<p class="note">{{ t('sco.liens.intro') }}</p>
+{% if liens is empty %}<p class="note">{{ t(peut_creer ? 'sco.liens.aucun' : 'sco.liens.aucun_lecteur') }}</p>{% endif %}
+<ul class="liste-simple">
+    {% for l in liens %}
+        <li class="carte">
+            <p><a href="{{ l.adresse }}" rel="noopener noreferrer" target="_blank"><strong>{{ l.titre }}</strong><span class="visuellement-cache"> {{ t('sco.liens.nouvel_onglet') }}</span></a> <span aria-hidden="true">↗</span></p>
+            {% if l.renvoi %}<p class="sco-renvoi"><span aria-hidden="true">🔑</span> {{ t('sco.liens.renvoi_affiche') }} <code>{{ l.renvoi }}</code></p>{% endif %}
+            <p class="note">{% if l.prenoms is empty and l.niveaux_libelles is empty %}{{ t('sco.liens.tous') }}{% else %}{{ (l.prenoms|merge(l.niveaux_libelles))|join(' · ') }}{% endif %}</p>
+            {% if peut_modifier or peut_corbeille %}
+                <div class="actions">
+                    {% if peut_modifier %}<a class="bouton bouton--petit bouton--secondaire" href="/vie-scolaire/liens/{{ l.code }}"><span aria-hidden="true">✎</span> {{ t('core.actions.modifier') }}<span class="visuellement-cache"> {{ l.titre }}</span></a>{% endif %}
+                    {% if peut_corbeille %}<form method="post" action="/vie-scolaire/liens/{{ l.code }}/corbeille" class="en-ligne"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--petit bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('sco.liens.mettre_corbeille') }}<span class="visuellement-cache"> {{ l.titre }}</span></button></form>{% endif %}
+                </div>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}

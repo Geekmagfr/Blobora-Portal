@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class LibellesJournalTest extends TestCase
 {
-    private const COMPOSANTS = ['stock', 'caisse', 'adherents', 'messagerie', 'aide', 'catalogue_blobora', 'wiki', 'coffre_jouets', 'vestiaire_enfants', 'maison_patrimoine'];
+    private const COMPOSANTS = ['stock', 'caisse', 'adherents', 'messagerie', 'aide', 'catalogue_blobora', 'wiki', 'coffre_jouets', 'vestiaire_enfants', 'maison_patrimoine', 'sco'];
 
     private function libelles(): LibellesJournal
     {

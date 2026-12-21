@@ -1,8 +1,13 @@
 [
     {
-        "version": "1.5.0",
-        "date": "2026-12-18",
+        "version": "1.7.0",
+        "date": "2026-12-21",
         "notes": "Sinistres de la maison : type, date, pièces, circonstances, photos du constat et de la remise en état, état jusqu'à la clôture ; suivi d'assurance et reste à charge pour les gestionnaires. Journal de la maison : entrées datées avec texte et photos, visibles de tous les membres."
+    },
+    {
+        "version": "1.6.0",
+        "date": "2026-12-21",
+        "notes": "Cahier des charges d'un chantier : rubriques avec listes, tableaux et photos, imprimé en PDF. Plan d'abri à vélos paramétrable : sept planches cotées recalculées selon vos dimensions, avec sections de bois, liste de débit et fournitures. Nouveau modèle de chantier « Abri à vélos »."
     },
     {
         "version": "1.4.0",

@@ -7,19 +7,25 @@ namespace Blobora\Core\Http\Controller;
 use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
+use Blobora\Core\Kernel\Module\ModuleRegistry;
 use Blobora\Core\Service\FichierService;
+use Blobora\Core\Service\PhotoService;
 
 /**
  * Sert les images stockées hors racine web (ACCEPTANCE_TESTS 4.6).
- * Fichier public (logo) : à tous. Sinon : utilisateurs connectés seulement,
- * les modules pouvant restreindre davantage en phase 6. Un fichier non
+ * Fichier public (logo) : à tous. Sinon : utilisateurs connectés seulement, sauf
+ * les photos qu'un module se réserve (ModuleInterface::photosRestreintes()), que
+ * seule sa propre route sert, après avoir vérifié qui la demande. Un fichier non
  * accessible répond 403 ; un identifiant inconnu, 404 (l'UUID aléatoire ne se
  * devine pas : distinguer les deux ne révèle rien d'exploitable).
  */
 final class MediaController extends ControleurAbstrait
 {
-    public function __construct(private readonly FichierService $fichiers)
-    {
+    public function __construct(
+        private readonly FichierService $fichiers,
+        private readonly PhotoService $photos,
+        private readonly ModuleRegistry $modules,
+    ) {
     }
 
     public function original(Request $requete, string $uuid): Response
@@ -39,6 +45,10 @@ final class MediaController extends ControleurAbstrait
             throw HttpException::introuvable();
         }
         if (!$fichier->public && !$this->contexte($requete)->estConnecte()) {
+            throw HttpException::interdit();
+        }
+        // Avant le 304 : une copie gardée par un navigateur n'est pas revalidée.
+        if (!$fichier->public && $this->photos->estPhotoDe($fichier, $this->modules->photosRestreintes())) {
             throw HttpException::interdit();
         }
         $chemin = $this->fichiers->cheminAbsolu($fichier, $miniature);

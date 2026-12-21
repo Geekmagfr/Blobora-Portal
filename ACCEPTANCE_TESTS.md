@@ -742,6 +742,117 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-11 — Vie scolaire 1.7.0 : quatre opérations et niveaux du CP à la 6e
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-11.1 | Chaque compétence donne un résultat juste (recalculé depuis l'énoncé affiché), positif et saisissable, et 4 choix différents dont un seul bon | AUTO (Node) |
+| SCO-11.2 | Chaque classe a des compétences pour les quatre opérations ; nombres entiers jusqu'à 100 au CP, 1 000 au CE1, 10 000 au CE2 ; aucun signe ÷ avant le CE2 | AUTO (Node) |
+| SCO-11.3 | Plusieurs opérations : à parts égales ; jamais deux fois de suite le même calcul | AUTO (Node) |
+| SCO-11.4 | Tables au choix pour les quatre opérations, sans division par zéro | AUTO (Node) |
+| SCO-11.5 | Une compétence du moteur a un libellé dans la page, et inversement ; mêmes classes des deux côtés | AUTO |
+| SCO-11.6 | Parties complètes en saisie (réponses décimales) et en QCM chronométré ; réglages, jeu et fin utilisables à 375 px | MANUEL |
+
+## SCO-10 — Vie scolaire 1.6.0 : exercices de calcul mental
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-10.1 | Une table donne ses 11 opérations, dans l'ordre ou au hasard ; plusieurs tables donnent le nombre choisi, sans répétition avant épuisement ni deux fois de suite | AUTO (Node) |
+| SCO-10.2 | Le QCM propose 4 réponses différentes dont une seule bonne, pour toutes les opérations des 10 tables | AUTO (Node) |
+| SCO-10.3 | Paliers du score (80 % et 50 % compris) et couleurs du temps, du violet au jaune | AUTO (Node) |
+| SCO-10.4 | Pages ouvertes au compte de l'enfant et sans module Famille, fermées sans connexion ; textes traduits, images présentes | AUTO |
+| SCO-10.5 | Partie complète en saisie et en QCM, avec et sans chronomètre : passage à la suite après validation ou temps écoulé, correction, score, animation, « Revoir mes erreurs » | MANUEL |
+| SCO-10.6 | Réglages, jeu et fin utilisables à 375 px et au clavier ; image fixe si les animations sont réduites | MANUEL |
+
+## SCO-07 — Vie scolaire 1.5.0 : photos de classe et identification
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-07.1 | Les repères restent en place quelle que soit la taille d'affichage : calque aux proportions de l'image, positions relatives | AUTO + MANUEL |
+| SCO-07.2 | Le réglage « Prénom et initiale » masque le nom des camarades et des adultes saisis en texte partout (fiche, liste, filtre, recherche), pas celui des enfants de la famille | AUTO |
+| SCO-07.3 | Image et fiche servies selon la visibilité des enfants : parent et compte de l'enfant oui, autre compte 404 ; `private, no-store` ; aucun UUID dans la page ; `/media/{uuid}` et sa miniature répondent 403 à tous, pour les photos de classe comme pour les souvenirs ; le compte de l'enfant ne modifie pas | AUTO |
+| SCO-07.4 | « À identifier » (repère sans nom, ou aucun repère depuis moins de 60 jours) dans « À faire » et le filtre ; saisie refusée : position hors de la photo, prénom manquant, enfant non visible, enfants d'années différentes ; 409 sur un repère modifié entre-temps | AUTO |
+| SCO-07.5 | Une photo partagée par deux enfants reste à l'autre quand une inscription est supprimée ; suppression définitive : image, repères et noms effacés ; démonstration chargée et supprimée ; journal sans nom de camarade | AUTO |
+| SCO-07.6 | Liste, fiche, formulaire, identification (toucher pour placer) et réglage utilisables à 375 px | MANUEL |
+| SCO-07.7 | Une position saisie est toujours un pourcentage, même sous 1 % ; un repère portant un enfant non visible du compte se déplace sans perdre cet enfant, dont ni le nom ni l'identifiant n'apparaissent | AUTO |
+
+## SCO-09 — Vie scolaire 1.4.0 : souvenirs de sorties et carnet de l'année
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-09.1 | Chaque photo du souvenir est servie selon la visibilité de l'enfant : parent et compte de l'enfant oui, autre compte 404, photo d'une autre sortie 404, `private, no-store`, aucun UUID de fichier dans la page | AUTO |
+| SCO-09.2 | Pas de souvenir avant le jour de la sortie ; le compte de l'enfant ne modifie pas | AUTO |
+| SCO-09.3 | Récit et mots d'enfants enregistrés, modification concurrente → 409 | AUTO |
+| SCO-09.4 | Le carnet montre les sorties passées des enfants visibles, pas les sorties à venir ni celles d'enfants non visibles | AUTO |
+| SCO-09.5 | Retrait d'une photo ; suppression définitive de la sortie ou de l'inscription : photos et fichiers effacés | AUTO |
+| SCO-09.6 | Fiche souvenir, formulaire et carnet utilisables à 375 px | MANUEL |
+
+## SCO-08 — Vie scolaire 1.3.0 : sorties scolaires et accompagnement
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-08.1 | Le statut d'accompagnement d'un parent est visible des autres parents de l'enfant et de personne d'autre (ni gestionnaire non rattaché, ni compte d'un autre enfant, ni journal) | AUTO |
+| SCO-08.2 | Saisie refusée : coût invalide, retour avant le départ, lien non `https`, date de réponse après la sortie | AUTO |
+| SCO-08.3 | La sortie apparaît dans la semaine et dans « À faire » tant que le parent n'a pas répondu | AUTO |
+| SCO-08.4 | Le rappel de la veille annonce la sortie et son matériel | AUTO |
+| SCO-08.5 | Modification concurrente → 409 ; seuls les champs changés sont journalisés ; corbeille et restauration | AUTO |
+| SCO-08.6 | Liste, fiche, formulaire et réponse utilisables à 375 px | MANUEL |
+
+## SCO-04 — Vie scolaire 1.2.0 : liens scolaires et renvois KeePass
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-04.1 | Un lien non `https` est refusé, comme une adresse avec identifiant (`https://nom:secret@…`) | AUTO |
+| SCO-04.2 | Interrupteur fermé : aucun lien ni renvoi pour un Lecteur, y compris dans la recherche ; ouvert, seulement les liens qui concernent cet enfant | AUTO |
+| SCO-04.3 | Un Contributeur ne vise que des enfants qu'il voit et ne voit pas un lien réservé à un enfant qu'il ne voit pas (404) | AUTO |
+| SCO-04.4 | Modification concurrente → 409 ; corbeille et restauration journalisées | AUTO |
+| SCO-04.5 | Aucun champ ne demande d'identifiant ni de mot de passe ; le formulaire et l'aide le rappellent | MANUEL |
+| SCO-04.6 | Liste et formulaire utilisables à 375 px | MANUEL |
+
+## SCO-03 — Vie scolaire 1.1.0 : hébergement du jour
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-03.1 | Sans fournisseur d'hébergement, aucune ligne ni message | AUTO |
+| SCO-03.2 | Avec un fournisseur, le libellé du jour (« Nuit : chez Papa ») s'affiche sur la carte du jour | AUTO |
+| SCO-03.3 | Une erreur du fournisseur n'empêche pas l'affichage : la ligne est omise | AUTO |
+
+## CORE-68 — Contrat d'hébergement de l'enfant
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-68.1 | Sans module fournisseur, le conteneur donne l'implémentation neutre : `disponible()` faux, aucune journée | AUTO |
+| CORE-68.2 | Un hébergement a un libellé court non vide (60 caractères au plus) et au plus une valeur par jour ; un jour inconnu est absent | AUTO |
+| CORE-68.3 | Le contrat est décrit dans `docs/DEVELOPPER_UN_MODULE.md` (visibilité, jours inconnus, erreur du fournisseur) | DOC |
+
+## SCO-02 — Vie scolaire 1.0.0 : socle scolaire et planning
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-02.1 | Un enfant non visible du compte n'apparaît nulle part (pages, tuile, « À faire », recherche, courriels) ; son adresse directe renvoie 404 | AUTO |
+| SCO-02.2 | Deux inscriptions d'un même enfant sur une même année sont refusées ; deux créneaux qui se chevauchent aussi (A et B compatibles) | AUTO |
+| SCO-02.3 | La semaine A/B d'une date est juste de part et d'autre d'un changement d'année civile et sans alternance | AUTO |
+| SCO-02.4 | Les heures effectives d'arrivée et de sortie tiennent compte d'un professeur absent en première ou en dernière heure et des heures annoncées | AUTO |
+| SCO-02.5 | Le rappel part une seule fois par jour et par parent rattaché, à partir de l'heure réglée, même si le planificateur passe plusieurs fois ; aucun courriel s'il n'y a rien ; un parent qui a coupé le rappel ne reçoit rien ; courriel sans classe ni établissement | AUTO |
+| SCO-02.6 | Aucun envoi depuis une copie d'essai (garde d'environnement de la boîte d'envoi du noyau, ADR 0043) | AUTO (noyau) |
+| SCO-02.7 | Le compte personnel d'un enfant coche « Fait » sur ses devoirs et rien d'autre ; toute autre écriture d'un Lecteur → 403 | AUTO |
+| SCO-02.8 | Les interrupteurs de l'accès de l'enfant sont fermés par défaut et leur changement est journalisé | AUTO |
+| SCO-02.9 | Sans module Famille, l'espace affiche une invitation et aucune erreur | AUTO |
+| SCO-02.10 | Deux modifications simultanées donnent un conflit 409 et un message clair | AUTO |
+| SCO-02.11 | La démonstration se charge et se supprime sans toucher aux données réelles | AUTO |
+| SCO-02.12 | Chaque écran a son article d'aide (`ContenuAideTest`) | AUTO |
+| SCO-02.13 | Chaque écran reste utilisable à 375 px de large | LOCAL |
+
+## SCO-01 — Spécification du module Vie scolaire
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-01.1 | Les questions ouvertes d'ID-49 sont arbitrées par Eric le 20/12/2026, et les choix propres à la spécification signalés comme tels (`modules/sco/SPECIFICATION.md` §1) | DOC |
+| SCO-01.2 | La version 1.0.0 est assez détaillée pour être codée : règles, calculs, droits, critères (§4, §11, §16) | DOC |
+| SCO-01.3 | Chaque fonction d'ID-49 est affectée à une tâche, SCO-02 à SCO-09, ou son écart est écrit (§1, §15) ; le « Vault CORE » est remplacé par des renvois KeePass | DOC |
+| SCO-01.4 | Besoins envers le noyau identifiés : CORE-68 et ADR 0061, CORE-65, CORE-67 | DOC |
+| SCO-01.5 | Spécification et ADR 0061 validées explicitement par Eric le 20/12/2026 (PR #213) | DOC |
+
 ## MAI-01 — Spécification du module Maison & Patrimoine
 
 | # | Critère | Vérif. |
@@ -934,7 +1045,7 @@ Tests : `tests/Unit/MaisonPatrimoine/FraisEtTarifsTest.php`, `tests/Integration/
 | MAI-06.4 | Tout le lot est réservé à `finances` : 403 pour un Lecteur et un parent, aucun libellé ni montant ailleurs (recherche, tiers, accueil) | AUTO |
 | MAI-06.5 | Corbeille, démonstration, aide et droits sur chaque route ; conflit 409 ; essai des écrans | AUTO, LOCAL |
 
-## MAI-05 — Maison & Patrimoine 1.5.0 : sinistres et journal de la maison
+## MAI-05 — Maison & Patrimoine 1.7.0 : sinistres et journal de la maison
 
 Tests : `tests/Unit/MaisonPatrimoine/SinistresTest.php`, `tests/Integration/MaisonPatrimoine/SinistresTest.php`, `JournalMaisonTest.php` et `ChantiersTest.php` (démonstration).
 
@@ -945,6 +1056,20 @@ Tests : `tests/Unit/MaisonPatrimoine/SinistresTest.php`, `tests/Integration/Mais
 | MAI-05.3 | Sans `finances` : ni dossier, ni expertise, ni montant, ni historique financier ; 403 sur les routes du suivi d'assurance ; corbeille d'un sinistre avec montants refusée | AUTO |
 | MAI-05.4 | Journal de la maison visible de tous ; seul l'auteur modifie son entrée et ses photos ; l'auteur ou un gestionnaire la met à la corbeille | AUTO |
 | MAI-05.5 | Corbeille, droits sur chaque route, conflit 409, démonstration, aide ; essai des écrans | AUTO, LOCAL |
+
+## MAI-13 — Maison & Patrimoine 1.6.0 : cahier des charges et plan d'abri à vélos
+
+Tests : `tests/Unit/MaisonPatrimoine/PlanAbriTest.php`, `tests/Integration/MaisonPatrimoine/CahierTest.php` et `ChantiersTest.php` (démonstration).
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-13.1 | Avec les réglages proposés, le calcul redonne les cotes, sections et métrés du plan 3 × 3 m d'origine | AUTO |
+| MAI-13.2 | Sur une grille de dimensions et de charges, aucune pièce ne dépasse sa contrainte ni sa flèche ; un abri impossible est refusé avec le réglage à changer, rien n'est enregistré | AUTO |
+| MAI-13.3 | Les sept planches n'ont ni texte manquant ni texte hors du cadre, pour un petit abri, l'abri proposé et un grand | AUTO, LOCAL |
+| MAI-13.4 | Rubriques : liste, sous-titre, tableau, photo, ordre, 409 en cas de conflit ; contenu échappé à l'écran et dans les planches | AUTO |
+| MAI-13.5 | Photo ou rubrique d'un autre chantier refusée ; Lecteur : lecture et PDF, 403 en écriture ; chantier à la corbeille : 404 | AUTO |
+| MAI-13.6 | Le budget du chantier ne figure pas dans le PDF, même pour un gestionnaire | AUTO |
+| MAI-13.7 | PDF lisible dans un lecteur courant : rubriques en A4, planches en A3 ; écrans utilisables à 375 px | LOCAL |
 
 ## MAI-09 — Maison & Patrimoine 1.4.0 : compteurs, relevés et tableau de bord quotidien
 

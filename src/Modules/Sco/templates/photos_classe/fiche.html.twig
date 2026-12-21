@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ p.titre }} — {{ t('sco.navigation.photos') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<p><a href="/vie-scolaire/photos-classe">← {{ t('sco.navigation.photos') }}</a></p>
+<h1>{{ p.titre }}</h1>
+<p class="note">{{ p.enfants|join(', ') }} · {{ p.classes|join(', ') }} · {{ p.annee }}{% if p.etablissements is not empty %} · {{ p.etablissements|join(', ') }}{% endif %}{% if p.jour %} · {{ p.jour|date('d/m/Y') }}{% endif %}</p>
+
+<nav aria-label="{{ t('sco.photos_classe.modes.titre') }}">
+    <ul class="sco-onglets">
+        <li><a class="bouton {{ mode == 'groupe' ? '' : 'bouton--secondaire' }}" href="/vie-scolaire/photos-classe/{{ p.code }}"{% if mode == 'groupe' %} aria-current="page"{% endif %}>{{ t('sco.photos_classe.modes.groupe') }}</a></li>
+        {% if mode == 'individu' %}<li><a class="bouton" href="/vie-scolaire/photos-classe/{{ p.code }}?repere={{ focus }}" aria-current="page">{{ t('sco.photos_classe.modes.individu') }}</a></li>{% endif %}
+        <li><a class="bouton {{ mode == 'photo' ? '' : 'bouton--secondaire' }}" href="/vie-scolaire/photos-classe/{{ p.code }}?mode=photo"{% if mode == 'photo' %} aria-current="page"{% endif %}>{{ t('sco.photos_classe.modes.photo') }}</a></li>
+    </ul>
+</nav>
+
+{% include '@sco/photos_classe/_calque.html.twig' with {p: p, dimensions: dimensions, mode: mode, focus: focus} only %}
+
+<section aria-labelledby="titre-noms">
+    <h2 id="titre-noms">{{ t('sco.photos_classe.personnes') }}</h2>
+    {% if p.reperes is empty %}<p class="note">{{ t('sco.photos_classe.aucun_repere') }}</p>{% else %}
+        <p class="note">{{ t('sco.photos_classe.aide_individu') }}</p>
+        {% include '@sco/photos_classe/_noms.html.twig' with {p: p, lien: true} only %}
+    {% endif %}
+    {% if p.a_identifier %}<p><span class="badge badge--maj">{{ t('sco.photos_classe.a_identifier') }}</span></p>{% endif %}
+</section>
+<p class="note">{{ t('sco.photos_classe.confidentialite') }}</p>
+
+<p class="actions">
+    {% if peut_modifier %}
+        <a class="bouton" href="/vie-scolaire/photos-classe/{{ p.code }}/reperes"><span aria-hidden="true">📍</span> {{ t('sco.photos_classe.identifier') }}</a>
+        <a class="bouton bouton--secondaire" href="/vie-scolaire/photos-classe/{{ p.code }}/modifier"><span aria-hidden="true">✎</span> {{ t('core.actions.modifier') }}</a>
+    {% endif %}
+    {% if peut_corbeille %}
+        <form method="post" action="/vie-scolaire/photos-classe/{{ p.code }}/corbeille" class="en-ligne">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('sco.liens.mettre_corbeille') }}</button>
+        </form>
+    {% endif %}
+</p>
+{% endblock %}

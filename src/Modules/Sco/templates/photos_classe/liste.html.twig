@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.navigation.photos') }} — {{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<div class="titre-actions">
+    <h1>{{ t('sco.navigation.photos') }}</h1>
+    {% if peut_creer %}<a class="bouton" href="/vie-scolaire/photos-classe/nouvelle"><span aria-hidden="true">＋</span> {{ t('sco.photos_classe.ajouter') }}</a>{% endif %}
+</div>
+{% include '@sco/_onglets.html.twig' with {vue: 'photos'} %}
+{% if nombre_total > 0 %}
+    <form method="get" action="/vie-scolaire/photos-classe" class="carte sco-filtres">
+        <div class="champs-groupe">
+            {% if enfants|length > 1 %}
+                <div class="champ">
+                    <label for="filtre-enfant">{{ t('sco.champs.enfant') }}</label>
+                    <select id="filtre-enfant" name="enfant"><option value="">{{ t('sco.souvenirs.tous_enfants') }}</option>{% for e in enfants %}<option value="{{ e.id }}"{% if e.id == filtres.enfant %} selected{% endif %}>{{ e.prenom }}</option>{% endfor %}</select>
+                </div>
+            {% endif %}
+            <div class="champ">
+                <label for="filtre-annee">{{ t('sco.champs.annee') }}</label>
+                <select id="filtre-annee" name="annee"><option value="">{{ t('sco.photos_classe.toutes_annees') }}</option>{% for a in annees %}<option value="{{ a.id }}"{% if a.id == filtres.annee %} selected{% endif %}>{{ a.libelle }}</option>{% endfor %}</select>
+            </div>
+            {% if etablissements is not empty %}
+                <div class="champ">
+                    <label for="filtre-etablissement">{{ t('sco.photos_classe.etablissement') }}</label>
+                    <select id="filtre-etablissement" name="etablissement"><option value="">{{ t('sco.photos_classe.tous_etablissements') }}</option>{% for id, nom in etablissements %}<option value="{{ id }}"{% if id == filtres.etablissement %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select>
+                </div>
+            {% endif %}
+            <div class="champ">
+                <label for="filtre-personne">{{ t('sco.photos_classe.personne') }}</label>
+                <input id="filtre-personne" name="personne" type="search" value="{{ filtres.personne }}" maxlength="60">
+            </div>
+        </div>
+        <label class="case"><input type="checkbox" name="a_identifier" value="1"{% if filtres.a_identifier %} checked{% endif %}> {{ t('sco.photos_classe.filtre_a_identifier') }}</label>
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔎</span> {{ t('sco.souvenirs.afficher') }}</button>
+    </form>
+{% endif %}
+{% if photos is empty %}<p class="note">{{ t(nombre_total > 0 ? 'sco.photos_classe.aucune_filtre' : 'sco.photos_classe.aucune') }}</p>{% endif %}
+<ul class="sco-galerie sco-galerie--classes">
+    {% for p in photos %}
+        <li class="carte">
+            <a href="/vie-scolaire/photos-classe/{{ p.code }}">
+                {% if p.image %}<img src="/vie-scolaire/photos-classe/{{ p.code }}/miniature" alt="" width="320" height="240" loading="lazy">{% endif %}
+                <strong>{{ p.titre }}</strong>
+            </a>
+            <p class="note">{{ p.enfants|join(', ') }} · {{ p.classes|join(', ') }} · {{ p.annee }}{% if p.jour %} · {{ p.jour|date('d/m/Y') }}{% endif %}</p>
+            <p class="note">{{ t('sco.photos_classe.nombre_reperes', {nombre: p.reperes|filter(r => r.libelle != '')|length}) }}{% if p.a_identifier %} · <span class="badge badge--maj">{{ t('sco.photos_classe.a_identifier') }}</span>{% endif %}</p>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}

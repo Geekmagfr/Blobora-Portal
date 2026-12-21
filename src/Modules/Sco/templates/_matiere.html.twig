@@ -1,0 +1,2 @@
+{# Matière : pastille de couleur (attribut SVG, compatible avec la CSP) et libellé toujours affiché. Paramètres : nom, couleur. #}
+<span class="sco-matiere">{% if couleur %}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5" fill="{{ couleur }}"/></svg>{% endif %}{{ nom ?: '—' }}</span>

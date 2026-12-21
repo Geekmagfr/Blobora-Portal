@@ -4,12 +4,108 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### MAI-05 — Maison & Patrimoine 1.5.0 : sinistres et journal de la maison (noyau 1.46.0)
+### MAI-05 — Maison & Patrimoine 1.7.0 : sinistres et journal de la maison
 
 - **Sinistres** (`consulter`, déclaration avec `creer`, modification et photos avec `modifier`) : type (inondation, dégât des eaux, incendie, tempête ou arbre tombé, grêle, panne majeure, autre), date et heure, pièces touchées, circonstances, photos du **constat** et de la **remise en état**, état (Ouvert, Déclaré, Expertisé, Indemnisé, Clos), historique.
 - **Suivi d'assurance** (`finances` seulement) : numéro de dossier, expertise, dépenses de réparation et indemnisations, perçues ou annoncées ; **reste à charge** calculé (`Domain/BilanSinistre`). Rien n'en sort sans `finances`, ni sur la fiche, ni dans l'historique ; la corbeille d'un sinistre qui a des montants l'exige aussi.
 - **Journal de la maison** : entrées datées avec titre, texte et photos, visibles de tous les membres ; seul l'auteur modifie la sienne, l'auteur ou un gestionnaire la met à la corbeille.
 - Corbeilles `maison_patrimoine.sinistre` et `maison_patrimoine.journal_maison`, démonstration (deux sinistres, trois entrées), aide en ligne. Migration `maison_patrimoine/0006_sinistres_et_journal`. Aucune dépendance ajoutée.
+
+### MAI-13 — Maison & Patrimoine 1.6.0 : cahier des charges et plan d'abri à vélos
+
+- Chaque chantier peut porter un **cahier des charges** : rubriques ordonnées avec listes, sous-titres, tableaux et photo du chantier, proposées au départ puis libres.
+- **Plan d'abri à vélos paramétrable** : dimensions, porte, pente, substrat, neige, plancher, rampe, plots et deux engins à ranger. Sept planches cotées (sol, plots et plancher, façades, coupe, murs à plat, toiture, débit et fournitures) recalculées à chaque réglage. Un abri qui ne tiendrait pas est refusé avec le réglage à changer.
+- **PDF** réunissant rubriques (A4) et planches (A3), calculé à la demande, jamais enregistré, sans dépendance ajoutée. Prédimensionnement simplifié, à faire valider par un charpentier : c'est écrit à l'écran, dans le PDF et sur les planches.
+- Nouveau modèle de chantier **Abri à vélos**, qui ouvre le cahier et son plan. Démonstration et deux articles d'aide.
+- Lecture avec `maison_patrimoine.consulter`, écriture avec `modifier` ; aucun montant dans le cahier. Migration `maison_patrimoine/0007_cahier_des_charges`.
+
+### SCO-11 — Vie scolaire 1.7.0 : quatre opérations et niveaux du CP à la 6e
+
+- Calcul mental : **addition, soustraction et division** s'ajoutent à la multiplication ; une ou plusieurs opérations par exercice, à parts égales.
+- **Le programme d'une classe** : CP, CE1, CE2, CM1, CM2 ou 6e. Les 62 compétences viennent des programmes de mathématiques en vigueur (BO du 31 octobre 2024 pour le cycle 2, du 17 avril 2025 pour le cycle 3) ; « Ce qui sera travaillé » en donne la liste. Le signe ÷ n'apparaît qu'au CE2, les nombres décimaux au CM1.
+- **Des tables au choix** : les tables de 1 à 10 existent pour les quatre opérations.
+- Réponses décimales acceptées, avec virgule ou point ; égalités à trou ; nombres écrits à la française ; temps par calcul proposé selon la classe (chronomètre toujours facultatif).
+- Toujours aucun enregistrement, aucune migration ni dépendance.
+
+### SCO-10 — Vie scolaire 1.6.0 : exercices de calcul mental
+
+- Nouvel onglet **Exercices**, rubrique Mathématiques, page **Calcul mental** : tables de multiplication de 1 à 10. Addition, soustraction et division annoncées « Bientôt ».
+- Une table (11 opérations, dans l'ordre ou au hasard) ou plusieurs tables mélangées (10, 20, 30 ou 50 opérations) ; réponse écrite ou choix parmi 4 ; chronomètre facultatif de 5 à 30 secondes, avec une barre qui passe du violet au jaune.
+- Correction affichée après une erreur ou un temps écoulé ; score final, animation de Blobby selon trois paliers, liste des opérations à revoir et « Revoir mes erreurs ».
+- Tout se passe dans le navigateur : aucun score enregistré, aucune donnée d'enfant, aucune migration ni dépendance. Animations jouées une fois, remplacées par une image fixe si l'appareil réduit les animations.
+
+### SCO-07 — Vie scolaire 1.5.0 : photos de classe et identification
+
+- Nouvel onglet **Photos de classe** : une photo, un titre, une date et un ou plusieurs enfants de la famille inscrits la même année (frères et sœurs dans la même classe). Classe, niveau et établissement viennent des inscriptions.
+- **Identification** : un repère par visage, posé d'un toucher sur la photo ou saisi en pourcentage au clavier ; enfant de la famille, enseignant (tiers), camarade ou autre adulte de l'école (ATSEM, AESH…) saisis en texte, ou repère sans nom en attendant. Les positions sont relatives à l'image : le calque SVG suit toutes les tailles d'affichage.
+- Trois affichages (tous les noms, une personne, photo seule) et la liste numérotée des personnes ; filtres par enfant, année, établissement, personne et photos à identifier ; « À faire » et recherche globale.
+- Réglage **« Prénom et initiale du nom »** (*Administration → Vie scolaire*) pour les camarades et les adultes saisis en texte, appliqué partout, recherche comprise.
+- Image servie par le module selon la visibilité des enfants (`private, no-store`) ; le journal ne garde aucun nom de camarade. Corbeille (`sco.photo_classe`) ; une photo part avec la dernière inscription qui la porte. Démonstration avec une photo dessinée.
+- **Noyau 1.48.0** : un module déclare les photos qu'il se réserve (`ModuleInterface::photosRestreintes()`). `/media/{uuid}` et sa miniature les refusent à tous (403), même avec leur identifiant et même si le module est désactivé. Appliqué aux photos de classe et aux **photos de souvenirs** de la 1.4.0, jusque-là accessibles par cette adresse à tout compte connecté qui en connaissait l'identifiant.
+- La position d'un repère est toujours un pourcentage : un visage à moins de 1 % du bord n'est plus déplacé au milieu de la photo. Le repère d'un enfant que le compte ne voit pas se déplace sans perdre son identification.
+- Vie scolaire demande désormais le noyau 1.48 ou plus. Migration `sco/0005_photos_classe`. Aucune dépendance ajoutée.
+
+### Correctif de sécurité — Twig 3.32.1 (noyau 1.47.1)
+
+- **`twig/twig` passe de 3.31.1 à 3.32.1** : quatre avis publiés le 21/12/2026 touchent toutes les versions antérieures. Deux concernent le bac à sable (CVE-2026-156287, gravité haute ; CVE-2026-156288, moyenne), deux l'échappement des macros et des blocs `embed` placés dans une balise `autoescape` (CVE-2026-156286 et CVE-2026-156285, faibles).
+- Le portail n'était pas exposé : il n'utilise ni le bac à sable de Twig (l'éditeur de gabarits « Personnaliser » de l'ADR 0038 n'est pas livré), ni les balises `autoescape` et `embed`. Aucun gabarit ni code n'est modifié.
+- La CI (« Audit de sécurité des dépendances ») échouait sur toutes les branches depuis la publication des avis.
+
+### SCO-09 — Vie scolaire 1.4.0 : souvenirs de sorties et carnet de l'année
+
+- À partir du jour de la sortie, sa fiche porte une partie **Souvenir** : photos (30 au plus, métadonnées retirées), récit et mots d'enfants, modifiables par un parent (verrou optimiste, journal `sco.sortie`).
+- Les photos sont servies **par le module**, après vérification que le compte voit l'enfant, en `Cache-Control: private, no-store` ; leur adresse publique de fichier n'apparaît jamais. Le compte de l'enfant les voit sans pouvoir les modifier.
+- **Carnet de l'année** (`/vie-scolaire/carnet`) : sorties passées d'une année, dans l'ordre chronologique, filtrables par enfant, avec la première photo et le début du récit.
+- Suppression définitive d'une sortie, d'une inscription ou de la démonstration : photos détachées et fichiers orphelins effacés.
+- Vidéos reportées (le service de fichiers du noyau ne reçoit que des images) ; export PDF du carnet reporté à CORE-47.
+- Migration `sco/0004_souvenirs`. Aucune dépendance ajoutée.
+
+### SCO-08 — Vie scolaire 1.3.0 : sorties scolaires et accompagnement
+
+- Nouvel onglet **Sorties** : une sortie par enfant, avec date, heures de départ et de retour, lieu (lien vers une carte), matériel à prévoir, coût indicatif, date de réponse et lien `https` facultatif. Fiche, modification (verrou optimiste) et corbeille (`sco.sortie`).
+- **Accompagnement** : chaque parent rattaché répond Disponible, Confirmé ou Indisponible jusqu'au jour de la sortie ; les réponses ne sont visibles que des parents rattachés à l'enfant, et le journal ne garde pas leur valeur.
+- La sortie apparaît dans Aujourd'hui, Demain et Semaine ; le **rappel de la veille** l'annonce avec son matériel ; **« À faire »** signale une sortie sans votre réponse.
+- Démonstration (sortie « Ferme pédagogique »), aide « Sorties scolaires et accompagnement ».
+- Migration `sco/0003_sorties`. Aucune dépendance ajoutée.
+
+### SCO-04 — Vie scolaire 1.2.0 : liens scolaires et renvois KeePass
+
+- Nouvel onglet **Liens** : ENT, Pronote, site de l'école, cantine… Chaque lien a un titre, une adresse `https://` (autres schémas et adresses avec identifiant refusés), des enfants et des niveaux visés (aucun : tous), un ordre et un **renvoi KeePass** facultatif qui dit où trouver l'identifiant dans le fichier de la famille.
+- **Aucun mot de passe** n'est saisi ni stocké : le formulaire et l'aide le rappellent.
+- L'interrupteur « Liens scolaires » de l'écran **Accès de l'enfant** prend effet : un compte en lecture ne voit un lien, y compris dans la recherche, que s'il est ouvert pour un enfant concerné.
+- Liens dans la recherche globale, corbeille (`sco.lien`), journal, démonstration (adresses fictives), aide « Liens scolaires et renvois KeePass ».
+- Migration `sco/0002_liens`. Aucune dépendance ajoutée.
+
+### SCO-03 — Vie scolaire 1.1.0 : hébergement du jour
+
+- Quand un module fournit l'hébergement de l'enfant (contrat du noyau `HebergementEnfantsInterface`, CORE-68), Aujourd'hui, Demain, Semaine et la tuile de l'accueil indiquent où dort l'enfant (« Nuit : chez Papa »).
+- Sans fournisseur, rien ne s'affiche. Une erreur du fournisseur est journalisée et la ligne omise, sans bloquer la page. Rien n'est enregistré par le module ; le rappel de la veille n'en dit rien.
+- Vie scolaire demande désormais le noyau 1.47 ou plus. Aucune migration.
+
+### CORE-68 — Contrat d'hébergement de l'enfant (noyau 1.47.0)
+
+- Nouveau contrat du noyau `HebergementEnfantsInterface` (ADR 0061) : chez qui dort un enfant, jour par jour, avec la même visibilité que le référentiel des enfants. Valeur `HebergementJour` (date, libellé court, tiers ou compte facultatifs).
+- Implémentation neutre par défaut, sans aucun jour connu : aucun écran ne change. Un futur module de garde alternée la remplacera ; Vie scolaire l'affichera avec SCO-03.
+- Aucune migration, aucune dépendance ajoutée.
+
+### SCO-02 — Vie scolaire 1.0.0 : socle scolaire et planning (noyau 1.46.0)
+
+- Nouveau module **Blobora: Vie scolaire** (`sco`, `/vie-scolaire`) pour les enfants du module Famille ; sans Famille, l'espace affiche une invitation.
+- **Années scolaires** sans chevauchement (*Administration → Vie scolaire*) ; **inscriptions** : une par enfant et par année, niveau (liste TPS … Études supérieures), classe, établissement et enseignant choisis parmi les tiers ; niveau suivant et même établissement proposés d'une année sur l'autre.
+- **Emploi du temps** par inscription, avec **semaines A et B** calculées ; créneaux qui se chevauchent refusés ; couleur par matière, libellé toujours affiché.
+- **Devoirs** avec case « Fait », cochable aussi par le **compte de l'enfant** (sa seule écriture) ; **fournitures ponctuelles** ; **signalements** (professeur absent, cours annulé ou déplacé, pas de cours) avec plage horaire et heures annoncées.
+- Vues **Aujourd'hui**, **Demain** (« Préparer le cartable ») et **Semaine** : heures effectives d'arrivée et de sortie calculées. L'espace s'ouvre sur Demain à partir de 17 h.
+- **Rappel de la veille** (tâche `sco.rappels`, toutes les 15 minutes, à partir de l'heure réglée, 18 h par défaut) : un courriel par jour et par parent rattaché, avec les fournitures du lendemain, sans classe ni établissement ; coupable par chaque parent.
+- **Accès de l'enfant** : trois interrupteurs (liens, bulletins, notes) fermés par défaut et journalisés, qui prendront effet avec SCO-04 et SCO-05.
+- Tuile, « À faire », actions rapides, recherche (consignes, classes), corbeille, démonstration (CE2 et 5e B avec semaines A/B), aide en ligne de chaque écran.
+- La vue Semaine retrouve l'inscription de chaque jour quand elle chevauche deux années scolaires. Désactiver l'alternance A/B est refusé tant que des créneaux sont réservés à la semaine A ou B.
+- Noyau : dans un tableau qui défile (`.tableau-defilant`), les libellés réservés aux lecteurs d'écran ne débordent plus de l'écran sur mobile.
+- Migration `sco/0001_initial`. Aucune dépendance ajoutée.
+
+### SCO-01 — Spécification du module Vie scolaire (documentation)
+
+- L'idée ID-49 est convertie : `modules/sco/` (spécification, `MODULE.md`, `ROADMAP.md`, tâches SCO-01 à SCO-09). Version 1.0.0 prévue : années, inscriptions, emploi du temps, devoirs, fournitures, professeurs absents, rappel la veille.
+- Décisions d'Eric du 20/12/2026 : identifiant `sco` ; accès des Lecteurs réglable par enfant ; carte remplacée par adresse et lien externe ; garde alternée par un contrat du noyau (nouvelle tâche CORE-68, ADR 0061) ; aucun mot de passe dans le portail, renvois vers le fichier KeePass de la famille, déposable dans le coffre CORE-67. Spécification validée par Eric le 20/12/2026. Aucun code modifié.
 
 ### MAI-09 — Maison & Patrimoine 1.4.0 : compteurs, relevés et tableau de bord quotidien (noyau 1.45.0)
 

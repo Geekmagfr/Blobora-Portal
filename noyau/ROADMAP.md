@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 49/67 · **Statut :** en cours · **Version :** noyau 1.38.0
+**Progression :** 50/68 · **Statut :** en cours · **Version :** noyau 1.48.0
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -50,10 +50,11 @@ Aucune tâche du noyau planifiée.
   Création/renommage/suppression de bureaux, déplacement de fenêtres, mémorisation des fenêtres et géométries, préférence de restauration automatique ou sans relance. Critère : restauration cohérente après reconnexion et traitement des applications/modules devenus indisponibles.
 - — **CORE-61** Workspace mobile, accessibilité et durcissement — *Dépend de : CORE-56 à CORE-60*
   Navigation mobile plein écran, commandes clavier alternatives au glisser-déposer, focus et annonces accessibles, réduction des animations, limites de performance, sécurité et tests de non-régression. Critère : parcours complet mobile/clavier, mode classique toujours disponible et revue sécurité/performance concluante.
-- — **CORE-65** Documents PDF dans le service de fichiers — touche aussi JOU, MAI
+- — **CORE-65** Documents PDF dans le service de fichiers — touche aussi JOU, MAI, SCO
   Décision d'Eric du 11/12/2026 (spécification JOU-01) : le service de fichiers n'accepte que des images ; ajouter les documents PDF (type vérifié par le contenu, taille limitée, nom aléatoire, stockage hors racine, toujours servis à un compte connecté en téléchargement avec `nosniff`, jamais publics), sans ré-encodage possible : risques et parade décrits dans une ADR. Utilisé pour les notices du Coffre à jouets. Distinct de CORE-47 (génération de PDF). Critère : ADR validée, PDF piégé refusé ou neutralisé, tests de droits.
-- — **CORE-67** Coffre documentaire chiffré — *Dépend de : CORE-65* · touche aussi MAI · ADR 0060
+- — **CORE-67** Coffre documentaire chiffré — *Dépend de : CORE-65* · touche aussi MAI, SCO · ADR 0060
   Décision d'Eric du 17/12/2026 (spécification MAI-01) : service du noyau qui chiffre, range, sert et journalise des documents sensibles ; le module propriétaire décide des accès. Réutilisable par ID-11. Critère : fichier illisible hors du portail, altération détectée, accès refusé par défaut et journalisé, sauvegarde et restauration avec `app.cle` testées.
+  Décision d'Eric du 20/12/2026 (spécification SCO-01) : la garde alternée est optionnelle et passe par un contrat du noyau ; implémentation neutre qui ne renvoie rien, remplacée par un futur module de garde alternée. Même visibilité que `EnfantsInterface`. Critère : sans fournisseur, `disponible()` faux et aucun module ne change de comportement ; enfant non visible → liste vide ; tests du contrat.
 
 ## Abandonnées
 
@@ -62,6 +63,7 @@ Aucune tâche du noyau planifiée.
 
 ## Livrées
 
+- ☑ **CORE-68** Contrat d'hébergement de l'enfant : `HebergementEnfantsInterface` (jours connus, valeur `HebergementJour`), implémentation neutre sans aucun jour (touche aussi SCO) — 1.47.0 · ADR 0061 · préalable à SCO-03
 - ☑ **CORE-66** Contrat d'import des enfants vers le référentiel commun : `ImportEnfantsInterface` (chercher, créer, rattacher), implémentation neutre qui refuse, implémentation dans Famille 1.1.0 (touche aussi FAM, VDE) — 1.38.0 · ADR 0057 · préalable à VDE-03
 - ☑ **CORE-64** Référentiel commun des enfants : spécification et ADR — module Famille derrière le contrat `EnfantsInterface` (touche aussi FAM, JOU, VDE) · ADR 0056 · validée par Eric le 11/12/2026 · code livré par FAM-01
 - ☑ **CORE-63** Nouvelle clé de signature du catalogue : phrase secrète de l'ancienne clé perdue, nouvelle clé publique dans `noyau.json`, mise à jour manuelle des portails 1.34.1 et antérieurs — 1.35.0

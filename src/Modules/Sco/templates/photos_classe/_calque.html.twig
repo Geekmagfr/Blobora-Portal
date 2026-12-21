@@ -1,0 +1,29 @@
+{#
+  Photo de classe et calque des repères (SPECIFICATION §8). Le calque SVG reprend les proportions de l'image :
+  les repères, en coordonnées relatives, restent en place quelle que soit la taille d'affichage.
+  Paramètres : p, dimensions {largeur, hauteur}, mode (groupe, individu, photo, edition), focus (id du repère en mode individu).
+#}
+{% set L = dimensions.largeur %}
+{% set H = dimensions.hauteur %}
+{% set rayon = ((L < H ? L : H) * 0.045)|round %}
+<div class="sco-photo"{% if mode == 'edition' %} data-placer{% endif %}>
+    <img src="/vie-scolaire/photos-classe/{{ p.code }}/image" alt="{{ t('sco.photos_classe.alt', {titre: p.titre}) }}" width="{{ L }}" height="{{ H }}">
+    {% if mode != 'photo' %}
+        <svg class="sco-photo__calque" viewBox="0 0 {{ L }} {{ H }}" aria-hidden="true" focusable="false">
+            {% for r in p.reperes %}
+                {% if mode != 'individu' or r.id == focus %}
+                    {% set cx = (r.x * L)|round(1) %}
+                    {% set cy = (r.y * H)|round(1) %}
+                    <g class="sco-repere{{ r.libelle == '' ? ' sco-repere--vide' : '' }}{{ mode == 'individu' ? ' sco-repere--focus' : '' }}">
+                        <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ rayon }}"/>
+                        <text class="sco-repere__numero" x="{{ cx }}" y="{{ cy }}" font-size="{{ (rayon * 0.9)|round }}" text-anchor="middle" dominant-baseline="central">{{ loop.index }}</text>
+                        {% if mode != 'edition' and r.libelle != '' %}
+                            <text class="sco-repere__nom" x="{{ cx }}" y="{{ cy + rayon * 1.8 }}" font-size="{{ (rayon * 0.8)|round }}" text-anchor="middle">{{ r.libelle }}</text>
+                        {% endif %}
+                    </g>
+                {% endif %}
+            {% endfor %}
+            {% if mode == 'edition' %}<circle class="sco-repere__nouveau" id="sco-nouveau-repere" cx="-1000" cy="-1000" r="{{ rayon }}"/>{% endif %}
+        </svg>
+    {% endif %}
+</div>

@@ -16,6 +16,7 @@ use Blobora\Modules\Maison_patrimoine\Accueil\TuileMaison;
 use Blobora\Modules\Maison_patrimoine\Demo\JeuDemoMaison;
 use Blobora\Modules\Maison_patrimoine\Domain\CodePublic;
 use Blobora\Modules\Maison_patrimoine\Http\AccueilController;
+use Blobora\Modules\Maison_patrimoine\Http\CahierController;
 use Blobora\Modules\Maison_patrimoine\Http\ChantiersController;
 use Blobora\Modules\Maison_patrimoine\Http\ComparaisonsController;
 use Blobora\Modules\Maison_patrimoine\Http\CoutsController;
@@ -30,6 +31,7 @@ use Blobora\Modules\Maison_patrimoine\Http\JournalMaisonController;
 use Blobora\Modules\Maison_patrimoine\Http\PhotosController;
 use Blobora\Modules\Maison_patrimoine\Http\ReglagesController;
 use Blobora\Modules\Maison_patrimoine\Http\RelevesController;
+use Blobora\Modules\Maison_patrimoine\Http\RubriquesController;
 use Blobora\Modules\Maison_patrimoine\Http\SinistresController;
 use Blobora\Modules\Maison_patrimoine\Http\TarifsController;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CibleChampsChantier;
@@ -159,6 +161,22 @@ final class Module extends ModuleAbstrait
         $routes->post($chantier.'/jalons/{id:\d+}', [JalonsController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.jalons.enregistrer'] + $modifier);
         foreach (['commencer', 'terminer', 'monter', 'descendre', 'supprimer'] as $action) {
             $routes->post($chantier.'/jalons/{id:\d+}/'.$action, [JalonsController::class, $action], ['nom' => 'maison_patrimoine.jalons.'.$action] + $modifier);
+        }
+
+        $cahier = $chantier.'/cahier';
+        $routes->get($cahier, [CahierController::class, 'page'], ['nom' => 'maison_patrimoine.cahier'] + $voir);
+        $routes->post($cahier, [CahierController::class, 'creer'], ['nom' => 'maison_patrimoine.cahier.creer'] + $modifier);
+        $routes->get($cahier.'/pdf', [CahierController::class, 'pdf'], ['nom' => 'maison_patrimoine.cahier.pdf'] + $voir);
+        $routes->get($cahier.'/planches/{numero:[1-7]}', [CahierController::class, 'planche'], ['nom' => 'maison_patrimoine.cahier.planche'] + $voir);
+        $routes->get($cahier.'/plan', [CahierController::class, 'plan'], ['nom' => 'maison_patrimoine.cahier.plan'] + $modifier);
+        $routes->post($cahier.'/plan', [CahierController::class, 'enregistrerPlan'], ['nom' => 'maison_patrimoine.cahier.plan.enregistrer'] + $modifier);
+        $routes->post($cahier.'/plan/retirer', [CahierController::class, 'retirerPlan'], ['nom' => 'maison_patrimoine.cahier.plan.retirer'] + $modifier);
+        $routes->get($cahier.'/rubriques/nouvelle', [RubriquesController::class, 'nouvelle'], ['nom' => 'maison_patrimoine.rubriques.nouvelle'] + $modifier);
+        $routes->post($cahier.'/rubriques', [RubriquesController::class, 'creer'], ['nom' => 'maison_patrimoine.rubriques.creer'] + $modifier);
+        $routes->get($cahier.'/rubriques/{id:\d+}/modifier', [RubriquesController::class, 'edition'], ['nom' => 'maison_patrimoine.rubriques.edition'] + $modifier);
+        $routes->post($cahier.'/rubriques/{id:\d+}', [RubriquesController::class, 'enregistrer'], ['nom' => 'maison_patrimoine.rubriques.enregistrer'] + $modifier);
+        foreach (['monter', 'descendre', 'supprimer'] as $action) {
+            $routes->post($cahier.'/rubriques/{id:\d+}/'.$action, [RubriquesController::class, $action], ['nom' => 'maison_patrimoine.rubriques.'.$action] + $modifier);
         }
 
         $routes->get($base.'/photos/ajouter', [PhotosController::class, 'choisir'], ['nom' => 'maison_patrimoine.photos.choisir'] + $modifier);

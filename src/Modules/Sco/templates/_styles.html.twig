@@ -1,0 +1,38 @@
+<style nonce="{{ csp_nonce }}">
+.sco-onglets { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.sco-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; }
+.sco-heures { font-size: 1.1rem; font-weight: 600; margin: .25rem 0 .5rem; }
+.sco-renvoi { margin: .25rem 0; overflow-wrap: break-word; }
+.sco-groupe { margin: 0 0 1rem; }
+.sco-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .5rem; list-style: none; padding: 0; margin: 0 0 1rem; }
+.sco-galerie img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .25rem; display: block; }
+.sco-texte { white-space: pre-line; overflow-wrap: break-word; }
+.sco-photo { position: relative; margin: 0 0 1rem; max-width: 60rem; }
+.sco-photo img { display: block; width: 100%; height: auto; border-radius: .25rem; }
+.sco-photo__calque { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sco-photo[data-placer] { cursor: crosshair; }
+.sco-repere circle { fill: rgba(255, 255, 255, .15); stroke: #fff; stroke-width: 4; }
+.sco-repere--vide circle { stroke: #f59e0b; stroke-dasharray: 10 6; }
+.sco-repere--focus circle { stroke: #facc15; stroke-width: 7; }
+.sco-repere__numero, .sco-repere__nom { fill: #fff; stroke: #1f2937; stroke-width: 4; paint-order: stroke; font-weight: 700; }
+.sco-repere__nouveau { fill: rgba(250, 204, 21, .3); stroke: #facc15; stroke-width: 5; }
+.sco-noms { columns: 2 12rem; margin: 0 0 1rem; }
+.sco-reperes { list-style: none; padding: 0; }
+.sco-reperes summary { cursor: pointer; font-weight: 600; overflow-wrap: break-word; }
+.sco-galerie--classes { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+.sco-galerie--classes a { display: block; overflow-wrap: break-word; }
+[data-pour][hidden] { display: none; }
+.sco-carnet__photo { width: 100%; max-width: 20rem; height: auto; border-radius: .25rem; display: block; margin: .5rem 0; }
+.sco-cases { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.sco-hebergement { margin: 0 0 .35rem; font-style: italic; }
+.sco-cours { list-style: none; margin: 0 0 .75rem; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+.sco-cours li { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+.sco-cours .sco-supprime { text-decoration: line-through; color: var(--couleur-texte-attenue, #555); }
+.sco-matiere { display: inline-flex; align-items: center; gap: .3rem; }
+.sco-heure { font-variant-numeric: tabular-nums; min-width: 6.5rem; }
+.sco-grille { width: 100%; border-collapse: collapse; }
+.sco-grille th, .sco-grille td { vertical-align: top; padding: .35rem; border: 1px solid var(--couleur-bordure); }
+.sco-devoir-fait { color: #166534; }
+.sco-replie summary { cursor: pointer; }
+@media (max-width: 40rem) { .sco-grille thead { display: none; } .sco-grille td { display: block; } .sco-grille td::before { content: attr(data-jour); font-weight: 600; display: block; } }
+</style>

@@ -17,6 +17,7 @@ use Blobora\Modules\Maison_patrimoine\Domain\ModeleChantier;
 use Blobora\Modules\Maison_patrimoine\Domain\NatureEcheancier;
 use Blobora\Modules\Maison_patrimoine\Domain\NatureLigne;
 use Blobora\Modules\Maison_patrimoine\Domain\Rattachement;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\CahierDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\ChantierDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\CreditDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\EntretienDepot;
@@ -25,6 +26,7 @@ use Blobora\Modules\Maison_patrimoine\Infrastructure\FraisDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\JalonDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\PieceDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\SinistreDepot;
+use Blobora\Modules\Maison_patrimoine\Service\GestionCahier;
 use Blobora\Modules\Maison_patrimoine\Service\GestionChantiers;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCouts;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCredits;
@@ -40,7 +42,7 @@ use Blobora\Modules\Maison_patrimoine\Service\GestionTarifs;
 
 /**
  * Démonstration (SPECIFICATION §17) : huit pièces, un chantier par modèle dans des états
- * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux équipements, quatre frais fixes, sept tarifs, deux crédits,
+ * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux cahiers des charges dont un avec le plan d'un abri à vélos, deux équipements, quatre frais fixes, sept tarifs, deux crédits,
  * deux sinistres et trois entrées du journal de la maison. Tout passe
  * par les services, comme une saisie réelle.
  */
@@ -71,6 +73,8 @@ final class JeuDemoMaison implements JeuDemoInterface
         private readonly PieceDepot $pieces,
         private readonly ChantierDepot $chantiers,
         private readonly JalonDepot $jalons,
+        private readonly GestionCahier $cahier,
+        private readonly CahierDepot $cahiers,
         private readonly PhotoService $photos,
         private readonly Connexion $connexion,
     ) {
@@ -121,6 +125,19 @@ final class JeuDemoMaison implements JeuDemoInterface
         $eau = $this->chantier(ModeleChantier::EauDePluie, 'Cuve enterrée pour le jardin', [$piece('jardin')], '', $c->jour('-200 days'), '', $g);
         $this->photo($eau, 'jardin', false, ['moment' => 'avant', 'prise_le' => $c->jour('-201 days'), 'piece_id' => $piece('jardin'), 'legende' => 'Emplacement prévu pour la cuve'], $g);
         $this->etat($eau, ['etat' => 'abandonne', 'motif_abandon' => 'Le terrain est trop rocheux pour enterrer la cuve.'], $g);
+
+        // Cahier des charges : l'un écrit à la main, l'autre avec le plan paramétrable de l'abri.
+        $this->cahier->creer($this->fiche($solaire), null, $g);
+        $this->rubriques($solaire, [
+            0 => "Produire une partie de l'électricité de la maison, consommée surtout en journée.",
+            2 => "Toit en tuiles, pente régulière, sans ombre de 9 h à 17 h.\n\n# Matériel attendu\n\n| Élément | Quantité | Exigence |\n| Module 500 Wc | 6 | Garantie de production de 25 ans |\n| Micro-onduleur | 6 | Un par module, suivi à distance |\n| Fixation sur tuiles | 1 lot | Sans percer l'écran de sous-toiture |",
+            6 => "- Photo de chaque fixation avant recouvrement.\n- Repérage du disjoncteur dédié au tableau.\n- Remise des notices et des numéros de série.",
+        ], $g);
+        $abri = $this->chantier(ModeleChantier::AbriVelos, 'Abri à vélos au fond du jardin', [$piece('jardin')], '4500', $c->jour('+40 days'), $c->jour('+110 days'), $g);
+        $this->photo($abri, 'jardin', false, ['moment' => 'avant', 'prise_le' => $c->jour('-8 days'), 'piece_id' => $piece('jardin'), 'legende' => 'Emplacement prévu pour l\'abri'], $g);
+        $emplacement = (string) ($this->gestionPhotos->galerie($abri)[0]['id'] ?? '');
+        $besoins = $this->cahiers->rubriques($abri)[0];
+        self::sansErreur($this->cahier->modifier($this->fiche($abri), $besoins, ['titre' => (string) $besoins['titre'], 'contenu' => (string) $besoins['contenu'], 'photo_id' => $emplacement, 'version' => (string) $besoins['version']], $g));
 
         // Équipements : un entretien en retard, un proche, une garantie qui finit bientôt, des interventions.
         $chauffeEau = $this->equipement(['nom' => 'Chauffe-eau', 'piece_id' => $piece('salle_de_bain'), 'marque' => 'Aquatherme', 'modele' => 'CE 200', 'numero_serie' => 'AQ-200-4471', 'date_pose' => $c->jour('-1800 days')], $g);
@@ -216,7 +233,7 @@ final class JeuDemoMaison implements JeuDemoInterface
             'maison_patrimoine_sinistres', 'maison_patrimoine_journal'] as $table) {
             $pdo->exec("UPDATE `{$table}` SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
         }
-        foreach (['jalons', 'lignes', 'photos', 'comparaisons'] as $table) {
+        foreach (['jalons', 'lignes', 'photos', 'comparaisons', 'cahiers', 'rubriques'] as $table) {
             $pdo->exec("UPDATE `maison_patrimoine_{$table}` x JOIN maison_patrimoine_chantiers c ON c.id = x.chantier_id SET x.is_demo = 1 WHERE c.is_demo = 1");
         }
         foreach (['garanties', 'entretiens'] as $table) {
@@ -275,7 +292,7 @@ final class JeuDemoMaison implements JeuDemoInterface
         // Pièces liées et montants suivent leur sinistre (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_sinistres WHERE is_demo = 1');
         $pdo->exec('DELETE FROM maison_patrimoine_journal WHERE is_demo = 1');
-        // Jalons, lignes, interventions, photos et comparaisons suivent leur chantier (ON DELETE CASCADE).
+        // Jalons, lignes, interventions, photos, comparaisons et cahier des charges suivent leur chantier (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_chantiers WHERE is_demo = 1');
         $pdo->exec('DELETE FROM maison_patrimoine_pieces WHERE is_demo = 1');
     }
@@ -336,6 +353,16 @@ final class JeuDemoMaison implements JeuDemoInterface
         foreach ($dates as $rang => $decalage) {
             $j = $jalons[$rang];
             self::sansErreur($this->gestionJalons->modifier($this->fiche($id), $j, ['libelle' => (string) $j['libelle'], 'date_prevue' => $c->jour($decalage), 'version' => (string) $j['version']], $auteur));
+        }
+    }
+
+    /** @param array<int, string> $contenus rang de la rubrique => contenu */
+    private function rubriques(int $id, array $contenus, Utilisateur $auteur): void
+    {
+        $rubriques = $this->cahiers->rubriques($id);
+        foreach ($contenus as $rang => $contenu) {
+            $r = $rubriques[$rang];
+            self::sansErreur($this->cahier->modifier($this->fiche($id), $r, ['titre' => (string) $r['titre'], 'contenu' => $contenu, 'version' => (string) $r['version']], $auteur));
         }
     }
 

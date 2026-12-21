@@ -52,6 +52,7 @@ final class GestionChantiers
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
         private readonly Traducteur $traducteur,
+        private readonly GestionCahier $cahier,
     ) {
     }
 
@@ -86,6 +87,9 @@ final class GestionChantiers
             }
             $this->journal->ecrire($auteur, self::TYPE, 'creation', ['entite_id' => $id, 'entite_code' => $code, 'contexte' => null === $modele ? [] : ['modele' => $modele->value]]);
             $this->journaliserBudget($auteur, $id, $code, null, $budget);
+            if (null !== $modele?->plan()) {
+                $this->cahier->ouvrir($id, $code, $modele->plan(), $auteur);
+            }
         });
 
         return [$code, []];

@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.navigation.carnet') }} — {{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<h1>{{ t('sco.navigation.carnet') }}{% if annee %} <span class="note">{{ annee.libelle }}</span>{% endif %}</h1>
+{% include '@sco/_onglets.html.twig' with {vue: 'sorties'} %}
+{% if annees is not empty %}
+    <form method="get" action="/vie-scolaire/carnet" class="carte sco-filtres">
+        <div class="champs-groupe">
+            <div class="champ">
+                <label for="champ-annee">{{ t('sco.champs.annee') }}</label>
+                <select id="champ-annee" name="annee">{% for a in annees %}<option value="{{ a.id }}"{% if annee and a.id == annee.id %} selected{% endif %}>{{ a.libelle }}</option>{% endfor %}</select>
+            </div>
+            {% if enfants|length > 1 %}
+                <div class="champ">
+                    <label for="champ-enfant">{{ t('sco.champs.enfant') }}</label>
+                    <select id="champ-enfant" name="enfant"><option value="">{{ t('sco.souvenirs.tous_enfants') }}</option>{% for e in enfants %}<option value="{{ e.id }}"{% if e.id == enfant %} selected{% endif %}>{{ e.prenom }}</option>{% endfor %}</select>
+                </div>
+            {% endif %}
+        </div>
+        <button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🔎</span> {{ t('sco.souvenirs.afficher') }}</button>
+    </form>
+{% endif %}
+<p class="note">{{ t('sco.souvenirs.pdf_plus_tard') }}</p>
+{% if carnet is empty %}<p class="note">{{ t('sco.souvenirs.carnet_vide') }}</p>{% endif %}
+<ol class="liste-simple sco-carnet">
+    {% for s in carnet %}
+        <li class="carte">
+            <h2><a href="/vie-scolaire/sorties/{{ s.code }}">{{ s.titre }}</a></h2>
+            <p class="note">{{ s.prenom }} · {{ s.jour|date('d/m/Y') }}{% if s.lieu %} · {{ s.lieu }}{% endif %}{% if s.nombre_photos > 0 %} · {{ t('sco.souvenirs.nombre_photos', {nombre: s.nombre_photos}) }}{% endif %}</p>
+            {% if s.photo %}<a href="/vie-scolaire/sorties/{{ s.code }}"><img class="sco-carnet__photo" src="/vie-scolaire/sorties/{{ s.code }}/photos/{{ s.photo.id }}/miniature" alt="{{ t('sco.souvenirs.alt', {numero: 1, titre: s.titre}) }}" width="320" height="240" loading="lazy"></a>{% endif %}
+            {% if s.recit %}<p class="sco-texte">{{ s.recit|length > 400 ? s.recit|slice(0, 400) ~ '…' : s.recit }}</p>{% endif %}
+            {% if s.mots_enfants %}<blockquote class="sco-texte">{{ s.mots_enfants|length > 200 ? s.mots_enfants|slice(0, 200) ~ '…' : s.mots_enfants }}</blockquote>{% endif %}
+        </li>
+    {% endfor %}
+</ol>
+{% endblock %}

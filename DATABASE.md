@@ -716,7 +716,7 @@ id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour
 #### Listes de valeurs (`listes`, composant `coffre_jouets`)
 `coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
 
-## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, MAI-07, MAI-09, MAI-05, `modules/maison_patrimoine/SPECIFICATION.md`)
+## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, MAI-07, MAI-09, MAI-05, MAI-13, `modules/maison_patrimoine/SPECIFICATION.md`)
 
 Suivi des travaux d'une maison familiale. Montants en `DECIMAL(10,2)`, en euros TTC, manipulés en centimes entiers dans `Domain/Montant`. Le budget et les lignes financières ne sortent du serveur qu'avec la permission `maison_patrimoine.finances`.
 
@@ -816,6 +816,15 @@ id, sinistre_id FK (CASCADE), nature ('depense' | 'indemnisation'), libelle VARC
 id, code CHAR(10) UNIQUE, date_entree DATE, titre VARCHAR(150), texte TEXT, cree_par (l'auteur : seul à modifier l'entrée et ses photos ; il ou un compte qui a `gerer` la met à la corbeille), supprime_le, version, is_demo, cree_le, modifie_le. Photos dans `photos` (`maison_patrimoine.journal_maison`). Distinct du journal technique `journal` du noyau.
 
 **Journal** : sinistre, pièces, photos et état sous `maison_patrimoine.sinistre`, visible de `consulter` ; dossier, expertise et montants sous `maison_patrimoine.finance_sinistre`, réservé à `finances`. Entrées du journal de la maison sous `maison_patrimoine.journal_maison`.  
+#### `maison_patrimoine_cahiers` (`maison_patrimoine/0007`)
+id, chantier_id FK UNIQUE (CASCADE), plan ('abri') NULL, parametres TEXT NULL (JSON des réglages, revérifiés à chaque lecture), cree_par FK `utilisateurs`, version, is_demo, cree_le, modifie_le.
+- Planches, sections de bois, quantités et PDF : **calculés**, jamais enregistrés.
+
+#### `maison_patrimoine_rubriques` (`maison_patrimoine/0007`)
+id, chantier_id FK (CASCADE), ordre, titre VARCHAR(150), contenu TEXT NULL (10 000 caractères), photo_id NULL FK `maison_patrimoine_photos` (SET NULL, même chantier), version, is_demo, cree_le, modifie_le. INDEX (chantier_id, ordre).
+- 40 au plus par chantier. Aucun montant : le cahier est lu avec `consulter`.
+
+**Journal** : cahier, plan et rubriques sous `maison_patrimoine.chantier` (`cahier_ouvert`, `plan_*`, `rubrique_*`).  
 **Journal** : compteur et ses relevés sous `maison_patrimoine.compteur` (`releve_ajoute`, `releves_importes`, `releve_supprime`), visible de `consulter` : volumes seulement.  
 **Journal** : crédit et ses échéanciers sous `maison_patrimoine.credit`, réservé à `finances`.  
 **Journal** : frais fixe et ses montants sous `maison_patrimoine.frais`, tarif et ses taxes sous `maison_patrimoine.tarif` ; ces écrans sont réservés à `finances`.  
@@ -823,6 +832,58 @@ id, code CHAR(10) UNIQUE, date_entree DATE, titre VARCHAR(150), texte TEXT, cree
 Chantier, jalons, photos et comparaisons sous `maison_patrimoine.chantier` ; budget et lignes financières sous `maison_patrimoine.finance` (entite_id = chantier), montré seulement avec `finances` ; pièces sous `maison_patrimoine.piece`. Un tiers n'y figure que par `T-{id}`.
 
 **Liste de valeurs** : `maison_patrimoine.type_travaux`, créée par la migration et gérée dans `/admin/listes/{code}` (`ReferencesListesInterface`).
+
+## 25. Module Vie scolaire (préfixe `sco_`, SCO-02, SCO-04, SCO-07, SCO-08 et SCO-09, `modules/sco/SPECIFICATION.md`)
+
+Scolarité des enfants de la famille. Les enfants viennent du contrat du noyau `EnfantsInterface` (module Famille) : `enfant_id` est gardé **sans clé étrangère** et la visibilité de l'enfant est revérifiée par le contrat à chaque requête. Établissements et enseignants sont des `tiers` (clé étrangère, qualités « Établissement » et « Enseignant »). Créneaux, devoirs, fournitures et signalements sont supprimés en cascade avec leur inscription.
+
+#### `sco_annees` (`sco/0001`)
+id, libelle VARCHAR(20), debut DATE, fin DATE, version, is_demo, cree_le, modifie_le.
+- Deux années ne se chevauchent pas (contrôlé par `GestionAnnees`) : à une date, une seule année est en cours. Une année qui a des inscriptions ne se supprime pas.
+
+#### `sco_inscriptions` (`sco/0001`)
+id, code CHAR(10) UNIQUE (alphanumérique aléatoire, comparé en binaire), enfant_id (sans FK), annee_id FK, niveau_id FK `listes_valeurs`, classe VARCHAR(40) NULL, etablissement_id / enseignant_id NULL FK `tiers`, alternance TINYINT, semaine_a DATE NULL (lundi de la semaine A de référence), cree_par FK `utilisateurs`, supprime_le, version, is_demo, cree_le, modifie_le.
+- **Une inscription par enfant et par année** hors corbeille (contrôlé par `GestionInscriptions` et à la restauration). Une inscription empêche la mise à la corbeille de l'enfant (`LiensEnfantsInterface`).
+- **Journal** : `sco.inscription`, désignée par son code ; les créneaux, devoirs, fournitures et signalements y écrivent leurs opérations.
+
+#### `sco_creneaux` (`sco/0001`)
+id, inscription_id FK (CASCADE), jour TINYINT (1 = lundi … 6 = samedi), debut / fin TIME, matiere_id FK `listes_valeurs`, salle VARCHAR(40) NULL, enseignant_id NULL FK `tiers`, semaine ('toutes' | 'A' | 'B'), version, is_demo, cree_le, modifie_le.
+- Deux créneaux d'une inscription ne se chevauchent pas sur des semaines compatibles (« toutes » rencontre A et B). La semaine A/B d'une date est **calculée** (`Domain/SemaineAlternee`), jamais enregistrée.
+
+#### `sco_devoirs` (`sco/0001`)
+id, inscription_id FK (CASCADE), matiere_id NULL FK `listes_valeurs`, consigne VARCHAR(500), echeance DATE, fait_le DATETIME NULL, fait_par NULL FK `utilisateurs`, cree_par, version, is_demo, cree_le, modifie_le.
+
+#### `sco_fournitures` (`sco/0001`)
+id, inscription_id FK (CASCADE), jour DATE, fourniture_id NULL FK `listes_valeurs` ou libelle VARCHAR(100) libre, commentaire VARCHAR(200), cree_par, is_demo, cree_le.
+
+#### `sco_signalements` (`sco/0001`)
+id, inscription_id FK (CASCADE), jour DATE, type ('absent' | 'annule' | 'deplace' | 'pas_de_cours'), debut / fin TIME NULL (plage concernée ; vide = toute la journée), arrivee / sortie TIME NULL (heures annoncées par l'établissement), commentaire VARCHAR(300), cree_par, is_demo, cree_le.
+- Les heures effectives d'arrivée et de sortie sont **calculées** (`Domain/JourneeScolaire`) à partir des créneaux et des signalements, jamais enregistrées.
+
+#### `sco_acces_enfants` (`sco/0001`)
+enfant_id PK (sans FK), liens / documents / notes TINYINT (fermés par défaut ; absence de ligne = tout fermé), version, is_demo, modifie_le. Journal `sco.acces` (un champ par interrupteur).
+
+#### `sco_rappels_coupes` et `sco_rappels_envoyes` (`sco/0001`)
+`sco_rappels_coupes` : utilisateur_id PK FK (CASCADE), cree_le — comptes qui ont coupé le rappel de la veille. `sco_rappels_envoyes` : PK (jour, utilisateur_id), cree_le — réservation d'un rappel par jour et par compte (`INSERT IGNORE`), purgée après 30 jours. Paramètre `sco.rappel_heure` (table `parametres`, 18:00 par défaut).
+
+#### `sco_liens`, `sco_liens_niveaux`, `sco_liens_enfants` (`sco/0002`, SCO-04)
+`sco_liens` : id, code CHAR(10) UNIQUE (adresse publique), titre VARCHAR(100), adresse VARCHAR(500) (`https://` seulement, sans identifiant dans l'adresse), renvoi VARCHAR(150) NULL (chemin de l'entrée dans le fichier KeePass de la famille ; **jamais un identifiant ni un mot de passe**), ordre INT, cree_par FK `utilisateurs`, supprime_le (corbeille), version, is_demo, cree_le, modifie_le. Journal `sco.lien`.
+`sco_liens_niveaux` : PK (lien_id FK CASCADE, niveau_id FK `listes_valeurs`). `sco_liens_enfants` : PK (lien_id FK CASCADE, enfant_id sans FK). Sans ligne dans l'une ou l'autre : le lien concerne tous les enfants, ou tous les niveaux.
+- Visibilité calculée (`Domain/PorteeLien`) : gestionnaire, tout ; Contributeur, tout sauf un lien qui ne vise que des enfants qu'il ne voit pas ; Lecteur, seulement si l'interrupteur `liens` d'un enfant visible concerné est ouvert.
+
+#### `sco_sorties` et `sco_sorties_accompagnement` (`sco/0003`, SCO-08)
+`sco_sorties` : id, code CHAR(10) UNIQUE, inscription_id FK (CASCADE), titre VARCHAR(100), jour DATE, depart / retour TIME NULL, lieu VARCHAR(200) NULL (texte, lien vers une carte à l'affichage), lien VARCHAR(500) NULL (`https://` seulement), materiel VARCHAR(300) NULL, cout DECIMAL(8,2) NULL (indicatif, sans lien avec la Caisse), reponse_avant DATE NULL (≤ jour), commentaire VARCHAR(500) NULL, cree_par, supprime_le (corbeille), version, is_demo, cree_le, modifie_le. Journal `sco.sortie`.
+`sco_sorties_accompagnement` : PK (sortie_id FK CASCADE, utilisateur_id FK CASCADE), statut ('disponible' | 'confirme' | 'indisponible'), is_demo, modifie_le. Une ligne par parent qui a répondu ; montrée aux seuls parents rattachés à l'enfant. Le journal (`accompagnement`) ne garde pas la valeur.
+- **Souvenir (`sco/0004`, SCO-09)** : `sco_sorties` reçoit `recit` TEXT NULL (5 000 caractères au plus) et `mots_enfants` TEXT NULL (2 000 au plus), journalisés comme les autres champs. Les photos sont dans la table `photos` du noyau (`entite_type = 'sco.sortie'`, 30 au plus par sortie), servies par le module selon la visibilité de l'enfant, jamais par `/media/{uuid}`. La suppression définitive d'une sortie, d'une inscription (cascade sur ses sorties) ou de la démonstration détache d'abord ces photos, puis efface les fichiers devenus orphelins.
+
+#### `sco_photos_classe`, `sco_photos_classe_inscriptions`, `sco_photos_classe_reperes` (`sco/0005`, SCO-07)
+`sco_photos_classe` : id, code CHAR(10) UNIQUE, annee_id FK `sco_annees`, titre VARCHAR(100), jour DATE NULL, cree_par, supprime_le (corbeille), version, is_demo, cree_le, modifie_le. Journal `sco.photo_classe`. L'image est dans la table `photos` du noyau (`entite_type = 'sco.photo_classe'`), servie par le module, jamais par `/media/{uuid}`.
+`sco_photos_classe_inscriptions` : PK (photo_id FK CASCADE, inscription_id FK CASCADE), is_demo. Une ou plusieurs inscriptions **de la même année** ; la photo est visible d'un compte qui voit au moins un de ces enfants. À la suppression définitive d'une inscription, les photos qu'elle est seule à porter sont supprimées (image détachée, fichier effacé après validation).
+`sco_photos_classe_reperes` : id, photo_id FK CASCADE, x / y DECIMAL(6,5) (0 à 1, relatifs à l'image), type NULL (pas encore nommé) | 'enfant' | 'enseignant' | 'camarade' | 'adulte', enfant_id (référentiel, sans FK), tiers_id FK `tiers` (SET NULL), prenom / nom VARCHAR(60) (camarade, adulte : sans coordonnées), role ('atsem' | 'aesh' | 'autre', adulte), version, is_demo, cree_le, modifie_le. Le journal note l'ajout, la modification ou le retrait d'un repère avec son type, jamais le nom.
+- Paramètre `sco.camarades_initiale` (booléen, défaut faux) : « Prénom et initiale du nom » pour les camarades et les adultes saisis en texte, appliqué à l'affichage et à la recherche.
+
+#### Listes de valeurs (`listes`, composant `sco`)
+`sco.niveaux` (TPS … Terminale, Études supérieures, dans l'ordre), `sco.matieres` (avec couleur), `sco.fournitures`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
 
 ## 17. Module Messagerie (préfixe `messagerie_`)
 

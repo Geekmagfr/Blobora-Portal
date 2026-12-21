@@ -81,8 +81,8 @@ final class SinistresTest extends StockInstalle
         self::assertSame(4, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_sinistres_montants'));
 
         $fiche = self::texte($gestion->get($url)->corps());
-        self::assertStringContainsString('Reste à charge '.Montant::afficher(24_550), $fiche, '735,50 − 490,00');
-        self::assertStringContainsString('Indemnisations attendues '.Montant::afficher(10_000), $fiche);
+        self::assertStringContainsString('Reste à charge'.Montant::afficher(24_550), $fiche, '735,50 − 490,00');
+        self::assertStringContainsString('Indemnisations attendues'.Montant::afficher(10_000), $fiche);
         self::assertStringContainsString('DOS-77-XY', $gestion->get($url)->corps());
 
         // Sans `finances` : ni dossier, ni expertise, ni montant, ni historique financier.
@@ -109,7 +109,7 @@ final class SinistresTest extends StockInstalle
         self::assertSame(4, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_sinistres_montants'));
         $gestion->get($url);
         $this->poster($gestion, $url, '/montants/'.$id.'/supprimer');
-        self::assertStringContainsString('Reste à charge '.Montant::afficher(15_000), self::texte($gestion->get($url)->corps()));
+        self::assertStringContainsString('Reste à charge'.Montant::afficher(15_000), self::texte($gestion->get($url)->corps()));
     }
 
     public function testDeclarationEtatsPiecesEtValidation(): void
@@ -139,6 +139,9 @@ final class SinistresTest extends StockInstalle
         $x = $this->ligne('SELECT * FROM maison_patrimoine_sinistres');
         self::assertSame(['declare', self::jour('-3 days').' 22:15:00'], [$x['etat'], $x['survenu_le']]);
         self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_sinistres_pieces'));
+        $page = '/admin/maison-patrimoine';
+        self::assertLessThan(500, $gestion->post($page.'/pieces/'.$pieces[1].'/supprimer', [], true, $page)->statut());
+        self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_pieces WHERE id = ?', [$pieces[1]]), 'une pièce touchée par un sinistre ne se supprime pas');
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM journal WHERE entite_type = 'maison_patrimoine.sinistre' AND type_evenement = 'changement_etat'"));
         self::assertStringContainsString('Déclaré', self::texte($parent->get($url)->corps()));
         self::assertStringContainsString('Tuiles envolées', self::texte($this->connecte('lecteur', '192.0.2.22')->get(self::URL)->corps()).self::texte($this->connecte('lecteur', '192.0.2.23')->get($url)->corps()));
@@ -188,6 +191,7 @@ final class SinistresTest extends StockInstalle
         self::assertSame(303, $gestion->televerserPlusieurs($url.'/photos', ['moment' => 'remise'], 'photos', [Images::jpegAvecGps($dossier, 800, 600)], $url)->statut());
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'maison_patrimoine.sinistre_constat'"));
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'maison_patrimoine.sinistre_remise'"));
+        self::assertStringContainsString('Photo ajoutée', self::texte($gestion->get($url)->corps()), 'photos dans l\'historique');
         $uuid = (string) $this->ligne("SELECT f.uuid FROM photos p JOIN fichiers f ON f.id = p.fichier_id WHERE p.entite_type = 'maison_patrimoine.sinistre_constat'")['uuid'];
 
         $lecteur = $this->connecte('lecteur', '192.0.2.41');

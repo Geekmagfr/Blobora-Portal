@@ -1,0 +1,54 @@
+{# Carte d'un enfant pour un jour. Paramètres : carte, retour, cartable (bool). #}
+<article class="carte">
+    <h2>{{ carte.enfant.prenom }}{% if carte.inscription %} <span class="note">{% include '@sco/_classe.html.twig' with {niveau: carte.inscription.niveau, classe: carte.inscription.classe} only %}</span>{% endif %}{% if carte.lettre %} <span class="pastille">{{ t('sco.semaines.' ~ carte.lettre) }}</span>{% endif %}</h2>
+    {% if carte.hebergement %}<p class="sco-hebergement"><span aria-hidden="true">🌙</span> {{ t('sco.planning.hebergement', {lieu: carte.hebergement}) }}</p>{% endif %}
+    {% if not carte.inscrit %}
+        <p class="note">{{ t('sco.planning.pas_inscrit') }}{% if peut('sco.creer') %} <a href="/vie-scolaire/inscriptions/nouvelle?enfant={{ carte.enfant.id }}">{{ t('sco.a_faire.inscrire') }}</a>{% endif %}</p>
+    {% elseif carte.pas_de_cours %}
+        <p class="sco-heures">{{ t('sco.planning.pas_de_cours') }}</p>
+    {% elseif carte.creneaux is empty %}
+        <p class="note">{{ t('sco.planning.aucun_cours') }}</p>
+    {% else %}
+        <p class="sco-heures">{{ t('sco.planning.heures', {arrivee: carte.arrivee|slice(0, 5), sortie: carte.sortie|slice(0, 5)}) }}</p>
+    {% endif %}
+    {% for s in carte.signalements %}
+        <p class="alerte alerte--alerte">{{ t('sco.signalements.types.' ~ s.type) }}{% if s.debut %} {{ t('sco.planning.plage', {debut: s.debut|slice(0, 5), fin: s.fin|slice(0, 5)}) }}{% endif %}{% if s.arrivee %} · {{ t('sco.signalements.champs.arrivee') }} {{ s.arrivee|slice(0, 5) }}{% endif %}{% if s.sortie %} · {{ t('sco.signalements.champs.sortie') }} {{ s.sortie|slice(0, 5) }}{% endif %}{% if s.commentaire %} — {{ s.commentaire }}{% endif %}
+        {% if peut('sco.modifier') %}<form method="post" action="/vie-scolaire/inscriptions/{{ carte.inscription.code }}/signalements/{{ s.id }}/supprimer" class="en-ligne"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="retour" value="{{ retour }}"><button type="submit" class="bouton bouton--petit bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('sco.actions.supprimer') }}</button></form>{% endif %}</p>
+    {% endfor %}
+    {% for so in carte.sorties %}
+        <p class="alerte alerte--info"><span aria-hidden="true">🚌</span> <a href="/vie-scolaire/sorties/{{ so.code }}">{{ t('sco.sorties.sortie', {titre: so.titre}) }}</a>{% if so.depart %} · {{ t('sco.sorties.horaires', {depart: so.depart|slice(0, 5), retour: so.retour ? so.retour|slice(0, 5) : '?'}) }}{% endif %}{% if so.materiel %}<br>{{ t('sco.sorties.prevoir', {materiel: so.materiel}) }}{% endif %}</p>
+    {% endfor %}
+    {% if carte.creneaux is not empty and not carte.pas_de_cours %}
+        <h3>{{ t(cartable ? 'sco.planning.cartable' : 'sco.planning.cours') }}</h3>
+        <ul class="sco-cours">
+            {% for c in carte.creneaux %}
+                <li{% if c.statut == 'supprime' %} class="sco-supprime"{% endif %}><span class="sco-heure">{{ c.debut|slice(0, 5) }}–{{ c.fin|slice(0, 5) }}</span> {% include '@sco/_matiere.html.twig' with {nom: c.matiere, couleur: c.couleur} only %}{% if c.salle %} <span class="note">{{ c.salle }}</span>{% endif %}{% if c.statut != 'normal' %} <span class="pastille">{{ t('sco.planning.statuts.' ~ c.statut) }}</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% set devoirs = cartable ? carte.devoirs|filter(d => d.fait_le is null) : carte.devoirs %}
+    {% if devoirs is not empty %}
+        <h3>{{ t('sco.planning.devoirs') }}</h3>
+        <ul>
+            {% for d in devoirs %}
+                <li{% if d.fait_le %} class="sco-devoir-fait"{% endif %}>{% if d.matiere %}{% include '@sco/_matiere.html.twig' with {nom: d.matiere, couleur: d.couleur} only %} : {% endif %}{{ d.consigne }}{% if d.fait_le %} <span class="pastille pastille--succes">{{ t('sco.devoirs.fait') }}</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if carte.fournitures is not empty %}
+        <h3>{{ t('sco.planning.fournitures') }}</h3>
+        <ul>
+            {% for f in carte.fournitures %}
+                <li>{{ f.nom }}{% if f.commentaire %} <span class="note">({{ f.commentaire }})</span>{% endif %}
+                {% if peut('sco.modifier') %}<form method="post" action="/vie-scolaire/inscriptions/{{ carte.inscription.code }}/fournitures/{{ f.id }}/supprimer" class="en-ligne"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="retour" value="{{ retour }}"><button type="submit" class="bouton bouton--petit bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('sco.actions.supprimer') }}</button></form>{% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if carte.inscrit and peut('sco.creer') %}
+        <p class="actions">
+            <a class="bouton bouton--secondaire" href="/vie-scolaire/devoirs/nouveau?inscription={{ carte.inscription.code }}"><span aria-hidden="true">＋</span> {{ t('sco.actions_rapides.devoir') }}</a>
+            <a class="bouton bouton--secondaire" href="/vie-scolaire/fournitures/nouvelle?inscription={{ carte.inscription.code }}&amp;jour={{ carte.date|date('Y-m-d') }}"><span aria-hidden="true">🎒</span> {{ t('sco.actions_rapides.fourniture') }}</a>
+            <a class="bouton bouton--secondaire" href="/vie-scolaire/signalements/nouveau?inscription={{ carte.inscription.code }}&amp;jour={{ carte.date|date('Y-m-d') }}"><span aria-hidden="true">⚠</span> {{ t('sco.actions_rapides.signaler') }}</a>
+        </p>
+    {% endif %}
+</article>

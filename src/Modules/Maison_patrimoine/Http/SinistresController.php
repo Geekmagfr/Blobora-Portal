@@ -243,11 +243,11 @@ final class SinistresController extends ControleurMaison
     /** @return list<Evenement> */
     private function historique(int $id, bool $finances): array
     {
-        $evenements = $this->journal->historique(GestionSinistres::TYPE, $id);
-        if ($finances) {
-            $evenements = [...$evenements, ...$this->journal->historique(GestionSinistres::TYPE_FINANCE, $id)];
-            usort($evenements, static fn (Evenement $a, Evenement $b): int => $b->le <=> $a->le);
+        $evenements = [];
+        foreach ([GestionSinistres::TYPE, ...array_values(GestionSinistres::PHOTOS), ...($finances ? [GestionSinistres::TYPE_FINANCE] : [])] as $type) {
+            $evenements = [...$evenements, ...$this->journal->historique($type, $id)];
         }
+        usort($evenements, static fn (Evenement $a, Evenement $b): int => $b->le <=> $a->le);
 
         return $evenements;
     }

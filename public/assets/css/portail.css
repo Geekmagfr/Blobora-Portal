@@ -151,7 +151,7 @@ input[type="file"] { width: 100%; min-height: 44px; padding: .5rem 0; }
 .carte--alerte { border-color: var(--couleur-alerte); background: var(--couleur-alerte-fond); }
 .carte h3 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
 .code-copiable { display: block; padding: .5rem .75rem; background: var(--couleur-surface); border-radius: var(--rayon); font-size: .8125rem; overflow-wrap: anywhere; user-select: all; }
-.tableau-defilant { overflow-x: auto; }
+.tableau-defilant { overflow-x: auto; position: relative; } /* relative : garde dans le défilement les libellés .visuellement-cache (position absolue) */
 .tableau { width: 100%; border-collapse: collapse; font-size: .875rem; }
 .tableau th, .tableau td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--couleur-surface); vertical-align: top; }
 .pastille--succes { background: var(--couleur-succes-fond); color: var(--couleur-succes); }
@@ -793,7 +793,7 @@ details.technique summary { display: flex; align-items: center; min-height: 44px
 .module-details__version { font-size: .875rem; font-weight: 400; color: var(--couleur-attenue); }
 .module-details details { border-bottom: 1px solid var(--couleur-surface); padding: .25rem 0; }
 .module-details summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
-.tableau-defilant { overflow-x: auto; }
+.tableau-defilant { overflow-x: auto; position: relative; } /* relative : garde dans le défilement les libellés .visuellement-cache (position absolue) */
 .tableau--compact th, .tableau--compact td { padding: .3rem .5rem; font-size: .875rem; }
 @media (max-width: 47.99rem) {
     .module { grid-template-columns: auto auto 1fr; }

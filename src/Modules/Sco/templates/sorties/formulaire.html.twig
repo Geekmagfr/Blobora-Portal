@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% set titre = s ? 'sco.sorties.modifier' : 'sco.sorties.ajouter' %}
+{% block titre %}{{ t(titre) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+<p><a href="{{ s ? '/vie-scolaire/sorties/' ~ s.code : '/vie-scolaire/sorties' }}">← {{ s ? s.titre : t('sco.navigation.sorties') }}</a></p>
+<h1>{{ t(titre) }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+{% if not s and inscriptions is empty %}<p class="alerte alerte--info">{{ t('sco.devoirs.aucune_inscription') }}</p>{% endif %}
+<form method="post" action="{{ s ? '/vie-scolaire/sorties/' ~ s.code ~ '/modifier' : '/vie-scolaire/sorties' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if s %}
+        <input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">
+        <p class="note">{{ t('sco.champs.enfant') }} : {{ s.prenom }}</p>
+    {% else %}
+        {% include 'composants/champ.html.twig' with {nom: 'inscription', libelle: 'sco.champs.enfant', type: 'select', options: inscriptions, valeur: valeurs.inscription ?? '', erreur: erreurs.inscription ?? null} only %}
+    {% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'titre', libelle: 'sco.sorties.champs.titre', valeur: valeurs.titre ?? '', erreur: erreurs.titre ?? null, aide: 'sco.sorties.aide_titre', attributs: {maxlength: 100}} only %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'jour', libelle: 'sco.sorties.champs.jour', type: 'date', valeur: valeurs.jour ?? '', erreur: erreurs.jour ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'depart', libelle: 'sco.sorties.champs.depart', type: 'time', requis: false, valeur: valeurs.depart ?? '', erreur: erreurs.depart ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'retour', libelle: 'sco.sorties.champs.retour', type: 'time', requis: false, valeur: valeurs.retour ?? '', erreur: erreurs.retour ?? null} only %}
+    </div>
+    {% include 'composants/champ.html.twig' with {nom: 'lieu', libelle: 'sco.sorties.champs.lieu', requis: false, valeur: valeurs.lieu ?? '', erreur: erreurs.lieu ?? null, aide: 'sco.sorties.aide_lieu', attributs: {maxlength: 200}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'materiel', libelle: 'sco.sorties.champs.materiel', requis: false, valeur: valeurs.materiel ?? '', erreur: erreurs.materiel ?? null, aide: 'sco.sorties.aide_materiel', attributs: {maxlength: 300}} only %}
+    <div class="champs-groupe">
+        {% include 'composants/champ.html.twig' with {nom: 'reponse_avant', libelle: 'sco.sorties.champs.reponse_avant', type: 'date', requis: false, valeur: valeurs.reponse_avant ?? '', erreur: erreurs.reponse_avant ?? null} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'cout', libelle: 'sco.sorties.champs.cout', requis: false, valeur: valeurs.cout ?? '', erreur: erreurs.cout ?? null, aide: 'sco.sorties.aide_cout', attributs: {inputmode: 'decimal', maxlength: 10}} only %}
+    </div>
+    <details class="sco-replie"{% if (valeurs.lien ?? '') != '' or (valeurs.commentaire ?? '') != '' %} open{% endif %}>
+        <summary>{{ t('sco.inscriptions.options') }}</summary>
+        {% include 'composants/champ.html.twig' with {nom: 'lien', libelle: 'sco.sorties.champs.lien', type: 'url', requis: false, valeur: valeurs.lien ?? '', erreur: erreurs.lien ?? null, aide: 'sco.liens.aide_adresse', attributs: {maxlength: 500}} only %}
+        {% include 'composants/champ.html.twig' with {nom: 'commentaire', libelle: 'sco.champs.commentaire', type: 'textarea', requis: false, valeur: valeurs.commentaire ?? '', erreur: erreurs.commentaire ?? null, attributs: {maxlength: 500}} only %}
+    </details>
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

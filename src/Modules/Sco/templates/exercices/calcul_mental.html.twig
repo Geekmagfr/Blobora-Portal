@@ -1,0 +1,155 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.exercices.calcul_mental') }} — {{ t('sco.navigation.exercices') }} — {{ parent() }}{% endblock %}
+{% block scripts %}
+<script src="{{ ressource('/assets/js/sco/calcul-mental-moteur.js') }}" defer></script>
+<script src="{{ ressource('/assets/js/sco/calcul-mental.js') }}" defer></script>
+{% endblock %}
+
+{% macro options(nom, choix, defaut) %}
+    <div class="exo-options">
+        {% for valeur, libelle in choix %}
+            <label class="exo-option"><input type="radio" name="{{ nom }}" value="{{ valeur }}"{% if valeur == defaut %} checked{% endif %}><span>{{ libelle }}</span></label>
+        {% endfor %}
+    </div>
+{% endmacro %}
+
+{% block contenu %}
+{% import _self as champs %}
+{% include '@sco/_styles.html.twig' %}
+<link rel="stylesheet" href="{{ ressource('/assets/css/sco/exercices.css') }}">
+<p><a href="/vie-scolaire/exercices">← {{ t('sco.navigation.exercices') }}</a> · {{ t('sco.exercices.mathematiques') }}</p>
+<h1>{{ t('sco.exercices.calcul_mental') }}</h1>
+{% set libelles = {} %}
+{% for cle in competences %}{% set libelles = libelles|merge({(cle): t('sco.exercices.competences.' ~ cle)}) %}{% endfor %}
+{% set textes = {
+    avancee: t('sco.exercices.jeu.avancee'), bonnes: t('sco.exercices.jeu.bonnes'), secondes: t('sco.exercices.jeu.secondes'),
+    juste: t('sco.exercices.jeu.juste'), erreur: t('sco.exercices.jeu.erreur'), temps_ecoule: t('sco.exercices.jeu.temps_ecoule'),
+    saisie_invalide: t('sco.exercices.jeu.saisie_invalide'), score: t('sco.exercices.fin.score'), score_un: t('sco.exercices.fin.score_un'),
+    message_parfait: t('sco.exercices.fin.message_parfait'), message_reussite: t('sco.exercices.fin.message_reussite'),
+    message_ecrit: t('sco.exercices.fin.message_ecrit'), message_try_again: t('sco.exercices.fin.message_try_again'),
+    image_reussite: t('sco.exercices.fin.image_reussite'), image_ecrit: t('sco.exercices.fin.image_ecrit'), image_try_again: t('sco.exercices.fin.image_try_again'),
+    double: t('sco.exercices.jeu.double'), moitie: t('sco.exercices.jeu.moitie'), competences: libelles,
+    votre_reponse: t('sco.exercices.fin.votre_reponse'), sans_reponse: t('sco.exercices.fin.sans_reponse')
+} %}
+<div class="exo" data-calcul-mental data-textes="{{ textes|json_encode }}">
+    <noscript><p class="alerte alerte--info">{{ t('sco.exercices.sans_script') }}</p></noscript>
+
+    <form class="exo-carte" data-cm="reglages" hidden>
+        <h2 tabindex="-1" data-cm-titre>{{ t('sco.exercices.reglages.titre') }}</h2>
+        <fieldset class="exo-reglage">
+            <legend>{{ t('sco.exercices.operations.titre') }}</legend>
+            <div class="exo-operations">
+                {% for cle, signe in {addition: '+', soustraction: '−', multiplication: '×', division: '÷'} %}
+                    <label class="exo-operation"><input type="checkbox" name="operations" value="{{ cle }}"{% if loop.first %} checked{% endif %}>
+                        <span><span class="exo-operation__signe" aria-hidden="true">{{ signe }}</span> {{ t('sco.exercices.operations.' ~ cle) }}</span></label>
+                {% endfor %}
+            </div>
+            <p class="champ__erreur" role="alert" data-cm="erreur-operations" hidden>{{ t('sco.exercices.reglages.erreur_operations') }}</p>
+        </fieldset>
+        <fieldset class="exo-reglage">
+            <legend>{{ t('sco.exercices.reglages.mode') }}</legend>
+            {{ champs.options('mode', {classe: t('sco.exercices.reglages.mode_classe'), tables: t('sco.exercices.reglages.mode_tables')}, 'classe') }}
+        </fieldset>
+        <fieldset class="exo-reglage" data-cm="bloc-niveau">
+            <legend>{{ t('sco.exercices.reglages.niveau') }}</legend>
+            <div class="exo-cycles">
+                {% for cycle, classes in niveaux %}
+                    <div role="group" aria-labelledby="exo-cycle-{{ cycle }}">
+                        <p class="exo-cycle" id="exo-cycle-{{ cycle }}">{{ t('sco.exercices.cycles.' ~ cycle) }}</p>
+                        <div class="exo-options">
+                            {% for n in classes %}<label class="exo-option"><input type="radio" name="niveau" value="{{ n }}"{% if n == 'cp' %} checked{% endif %}><span>{{ t('sco.exercices.niveaux.' ~ n) }}</span></label>{% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <details class="exo-programme" data-cm="bloc-programme">
+                <summary>{{ t('sco.exercices.reglages.programme') }}</summary>
+                <ul data-cm="programme"></ul>
+                <p class="champ__aide">{{ t('sco.exercices.reglages.programme_source') }}</p>
+            </details>
+        </fieldset>
+        <fieldset class="exo-reglage" aria-describedby="exo-aide-tables" data-cm="bloc-tables">
+            <legend>{{ t('sco.exercices.reglages.tables') }}</legend>
+            <div class="exo-options exo-options--tables">
+                {% for n in tables %}
+                    <label class="exo-option"><input type="checkbox" name="tables" value="{{ n }}"><span><span class="visuellement-cache">{{ t('sco.exercices.reglages.table_de') }}</span>{{ n }}</span></label>
+                {% endfor %}
+            </div>
+            <p class="champ__aide" id="exo-aide-tables">{{ t('sco.exercices.reglages.aide_tables') }}</p>
+            <p class="champ__erreur" role="alert" data-cm="erreur-tables" hidden>{{ t('sco.exercices.reglages.erreur_tables') }}</p>
+            <p><button type="button" class="bouton bouton--secondaire bouton--petit" data-cm="toutes"><span aria-hidden="true">☑</span> {{ t('sco.exercices.reglages.toutes') }}</button></p>
+        </fieldset>
+        <fieldset class="exo-reglage" data-cm="bloc-ordre">
+            <legend>{{ t('sco.exercices.reglages.ordre') }}</legend>
+            {{ champs.options('ordre', {ordre: t('sco.exercices.reglages.dans_l_ordre'), aleatoire: t('sco.exercices.reglages.aleatoire')}, 'ordre') }}
+        </fieldset>
+        <fieldset class="exo-reglage" data-cm="bloc-nombre">
+            <legend>{{ t('sco.exercices.reglages.nombre') }}</legend>
+            <div class="exo-options">
+                {% for n in nombres %}<label class="exo-option"><input type="radio" name="nombre" value="{{ n }}"{% if loop.first %} checked{% endif %}><span>{{ n }}</span></label>{% endfor %}
+            </div>
+        </fieldset>
+        <fieldset class="exo-reglage">
+            <legend>{{ t('sco.exercices.reglages.reponse') }}</legend>
+            {{ champs.options('reponse', {saisie: t('sco.exercices.reglages.saisie'), qcm: t('sco.exercices.reglages.qcm')}, 'saisie') }}
+        </fieldset>
+        <fieldset class="exo-reglage">
+            <legend>{{ t('sco.exercices.reglages.chrono') }}</legend>
+            {{ champs.options('chrono', {non: t('sco.exercices.reglages.sans_chrono'), oui: t('sco.exercices.reglages.avec_chrono')}, 'non') }}
+        </fieldset>
+        <fieldset class="exo-reglage" data-cm="bloc-secondes">
+            <legend>{{ t('sco.exercices.reglages.secondes') }}</legend>
+            <div class="exo-options">
+                {% for n in secondes %}<label class="exo-option"><input type="radio" name="secondes" value="{{ n }}"{% if n == 10 %} checked{% endif %}><span>{{ t('sco.exercices.jeu.secondes', {nombre: n}) }}</span></label>{% endfor %}
+            </div>
+        </fieldset>
+        <button type="submit" class="bouton bouton--lancer"><span aria-hidden="true">🚀</span> {{ t('sco.exercices.reglages.lancer') }}</button>
+    </form>
+
+    <section data-cm="jeu" hidden>
+        <div class="exo-carte exo-jeu" data-cm="carte">
+            <div class="exo-entete">
+                <h2 tabindex="-1" data-cm-titre data-cm="avancee"></h2>
+                <span data-cm="bonnes"></span>
+            </div>
+            <div class="exo-rail" aria-hidden="true"><div class="exo-rail__plein exo-rail__plein--progression" data-cm="progression"></div></div>
+            <div data-cm="temps">
+                <div class="exo-rail exo-rail--temps" aria-hidden="true"><div class="exo-rail__plein exo-rail__plein--temps" data-cm="barre-temps"></div></div>
+                <p class="exo-secondes" data-cm="secondes-restantes"></p>
+            </div>
+            <p class="exo-operation-posee" id="exo-operation" tabindex="-1" data-cm="operation" aria-live="polite"></p>
+            <form class="exo-saisie" data-cm="saisie" autocomplete="off" novalidate>
+                <label class="visuellement-cache" for="exo-reponse">{{ t('sco.exercices.jeu.votre_reponse') }}</label>
+                <input id="exo-reponse" type="text" inputmode="numeric" maxlength="12" aria-describedby="exo-operation" data-cm="champ">
+                <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('sco.exercices.jeu.valider') }}</button>
+            </form>
+            <div class="exo-choix" role="group" aria-label="{{ t('sco.exercices.jeu.choix') }}" data-cm="choix">
+                {% for i in 1..4 %}<button type="button" data-cm-choix><span data-cm-valeur></span></button>{% endfor %}
+            </div>
+            <p class="exo-retour" role="status" data-cm="retour"></p>
+            <p><button type="button" class="bouton bouton--secondaire" data-cm="continuer" hidden>{{ t('sco.exercices.jeu.continuer') }} <span aria-hidden="true">→</span></button></p>
+        </div>
+        <p><button type="button" class="bouton bouton--secondaire" data-cm="arreter"><span aria-hidden="true">✕</span> {{ t('sco.exercices.jeu.arreter') }}</button></p>
+    </section>
+
+    <section class="exo-carte exo-fin" data-cm="fin" hidden>
+        <h2 tabindex="-1" data-cm-titre>{{ t('sco.exercices.fin.titre') }}</h2>
+        <div class="exo-fin__image">
+            <img alt="" width="640" height="360" data-cm="blobby"
+                {%- for niveau in ['reussite', 'ecrit', 'try_again'] %} data-{{ niveau }}="{{ ressource('/assets/img/sco/blobby_' ~ niveau ~ '.webp') }}" data-{{ niveau }}-fixe="{{ ressource('/assets/img/sco/blobby_' ~ niveau ~ '_fixe.webp') }}"{% endfor %}>
+        </div>
+        <p class="exo-fin__score"><strong data-cm="score"></strong> <span data-cm="score-texte"></span></p>
+        <p class="exo-fin__message" data-cm="message"></p>
+        <div class="exo-actions">
+            <button type="button" class="bouton" data-cm="rejouer"><span aria-hidden="true">↻</span> {{ t('sco.exercices.fin.rejouer') }}</button>
+            <button type="button" class="bouton" data-cm="revoir"><span aria-hidden="true">🔎</span> {{ t('sco.exercices.fin.revoir') }}</button>
+            <button type="button" class="bouton bouton--secondaire" data-cm="changer"><span aria-hidden="true">⚙</span> {{ t('sco.exercices.fin.changer') }}</button>
+        </div>
+        <div data-cm="bloc-erreurs">
+            <h3>{{ t('sco.exercices.fin.erreurs') }}</h3>
+            <ul class="exo-erreurs" data-cm="erreurs"></ul>
+        </div>
+    </section>
+</div>
+{% endblock %}

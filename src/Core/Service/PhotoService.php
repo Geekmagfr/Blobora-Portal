@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blobora\Core\Service;
 
+use Blobora\Core\Domain\Fichier\Fichier;
 use Blobora\Core\Domain\Fichier\Photo;
 use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
@@ -67,6 +68,23 @@ final class PhotoService
         }
 
         return $principales;
+    }
+
+    /**
+     * Le fichier est-il la photo d'une entité de l'un de ces types ?
+     *
+     * @param list<string> $entiteTypes
+     */
+    public function estPhotoDe(Fichier $fichier, array $entiteTypes): bool
+    {
+        if ([] === $entiteTypes) {
+            return false;
+        }
+        $marques = implode(', ', array_fill(0, \count($entiteTypes), '?'));
+        $requete = $this->connexion->pdo()->prepare("SELECT 1 FROM photos WHERE fichier_id = ? AND entite_type IN ({$marques}) LIMIT 1");
+        $requete->execute([$fichier->id, ...$entiteTypes]);
+
+        return false !== $requete->fetchColumn();
     }
 
     public function photo(int $id): ?Photo

@@ -1,6 +1,6 @@
 # Roadmap — Module Maison & Patrimoine (`MAI`)
 
-**Progression :** 7/12 · **Statut :** version 1.5.0 (MAI-05) · **Version :** 1.5.0  
+**Progression :** 8/13 · **Statut :** version 1.7.0 (MAI-05) · **Version :** 1.7.0  
 **Code :** `src/Modules/Maison_patrimoine/` · **Branches :** `mai-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-48** ([`docs/idees/ID-48-maison-patrimoine.md`](../../docs/idees/ID-48-maison-patrimoine.md)), convertie le 17/12/2026.
 
@@ -37,10 +37,11 @@ Découpage détaillé : `SPECIFICATION.md §17`. MAI-03 n'est pas traitée pour 
 
 Critères : `ACCEPTANCE_TESTS.md`.
 
+- ☑ **MAI-13** Cahier des charges d'un chantier et plan d'abri à vélos paramétrable, imprimés en PDF — *Dépend de : MAI-02 ☑* — demandée par Eric le 21/12/2026, module 1.6.0, migration `maison_patrimoine/0007`
 - ☑ **MAI-01** Spécification du module Maison & Patrimoine — `SPECIFICATION.md`, validée par Eric le 17/12/2026 (PR #204) ; crée CORE-67 et l'ADR 0060
 - ☑ **MAI-02** Version 1.0.0 : pièces, chantiers, jalons, coûts, photos et comparateur Avant / Après — *Dépend de : MAI-01 ☑* — 17/12/2026, module 1.0.0, noyau 1.41.0
 - ☑ **MAI-04** Équipements, garanties, interventions et entretien préventif — *Dépend de : MAI-02 ☑* — 17/12/2026, module 1.1.0, noyau 1.42.0
 - ☑ **MAI-06** Frais fixes, tarifs et taxes de l'énergie — *Dépend de : MAI-02 ☑* — 17/12/2026, module 1.2.0, noyau 1.43.0
 - ☑ **MAI-07** Crédit immobilier : échéancier CSV et indicateurs — *Dépend de : MAI-02 ☑* — 18/12/2026, module 1.3.0, noyau 1.44.0
 - ☑ **MAI-09** Compteurs, relevés et tableau de bord quotidien — *Dépend de : MAI-02 ☑* — 18/12/2026, module 1.4.0, noyau 1.45.0
-- ☑ **MAI-05** Sinistres et journal de la maison — *Dépend de : MAI-02 ☑* — 18/12/2026, module 1.5.0, noyau 1.46.0
+- ☑ **MAI-05** Sinistres et journal de la maison — *Dépend de : MAI-02 ☑* — fusionnée le 21/12/2026, module 1.7.0, migration `maison_patrimoine/0006`
