@@ -24,7 +24,7 @@
     </form>
 {% endif %}
 <nav class="onglets" aria-label="{{ t('maison_patrimoine.chantiers.sections') }}">
-    {% for s in ['jalons', 'photos', 'comparaisons']|merge(couts ? ['couts'] : [])|merge(['equipements', 'interventions', 'historique']) %}<a href="#{{ s }}">{{ t('maison_patrimoine.' ~ s ~ '.titre') }}</a>{% endfor %}
+    {% for s in ['jalons', 'cahier', 'photos', 'comparaisons']|merge(couts ? ['couts'] : [])|merge(['equipements', 'interventions', 'historique']) %}<a href="#{{ s }}">{{ t('maison_patrimoine.' ~ s ~ '.titre') }}</a>{% endfor %}
 </nav>
 
 <section class="carte" aria-labelledby="titre-resume">
@@ -77,6 +77,13 @@
             </form>
         </details>
     {% endif %}
+</section>
+
+<section id="cahier" aria-labelledby="titre-cahier">
+    <div class="titre-actions"><h2 id="titre-cahier">{{ t('maison_patrimoine.cahier.titre') }}</h2>
+        {% if cahier %}<a class="bouton bouton--secondaire" href="{{ url }}/cahier"><span aria-hidden="true">▤</span> {{ t('maison_patrimoine.cahier.actions.voir') }}</a>{% elseif modifier %}<a class="bouton bouton--secondaire" href="{{ url }}/cahier"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.cahier.actions.ouvrir') }}</a>{% endif %}</div>
+    {% if cahier %}<p>{{ t('maison_patrimoine.cahier.resume', {nombre: cahier.remplies}) }}{% if cahier.plan %} {{ t('maison_patrimoine.cahier.resume_plan') }}{% endif %}</p>
+    {% else %}<p class="note">{{ t('maison_patrimoine.cahier.vide') }}</p>{% endif %}
 </section>
 
 <section id="photos" aria-labelledby="titre-photos">

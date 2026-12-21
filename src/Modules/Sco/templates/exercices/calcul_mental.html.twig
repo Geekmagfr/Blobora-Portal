@@ -101,7 +101,8 @@
         <fieldset class="exo-reglage" data-cm="bloc-secondes">
             <legend>{{ t('sco.exercices.reglages.secondes') }}</legend>
             <div class="exo-options">
-                {% for n in secondes %}<label class="exo-option"><input type="radio" name="secondes" value="{{ n }}"{% if n == 10 %} checked{% endif %}><span>{{ t('sco.exercices.jeu.secondes', {nombre: n}) }}</span></label>{% endfor %}
+                {# Temps proposé pour la classe cochée au départ, le CP ; ensuite, le script suit la classe choisie. #}
+                {% for n in secondes %}<label class="exo-option"><input type="radio" name="secondes" value="{{ n }}"{% if n == 20 %} checked{% endif %}><span>{{ t('sco.exercices.jeu.secondes', {nombre: n}) }}</span></label>{% endfor %}
             </div>
         </fieldset>
         <button type="submit" class="bouton bouton--lancer"><span aria-hidden="true">🚀</span> {{ t('sco.exercices.reglages.lancer') }}</button>

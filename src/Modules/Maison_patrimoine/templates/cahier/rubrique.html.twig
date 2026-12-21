@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = r ? 'maison_patrimoine.cahier.rubriques.modifier' : 'maison_patrimoine.cahier.rubriques.ajouter' %}
+{% block titre %}{{ t(titre_page) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% set url = '/maison-patrimoine/chantiers/' ~ c.code ~ '/cahier' %}
+<p><a href="{{ url }}">← {{ t('maison_patrimoine.cahier.titre') }}</a></p>
+<h1>{{ t(titre_page) }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+<form method="post" action="{{ url }}/rubriques{{ r ? '/' ~ r.id : '' }}" class="carte">
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if r %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'titre', libelle: 'maison_patrimoine.cahier.rubriques.champs.titre', valeur: valeurs.titre ?? '', erreur: erreurs.titre ?? null, attributs: {maxlength: 150}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'contenu', libelle: 'maison_patrimoine.cahier.rubriques.champs.contenu', aide: 'maison_patrimoine.cahier.rubriques.aide_contenu', type: 'textarea', lignes: 16, requis: false, valeur: valeurs.contenu ?? '', erreur: erreurs.contenu ?? null, attributs: {maxlength: contenu_max}} only %}
+    {% if photos is not empty %}
+        <div class="champ{{ erreurs.photo_id is defined ? ' champ--erreur' : '' }}">
+            <label for="champ-photo">{{ t('maison_patrimoine.cahier.rubriques.champs.photo') }}</label>
+            <select id="champ-photo" name="photo_id"{% if erreurs.photo_id is defined %} aria-invalid="true" aria-describedby="champ-photo-erreur"{% endif %}><option value="">{{ t('maison_patrimoine.cahier.rubriques.sans_photo') }}</option>{% for p in photos %}<option value="{{ p.id }}"{% if (valeurs.photo_id ?? '') == p.id ~ '' %} selected{% endif %}>{{ p.prise_le|date('d/m/Y') }} · {{ t('maison_patrimoine.moments.' ~ p.moment) }}{% if p.legende %} · {{ p.legende }}{% endif %}</option>{% endfor %}</select>
+            {% if erreurs.photo_id is defined %}<p class="champ__erreur" id="champ-photo-erreur">{{ t(erreurs.photo_id) }}</p>{% endif %}
+        </div>
+    {% else %}<p class="note">{{ t('maison_patrimoine.cahier.rubriques.photo_aucune') }}</p>{% endif %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% if r %}<form method="post" action="{{ url }}/rubriques/{{ r.id }}/supprimer" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.cahier.rubriques.supprimer') }}</button></form>{% endif %}
+{% endblock %}
