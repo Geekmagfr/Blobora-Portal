@@ -826,6 +826,40 @@ final class VieScolaireTest extends StockInstalle
         self::assertStringContainsString('module Famille', self::texte($nav->get('/vie-scolaire/aujourdhui')->corps()));
     }
 
+    /** Exercices (SCO-10) : ouverts au compte de l'enfant, sans module Famille, et sans aucune écriture. */
+    public function testExercicesDeCalculMental(): void
+    {
+        $page = '/vie-scolaire/exercices/mathematiques/calcul-mental';
+        self::assertSame('/connexion', parse_url((string) $this->navigateur(ip: '192.0.2.177')->get($page)->entete('Location'), \PHP_URL_PATH));
+
+        $enfant = $this->connecte('lina', '192.0.2.178');
+        $sommaire = $enfant->get('/vie-scolaire/exercices');
+        self::assertSame(200, $sommaire->statut());
+        self::assertStringContainsString('href="'.$page.'"', $sommaire->corps());
+        self::assertStringContainsString('Mathématiques', $sommaire->corps());
+
+        $jeu = $enfant->get($page);
+        self::assertSame(200, $jeu->statut());
+        self::assertSame(10, substr_count($jeu->corps(), 'name="tables"'));
+        self::assertSame(3, substr_count($jeu->corps(), 'Bientôt'), 'addition, soustraction et division annoncées');
+        self::assertSame(4, substr_count($jeu->corps(), 'data-cm-choix'));
+        self::assertSame(1, preg_match('/data-textes="([^"]+)"/', $jeu->corps(), $m));
+        $textes = json_decode(html_entity_decode($m[1], \ENT_QUOTES | \ENT_HTML5), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame('Opération {numero} sur {total}', $textes['avancee']);
+        self::assertSame([], array_filter($textes, static fn (string $t): bool => str_starts_with($t, 'sco.')), 'textes tous traduits');
+        foreach (['reussite', 'ecrit', 'try_again'] as $palier) {
+            foreach (['', '_fixe'] as $variante) {
+                $image = '/assets/img/sco/blobby_'.$palier.$variante.'.webp';
+                self::assertStringContainsString($image.'?v=', $jeu->corps());
+                self::assertFileExists(\dirname(__DIR__, 3).'/public'.$image);
+            }
+        }
+
+        $sansFamille = $this->navigateur([new ModuleSco()], '192.0.2.179');
+        $sansFamille->connecter('maman', self::MOT_DE_PASSE);
+        self::assertSame(200, $sansFamille->get($page)->statut());
+    }
+
     public function testCorbeilleEtRestauration(): void
     {
         $maman = $this->connecte('maman', '192.0.2.175');

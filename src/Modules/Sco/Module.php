@@ -15,6 +15,7 @@ use Blobora\Modules\Sco\Demo\JeuDemoSco;
 use Blobora\Modules\Sco\Domain\CodePublic;
 use Blobora\Modules\Sco\Http\AccesController;
 use Blobora\Modules\Sco\Http\DevoirsController;
+use Blobora\Modules\Sco\Http\ExercicesController;
 use Blobora\Modules\Sco\Http\InscriptionsController;
 use Blobora\Modules\Sco\Http\JourneeController;
 use Blobora\Modules\Sco\Http\LiensController;
@@ -67,6 +68,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'sco.navigation.demain', 'route' => 'sco.demain', 'permission' => $voir, 'ordre' => 41],
             ['libelle' => 'sco.navigation.semaine', 'route' => 'sco.semaine', 'permission' => $voir, 'ordre' => 42],
             ['libelle' => 'sco.navigation.devoirs', 'route' => 'sco.devoirs', 'permission' => $voir, 'ordre' => 43],
+            ['libelle' => 'sco.navigation.exercices', 'route' => 'sco.exercices', 'permission' => $voir, 'ordre' => 43],
             ['libelle' => 'sco.navigation.inscriptions', 'route' => 'sco.inscriptions', 'permission' => $voir, 'ordre' => 44],
             ['libelle' => 'sco.navigation.sorties', 'route' => 'sco.sorties', 'permission' => $voir, 'ordre' => 44],
             ['libelle' => 'sco.navigation.photos', 'route' => 'sco.photos_classe', 'permission' => $voir, 'ordre' => 44],
@@ -174,6 +176,9 @@ final class Module extends ModuleAbstrait
         // Seule écriture ouverte au Lecteur : le contrôleur réserve « Fait » à `sco.modifier` et au compte personnel de l'enfant.
         $routes->post('/vie-scolaire/devoirs/{id:\d+}/fait', [DevoirsController::class, 'cocher'], ['nom' => 'sco.devoirs.fait'] + $voir);
         $routes->post('/vie-scolaire/devoirs/{id:\d+}/supprimer', [DevoirsController::class, 'supprimer'], ['nom' => 'sco.devoirs.supprimer'] + $modifier);
+
+        $routes->get('/vie-scolaire/exercices', [ExercicesController::class, 'sommaire'], ['nom' => 'sco.exercices'] + $voir);
+        $routes->get('/vie-scolaire/exercices/mathematiques/calcul-mental', [ExercicesController::class, 'calculMental'], ['nom' => 'sco.exercices.calcul_mental'] + $voir);
 
         $routes->get('/vie-scolaire/fournitures/nouvelle', [JourneeController::class, 'nouvelleFourniture'], ['nom' => 'sco.fournitures.nouvelle'] + $creer);
         $routes->post('/vie-scolaire/fournitures', [JourneeController::class, 'creerFourniture'], ['nom' => 'sco.fournitures.creer'] + $creer);

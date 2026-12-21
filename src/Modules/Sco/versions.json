@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.6.0",
+        "date": "2026-12-21",
+        "notes": "Exercices de calcul mental : tables de multiplication (une ou plusieurs), réponse écrite ou choix parmi 4, chronomètre facultatif, score avec Blobby et opérations à revoir. Rien n'est enregistré."
+    },
+    {
         "version": "1.5.0",
         "date": "2026-12-21",
         "notes": "Photos de classe : une photo pour un ou plusieurs enfants, repères sur les visages (enfants, enseignants, camarades, adultes de l'école), trois affichages, filtres, « À faire » et réglage « Prénom et initiale du nom »."
