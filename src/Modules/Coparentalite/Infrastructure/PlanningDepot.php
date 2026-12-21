@@ -35,7 +35,11 @@ final class PlanningDepot
         return $ligne;
     }
 
-    /** Enregistre ou remplace le planning si sa version n'a pas changé. */
+    /**
+     * Enregistre ou remplace le planning si sa version n'a pas changé.
+     *
+     * @param array<string, mixed> $valeurs
+     */
     public function enregistrer(int $enfantId, array $valeurs, int $versionAttendue, ?int $auteurId, bool $demo): bool
     {
         $pdo = $this->connexion->pdo();

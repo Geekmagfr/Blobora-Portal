@@ -169,7 +169,11 @@ final class PlanningController extends ControleurAbstrait
         return $parents;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed>|null $planning
+     *
+     * @return array<string, mixed>
+     */
     private function valeursFormulaire(?array $planning, \Blobora\Core\Domain\Enfant\Enfant $enfant, Utilisateur $compte): array
     {
         if (null !== $planning) {
@@ -197,11 +201,12 @@ final class PlanningController extends ControleurAbstrait
         $parentB = null === $b ? null : $this->utilisateurs->parId($b);
 
         return ['version' => '0', 'parent_a_compte_id' => (string) $a, 'parent_b_compte_id' => null === $b ? '' : (string) $b,
-            'parent_a_libelle' => $parentA?->nomAffiche ?? $compte->nomAffiche, 'parent_b_libelle' => $parentB?->nomAffiche ?? 'Autre parent',
+            'parent_a_libelle' => $parentA->nomAffiche ?? $compte->nomAffiche, 'parent_b_libelle' => $parentB->nomAffiche ?? 'Autre parent',
             'date_debut' => date('Y-m-d'), 'heure_passage' => '16:45', 'lieu_passage' => 'Sortie de l’école', 'zone_scolaire' => 'A',
             'departement' => '', 'rythme' => 'semaine_semaine', 'parent_debut' => 'a', 'vacances_mode' => 'aucun', 'vacances_parent_debut' => 'a', 'vacances_dates' => '', 'partage_compte_enfant' => '0'];
     }
 
+    /** @param list<array{jours: int}> $segments */
     private function nomRythme(array $segments): string
     {
         $durees = array_map(static fn (array $s): int => (int) $s['jours'], $segments);
@@ -228,7 +233,11 @@ final class PlanningController extends ControleurAbstrait
         return $periodes;
     }
 
-    /** @param array<string, \Blobora\Modules\Coparentalite\Domain\JourCalcule> $jours */
+    /**
+     * @param array<string, \Blobora\Modules\Coparentalite\Domain\JourCalcule> $jours
+     *
+     * @return array{a: float, b: float, weekend_a: float, weekend_b: float, dates: list<array{date: string, libelle: string, weekend: bool, a: float, b: float}>}
+     */
     private function rapportFeries(int $annee, string $departement, array $jours): array
     {
         $resultat = ['a' => 0.0, 'b' => 0.0, 'weekend_a' => 0.0, 'weekend_b' => 0.0, 'dates' => []];
