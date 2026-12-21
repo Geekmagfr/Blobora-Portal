@@ -202,6 +202,7 @@ final class PlanningController extends ControleurAbstrait
             } catch (\OutOfBoundsException) {
             }
         }
+
         return $periodes;
     }
 
