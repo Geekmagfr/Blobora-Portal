@@ -54,4 +54,10 @@
 .comparateur--glissiere.comparateur--vertical .comparateur__cadre { cursor: ns-resize; touch-action: none; }
 .comparateur__trait { position: absolute; z-index: 2; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); pointer-events: none; }
 .comparateur--vertical .comparateur__trait { left: 0; right: 0; width: auto; height: 4px; margin: -2px 0 0; bottom: auto; }
+.mp-maquette__scene { display: grid; gap: .75rem; }
+.mp-maquette__canevas { display: block; width: 100%; height: min(70vh, 34rem); border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); touch-action: none; background: var(--couleur-surface); }
+.mp-maquette__canevas:focus-visible { outline: 3px solid var(--couleur-primaire); outline-offset: 2px; }
+.mp-maquette__outils { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: flex-start; }
+.mp-maquette__calques { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; border: 1px solid var(--couleur-bordure); border-radius: var(--rayon); padding: .5rem .75rem; }
+.mp-maquette__calques label { display: inline-flex; gap: .35rem; align-items: center; }
 </style>
