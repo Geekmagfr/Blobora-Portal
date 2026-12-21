@@ -83,6 +83,14 @@ final class ReglagesController extends ControleurAbstrait
             : $this->rediriger($requete, '/admin/vie-scolaire', 'sco.reglages.messages.enregistre');
     }
 
+    /** Format des noms des camarades et des adultes saisis en texte (SPECIFICATION §8). */
+    public function enregistrerCamarades(Request $requete): Response
+    {
+        $this->reglages->enregistrerCamarades($requete->toutPost(), $this->utilisateur($requete));
+
+        return $this->rediriger($requete, '/admin/vie-scolaire', 'sco.reglages.messages.enregistre');
+    }
+
     /**
      * @param array<string, string> $erreurs
      * @param array<string, mixed> $valeurs
@@ -91,7 +99,7 @@ final class ReglagesController extends ControleurAbstrait
     private function afficher(Request $requete, array $erreurs, array $valeurs, array $erreursRappel, int $statut): Response
     {
         return $this->vues->reponse('@sco/admin/page.html.twig', ['annees' => $this->annees->toutes(), 'erreurs' => $erreurs, 'valeurs' => $valeurs,
-            'erreurs_rappel' => $erreursRappel, 'heure_rappel' => $this->reglages->heureRappel(), 'courriels_actifs' => $this->courriels->actif()], $requete, $statut);
+            'erreurs_rappel' => $erreursRappel, 'heure_rappel' => $this->reglages->heureRappel(), 'initiale_camarades' => $this->reglages->initialeCamarades(), 'courriels_actifs' => $this->courriels->actif()], $requete, $statut);
     }
 
     /** @return array<string, mixed> */

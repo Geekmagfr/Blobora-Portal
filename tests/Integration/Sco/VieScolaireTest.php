@@ -647,6 +647,124 @@ final class VieScolaireTest extends StockInstalle
         self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM fichiers WHERE uuid = ?', [$uuid]));
     }
 
+    public function testPhotoDeClasseIdentifieeEtServieSelonLaVisibilite(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.201', '/vie-scolaire/photos-classe/nouvelle');
+        $code = $this->inscrire($maman, $this->lina);
+        $sources = $this->racine->chemin.'/sources';
+        mkdir($sources);
+        $page = '/vie-scolaire/photos-classe/nouvelle';
+        self::assertSame(422, $maman->televerser('/vie-scolaire/photos-classe', ['titre' => 'Sans enfant'], ['image' => Images::png($sources, 400, 300, 'vide.png')], $page)->statut());
+        $reponse = $maman->televerser('/vie-scolaire/photos-classe', ['titre' => 'Photo officielle', 'jour' => '', 'inscriptions' => [$code]], ['image' => Images::png($sources, 400, 300, 'classe.png')], $page);
+        self::assertSame(303, $reponse->statut(), self::texte($reponse->corps()));
+        $photo = substr((string) $reponse->entete('Location'), \strlen('/vie-scolaire/photos-classe/'), 10);
+        $reperes = '/vie-scolaire/photos-classe/'.$photo.'/reperes';
+        self::assertSame(200, $maman->get($reperes)->statut());
+
+        // Repères : l'enfant, un camarade, une ATSEM, un visage pas encore nommé.
+        foreach ([['x' => '50', 'y' => '40', 'type' => 'enfant', 'enfant_id' => (string) $this->lina], ['x' => '25,5', 'y' => '40', 'type' => 'camarade', 'prenom' => 'Jules', 'nom' => 'Martin'],
+            ['x' => '75', 'y' => '30', 'type' => 'adulte', 'prenom' => 'Sophie', 'nom' => 'Durand', 'role' => 'atsem'], ['x' => '60', 'y' => '70', 'type' => '']] as $repere) {
+            self::assertSame(303, $maman->post($reperes, $repere, true, $reperes)->statut());
+        }
+        self::assertSame(422, $maman->post($reperes, ['x' => '120', 'y' => '40', 'type' => 'camarade'], true, $reperes)->statut(), 'position hors de la photo, prénom manquant');
+        self::assertSame(422, $maman->post($reperes, ['x' => '10', 'y' => '10', 'type' => 'enfant', 'enfant_id' => (string) $this->tom], true, $reperes)->statut(), 'enfant non visible');
+        self::assertSame(4, $this->nombre('SELECT COUNT(*) FROM sco_photos_classe_reperes'));
+        self::assertContains('sco.a_faire.photo_classe', $this->aFaire($this->maman), 'repère sans nom : à identifier');
+
+        // Les repères restent en place quelle que soit la taille : calque aux proportions de l'image, positions relatives.
+        $fiche = $maman->get('/vie-scolaire/photos-classe/'.$photo)->corps();
+        self::assertStringContainsString('viewBox="0 0 400 300"', $fiche);
+        self::assertStringContainsString('cx="200"', $fiche);
+        self::assertStringContainsString('cx="102"', $fiche);
+        self::assertStringContainsString('Jules Martin', $fiche);
+        self::assertStringContainsString('Sophie Durand', $fiche);
+        $uuid = (string) $this->ligne("SELECT f.uuid FROM photos p JOIN fichiers f ON f.id = p.fichier_id WHERE p.entite_type = 'sco.photo_classe'")['uuid'];
+        self::assertStringNotContainsString($uuid, $fiche);
+        $individu = $maman->get('/vie-scolaire/photos-classe/'.$photo.'?repere='.$this->nombre("SELECT id FROM sco_photos_classe_reperes WHERE prenom = 'Jules'"))->corps();
+        self::assertStringNotContainsString('Sophie Durand</text>', $individu, 'mode individu : une seule étiquette');
+        self::assertStringContainsString('Jules Martin</text>', $individu);
+        self::assertStringNotContainsString('<svg class="sco-photo__calque"', $maman->get('/vie-scolaire/photos-classe/'.$photo.'?mode=photo')->corps());
+
+        // Image : parent et compte de l'enfant, jamais en cache partagé ; introuvable pour qui ne voit pas l'enfant.
+        $image = $maman->get('/vie-scolaire/photos-classe/'.$photo.'/image');
+        self::assertSame(200, $image->statut());
+        self::assertSame('private, no-store', $image->entete('Cache-Control'));
+        $lina = $this->connecte('lina', '192.0.2.202', '/vie-scolaire/photos-classe');
+        self::assertSame(200, $lina->get('/vie-scolaire/photos-classe/'.$photo.'/miniature')->statut());
+        self::assertSame(403, $lina->get($reperes)->statut());
+        $papa = $this->connecte('papa', '192.0.2.203', '/vie-scolaire/photos-classe');
+        foreach (['', '/image', '/miniature'] as $suffixe) {
+            self::assertSame(404, $papa->get('/vie-scolaire/photos-classe/'.$photo.$suffixe)->statut());
+        }
+        self::assertStringNotContainsString('Photo officielle', $papa->get('/vie-scolaire/photos-classe')->corps());
+        self::assertStringNotContainsString('Photo officielle', $papa->get('/recherche?q=Jules')->corps());
+
+        // Filtres.
+        self::assertStringContainsString('Photo officielle', $maman->get('/vie-scolaire/photos-classe?personne=jules')->corps());
+        self::assertStringNotContainsString('Photo officielle', $maman->get('/vie-scolaire/photos-classe?personne=zo%C3%A9')->corps());
+        self::assertStringContainsString('Photo officielle', $maman->get('/vie-scolaire/photos-classe?a_identifier=1')->corps());
+
+        // « Prénom et initiale du nom » : masque camarades et adultes partout, recherche comprise ; pas l'enfant.
+        $gestion = $this->gestionnaire('/admin/vie-scolaire');
+        self::assertSame(303, $gestion->post('/admin/vie-scolaire/camarades', ['noms' => 'initiale'], true, '/admin/vie-scolaire')->statut());
+        $fiche = self::texte($maman->get('/vie-scolaire/photos-classe/'.$photo)->corps());
+        self::assertStringContainsString('Jules M.', $fiche);
+        self::assertStringContainsString('Sophie D.', $fiche);
+        self::assertStringNotContainsString('Martin', $fiche);
+        self::assertStringNotContainsString('Durand', $fiche);
+        self::assertStringContainsString('Lina', $fiche);
+        self::assertStringNotContainsString('Photo officielle', $maman->get('/recherche?q=Martin')->corps());
+        self::assertStringNotContainsString('Photo officielle', $maman->get('/vie-scolaire/photos-classe?personne=martin')->corps());
+        self::assertStringContainsString('Jules M.', self::texte($maman->get('/recherche?q=Jules')->corps()));
+        self::assertStringNotContainsString('Martin', self::texte($maman->get('/recherche?q=Jules')->corps()));
+
+        // Nommer le dernier repère : plus rien à identifier ; verrou optimiste ; journal sans nom de camarade.
+        $vide = $this->ligne('SELECT id, version FROM sco_photos_classe_reperes WHERE type IS NULL');
+        $nommer = ['x' => '60', 'y' => '70', 'type' => 'camarade', 'prenom' => 'Zoé', 'version' => (string) $vide['version']];
+        self::assertSame(303, $maman->post($reperes.'/'.$vide['id'], $nommer, true, $reperes)->statut());
+        self::assertSame(409, $maman->post($reperes.'/'.$vide['id'], $nommer, true, $reperes)->statut());
+        self::assertNotContains('sco.a_faire.photo_classe', $this->aFaire($this->maman));
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM journal WHERE CONCAT_WS(' ', commentaire, ancienne_valeur, nouvelle_valeur, contexte) REGEXP 'Martin|Durand|Jules|Zoé'"));
+    }
+
+    public function testPhotoDeClassePartageeEntreFreresEtSoeursEtEffacee(): void
+    {
+        $noe = $this->enfant('Noé', [$this->maman]);
+        $maman = $this->connecte('maman', '192.0.2.204', '/vie-scolaire/photos-classe/nouvelle');
+        $lina = $this->inscrire($maman, $this->lina);
+        $frere = $this->inscrire($maman, $noe);
+        $sources = $this->racine->chemin.'/sources';
+        mkdir($sources);
+        $creer = static fn (string $titre, array $inscriptions) => $maman->televerser('/vie-scolaire/photos-classe', ['titre' => $titre, 'inscriptions' => $inscriptions],
+            ['image' => Images::png($sources, 400, 300, $titre.'.png')], '/vie-scolaire/photos-classe/nouvelle');
+        self::assertSame(303, $creer('Commune', [$lina, $frere])->statut());
+        self::assertSame(303, $creer('Seule', [$lina])->statut());
+        $chemins = array_map(fn (array $l): string => $this->racine->chemin.'/var/uploads/'.$l['chemin'],
+            $this->pdo->query("SELECT f.chemin FROM photos p JOIN fichiers f ON f.id = p.fichier_id WHERE p.entite_type = 'sco.photo_classe' ORDER BY p.entite_id")->fetchAll(\PDO::FETCH_ASSOC));
+        self::assertCount(2, $chemins);
+
+        // Suppression définitive de l'inscription de Lina : sa photo seule part, la photo commune reste à Noé.
+        $maman->get('/vie-scolaire/inscriptions/'.$lina);
+        $maman->post('/vie-scolaire/inscriptions/'.$lina.'/corbeille', [], true, '/vie-scolaire/inscriptions/'.$lina);
+        $gestion = $this->gestionnaire('/corbeille');
+        $gestion->post('/corbeille/sco.inscription/'.$this->nombre('SELECT id FROM sco_inscriptions WHERE code = ?', [$lina]).'/supprimer', ['confirmer' => '1'], true, '/corbeille');
+        self::assertSame(['Commune'], $this->pdo->query('SELECT titre FROM sco_photos_classe')->fetchAll(\PDO::FETCH_COLUMN));
+        self::assertFileExists($chemins[0]);
+        self::assertFileDoesNotExist($chemins[1]);
+
+        // Corbeille puis suppression définitive : image, repères et noms effacés.
+        $commune = (string) $this->ligne('SELECT code FROM sco_photos_classe')['code'];
+        $maman->post('/vie-scolaire/photos-classe/'.$commune.'/reperes', ['x' => '10', 'y' => '10', 'type' => 'camarade', 'prenom' => 'Jules'], true, '/vie-scolaire/photos-classe/'.$commune.'/reperes');
+        $maman->post('/vie-scolaire/photos-classe/'.$commune.'/corbeille', [], true, '/vie-scolaire/photos-classe/'.$commune);
+        self::assertSame(404, $maman->get('/vie-scolaire/photos-classe/'.$commune)->statut());
+        $id = $this->nombre('SELECT id FROM sco_photos_classe');
+        $gestion->post('/corbeille/sco.photo_classe/'.$id.'/supprimer', ['confirmer' => '1'], true, '/corbeille');
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM sco_photos_classe'));
+        self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM sco_photos_classe_reperes'));
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'sco.photo_classe'"));
+        self::assertFileDoesNotExist($chemins[0]);
+    }
+
     public function testRappelDeLaVeilleAnnonceLaSortie(): void
     {
         $admin = $this->navigateur(ip: '192.0.2.194');
@@ -708,6 +826,9 @@ final class VieScolaireTest extends StockInstalle
         self::assertSame(2, $this->nombre('SELECT COUNT(*) FROM sco_devoirs WHERE fait_le IS NOT NULL'));
         self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM sco_signalements WHERE type = 'absent' AND is_demo = 1"));
         self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM sco_inscriptions WHERE alternance = 1'));
+        self::assertSame(1, $this->nombre('SELECT COUNT(*) FROM sco_photos_classe WHERE is_demo = 1'));
+        self::assertSame(5, $this->nombre('SELECT COUNT(*) FROM sco_photos_classe_reperes WHERE is_demo = 1'));
+        self::assertSame(1, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'sco.photo_classe' AND is_demo = 1"));
 
         // Photo ajoutée au souvenir d'une sortie de démonstration : retirée avec la démo, fichier effacé après validation.
         $this->pdo->exec('UPDATE sco_sorties SET jour = CURDATE() WHERE is_demo = 1');
@@ -725,7 +846,8 @@ final class VieScolaireTest extends StockInstalle
         self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'sco.sortie'"));
         self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM fichiers WHERE uuid = ?', [$fichier['uuid']]));
         self::assertFileDoesNotExist($chemin);
-        foreach (['sco_inscriptions', 'sco_creneaux', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_annees'] as $table) {
+        self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM photos WHERE entite_type = 'sco.photo_classe'"));
+        foreach (['sco_inscriptions', 'sco_creneaux', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_photos_classe', 'sco_photos_classe_reperes', 'sco_annees'] as $table) {
             self::assertSame(0, $this->nombre('SELECT COUNT(*) FROM '.$table), $table);
         }
     }

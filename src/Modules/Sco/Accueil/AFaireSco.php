@@ -14,12 +14,13 @@ use Blobora\Modules\Sco\Infrastructure\DevoirDepot;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Permissions;
 use Blobora\Modules\Sco\Service\EnfantsSco;
+use Blobora\Modules\Sco\Service\GestionPhotosClasse;
 use Blobora\Modules\Sco\Service\GestionSorties;
 use Blobora\Modules\Sco\Service\Saisie;
 
 /**
  * « À faire » (SPECIFICATION §4.6, §9) : devoirs non faits dus aujourd'hui ou demain ; enfant sans inscription pour l'année en cours ;
- * sorties qui attendent la réponse d'accompagnement du parent connecté.
+ * sorties qui attendent la réponse d'accompagnement du parent connecté ; photos de classe à identifier (§8), pour qui peut les modifier.
  */
 final class AFaireSco implements AFaireInterface
 {
@@ -30,6 +31,7 @@ final class AFaireSco implements AFaireInterface
         private readonly AnneeDepot $annees,
         private readonly Policy $policy,
         private readonly GestionSorties $sorties,
+        private readonly GestionPhotosClasse $photosClasse,
     ) {
     }
 
@@ -67,6 +69,12 @@ final class AFaireSco implements AFaireInterface
                 $elements[] = new ElementAFaire($limite <= $demain ? Urgence::Urgent : Urgence::Attention, 'sco.a_faire.etiquette', 'sco.a_faire.sortie',
                     ['enfant' => (string) $s['prenom'], 'sortie' => (string) $s['titre'], 'date' => (new \DateTimeImmutable((string) $s['jour']))->format('d/m')],
                     '/vie-scolaire/sorties/'.$s['code'], 'sco.a_faire.repondre');
+            }
+        }
+        if ($this->policy->autorise($utilisateur, Permissions::MODIFIER)) {
+            foreach ($this->photosClasse->aIdentifier($utilisateur) as $p) {
+                $elements[] = new ElementAFaire(Urgence::Information, 'sco.a_faire.etiquette', 'sco.a_faire.photo_classe', ['titre' => (string) $p['titre']],
+                    '/vie-scolaire/photos-classe/'.$p['code'].'/reperes', 'sco.a_faire.identifier');
             }
         }
         if ($this->policy->autorise($utilisateur, Permissions::CREER) && null !== $this->annees->duJour($aujourdhui)) {

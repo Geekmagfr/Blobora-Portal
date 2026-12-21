@@ -11,6 +11,7 @@ use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
+use Blobora\Modules\Sco\Infrastructure\PhotoClasseDepot;
 use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 
 /**
@@ -24,6 +25,8 @@ final class CorbeilleInscriptions implements CorbeilleInterface
         private readonly InscriptionDepot $inscriptions,
         private readonly SortieDepot $sorties,
         private readonly GestionSouvenirs $souvenirs,
+        private readonly PhotoClasseDepot $photosClasse,
+        private readonly GestionPhotosClasse $gestionPhotosClasse,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
     ) {
@@ -72,6 +75,13 @@ final class CorbeilleInscriptions implements CorbeilleInterface
             $i = $this->trouver($id);
             // Les sorties partent en cascade avec l'inscription : leurs photos (table du noyau) sont détachées avant.
             $uuids = $this->souvenirs->detacherPhotos($this->sorties->idsDesInscriptions([$id]));
+            // Photos de classe que cette seule inscription porte : elles partent avec elle (image, repères, noms des camarades).
+            // Celles portées aussi par un frère ou une sœur restent.
+            $seules = $this->photosClasse->seulementDe($id);
+            array_push($uuids, ...$this->gestionPhotosClasse->detacherImages($seules));
+            foreach ($seules as $photo) {
+                $this->photosClasse->supprimer($photo);
+            }
             $this->inscriptions->supprimer($id);
             $this->journal->ecrire($auteur, GestionInscriptions::TYPE, 'suppression_definitive', ['entite_id' => $id, 'entite_code' => (string) $i['code']]
                 + (null === $auteur ? ['contexte' => ['purge_automatique' => true]] : []));

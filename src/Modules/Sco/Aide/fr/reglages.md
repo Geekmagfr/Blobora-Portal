@@ -17,6 +17,10 @@ Créez une année avec son nom (« 2026-2027 »), son premier et son dernier jou
 
 Le rappel de la veille part à partir de cette heure (18 h par défaut). La tâche planifiée passe toutes les 15 minutes et n'envoie qu'un courriel par jour et par parent. Si l'envoi de courriels n'est pas activé, aucun rappel ne part.
 
+## Noms sur les photos de classe
+
+Par défaut, les camarades et les adultes de l'école (ATSEM, AESH…) identifiés sur les photos de classe s'affichent avec leur nom complet. Choisissez **Prénom et initiale du nom** pour n'afficher que « Jules M. », partout, recherche comprise. Le nom des enfants de la famille et des enseignants n'est pas concerné.
+
 ## Listes de valeurs
 
 Les **niveaux** (de TPS aux études supérieures), les **matières** (avec leur couleur) et les **fournitures** se gèrent dans *Administration → Listes de valeurs*. Une valeur utilisée se désactive plutôt que de se supprimer.

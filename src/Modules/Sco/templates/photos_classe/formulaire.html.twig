@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% set titre = p ? 'sco.photos_classe.modifier' : 'sco.photos_classe.ajouter' %}
+{% block titre %}{{ t(titre) }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<p><a href="{{ p ? '/vie-scolaire/photos-classe/' ~ p.code : '/vie-scolaire/photos-classe' }}">← {{ p ? p.titre : t('sco.navigation.photos') }}</a></p>
+<h1>{{ t(titre) }}</h1>
+{% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+{% if choix is empty %}<p class="alerte alerte--info">{{ t('sco.devoirs.aucune_inscription') }}</p>{% endif %}
+<form method="post" action="{{ p ? '/vie-scolaire/photos-classe/' ~ p.code ~ '/modifier' : '/vie-scolaire/photos-classe' }}" class="carte"{% if not p %} enctype="multipart/form-data"{% endif %}>
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    {% if p %}<input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">{% endif %}
+    {% include 'composants/champ.html.twig' with {nom: 'titre', libelle: 'sco.photos_classe.champs.titre', valeur: valeurs.titre ?? '', erreur: erreurs.titre ?? null, aide: 'sco.photos_classe.aide_titre', attributs: {maxlength: 100}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'jour', libelle: 'sco.photos_classe.champs.jour', type: 'date', requis: false, valeur: valeurs.jour ?? '', erreur: erreurs.jour ?? null} only %}
+    <fieldset class="sco-groupe{{ erreurs.inscriptions is defined ? ' champ--erreur' : '' }}" aria-describedby="inscriptions-aide{{ erreurs.inscriptions is defined ? ' inscriptions-erreur' : '' }}">
+        <legend>{{ t('sco.photos_classe.champs.inscriptions') }} <span aria-hidden="true">*</span></legend>
+        <p class="champ__aide" id="inscriptions-aide">{{ t('sco.photos_classe.aide_inscriptions') }}</p>
+        {% if erreurs.inscriptions is defined %}<p class="champ__erreur" id="inscriptions-erreur">{{ t(erreurs.inscriptions) }}</p>{% endif %}
+        {% for annee in choix %}
+            <p class="note">{{ annee.libelle }}</p>
+            {% for code, libelle in annee.inscriptions %}
+                <label class="case"><input type="checkbox" name="inscriptions[]" value="{{ code }}"{% if code in (valeurs.inscriptions ?? []) %} checked{% endif %}> {{ libelle }}</label>
+            {% endfor %}
+        {% endfor %}
+    </fieldset>
+    {% if not p %}
+        <div class="champ{{ erreurs.image is defined ? ' champ--erreur' : '' }}">
+            <label for="champ-image">{{ t('sco.photos_classe.champs.image') }} <span aria-hidden="true">*</span></label>
+            <input id="champ-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="champ-image-aide{{ erreurs.image is defined ? ' champ-image-erreur' : '' }}">
+            <p class="champ__aide" id="champ-image-aide">{{ t('sco.souvenirs.aide_photos', {taille: taille_max}) }}</p>
+            {% if erreurs.image is defined %}<p class="champ__erreur" id="champ-image-erreur">{{ t(erreurs.image, {max: taille_max}) }}</p>{% endif %}
+        </div>
+    {% endif %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

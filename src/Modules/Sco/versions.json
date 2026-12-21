@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.5.0",
+        "date": "2026-12-21",
+        "notes": "Photos de classe : une photo pour un ou plusieurs enfants, repères sur les visages (enfants, enseignants, camarades, adultes de l'école), trois affichages, filtres, « À faire » et réglage « Prénom et initiale du nom »."
+    },
+    {
         "version": "1.4.0",
         "date": "2026-12-20",
         "notes": "Souvenirs de sorties : photos, récit et mots d'enfants à partir du jour de la sortie, et carnet de l'année chronologique. Les photos ne sont servies qu'aux comptes qui voient l'enfant."

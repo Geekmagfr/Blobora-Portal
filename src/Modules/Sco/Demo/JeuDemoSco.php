@@ -6,8 +6,10 @@ namespace Blobora\Modules\Sco\Demo;
 
 use Blobora\Core\Domain\Demo\ContexteDemo;
 use Blobora\Core\Domain\Demo\JeuDemoInterface;
+use Blobora\Core\Domain\Enfant\Enfant;
 use Blobora\Core\Domain\Enfant\EnfantsInterface;
 use Blobora\Core\Domain\Securite\Role;
+use Blobora\Core\Domain\Securite\Utilisateur;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
 use Blobora\Core\Service\PhotoService;
@@ -19,8 +21,10 @@ use Blobora\Modules\Sco\Infrastructure\DevoirDepot;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Infrastructure\JourneeDepot;
 use Blobora\Modules\Sco\Infrastructure\LienDepot;
+use Blobora\Modules\Sco\Infrastructure\PhotoClasseDepot;
 use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 use Blobora\Modules\Sco\Service\GestionInscriptions;
+use Blobora\Modules\Sco\Service\GestionPhotosClasse;
 use Blobora\Modules\Sco\Service\GestionSorties;
 
 /**
@@ -58,6 +62,7 @@ final class JeuDemoSco implements JeuDemoInterface
         private readonly LienDepot $liensScolaires,
         private readonly SortieDepot $sorties,
         private readonly PhotoService $photos,
+        private readonly PhotoClasseDepot $photosClasse,
         private readonly Connexion $connexion,
     ) {
     }
@@ -102,6 +107,33 @@ final class JeuDemoSco implements JeuDemoInterface
             }
         }
         $this->marquer([$parent->id]);
+        $this->photoDeClasse($enfants[0], (int) $annee['id'], $parent, $aujourdhui);
+        $this->marquer([$parent->id]);
+    }
+
+    /** Photo de classe de démonstration (CE2) : l'enfant, deux camarades, une ATSEM et un visage encore à identifier. */
+    private function photoDeClasse(Enfant $enfant, int $anneeId, Utilisateur $auteur, \DateTimeImmutable $aujourdhui): void
+    {
+        $inscription = $this->inscriptions->duJour([$enfant->id], $aujourdhui->format('Y-m-d'))[$enfant->id] ?? null;
+        if (null === $inscription || [] !== $this->photosClasse->idsDeDemonstration()) {
+            return;
+        }
+        $code = CodePublic::generer();
+        $id = $this->photosClasse->creer($code, $anneeId, ['titre' => 'Photo de classe '.$inscription['classe'], 'jour' => $aujourdhui->modify('-20 days')->format('Y-m-d')], $auteur->id, true);
+        $this->photosClasse->lier($id, [(int) $inscription['id']], true);
+        $chemin = ImagePhotoClasse::png();
+        try {
+            $this->photos->ajouter(GestionPhotosClasse::TYPE, $id, $code, ['tmp_name' => $chemin, 'name' => 'photo-de-classe.png', 'error' => UPLOAD_ERR_OK, 'size' => (int) filesize($chemin)], $auteur, false);
+        } finally {
+            @unlink($chemin);
+        }
+        $p = ImagePhotoClasse::POSITIONS;
+        $vide = ['type' => null, 'enfant_id' => null, 'tiers_id' => null, 'prenom' => null, 'nom' => null, 'role' => null];
+        foreach ([[$p[6], ['type' => 'enfant', 'enfant_id' => $enfant->id]], [$p[5], ['type' => 'camarade', 'prenom' => 'Jules', 'nom' => 'Martin']],
+            [$p[7], ['type' => 'camarade', 'prenom' => 'Inès', 'nom' => 'Petit']], [$p[0], ['type' => 'adulte', 'prenom' => 'Sophie', 'nom' => 'Durand', 'role' => 'atsem']],
+            [$p[11], []]] as [[$x, $y], $qui]) {
+            $this->photosClasse->ajouterRepere($id, ['x' => $x, 'y' => $y] + $qui + $vide, true);
+        }
     }
 
     public function donneesReelles(): array
@@ -121,6 +153,13 @@ final class JeuDemoSco implements JeuDemoInterface
         }
         // Photos des souvenirs de démonstration : GestionDemo les détache dans sa transaction et efface les fichiers après validation.
         $this->photos->marquerDemo(GestionSorties::TYPE, $this->sorties->idsDeDemonstration());
+        // Photo de classe de démonstration : toutes ses inscriptions le sont (une photo qui porte aussi une inscription réelle reste réelle).
+        $pdo->exec('UPDATE sco_photos_classe p SET p.is_demo = 1 WHERE EXISTS (SELECT 1 FROM sco_photos_classe_inscriptions pi JOIN sco_inscriptions i ON i.id = pi.inscription_id
+            WHERE pi.photo_id = p.id AND i.is_demo = 1) AND NOT EXISTS (SELECT 1 FROM sco_photos_classe_inscriptions pi JOIN sco_inscriptions i ON i.id = pi.inscription_id
+            WHERE pi.photo_id = p.id AND i.is_demo = 0)');
+        $pdo->exec('UPDATE sco_photos_classe_inscriptions pi JOIN sco_photos_classe p ON p.id = pi.photo_id SET pi.is_demo = 1 WHERE p.is_demo = 1');
+        $pdo->exec('UPDATE sco_photos_classe_reperes r JOIN sco_photos_classe p ON p.id = r.photo_id SET r.is_demo = 1 WHERE p.is_demo = 1');
+        $this->photos->marquerDemo(GestionPhotosClasse::TYPE, $this->photosClasse->idsDeDemonstration());
     }
 
     public function liens(array $tiersDemo): array
@@ -137,6 +176,7 @@ final class JeuDemoSco implements JeuDemoInterface
     public function supprimer(): void
     {
         $pdo = $this->connexion->pdo();
+        $pdo->exec('DELETE FROM sco_photos_classe WHERE is_demo = 1');
         $pdo->exec('DELETE FROM sco_inscriptions WHERE is_demo = 1');
         $pdo->exec('DELETE FROM sco_liens WHERE is_demo = 1');
         foreach (['sco_sorties', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_creneaux', 'sco_acces_enfants'] as $table) {

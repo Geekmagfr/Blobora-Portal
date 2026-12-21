@@ -18,12 +18,14 @@ use Blobora\Modules\Sco\Http\DevoirsController;
 use Blobora\Modules\Sco\Http\InscriptionsController;
 use Blobora\Modules\Sco\Http\JourneeController;
 use Blobora\Modules\Sco\Http\LiensController;
+use Blobora\Modules\Sco\Http\PhotosClasseController;
 use Blobora\Modules\Sco\Http\PlanningController;
 use Blobora\Modules\Sco\Http\ReglagesController;
 use Blobora\Modules\Sco\Http\SortiesController;
 use Blobora\Modules\Sco\Http\SouvenirsController;
 use Blobora\Modules\Sco\Service\CorbeilleInscriptions;
 use Blobora\Modules\Sco\Service\CorbeilleLiens;
+use Blobora\Modules\Sco\Service\CorbeillePhotosClasse;
 use Blobora\Modules\Sco\Service\CorbeilleSorties;
 use Blobora\Modules\Sco\Service\LiensEnfantsSco;
 use Blobora\Modules\Sco\Service\LiensTiersSco;
@@ -65,6 +67,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'sco.navigation.devoirs', 'route' => 'sco.devoirs', 'permission' => $voir, 'ordre' => 43],
             ['libelle' => 'sco.navigation.inscriptions', 'route' => 'sco.inscriptions', 'permission' => $voir, 'ordre' => 44],
             ['libelle' => 'sco.navigation.sorties', 'route' => 'sco.sorties', 'permission' => $voir, 'ordre' => 44],
+            ['libelle' => 'sco.navigation.photos', 'route' => 'sco.photos_classe', 'permission' => $voir, 'ordre' => 44],
             ['libelle' => 'sco.navigation.liens', 'route' => 'sco.liens', 'permission' => $voir, 'ordre' => 45],
             ['libelle' => 'sco.navigation.reglages_espace', 'route' => 'sco.reglages', 'permission' => Permissions::GERER, 'ordre' => 46],
             ['libelle' => 'sco.navigation.reglages', 'route' => 'sco.reglages', 'permission' => Permissions::GERER, 'ordre' => 28,
@@ -88,6 +91,7 @@ final class Module extends ModuleAbstrait
             ['libelle' => 'sco.actions_rapides.devoir', 'route' => 'sco.devoirs.nouveau', 'permission' => Permissions::CREER, 'ordre' => 19],
             ['libelle' => 'sco.actions_rapides.fourniture', 'route' => 'sco.fournitures.nouvelle', 'permission' => Permissions::CREER, 'ordre' => 20],
             ['libelle' => 'sco.actions_rapides.absent', 'route' => 'sco.signalements.nouveau', 'permission' => Permissions::CREER, 'ordre' => 21],
+            ['libelle' => 'sco.actions_rapides.photo_classe', 'route' => 'sco.photos_classe.nouvelle', 'permission' => Permissions::CREER, 'ordre' => 22],
         ];
     }
 
@@ -103,7 +107,7 @@ final class Module extends ModuleAbstrait
 
     public function corbeilles(Container $conteneur): array
     {
-        return [$conteneur->get(CorbeilleInscriptions::class), $conteneur->get(CorbeilleLiens::class), $conteneur->get(CorbeilleSorties::class)];
+        return [$conteneur->get(CorbeilleInscriptions::class), $conteneur->get(CorbeilleLiens::class), $conteneur->get(CorbeilleSorties::class), $conteneur->get(CorbeillePhotosClasse::class)];
     }
 
     public function jeuxDemo(Container $conteneur): array
@@ -185,6 +189,21 @@ final class Module extends ModuleAbstrait
         $routes->get($sortie.'/photos/{id:\d+}/miniature', [SouvenirsController::class, 'miniature'], ['nom' => 'sco.souvenirs.miniature'] + $voir);
         $routes->get('/vie-scolaire/carnet', [SouvenirsController::class, 'carnet'], ['nom' => 'sco.carnet'] + $voir);
 
+        $photo = '/vie-scolaire/photos-classe/{code:'.CodePublic::MOTIF.'}';
+        $routes->get('/vie-scolaire/photos-classe', [PhotosClasseController::class, 'liste'], ['nom' => 'sco.photos_classe'] + $voir);
+        $routes->get('/vie-scolaire/photos-classe/nouvelle', [PhotosClasseController::class, 'nouvelle'], ['nom' => 'sco.photos_classe.nouvelle'] + $creer);
+        $routes->post('/vie-scolaire/photos-classe', [PhotosClasseController::class, 'creer'], ['nom' => 'sco.photos_classe.creer'] + $creer);
+        $routes->get($photo, [PhotosClasseController::class, 'fiche'], ['nom' => 'sco.photos_classe.fiche'] + $voir);
+        $routes->get($photo.'/image', [PhotosClasseController::class, 'image'], ['nom' => 'sco.photos_classe.image'] + $voir);
+        $routes->get($photo.'/miniature', [PhotosClasseController::class, 'miniature'], ['nom' => 'sco.photos_classe.miniature'] + $voir);
+        $routes->get($photo.'/modifier', [PhotosClasseController::class, 'edition'], ['nom' => 'sco.photos_classe.edition'] + $modifier);
+        $routes->post($photo.'/modifier', [PhotosClasseController::class, 'enregistrer'], ['nom' => 'sco.photos_classe.enregistrer'] + $modifier);
+        $routes->post($photo.'/corbeille', [PhotosClasseController::class, 'corbeille'], ['nom' => 'sco.photos_classe.corbeille', 'permission' => Permissions::CORBEILLE]);
+        $routes->get($photo.'/reperes', [PhotosClasseController::class, 'reperes'], ['nom' => 'sco.photos_classe.reperes'] + $modifier);
+        $routes->post($photo.'/reperes', [PhotosClasseController::class, 'ajouterRepere'], ['nom' => 'sco.photos_classe.reperes.ajouter'] + $modifier);
+        $routes->post($photo.'/reperes/{id:\d+}', [PhotosClasseController::class, 'modifierRepere'], ['nom' => 'sco.photos_classe.reperes.modifier'] + $modifier);
+        $routes->post($photo.'/reperes/{id:\d+}/retirer', [PhotosClasseController::class, 'retirerRepere'], ['nom' => 'sco.photos_classe.reperes.retirer'] + $modifier);
+
         $lien = '/vie-scolaire/liens/{code:'.CodePublic::MOTIF.'}';
         $routes->get('/vie-scolaire/liens', [LiensController::class, 'liste'], ['nom' => 'sco.liens'] + $voir);
         $routes->get('/vie-scolaire/liens/nouveau', [LiensController::class, 'nouveau'], ['nom' => 'sco.liens.nouveau'] + $creer);
@@ -202,5 +221,6 @@ final class Module extends ModuleAbstrait
         $routes->post('/admin/vie-scolaire/annees/{id:\d+}', [ReglagesController::class, 'enregistrerAnnee'], ['nom' => 'sco.annees.enregistrer'] + $gerer);
         $routes->post('/admin/vie-scolaire/annees/{id:\d+}/supprimer', [ReglagesController::class, 'supprimerAnnee'], ['nom' => 'sco.annees.supprimer'] + $gerer);
         $routes->post('/admin/vie-scolaire/rappel', [ReglagesController::class, 'enregistrerRappel'], ['nom' => 'sco.reglages.rappel'] + $gerer);
+        $routes->post('/admin/vie-scolaire/camarades', [ReglagesController::class, 'enregistrerCamarades'], ['nom' => 'sco.reglages.camarades'] + $gerer);
     }
 }

@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.5.0
+
+Photos de classe : ajoutez les photos de classe, placez un repère sur chaque visage et nommez enfants, camarades, enseignants et adultes de l'école. Trois affichages (tous les noms, une personne, photo seule), des filtres et « À faire » pour les photos à identifier. Un réglage n'affiche que le prénom et l'initiale des camarades.
+
 ## Version 1.4.0
 
 Souvenirs de sorties : à partir du jour de la sortie, ajoutez des photos, un récit et les mots d'enfants. Le **Carnet de l'année** les rassemble dans l'ordre chronologique. Les photos ne sont montrées qu'aux comptes qui voient l'enfant.

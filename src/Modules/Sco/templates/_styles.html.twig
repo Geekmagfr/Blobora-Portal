@@ -7,6 +7,21 @@
 .sco-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .5rem; list-style: none; padding: 0; margin: 0 0 1rem; }
 .sco-galerie img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .25rem; display: block; }
 .sco-texte { white-space: pre-line; overflow-wrap: break-word; }
+.sco-photo { position: relative; margin: 0 0 1rem; max-width: 60rem; }
+.sco-photo img { display: block; width: 100%; height: auto; border-radius: .25rem; }
+.sco-photo__calque { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sco-photo[data-placer] { cursor: crosshair; }
+.sco-repere circle { fill: rgba(255, 255, 255, .15); stroke: #fff; stroke-width: 4; }
+.sco-repere--vide circle { stroke: #f59e0b; stroke-dasharray: 10 6; }
+.sco-repere--focus circle { stroke: #facc15; stroke-width: 7; }
+.sco-repere__numero, .sco-repere__nom { fill: #fff; stroke: #1f2937; stroke-width: 4; paint-order: stroke; font-weight: 700; }
+.sco-repere__nouveau { fill: rgba(250, 204, 21, .3); stroke: #facc15; stroke-width: 5; }
+.sco-noms { columns: 2 12rem; margin: 0 0 1rem; }
+.sco-reperes { list-style: none; padding: 0; }
+.sco-reperes summary { cursor: pointer; font-weight: 600; overflow-wrap: break-word; }
+.sco-galerie--classes { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+.sco-galerie--classes a { display: block; overflow-wrap: break-word; }
+[data-pour][hidden] { display: none; }
 .sco-carnet__photo { width: 100%; max-width: 20rem; height: auto; border-radius: .25rem; display: block; margin: .5rem 0; }
 .sco-cases { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .sco-hebergement { margin: 0 0 .35rem; font-style: italic; }

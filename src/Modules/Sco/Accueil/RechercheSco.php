@@ -12,8 +12,12 @@ use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
 use Blobora\Modules\Sco\Permissions;
 use Blobora\Modules\Sco\Service\EnfantsSco;
 use Blobora\Modules\Sco\Service\GestionLiens;
+use Blobora\Modules\Sco\Service\GestionPhotosClasse;
 
-/** Recherche globale : consignes des devoirs, noms de classe et titres des liens scolaires, dans la seule portée du compte. */
+/**
+ * Recherche globale : consignes des devoirs, noms de classe, titres des liens scolaires, titres des photos de classe et noms
+ * des personnes identifiées tels qu'ils s'affichent (réglage « Prénom et initiale »), dans la seule portée du compte.
+ */
 final class RechercheSco implements RechercheInterface
 {
     public function __construct(
@@ -21,6 +25,7 @@ final class RechercheSco implements RechercheInterface
         private readonly InscriptionDepot $inscriptions,
         private readonly DevoirDepot $devoirs,
         private readonly GestionLiens $liens,
+        private readonly GestionPhotosClasse $photosClasse,
     ) {
     }
 
@@ -61,6 +66,10 @@ final class RechercheSco implements RechercheInterface
             if (str_contains(mb_strtolower((string) $l['titre']), mb_strtolower($texte))) {
                 $resultats[] = new ResultatRecherche((string) $l['titre'], (string) parse_url((string) $l['adresse'], PHP_URL_HOST), '/vie-scolaire/liens');
             }
+        }
+
+        foreach ($this->photosClasse->rechercher($utilisateur, $texte) as $p) {
+            $resultats[] = new ResultatRecherche((string) $p['trouve'], $p['titre'].' · '.$p['annee'], '/vie-scolaire/photos-classe/'.$p['code']);
         }
 
         return \array_slice($resultats, 0, max(1, $limite));
