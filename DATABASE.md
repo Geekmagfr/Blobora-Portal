@@ -716,7 +716,7 @@ id, jouet_id FK (CASCADE), tiers_id FK `tiers`, date_debut, retour_prevu, retour
 #### Listes de valeurs (`listes`, composant `coffre_jouets`)
 `coffre_jouets.occasion`, `coffre_jouets.categorie`, `coffre_jouets.etat`, `coffre_jouets.motif_sortie`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).
 
-## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, MAI-07, MAI-09, `modules/maison_patrimoine/SPECIFICATION.md`)
+## 24. Module Maison & Patrimoine (préfixe `maison_patrimoine_`, MAI-02, MAI-04, MAI-06, MAI-07, MAI-09, MAI-13, `modules/maison_patrimoine/SPECIFICATION.md`)
 
 Suivi des travaux d'une maison familiale. Montants en `DECIMAL(10,2)`, en euros TTC, manipulés en centimes entiers dans `Domain/Montant`. Le budget et les lignes financières ne sortent du serveur qu'avec la permission `maison_patrimoine.finances`.
 
@@ -801,6 +801,15 @@ id, compteur_id FK (CASCADE), date_releve DATE, valeur DECIMAL(15,3) ≥ 0 (inde
 - Un index doit croître avec la date, sauf au changement de compteur (`Domain/ConsommationJournaliere::controlerIndex`). Import CSV tout ou rien.
 - **Calculé**, jamais enregistré : consommation par jour (écart entre deux index réparti également, au millième, sans perte), autoconsommation (production − injection), valeur en euros avec le tarif en vigueur chaque jour (`finances` seulement). Un jour sans relevé est inconnu, jamais zéro.
 
+#### `maison_patrimoine_cahiers` (`maison_patrimoine/0007`)
+id, chantier_id FK UNIQUE (CASCADE), plan ('abri') NULL, parametres TEXT NULL (JSON des réglages, revérifiés à chaque lecture), cree_par FK `utilisateurs`, version, is_demo, cree_le, modifie_le.
+- Planches, sections de bois, quantités et PDF : **calculés**, jamais enregistrés.
+
+#### `maison_patrimoine_rubriques` (`maison_patrimoine/0007`)
+id, chantier_id FK (CASCADE), ordre, titre VARCHAR(150), contenu TEXT NULL (10 000 caractères), photo_id NULL FK `maison_patrimoine_photos` (SET NULL, même chantier), version, is_demo, cree_le, modifie_le. INDEX (chantier_id, ordre).
+- 40 au plus par chantier. Aucun montant : le cahier est lu avec `consulter`.
+
+**Journal** : cahier, plan et rubriques sous `maison_patrimoine.chantier` (`cahier_ouvert`, `plan_*`, `rubrique_*`).  
 **Journal** : compteur et ses relevés sous `maison_patrimoine.compteur` (`releve_ajoute`, `releves_importes`, `releve_supprime`), visible de `consulter` : volumes seulement.  
 **Journal** : crédit et ses échéanciers sous `maison_patrimoine.credit`, réservé à `finances`.  
 **Journal** : frais fixe et ses montants sous `maison_patrimoine.frais`, tarif et ses taxes sous `maison_patrimoine.tarif` ; ces écrans sont réservés à `finances`.  
