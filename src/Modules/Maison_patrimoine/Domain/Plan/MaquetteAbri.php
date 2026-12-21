@@ -152,8 +152,10 @@ final class MaquetteAbri
         $sous = fn (float $y): float => $this->z($c->sousFace($y));
         $osb = $this->nom('osb', ['epaisseur' => self::OSB]);
         $basOsb = $this->ffl - CalculAbri::PANNEAU_SOL;
-        $this->facade('osb', $osb, 'osb', -$hx - self::OSB, $hx + self::OSB, -self::OSB, 0, $basOsb, $sous(0), $brute, $porte);
-        $this->m->boite('osb', $osb, 'osb', -$hx - self::OSB, $hx + self::OSB, $ext, $ext + self::OSB, $basOsb, $sous($ext));
+        // Avant et arrière : l'OSB ferme aussi la hauteur des chevrons, comme sur la coupe (planche 4).
+        $chevrons = $c->chevronVertical();
+        $this->facade('osb', $osb, 'osb', -$hx - self::OSB, $hx + self::OSB, -self::OSB, 0, $basOsb, $sous(-self::OSB) + $chevrons, $brute, $porte);
+        $this->m->boite('osb', $osb, 'osb', -$hx - self::OSB, $hx + self::OSB, $ext, $ext + self::OSB, $basOsb, $sous($ext) + $chevrons);
         foreach ([-1, 1] as $s) {
             $this->m->prisme('osb', $osb, 'osb', $s * $hx, $s * ($hx + self::OSB), 0, $ext, fn (): float => $basOsb, $sous);
         }

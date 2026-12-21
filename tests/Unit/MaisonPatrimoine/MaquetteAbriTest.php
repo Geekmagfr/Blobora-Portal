@@ -36,6 +36,9 @@ final class MaquetteAbriTest extends TestCase
         $plancher = array_values(array_filter($donnees['calques'], static fn (array $calque): bool => 'plancher' === $calque['cle']))[0];
         $ctbx = array_values(array_filter($plancher['maillages'], static fn (array $maillage): bool => 'ctbx' === $maillage['matiere']))[0]['positions'];
         self::assertSame(300.0, max(array_filter($ctbx, static fn (int $i): bool => 2 === $i % 3, \ARRAY_FILTER_USE_KEY)));
+        // OSB avant monté jusqu'au-dessus des chevrons, comme sur la coupe.
+        $osb = array_values(array_filter($donnees['calques'], static fn (array $calque): bool => 'osb' === $calque['cle']))[0]['maillages'][0]['positions'];
+        self::assertEqualsWithDelta(300 + $c->sousFace(-12) + $c->chevronVertical(), max(array_filter($osb, static fn (int $i): bool => 2 === $i % 3, \ARRAY_FILTER_USE_KEY)), .1);
         // 9 plots (400 × 400) et leurs pieds, 6 poutres, 2 × (9 + 2) solives, 12 montants latéraux.
         $fondations = array_values(array_filter($donnees['calques'], static fn (array $calque): bool => 'fondations' === $calque['cle']))[0];
         self::assertCount(2, $fondations['maillages']);
