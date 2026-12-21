@@ -1,5 +1,5 @@
 /*
- * Page « Calcul mental » (module Vie scolaire, SCO-10) : réglages, une opération à la fois, puis score
+ * Page « Calcul mental » (module Vie scolaire, SCO-10, SCO-11) : réglages, une opération à la fois, puis score
  * et animation de Blobby. Tout se passe dans le navigateur : rien n'est envoyé ni enregistré.
  */
 'use strict';
@@ -31,48 +31,87 @@
         Object.entries(ecrans).forEach(([cle, ecran]) => { ecran.hidden = cle !== nom; });
         const titre = ecrans[nom].querySelector('[data-cm-titre]');
         titre.focus({ preventScroll: true });
-        // La liste des opérations laisse la place au jeu : sur téléphone, l'opération reste au-dessus du clavier.
-        el('operations').hidden = nom !== 'reglages';
         ecrans[nom].scrollIntoView({ block: 'start' });
     };
 
     // --- Réglages -------------------------------------------------------------------------------
 
-    const tablesChoisies = () => Array.from(reglages.querySelectorAll('[name="tables"]:checked'), (c) => Number(c.value));
+    const cochees = (nom) => Array.from(reglages.querySelectorAll(`[name="${nom}"]:checked`), (c) => c.value);
     const valeur = (nom) => reglages.elements[nom].value;
+    const parClasse = () => valeur('mode') === 'classe';
+
+    /** Ce que la classe travaille, pour les opérations cochées. */
+    const afficherProgramme = () => {
+        const competences = moteur.competencesDe(valeur('niveau'), cochees('operations'));
+        el('programme').replaceChildren(...competences.map((cle) => {
+            const ligne = document.createElement('li');
+            // L'exemple entre parenthèses ne se coupe pas en fin de ligne.
+            ligne.textContent = textes.competences[cle].replace(/\([^)]*[+−×÷][^)]*\)/, (exemple) => exemple.replaceAll(' ', '\u00a0'));
+            return ligne;
+        }));
+        el('bloc-programme').hidden = competences.length === 0;
+    };
 
     const adapterReglages = () => {
-        const nombre = tablesChoisies().length;
-        el('bloc-ordre').hidden = nombre > 1;
-        el('bloc-nombre').hidden = nombre < 2;
+        const operations = cochees('operations').length;
+        const tables = cochees('tables').length;
+        const uneTable = !parClasse() && operations < 2 && tables < 2;
+        el('bloc-niveau').hidden = !parClasse();
+        el('bloc-tables').hidden = parClasse();
+        el('bloc-ordre').hidden = !uneTable;
+        el('bloc-nombre').hidden = uneTable;
         el('bloc-secondes').hidden = valeur('chrono') !== 'oui';
-        if (nombre > 0) {
+        if (operations > 0) {
+            el('erreur-operations').hidden = true;
+        }
+        if (tables > 0) {
             el('erreur-tables').hidden = true;
         }
+        afficherProgramme();
     };
-    reglages.addEventListener('change', adapterReglages);
+    /** Temps proposé pour la classe ; il reste modifiable. */
+    const proposerSecondes = () => {
+        reglages.elements.secondes.value = String(parClasse() ? moteur.NIVEAUX[valeur('niveau')].secondes : 10);
+    };
+    reglages.addEventListener('change', (evenement) => {
+        if (['mode', 'niveau'].includes(evenement.target.name)) {
+            proposerSecondes();
+        }
+        adapterReglages();
+    });
     el('toutes').addEventListener('click', () => {
         const cases = Array.from(reglages.querySelectorAll('[name="tables"]'));
         const cocher = cases.some((c) => !c.checked);
         cases.forEach((c) => { c.checked = cocher; });
         adapterReglages();
     });
+    /** Signale un choix manquant et y place le curseur. */
+    const exiger = (nom) => {
+        if (cochees(nom).length > 0) {
+            return true;
+        }
+        el(`erreur-${nom}`).hidden = false;
+        reglages.querySelector(`[name="${nom}"]`).focus();
+        return false;
+    };
+    const creerExercice = (choix) => (choix.niveau
+        ? moteur.creerSerie({ ...choix, mots: { double: textes.double, moitie: textes.moitie } })
+        : moteur.creerQuestions(choix));
     reglages.addEventListener('submit', (evenement) => {
         evenement.preventDefault();
-        const tables = tablesChoisies();
-        if (tables.length === 0) {
-            el('erreur-tables').hidden = false;
-            reglages.querySelector('[name="tables"]').focus();
+        if (!exiger('operations') || (!parClasse() && !exiger('tables'))) {
             return;
         }
         const choix = {
-            tables,
+            niveau: parClasse() ? valeur('niveau') : null,
+            operations: cochees('operations'),
+            tables: cochees('tables').map(Number),
             ordre: valeur('ordre'),
             nombre: Number(valeur('nombre')),
             qcm: valeur('reponse') === 'qcm',
             secondes: valeur('chrono') === 'oui' ? Number(valeur('secondes')) : 0,
         };
-        demarrer(choix, moteur.creerQuestions(choix));
+        demarrer(choix, creerExercice(choix));
     });
 
     // --- Partie ---------------------------------------------------------------------------------
@@ -90,6 +129,8 @@
         saisie.hidden = choix.qcm;
         el('choix').hidden = !choix.qcm;
         el('temps').hidden = choix.secondes === 0;
+        // Clavier avec virgule dès qu'un résultat de l'exercice en demande une.
+        champ.inputMode = questions.some((q) => moteur.decimales(q.resultat) > 0) ? 'decimal' : 'numeric';
         montrer('jeu');
         poser();
     };
@@ -101,19 +142,24 @@
         el('progression').style.width = `${(partie.numero / total) * 100}%`;
     };
 
+    const afficherOperation = (texte) => {
+        el('operation').textContent = texte;
+        el('operation').dataset.long = texte.length > 14 ? 'oui' : '';
+    };
+
     const poser = () => {
         const q = partie.questions[partie.numero];
         partie.attend = true;
         partie.depuis = performance.now();
         afficherAvancee();
-        el('operation').textContent = `${q.texte} = ?`;
+        afficherOperation(q.texte);
         el('retour').textContent = '';
         el('carte').dataset.etat = '';
         el('continuer').hidden = true;
         if (partie.choix.qcm) {
             const choix = moteur.creerChoix(q);
             boutonsChoix.forEach((b, i) => {
-                b.querySelector('[data-cm-valeur]').textContent = String(choix[i]);
+                b.querySelector('[data-cm-valeur]').textContent = moteur.ecrireNombre(choix[i]);
                 b.dataset.valeur = String(choix[i]);
                 b.dataset.etat = '';
                 b.removeAttribute('aria-disabled');
@@ -166,13 +212,13 @@
         partie.depuis = performance.now();
         const q = partie.questions[partie.numero];
         const juste = donnee === q.resultat;
-        const solution = `${q.texte} = ${q.resultat}`.replaceAll(' ', '\u00a0');
+        const solution = q.solution.replaceAll(' ', '\u00a0');
         if (juste) {
             partie.bonnes += 1;
         } else {
             partie.erreurs.push({ question: q, donnee });
         }
-        el('operation').textContent = solution;
+        afficherOperation(solution);
         el('carte').dataset.etat = juste ? 'juste' : 'erreur';
         el('retour').textContent = juste ? ecrire('juste') : ecrire(donnee === null ? 'temps_ecoule' : 'erreur', { solution });
         champ.readOnly = true;
@@ -288,15 +334,15 @@
         el('erreurs').replaceChildren(...partie.erreurs.map(({ question, donnee }) => {
             const ligne = document.createElement('li');
             const solution = document.createElement('strong');
-            solution.textContent = `${question.texte} = ${question.resultat}`;
-            ligne.append(solution, ` ${donnee === null ? ecrire('sans_reponse') : ecrire('votre_reponse', { reponse: donnee })}`);
+            solution.textContent = question.solution;
+            ligne.append(solution, ` ${donnee === null ? ecrire('sans_reponse') : ecrire('votre_reponse', { reponse: moteur.ecrireNombre(donnee) })}`);
             return ligne;
         }));
         montrer('fin');
         jouerAnimation(niveau);
     };
 
-    el('rejouer').addEventListener('click', () => demarrer(partie.choix, moteur.creerQuestions(partie.choix)));
+    el('rejouer').addEventListener('click', () => demarrer(partie.choix, creerExercice(partie.choix)));
     el('revoir').addEventListener('click', () => {
         const uniques = new Map(partie.erreurs.map(({ question }) => [question.texte, question]));
         demarrer(partie.choix, moteur.melanger([...uniques.values()]));
@@ -306,6 +352,7 @@
         montrer('reglages');
     });
 
+    // Le navigateur peut avoir gardé des choix d'une visite précédente : on ne touche pas au temps choisi.
     adapterReglages();
     reglages.hidden = false;
 })();
