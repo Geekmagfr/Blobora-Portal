@@ -15,7 +15,7 @@ final class RythmesStandards
             'deux_deux_trois' => self::segments([['a', 2], ['b', 2], ['a', 3], ['b', 2], ['a', 2], ['b', 3]], $heurePassage),
             'deux_deux_cinq_cinq' => self::segments([['a', 2], ['b', 2], ['a', 5], ['b', 5]], $heurePassage),
             'trois_quatre_quatre_trois' => self::segments([['a', 3], ['b', 4], ['a', 4], ['b', 3]], $heurePassage),
-            'weekend_alterne' => self::segments([['a', 5], ['b', 2], ['a', 5], ['b', 2]], $heurePassage),
+            'weekend_alterne' => self::segments([['a', 5], ['b', 2], ['b', 5], ['a', 2]], $heurePassage),
         ];
     }
 
