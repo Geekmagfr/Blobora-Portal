@@ -22,7 +22,11 @@ final class EchangesGarde
     ) {
     }
 
-    /** @return array{erreur: string|null, proposition_id: int|null} */
+    /**
+     * @param array<string, mixed> $entree
+     *
+     * @return array{erreur: string|null, proposition_id: int|null}
+     */
     public function proposer(array $entree, Enfant $enfant, Utilisateur $auteur): array
     {
         $planning = $this->plannings->pourEnfant($enfant->id);
@@ -47,7 +51,11 @@ final class EchangesGarde
         });
     }
 
-    /** @return array{erreur: string|null, proposition_id: int|null} */
+    /**
+     * @param array<string, mixed> $entree
+     *
+     * @return array{erreur: string|null, proposition_id: int|null}
+     */
     public function repondre(int $propositionId, string $action, array $entree, Enfant $enfant, Utilisateur $acteur): array
     {
         if (!\in_array($action, ['accepter', 'refuser', 'contreproposer'], true)) {
