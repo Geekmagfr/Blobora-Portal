@@ -5,6 +5,14 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.7.1
+
+Calcul mental : le chronomètre propose 20 secondes au CP dès la première visite, et les opérations cochées reviennent à parts égales avec des tables au choix.
+
+## Version 1.7.0
+
+Calcul mental : addition, soustraction et division s'ajoutent à la multiplication, seules ou mélangées, avec six niveaux du CP à la 6e.
+
 ## Version 1.6.0
 
 Exercices : un nouvel onglet propose du **calcul mental** avec Blobby. Choisissez une ou plusieurs tables de multiplication, écrivez le résultat ou choisissez parmi quatre réponses, avec ou sans chronomètre. À la fin, un score, une animation et les opérations à revoir. Les scores ne sont pas enregistrés.

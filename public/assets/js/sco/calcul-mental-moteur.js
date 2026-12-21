@@ -312,6 +312,18 @@
         };
     };
 
+    /** Pioche qui rend d'abord cet élément, puis continue comme avant. */
+    const remettre = (suivante, element) => {
+        let rendu = false;
+        return () => {
+            if (rendu) {
+                return suivante();
+            }
+            rendu = true;
+            return element;
+        };
+    };
+
     /**
      * Exercice d'une classe : les opérations choisies, puis leurs compétences, reviennent à tour de rôle.
      * Un calcul ne revient que si la compétence n'en a plus d'autre, et jamais deux fois de suite.
@@ -338,22 +350,33 @@
 
     /**
      * Tables au choix. Une table d'une opération : ses 11 lignes, dans l'ordre ou mélangées. Sinon `nombre`
-     * calculs au hasard ; tous passent avant qu'un seul revienne, et jamais deux fois de suite le même.
+     * calculs au hasard, les opérations à parts égales ; tous ceux d'une opération passent avant qu'un seul
+     * revienne, et jamais deux fois de suite le même.
      */
     const creerQuestions = ({ operations = ['multiplication'], tables, ordre = 'ordre', nombre = 10 }, hasard = Math.random) => {
-        const toutes = operations.flatMap((o) => tables.flatMap((t) => MULTIPLICATEURS.map((a) => LIGNES[o](a, t))));
+        const lignes = (o) => tables.flatMap((t) => MULTIPLICATEURS.map((a) => LIGNES[o](a, t)));
         if (tables.length === 1 && operations.length === 1) {
-            return ordre === 'aleatoire' ? melanger(toutes, hasard) : toutes;
+            const table = lignes(operations[0]);
+            return ordre === 'aleatoire' ? melanger(table, hasard) : table;
         }
+        if (tables.length === 0 || operations.length === 0) {
+            return [];
+        }
+        const operation = pioche(operations, hasard);
+        const calcul = Object.fromEntries(operations.map((o) => [o, pioche(lignes(o), hasard)]));
         const serie = [];
-        while (toutes.length > 0 && serie.length < nombre) {
-            const tour = melanger(toutes, hasard);
-            if (serie.length > 0 && tour[0].texte === serie[serie.length - 1].texte) {
-                tour.push(tour.shift());
+        while (serie.length < nombre) {
+            const o = operation();
+            let q = calcul[o]();
+            if (serie.length > 0 && q.texte === serie[serie.length - 1].texte) {
+                // Fin d'un tour : le calcul suivant passe devant, celui-ci revient juste après.
+                const suivant = calcul[o]();
+                calcul[o] = remettre(calcul[o], q);
+                q = suivant;
             }
-            serie.push(...tour);
+            serie.push(q);
         }
-        return serie.slice(0, nombre);
+        return serie;
     };
 
     /** Quatre réponses différentes, dont la bonne ; les autres sont des erreurs plausibles (`pieges`, puis petits écarts). */

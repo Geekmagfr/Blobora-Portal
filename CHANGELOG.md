@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### Vie scolaire 1.7.1 — corrections du calcul mental (SCO-11)
+
+- À la première visite, le chronomètre propose 20 secondes par calcul, le temps prévu au CP ; il restait sur 10.
+- Avec des tables au choix, les opérations cochées reviennent à parts égales, comme dans un exercice de classe : 10 calculs d'addition et de division en donnent 5 de chaque.
+- Aucune migration ni dépendance.
+
 ### MAI-05 — Maison & Patrimoine 1.7.0 : sinistres et journal de la maison
 
 - **Sinistres** (`consulter`, déclaration avec `creer`, modification et photos avec `modifier`) : type (inondation, dégât des eaux, incendie, tempête ou arbre tombé, grêle, panne majeure, autre), date et heure, pièces touchées, circonstances, photos du **constat** et de la **remise en état**, état (Ouvert, Déclaré, Expertisé, Indemnisé, Clos), historique.
