@@ -46,6 +46,6 @@
 <tr><th>{{ planning.parent_b_libelle }}</th><td>{{ rapport.jours_b|number_format(2, ',', ' ') }}</td><td>{{ rapport.nuits_b }}</td><td>{{ rapport.feries.b|number_format(2, ',', ' ') }}</td><td>{{ rapport.feries.weekend_b|number_format(2, ',', ' ') }}</td></tr>
 </tbody></table>
 <h3>{{ t('coparentalite.compteurs.liste_feries') }}</h3><ul>{% for f in rapport.feries.dates %}<li>{{ f.date|date('d/m/Y') }} — {{ f.libelle }}{% if f.weekend %} <strong>{{ t('coparentalite.compteurs.weekend') }}</strong>{% endif %}: {{ planning.parent_a_libelle }} {{ f.a|number_format(2, ',', ' ') }}, {{ planning.parent_b_libelle }} {{ f.b|number_format(2, ',', ' ') }}</li>{% else %}<li>{{ t('coparentalite.compteurs.aucun_ferie') }}</li>{% endfor %}</ul>
-<h3>{{ t('coparentalite.compteurs.vacances') }}</h3>{% if vacances is empty %}<p>{{ t('coparentalite.compteurs.vacances_absentes') }}</p>{% else %}<ul>{% for p in vacances %}<li>{{ p.nom }} : du {{ p.debut|date('d/m/Y') }} au {{ p.reprise|date_modify('-1 day')|date('d/m/Y') }} ({{ p.zone }})</li>{% endfor %}</ul>{% endif %}
+<h3>{{ t('coparentalite.compteurs.vacances') }}</h3>{% if vacances is empty %}<p>{{ t('coparentalite.compteurs.vacances_absentes') }}</p>{% else %}<ul>{% for p in vacances %}<li>{{ t('coparentalite.compteurs.vacances_periode', {nom: p.nom, debut: p.debut|date('d/m/Y'), fin: p.reprise|date_modify('-1 day')|date('d/m/Y'), zone: p.zone}) }}</li>{% endfor %}</ul>{% endif %}
 </section>{% endif %}
 {% endblock %}
