@@ -126,8 +126,10 @@ final class EchangesGardeTest extends PortailInstalle
         return (int) $requete->fetchColumn();
     }
 
-    /** @param list<mixed> $parametres
-     *  @return array<string, mixed>
+    /**
+     * @param list<mixed> $parametres
+     *
+     * @return array<string, mixed>
      */
     private function ligne(string $sql, array $parametres = []): array
     {
