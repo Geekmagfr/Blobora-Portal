@@ -51,7 +51,7 @@ final class CahierController extends ControleurMaison
         }
 
         return $this->vues->reponse('@maison_patrimoine/cahier/page.html.twig', [
-            'c' => $c, 'cahier' => $cahier, 'calcul' => $calcul, 'impossible' => $impossible, 'planches' => null === $calcul ? [] : PlanchesAbri::TITRES,
+            'c' => $c, 'cahier' => $cahier, 'calcul' => $calcul, 'impossible' => $impossible, 'planches' => null === $calcul ? [] : PlanchesAbri::titres($calcul),
             'rubriques' => array_map(static fn (array $r): array => $r + ['blocs' => MiseEnForme::blocs(null === $r['contenu'] ? null : (string) $r['contenu'])], $this->cahiers->rubriques((int) $c['id'])),
             'photos' => array_column($this->photos->galerie((int) $c['id']), null, 'id'),
             'rubriques_max' => GestionCahier::RUBRIQUES_MAX,
@@ -111,6 +111,9 @@ final class CahierController extends ControleurMaison
     public function planche(Request $requete, string $code, string $numero): Response
     {
         $calcul = $this->calculOuIntrouvable($code);
+        if ((int) $numero > \count(PlanchesAbri::titres($calcul))) {
+            throw HttpException::introuvable();
+        }
 
         return new Response($this->impression->planche($calcul, (int) $numero), 200, ['Content-Type' => 'image/svg+xml; charset=utf-8', 'Cache-Control' => 'private, no-cache']);
     }

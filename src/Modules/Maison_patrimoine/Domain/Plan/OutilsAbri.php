@@ -21,6 +21,14 @@ abstract class OutilsAbri
     protected const ZINC = '#aab4b8';
     protected const GRAVIER = '#dfe2e3';
     protected const BLANC = '#ffffff';
+    protected const EAU = '#bcd9ea';
+    protected const CUVE = '#4a565b';
+    protected const ACIER = '#8d9aa1';
+    protected const TERRE = '#e6dac6';
+    protected const REMBLAI = '#c7ccce';
+    protected const TRAPPE = '#e8a48f';
+    protected const ARRIVEE = '#2f7fa8';
+    protected const TROP_PLEIN = '#8a5a2b';
     protected const TIRETS = [2, 1];
 
     protected readonly ParametresAbri $p;
@@ -73,8 +81,9 @@ abstract class OutilsAbri
         return ParametresAbri::ecrire($valeur, $decimales);
     }
 
-    protected function feuille(int $numero, string $cle): Feuille
+    protected function feuille(string $cle): Feuille
     {
+        $numero = PlanchesAbri::numero($this->c, $cle);
         $titre = $this->t('planches.'.$cle);
         $f = new Feuille($titre);
         $f->rectangle(7, 7, 413, 290, null, .5);
@@ -82,7 +91,7 @@ abstract class OutilsAbri
         $f->texte(11, 11.3, $this->t('titre', ['largeur' => self::nombre($this->largeur / 1000, 2), 'profondeur' => self::nombre($this->profondeur / 1000, 2)]), 4.2, true);
         $f->texte(92, 11.3, $titre, 4.2);
         $f->texte(300, 11.3, $this->t('cotes'), 3.2);
-        $f->texte(409, 11.3, $this->t('planche', ['numero' => $numero, 'total' => PlanchesAbri::NOMBRE]), 3.6, true, 'droite');
+        $f->texte(409, 11.3, $this->t('planche', ['numero' => $numero, 'total' => \count(PlanchesAbri::titres($this->c))]), 3.6, true, 'droite');
 
         return $f;
     }
@@ -114,11 +123,19 @@ abstract class OutilsAbri
         }
     }
 
-    /** @param list<float> $axes plots vus en élévation */
+    /** @param list<float> $axes plots, ou pieux sur une cuve, vus en élévation */
     protected function plots(VuePlan $v, array $axes): void
     {
         $sous = $this->c->dessousPoutre;
         $demi = $this->c->plot / 2;
+        if (null !== $this->c->cuve) {
+            foreach ($axes as $x) {
+                $v->rect($x - $demi, 0, $x + $demi, $sous - 12, self::ACIER, .15);
+                $v->rect($x - 100, $sous - 12, $x + 100, $sous, self::CUVE, .1);
+            }
+
+            return;
+        }
         foreach ($axes as $x) {
             $v->rect($x - $demi, 0, $x + $demi, 50, self::BETON);
             $v->rect($x - 15, 50, $x + 15, $sous, Feuille::GRIS, .15);
@@ -155,5 +172,92 @@ abstract class OutilsAbri
     protected function axesSolives(): array
     {
         return [...$this->c->solives, $this->c->solives[0] + 45, $this->c->solives[\count($this->c->solives) - 1] - 45];
+    }
+
+    /** Poutre IPE coupée, d'axe $axe, posée sur le dessous de l'acier. */
+    protected function ipe(VuePlan $v, float $axe, string $fond = self::ACIER): void
+    {
+        $k = $this->c->cuve ?? throw new \LogicException('cuve');
+        [$bas, $haut, $demi] = [$k->dessousAcier, $k->dessousAcier + $k->ipe, $k->aile / 2];
+        $v->rect($axe - $demi, $bas, $axe + $demi, $bas + 8, $fond, .12);
+        $v->rect($axe - $demi, $haut - 8, $axe + $demi, $haut, $fond, .12);
+        $v->rect($axe - 2.65, $bas + 8, $axe + 2.65, $haut - 8, $fond, .12);
+    }
+
+    /**
+     * Profil de la cuve, flancs arrondis, entre $debut et $fin (largeur ou longueur).
+     *
+     * @return list<array{0: float, 1: float}>
+     */
+    protected function profilCuve(float $debut, float $fin): array
+    {
+        $k = $this->c->cuve ?? throw new \LogicException('cuve');
+        [$bas, $haut] = [$k->base, $k->base + $k->hauteur];
+        $r = min(220, ($fin - $debut) * .15, $k->hauteur * .15);
+
+        return [[$debut + $r, $bas], [$fin - $r, $bas], [$fin, $bas + $r], [$fin, $haut - $r], [$fin - $r, $haut], [$debut + $r, $haut], [$debut, $haut - $r], [$debut, $bas + $r]];
+    }
+
+    /** Fouille, cuve et rehausse en coupe ; $axe est l'abscisse du regard dans la vue. */
+    protected function cuveCoupee(VuePlan $v, float $debut, float $fin, float $axe, float $marge): void
+    {
+        $k = $this->c->cuve ?? throw new \LogicException('cuve');
+        $v->rect($debut - $marge, $k->fond, $fin + $marge, 0, self::GRAVIER, .3);
+        $v->rect($debut - $marge, $k->fond, $fin + $marge, $k->base, self::REMBLAI, .15);
+        $profil = $this->profilCuve($debut, $fin);
+        $v->poly($profil, self::BLANC, .6, self::CUVE);
+        $eau = $k->base + $k->hauteur * .75;
+        $v->poly(array_map(static fn (array $p): array => [$p[0], min($p[1], $eau)], $profil), self::EAU, 0);
+        $v->poly($profil, null, .6, self::CUVE);
+        $r = $k->regardRayon;
+        $v->rect($axe - $r, $k->base + $k->hauteur - 10, $axe + $r, FondationsCuve::COUVERCLE - 40, self::BLANC, .5, self::CUVE);
+        $v->rect($axe - $r - 20, FondationsCuve::COUVERCLE - 40, $axe + $r + 20, FondationsCuve::COUVERCLE, self::CUVE, .2);
+    }
+
+    /** Cuve, regard et pieux vus de dessus. */
+    protected function cuveDessus(VuePlan $v, bool $pieux = true): void
+    {
+        $k = $this->c->cuve ?? throw new \LogicException('cuve');
+        $v->rect(-$k->largeur / 2, $k->y1, $k->largeur / 2, $k->y2, self::EAU, .35, self::CUVE);
+        $v->cercle(0, $k->regardY, $k->regardRayon, self::BLANC, .3);
+        if ($pieux) {
+            foreach ($this->c->plotsY as $y) {
+                foreach ($this->c->plotsX as $x) {
+                    $v->cercle($x, $y, FondationsCuve::PIEU_RAYON + 20, self::CUVE, .1);
+                }
+            }
+        }
+    }
+
+    /** Rampe démontable en coupe, avec son appui sur le plot ou sur la poutre acier. */
+    protected function detailRampe(Feuille $f): void
+    {
+        $c = $this->c;
+        $bas = -$this->peau - $c->rampe;
+        $e = VuePlan::dans($f, [172, 34, 325, 75], [$bas - 150, -200, 420, $this->ffl], 20);
+        $this->titre($f, 190, 115, 'plots.detail_rampe', $e);
+        if (null === $c->cuve) {
+            $e->rect(45 - $c->plot / 2, -200, 45 + $c->plot / 2, 50, self::BETON);
+            $e->rect(-15, 50, 105, $c->dessousPoutre, Feuille::GRIS);
+            $this->rampe($e);
+            $e->rect(0, $c->dessousPoutre, 90, $c->dessousPoutre + $c->poutre, self::BOIS_COUPE);
+        } else {
+            $e->rect(45 - FondationsCuve::PIEU_RAYON, -200, 45 + FondationsCuve::PIEU_RAYON, $c->dessousPoutre - 12, self::ACIER, .2);
+            $e->rect(-55, $c->dessousPoutre - 12, 145, $c->dessousPoutre, self::CUVE, .1);
+            $this->rampe($e);
+            $this->ipe($e, 45);
+        }
+        $e->rect(0, $this->ffl - CalculAbri::PANNEAU_SOL, 420, $this->ffl, self::PANNEAU);
+        $this->seuil($e);
+        $e->sol($bas - 150, 420);
+        $e->coteH([$bas, -$this->peau], $e->y($this->ffl) + 6, $this->ffl);
+        $e->coteV([0, $this->ffl], $e->x(420) + 3, 420);
+        $h = $e->y($this->ffl);
+        $e->repere(-$this->peau - $c->rampe * .27, $this->ffl * .73 - 14, $e->x(-$this->peau - $c->rampe * .27) - 30, $h + 24, $this->t('plots.rampe.platelage'));
+        $e->repere(-$this->peau - $c->rampe * .2, $this->ffl * .8 - 100, $e->x(-$this->peau - $c->rampe * .2) - 30, $h + 18, $this->t('plots.rampe.lambourdes', ['nombre' => $c->lambourdes()]));
+        $e->repere(-28, $this->ffl - 80, $e->x(-28) - 10, $h + 12, $this->t('plots.rampe.cale', ['peau' => self::mm($this->peau)]));
+        $e->repere($bas + 100, -100, $e->x($bas + 100) + 8, $e->y(-200) - 6, $this->t('plots.rampe.longrine'));
+        $e->repere($this->appuiRampe(), -40, $e->x($this->appuiRampe()) + 6, $e->y(-200) - 6, $this->t('plots.rampe.dallettes'));
+        $this->note($f, 338, 100, 69, 'plots.rampe.notes', 4, 2.6, ['pente' => self::nombre($this->p->n('rampe_pente')), 'peau' => self::mm($this->peau)]);
     }
 }

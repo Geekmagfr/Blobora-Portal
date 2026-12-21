@@ -13,7 +13,7 @@ final class PlanchesConstruction extends OutilsAbri
     public function murs(): Feuille
     {
         $c = $this->c;
-        $f = $this->feuille(5, 'murs');
+        $f = $this->feuille('murs');
         [$hx, $hr, $haut, $brute] = [$c->demiOssature, $c->demiToit, $c->sabliereAvant, $c->porteBrute / 2];
         $face = [-$hr, 0, $hr, $haut];
         $cote = [0, 0, $this->profondeur, $haut];
@@ -77,7 +77,7 @@ final class PlanchesConstruction extends OutilsAbri
     public function toiture(): Feuille
     {
         $c = $this->c;
-        $f = $this->feuille(6, 'toiture');
+        $f = $this->feuille('toiture');
         [$hx, $hr, $ext, $ya, $yr] = [$c->demiOssature, $c->demiToit, $c->exterieurP, $c->toitAvant, $c->toitArriere];
         $demi = $this->largeur / 2;
         $v = VuePlan::dans($f, [23, 95.5, 173, 251], [-$hr - 22, $ya - 22, $hr + 22, $yr + 22], 25);
@@ -116,6 +116,7 @@ final class PlanchesConstruction extends OutilsAbri
             'vegetal' => self::nombre(36 + 1.4 * $this->p->n('substrat'), 0), 'neige' => self::nombre($this->p->n('neige'), 0), 'substrat' => self::nombre($this->p->n('substrat'), 0),
             'releve' => $c->releve, 'cornieres' => self::nombre($this->p->n('substrat') + 50, 0), 'pente' => self::nombre($this->p->n('pente')),
             'epdm_l' => self::nombre($c->fournitures()['toiture']['epdm']['largeur'], 2), 'epdm_p' => self::nombre($c->fournitures()['toiture']['epdm']['longueur'], 2),
+            'osb' => $c->osbMurs,
         ];
         $y = $this->note($f, 20, 83, 160, 'toiture.notes', 4, 2.7, $valeurs);
         $this->note($f, 20, $y - 2, 160, 'toiture.charges', 2, 2.7, $valeurs);
@@ -133,7 +134,7 @@ final class PlanchesConstruction extends OutilsAbri
     public function debit(): Feuille
     {
         $c = $this->c;
-        $f = $this->feuille(7, 'debit');
+        $f = $this->feuille('debit');
         $this->titre($f, 20, 281, 'debit.bois');
         $lignes = $totaux = [];
         foreach ($c->debit() as $groupe) {
@@ -155,7 +156,7 @@ final class PlanchesConstruction extends OutilsAbri
             $lignes[] = [$this->t('fournitures.groupes.'.$groupe)];
             foreach ($articles as $article => $valeurs) {
                 $parametres = array_map(static fn (float|int $n): string => ParametresAbri::ecrire($n, 2), $valeurs) + [
-                    'plots' => \count($c->plotsX) * \count($c->plotsY), 'poutre' => $c->poutre, 'brute' => self::nombre($c->porteBrute / 1000, 2), 'substrat' => self::nombre($this->p->n('substrat'), 0),
+                    'plots' => $c->appuis(), 'poutre' => $c->poutre, 'solive' => null === $c->cuve ? $c->poutre : FondationsCuve::SOLIVE, 'brute' => self::nombre($c->porteBrute / 1000, 2), 'substrat' => self::nombre($this->p->n('substrat'), 0),
                     'hauteur' => self::nombre($c->porteHauteurBrute / 1000, 2),
                 ];
                 $lignes[] = [$this->t('fournitures.'.$article.'.nom', $parametres), $this->t('fournitures.'.$article.'.quantite', $parametres)];
@@ -163,17 +164,23 @@ final class PlanchesConstruction extends OutilsAbri
         }
         $f->tableau(150, 274, [76, 34], [$this->t('debit.entete.article'), $this->t('debit.entete.quantite_longue')], $lignes);
 
-        $y = $this->note($f, 275, 281, 132, 'debit.montage', 8, 2.8, ['diagonale' => $c->diagonalePlots(), 'plots' => \count($c->plotsX) * \count($c->plotsY)]);
-        $this->titre($f, 275, $y - 3, 'debit.verification');
+        $valeurs = ['diagonale' => $c->diagonalePlots(), 'plots' => $c->appuis()];
+        $montage = $this->points('debit.montage', 8, $valeurs);
+        if (null !== $c->cuve) {
+            array_splice($montage, 0, 2, $this->points('debit.montage_cuve', 2, $valeurs));
+        }
+        $y = $f->notes(275, 281, 132, $this->t('debit.montage.titre'), $montage, 2.8);
+        $this->titre($f, 275, $y - 3, null === $c->cuve ? 'debit.verification' : 'debit.verification_cuve');
         $lignes = [];
         foreach ($c->verifications as $piece => $r) {
-            $section = ['chevron' => '45×'.$c->chevron, 'linteau' => '2 × 45×'.$c->linteau, 'poutre' => '2 × 45×'.$c->poutre][$piece];
+            $section = ['chevron' => '45×'.$c->chevron, 'linteau' => '2 × 45×'.$c->linteau, 'poutre' => '2 × 45×'.$c->poutre, 'ipe' => (string) $c->poutre][$piece];
             $lignes[] = [$this->t('debit.verifications.'.$piece, ['section' => $section, 'portee' => number_format($r['portee'], 2, ',', '')]), number_format($r['contrainte'], 1, ',', ''), number_format($r['limite'], 1, ',', ''),
                 null === $r['fleche'] || null === $r['fleche_max'] ? '–' : $this->t('debit.fleche', ['valeur' => number_format($r['fleche'], 1, ',', ''), 'maximum' => number_format($r['fleche_max'], 1, ',', '')])];
         }
         $y = $f->tableau(275, $y - 10, [52, 26, 26, 28], [$this->t('debit.entete.piece'), $this->t('debit.entete.flexion'), $this->t('debit.entete.limite'), $this->t('debit.entete.fleche')], $lignes);
-        $f->paragraphe(275, $y - 1, $this->t('debit.avertissement', [
+        $f->paragraphe(275, $y - 1, $this->t(null === $c->cuve ? 'debit.avertissement' : 'debit.avertissement_cuve', [
             'neige' => self::nombre($this->p->n('neige'), 0), 'masse' => self::nombre($c->masseToit()), 'plot' => $c->plot, 'pression' => self::nombre($c->pressionSol, 0),
+            'charge' => self::nombre($c->cuve->chargePieu ?? 0),
         ]), 132, 2.8, true, Feuille::ROUGE);
 
         return $f;

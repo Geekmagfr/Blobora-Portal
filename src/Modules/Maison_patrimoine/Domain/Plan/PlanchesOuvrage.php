@@ -13,7 +13,7 @@ final class PlanchesOuvrage extends OutilsAbri
     public function plan(): Feuille
     {
         $c = $this->c;
-        $f = $this->feuille(1, 'plan');
+        $f = $this->feuille('plan');
         [$hx, $hb, $hr, $ext] = [$c->demiOssature, $c->demiBardage, $c->demiToit, $c->exterieurP];
         $demi = $this->largeur / 2;
         $brute = $c->porteBrute / 2;
@@ -30,6 +30,11 @@ final class PlanchesOuvrage extends OutilsAbri
         $v->rect(-$hx, 0, $hx, $ext, self::PANNEAU, .15);
         $v->rect(-$demi, self::M, $demi, self::M + $this->profondeur, self::BLANC, .35);
         $v->rect(-$brute, -$this->peau, $brute, self::M, self::BLANC, .2);
+        if (null !== $k = $c->cuve) {
+            $v->poly([[-$k->largeur / 2, $k->y1], [$k->largeur / 2, $k->y1], [$k->largeur / 2, $k->y2], [-$k->largeur / 2, $k->y2]], null, .3, self::ARRIVEE, [2.5, 1.2]);
+            $v->rect(-$k->trappeX, $k->trappeY1, $k->trappeX, $k->trappeY2, null, .35, Feuille::ROUGE);
+            $v->cercle(0, $k->regardY, $k->regardRayon, null, .2);
+        }
         foreach ([-1, 1] as $s) {
             $v->rect($s * $libre, -$this->peau, $s * $brute, self::M, self::BOIS_COUPE);
             foreach ($c->montantsAvant as $x) {
@@ -78,15 +83,21 @@ final class PlanchesOuvrage extends OutilsAbri
             'largeur' => self::mm($this->largeur), 'profondeur' => self::mm($this->profondeur), 'surface' => self::nombre($this->largeur * $this->profondeur / 1e6),
             'avant' => self::nombre(floor($c->sousFace(self::M) / 10) / 100, 2), 'arriere' => self::nombre(floor($c->sabliereArriere / 10 + .5) / 100, 2),
             'passage' => self::mm(2 * $libre), 'hauteur' => self::mm($this->p->n('porte_hauteur')), 'vantail' => self::mm(2 * $libre / $c->vantaux - 100),
-            'plots' => \count($c->plotsX) * \count($c->plotsY), 'dessous' => self::mm($c->dessousPoutre), 'pente' => self::nombre($this->p->n('pente')),
+            'plots' => $c->appuis(), 'dessous' => self::mm($c->dessousPoutre), 'rangs' => \count($c->plotsY), 'ipe' => $c->poutre, 'pente' => self::nombre($this->p->n('pente')),
             'rampe' => self::mm($c->rampe), 'plancher' => self::mm($this->ffl), 'brute' => self::mm($c->porteBrute), 'maximum' => self::mm($this->profondeur - 150), 'emprise' => self::nombre($c->emprise()),
         ];
         $projet = $this->points('plan.projet', 5, $valeurs);
         $projet[1] = $this->t('plan.projet.ouvrant_'.$c->vantaux, $valeurs);
+        if (null !== $c->cuve) {
+            $projet[2] = $this->t('plan.projet.cuve', $valeurs);
+        }
         $y = $f->notes(290, 278, 114, $this->t('plan.projet.titre'), $projet, 2.8);
         $y = $this->note($f, 290, $y - 4, 114, 'plan.gabarits', 4, 2.8, $valeurs);
         $avant = [...$this->points('plan.avant', 2), $this->t($c->emprise() > 20 ? 'plan.avant.permis' : 'plan.avant.declaration', $valeurs)];
         $y = $f->notes(290, $y - 4, 114, $this->t('plan.avant.titre'), $avant, 2.8);
+        if ($this->p->renforce()) {
+            $y = $this->note($f, 290, $y - 4, 114, 'plan.renforcee', 2 === $c->vantaux ? 5 : 4, 2.8);
+        }
         foreach ($c->alertes() as $alerte) {
             $parametres = $alerte['parametres'];
             if (isset($parametres['engin'])) {
@@ -101,7 +112,7 @@ final class PlanchesOuvrage extends OutilsAbri
     public function fondations(): Feuille
     {
         $c = $this->c;
-        $f = $this->feuille(2, 'plots');
+        $f = $this->feuille('plots');
         [$hx, $ext] = [$c->demiOssature, $c->exterieurP];
         $demi = $c->plot / 2;
         [$gauche, $fond] = [$c->plotsX[0] - $demi, $c->plotsY[\count($c->plotsY) - 1] + $demi];
@@ -165,7 +176,7 @@ final class PlanchesOuvrage extends OutilsAbri
     public function facades(): Feuille
     {
         $c = $this->c;
-        $f = $this->feuille(3, 'facades');
+        $f = $this->feuille('facades');
         [$hx, $hb, $hr, $ffl] = [$c->demiOssature, $c->demiBardage, $c->demiToit, $this->ffl];
         $maximum = $c->hauteurMaximale();
         $face = [-$hr - 150, 0, $hr + 150, $maximum];
@@ -182,7 +193,7 @@ final class PlanchesOuvrage extends OutilsAbri
         $v = VuePlan::dans($f, [25, 172, 160, 274], $face, $echelle);
         $this->titre($f, 20, 282, 'facades.avant', $v);
         $this->plots($v, $c->plotsX);
-        $v->rect(-$hx, $sous, $hx, $bas, self::BOIS_COUPE, .2);
+        $this->bandeSousPlancher($v, $sous, $bas);
         $v->rect(-$brute, 0, $brute, $ffl, self::CLAIR);
         $v->rect(-$hb, $bas, $hb, $rive + 20, self::BARDAGE);
         self::lames($v, -$hb, $hb, $bas, static fn (float $x): float => $rive);
@@ -214,7 +225,7 @@ final class PlanchesOuvrage extends OutilsAbri
         $v = VuePlan::dans($f, [25, 45, 160, 147], $face, $echelle);
         $this->titre($f, 20, 152, 'facades.arriere', $v);
         $this->plots($v, $c->plotsX);
-        $v->rect(-$hx, $sous, $hx, $bas, self::BOIS_COUPE, .2);
+        $this->bandeSousPlancher($v, $sous, $bas);
         $rb = $ffl + $c->sousFace($c->toitArriere);
         $rt = $ffl + $c->dessusToit($c->toitArriere) + $this->tapis();
         $v->rect(-$hb, $bas, $hb, $rb + 20, self::BARDAGE);
@@ -251,33 +262,27 @@ final class PlanchesOuvrage extends OutilsAbri
     public function coupe(): Feuille
     {
         $c = $this->c;
-        $f = $this->feuille(4, 'coupe');
+        $f = $this->feuille('coupe');
         [$ffl, $ext, $sous] = [$this->ffl, $c->exterieurP, $c->dessousPoutre];
-        $fond = $this->p->n('fondation');
+        $k = $c->cuve;
+        $fond = null === $k ? $this->p->n('fondation') : 200 - $k->fond;
         $maximum = $c->hauteurMaximale();
-        [$gauche, $droite] = [min($c->toitAvant - 300, -$this->peau - $c->rampe - 145), $c->toitArriere + 205];
+        [$gauche, $droite] = [min($c->toitAvant - 300, -$this->peau - $c->rampe - 145, null === $k ? 0 : $k->fouilleY1 - 300), max($c->toitArriere + 205, null === $k ? 0 : $k->fouilleY2 + 300)];
         $v = VuePlan::dans($f, [18, 30, 333, 240], [$gauche, -$fond, $droite, $maximum], 20);
         $this->titre($f, 20, 281, 'coupe.titre', $v);
         $z = static fn (float $hauteur): float => $ffl + $hauteur;
-        $demi = $c->plot / 2;
         $v->rect($gauche + 50, -$fond, $droite, 0, '#efe6d6', 0);
-        $v->rect(-100, -100, $ext + 110, 0, self::GRAVIER, .1);
-        foreach ($c->plotsY as $y) {
-            $v->rect($y - $demi, -$fond, $y + $demi, 50, self::BETON);
-            $v->rect($y - 10, 50, $y + 10, $sous, Feuille::GRIS, .1);
-            $v->rect($y - 60, 50, $y + 60, 58, Feuille::GRIS, .1);
-            $v->rect($y - 60, $sous - 8, $y + 60, $sous, Feuille::GRIS, .1);
-            $v->rect($y - 45, $sous, $y, $sous + $c->poutre, self::BOIS_COUPE);
-            $v->rect($y, $sous, $y + 45, $sous + $c->poutre, self::BOIS_COUPE);
-        }
-        for ($i = 0; $i < \count($c->plotsY) - 1; ++$i) {
-            $v->rect($c->plotsY[$i] + 45, $sous, $c->plotsY[$i + 1] - 45, $sous + $c->poutre, self::BOIS);
+        if (null !== $k) {
+            $this->cuveCoupe($v, $gauche, $droite);
+        } else {
+            $this->plotsCoupe($v, $gauche, $droite);
         }
         $v->rect(0, $ffl - CalculAbri::PANNEAU_SOL, $ext, $ffl, self::PANNEAU);
+        if (null !== $k) {
+            $v->rect($k->trappeY1 + 4, $ffl - CalculAbri::PANNEAU_SOL, $k->trappeY2 - 4, $ffl, self::TRAPPE, .3, Feuille::ROUGE);
+        }
         $this->rampe($v);
         $this->seuil($v);
-        $v->sol($gauche, 45 - $demi);
-        $v->sol($c->plotsY[\count($c->plotsY) - 1] + $demi, $droite);
 
         // Mur latéral vu de l'intérieur.
         [$avant, $arriere] = [self::M, self::M + $this->profondeur];
@@ -327,7 +332,7 @@ final class PlanchesOuvrage extends OutilsAbri
         $v->coteV([$z(0), $z($hporte)], $v->x(330), null, [$this->t('cote.passage', ['valeur' => self::mm($hporte)])], 3);
         $v->coteV([$z(0), $z($c->sousFace($arriere))], $v->x($arriere) - 3, null, [$this->t('cote.sous_chevron', ['valeur' => $zar])], 3);
         $v->coteH([$avant, $arriere], $v->y($z(700)), null, [$this->t('cote.interieur', ['valeur' => self::mm($this->profondeur)])], 3.4);
-        $v->coteV([-$fond, 0, $sous, $ffl, $z($zar), $z($c->dessusToit($yr))], $v->x($droite) + 5, $yr + 35);
+        $v->coteV([...(null === $k ? [-$fond] : [$k->fond, $k->base, -$k->couverture]), 0, $sous, $ffl, $z($zar), $z($c->dessusToit($yr))], $v->x($droite) + 5, $yr + 35);
         $v->coteV([0, $ffl, $z($c->sabliereAvant), $maximum], $v->x($ya) - 8, null);
         $f->ligne($v->x($ya) - 9.5, $v->y($maximum), $v->x($ya) - 1, $v->y($maximum), .1, Feuille::GRIS);
         $v->coteV([0, $maximum], $v->x($ya) - 14, null, [$this->t('cote.maximum', ['valeur' => $maximum])]);
@@ -338,11 +343,64 @@ final class PlanchesOuvrage extends OutilsAbri
         $v->repere(47, $z($hbrut + 100), $v->x(47), $haut + 22, $this->t('coupe.linteau', ['section' => $linteau]));
         $v->repere(-45, $z(550), $v->x($ya) - 18, $v->y($z(550)), $this->t('coupe.porte'), true);
         $v->texte(-$this->peau - $c->rampe * .55, $ffl * 1.35, $this->t('rampe_pente_minuscule', ['pente' => self::nombre($this->p->n('rampe_pente'))]), 3);
-        $y = $this->note($f, 345, 281, 63, 'coupe.paroi', 5, 2.7, ['bas' => self::mm($ffl - 60)]);
+        $paroi = $this->points('coupe.paroi', 5, ['bas' => self::mm($ffl - 60), 'osb' => $c->osbMurs]);
+        if ($this->p->renforce()) {
+            $paroi[1] = $this->t('coupe.paroi.renforce');
+        }
+        $y = $f->notes(345, 281, 63, $this->t('coupe.paroi.titre'), $paroi, 2.7);
         $y = $this->note($f, 345, $y - 4, 63, 'coupe.aeration', 4);
         $this->note($f, 345, $y - 4, 63, 'coupe.contreventement', 3, 2.7, ['trumeau' => self::mm($c->trumeau)]);
 
         return $f;
+    }
+
+    /** Poutres sous le plancher vues de face : bois sur plots, acier sur cuve. */
+    private function bandeSousPlancher(VuePlan $v, float $sous, float $bas): void
+    {
+        $demi = null === $this->c->cuve ? $this->c->demiOssature : $this->c->cuve->longueurIpe / 2;
+        $v->rect(-$demi, $sous, $demi, $bas, null === $this->c->cuve ? self::BOIS_COUPE : self::ACIER, .2);
+    }
+
+    /** Coupe A-A sous le plancher : plots, poutres doubles et solives. */
+    private function plotsCoupe(VuePlan $v, float $gauche, float $droite): void
+    {
+        $c = $this->c;
+        [$demi, $fond, $sous, $ext] = [$c->plot / 2, $this->p->n('fondation'), $c->dessousPoutre, $c->exterieurP];
+        $v->rect(-100, -100, $ext + 110, 0, self::GRAVIER, .1);
+        foreach ($c->plotsY as $y) {
+            $v->rect($y - $demi, -$fond, $y + $demi, 50, self::BETON);
+            $v->rect($y - 10, 50, $y + 10, $sous, Feuille::GRIS, .1);
+            $v->rect($y - 60, 50, $y + 60, 58, Feuille::GRIS, .1);
+            $v->rect($y - 60, $sous - 8, $y + 60, $sous, Feuille::GRIS, .1);
+            $v->rect($y - 45, $sous, $y, $sous + $c->poutre, self::BOIS_COUPE);
+            $v->rect($y, $sous, $y + 45, $sous + $c->poutre, self::BOIS_COUPE);
+        }
+        for ($i = 0; $i < \count($c->plotsY) - 1; ++$i) {
+            $v->rect($c->plotsY[$i] + 45, $sous, $c->plotsY[$i + 1] - 45, $sous + $c->poutre, self::BOIS);
+        }
+        $v->sol($gauche, 45 - $demi);
+        $v->sol($c->plotsY[\count($c->plotsY) - 1] + $demi, $droite);
+    }
+
+    /** Coupe A-A sous le plancher : cuve et fouille dans l'axe, poutres acier coupées, pieux en arrière-plan. */
+    private function cuveCoupe(VuePlan $v, float $gauche, float $droite): void
+    {
+        $c = $this->c;
+        $k = $c->cuve ?? throw new \LogicException('cuve');
+        $this->cuveCoupee($v, $k->y1, $k->y2, $k->regardY, FondationsCuve::MARGE_FOUILLE);
+        $haut = $this->ffl - CalculAbri::PANNEAU_SOL;
+        foreach ($c->plotsY as $y) {
+            $v->poly([[$y - FondationsCuve::PIEU_RAYON, $k->fond - 200], [$y + FondationsCuve::PIEU_RAYON, $k->fond - 200], [$y + FondationsCuve::PIEU_RAYON, $k->dessousAcier - 12], [$y - FondationsCuve::PIEU_RAYON, $k->dessousAcier - 12]], null, .2, Feuille::GRIS, self::TIRETS);
+            $this->ipe($v, $y);
+        }
+        for ($i = 0; $i < \count($c->plotsY) - 1; ++$i) {
+            $debut = $i === $k->travee ? $k->trappeY2 + 90 : $c->plotsY[$i] + $k->aile / 2;
+            $v->rect($debut, $haut - FondationsCuve::SOLIVE, $c->plotsY[$i + 1] - $k->aile / 2, $haut, self::BOIS);
+        }
+        $v->rect($k->trappeY2, $haut - FondationsCuve::SOLIVE, $k->trappeY2 + 45, $haut, self::BOIS_COUPE);
+        $v->rect($k->trappeY2 + 45, $haut - FondationsCuve::SOLIVE, $k->trappeY2 + 90, $haut, self::BOIS_COUPE);
+        $v->sol($gauche, $k->regardY - $k->regardRayon - 20);
+        $v->sol($k->regardY + $k->regardRayon + 20, $droite);
     }
 
     /** Épaisseur du complexe végétal au-dessus de l'OSB. */
@@ -463,30 +521,6 @@ final class PlanchesOuvrage extends OutilsAbri
         }
         $f->paragraphe(112, 73, $this->t('plots.plot.regle'), 56, 2.8, true, Feuille::ROUGE);
         $f->paragraphe(112, 34, $this->t('plots.plot.gel', $valeurs), 56, 2.6);
-    }
-
-    private function detailRampe(Feuille $f): void
-    {
-        $c = $this->c;
-        $bas = -$this->peau - $c->rampe;
-        $e = VuePlan::dans($f, [172, 34, 325, 75], [$bas - 150, -200, 420, $this->ffl], 20);
-        $this->titre($f, 190, 115, 'plots.detail_rampe', $e);
-        $e->rect(45 - $c->plot / 2, -200, 45 + $c->plot / 2, 50, self::BETON);
-        $e->rect(-15, 50, 105, $c->dessousPoutre, Feuille::GRIS);
-        $this->rampe($e);
-        $e->rect(0, $c->dessousPoutre, 90, $c->dessousPoutre + $c->poutre, self::BOIS_COUPE);
-        $e->rect(0, $this->ffl - CalculAbri::PANNEAU_SOL, 420, $this->ffl, self::PANNEAU);
-        $this->seuil($e);
-        $e->sol($bas - 150, 420);
-        $e->coteH([$bas, -$this->peau], $e->y($this->ffl) + 6, $this->ffl);
-        $e->coteV([0, $this->ffl], $e->x(420) + 3, 420);
-        $h = $e->y($this->ffl);
-        $e->repere(-$this->peau - $c->rampe * .27, $this->ffl * .73 - 14, $e->x(-$this->peau - $c->rampe * .27) - 30, $h + 24, $this->t('plots.rampe.platelage'));
-        $e->repere(-$this->peau - $c->rampe * .2, $this->ffl * .8 - 100, $e->x(-$this->peau - $c->rampe * .2) - 30, $h + 18, $this->t('plots.rampe.lambourdes', ['nombre' => $c->lambourdes()]));
-        $e->repere(-28, $this->ffl - 80, $e->x(-28) - 10, $h + 12, $this->t('plots.rampe.cale'));
-        $e->repere($bas + 100, -100, $e->x($bas + 100) + 8, $e->y(-200) - 6, $this->t('plots.rampe.longrine'));
-        $e->repere($this->appuiRampe(), -40, $e->x($this->appuiRampe()) + 6, $e->y(-200) - 6, $this->t('plots.rampe.dallettes'));
-        $this->note($f, 338, 100, 69, 'plots.rampe.notes', 4, 2.6, ['pente' => self::nombre($this->p->n('rampe_pente'))]);
     }
 
     /** @param \Closure(float): float $haut */

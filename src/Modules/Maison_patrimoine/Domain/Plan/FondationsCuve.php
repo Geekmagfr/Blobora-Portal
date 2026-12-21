@@ -208,6 +208,17 @@ final class FondationsCuve
         $this->ancrageY = $rangs[intdiv(\count($rangs), 2)];
     }
 
+    /** Axe de l'arrivée d'eau au regard, dans la rehausse, et du trop-plein au bout arrière (sous le sol). */
+    public function arrivee(): float
+    {
+        return -$this->couverture + 160;
+    }
+
+    public function tropPlein(): float
+    {
+        return -$this->couverture - 110;
+    }
+
     /** Distance entre le flanc de la cuve et le bord d'un pieu. */
     public function distancePieux(): float
     {
