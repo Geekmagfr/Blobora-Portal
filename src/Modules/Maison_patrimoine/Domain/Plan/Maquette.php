@@ -16,6 +16,7 @@ final class Maquette
         'bardage' => ['#d9a967', 1.0], 'porte' => ['#b9864a', 1.0], 'acier' => ['#8d9aa1', 1.0], 'beton' => ['#bfc4c6', 1.0],
         'epdm' => ['#2b2b2b', 1.0], 'vegetal' => ['#7fae55', 1.0], 'gravier' => ['#d5d8d9', 1.0], 'zinc' => ['#aab4b8', 1.0],
         'rampe' => ['#cfae7c', 1.0], 'terrain' => ['#9bbf72', .35], 'engin' => ['#5b8def', .35],
+        'cuve' => ['#3f4a4f', 1.0], 'trappe' => ['#c96f55', 1.0], 'tuyau' => ['#2f7fa8', 1.0], 'maison' => ['#e4dccd', .6],
     ];
 
     /** @var array<string, list<array{nom: string, matiere: string, triangles: list<array{0: array{float, float, float}, 1: array{float, float, float}, 2: array{float, float, float}}>}>> calque => pièces */

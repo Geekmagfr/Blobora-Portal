@@ -15,6 +15,9 @@ final class MaquetteAbri
     /** Calques, dans l'ordre d'affichage (`maison_patrimoine.abri.maquette.calques.*`). */
     public const CALQUES = ['terrain', 'fondations', 'plancher', 'ossature', 'osb', 'bardage', 'porte', 'charpente', 'toiture', 'rampe', 'engins'];
 
+    /** Sur une cuve : la cuve sous les fondations, la maison et ses tuyaux en dernier. */
+    public const CALQUES_CUVE = ['terrain', 'fondations', 'cuve', 'plancher', 'ossature', 'osb', 'bardage', 'porte', 'charpente', 'toiture', 'rampe', 'engins', 'maison'];
+
     /** Hauteur d'encombrement d'un engin, en millimètres. */
     private const HAUTEURS_ENGINS = ['velomobile' => 950, 'triporteur' => 1150, 'biporteur' => 1100, 'velo' => 1100];
 
@@ -41,8 +44,14 @@ final class MaquetteAbri
         $this->peau = $c->peau;
         $this->osb = $c->osbMurs;
         $this->terrain();
-        $this->fondations();
-        $this->plancher();
+        if (null === $c->cuve) {
+            $this->fondations();
+            $this->plancher();
+        } else {
+            $this->pieux($c->cuve);
+            $this->cuve($c->cuve);
+            $this->plancherSurCuve($c->cuve);
+        }
         $this->ossature();
         $this->peau();
         $this->porte();
@@ -50,6 +59,9 @@ final class MaquetteAbri
         $this->toiture();
         $this->rampe();
         $this->engins();
+        if (null !== $c->cuve) {
+            $this->maison($c->cuve);
+        }
     }
 
     public function maquette(): Maquette
@@ -73,7 +85,13 @@ final class MaquetteAbri
     {
         $c = $this->c;
         $marge = 1500;
-        $this->m->boite('terrain', $this->nom('terrain'), 'terrain', -$c->demiToit - $marge, $c->demiToit + $marge, -$this->peau - $c->rampe - $marge, $c->toitArriere + $marge, -20, 0);
+        [$gauche, $droite] = [-$c->demiToit - $marge, $c->demiToit + $marge];
+        if (null !== $c->cuve) {
+            // Le terrain va jusqu'à la façade de la maison.
+            $facade = $this->p->sensMaison() * ($c->demiBardage + $this->p->n('maison_distance') + 300);
+            [$gauche, $droite] = [min($gauche, $facade), max($droite, $facade)];
+        }
+        $this->m->boite('terrain', $this->nom('terrain'), 'terrain', $gauche, $droite, -$this->peau - $c->rampe - $marge, max($c->toitArriere, $c->cuve->fouilleY2 ?? 0) + $marge, -20, 0);
     }
 
     private function fondations(): void
@@ -107,6 +125,91 @@ final class MaquetteAbri
             }
         }
         $this->m->boite('plancher', $this->nom('ctbx'), 'ctbx', -$hx, $hx, 0, $c->exterieurP, $this->ffl - CalculAbri::PANNEAU_SOL, $this->ffl);
+    }
+
+    private function pieux(FondationsCuve $k): void
+    {
+        $c = $this->c;
+        $pieu = $this->nom('pieu');
+        foreach ($c->plotsY as $y) {
+            foreach ($c->plotsX as $x) {
+                $this->m->cylindre('fondations', $pieu, 'acier', [$x, $y, $k->fond - 1500], [$x, $y, $k->dessousAcier - 12], FondationsCuve::PIEU_RAYON);
+                $this->m->boite('fondations', $this->nom('platine'), 'acier', $x - 100, $x + 100, $y - 100, $y + 100, $k->dessousAcier - 12, $k->dessousAcier);
+            }
+        }
+        // Poutres IPE : deux ailes et une âme.
+        [$bas, $haut, $demi, $long] = [$k->dessousAcier, $k->dessousAcier + $k->ipe, $k->aile / 2, $k->longueurIpe / 2];
+        $ipe = $this->nom('ipe', ['section' => $k->ipe]);
+        foreach ($c->plotsY as $y) {
+            $this->m->boite('fondations', $ipe, 'acier', -$long, $long, $y - $demi, $y + $demi, $bas, $bas + 8);
+            $this->m->boite('fondations', $ipe, 'acier', -$long, $long, $y - 2.65, $y + 2.65, $bas + 8, $haut - 8);
+            $this->m->boite('fondations', $ipe, 'acier', -$long, $long, $y - $demi, $y + $demi, $haut - 8, $haut);
+        }
+    }
+
+    private function cuve(FondationsCuve $k): void
+    {
+        $w = $k->largeur / 2;
+        $r = min(220, $k->largeur * .15, $k->hauteur * .15);
+        [$bas, $haut] = [$k->base, $k->base + $k->hauteur];
+        $profil = [[-$w + $r, $bas], [$w - $r, $bas], [$w, $bas + $r], [$w, $haut - $r], [$w - $r, $haut], [-$w + $r, $haut], [-$w, $haut - $r], [-$w, $bas + $r]];
+        $anneau = static fn (float $y): array => array_map(static fn (array $p): array => [(float) $p[0], $y, (float) $p[1]], $profil);
+        $this->m->solide('cuve', $this->nom('cuve', ['longueur' => (int) $k->longueur, 'largeur' => (int) $k->largeur, 'hauteur' => (int) $k->hauteur]), 'cuve', [$anneau($k->y1), $anneau($k->y2)]);
+        $this->m->cylindre('cuve', $this->nom('rehausse', ['diametre' => (int) (2 * $k->regardRayon)]), 'cuve', [0, $k->regardY, $haut - 10], [0, $k->regardY, FondationsCuve::COUVERCLE], $k->regardRayon, 24);
+    }
+
+    private function plancherSurCuve(FondationsCuve $k): void
+    {
+        $c = $this->c;
+        $hx = $c->demiOssature;
+        [$bas, $haut] = [$this->ffl - CalculAbri::PANNEAU_SOL - FondationsCuve::SOLIVE, $this->ffl - CalculAbri::PANNEAU_SOL];
+        $fourrure = $k->dessousAcier + ($k->ipe - FondationsCuve::SOLIVE) / 2;
+        foreach ($c->plotsY as $y) {
+            foreach ([-1, 1] as $s) {
+                $this->m->boite('plancher', $this->nom('fourrure'), 'bois_traite', -$hx, $hx, $y + $s * 2.65, $y + $s * 44.65, $fourrure, $fourrure + FondationsCuve::SOLIVE);
+            }
+        }
+        $solive = $this->nom('solive', ['section' => FondationsCuve::SOLIVE]);
+        $axes = [...$c->solives, -$hx + 67.5, $hx - 67.5];
+        for ($i = 0; $i < \count($c->plotsY) - 1; ++$i) {
+            [$debut, $fin] = [$c->plotsY[$i] + $k->aile / 2, $c->plotsY[$i + 1] - $k->aile / 2];
+            $trappe = $i === $k->travee;
+            foreach ($trappe ? [...$axes, $k->solivesTrappe + 45, -$k->solivesTrappe - 45] : $axes as $x) {
+                $coupee = $trappe && \in_array($x, $k->coupees, true);
+                $this->m->boite('plancher', $solive, 'bois_traite', $x - 22.5, $x + 22.5, $coupee ? $k->trappeY2 + 90 : $debut, $fin, $bas, $haut);
+            }
+        }
+        $this->m->boite('plancher', $this->nom('chevetre'), 'bois_traite', -$k->trappeX, $k->trappeX, $k->trappeY2, $k->trappeY2 + 90, $bas, $haut);
+        // CTB-X autour de la trappe, puis la trappe.
+        [$z0, $z1, $tx, $ty1, $ty2] = [$haut, $this->ffl, $k->trappeX, $k->trappeY1, $k->trappeY2];
+        $ctbx = $this->nom('ctbx');
+        $this->m->boite('plancher', $ctbx, 'ctbx', -$hx, $hx, 0, $ty1, $z0, $z1);
+        $this->m->boite('plancher', $ctbx, 'ctbx', -$hx, $hx, $ty2, $c->exterieurP, $z0, $z1);
+        $this->m->boite('plancher', $ctbx, 'ctbx', -$hx, -$tx, $ty1, $ty2, $z0, $z1);
+        $this->m->boite('plancher', $ctbx, 'ctbx', $tx, $hx, $ty1, $ty2, $z0, $z1);
+        $this->m->boite('plancher', $this->nom('trappe', ['largeur' => (int) round(2 * $tx), 'longueur' => (int) round($ty2 - $ty1)]), 'trappe', -$tx + 3, $tx - 3, $ty1 + 3, $ty2 - 3, $z0, $z1);
+        if ($this->p->renforce()) {
+            foreach ([-1, 1] as $s) {
+                $this->m->boite('plancher', $this->nom('ancrage'), 'acier', $s * $k->ancrageX - 80, $s * $k->ancrageX + 80, $k->ancrageY - 80, $k->ancrageY + 80, $this->ffl, $this->ffl + 12);
+            }
+        }
+    }
+
+    /** Façade de la maison, arrivée d'eau, filtre et trop-plein. */
+    private function maison(FondationsCuve $k): void
+    {
+        $c = $this->c;
+        $s = $this->p->sensMaison();
+        $facade = $c->demiBardage + $this->p->n('maison_distance');
+        [$x0, $x1] = [$s * $facade, $s * ($facade + 300)];
+        $this->m->boite('maison', $this->nom('facade'), 'maison', min($x0, $x1), max($x0, $x1), $c->toitAvant - 1500, $c->toitArriere + 1500, -900, 2700);
+        $arrivee = $k->arrivee();
+        $depart = $arrivee + ($facade - $k->regardRayon) * .01;
+        $tuyau = 55.0;
+        $this->m->cylindre('maison', $this->nom('arrivee'), 'tuyau', [$s * $facade, $k->regardY, $depart], [$s * $k->regardRayon, $k->regardY, $arrivee], $tuyau, 12);
+        $this->m->cylindre('maison', $this->nom('trop_plein'), 'tuyau', [0, $k->y2, $k->tropPlein()], [0, $k->fouilleY2 + 2000, $k->tropPlein() - ($k->fouilleY2 + 2000 - $k->y2) * .01], $tuyau, 12);
+        $filtre = $s * ($facade + $k->fouilleX) / 2;
+        $this->m->boite('maison', $this->nom('filtre'), 'cuve', $filtre - 200, $filtre + 200, $k->regardY - 200, $k->regardY + 200, -700, 0);
     }
 
     private function ossature(): void
