@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Coparentalite\Service;
 
-use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
 use Blobora\Modules\Coparentalite\Domain\CalculateurCalendrier;
+use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
 use Blobora\Modules\Coparentalite\Domain\JourCalcule;
 use Blobora\Modules\Coparentalite\Domain\JoursFeriesFrance;
 use Blobora\Modules\Coparentalite\Domain\MotifGarde;
@@ -166,7 +166,7 @@ final class ExportateurIcs
 
     private static function echapper(string $texte): string
     {
-        return str_replace(["\\", ";", ",", "\r\n", "\r", "\n"], ["\\\\", "\\;", "\\,", '\\n', '\\n', '\\n'], $texte);
+        return str_replace(['\\', ';', ',', "\r\n", "\r", "\n"], ['\\\\', '\\;', '\\,', '\\n', '\\n', '\\n'], $texte);
     }
 
     /** RFC 5545 limite une ligne à 75 octets, pli inclus. */

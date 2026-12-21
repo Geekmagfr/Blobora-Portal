@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Blobora\Tests\Unit\Modules\Coparentalite;
 
-use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
 use Blobora\Modules\Coparentalite\Domain\CalculateurCalendrier;
+use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
 use Blobora\Modules\Coparentalite\Domain\JoursFeriesFrance;
 use Blobora\Modules\Coparentalite\Domain\PartageVacances;
 use Blobora\Modules\Coparentalite\Service\ExportateurIcs;
