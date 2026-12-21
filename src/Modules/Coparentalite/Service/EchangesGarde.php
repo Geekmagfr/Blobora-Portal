@@ -104,8 +104,11 @@ final class EchangesGarde
         });
     }
 
-    /** @param array<string, mixed> $entree @param array<string, mixed> $planning
-     *  @return array{0: string|null, 1: array{0: string, 1: string}|null, 2: string|null, 3: string|null, 4?: int|null}
+    /**
+     * @param array<string, mixed> $entree
+     * @param array<string, mixed> $planning
+     *
+     * @return array{0: string|null, 1: array{0: string, 1: string}|null, 2: string|null, 3: string|null, 4?: int|null}
      */
     private function valider(array $entree, array $planning, int $auteurId, ?int $destinataireForce = null): array
     {

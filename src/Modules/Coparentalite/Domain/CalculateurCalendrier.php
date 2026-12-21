@@ -43,8 +43,11 @@ final class CalculateurCalendrier
         return $total;
     }
 
-    /** @param list<JourCalcule> $jours @param array<string, string> $exceptions date ISO => parent a/b
-     *  @return list<JourCalcule>
+    /**
+     * @param list<JourCalcule> $jours
+     * @param array<string, string> $exceptions date ISO => parent a/b
+     *
+     * @return list<JourCalcule>
      */
     public function appliquerExceptions(array $jours, array $exceptions): array
     {
