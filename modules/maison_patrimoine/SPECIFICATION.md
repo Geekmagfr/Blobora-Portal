@@ -241,6 +241,7 @@ Demandé par Eric le 21/12/2026. Un cahier au plus par chantier, ouvert à la de
 - **Plan paramétrable** : abri en ossature bois sur plots, porte large, rampe, toit végétalisé à une pente. Seize réglages bornés côté serveur (dimensions, porte, pente, substrat, neige, plancher, rampe, plots, deux engins). Sept planches A3 : plan au sol, plots et plancher, façades, coupe, murs à plat, toiture, débit et fournitures. Échelle normalisée choisie selon les dimensions et indiquée sur chaque vue.
 - **Prédimensionnement** : chevrons, linteau, poutres, solives et plots sont choisis dans les sections courantes, en contrainte et en flèche. Si aucune ne convient, le plan est refusé avec le réglage à changer. Il ne remplace pas une note de calcul : l'avertissement figure à l'écran, dans le PDF et sur les planches.
 - **PDF** : rubriques et photos en A4, planches en A3, calculé à chaque demande et jamais enregistré. Écrit sans dépendance ; CORE-65 le remplacera s'il convient.
+- **Maquette 3D (MAI-14, demandée par Eric le 21/12/2026)** : tirée des mêmes cotes que les planches, 11 calques, calculée à chaque demande et jamais enregistrée. Visionneuse dans la page (three.js, chargé au clic) et fichier COLLADA (`.dae`) pour SketchUp. Même droit que les planches (`consulter`).
 - **Historique** : sur le chantier, un événement par réglage ou champ changé.
 
 ## 5. Coffre-fort de la maison (MAI-03)
@@ -406,6 +407,7 @@ Les tableaux d'amortissement diffèrent d'une banque à l'autre et peuvent être
 | **MAI-11** | Connecteur domotique (§11) | MAI-09 ; CORE-50 selon le sens retenu |
 | **MAI-12** | Maquette 3D et repères (§12) | MAI-02 |
 | **MAI-13** | Cahier des charges d'un chantier, plan d'abri paramétrable, PDF (§4.8) | MAI-02 |
+| **MAI-14** | Maquette 3D du plan d'abri, visionneuse et export SketchUp (§4.8) | MAI-13 |
 
 Hors du module : **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire chiffré), tâches du noyau à placer. MAI-04 à MAI-07, MAI-09 et MAI-12 n'en dépendent pas et peuvent passer avant MAI-03 si Eric le décide.
 
@@ -426,6 +428,8 @@ Hors du module : **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire
 - [ ] Chaque écran a son article d'aide (`ContenuAideTest`) et reste utilisable à 375 px de large.
 
 **MAI-13** — [ ] Les valeurs du plan 3 × 3 m d'origine sont retrouvées. [ ] Aucune pièce retenue ne dépasse sa limite. [ ] Un plan impossible n'est jamais enregistré. [ ] Aucun montant du chantier dans le cahier. [ ] Une photo ou une rubrique d'un autre chantier est refusée.
+
+**MAI-14** — [ ] La maquette suit les cotes des planches. [ ] Le fichier `.dae` s'importe dans SketchUp à la bonne taille. [ ] La visionneuse ne charge rien avant le clic, ni d'un autre site.
 
 **MAI-03** — [ ] Sans `coffre`, aucun titre ni nombre de documents n'est révélé. [ ] Le fichier stocké est illisible hors du portail. [ ] Chaque consultation et téléchargement est journalisé.
 

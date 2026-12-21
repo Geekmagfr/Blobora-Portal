@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.8.0
+
+Maquette 3D du plan d'abri à vélos : dans le cahier des charges, faites-la tourner, choisissez un point de vue et masquez des calques (bardage, toiture…) pour voir l'ossature. Elle se télécharge aussi pour SketchUp, au format COLLADA (.dae).
+
 ## Version 1.7.0
 
 Sinistres de la maison : type, date et heure, pièces touchées, circonstances, photos du constat et de la remise en état, état du dossier jusqu'à sa clôture. Suivi d'assurance pour les gestionnaires : numéro de dossier, expertise, dépenses, indemnisations et reste à charge calculé. Journal de la maison : des entrées datées avec texte et photos, visibles de tous les membres.
