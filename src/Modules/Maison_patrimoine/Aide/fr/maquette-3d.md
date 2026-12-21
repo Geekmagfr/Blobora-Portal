@@ -18,7 +18,7 @@ Quand un cahier des charges contient un plan d'abri à vélos, la partie **Maque
    - au doigt : glisser pour tourner, pincer pour le zoom, deux doigts pour déplacer ;
    - au clavier, la maquette sélectionnée : flèches pour tourner, touches **+** et **−** pour le zoom.
 4. Les boutons **Ensemble**, **Avant**, **Côté**, **Arrière** et **Dessus** replacent la vue.
-5. Décochez des **calques** pour voir l'intérieur : sans le bardage, l'OSB, la porte et la toiture, il reste l'ossature, la charpente et l'encombrement des engins à ranger.
+5. Décochez des **calques** pour voir l'intérieur : sans le bardage, l'OSB, la porte et la toiture, il reste l'ossature, la charpente et l'encombrement des engins à ranger. Sur une cuve enterrée, les calques **Cuve enterrée** et **Façade de la maison et tuyaux** montrent la cuve sous le terrain, les pieux, l'arrivée d'eau, le filtre et le trop-plein.
 
 Si votre navigateur ne gère pas la 3D, un message le dit : le fichier pour SketchUp reste disponible.
 
