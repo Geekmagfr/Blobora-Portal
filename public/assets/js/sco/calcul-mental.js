@@ -25,6 +25,7 @@
     let minuterie = null;
     let suite = null;
     let animation = null;
+    let pageCachee = document.hidden;
 
     const montrer = (nom) => {
         Object.entries(ecrans).forEach(([cle, ecran]) => { ecran.hidden = cle !== nom; });
@@ -142,9 +143,8 @@
         afficherTemps(reste, duree);
         minuterie = setInterval(() => {
             const maintenant = performance.now();
-            if (!document.hidden) {
-                reste = Math.max(0, reste - Math.min(maintenant - dernier, 1000));
-            }
+            reste = Math.max(0, reste - moteur.tempsEcoule(maintenant - dernier, document.hidden || pageCachee, PAS));
+            pageCachee = document.hidden;
             dernier = maintenant;
             afficherTemps(reste, duree);
             if (reste === 0) {
@@ -152,6 +152,9 @@
             }
         }, PAS);
     };
+
+    // Retenu jusqu'au passage suivant du chronomètre, même si celui-ci était suspendu pendant l'absence.
+    document.addEventListener('visibilitychange', () => { pageCachee = true; });
 
     /** @param donnee nombre répondu, ou null quand le temps est écoulé */
     const repondre = (donnee) => {

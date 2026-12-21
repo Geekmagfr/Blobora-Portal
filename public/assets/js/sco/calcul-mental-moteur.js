@@ -71,7 +71,18 @@
         return `rgb(${canaux.join(', ')})`;
     };
 
-    const moteur = { creerQuestions, creerChoix, lireReponse, palier, couleurDuTemps, melanger };
+    /**
+     * Temps à décompter entre deux passages du chronomètre. Rien si la page est ou vient d'être cachée ;
+     * un trou de plus d'une seconde est une mise en veille : on ne compte qu'un passage normal.
+     */
+    const tempsEcoule = (ecart, cachee, pas) => {
+        if (cachee) {
+            return 0;
+        }
+        return ecart > 1000 ? pas : Math.max(0, ecart);
+    };
+
+    const moteur = { creerQuestions, creerChoix, lireReponse, palier, couleurDuTemps, tempsEcoule, melanger };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = moteur;
     } else {

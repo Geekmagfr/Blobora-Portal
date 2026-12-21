@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { creerQuestions, creerChoix, lireReponse, palier, couleurDuTemps } = require('../../../public/assets/js/sco/calcul-mental-moteur.js');
+const { creerQuestions, creerChoix, lireReponse, palier, couleurDuTemps, tempsEcoule } = require('../../../public/assets/js/sco/calcul-mental-moteur.js');
 const textes = (questions) => questions.map((q) => q.texte);
 
 /** Hasard reproductible (mulberry32). */
@@ -83,4 +83,11 @@ test('la barre du temps va du violet au jaune', () => {
   assert.equal(couleurDuTemps(0), 'rgb(250, 204, 21)');
   assert.equal(couleurDuTemps(-1), couleurDuTemps(0));
   assert.match(couleurDuTemps(0.5), /^rgb\(\d+, \d+, \d+\)$/);
+});
+
+test('le temps passé page cachée ou en veille n’est pas décompté', () => {
+  assert.equal(tempsEcoule(104, false, 100), 104);
+  assert.equal(tempsEcoule(800, true, 100), 0);
+  assert.equal(tempsEcoule(60000, true, 100), 0);
+  assert.equal(tempsEcoule(60000, false, 100), 100, 'veille sans signal de la page');
 });
