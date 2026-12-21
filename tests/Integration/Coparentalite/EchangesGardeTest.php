@@ -98,6 +98,27 @@ final class EchangesGardeTest extends PortailInstalle
         self::assertStringNotContainsString('Propositions d’échange', $page->corps());
     }
 
+    public function testLesFormulairesDEchangeReçoiventLeJetonEtLaValidationGardeSonContexte(): void
+    {
+        $mere = $this->connecte('mere', '192.0.2.165', '/coparentalite/enfants/'.$this->enfant);
+        $page = $mere->get('/coparentalite/enfants/'.$this->enfant);
+        self::assertSame(200, $page->statut());
+        self::assertMatchesRegularExpression('/name="_csrf" value="[a-f0-9]{64}"/', $page->corps());
+        self::assertGreaterThanOrEqual(2, substr_count($page->corps(), 'name="_csrf"'), 'le formulaire des échanges doit aussi recevoir le jeton');
+
+        $invalide = $mere->post('/coparentalite/enfants/'.$this->enfant, [
+            'version' => '1', 'parent_a_compte_id' => (string) $this->mere, 'parent_a_libelle' => 'Mère',
+            'parent_b_compte_id' => (string) $this->pere, 'parent_b_libelle' => 'Père', 'date_debut' => '',
+            'heure_passage' => '16:45', 'lieu_passage' => 'École', 'zone_scolaire' => 'A', 'departement' => '',
+            'rythme' => 'semaine_semaine', 'durees' => '', 'parent_debut' => 'a', 'vacances_mode' => 'aucun',
+            'vacances_parent_debut' => 'a', 'vacances_dates' => '',
+        ], true, '/coparentalite/enfants/'.$this->enfant);
+        self::assertSame(422, $invalide->statut(), $invalide->corps());
+        self::assertStringContainsString('name="partage_compte_enfant"', $invalide->corps());
+        self::assertMatchesRegularExpression('/name="_csrf" value="[a-f0-9]{64}"/', $invalide->corps());
+        self::assertStringContainsString('Propositions d’échange', $invalide->corps());
+    }
+
     private function creerEnfant(): int
     {
         $this->pdo->prepare('INSERT INTO famille_enfants (prenom, couleur, compte_id, cree_par) VALUES (?, ?, ?, ?)')->execute(['Lina', '#7B61A8', $this->compteEnfant, $this->mere]);

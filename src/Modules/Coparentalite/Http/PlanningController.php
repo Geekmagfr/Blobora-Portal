@@ -122,6 +122,8 @@ final class PlanningController extends ControleurAbstrait
                 'enfant' => $enfant, 'planning' => $courant, 'annee' => (int) date('Y'), 'modifiable' => true,
                 'formulaire' => $requete->toutPost(), 'erreurs' => $resultat['erreurs'], 'parents' => $resultat['parents'],
                 'rythmes' => RythmesStandards::tous(), 'rapport' => null, 'vacances' => [],
+                'propositions' => $this->propositions->pourEnfant($enfant->id), 'compte_courant_id' => $compte->id,
+                'parent_participant' => $enfant->estRattache($compte->id),
             ], $requete, 422);
         }
         if (!$this->gestion->enregistrer($enfant, $resultat['valeurs'], $version, $compte)) {
