@@ -1,0 +1,27 @@
+# Module Coparentalité (`coparentalite`, préfixe COP)
+
+**Version visée :** 1.0.0 · **Code :** `src/Modules/Coparentalite/` · **Tables :** `coparentalite_*`  
+Rôle : organiser les plannings de résidence et les échanges entre parents, enfant par enfant, puis fournir l'hébergement journalier au contrat neutre du noyau. Licence : AGPL-3.0-or-later.
+
+## Expose au noyau
+
+- Espace **Coparentalité** : assistant de configuration, calendrier, répartition annuelle jours/nuits, jours fériés, vacances par zone scolaire française et demandes d'échange.
+- Permissions `coparentalite.*` : consultation des enfants visibles, gestion du planning par leurs parents rattachés, administration des données de calendrier.
+- Remplace `HebergementEnfantsInterface` par son service de résolution journalier. Le contrat du noyau reste indépendant du module et ne révèle que les jours et libellés demandés.
+- Historique append-only des propositions et décisions, écrit dans la même transaction que le changement de calendrier.
+
+## Consomme du noyau
+
+`EnfantsInterface` pour les enfants visibles et les comptes parents rattachés ; `HebergementEnfantsInterface` remplacé ; `JournalWriter`, `Policy`, `Connexion` et les services de traduction du noyau. Aucune dépendance directe à Vie scolaire ou Famille.
+
+## Exports
+
+- ICS, produit par le module car il décrit ses événements de garde et de passage.
+- PDF et Portable Markdown (PMD) à fournir par le service documentaire générique du noyau, prévu avec CORE-47 ; le module ne duplique pas les moteurs de rendu.
+
+## Règles propres
+
+- Un planning actif au plus par enfant ; seuls les comptes rattachés à cet enfant participent aux décisions de coparentalité.
+- Les dates de calendrier scolaire et les jours fériés sont des données de référence versionnées, distinctes des règles de garde.
+- Toute modification d'une règle récurrente est une proposition explicite ; elle ne devient active qu'après acceptation de l'autre parent.
+- La spécification `SPECIFICATION.md` fixe le calcul des jours, nuits, exceptions, vacances et exports avant l'implémentation.

@@ -27,6 +27,21 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 - [ ] Sécurité, migration, tests, critères d'acceptation et découpage futur couvrent l'intégralité d'ID-34 (DOC)
 - [ ] Eric valide explicitement la spécification avant toute implémentation (DOC)
 
+## COP-01 — Spécification Coparentalité et exports documentaires · ◐
+Branche `cop-01-specification-coparentalite` · explicitement demandé par Eric le 21/12/2026.
+
+**Fichiers prévus**
+- `modules/coparentalite/MODULE.md`, `ROADMAP.md`, `SPECIFICATION.md`
+- `docs/adr/0062-export-documents-pdf-et-portable-markdown.md`
+- Mises à jour de `noyau/ROADMAP.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` et `CURRENT_SPRINT.md`
+
+**Fini quand**
+- [ ] L'assistant, les motifs courants et personnalisés, le calendrier français et les compteurs jours/nuits sont spécifiés (DOC).
+- [ ] La visibilité par enfant, la décision bilatérale, les contre-propositions et la piste d'audit sont spécifiées (DOC).
+- [ ] ICS appartient au module; PDF/PMD passent par le modèle documentaire du CORE, avec évaluation explicite du brouillon PMD 0.1 (DOC).
+- [ ] L'ADR et le découpage COP-02 à COP-04 donnent les responsabilités, dépendances et limites (DOC).
+- [ ] Les décisions d'attribution des jours et de territorialité des calendriers sont validées par Eric (DOC).
+
 ## CLD-13 — Sous-navigation et maquette Auto Cloud alignée · ◐
 Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.
 
