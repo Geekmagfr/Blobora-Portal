@@ -1045,6 +1045,18 @@ Tests : `tests/Unit/MaisonPatrimoine/FraisEtTarifsTest.php`, `tests/Integration/
 | MAI-06.4 | Tout le lot est réservé à `finances` : 403 pour un Lecteur et un parent, aucun libellé ni montant ailleurs (recherche, tiers, accueil) | AUTO |
 | MAI-06.5 | Corbeille, démonstration, aide et droits sur chaque route ; conflit 409 ; essai des écrans | AUTO, LOCAL |
 
+## MAI-05 — Maison & Patrimoine 1.7.0 : sinistres et journal de la maison
+
+Tests : `tests/Unit/MaisonPatrimoine/SinistresTest.php`, `tests/Integration/MaisonPatrimoine/SinistresTest.php`, `JournalMaisonTest.php` et `ChantiersTest.php` (démonstration).
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-05.1 | Sinistre : type, date et heure, pièces, circonstances, photos du constat et de la remise en état, état (Ouvert → Clos) noté dans l'historique | AUTO |
+| MAI-05.2 | Reste à charge = dépenses − indemnisations perçues, exact au centime ; une indemnisation annoncée est montrée à part | AUTO |
+| MAI-05.3 | Sans `finances` : ni dossier, ni expertise, ni montant, ni historique financier ; 403 sur les routes du suivi d'assurance ; corbeille d'un sinistre avec montants refusée | AUTO |
+| MAI-05.4 | Journal de la maison visible de tous ; seul l'auteur modifie son entrée et ses photos ; l'auteur ou un gestionnaire la met à la corbeille | AUTO |
+| MAI-05.5 | Corbeille, droits sur chaque route, conflit 409, démonstration, aide ; essai des écrans | AUTO, LOCAL |
+
 ## MAI-13 — Maison & Patrimoine 1.6.0 : cahier des charges et plan d'abri à vélos
 
 Tests : `tests/Unit/MaisonPatrimoine/PlanAbriTest.php`, `tests/Integration/MaisonPatrimoine/CahierTest.php` et `ChantiersTest.php` (démonstration).

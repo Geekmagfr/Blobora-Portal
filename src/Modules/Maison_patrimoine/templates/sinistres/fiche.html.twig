@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% set titre_page = t('maison_patrimoine.sinistres.types.' ~ x.type) ~ ' — ' ~ x.survenu_le|date('d/m/Y') %}
+{% block titre %}{{ titre_page }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set url = '/maison-patrimoine/sinistres/' ~ x.code %}
+<p><a href="/maison-patrimoine/sinistres">← {{ t('maison_patrimoine.sinistres.titre') }}</a></p>
+<div class="titre-actions">
+    <h1>{{ titre_page }}</h1>
+    {% if peut_modifier %}<a class="bouton bouton--secondaire" href="{{ url }}/modifier"><span aria-hidden="true">✎</span> {{ t('maison_patrimoine.actions.modifier') }}</a>{% endif %}
+</div>
+<dl class="details">
+    <dt>{{ t('maison_patrimoine.sinistres.champs.etat') }}</dt><dd>{% include '@maison_patrimoine/sinistres/_etat.html.twig' with {etat: x.etat} only %}</dd>
+    <dt>{{ t('maison_patrimoine.sinistres.champs.date') }}</dt><dd>{{ x.survenu_le|date('d/m/Y') }}{% if x.survenu_le|date('H:i') != '00:00' %} {{ t('maison_patrimoine.sinistres.a_heure', {heure: x.survenu_le|date('H:i')}) }}{% endif %}</dd>
+    {% if pieces is not empty %}<dt>{{ t('maison_patrimoine.sinistres.champs.pieces') }}</dt><dd>{{ pieces|map(p => p.nom)|join(', ') }}</dd>{% endif %}
+</dl>
+<h2>{{ t('maison_patrimoine.sinistres.champs.circonstances') }}</h2>
+<p>{{ x.circonstances|nl2br }}</p>
+
+<section id="photos" aria-labelledby="titre-photos">
+    <h2 id="titre-photos">{{ t('maison_patrimoine.photos.titre') }}</h2>
+    {% for moment, liste in photos %}{% include '@maison_patrimoine/sinistres/_photos.html.twig' with {moment: moment, photos: liste, url: url, peut_modifier: peut_modifier, csrf: csrf} only %}{% endfor %}
+    {% if peut_modifier %}
+    <form method="post" action="{{ url }}/photos" class="carte" enctype="multipart/form-data">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <p class="alerte alerte--alerte">{{ t('maison_patrimoine.photos.rappel') }}</p>
+        {% include 'composants/champ.html.twig' with {nom: 'moment', libelle: 'maison_patrimoine.sinistres.champs.moment', type: 'select', options: [{valeur: 'constat', libelle: 'maison_patrimoine.sinistres.photos.constat'}, {valeur: 'remise', libelle: 'maison_patrimoine.sinistres.photos.remise'}], valeur: valeurs.moment ?? 'constat'} only %}
+        <div class="champ{{ erreurs.photos is defined ? ' champ--erreur' : '' }}">
+            <label for="champ-photos">{{ t('maison_patrimoine.photos.champs.photos') }}</label>
+            <input id="champ-photos" name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="champ-photos-aide{{ erreurs.photos is defined ? ' champ-photos-erreur' : '' }}">
+            <p class="champ__aide" id="champ-photos-aide">{{ t('maison_patrimoine.interventions.aide_photos', {envoi: par_envoi, max: photos_max, taille: taille_max_mo}) }}</p>
+            {% if erreurs.photos is defined %}<p class="champ__erreur" id="champ-photos-erreur">{{ t(erreurs.photos, {max: par_envoi}) }}</p>{% endif %}
+        </div>
+        <div class="champ"><label for="champ-photo">{{ t('maison_patrimoine.photos.champs.photo') }}</label><input id="champ-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></div>
+        <button type="submit" class="bouton"><span aria-hidden="true">⤒</span> {{ t('maison_patrimoine.photos.envoyer') }}</button>
+    </form>
+    {% endif %}
+</section>
+
+{% if finances %}
+<section id="assurance" aria-labelledby="titre-assurance">
+    <h2 id="titre-assurance">{{ t('maison_patrimoine.sinistres.assurance.titre') }}</h2>
+    {% if erreurs is not empty and erreurs.photos is not defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.assurance ?? 'maison_patrimoine.erreurs.formulaire') }}</p>{% endif %}
+    <dl class="details">
+        <dt>{{ t('maison_patrimoine.sinistres.assurance.depenses') }}</dt><dd class="mp-montant">{{ bilan.depenses }}</dd>
+        <dt>{{ t('maison_patrimoine.sinistres.assurance.percues') }}</dt><dd class="mp-montant">{{ bilan.percues }}</dd>
+        {% if montants|filter(m => m.nature == 'indemnisation' and not m.percue) is not empty %}<dt>{{ t('maison_patrimoine.sinistres.assurance.attendues') }}</dt><dd class="mp-montant">{{ bilan.attendues }}</dd>{% endif %}
+        <dt><strong>{{ t('maison_patrimoine.sinistres.assurance.reste') }}</strong></dt><dd class="mp-montant"><strong>{{ bilan.reste }}</strong>{% if reste_negatif %} <span class="note">{{ t('maison_patrimoine.sinistres.assurance.reste_negatif') }}</span>{% endif %}</dd>
+    </dl>
+    <p class="note">{{ t('maison_patrimoine.sinistres.assurance.explication') }}</p>
+    {% if montants is not empty %}
+    <div class="tableau-defilant" tabindex="0" role="region" aria-labelledby="titre-assurance"><table class="tableau">
+        <thead><tr><th scope="col">{{ t('maison_patrimoine.sinistres.montant.date_montant') }}</th><th scope="col">{{ t('maison_patrimoine.sinistres.montant.nature') }}</th><th scope="col">{{ t('maison_patrimoine.sinistres.montant.libelle') }}</th><th scope="col">{{ t('maison_patrimoine.sinistres.montant.montant') }}</th><th scope="col"><span class="visuellement-cache">{{ t('maison_patrimoine.sinistres.montant.actions') }}</span></th></tr></thead>
+        <tbody>{% for m in montants %}<tr><td>{{ m.date_montant|date('d/m/Y') }}</td><td>{{ t('maison_patrimoine.sinistres.montant.natures.' ~ m.nature) }}{% if not m.percue %} <span class="pastille pastille--neutre">{{ t('maison_patrimoine.sinistres.montant.attendue') }}</span>{% endif %}</td><td>{{ m.libelle }}</td><td class="mp-montant">{{ m.affiche }}</td>
+            <td><form method="post" action="{{ url }}/montants/{{ m.id }}/supprimer"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.sinistres.montant.retirer') }}<span class="visuellement-cache"> : {{ m.libelle }}</span></button></form></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    <form method="post" action="{{ url }}/montants" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <h3>{{ t('maison_patrimoine.sinistres.montant.ajouter') }}</h3>
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'nature', libelle: 'maison_patrimoine.sinistres.montant.nature', type: 'select', options: [{valeur: 'depense', libelle: 'maison_patrimoine.sinistres.montant.natures.depense'}, {valeur: 'indemnisation', libelle: 'maison_patrimoine.sinistres.montant.natures.indemnisation'}], valeur: valeurs.nature ?? 'depense', erreur: erreurs.nature ?? null} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'libelle', libelle: 'maison_patrimoine.sinistres.montant.libelle', valeur: valeurs.libelle ?? '', erreur: erreurs.libelle ?? null, attributs: {maxlength: 150}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'montant', libelle: 'maison_patrimoine.sinistres.montant.montant', valeur: valeurs.montant ?? '', erreur: erreurs.montant ?? null, attributs: {inputmode: 'decimal', autocomplete: 'off'}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'date_montant', libelle: 'maison_patrimoine.sinistres.montant.date_montant', type: 'date', valeur: valeurs.date_montant ?? '', erreur: erreurs.date_montant ?? null} only %}
+        </div>
+        <p class="champ"><label><input type="checkbox" name="percue" value="1"{% if valeurs.libelle is not defined or valeurs.percue is defined %} checked{% endif %}> {{ t('maison_patrimoine.sinistres.montant.percue') }}</label></p>
+        <p class="actions"><button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.sinistres.montant.ajouter') }}</button></p>
+    </form>
+    <form method="post" action="{{ url }}/assurance" class="carte">
+        <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+        <input type="hidden" name="version" value="{{ x.version }}">
+        <h3>{{ t('maison_patrimoine.sinistres.assurance.dossier') }}</h3>
+        <div class="champs-groupe">
+            {% include 'composants/champ.html.twig' with {nom: 'numero_dossier', libelle: 'maison_patrimoine.sinistres.assurance.numero_dossier', requis: false, valeur: valeurs.numero_dossier ?? dossier.numero_dossier ?? '', erreur: erreurs.numero_dossier ?? null, attributs: {maxlength: 60, autocomplete: 'off'}} only %}
+            {% include 'composants/champ.html.twig' with {nom: 'expertise_le', libelle: 'maison_patrimoine.sinistres.assurance.expertise_le', type: 'date', requis: false, valeur: valeurs.expertise_le ?? dossier.expertise_le ?? '', erreur: erreurs.expertise_le ?? null} only %}
+        </div>
+        {% include 'composants/champ.html.twig' with {nom: 'expertise', libelle: 'maison_patrimoine.sinistres.assurance.expertise', type: 'textarea', requis: false, lignes: 4, valeur: valeurs.expertise ?? dossier.expertise ?? '', erreur: erreurs.expertise ?? null, attributs: {maxlength: 4000}} only %}
+        <p class="actions"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">✓</span> {{ t('maison_patrimoine.sinistres.assurance.enregistrer') }}</button></p>
+    </form>
+</section>
+{% endif %}
+
+<section id="historique" aria-labelledby="titre-historique">
+    <h2 id="titre-historique">{{ t('maison_patrimoine.historique.titre') }}</h2>
+    <details><summary>{{ t('maison_patrimoine.historique.voir') }}</summary>{% include 'journal/_evenements.html.twig' with {evenements: evenements} only %}</details>
+</section>
+{% if peut_corbeille %}
+<form method="post" action="{{ url }}/corbeille" class="actions"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--danger"><span aria-hidden="true">🗑</span> {{ t('maison_patrimoine.sinistres.corbeille') }}</button></form>
+{% endif %}
+{% endblock %}

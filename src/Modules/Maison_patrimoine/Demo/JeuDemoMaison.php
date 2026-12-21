@@ -25,6 +25,7 @@ use Blobora\Modules\Maison_patrimoine\Infrastructure\EquipementDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\FraisDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\JalonDepot;
 use Blobora\Modules\Maison_patrimoine\Infrastructure\PieceDepot;
+use Blobora\Modules\Maison_patrimoine\Infrastructure\SinistreDepot;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCahier;
 use Blobora\Modules\Maison_patrimoine\Service\GestionChantiers;
 use Blobora\Modules\Maison_patrimoine\Service\GestionCouts;
@@ -33,13 +34,16 @@ use Blobora\Modules\Maison_patrimoine\Service\GestionEquipements;
 use Blobora\Modules\Maison_patrimoine\Service\GestionFrais;
 use Blobora\Modules\Maison_patrimoine\Service\GestionInterventions;
 use Blobora\Modules\Maison_patrimoine\Service\GestionJalons;
+use Blobora\Modules\Maison_patrimoine\Service\GestionJournalMaison;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPhotos;
 use Blobora\Modules\Maison_patrimoine\Service\GestionPieces;
+use Blobora\Modules\Maison_patrimoine\Service\GestionSinistres;
 use Blobora\Modules\Maison_patrimoine\Service\GestionTarifs;
 
 /**
  * Démonstration (SPECIFICATION §17) : huit pièces, un chantier par modèle dans des états
- * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux cahiers des charges dont un avec le plan d'un abri à vélos, deux équipements, quatre frais fixes, sept tarifs et deux crédits. Tout passe
+ * variés, un jalon en retard, des lignes de chaque nature, deux comparaisons, deux cahiers des charges dont un avec le plan d'un abri à vélos, deux équipements, quatre frais fixes, sept tarifs, deux crédits,
+ * deux sinistres et trois entrées du journal de la maison. Tout passe
  * par les services, comme une saisie réelle.
  */
 final class JeuDemoMaison implements JeuDemoInterface
@@ -62,6 +66,9 @@ final class JeuDemoMaison implements JeuDemoInterface
         private readonly ListeDepot $listes,
         private readonly GestionCredits $gestionCredits,
         private readonly CreditDepot $creditDepot,
+        private readonly GestionSinistres $gestionSinistres,
+        private readonly SinistreDepot $sinistreDepot,
+        private readonly GestionJournalMaison $journalMaison,
         private readonly GestionTiers $tiers,
         private readonly PieceDepot $pieces,
         private readonly ChantierDepot $chantiers,
@@ -176,6 +183,30 @@ final class JeuDemoMaison implements JeuDemoInterface
         $this->echeancier($principal, NatureEcheancier::Assurance, null, array_map(static fn (LigneEcheance $l): LigneEcheance => new LigneEcheance($l->date, assurance: 1800), $ancien), $g);
         $ptz = $this->credit(['libelle' => 'Prêt à taux zéro', 'tiers_id' => (string) $banque, 'capital' => '20000', 'date_debut' => $debut, 'assurance' => 'comprise'], $g);
         $this->echeancier($ptz, NatureEcheancier::Pret, null, self::amortissement(2_000_000, 0, 180, $debut), $g);
+
+        // Sinistres : un dégât des eaux indemnisé puis clos, une tempête encore ouverte.
+        $fuite = $this->sinistre(['type' => 'degat_des_eaux', 'date' => $c->jour('-150 days'), 'heure' => '07:30', 'pieces' => [$piece('salle_de_bain'), $piece('cuisine')],
+            'circonstances' => 'Fuite du flexible sous le lavabo pendant la nuit ; le plafond de la cuisine a été taché.'], $g);
+        self::sansErreur($this->gestionSinistres->assurance($fuite, ['numero_dossier' => 'SIN-2026-0412', 'expertise_le' => $c->jour('-130 days'),
+            'expertise' => 'Expertise à distance sur photos : prise en charge du plafond, franchise de 150 €.', 'version' => (string) $fuite['version']], $g));
+        foreach ([['depense', 'Plombier : remplacement du flexible', '95', '-149 days', '1'], ['depense', 'Peintre : reprise du plafond de la cuisine', '640', '-110 days', '1'],
+            ['indemnisation', 'Indemnité de l\'assurance', '490', '-95 days', '1']] as [$nature, $libelle, $montant, $quand, $percue]) {
+            self::sansErreur($this->gestionSinistres->ajouterMontant($fuite, ['nature' => $nature, 'libelle' => $libelle, 'montant' => $montant, 'date_montant' => $c->jour($quand), 'percue' => $percue], $g));
+        }
+        $this->etatSinistre($fuite, 'clos', $g);
+        $tempete = $this->sinistre(['type' => 'tempete', 'date' => $c->jour('-12 days'), 'heure' => '', 'pieces' => [$piece('jardin'), $piece('toiture')],
+            'circonstances' => 'Coup de vent : une branche du chêne est tombée sur la clôture et quelques tuiles ont glissé.'], $g);
+        $this->etatSinistre($tempete, 'declare', $g);
+        self::sansErreur($this->gestionSinistres->ajouterMontant($tempete, ['nature' => 'indemnisation', 'libelle' => 'Indemnité annoncée par l\'assureur', 'montant' => '800', 'date_montant' => $c->jour('-3 days')], $g));
+
+        // Journal de la maison : la mémoire familiale, écrite par deux parents.
+        $parent = $c->compte(Role::Contributeur);
+        foreach ([[$g, '-380 days', 'Plantation du cerisier', 'Planté au fond du jardin, à la place de l\'ancien abri.'],
+            [$parent, '-200 days', 'Premier hiver avec les combles isolés', 'La maison reste à 19 °C le matin sans relancer le chauffage.'],
+            [$parent, '-5 days', 'La branche du chêne est débitée', 'Bois rangé sous l\'auvent ; la clôture attend l\'artisan.']] as [$auteur, $quand, $titre, $texte]) {
+            [, $erreurs] = $this->journalMaison->creer(['date_entree' => $c->jour($quand), 'titre' => $titre, 'texte' => $texte], $auteur);
+            self::sansErreur($erreurs);
+        }
     }
 
     public function donneesReelles(): array
@@ -188,6 +219,8 @@ final class JeuDemoMaison implements JeuDemoInterface
             'maison_patrimoine.demo.reelles.credits' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_credits WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.tarifs' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_tarifs WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.equipements' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_equipements WHERE is_demo = 0')->fetchColumn(),
+            'maison_patrimoine.demo.reelles.sinistres' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_sinistres WHERE is_demo = 0')->fetchColumn(),
+            'maison_patrimoine.demo.reelles.journal' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_journal WHERE is_demo = 0')->fetchColumn(),
             'maison_patrimoine.demo.reelles.pieces' => (int) $pdo->query('SELECT COUNT(*) FROM maison_patrimoine_pieces WHERE is_demo = 0')->fetchColumn(),
         ];
     }
@@ -196,7 +229,8 @@ final class JeuDemoMaison implements JeuDemoInterface
     {
         $in = [] === $comptes ? '0' : implode(', ', array_map('intval', $comptes));
         $pdo = $this->connexion->pdo();
-        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers', 'maison_patrimoine_equipements', 'maison_patrimoine_frais', 'maison_patrimoine_tarifs', 'maison_patrimoine_credits'] as $table) {
+        foreach (['maison_patrimoine_pieces', 'maison_patrimoine_chantiers', 'maison_patrimoine_equipements', 'maison_patrimoine_frais', 'maison_patrimoine_tarifs', 'maison_patrimoine_credits',
+            'maison_patrimoine_sinistres', 'maison_patrimoine_journal'] as $table) {
             $pdo->exec("UPDATE `{$table}` SET is_demo = 1 WHERE is_demo = 0 AND cree_par IN ({$in})");
         }
         foreach (['jalons', 'lignes', 'photos', 'comparaisons', 'cahiers', 'rubriques'] as $table) {
@@ -212,6 +246,12 @@ final class JeuDemoMaison implements JeuDemoInterface
         $pdo->exec('UPDATE maison_patrimoine_interventions i LEFT JOIN maison_patrimoine_equipements e ON e.id = i.equipement_id LEFT JOIN maison_patrimoine_chantiers c ON c.id = i.chantier_id
             SET i.is_demo = 1 WHERE e.is_demo = 1 OR c.is_demo = 1');
         $this->photos->marquerDemo(GestionInterventions::TYPE_PHOTOS, array_map('intval', $pdo->query('SELECT id FROM maison_patrimoine_interventions WHERE is_demo = 1')->fetchAll(\PDO::FETCH_COLUMN)));
+        $pdo->exec('UPDATE maison_patrimoine_sinistres_montants m JOIN maison_patrimoine_sinistres x ON x.id = m.sinistre_id SET m.is_demo = 1 WHERE x.is_demo = 1');
+        $sinistres = array_map('intval', $pdo->query('SELECT id FROM maison_patrimoine_sinistres WHERE is_demo = 1')->fetchAll(\PDO::FETCH_COLUMN));
+        foreach (GestionSinistres::PHOTOS as $type) {
+            $this->photos->marquerDemo($type, $sinistres);
+        }
+        $this->photos->marquerDemo(GestionJournalMaison::TYPE_PHOTOS, array_map('intval', $pdo->query('SELECT id FROM maison_patrimoine_journal WHERE is_demo = 1')->fetchAll(\PDO::FETCH_COLUMN)));
         $this->photos->marquerDemo(GestionChantiers::TYPE, array_map('intval', $pdo->query('SELECT id FROM maison_patrimoine_chantiers WHERE is_demo = 1')->fetchAll(\PDO::FETCH_COLUMN)));
     }
 
@@ -230,6 +270,9 @@ final class JeuDemoMaison implements JeuDemoInterface
                 EXISTS (SELECT 1 FROM maison_patrimoine_pieces p WHERE p.id = e.piece_id AND p.is_demo = 1)
                 OR EXISTS (SELECT 1 FROM maison_patrimoine_chantiers c WHERE c.id = e.chantier_id AND c.is_demo = 1)
                 OR EXISTS (SELECT 1 FROM maison_patrimoine_interventions i WHERE i.equipement_id = e.id AND i.tiers_id IN ({$in})))")->fetchColumn()],
+            // Un sinistre réel dans une pièce de démo.
+            ['cle' => 'maison_patrimoine.demo.liens.sinistres', 'nombre' => (int) $this->connexion->pdo()->query('SELECT COUNT(DISTINCT sp.sinistre_id) FROM maison_patrimoine_sinistres_pieces sp
+                JOIN maison_patrimoine_sinistres x ON x.id = sp.sinistre_id JOIN maison_patrimoine_pieces p ON p.id = sp.piece_id WHERE x.is_demo = 0 AND p.is_demo = 1')->fetchColumn()],
             ['cle' => 'maison_patrimoine.demo.liens.frais', 'nombre' => (int) $this->connexion->pdo()->query("SELECT (SELECT COUNT(*) FROM maison_patrimoine_frais WHERE is_demo = 0 AND tiers_id IN ({$in}))
                 + (SELECT COUNT(*) FROM maison_patrimoine_tarifs WHERE is_demo = 0 AND tiers_id IN ({$in}))
                 + (SELECT COUNT(*) FROM maison_patrimoine_credits WHERE is_demo = 0 AND tiers_id IN ({$in}))")->fetchColumn()],
@@ -246,6 +289,9 @@ final class JeuDemoMaison implements JeuDemoInterface
         $pdo->exec('DELETE FROM maison_patrimoine_credits WHERE is_demo = 1');
         // Garanties, entretiens et interventions suivent leur équipement (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_equipements WHERE is_demo = 1');
+        // Pièces liées et montants suivent leur sinistre (ON DELETE CASCADE).
+        $pdo->exec('DELETE FROM maison_patrimoine_sinistres WHERE is_demo = 1');
+        $pdo->exec('DELETE FROM maison_patrimoine_journal WHERE is_demo = 1');
         // Jalons, lignes, interventions, photos, comparaisons et cahier des charges suivent leur chantier (ON DELETE CASCADE).
         $pdo->exec('DELETE FROM maison_patrimoine_chantiers WHERE is_demo = 1');
         $pdo->exec('DELETE FROM maison_patrimoine_pieces WHERE is_demo = 1');
@@ -465,6 +511,31 @@ final class JeuDemoMaison implements JeuDemoInterface
         }
 
         return $lignes;
+    }
+
+    /**
+     * @param array<string, mixed> $saisie
+     *
+     * @return array<string, mixed>
+     */
+    private function sinistre(array $saisie, Utilisateur $auteur): array
+    {
+        [$code, $erreurs] = $this->gestionSinistres->creer($saisie, $auteur);
+
+        return (null === $code ? null : $this->sinistreDepot->parCode($code)) ?? throw new \LogicException('Sinistre de démo refusé : '.json_encode($erreurs));
+    }
+
+    /**
+     * Change l'état d'un sinistre relu (sa version a pu changer).
+     *
+     * @param array<string, mixed> $x
+     */
+    private function etatSinistre(array $x, string $etat, Utilisateur $auteur): void
+    {
+        $x = $this->sinistreDepot->parId((int) $x['id']) ?? throw new \LogicException('Sinistre de démo introuvable.');
+        $pieces = array_map(static fn (array $p): string => (string) $p['id'], $this->sinistreDepot->pieces((int) $x['id']));
+        self::sansErreur($this->gestionSinistres->modifier($x, ['type' => (string) $x['type'], 'etat' => $etat, 'date' => substr((string) $x['survenu_le'], 0, 10),
+            'heure' => substr((string) $x['survenu_le'], 11, 5), 'circonstances' => (string) $x['circonstances'], 'pieces' => $pieces, 'version' => (string) $x['version']], $auteur));
     }
 
     /** @param array<string, string> $erreurs */

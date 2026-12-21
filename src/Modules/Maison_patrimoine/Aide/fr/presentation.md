@@ -14,6 +14,8 @@ voir_aussi: [maison_patrimoine.reglages, maison_patrimoine.qui-voit-quoi]
 - Ses **photos** se classent en Avant, Pendant et Après ; un comparateur superpose deux d'entre elles.
 - Les **équipements** gardent leurs garanties, leurs interventions et leur entretien, avec un rappel quand une date approche.
 - Les **relevés** de compteurs (eau, électricité, gaz, solaire) donnent la consommation du jour, d'hier et du mois, comparée à l'an passé.
+- Les **sinistres** gardent leurs photos du constat et de la remise en état, et leur suivi d'assurance avec le reste à charge.
+- Le **journal de la maison** recueille la mémoire familiale, en texte et en photos.
 - Le **crédit immobilier** se suit à partir de l'échéancier de la banque : déjà remboursé, encore dû, temps restant.
 - Les **frais fixes** et les **tarifs de l'énergie** gardent leurs montants successifs : un nouveau prix ne change aucun total passé.
 - Les **coûts** (devis, factures, avoirs, paiements, aides) sont réservés aux gestionnaires et aux administrateurs.
