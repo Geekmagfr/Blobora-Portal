@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.7.1",
+        "date": "2026-12-21",
+        "notes": "Calcul mental : à la première visite, le chronomètre propose bien 20 secondes au CP ; avec des tables au choix, les opérations cochées reviennent à parts égales, même dans un exercice de 10 calculs."
+    },
+    {
         "version": "1.7.0",
         "date": "2026-12-21",
         "notes": "Calcul mental : addition, soustraction et division s'ajoutent à la multiplication, seules ou mélangées. Six niveaux du CP à la 6e, d'après les programmes de l'Éducation nationale, avec nombres décimaux à partir du CM1. Les tables au choix existent pour les quatre opérations."

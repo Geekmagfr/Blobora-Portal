@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('maison_patrimoine.cahier.titre') }} : {{ c.titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@maison_patrimoine/_styles.html.twig' %}
+{% set fiche = '/maison-patrimoine/chantiers/' ~ c.code %}
+{% set url = fiche ~ '/cahier' %}
+{% set modifier = peut('maison_patrimoine.modifier') %}
+<p><a href="{{ fiche }}">← {{ c.titre }}</a></p>
+<div class="titre-actions">
+    <h1>{{ t('maison_patrimoine.cahier.titre') }}</h1>
+    {% if cahier and not impossible %}<a class="bouton" href="{{ url }}/pdf"><span aria-hidden="true">⎙</span> {{ t('maison_patrimoine.cahier.actions.pdf') }}</a>{% endif %}
+</div>
+{% if not cahier %}
+    <p>{{ t('maison_patrimoine.cahier.vide') }}</p>
+    {% if modifier %}
+        <div class="mp-boutons">
+            <form method="post" action="{{ url }}"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.cahier.actions.ouvrir') }}</button></form>
+            <form method="post" action="{{ url }}"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="plan" value="abri"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">⌂</span> {{ t('maison_patrimoine.cahier.actions.ouvrir_abri') }}</button></form>
+        </div>
+    {% endif %}
+{% else %}
+    {% if modifier %}<p class="note">{{ t('maison_patrimoine.cahier.visible') }}</p>{% endif %}
+    <nav class="onglets" aria-label="{{ t('maison_patrimoine.cahier.sommaire') }}">
+        <a href="#rubriques">{{ t('maison_patrimoine.cahier.rubriques.titre') }}</a>
+        <a href="#planches">{{ t('maison_patrimoine.cahier.planches.titre') }}</a>
+    </nav>
+
+    <section id="rubriques" aria-labelledby="titre-rubriques">
+        <div class="titre-actions"><h2 id="titre-rubriques">{{ t('maison_patrimoine.cahier.rubriques.titre') }}</h2>
+            {% if modifier and rubriques|length < rubriques_max %}<a class="bouton bouton--secondaire" href="{{ url }}/rubriques/nouvelle"><span aria-hidden="true">＋</span> {{ t('maison_patrimoine.cahier.rubriques.ajouter') }}</a>{% endif %}</div>
+        {% if rubriques is empty %}<p class="note">{{ t('maison_patrimoine.cahier.rubriques.aucune') }}</p>{% endif %}
+        {% for r in rubriques %}
+            <article class="carte mp-rubrique" id="rubrique-{{ r.id }}">
+                <h3>{{ r.titre }}</h3>
+                {% if r.contenu is null and r.photo_id is null %}<p class="note">{{ t('maison_patrimoine.cahier.rubriques.vide') }}</p>{% endif %}
+                {% for b in r.blocs %}
+                    {% if b.type == 'titre' %}<h4>{{ b.texte }}</h4>
+                    {% elseif b.type == 'liste' %}<ul>{% for p in b.points %}<li>{{ p }}</li>{% endfor %}</ul>
+                    {% elseif b.type == 'tableau' %}<div class="tableau-defilant" role="region" tabindex="0" aria-label="{{ r.titre }}"><table class="tableau"><thead><tr>{% for x in b.entete %}<th scope="col">{{ x }}</th>{% endfor %}</tr></thead><tbody>{% for l in b.lignes %}<tr>{% for x in l %}<td>{{ x }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+                    {% else %}<p>{{ b.texte|nl2br }}</p>{% endif %}
+                {% endfor %}
+                {% set photo = photos[r.photo_id] ?? null %}
+                {% if photo %}<figure class="mp-rubrique__photo"><a href="{{ fiche }}/images/{{ photo.uuid }}"><img src="{{ fiche }}/images/{{ photo.uuid }}" alt="{{ photo.legende ?: t('maison_patrimoine.cahier.rubriques.photo_alt', {titre: r.titre}) }}" loading="lazy"></a>{% if photo.legende %}<figcaption>{{ photo.legende }}</figcaption>{% endif %}</figure>{% endif %}
+                {% if modifier %}<div class="mp-boutons">
+                    <a class="bouton bouton--secondaire" href="{{ url }}/rubriques/{{ r.id }}/modifier"><span aria-hidden="true">✎</span> {{ t('maison_patrimoine.actions.modifier') }}<span class="visuellement-cache"> : {{ r.titre }}</span></a>
+                    {% for a in (loop.first ? [] : [['monter', '↑']])|merge(loop.last ? [] : [['descendre', '↓']]) %}<form method="post" action="{{ url }}/rubriques/{{ r.id }}/{{ a[0] }}"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--secondaire"><span aria-hidden="true">{{ a[1] }}</span> {{ t('maison_patrimoine.actions.' ~ a[0]) }}<span class="visuellement-cache"> : {{ r.titre }}</span></button></form>{% endfor %}
+                </div>{% endif %}
+            </article>
+        {% endfor %}
+    </section>
+
+    <section id="planches" aria-labelledby="titre-planches">
+        <div class="titre-actions"><h2 id="titre-planches">{{ t('maison_patrimoine.cahier.planches.titre') }}</h2>
+            {% if modifier %}<a class="bouton{{ cahier.plan ? '' : ' bouton--secondaire' }}" href="{{ url }}/plan"><span aria-hidden="true">{{ cahier.plan ? '✎' : '＋' }}</span> {{ t('maison_patrimoine.cahier.actions.' ~ (cahier.plan ? 'regler' : 'ajouter_plan')) }}</a>{% endif %}</div>
+        {% if impossible %}<p class="alerte alerte--erreur" role="alert">{{ t('maison_patrimoine.cahier.impossible.' ~ impossible.motif, impossible.parametres) }}</p>
+        {% elseif not calcul %}<p class="note">{{ t('maison_patrimoine.cahier.planches.aucune') }}</p>
+        {% else %}
+            <p class="alerte alerte--info">{{ t('maison_patrimoine.cahier.planches.avertissement') }}</p>
+            {% for a in calcul.alertes %}<p class="alerte alerte--alerte">{{ t('maison_patrimoine.abri.alertes.' ~ a.cle, a.parametres|merge(a.parametres.engin is defined ? {engin: t('maison_patrimoine.abri.engins.' ~ a.parametres.engin)} : {})) }}</p>{% endfor %}
+            <dl class="details">
+                {% for cle, valeur in {emprise: calcul.emprise|number_format(1, ',', ' ') ~ ' m²', hauteur: calcul.hauteurMaximale ~ ' mm', masse: calcul.masseToit|number_format(1, ',', ' ') ~ ' t', plots: (calcul.plotsX|length * calcul.plotsY|length) ~ ' (' ~ calcul.plot ~ ' × ' ~ calcul.plot ~ ' mm)', chevron: '45 × ' ~ calcul.chevron ~ ' mm', linteau: '2 × 45 × ' ~ calcul.linteau ~ ' mm'} %}<div><dt>{{ t('maison_patrimoine.cahier.chiffres.' ~ cle) }}</dt><dd>{{ valeur }}</dd></div>{% endfor %}
+            </dl>
+            <ol class="mp-planches">
+                {% for titre in planches %}
+                    <li><figure><a href="{{ url }}/planches/{{ loop.index }}?v={{ cahier.version }}"><img src="{{ url }}/planches/{{ loop.index }}?v={{ cahier.version }}" width="420" height="297" alt="{{ t('maison_patrimoine.cahier.planches.alt', {titre: t('maison_patrimoine.abri.planches.' ~ titre)}) }}" loading="lazy"></a><figcaption>{{ t('maison_patrimoine.abri.planche', {numero: loop.index, total: planches|length}) }} : {{ t('maison_patrimoine.abri.planches.' ~ titre) }}</figcaption></figure></li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

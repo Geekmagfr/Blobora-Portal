@@ -342,7 +342,7 @@ La case dit si l'idée est faite ou non ; le logo indique son avancement. La mat
 
 ### ID-48 — Module « Maison & Patrimoine »
 
-- ☐ 🚧 **ID-48** — [Fiche détaillée](docs/idees/ID-48-maison-patrimoine.md) — suivre les travaux, le budget, l'énergie, le crédit, les sinistres et les documents de la maison. Recoupe ID-45 (domotique), ID-11 et ID-35. → MAI-01 livrée (spécification), MAI-02 livrée (version 1.0.0), MAI-04 livrée (version 1.1.0 : équipements et entretien), MAI-06 livrée (version 1.2.0 : frais fixes et tarifs), MAI-07 livrée (version 1.3.0 : crédit immobilier), MAI-09 livrée (version 1.4.0 : compteurs et relevés), suite à ordonner, [`modules/maison_patrimoine/`](modules/maison_patrimoine/ROADMAP.md)
+- ☐ 🚧 **ID-48** — [Fiche détaillée](docs/idees/ID-48-maison-patrimoine.md) — suivre les travaux, le budget, l'énergie, le crédit, les sinistres et les documents de la maison. Recoupe ID-45 (domotique), ID-11 et ID-35. → MAI-01 livrée (spécification), MAI-02 livrée (version 1.0.0), MAI-04 livrée (version 1.1.0 : équipements et entretien), MAI-06 livrée (version 1.2.0 : frais fixes et tarifs), MAI-07 livrée (version 1.3.0 : crédit immobilier), MAI-09 livrée (version 1.4.0 : compteurs et relevés), MAI-05 livrée (version 1.5.0 : sinistres et journal), suite à ordonner, [`modules/maison_patrimoine/`](modules/maison_patrimoine/ROADMAP.md)
 - **Origine :** Eric, 12/12/2026. **Nature :** `MODULE` (`maison_patrimoine`, préfixe `MAI`). **Maturité :** `CONVERTED` — convertie le 17/12/2026 en tâche MAI-01 (spécification validée). **Priorité :** réalisation lancée par Eric.
 
 ### ID-49 — Module « Vie scolaire » (ex-« Scolarité »)

@@ -87,6 +87,7 @@ Description fonctionnelle. Toutes les données portent la marque de démonstrati
 | **Jalon** | chantier, libellé, ordre, date prévue, date de début réelle, date de fin réelle, commentaire | MAI-02 |
 | **Ligne financière** | chantier, nature (devis, facture, avoir, paiement, aide), libellé, tiers, référence, date, montant, état propre à la nature, devis lié | MAI-02 |
 | **Photo de chantier** | chantier, photo du noyau, moment (avant, pendant, après), date de prise de vue, pièce, jalon, légende | MAI-02 |
+| **Cahier des charges**, **rubrique** | réglages du plan joint ; titre, texte mis en forme, photo du chantier, ordre | MAI-13 |
 | **Comparaison** | chantier, photo avant, photo après, titre, ordre | MAI-02 |
 | **Document** | document du coffre du noyau, titre, catégorie, dates clés, rattachements | MAI-03 |
 | **Équipement**, **intervention**, **entretien** | matériel posé, garanties, historique technique, opérations récurrentes | MAI-04 |
@@ -118,6 +119,7 @@ La création propose un **modèle**, facultatif, qui remplit le type de travaux 
 | Isolation des combles | Étude et devis · Aides · Travaux · Réception |
 | Domotique | Choix du matériel · Commande · Installation · Mise en service |
 | Panneaux photovoltaïques | Étude et devis · Démarches d'urbanisme · Aides · Commande · Pose · Raccordement · Mise en service |
+| Abri à vélos (MAI-13) | Conception et mesures · Démarches d'urbanisme · Commande · Fondations et plancher · Murs et charpente · Étanchéité et toit végétalisé · Bardage, portes et rampe · Réception ; ouvre aussi un cahier des charges avec son plan (§4.8) |
 | Citerne d'eau de pluie | Étude et devis · Démarches · Terrassement · Pose · Raccordement · Mise en service |
 | Chantier vide | aucun |
 
@@ -229,6 +231,17 @@ Le journal ne doit pas révéler un montant à qui n'y a pas droit :
 - les lignes financières et le budget prévisionnel ont leur propre type d'entité dans le journal (`maison_patrimoine.finance`), distinct de celui du chantier ;
 - l'historique affiché sur la fiche n'inclut ce type que pour un compte qui a `finances` ;
 - le journal ne contient que l'identifiant d'un tiers (`T-12`), jamais son nom (ADR 0016).
+
+### 4.8. Cahier des charges (MAI-13)
+
+Demandé par Eric le 21/12/2026. Un cahier au plus par chantier, ouvert à la demande ou par le modèle « Abri à vélos ».
+
+- **Droits** : lecture, planches et PDF avec `consulter`, écriture avec `modifier`. Le cahier est lu par tous et remis à des artisans : il ne contient **aucun montant**, et l'écran le rappelle à qui l'écrit.
+- **Rubriques** : 40 au plus, ordonnées ; titre (150 caractères), texte (10 000 caractères), une photo du même chantier. Mise en forme légère : ligne vide, `- ` liste, `# ` sous-titre, `| a | b |` tableau de 6 colonnes au plus. Tout est échappé à l'affichage. Une rubrique vide n'est pas imprimée.
+- **Plan paramétrable** : abri en ossature bois sur plots, porte large, rampe, toit végétalisé à une pente. Seize réglages bornés côté serveur (dimensions, porte, pente, substrat, neige, plancher, rampe, plots, deux engins). Sept planches A3 : plan au sol, plots et plancher, façades, coupe, murs à plat, toiture, débit et fournitures. Échelle normalisée choisie selon les dimensions et indiquée sur chaque vue.
+- **Prédimensionnement** : chevrons, linteau, poutres, solives et plots sont choisis dans les sections courantes, en contrainte et en flèche. Si aucune ne convient, le plan est refusé avec le réglage à changer. Il ne remplace pas une note de calcul : l'avertissement figure à l'écran, dans le PDF et sur les planches.
+- **PDF** : rubriques et photos en A4, planches en A3, calculé à chaque demande et jamais enregistré. Écrit sans dépendance ; CORE-65 le remplacera s'il convient.
+- **Historique** : sur le chantier, un événement par réglage ou champ changé.
 
 ## 5. Coffre-fort de la maison (MAI-03)
 
@@ -357,7 +370,7 @@ Les tableaux d'amortissement diffèrent d'une banque à l'autre et peuvent être
 
 - **Vocabulaire** : [[contributeur]] = « parent » / « parents » / « un parent ». Écrans : « chantier », « jalon », « pièce », « intervenant », « sinistre », « frais fixe ». Chaînes dans `translations/fr/maison_patrimoine.php`, au vouvoiement.
 - **Aide** (`src/Modules/Maison_patrimoine/Aide/fr/`), un article par écran. Pour MAI-02 : présentation ; créer un chantier ; suivre les jalons ; ajouter des photos ; comparer avant et après ; suivre les coûts ; qui voit quoi ; corbeille ; réglages (pièces et listes).
-- **Démonstration** de MAI-02 : huit pièces ; cinq chantiers, un par modèle, aux états variés ; un jalon en retard ; des lignes de chaque nature ; deux comparaisons ; photos d'illustration fournies par l'application. Chaque lot complète la démonstration avec ses données.
+- **Démonstration** de MAI-02 : huit pièces ; un chantier par modèle, aux états variés ; un jalon en retard ; des lignes de chaque nature ; deux comparaisons ; photos d'illustration fournies par l'application. Chaque lot complète la démonstration avec ses données.
 
 ## 15. Sécurité (`SECURITY.md`)
 
@@ -392,6 +405,7 @@ Les tableaux d'amortissement diffèrent d'une banque à l'autre et peuvent être
 | **MAI-10** | Statistiques et rentabilité énergétique (§10.2, §10.3) | MAI-05, MAI-06, MAI-07, MAI-09 |
 | **MAI-11** | Connecteur domotique (§11) | MAI-09 ; CORE-50 selon le sens retenu |
 | **MAI-12** | Maquette 3D et repères (§12) | MAI-02 |
+| **MAI-13** | Cahier des charges d'un chantier, plan d'abri paramétrable, PDF (§4.8) | MAI-02 |
 
 Hors du module : **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire chiffré), tâches du noyau à placer. MAI-04 à MAI-07, MAI-09 et MAI-12 n'en dépendent pas et peuvent passer avant MAI-03 si Eric le décide.
 
@@ -410,6 +424,8 @@ Hors du module : **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire
 - [ ] Deux modifications simultanées d'un chantier donnent un conflit 409 et un message clair.
 - [ ] La démonstration se charge et se supprime sans toucher aux données réelles.
 - [ ] Chaque écran a son article d'aide (`ContenuAideTest`) et reste utilisable à 375 px de large.
+
+**MAI-13** — [ ] Les valeurs du plan 3 × 3 m d'origine sont retrouvées. [ ] Aucune pièce retenue ne dépasse sa limite. [ ] Un plan impossible n'est jamais enregistré. [ ] Aucun montant du chantier dans le cahier. [ ] Une photo ou une rubrique d'un autre chantier est refusée.
 
 **MAI-03** — [ ] Sans `coffre`, aucun titre ni nombre de documents n'est révélé. [ ] Le fichier stocké est illisible hors du portail. [ ] Chaque consultation et téléchargement est journalisé.
 
