@@ -5,6 +5,10 @@ ordre: 99
 routes: []
 mots_cles: [nouveautés, version]
 ---
+## Version 1.6.0
+
+Exercices : un nouvel onglet propose du **calcul mental** avec Blobby. Choisissez une ou plusieurs tables de multiplication, écrivez le résultat ou choisissez parmi quatre réponses, avec ou sans chronomètre. À la fin, un score, une animation et les opérations à revoir. Les scores ne sont pas enregistrés.
+
 ## Version 1.5.0
 
 Photos de classe : ajoutez les photos de classe, placez un repère sur chaque visage et nommez enfants, camarades, enseignants et adultes de l'école. Trois affichages (tous les noms, une personne, photo seule), des filtres et « À faire » pour les photos à identifier. Un réglage n'affiche que le prénom et l'initiale des camarades.

@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.navigation.exercices') }} — {{ t('sco.espace.libelle') }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<link rel="stylesheet" href="{{ ressource('/assets/css/sco/exercices.css') }}">
+<h1>{{ t('sco.navigation.exercices') }}</h1>
+{% include '@sco/_onglets.html.twig' with {vue: 'exercices'} %}
+<section class="exo" aria-labelledby="exo-mathematiques">
+    <h2 id="exo-mathematiques">{{ t('sco.exercices.mathematiques') }}</h2>
+    <ul class="exo-tuiles">
+        <li>
+            <a class="exo-carte exo-tuile" href="/vie-scolaire/exercices/mathematiques/calcul-mental">
+                <span class="exo-tuile__signe" aria-hidden="true">🧮</span>
+                <strong>{{ t('sco.exercices.calcul_mental') }}</strong>
+                <span>{{ t('sco.exercices.calcul_mental_resume') }}</span>
+            </a>
+        </li>
+    </ul>
+</section>
+{% endblock %}

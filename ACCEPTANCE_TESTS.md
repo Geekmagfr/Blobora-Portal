@@ -742,6 +742,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-10 — Vie scolaire 1.6.0 : exercices de calcul mental
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-10.1 | Une table donne ses 11 opérations, dans l'ordre ou au hasard ; plusieurs tables donnent le nombre choisi, sans répétition avant épuisement ni deux fois de suite | AUTO (Node) |
+| SCO-10.2 | Le QCM propose 4 réponses différentes dont une seule bonne, pour toutes les opérations des 10 tables | AUTO (Node) |
+| SCO-10.3 | Paliers du score (80 % et 50 % compris) et couleurs du temps, du violet au jaune | AUTO (Node) |
+| SCO-10.4 | Pages ouvertes au compte de l'enfant et sans module Famille, fermées sans connexion ; textes traduits, images présentes | AUTO |
+| SCO-10.5 | Partie complète en saisie et en QCM, avec et sans chronomètre : passage à la suite après validation ou temps écoulé, correction, score, animation, « Revoir mes erreurs » | MANUEL |
+| SCO-10.6 | Réglages, jeu et fin utilisables à 375 px et au clavier ; image fixe si les animations sont réduites | MANUEL |
+
 ## SCO-07 — Vie scolaire 1.5.0 : photos de classe et identification
 
 | # | Critère | Vérif. |
