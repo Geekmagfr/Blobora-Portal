@@ -22,7 +22,10 @@ final class ExportateurIcs
     ) {
     }
 
-    /** @param array<string, mixed> $planning */
+    /**
+     * @param array<string, mixed>  $planning
+     * @param array<string, string> $exceptions date ISO => parent a/b
+     */
     public function exporter(int $enfantId, array $planning, int $annee, array $exceptions = [], bool $inclureNomEnfant = false, ?string $nomEnfant = null): string
     {
         if ($annee < 1900 || $annee > 2200) {
@@ -105,7 +108,10 @@ final class ExportateurIcs
         return implode("\r\n", array_map(self::plier(...), $contenu))."\r\n";
     }
 
-    /** @param list<list<string>> $evenements */
+    /**
+     * @param list<list<string>>  $evenements
+     * @param array<string, mixed> $planning
+     */
     private function ajouterPlage(array &$evenements, ?string $debut, ?string $fin, ?string $parent, array $planning, string $empreinte, ?string $nomEnfant): void
     {
         if (null === $debut || null === $fin || null === $parent) {
