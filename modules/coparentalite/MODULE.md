@@ -1,6 +1,6 @@
 # Module Coparentalité (`coparentalite`, préfixe COP)
 
-**Version visée :** 1.0.0 · **Code :** `src/Modules/Coparentalite/` · **Tables :** `coparentalite_*`  
+**Version visée :** 1.0.0 · **Code :** `src/Modules/Coparentalite/` · **Tables :** `coparentalite_*`
 Rôle : organiser les plannings de résidence et les échanges entre parents, enfant par enfant, puis fournir l'hébergement journalier au contrat neutre du noyau. Licence : AGPL-3.0-or-later.
 
 ## Expose au noyau

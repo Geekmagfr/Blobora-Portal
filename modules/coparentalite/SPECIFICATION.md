@@ -1,6 +1,6 @@
 # Spécification — Coparentalité et garde alternée
 
-**Version :** 0.1 · **Statut :** proposition issue de la demande d'Eric du 21/12/2026 · **Identifiant :** `coparentalite` · **Tâches :** COP
+**Version :** 0.2 · **Statut :** spécification confirmée par Eric le 21/12/2026 · **Identifiant :** `coparentalite` · **Tâches :** COP
 
 ## 1. But et limites
 
