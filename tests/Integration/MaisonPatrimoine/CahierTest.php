@@ -116,6 +116,21 @@ final class CahierTest extends StockInstalle
         self::assertSame(404, $parent->get($url.'/cahier/planches/8')->statut());
         self::assertSame(200, $parent->get($url.'/cahier/pdf')->statut());
 
+        // MAI-14 : maquette 3D pour la visionneuse et pour SketchUp, chargée à la demande.
+        self::assertStringContainsString('data-donnees="'.$url.'/cahier/maquette?v=', $html);
+        self::assertStringContainsString('/assets/vendor/three/three.module.min.js', $html);
+        $maquette = $parent->get($url.'/cahier/maquette');
+        self::assertSame(200, $maquette->statut());
+        self::assertStringStartsWith('application/json', (string) $maquette->entete('Content-Type'));
+        $donnees = json_decode($maquette->corps(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame('Plots et pieds réglables', $donnees['calques'][1]['nom']);
+        self::assertGreaterThan(100, $donnees['pieces']);
+        $sketchup = $parent->get($url.'/cahier/maquette/sketchup');
+        self::assertSame(200, $sketchup->statut());
+        self::assertStringContainsString('attachment; filename="abri-', (string) $sketchup->entete('Content-Disposition'));
+        self::assertStringContainsString('<unit name="millimeter" meter="0.001"/>', $sketchup->corps());
+        self::assertStringContainsString('name="Chevron 45×195"', $sketchup->corps());
+
         $plan = $url.'/cahier/plan';
         $refus = $parent->post($plan, ['largeur' => '9999', 'version' => '1'], true, $plan);
         self::assertSame(422, $refus->statut());
@@ -132,6 +147,9 @@ final class CahierTest extends StockInstalle
 
         self::assertSame(303, $parent->post($plan.'/retirer', ['version' => '2'], true, $plan)->statut());
         self::assertSame(404, $parent->get($url.'/cahier/planches/1')->statut());
+        self::assertSame(404, $parent->get($url.'/cahier/maquette')->statut());
+        self::assertSame(404, $parent->get($url.'/cahier/maquette/sketchup')->statut());
+        self::assertStringNotContainsString('data-maquette', $parent->get($url.'/cahier')->corps());
         self::assertSame(5, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_rubriques'), 'rubriques gardées');
         self::assertSame(303, $parent->post($plan, ['version' => '3'], true, $plan)->statut(), 'le plan se rajoute');
     }
@@ -150,7 +168,7 @@ final class CahierTest extends StockInstalle
         self::assertSame(403, $parent->post($a.'/cahier/rubriques', ['titre' => 'Sans jeton'], false)->statut());
 
         $lecteur = $this->connecte('lecteur', '192.0.2.13');
-        foreach (['', '/pdf', '/planches/1'] as $suite) {
+        foreach (['', '/pdf', '/planches/1', '/maquette', '/maquette/sketchup'] as $suite) {
             self::assertSame(200, $lecteur->get($a.'/cahier'.$suite)->statut());
         }
         self::assertStringNotContainsString('/cahier/plan"', $lecteur->get($a.'/cahier')->corps());
@@ -162,10 +180,11 @@ final class CahierTest extends StockInstalle
         }
         $anonyme = $this->navigateur(ip: '192.0.2.14');
         self::assertNotSame(200, $anonyme->get($a.'/cahier/pdf')->statut());
+        self::assertNotSame(200, $anonyme->get($a.'/cahier/maquette/sketchup')->statut());
 
         // À la corbeille, plus rien n'est servi.
         $this->pdo->exec('UPDATE maison_patrimoine_chantiers SET supprime_le = NOW()');
-        foreach (['', '/pdf', '/planches/1'] as $suite) {
+        foreach (['', '/pdf', '/planches/1', '/maquette', '/maquette/sketchup'] as $suite) {
             self::assertSame(404, $parent->get($a.'/cahier'.$suite)->statut());
         }
     }

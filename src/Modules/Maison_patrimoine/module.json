@@ -1,6 +1,6 @@
 {
     "id": "maison_patrimoine",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "nom": "maison_patrimoine.module.nom",
     "description": "maison_patrimoine.module.description",
     "description_longue": "maison_patrimoine.module.description_longue",
@@ -36,5 +36,14 @@
         "preteur": {
             "libelle": "Établissement prêteur"
         }
-    }
+    },
+    "composants": [
+        {
+            "nom": "three.js",
+            "version": "0.180.0",
+            "licence": "MIT",
+            "url": "https://threejs.org",
+            "usage": "Visionneuse de la maquette 3D (plan d'abri à vélos), embarquée dans public/assets/vendor/three/ et chargée à la demande"
+        }
+    ]
 }

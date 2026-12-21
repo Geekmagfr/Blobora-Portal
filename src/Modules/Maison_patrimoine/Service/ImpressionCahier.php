@@ -8,12 +8,14 @@ use Blobora\Core\Kernel\Traducteur;
 use Blobora\Core\Service\FichierService;
 use Blobora\Modules\Maison_patrimoine\Domain\MiseEnForme;
 use Blobora\Modules\Maison_patrimoine\Domain\Plan\CalculAbri;
+use Blobora\Modules\Maison_patrimoine\Domain\Plan\MaquetteAbri;
 use Blobora\Modules\Maison_patrimoine\Domain\Plan\PagesCahier;
+use Blobora\Modules\Maison_patrimoine\Domain\Plan\ParametresAbri;
 use Blobora\Modules\Maison_patrimoine\Domain\Plan\PlanchesAbri;
 use Blobora\Modules\Maison_patrimoine\Domain\Plan\RenduPdf;
 use Blobora\Modules\Maison_patrimoine\Domain\Plan\RenduSvg;
 
-/** Cahier des charges à l'écran (planches SVG) et sur papier (PDF : rubriques en A4, planches en A3). */
+/** Cahier des charges à l'écran (planches SVG, maquette 3D) et sur papier (PDF : rubriques en A4, planches en A3). */
 final class ImpressionCahier
 {
     /** Plus grand côté d'une photo imprimée, en pixels : net sur 170 mm sans alourdir le fichier. */
@@ -83,6 +85,37 @@ final class ImpressionCahier
     public static function remplies(array $rubriques): array
     {
         return array_values(array_filter($rubriques, static fn (array $r): bool => null !== $r['contenu'] || null !== $r['photo_id']));
+    }
+
+    /**
+     * Maquette 3D pour la visionneuse du portail.
+     *
+     * @return array<string, mixed>
+     */
+    public function maquette(CalculAbri $calcul): array
+    {
+        return $this->maquetteAbri($calcul)->maquette()->donnees($this->nomCalque(...));
+    }
+
+    /** Maquette 3D au format COLLADA, à importer dans SketchUp. */
+    public function collada(CalculAbri $calcul): string
+    {
+        $p = $calcul->parametres;
+        $titre = $this->traducteur->t('maison_patrimoine.abri.maquette.titre', [
+            'largeur' => ParametresAbri::ecrire($p->n('largeur') / 1000, 2), 'profondeur' => ParametresAbri::ecrire($p->n('profondeur') / 1000, 2),
+        ]);
+
+        return $this->maquetteAbri($calcul)->maquette()->collada($titre, $this->nomCalque(...));
+    }
+
+    private function maquetteAbri(CalculAbri $calcul): MaquetteAbri
+    {
+        return new MaquetteAbri($calcul, fn (string $cle, array $p = []): string => $this->traducteur->t('maison_patrimoine.abri.'.$cle, $p));
+    }
+
+    private function nomCalque(string $cle): string
+    {
+        return $this->traducteur->t('maison_patrimoine.abri.maquette.calques.'.$cle);
     }
 
     private function planches(CalculAbri $calcul): PlanchesAbri
