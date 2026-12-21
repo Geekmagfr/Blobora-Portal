@@ -32,6 +32,9 @@ abstract class OutilsAbri
 
     protected readonly float $profondeur;
 
+    /** OSB, lame d'air et bardage des murs. */
+    protected readonly float $peau;
+
     /** @param \Closure(string, array<string, scalar>=): string $texte traduit une clé de `maison_patrimoine.abri` */
     public function __construct(protected readonly CalculAbri $c, private readonly \Closure $texte)
     {
@@ -39,6 +42,7 @@ abstract class OutilsAbri
         $this->ffl = $this->p->n('plancher');
         $this->largeur = $this->p->n('largeur');
         $this->profondeur = $this->p->n('profondeur');
+        $this->peau = $c->peau;
     }
 
     /** @param array<string, scalar> $parametres */
@@ -125,7 +129,7 @@ abstract class OutilsAbri
     /** Rampe en coupe : platelage, lambourdes, longrine, dallette ; y négatif vers l'extérieur. */
     protected function rampe(VuePlan $v): void
     {
-        [$bas, $haut] = [-CalculAbri::PEAU - $this->c->rampe, -CalculAbri::PEAU];
+        [$bas, $haut] = [-$this->peau - $this->c->rampe, -$this->peau];
         $pente = $this->ffl / $this->c->rampe;
         $appui = $this->appuiRampe();
         $v->rect($bas - 60, -200, $bas + 240, 0, self::BETON);
@@ -137,14 +141,14 @@ abstract class OutilsAbri
     /** Milieu de la dallette qui porte le pied des lambourdes. */
     protected function appuiRampe(): float
     {
-        return -CalculAbri::PEAU - ($this->ffl - 173) / ($this->ffl / $this->c->rampe) - 100;
+        return $this->c->appuiRampe();
     }
 
     /** Cale de seuil et bavette, au nu du bardage. */
     protected function seuil(VuePlan $v): void
     {
-        $v->rect(-CalculAbri::PEAU, $this->c->dessousPoutre, 0, $this->ffl - 3, self::BOIS_COUPE, .2);
-        $v->rect(-CalculAbri::PEAU - 5, $this->ffl - 3, 60, $this->ffl + 3, self::NOIR, .05);
+        $v->rect(-$this->peau, $this->c->dessousPoutre, 0, $this->ffl - 3, self::BOIS_COUPE, .2);
+        $v->rect(-$this->peau - 5, $this->ffl - 3, 60, $this->ffl + 3, self::NOIR, .05);
     }
 
     /** @return list<float> axes des solives, doublées sous les murs latéraux */

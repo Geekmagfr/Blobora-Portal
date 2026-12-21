@@ -20,10 +20,6 @@ final class MaquetteAbri
 
     private const M = CalculAbri::MONTANT;
 
-    private const PEAU = CalculAbri::PEAU;
-
-    private const OSB = 12;
-
     private const BARDAGE = 21;
 
     private readonly Maquette $m;
@@ -32,12 +28,18 @@ final class MaquetteAbri
 
     private readonly float $ffl;
 
+    private readonly float $peau;
+
+    private readonly int $osb;
+
     /** @param \Closure(string, array<string, scalar>=): string $texte traduit une clé de `maison_patrimoine.abri` */
     public function __construct(private readonly CalculAbri $c, private readonly \Closure $texte)
     {
         $this->m = new Maquette();
         $this->p = $c->parametres;
         $this->ffl = $this->p->n('plancher');
+        $this->peau = $c->peau;
+        $this->osb = $c->osbMurs;
         $this->terrain();
         $this->fondations();
         $this->plancher();
@@ -71,7 +73,7 @@ final class MaquetteAbri
     {
         $c = $this->c;
         $marge = 1500;
-        $this->m->boite('terrain', $this->nom('terrain'), 'terrain', -$c->demiToit - $marge, $c->demiToit + $marge, -self::PEAU - $c->rampe - $marge, $c->toitArriere + $marge, -20, 0);
+        $this->m->boite('terrain', $this->nom('terrain'), 'terrain', -$c->demiToit - $marge, $c->demiToit + $marge, -$this->peau - $c->rampe - $marge, $c->toitArriere + $marge, -20, 0);
     }
 
     private function fondations(): void
@@ -150,22 +152,22 @@ final class MaquetteAbri
         [$hx, $hb, $ext, $brute] = [$c->demiOssature, $c->demiBardage, $c->exterieurP, $c->porteBrute / 2];
         $porte = $this->z($c->porteHauteurBrute);
         $sous = fn (float $y): float => $this->z($c->sousFace($y));
-        $osb = $this->nom('osb', ['epaisseur' => self::OSB]);
+        $osb = $this->nom('osb', ['epaisseur' => $this->osb]);
         $basOsb = $this->ffl - CalculAbri::PANNEAU_SOL;
         // Avant et arrière : l'OSB ferme aussi la hauteur des chevrons, comme sur la coupe (planche 4).
         $chevrons = $c->chevronVertical();
-        $this->facade('osb', $osb, 'osb', -$hx - self::OSB, $hx + self::OSB, -self::OSB, 0, $basOsb, $sous(-self::OSB) + $chevrons, $brute, $porte);
-        $this->m->boite('osb', $osb, 'osb', -$hx - self::OSB, $hx + self::OSB, $ext, $ext + self::OSB, $basOsb, $sous($ext) + $chevrons);
+        $this->facade('osb', $osb, 'osb', -$hx - $this->osb, $hx + $this->osb, -$this->osb, 0, $basOsb, $sous(-$this->osb) + $chevrons, $brute, $porte);
+        $this->m->boite('osb', $osb, 'osb', -$hx - $this->osb, $hx + $this->osb, $ext, $ext + $this->osb, $basOsb, $sous($ext) + $chevrons);
         foreach ([-1, 1] as $s) {
-            $this->m->prisme('osb', $osb, 'osb', $s * $hx, $s * ($hx + self::OSB), 0, $ext, fn (): float => $basOsb, $sous);
+            $this->m->prisme('osb', $osb, 'osb', $s * $hx, $s * ($hx + $this->osb), 0, $ext, fn (): float => $basOsb, $sous);
         }
 
         $bardage = $this->nom('bardage');
         $bas = $this->ffl - 60;
-        $this->facade('bardage', $bardage, 'bardage', -$hb, $hb, -self::PEAU, -self::PEAU + self::BARDAGE, $bas, $sous(-self::PEAU), $brute, $porte);
-        $this->m->boite('bardage', $bardage, 'bardage', -$hb, $hb, $ext + self::PEAU - self::BARDAGE, $ext + self::PEAU, $bas, $sous($ext + self::PEAU));
+        $this->facade('bardage', $bardage, 'bardage', -$hb, $hb, -$this->peau, -$this->peau + self::BARDAGE, $bas, $sous(-$this->peau), $brute, $porte);
+        $this->m->boite('bardage', $bardage, 'bardage', -$hb, $hb, $ext + $this->peau - self::BARDAGE, $ext + $this->peau, $bas, $sous($ext + $this->peau));
         foreach ([-1, 1] as $s) {
-            $this->m->prisme('bardage', $bardage, 'bardage', $s * ($hb - self::BARDAGE), $s * $hb, -self::PEAU, $ext + self::PEAU, fn (): float => $bas, $sous);
+            $this->m->prisme('bardage', $bardage, 'bardage', $s * ($hb - self::BARDAGE), $s * $hb, -$this->peau, $ext + $this->peau, fn (): float => $bas, $sous);
         }
     }
 
@@ -181,7 +183,7 @@ final class MaquetteAbri
     {
         $c = $this->c;
         [$brute, $libre, $hporte] = [$c->porteBrute / 2, $this->p->n('porte_largeur') / 2, $this->p->n('porte_hauteur')];
-        $face = -self::PEAU + self::BARDAGE;
+        $face = -$this->peau + self::BARDAGE;
         $dormant = $this->nom('dormant');
         foreach ([-1, 1] as $s) {
             $this->m->boite('porte', $dormant, 'bois', $s * ($brute - 45), $s * $brute, $face, self::M, $this->ffl, $this->z($c->porteHauteurBrute));
@@ -247,7 +249,7 @@ final class MaquetteAbri
     private function rampe(): void
     {
         $c = $this->c;
-        [$brute, $debut, $fin] = [$c->porteBrute / 2, -self::PEAU - $c->rampe, -self::PEAU];
+        [$brute, $debut, $fin] = [$c->porteBrute / 2, -$this->peau - $c->rampe, -$this->peau];
         $this->m->prisme('rampe', $this->nom('rampe', ['pente' => ParametresAbri::ecrire($this->p->n('rampe_pente'))]), 'rampe', -$brute, $brute, $debut, $fin,
             static fn (): float => 0.0, fn (float $y): float => max(5.0, $this->ffl * ($y - $debut) / ($fin - $debut)));
         $this->m->boite('rampe', $this->nom('longrine'), 'beton', -$brute, $brute, $debut - 60, $debut + 240, -200, 0);

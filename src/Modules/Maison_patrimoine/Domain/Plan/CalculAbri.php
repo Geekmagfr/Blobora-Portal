@@ -15,10 +15,10 @@ namespace Blobora\Modules\Maison_patrimoine\Domain\Plan;
  */
 final class CalculAbri
 {
-    /** Largeur des montants, épaisseurs OSB 12 + lame d'air 22 + bardage 21, débords du toit. */
+    /** Largeur des montants, lame d'air 22 + bardage 21 posés sur l'OSB, débords du toit. */
     public const MONTANT = 95;
 
-    public const PEAU = 55;
+    public const LAME_ET_BARDAGE = 43;
 
     public const DEBORD_AVANT = 300;
 
@@ -42,6 +42,11 @@ final class CalculAbri
     private const CISAILLEMENT_DEHORS = 2.15;
 
     private const PRESSION_SOL = 120;
+
+    /** OSB des murs : 12, ou 18 pour un abri renforcé ; peau = OSB + lame d'air + bardage. */
+    public readonly int $osbMurs;
+
+    public readonly float $peau;
 
     public readonly float $exterieurL;
 
@@ -119,7 +124,11 @@ final class CalculAbri
     /** @var array<string, array{portee: float, contrainte: float, limite: float, fleche: ?float, fleche_max: ?float}> */
     public readonly array $verifications;
 
+    /** Pression sur le sol sous le plot le plus chargé (kPa) ; 0 sur une cuve, où l'étude de sol fixe les pieux. */
     public readonly float $pressionSol;
+
+    /** Pieux, poutres acier, cuve et trappe ; null sur plots. */
+    public readonly ?FondationsCuve $cuve;
 
     /** @throws PlanImpossible */
     public function __construct(public readonly ParametresAbri $parametres)
@@ -127,13 +136,15 @@ final class CalculAbri
         $l = $parametres->n('largeur');
         $p = $parametres->n('profondeur');
         $porte = $parametres->n('porte_largeur');
+        $this->osbMurs = $parametres->renforce() ? 18 : 12;
+        $this->peau = $this->osbMurs + self::LAME_ET_BARDAGE;
         $this->exterieurL = $l + 2 * self::MONTANT;
         $this->exterieurP = $p + 2 * self::MONTANT;
         $this->demiOssature = $this->exterieurL / 2;
-        $this->demiBardage = $this->demiOssature + self::PEAU;
+        $this->demiBardage = $this->demiOssature + $this->peau;
         $this->demiToit = $this->demiBardage + self::DEBORD_COTE;
-        $this->toitAvant = -self::PEAU - self::DEBORD_AVANT;
-        $this->toitArriere = $this->exterieurP + self::PEAU + self::DEBORD_ARRIERE;
+        $this->toitAvant = -$this->peau - self::DEBORD_AVANT;
+        $this->toitArriere = $this->exterieurP + $this->peau + self::DEBORD_ARRIERE;
         $this->pente = $parametres->n('pente') / 100;
         $this->porteBrute = $porte + 100;
         $this->porteHauteurBrute = $parametres->n('porte_hauteur') + 50;
@@ -143,7 +154,6 @@ final class CalculAbri
             throw new PlanImpossible('porte_large', 'porte_largeur', ['maximum' => (int) ($this->exterieurL - 100 - 2 * self::TRUMEAU_MIN)]);
         }
 
-        $this->plotsX = self::repartir(-($this->exterieurL - 90) / 2, ($this->exterieurL - 90) / 2, 1600);
         $this->plotsY = self::repartir(45, $this->exterieurP - 45, 1600);
         $this->solives = self::repartir(-$this->demiOssature + 22.5, $this->demiOssature - 22.5, 400);
         $this->releve = max(150, (int) (ceil(($parametres->n('substrat') + 90) / 10) * 10));
@@ -172,12 +182,23 @@ final class CalculAbri
 
         $this->chargeToit = (36 + 1.4 * $parametres->n('substrat')) / 100 + .4;
         $this->neige = $parametres->n('neige') / 100;
+        $this->rampe = round($parametres->n('plancher') / $parametres->n('rampe_pente') * 100);
         $verifications = [];
         [$this->chevron, $verifications['chevron'], $this->chevrons] = $this->choisirChevron();
         [$this->linteau, $verifications['linteau']] = $this->choisirLinteau();
-        [$this->poutre, $verifications['poutre']] = $this->choisirPoutre();
+        if ($parametres->surCuve()) {
+            $this->cuve = new FondationsCuve($parametres, $this->demiOssature, $this->exterieurP, $this->plotsY, $this->solives, $this->chargeToit, $this->neige, $this->bandeAvant(), $this->appuiRampe());
+            $this->plotsX = [-$this->cuve->pieuX, $this->cuve->pieuX];
+            $this->poutre = $this->cuve->ipe;
+            $verifications['ipe'] = $this->cuve->verification;
+            [$this->plot, $this->pressionSol] = [2 * FondationsCuve::PIEU_RAYON, 0.0];
+        } else {
+            $this->cuve = null;
+            $this->plotsX = self::repartir(-($this->exterieurL - 90) / 2, ($this->exterieurL - 90) / 2, 1600);
+            [$this->poutre, $verifications['poutre']] = $this->choisirPoutre();
+            [$this->plot, $this->pressionSol] = $this->choisirPlot();
+        }
         $this->verifications = $verifications;
-        [$this->plot, $this->pressionSol] = $this->choisirPlot();
 
         $this->sabliereAvant = $this->porteHauteurBrute + $this->linteau + 90;
         $this->sabliereArriere = (int) floor($this->sousFace(self::MONTANT + $p));
@@ -185,10 +206,17 @@ final class CalculAbri
             throw new PlanImpossible('fond_bas', 'pente', ['hauteur' => $this->sabliereArriere]);
         }
         $this->dessousPoutre = $parametres->n('plancher') - self::PANNEAU_SOL - $this->poutre;
-        if ($this->dessousPoutre < 100) {
+        if (null === $this->cuve && $this->dessousPoutre < 100) {
             throw new PlanImpossible('plancher_bas', 'plancher', ['minimum' => 100 + self::PANNEAU_SOL + $this->poutre]);
         }
-        $this->rampe = round($parametres->n('plancher') / $parametres->n('rampe_pente') * 100);
+    }
+
+    /** Milieu de la dallette qui porte le pied des lambourdes de la rampe. */
+    public function appuiRampe(): float
+    {
+        $ffl = $this->parametres->n('plancher');
+
+        return -$this->peau - ($ffl - 173) / ($ffl / $this->rampe) - 100;
     }
 
     /** Longueur réelle sur longueur horizontale, le long de la pente. */
@@ -224,7 +252,7 @@ final class CalculAbri
     /** Emprise au sol, bardage compris, en m². */
     public function emprise(): float
     {
-        return 2 * $this->demiBardage * ($this->exterieurP + 2 * self::PEAU) / 1e6;
+        return 2 * $this->demiBardage * ($this->exterieurP + 2 * $this->peau) / 1e6;
     }
 
     public function diagonalePlots(): int
@@ -240,7 +268,15 @@ final class CalculAbri
 
     public function longueurSolive(): int
     {
-        return (int) round($this->plotsY[1] - $this->plotsY[0] - 90);
+        $travee = $this->plotsY[1] - $this->plotsY[0];
+
+        return null === $this->cuve ? (int) round($travee - 90) : $this->cuve->longueurSolive($travee);
+    }
+
+    /** Nombre de plots, ou de pieux sur une cuve. */
+    public function appuis(): int
+    {
+        return \count($this->plotsX) * \count($this->plotsY);
     }
 
     /** Masse du toit chargé de neige, en tonnes. */
@@ -303,10 +339,21 @@ final class CalculAbri
             $murs[] = $piece('montant_cote', 2, $longueur, $i + 1);
         }
 
+        $solives = $travees * (\count($this->solives) + 2);
+        $plancher = ['groupe' => 'plancher', 'section' => '45×'.$this->poutre, 'pieces' => [
+            $piece('poutre', 2 * \count($this->plotsY), $this->exterieurL), $piece('solive', $solives, $this->longueurSolive()),
+        ]];
+        if (null !== $k = $this->cuve) {
+            // Sur la cuve : solives entre les ailes, doublées autour de la trappe ; les solives coupées reposent sur un chevêtre double.
+            $coupees = \count($k->coupees);
+            $plancher = ['groupe' => 'plancher', 'section' => '45×'.FondationsCuve::SOLIVE, 'pieces' => [
+                $piece('solive', $solives - $coupees + 2, $this->longueurSolive()), $piece('solive_coupee', $coupees, $k->longueurCoupee($this->plotsY[$k->travee + 1])),
+                $piece('chevetre', 2, 2 * $k->trappeX), $piece('fourrure', 2 * \count($this->plotsY), $this->exterieurL),
+            ]];
+        }
+
         return [
-            ['groupe' => 'plancher', 'section' => '45×'.$this->poutre, 'pieces' => [
-                $piece('poutre', 2 * \count($this->plotsY), $this->exterieurL), $piece('solive', $travees * (\count($this->solives) + 2), $this->longueurSolive()),
-            ]],
+            $plancher,
             ['groupe' => 'rampe', 'section' => '45×145', 'pieces' => [$piece('lambourde', $this->lambourdes(), $this->rampe)]],
             ['groupe' => 'murs', 'section' => '45×95', 'pieces' => $murs],
             ['groupe' => 'linteau', 'section' => '45×'.$this->linteau, 'pieces' => [$piece('linteau', 2, $this->porteBrute + 90)]],
@@ -345,15 +392,34 @@ final class CalculAbri
         $gravierSol = ($l + .4) * ($p + .4);
         $gravierToit = (.2 * $toitL + .1 * ($toitL + 2 * ($toitP - .3))) * .08 * 1000;
 
-        return [
-            'fondations' => [
-                'beton_plots' => ['volume' => self::sup($plots * ($this->plot / 1000) ** 2 * ($this->parametres->n('fondation') + 50) / 1000, .1)],
-                'beton_rampe' => ['volume' => self::sup(.06 * $this->porteBrute / 1000, .01)],
-                'pieds' => ['nombre' => $plots], 'sabots' => ['nombre' => 2 * (\count($this->plotsY) - 1) * (\count($this->solives) + 2)],
-                'gravier' => ['surface' => (int) ceil($gravierSol), 'volume' => self::sup($gravierSol * .1, .1)],
-            ],
+        $fondations = [
+            'beton_plots' => ['volume' => self::sup($plots * ($this->plot / 1000) ** 2 * ($this->parametres->n('fondation') + 50) / 1000, .1)],
+            'beton_rampe' => ['volume' => self::sup(.06 * $this->porteBrute / 1000, .01)],
+            'pieds' => ['nombre' => $plots], 'sabots' => ['nombre' => 2 * (\count($this->plotsY) - 1) * (\count($this->solives) + 2)],
+            'gravier' => ['surface' => (int) ceil($gravierSol), 'volume' => self::sup($gravierSol * .1, .1)],
+        ];
+        $cuve = [];
+        if (null !== $k = $this->cuve) {
+            $fondations = [
+                'pieux' => ['nombre' => $plots], 'ipe' => ['nombre' => \count($this->plotsY), 'hauteur' => $k->ipe, 'longueur' => (int) $k->longueurIpe, 'masse' => (int) round($k->masseIpe * $k->longueurIpe / 1000)],
+                'platines' => ['nombre' => $plots, 'boulons' => 4 * $plots], 'beton_rampe' => $fondations['beton_rampe'],
+                'sabots' => ['nombre' => 2 * ((\count($this->plotsY) - 1) * (\count($this->solives) + 2) - \count($k->coupees) + 2) + 2], 'gravier' => $fondations['gravier'],
+            ];
+            $cuve = [
+                'cuve' => ['longueur' => (int) $k->longueur, 'largeur' => (int) $k->largeur, 'hauteur' => (int) $k->hauteur],
+                'fouille' => ['volume' => self::sup($k->volumeFouille(), 1)], 'gravier_cuve' => ['volume' => self::sup($k->volumeGravier(), 1)],
+                'raccords' => [], 'trappe' => ['largeur' => (int) round(2 * $k->trappeX), 'longueur' => (int) round($k->trappeY2 - $k->trappeY1)],
+            ];
+        }
+        $porteRenforcee = $this->parametres->renforce() ? [
+            'tole' => ['nombre' => $this->vantaux, 'largeur' => (int) round($vantailL * 1000), 'hauteur' => (int) round($vantailH * 1000)],
+        ] + (2 === $this->vantaux ? ['battue' => ['longueur' => (int) round($vantailH * 1000)], 'verrous' => ['nombre' => 2]] : []) : [];
+
+        return array_filter([
+            'fondations' => $fondations,
+            'cuve' => $cuve,
             'panneaux' => [
-                'ctbx' => ['nombre' => (int) ceil($l * $p * 1.2 / 3.125)], 'osb_murs' => ['nombre' => (int) ceil($murs * 1.25 / 3.125)], 'osb_toit' => ['nombre' => (int) ceil($this->surfaceToit() * 1.3 / 3.125)],
+                'ctbx' => ['nombre' => (int) ceil($l * $p * 1.2 / 3.125)], 'osb_murs' => ['nombre' => (int) ceil($murs * 1.25 / 3.125), 'epaisseur' => $this->osbMurs], 'osb_toit' => ['nombre' => (int) ceil($this->surfaceToit() * 1.3 / 3.125)],
             ],
             'enveloppe' => [
                 'pare_pluie' => ['surface' => (int) self::sup(($facades - $porte) * 1.4, 5)], 'tasseaux' => ['longueur' => (int) self::sup($montants * ($avant + $arriere) / 2 * 1.35, 5)],
@@ -362,7 +428,9 @@ final class CalculAbri
             'porte' => [
                 'dormant' => ['longueur' => self::sup((2 * $this->porteHauteurBrute + $this->porteBrute) / 1000, .1)],
                 'cadres' => ['longueur' => (int) ceil($this->vantaux * (2 * ($vantailL + $vantailH) + hypot($vantailL, $vantailH)))],
-                'pentures' => ['nombre' => 3 * $this->vantaux], 'serrure' => ['nombre' => 1],
+                ...($this->parametres->renforce()
+                    ? ['pentures_renforcees' => ['nombre' => 3 * $this->vantaux], 'serrure_3_points' => ['nombre' => 1]] + $porteRenforcee
+                    : ['pentures' => ['nombre' => 3 * $this->vantaux], 'serrure' => ['nombre' => 1]]),
             ],
             'toiture' => [
                 'epdm' => ['largeur' => self::sup($toitL + .65, .1), 'longueur' => self::sup($toitP + .65, .1)], 'geotextile' => ['surface' => (int) ceil($this->surfaceToit() * 1.08)],
@@ -370,8 +438,9 @@ final class CalculAbri
                 'sedums' => ['surface' => (int) ceil($this->surfaceSedums())], 'gravier_toit' => ['litres' => (int) self::sup($gravierToit, 10), 'longueur' => self::sup($toitL, .1)],
                 'gouttiere' => ['longueur' => self::sup($toitL + .1, .1), 'descente' => self::sup(($this->parametres->n('plancher') + $this->sousFace($this->toitArriere)) / 1000, .1)],
             ],
-            'rampe' => ['lames' => ['nombre' => (int) ceil($this->rampe / 151), 'longueur' => (int) $this->porteBrute], 'seuil' => ['longueur' => (int) $this->porteBrute]],
-        ];
+            'rampe' => ['lames' => ['nombre' => (int) ceil($this->rampe / 151), 'longueur' => (int) $this->porteBrute], 'seuil' => ['longueur' => (int) $this->porteBrute, 'epaisseur' => (int) $this->peau]],
+            'surete' => $this->parametres->renforce() ? ['ancrages' => ['nombre' => 2]] : [],
+        ]);
     }
 
     private function surfaceSedums(): float

@@ -9,7 +9,6 @@ final class PlanchesConstruction extends OutilsAbri
 {
     private const M = CalculAbri::MONTANT;
 
-    private const PEAU = CalculAbri::PEAU;
 
     public function murs(): Feuille
     {
@@ -250,7 +249,7 @@ final class PlanchesConstruction extends OutilsAbri
         $v->rect(0, $haut - 140, self::M, $haut - 90, self::BOIS_COUPE);
         $v->rect(-12, $haut - 140, 0, $c->sousFace(-6), self::PANNEAU);
         $v->rect(-34, $haut - 140, -12, $c->sousFace(-30), self::BLANC, .12);
-        $v->rect(-self::PEAU, $haut - 140, -34, $c->sousFace(-self::PEAU), self::BARDAGE);
+        $v->rect(-$this->peau, $haut - 140, -34, $c->sousFace(-$this->peau), self::BARDAGE);
         $t = $c->chevronVertical() + CalculAbri::OSB_TOIT;
         $s = $this->p->n('substrat');
         $reperes = [
@@ -261,7 +260,7 @@ final class PlanchesConstruction extends OutilsAbri
         foreach ($reperes as $cle => [$x, $z, $y]) {
             $v->repere($x, $z, 312, $y, $this->t('toiture.reperes.'.$cle, $valeurs));
         }
-        $v->coteH([$ya, -self::PEAU], $v->y($haut - 145), null);
+        $v->coteH([$ya, -$this->peau], $v->y($haut - 145), null);
     }
 
     /** @param array<string, scalar> $valeurs */
@@ -288,7 +287,7 @@ final class PlanchesConstruction extends OutilsAbri
         $v->rect($interieur, $zar - 160, $ext, $zar - 90, self::BOIS);
         $v->rect($ext, $zar - 160, $ext + 12, $c->sousFace($ext + 6), self::PANNEAU);
         $v->rect($ext + 12, $zar - 160, $ext + 34, $c->sousFace($ext + 25), self::BLANC, .12);
-        $v->rect($ext + 34, $zar - 160, $ext + self::PEAU, $c->sousFace($ext + 45), self::BARDAGE);
+        $v->rect($ext + 34, $zar - 160, $ext + $this->peau, $c->sousFace($ext + 45), self::BARDAGE);
         $t = $c->chevronVertical() + CalculAbri::OSB_TOIT;
         $reperes = [
             'corniere' => [$yr - 5, $dessus + 35 + $s, 165], 'gravier_egout' => [$yr - 100, $c->sousFace($yr - 100) + $t + $s + 5, 157], 'bande' => [$yr + 20, $dessus - 1, 149],
@@ -297,6 +296,6 @@ final class PlanchesConstruction extends OutilsAbri
         foreach ($reperes as $cle => [$x, $z, $y]) {
             $v->repere($x, $z, 323, $y, $this->t('toiture.reperes.'.$cle, $valeurs));
         }
-        $v->coteH([$ext + self::PEAU, $yr], $v->y($zar - 170), $zar - 150);
+        $v->coteH([$ext + $this->peau, $yr], $v->y($zar - 170), $zar - 150);
     }
 }

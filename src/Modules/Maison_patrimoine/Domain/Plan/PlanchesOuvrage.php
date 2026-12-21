@@ -9,7 +9,6 @@ final class PlanchesOuvrage extends OutilsAbri
 {
     private const M = CalculAbri::MONTANT;
 
-    private const PEAU = CalculAbri::PEAU;
 
     public function plan(): Feuille
     {
@@ -19,20 +18,20 @@ final class PlanchesOuvrage extends OutilsAbri
         $demi = $this->largeur / 2;
         $brute = $c->porteBrute / 2;
         $libre = $this->p->n('porte_largeur') / 2;
-        $bas = -self::PEAU - $c->rampe;
+        $bas = -$this->peau - $c->rampe;
         $v = VuePlan::dans($f, [40, 26, 236, 265], [-$hr, $bas, $hr, $c->toitArriere], 25);
         $this->titre($f, 20, 281, 'plan.titre', $v);
         $v->poly([[-$hr, $c->toitAvant], [$hr, $c->toitAvant], [$hr, $c->toitArriere], [-$hr, $c->toitArriere]], null, .25, self::FEUILLAGE, [3, 1.5]);
-        $v->rect(-$brute, $bas, $brute, -self::PEAU, self::CLAIR);
-        for ($y = $bas; $y < -self::PEAU - 10; $y += 151) {
+        $v->rect(-$brute, $bas, $brute, -$this->peau, self::CLAIR);
+        for ($y = $bas; $y < -$this->peau - 10; $y += 151) {
             $v->ligne(-$brute, $y, $brute, $y, .1, Feuille::GRIS);
         }
-        $v->rect(-$hb, -self::PEAU, $hb, $ext + self::PEAU, self::BARDAGE);
+        $v->rect(-$hb, -$this->peau, $hb, $ext + $this->peau, self::BARDAGE);
         $v->rect(-$hx, 0, $hx, $ext, self::PANNEAU, .15);
         $v->rect(-$demi, self::M, $demi, self::M + $this->profondeur, self::BLANC, .35);
-        $v->rect(-$brute, -self::PEAU, $brute, self::M, self::BLANC, .2);
+        $v->rect(-$brute, -$this->peau, $brute, self::M, self::BLANC, .2);
         foreach ([-1, 1] as $s) {
-            $v->rect($s * $libre, -self::PEAU, $s * $brute, self::M, self::BOIS_COUPE);
+            $v->rect($s * $libre, -$this->peau, $s * $brute, self::M, self::BOIS_COUPE);
             foreach ($c->montantsAvant as $x) {
                 $v->rect($s * $x - 22.5, 0, $s * $x + 22.5, self::M, self::BOIS_COUPE, .15);
             }
@@ -55,10 +54,10 @@ final class PlanchesOuvrage extends OutilsAbri
         $horsToit = fn (float $valeur): string => $this->t('cote.hors_toiture', ['valeur' => self::mm($valeur)]);
         $v->coteH([-$hr, -$hb, $hb, $hr], $v->y($c->toitArriere) + 6, $c->toitArriere, ['150', $horsBardage(2 * $hb), '150']);
         $v->coteH([-$hr, $hr], $v->y($c->toitArriere) + 12, $c->toitArriere, [$horsToit(2 * $hr)]);
-        $v->coteV([$c->toitAvant, -self::PEAU, $ext + self::PEAU, $c->toitArriere], $v->x(-$hr) - 6, -$hr, ['300', $horsBardage($ext + 2 * self::PEAU), '200']);
+        $v->coteV([$c->toitAvant, -$this->peau, $ext + $this->peau, $c->toitArriere], $v->x(-$hr) - 6, -$hr, ['300', $horsBardage($ext + 2 * $this->peau), '200']);
         $v->coteV([$c->toitAvant, $c->toitArriere], $v->x(-$hr) - 12, -$hr, [$horsToit($c->toitArriere - $c->toitAvant)]);
-        $v->coteV([$bas, -self::PEAU], $v->x(-$hr) - 6, -$brute, [$this->t('cote.rampe', ['valeur' => self::mm($c->rampe)])]);
-        $milieu = $v->y(-self::PEAU - $c->rampe * .55);
+        $v->coteV([$bas, -$this->peau], $v->x(-$hr) - 6, -$brute, [$this->t('cote.rampe', ['valeur' => self::mm($c->rampe)])]);
+        $milieu = $v->y(-$this->peau - $c->rampe * .55);
         $x = $v->x(0);
         $f->rectangle($x - 19, $milieu + 7, $x + 19, $milieu + 12.5, self::CLAIR, 0);
         $v->coteH([-$libre, $libre], $milieu + 7.5, null, [$this->t('cote.passage', ['valeur' => self::mm(2 * $libre)])], 3.2);
@@ -71,7 +70,7 @@ final class PlanchesOuvrage extends OutilsAbri
             $f->ligne($x, $y, $x, $y + 3.5, .6, Feuille::ROUGE);
         }
         $droite = min(236, $v->x($hr) + 12);
-        $v->repere($libre * 1.35, -self::PEAU - 20, $droite, $v->y($c->toitAvant) - 4, $this->t('plan.vantaux_'.$c->vantaux, ['largeur' => self::mm(2 * $libre / $c->vantaux)]));
+        $v->repere($libre * 1.35, -$this->peau - 20, $droite, $v->y($c->toitAvant) - 4, $this->t('plan.vantaux_'.$c->vantaux, ['largeur' => self::mm(2 * $libre / $c->vantaux)]));
         $f->texte($droite + .8, $v->y($c->toitAvant) - 9.4, $this->t('plan.ouverture'), 2.6);
         $v->repere($hr, 1200, $droite, $v->y(1200), $this->t('plan.debord'));
 
@@ -170,7 +169,7 @@ final class PlanchesOuvrage extends OutilsAbri
         [$hx, $hb, $hr, $ffl] = [$c->demiOssature, $c->demiBardage, $c->demiToit, $this->ffl];
         $maximum = $c->hauteurMaximale();
         $face = [-$hr - 150, 0, $hr + 150, $maximum];
-        $longueur = [min($c->toitAvant - 200, -self::PEAU - $c->rampe - 195), 0, $c->toitArriere + 205, $maximum];
+        $longueur = [min($c->toitAvant - 200, -$this->peau - $c->rampe - 195), 0, $c->toitArriere + 205, $maximum];
         $echelle = max(VuePlan::dans($f, [25, 172, 160, 274], $face, 30)->echelle, VuePlan::dans($f, [190, 172, 403, 274], $longueur, 30)->echelle);
         $bas = $ffl - 60;
         $sous = $c->dessousPoutre;
@@ -256,7 +255,7 @@ final class PlanchesOuvrage extends OutilsAbri
         [$ffl, $ext, $sous] = [$this->ffl, $c->exterieurP, $c->dessousPoutre];
         $fond = $this->p->n('fondation');
         $maximum = $c->hauteurMaximale();
-        [$gauche, $droite] = [min($c->toitAvant - 300, -self::PEAU - $c->rampe - 145), $c->toitArriere + 205];
+        [$gauche, $droite] = [min($c->toitAvant - 300, -$this->peau - $c->rampe - 145), $c->toitArriere + 205];
         $v = VuePlan::dans($f, [18, 30, 333, 240], [$gauche, -$fond, $droite, $maximum], 20);
         $this->titre($f, 20, 281, 'coupe.titre', $v);
         $z = static fn (float $hauteur): float => $ffl + $hauteur;
@@ -297,15 +296,15 @@ final class PlanchesOuvrage extends OutilsAbri
         $v->rect($arriere, $z($zar - 90), $ext, $z($zar - 45), self::BOIS_COUPE);
         $v->rect($arriere, $z($zar - 45), $ext, $z($zar), self::BOIS_COUPE);
         $v->rect($ext, $z(-60), $ext + 12, $z($c->sousFace($ext) + $c->chevronVertical()), self::PANNEAU, .12);
-        $v->rect($ext + 34, $z(-60), $ext + self::PEAU, $z($c->sousFace($ext)), self::BARDAGE, .2);
+        $v->rect($ext + 34, $z(-60), $ext + $this->peau, $z($c->sousFace($ext)), self::BARDAGE, .2);
         [$hbrut, $linteau, $hporte] = [$c->porteHauteurBrute, $c->linteau, $this->p->n('porte_hauteur')];
         $v->rect(0, $z($hbrut), self::M, $z($hbrut + $linteau), self::BOIS_COUPE);
         $v->rect(0, $z($hbrut + $linteau), self::M, $z($hbrut + $linteau + 45), self::BOIS_COUPE);
         $v->rect(0, $z($hbrut + $linteau + 45), self::M, $z($c->sabliereAvant), self::BOIS_COUPE);
-        $v->rect(-self::PEAU, $z($hporte + 5), self::M, $z($hbrut), self::BOIS);
+        $v->rect(-$this->peau, $z($hporte + 5), self::M, $z($hbrut), self::BOIS);
         $v->rect(-12, $z($hbrut), 0, $z($c->sousFace(0) + $c->chevronVertical()), self::PANNEAU, .12);
-        $v->rect(-self::PEAU, $z($hbrut), -34, $z($c->sousFace(-self::PEAU)), self::BARDAGE, .2);
-        $v->rect(-self::PEAU, $z(10), -34, $z($hporte), self::BARDAGE);
+        $v->rect(-$this->peau, $z($hbrut), -34, $z($c->sousFace(-$this->peau)), self::BARDAGE, .2);
+        $v->rect(-$this->peau, $z(10), -34, $z($hporte), self::BARDAGE);
         $v->rect(-34, $z(10), 11, $z($hporte), self::BOIS);
 
         // Toiture.
@@ -338,7 +337,7 @@ final class PlanchesOuvrage extends OutilsAbri
         $f->texte($v->x($avant), $haut + 30, $this->t('coupe.pente', ['pente' => self::nombre($this->p->n('pente')), 'denivele' => self::mm($c->sabliereAvant - $zar)]), 3.2, true);
         $v->repere(47, $z($hbrut + 100), $v->x(47), $haut + 22, $this->t('coupe.linteau', ['section' => $linteau]));
         $v->repere(-45, $z(550), $v->x($ya) - 18, $v->y($z(550)), $this->t('coupe.porte'), true);
-        $v->texte(-self::PEAU - $c->rampe * .55, $ffl * 1.35, $this->t('rampe_pente_minuscule', ['pente' => self::nombre($this->p->n('rampe_pente'))]), 3);
+        $v->texte(-$this->peau - $c->rampe * .55, $ffl * 1.35, $this->t('rampe_pente_minuscule', ['pente' => self::nombre($this->p->n('rampe_pente'))]), 3);
         $y = $this->note($f, 345, 281, 63, 'coupe.paroi', 5, 2.7, ['bas' => self::mm($ffl - 60)]);
         $y = $this->note($f, 345, $y - 4, 63, 'coupe.aeration', 4);
         $this->note($f, 345, $y - 4, 63, 'coupe.contreventement', 3, 2.7, ['trumeau' => self::mm($c->trumeau)]);
@@ -356,10 +355,10 @@ final class PlanchesOuvrage extends OutilsAbri
     {
         $arc = [];
         for ($degres = 0; $degres <= 90; $degres += 3) {
-            $arc[] = [$pivot - $s * $largeur * cos(deg2rad($degres)), -self::PEAU - $largeur * sin(deg2rad($degres))];
+            $arc[] = [$pivot - $s * $largeur * cos(deg2rad($degres)), -$this->peau - $largeur * sin(deg2rad($degres))];
         }
         $v->poly($arc, null, .15, Feuille::ROUGE, [1.5, 1], false);
-        $v->rect($pivot, -self::PEAU - $largeur, $pivot + $s * 45, -self::PEAU, self::BARDAGE);
+        $v->rect($pivot, -$this->peau - $largeur, $pivot + $s * 45, -$this->peau, self::BARDAGE);
     }
 
     private function engins(VuePlan $v, float $porte): void
@@ -469,7 +468,7 @@ final class PlanchesOuvrage extends OutilsAbri
     private function detailRampe(Feuille $f): void
     {
         $c = $this->c;
-        $bas = -self::PEAU - $c->rampe;
+        $bas = -$this->peau - $c->rampe;
         $e = VuePlan::dans($f, [172, 34, 325, 75], [$bas - 150, -200, 420, $this->ffl], 20);
         $this->titre($f, 190, 115, 'plots.detail_rampe', $e);
         $e->rect(45 - $c->plot / 2, -200, 45 + $c->plot / 2, 50, self::BETON);
@@ -479,11 +478,11 @@ final class PlanchesOuvrage extends OutilsAbri
         $e->rect(0, $this->ffl - CalculAbri::PANNEAU_SOL, 420, $this->ffl, self::PANNEAU);
         $this->seuil($e);
         $e->sol($bas - 150, 420);
-        $e->coteH([$bas, -self::PEAU], $e->y($this->ffl) + 6, $this->ffl);
+        $e->coteH([$bas, -$this->peau], $e->y($this->ffl) + 6, $this->ffl);
         $e->coteV([0, $this->ffl], $e->x(420) + 3, 420);
         $h = $e->y($this->ffl);
-        $e->repere(-self::PEAU - $c->rampe * .27, $this->ffl * .73 - 14, $e->x(-self::PEAU - $c->rampe * .27) - 30, $h + 24, $this->t('plots.rampe.platelage'));
-        $e->repere(-self::PEAU - $c->rampe * .2, $this->ffl * .8 - 100, $e->x(-self::PEAU - $c->rampe * .2) - 30, $h + 18, $this->t('plots.rampe.lambourdes', ['nombre' => $c->lambourdes()]));
+        $e->repere(-$this->peau - $c->rampe * .27, $this->ffl * .73 - 14, $e->x(-$this->peau - $c->rampe * .27) - 30, $h + 24, $this->t('plots.rampe.platelage'));
+        $e->repere(-$this->peau - $c->rampe * .2, $this->ffl * .8 - 100, $e->x(-$this->peau - $c->rampe * .2) - 30, $h + 18, $this->t('plots.rampe.lambourdes', ['nombre' => $c->lambourdes()]));
         $e->repere(-28, $this->ffl - 80, $e->x(-28) - 10, $h + 12, $this->t('plots.rampe.cale'));
         $e->repere($bas + 100, -100, $e->x($bas + 100) + 8, $e->y(-200) - 6, $this->t('plots.rampe.longrine'));
         $e->repere($this->appuiRampe(), -40, $e->x($this->appuiRampe()) + 6, $e->y(-200) - 6, $this->t('plots.rampe.dallettes'));
@@ -513,7 +512,7 @@ final class PlanchesOuvrage extends OutilsAbri
         $c = $this->c;
         $v = VuePlan::dans($f, $cadre, $m > 0 ? $etendue : [-$etendue[2], $etendue[1], -$etendue[0], $etendue[3]], $echelle);
         $this->titre($f, 200, $yTitre, $titre, $v);
-        [$ffl, $ext, $peau, $bas] = [$this->ffl, $c->exterieurP, self::PEAU, $this->ffl - 60];
+        [$ffl, $ext, $peau, $bas] = [$this->ffl, $c->exterieurP, $this->peau, $this->ffl - 60];
         [$ya, $yr] = [$c->toitAvant, $c->toitArriere];
         $z = fn (float $y): float => $ffl + $c->sousFace($y);
         $toit = $c->chevronVertical() + CalculAbri::OSB_TOIT + $c->releve;
