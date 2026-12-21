@@ -26,8 +26,8 @@ Aucune tâche du noyau planifiée.
   Critère : un trésorier modifie un reçu sans développeur ; la mise à jour du module conserve sa modification.
 - — **CORE-41** Détection d'une base copiée depuis la production
   `docs/specifications/environnements.md` §9. Critère : base de production restaurée sous une autre adresse → effets retenus jusqu'à confirmation.
-- — **CORE-47** Service PDF du noyau (contrats, fiches, étiquettes)
-  Utilisé par STK-12.
+- — **CORE-47** Service documentaire du noyau : modèle commun et exports PDF/Portable Markdown (contrats, fiches, étiquettes, rapports)
+  Utilisé par STK-12, COP-04, SCO et Dons. Le PMD est un format brouillon : qualifier son moteur, sa licence et son mode d'intégration avant de l'activer ; voir ADR 0062.
 - — **CORE-48** Import CSV
 - — **CORE-49** Rôle par module
 - — **CORE-50** API d'écriture authentifiée

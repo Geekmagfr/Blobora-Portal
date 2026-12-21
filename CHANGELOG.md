@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### COP-01 — Spécification initiale de Coparentalité
+
+- Nouveau module proposé : assistant de planning par enfant, rythmes courants/personnalisés, calendrier français et compteurs annuels séparés jours/nuits.
+- Les échanges restent en attente jusqu'à décision explicite de l'autre parent; le module fournira l'hébergement au contrat `HebergementEnfantsInterface`.
+- ICS reste spécifique au module. PDF et Portable Markdown sont proposés via le modèle documentaire du CORE (CORE-47); PMD 0.1 doit d'abord être qualifié. Spécification en revue, aucune implémentation ni donnée de calendrier officielle embarquée à ce stade.
+
 ### MAI-14 — Maison & Patrimoine 1.8.0 : maquette 3D du plan d'abri
 
 - Le cahier des charges d'un chantier qui porte un plan d'abri à vélos montre une **maquette 3D** tirée des mêmes cotes que les planches (`Domain/Plan/MaquetteAbri`) : plots, plancher, ossature avec ses montants à tête biaise, OSB, bardage, porte, charpente, toiture végétalisée, rampe et encombrement des engins, en 11 calques.
