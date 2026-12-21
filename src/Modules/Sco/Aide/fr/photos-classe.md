@@ -26,7 +26,7 @@ Après l'ajout, la page **Identifier les personnes** s'ouvre :
 2. choisissez **qui est-ce** : un **enfant de la famille**, un **enseignant** (pris parmi les personnes du portail), un **camarade** ou un **autre adulte de l'école** (ATSEM, AESH…), dont vous saisissez le prénom et, si vous le souhaitez, le nom ;
 3. choisissez **Ajouter le repère**.
 
-Un repère peut rester **sans nom** en attendant. Pour corriger ou déplacer un repère, ouvrez-le dans la liste ; un clic sur la photo change alors sa position.
+Un repère peut rester **sans nom** en attendant. Pour corriger ou déplacer un repère, ouvrez-le dans la liste ; un clic sur la photo change alors sa position. Si un repère désigne un enfant de la famille que vous ne voyez pas, il apparaît sans nom, avec la mention « Enfant déjà identifié » : laissez ce choix pour garder son identification.
 
 ## Regarder une photo
 

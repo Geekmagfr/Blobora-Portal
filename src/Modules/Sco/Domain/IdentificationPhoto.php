@@ -29,8 +29,8 @@ final class IdentificationPhoto
     }
 
     /**
-     * Coordonnée relative (0 à 1) lue depuis un pourcentage ou une fraction saisis ; null si invalide.
-     * Accepte la virgule décimale. Une valeur au-dessus de 1 est lue comme un pourcentage.
+     * Coordonnée relative (0 à 1) lue depuis un pourcentage saisi (0 à 100) ; null si invalide.
+     * Accepte la virgule décimale. Toujours un pourcentage : « 0,5 » est tout près du bord, pas au milieu.
      */
     public static function position(string $saisie): ?float
     {
@@ -38,12 +38,9 @@ final class IdentificationPhoto
         if (1 !== preg_match('/^\d{1,3}(\.\d{1,6})?$/', $saisie)) {
             return null;
         }
-        $valeur = (float) $saisie;
-        if ($valeur > 1) {
-            $valeur /= 100;
-        }
+        $valeur = (float) $saisie / 100;
 
-        return $valeur >= 0 && $valeur <= 1 ? round($valeur, 5) : null;
+        return $valeur <= 1 ? round($valeur, 5) : null;
     }
 
     /**

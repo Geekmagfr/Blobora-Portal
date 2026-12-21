@@ -29,6 +29,9 @@ final class GestionPhotosClasse
 {
     public const TYPE = 'sco.photo_classe';
 
+    /** Valeur du formulaire qui garde l'enfant d'un repère sans donner son identifiant au compte qui ne le voit pas. */
+    public const ENFANT_CONSERVE = 'conserver';
+
     public function __construct(
         private readonly PhotoClasseDepot $photos,
         private readonly InscriptionDepot $inscriptions,
@@ -336,7 +339,8 @@ final class GestionPhotosClasse
                 'classes' => array_values(array_unique($classes)),
                 'etablissements' => $etablissements,
                 'inscriptions_codes' => array_map(static fn (array $i): string => (string) $i['code'], array_filter($inscriptions[$id] ?? [], static fn (array $i): bool => isset($enfants[(int) $i['enfant_id']]))),
-                'reperes' => array_map(fn (array $r): array => $r + ['libelle' => $this->libelle($r, $enfants, $initiale, $tiers)], $reperes[$id] ?? []),
+                'reperes' => array_map(fn (array $r): array => $r + ['libelle' => $this->libelle($r, $enfants, $initiale, $tiers),
+                    'enfant_masque' => TypeRepere::Enfant->value === $r['type'] && !isset($enfants[(int) $r['enfant_id']])], $reperes[$id] ?? []),
                 // UUID du fichier : sert au contrôleur, jamais affiché (l'image passe par la route du module).
                 'image' => $images[$id] ?? null,
                 'a_identifier' => IdentificationPhoto::aIdentifier(array_map(static fn (array $r): ?string => null === $r['type'] ? null : (string) $r['type'], $reperes[$id] ?? []),
@@ -463,9 +467,12 @@ final class GestionPhotosClasse
         $d = ['x' => $x ?? 0.0, 'y' => $y ?? 0.0, 'type' => $type?->value, 'enfant_id' => null, 'tiers_id' => null, 'prenom' => null, 'nom' => null, 'role' => null];
         switch ($type) {
             case TypeRepere::Enfant:
+                if (self::ENFANT_CONSERVE === $s->brut('enfant_id') && true === ($avant['enfant_masque'] ?? false)) {
+                    $d['enfant_id'] = (int) $avant['enfant_id'];
+                    break;
+                }
                 $enfant = $s->id('enfant_id');
-                $garde = null !== $avant && TypeRepere::Enfant->value === $avant['type'] && (int) $avant['enfant_id'] === $enfant;
-                if (null === $enfant || (!$garde && null === $this->enfants->enfant($compte, $enfant))) {
+                if (null === $enfant || null === $this->enfants->enfant($compte, $enfant)) {
                     $s->erreurs['enfant_id'] = 'sco.erreurs.choix';
                 }
                 $d['enfant_id'] = $enfant;

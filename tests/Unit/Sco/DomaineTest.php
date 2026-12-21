@@ -147,7 +147,8 @@ final class DomaineTest extends TestCase
         self::assertSame('Zoé', IdentificationPhoto::nom('Zoé', null, true));
 
         self::assertSame(0.255, IdentificationPhoto::position('25,5'));
-        self::assertSame(0.5, IdentificationPhoto::position('0.5'));
+        self::assertSame(0.005, IdentificationPhoto::position('0.5'), 'toujours un pourcentage, même sous 1');
+        self::assertSame(0.01, IdentificationPhoto::position('1'));
         self::assertSame(1.0, IdentificationPhoto::position('100'));
         self::assertSame(0.0, IdentificationPhoto::position('0'));
         foreach (['', '-3', '101', 'abc', '1e2'] as $invalide) {

@@ -315,6 +315,7 @@ return [
         'a_identifier' => 'À identifier',
         'nombre_reperes' => '{nombre} personne(s) identifiée(s)',
         'personnes' => 'Personnes sur la photo',
+        'enfant_conserve' => 'Enfant déjà identifié (non visible pour vous)',
         'aucun_repere' => 'Personne n\'est encore identifié sur cette photo.',
         'sans_nom' => 'Pas encore nommé',
         'aide_individu' => 'Choisissez un nom pour ne montrer que cette personne sur la photo.',

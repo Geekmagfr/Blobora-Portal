@@ -598,6 +598,8 @@ final class VieScolaireTest extends StockInstalle
         $papa = $this->connecte('papa', '192.0.2.198');
         self::assertSame(404, $papa->get($url)->statut());
         self::assertSame(404, $papa->get('/vie-scolaire/sorties/'.$avenir.'/photos/'.$photos[0]['id'])->statut());
+        self::assertSame(403, $papa->get('/media/'.$photos[0]['uuid'])->statut(), 'ni par l\'adresse générale des fichiers');
+        self::assertSame(403, $papa->get('/media/'.$photos[0]['uuid'].'/miniature')->statut());
         // Une photo d'une autre sortie ne se sert pas sous cette adresse.
         self::assertSame(404, $maman->get('/vie-scolaire/sorties/'.$avenir.'/photos/'.$photos[0]['id'])->statut());
         // Sortie redevenue à venir (date modifiée) : ses photos ne sont plus servies.
@@ -696,6 +698,11 @@ final class VieScolaireTest extends StockInstalle
         foreach (['', '/image', '/miniature'] as $suffixe) {
             self::assertSame(404, $papa->get('/vie-scolaire/photos-classe/'.$photo.$suffixe)->statut());
         }
+        // L'adresse générale des fichiers refuse la photo à tous, même avec son UUID et même au parent.
+        foreach ([$papa, $maman] as $compte) {
+            self::assertSame(403, $compte->get('/media/'.$uuid)->statut());
+            self::assertSame(403, $compte->get('/media/'.$uuid.'/miniature')->statut());
+        }
         self::assertStringNotContainsString('Photo officielle', $papa->get('/vie-scolaire/photos-classe')->corps());
         self::assertStringNotContainsString('Photo officielle', $papa->get('/recherche?q=Jules')->corps());
 
@@ -725,6 +732,32 @@ final class VieScolaireTest extends StockInstalle
         self::assertSame(409, $maman->post($reperes.'/'.$vide['id'], $nommer, true, $reperes)->statut());
         self::assertNotContains('sco.a_faire.photo_classe', $this->aFaire($this->maman));
         self::assertSame(0, $this->nombre("SELECT COUNT(*) FROM journal WHERE CONCAT_WS(' ', commentaire, ancienne_valeur, nouvelle_valeur, contexte) REGEXP 'Martin|Durand|Jules|Zoé'"));
+    }
+
+    public function testRepereDUnEnfantNonVisibleSeDeplaceSansPerdreSonNom(): void
+    {
+        $maman = $this->connecte('maman', '192.0.2.205', '/vie-scolaire/photos-classe/nouvelle');
+        $code = $this->inscrire($maman, $this->lina);
+        $sources = $this->racine->chemin.'/sources';
+        mkdir($sources);
+        $reponse = $maman->televerser('/vie-scolaire/photos-classe', ['titre' => 'Commune', 'inscriptions' => [$code]], ['image' => Images::png($sources, 400, 300, 'c.png')], '/vie-scolaire/photos-classe/nouvelle');
+        $reperes = '/vie-scolaire/photos-classe/'.substr((string) $reponse->entete('Location'), \strlen('/vie-scolaire/photos-classe/'), 10).'/reperes';
+        // Posé par quelqu'un qui voit Tom : Maman, elle, ne le voit pas.
+        $photo = $this->nombre('SELECT id FROM sco_photos_classe');
+        $this->pdo->exec("INSERT INTO sco_photos_classe_reperes (photo_id, x, y, type, enfant_id) VALUES ({$photo}, 0.5, 0.5, 'enfant', {$this->tom})");
+        $r = $this->ligne('SELECT id, version FROM sco_photos_classe_reperes');
+
+        $page = $maman->get($reperes)->corps();
+        self::assertStringContainsString('<option value="conserver" selected>', $page);
+        self::assertStringNotContainsString('<option value="'.$this->tom.'"', $page, 'ni nom ni identifiant de l\'enfant');
+        self::assertStringNotContainsString('Tom', self::texte($page));
+
+        $saisie = ['x' => '0,5', 'y' => '1', 'type' => 'enfant', 'enfant_id' => 'conserver', 'version' => (string) $r['version']];
+        self::assertSame(303, $maman->post($reperes.'/'.$r['id'], $saisie, true, $reperes)->statut());
+        $apres = $this->ligne('SELECT x, y, enfant_id FROM sco_photos_classe_reperes');
+        self::assertSame([0.005, 0.01, $this->tom], [(float) $apres['x'], (float) $apres['y'], (int) $apres['enfant_id']], 'position en pourcentage, même près du bord');
+        // « conserver » ne vaut que pour un repère qui porte déjà un enfant non visible.
+        self::assertSame(422, $maman->post($reperes, ['x' => '10', 'y' => '10', 'type' => 'enfant', 'enfant_id' => 'conserver'], true, $reperes)->statut());
     }
 
     public function testPhotoDeClassePartageeEntreFreresEtSoeursEtEffacee(): void

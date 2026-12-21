@@ -667,6 +667,17 @@ final class ModuleRegistry
         return $corbeilles;
     }
 
+    /** @return list<string> types d'entité dont les photos sont refusées par /media, modules inactifs compris */
+    public function photosRestreintes(): array
+    {
+        $types = [];
+        foreach ($this->disponibles as $module) {
+            array_push($types, ...$module->photosRestreintes());
+        }
+
+        return array_values(array_unique($types));
+    }
+
     /** @return list<\Blobora\Core\Domain\Maintenance\ControleInterface> contrôles de maintenance des modules actifs */
     public function controles(Container $conteneur): array
     {

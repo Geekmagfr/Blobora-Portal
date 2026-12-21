@@ -27,6 +27,8 @@ use Blobora\Modules\Sco\Service\CorbeilleInscriptions;
 use Blobora\Modules\Sco\Service\CorbeilleLiens;
 use Blobora\Modules\Sco\Service\CorbeillePhotosClasse;
 use Blobora\Modules\Sco\Service\CorbeilleSorties;
+use Blobora\Modules\Sco\Service\GestionPhotosClasse;
+use Blobora\Modules\Sco\Service\GestionSorties;
 use Blobora\Modules\Sco\Service\LiensEnfantsSco;
 use Blobora\Modules\Sco\Service\LiensTiersSco;
 use Blobora\Modules\Sco\Service\ReferencesListesSco;
@@ -108,6 +110,12 @@ final class Module extends ModuleAbstrait
     public function corbeilles(Container $conteneur): array
     {
         return [$conteneur->get(CorbeilleInscriptions::class), $conteneur->get(CorbeilleLiens::class), $conteneur->get(CorbeilleSorties::class), $conteneur->get(CorbeillePhotosClasse::class)];
+    }
+
+    /** Photos de souvenirs et de classe : servies par le module, selon la visibilité des enfants. */
+    public function photosRestreintes(): array
+    {
+        return [GestionSorties::TYPE, GestionPhotosClasse::TYPE];
     }
 
     public function jeuxDemo(Container $conteneur): array

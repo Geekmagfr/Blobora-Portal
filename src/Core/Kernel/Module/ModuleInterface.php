@@ -160,6 +160,15 @@ interface ModuleInterface
     public function corbeilles(Container $conteneur): array;
 
     /**
+     * Types d'entité dont les photos ne sont servies que par une route du module, qui vérifie
+     * qui peut les voir (ex. « sco.photo_classe ») : `/media/{uuid}` les refuse à tous.
+     * Lu même quand le module est inactif : le désactiver n'ouvre pas ses photos.
+     *
+     * @return list<string>
+     */
+    public function photosRestreintes(): array;
+
+    /**
      * Contrôles de cohérence de l'écran Maintenance (ADR 0022).
      *
      * @return list<\Blobora\Core\Domain\Maintenance\ControleInterface>

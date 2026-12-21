@@ -3,7 +3,7 @@
 {% block titre %}{{ t('sco.photos_classe.identifier') }} — {{ p.titre }} — {{ parent() }}{% endblock %}
 {% block scripts %}<script src="{{ ressource('/assets/js/sco/reperes.js') }}" defer></script>{% endblock %}
 
-{% macro champs(prefixe, v, e, types, roles, enfants, enseignants) %}
+{% macro champs(prefixe, v, e, types, roles, enfants, enseignants, conserve) %}
     <div class="champs-groupe">
         <div class="champ{{ e.x is defined ? ' champ--erreur' : '' }}">
             <label for="{{ prefixe }}-x">{{ t('sco.photos_classe.champs.x') }}</label>
@@ -25,7 +25,7 @@
     </div>
     <div class="champ{{ e.enfant_id is defined ? ' champ--erreur' : '' }}" data-pour="enfant">
         <label for="{{ prefixe }}-enfant">{{ t('sco.photos_classe.champs.enfant') }}</label>
-        <select id="{{ prefixe }}-enfant" name="enfant_id"><option value="">—</option>{% for o in enfants %}<option value="{{ o.valeur }}"{% if o.valeur == (v.enfant_id ?? '') %} selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select>
+        <select id="{{ prefixe }}-enfant" name="enfant_id"><option value="">—</option>{% if conserve %}<option value="{{ conserve }}"{% if conserve == (v.enfant_id ?? '') %} selected{% endif %}>{{ t('sco.photos_classe.enfant_conserve') }}</option>{% endif %}{% for o in enfants %}<option value="{{ o.valeur }}"{% if o.valeur == (v.enfant_id ?? '') %} selected{% endif %}>{{ o.libelle }}</option>{% endfor %}</select>
         {% if e.enfant_id is defined %}<p class="champ__erreur">{{ t(e.enfant_id) }}</p>{% endif %}
     </div>
     <div class="champ{{ e.tiers_id is defined ? ' champ--erreur' : '' }}" data-pour="enseignant">
@@ -74,14 +74,15 @@
     <h2>{{ t('sco.photos_classe.personnes') }}</h2>
     <ol class="sco-reperes">
         {% for r in p.reperes %}
-            {% set v = en_erreur == r.id ? valeurs : {x: (r.x * 100)|round(1), y: (r.y * 100)|round(1), type: r.type, enfant_id: r.enfant_id, tiers_id: r.tiers_id, prenom: r.prenom, nom: r.nom, role: r.role, version: r.version} %}
+            {% set conserve = r.enfant_masque ? enfant_conserve : null %}
+            {% set v = en_erreur == r.id ? valeurs : {x: (r.x * 100)|round(1), y: (r.y * 100)|round(1), type: r.type, enfant_id: conserve ?? r.enfant_id, tiers_id: r.tiers_id, prenom: r.prenom, nom: r.nom, role: r.role, version: r.version} %}
             <li class="carte">
                 <details{% if en_erreur == r.id or r.libelle == '' %} open{% endif %}>
                     <summary>{{ loop.index }}. {{ r.libelle != '' ? r.libelle : t('sco.photos_classe.sans_nom') }}</summary>
                     <form method="post" action="/vie-scolaire/photos-classe/{{ p.code }}/reperes/{{ r.id }}" data-repere-formulaire="{{ r.id }}">
                         <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
                         <input type="hidden" name="version" value="{{ v.version ?? r.version }}">
-                        {{ formulaire.champs('repere-' ~ r.id, v, en_erreur == r.id ? erreurs : {}, types, roles, enfants, enseignants) }}
+                        {{ formulaire.champs('repere-' ~ r.id, v, en_erreur == r.id ? erreurs : {}, types, roles, enfants, enseignants, conserve) }}
                         <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}<span class="visuellement-cache"> {{ loop.index }}</span></button>
                     </form>
                     <form method="post" action="/vie-scolaire/photos-classe/{{ p.code }}/reperes/{{ r.id }}/retirer" class="en-ligne">

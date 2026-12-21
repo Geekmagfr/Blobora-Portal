@@ -212,7 +212,8 @@ final class PhotosClasseController extends ControleurSco
         }
 
         return $this->vues->reponse('@sco/photos_classe/reperes.html.twig', ['p' => $p, 'dimensions' => $this->dimensions($p), 'valeurs' => $valeurs, 'erreurs' => $erreurs,
-            'en_erreur' => $enErreur, 'types' => TypeRepere::cases(), 'roles' => self::roles(), 'enfants' => $enfants, 'enseignants' => $this->tiers->choix()], $requete, $statut);
+            'en_erreur' => $enErreur, 'types' => TypeRepere::cases(), 'roles' => self::roles(), 'enfants' => $enfants, 'enseignants' => $this->tiers->choix(),
+            'enfant_conserve' => GestionPhotosClasse::ENFANT_CONSERVE], $requete, $statut);
     }
 
     /**
