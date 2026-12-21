@@ -28,6 +28,7 @@ final readonly class MotifGarde
         }
     }
 
+    /** @param array<string, mixed> $valeurs */
     public static function depuisTableau(array $valeurs): self
     {
         if (!isset($valeurs['debut'], $valeurs['segments']) || !\is_string($valeurs['debut']) || !\is_array($valeurs['segments'])) {

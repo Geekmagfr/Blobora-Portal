@@ -27,7 +27,11 @@ final class GestionPlanning
     ) {
     }
 
-    /** @return array{valeurs: array<string, mixed>|null, erreurs: array<string, string>, parents: list<array{id: int, nom: string}>} */
+    /**
+     * @param array<string, mixed> $entree
+     *
+     * @return array{valeurs: array<string, mixed>|null, erreurs: array<string, string>, parents: list<array{id: int, nom: string}>}
+     */
     public function valider(array $entree, Enfant $enfant, Utilisateur $auteur, bool $gestionnaire, int $versionAttendue): array
     {
         $erreurs = [];
@@ -134,6 +138,7 @@ final class GestionPlanning
             'motif' => (new MotifGarde($date, $segments))->versTableau(), 'vacances' => ['mode' => $modeVacances, 'parent_debut' => $parentVacances, 'dates' => $datesVacances]], 'erreurs' => [], 'parents' => $parents];
     }
 
+    /** @param array<string, mixed> $valeurs */
     /** @param array<string, mixed> $valeurs */
     public function enregistrer(Enfant $enfant, array $valeurs, int $versionAttendue, Utilisateur $auteur): bool
     {
