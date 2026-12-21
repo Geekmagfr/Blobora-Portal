@@ -177,14 +177,17 @@ final class CahierController extends ControleurMaison
      */
     private function formulaire(Request $requete, array $c, array $cahier, array $valeurs, array $erreurs, ?string $alerte, int $statut): Response
     {
-        $groupes = [];
+        $groupes = array_fill_keys(ParametresAbri::GROUPES, ['choix' => [], 'nombres' => []]);
+        foreach (ParametresAbri::CHOIX as $nom => [, $admises, $groupe]) {
+            $groupes[$groupe]['choix'][$nom] = array_map(static fn (string $v): array => ['valeur' => $v, 'cle' => ParametresAbri::cleChoix($nom, $v)], $admises);
+        }
         foreach (ParametresAbri::NOMBRES as $nom => [, $min, $max, $decimales, $groupe]) {
-            $groupes[$groupe][$nom] = ['min' => ParametresAbri::ecrire($min), 'max' => ParametresAbri::ecrire($max), 'decimales' => $decimales,
+            $groupes[$groupe]['nombres'][$nom] = ['min' => ParametresAbri::ecrire($min), 'max' => ParametresAbri::ecrire($max), 'decimales' => $decimales,
                 'valeur' => \is_float($valeurs[$nom] ?? null) ? ParametresAbri::ecrire($valeurs[$nom]) : (string) ($valeurs[$nom] ?? '')];
         }
 
         return $this->vues->reponse('@maison_patrimoine/cahier/plan.html.twig', [
-            'c' => $c, 'cahier' => $cahier, 'groupes' => $groupes, 'valeurs' => $valeurs, 'erreurs' => $erreurs, 'alerte' => $alerte, 'types_engins' => ParametresAbri::TYPES_ENGINS,
+            'c' => $c, 'cahier' => $cahier, 'groupes' => $groupes, 'valeurs' => $valeurs, 'erreurs' => $erreurs, 'alerte' => $alerte,
         ], $requete, $statut);
     }
 }

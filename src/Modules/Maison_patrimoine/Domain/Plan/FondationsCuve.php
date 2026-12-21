@@ -119,10 +119,10 @@ final class FondationsCuve
     public readonly array $verification;
 
     /**
-     * @param list<float> $rangs   axes des files de poutres (profondeur)
+     * @param list<float> $rangs axes des files de poutres (profondeur)
      * @param list<float> $solives axes des solives du plancher
-     * @param float $bande         profondeur de toit portée par le mur avant (m)
-     * @param float $appuiRampe    milieu de la dallette qui porte le pied de la rampe
+     * @param float $bande profondeur de toit portée par le mur avant (m)
+     * @param float $appuiRampe milieu de la dallette qui porte le pied de la rampe
      *
      * @throws PlanImpossible
      */

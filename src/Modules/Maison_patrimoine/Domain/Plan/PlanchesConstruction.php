@@ -9,7 +9,6 @@ final class PlanchesConstruction extends OutilsAbri
 {
     private const M = CalculAbri::MONTANT;
 
-
     public function murs(): Feuille
     {
         $c = $this->c;

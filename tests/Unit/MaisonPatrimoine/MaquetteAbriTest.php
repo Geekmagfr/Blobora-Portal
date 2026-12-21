@@ -51,6 +51,8 @@ final class MaquetteAbriTest extends TestCase
         yield 'petit, un vantail' => [['largeur' => 2000, 'profondeur' => 2000, 'porte_largeur' => 1000, 'engin1' => 'velo', 'engin2' => 'aucun']];
         yield 'grand' => [['largeur' => 4000, 'profondeur' => 3500, 'porte_largeur' => 2000, 'pente' => 10]];
         yield 'sans engin' => [['engin1' => 'aucun', 'engin2' => 'aucun']];
+        yield 'sur cuve, renforcé, maison à droite' => [['fondations' => 'cuve', 'surete' => 'oui', 'maison_cote' => 'droite']];
+        yield 'grand sur cuve' => [['fondations' => 'cuve', 'largeur' => 4000, 'profondeur' => 3500, 'porte_largeur' => 2000, 'cuve_longueur' => 3800, 'cuve_largeur' => 1600, 'regard_position' => 1800, 'maison_distance' => 12000]];
     }
 
     /** @param array<string, int|float|string> $reglages */
@@ -73,7 +75,32 @@ final class MaquetteAbriTest extends TestCase
         }
         self::assertSame($m->triangles(), $triangles);
         $sansEngin = 'aucun' === ($reglages['engin1'] ?? '') && 'aucun' === ($reglages['engin2'] ?? '');
-        self::assertSame($sansEngin ? 'rampe' : 'engins', $m->calques()[\count($m->calques()) - 1]);
+        $dernier = 'cuve' === ($reglages['fondations'] ?? '') ? 'maison' : ($sansEngin ? 'rampe' : 'engins');
+        self::assertSame($dernier, $m->calques()[\count($m->calques()) - 1]);
+    }
+
+    /** MAI-15 : pieux et poutres sous l'abri, cuve sous le terrain, trappe au ras du plancher, maison à la distance réglée. */
+    public function testLAbriSurCuveSuitLesCotesDesPlanches(): void
+    {
+        $reglages = ['fondations' => 'cuve', 'maison_cote' => 'droite', 'maison_distance' => 5000];
+        $m = self::maquette($reglages);
+        $c = new CalculAbri(ParametresAbri::lire($reglages)[0]);
+        $k = $c->cuve;
+        self::assertNotNull($k);
+        self::assertSame(MaquetteAbri::CALQUES_CUVE, $m->calques());
+        $donnees = $m->donnees(static fn (string $cle): string => $cle);
+        $calque = static fn (string $cle): array => array_values(array_filter($donnees['calques'], static fn (array $calque): bool => $cle === $calque['cle']))[0];
+        $axe = static fn (array $positions, int $rang): array => array_values(array_filter($positions, static fn (int $i): bool => $rang === $i % 3, \ARRAY_FILTER_USE_KEY));
+        $cuve = $calque('cuve')['maillages'][0]['positions'];
+        self::assertEqualsWithDelta($k->base, min($axe($cuve, 2)), .1);
+        self::assertEqualsWithDelta($k->largeur / 2, max($axe($cuve, 0)), .1);
+        $trappe = array_values(array_filter($calque('plancher')['maillages'], static fn (array $maillage): bool => 'trappe' === $maillage['matiere']))[0]['positions'];
+        self::assertEqualsWithDelta(300.0, max($axe($trappe, 2)), .01);
+        $maison = array_values(array_filter($calque('maison')['maillages'], static fn (array $maillage): bool => 'maison' === $maillage['matiere']))[0]['positions'];
+        self::assertEqualsWithDelta($c->demiBardage + 5000, min($axe($maison, 0)), .1);
+        // 6 pieux et leurs platines, 3 poutres IPE de 3 plats.
+        $acier = array_values(array_filter($calque('fondations')['maillages'], static fn (array $maillage): bool => 'acier' === $maillage['matiere']))[0]['positions'];
+        self::assertEqualsWithDelta($k->pieuX + 100, max($axe($acier, 0)) - ($k->longueurIpe / 2 > $k->pieuX + 100 ? $k->longueurIpe / 2 - $k->pieuX - 100 : 0), .1);
     }
 
     public function testUnVolumeAPlatOuUneMatiereInconnueSontRefuses(): void

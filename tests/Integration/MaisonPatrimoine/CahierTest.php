@@ -123,7 +123,7 @@ final class CahierTest extends StockInstalle
         self::assertSame(200, $maquette->statut());
         self::assertStringStartsWith('application/json', (string) $maquette->entete('Content-Type'));
         $donnees = json_decode($maquette->corps(), true, 512, \JSON_THROW_ON_ERROR);
-        self::assertSame('Plots et pieds réglables', $donnees['calques'][1]['nom']);
+        self::assertSame('Fondations', $donnees['calques'][1]['nom']);
         self::assertGreaterThan(100, $donnees['pieces']);
         $sketchup = $parent->get($url.'/cahier/maquette/sketchup');
         self::assertSame(200, $sketchup->statut());
@@ -145,13 +145,33 @@ final class CahierTest extends StockInstalle
         self::assertSame(2, $this->nombre("SELECT COUNT(*) FROM journal WHERE type_evenement = 'plan_modifie'"), 'un événement par réglage changé');
         self::assertStringContainsString('Largeur intérieure', self::texte($parent->get($url)->corps()));
 
-        self::assertSame(303, $parent->post($plan.'/retirer', ['version' => '2'], true, $plan)->statut());
+        // MAI-15 : abri sur cuve enterrée, deux planches de plus ; une cuve impossible est refusée.
+        $formulaire = $parent->get($plan)->corps();
+        self::assertStringContainsString('<option value="cuve">Pieux et poutres acier au-dessus d&#039;une cuve enterrée</option>', $formulaire);
+        self::assertStringContainsString('name="maison_distance"', $formulaire);
+        $refus = $parent->post($plan, ['fondations' => 'cuve', 'largeur' => '3000', 'regard_position' => '3200', 'version' => '2'], true, $plan);
+        self::assertSame(422, $refus->statut());
+        self::assertStringContainsString('Le regard doit rester sur la cuve', self::texte($refus->corps()));
+        self::assertSame(303, $parent->post($plan, ['fondations' => 'cuve', 'largeur' => '3000', 'surete' => 'oui', 'maison_cote' => 'droite', 'version' => '2'], true, $plan)->statut());
+        $html = $parent->get($url.'/cahier')->corps();
+        self::assertSame(9, substr_count($html, '/cahier/planches/') / 2);
+        self::assertStringContainsString('Planche 9/9', $parent->get($url.'/cahier/planches/9')->corps());
+        self::assertStringContainsString('IPE 180', $parent->get($url.'/cahier/planches/2')->corps());
+        self::assertSame(200, $parent->get($url.'/cahier/pdf')->statut());
+        self::assertSame(200, $parent->get($url.'/cahier/maquette')->statut());
+        $journal = self::texte($parent->get($url)->corps());
+        self::assertStringContainsString('Pieux et poutres acier au-dessus d\'une cuve enterrée', $journal);
+        self::assertStringContainsString('Abri renforcé contre le vol', $journal);
+        self::assertSame(303, $parent->post($plan, ['fondations' => 'plots', 'version' => '3'], true, $plan)->statut());
+        self::assertSame(404, $parent->get($url.'/cahier/planches/9')->statut(), 'retour aux plots, sept planches');
+
+        self::assertSame(303, $parent->post($plan.'/retirer', ['version' => '4'], true, $plan)->statut());
         self::assertSame(404, $parent->get($url.'/cahier/planches/1')->statut());
         self::assertSame(404, $parent->get($url.'/cahier/maquette')->statut());
         self::assertSame(404, $parent->get($url.'/cahier/maquette/sketchup')->statut());
         self::assertStringNotContainsString('data-maquette', $parent->get($url.'/cahier')->corps());
         self::assertSame(5, $this->nombre('SELECT COUNT(*) FROM maison_patrimoine_rubriques'), 'rubriques gardées');
-        self::assertSame(303, $parent->post($plan, ['version' => '3'], true, $plan)->statut(), 'le plan se rajoute');
+        self::assertSame(303, $parent->post($plan, ['version' => '5'], true, $plan)->statut(), 'le plan se rajoute');
     }
 
     public function testDroitsEtCloisonnement(): void

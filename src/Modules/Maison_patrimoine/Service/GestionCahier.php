@@ -131,7 +131,7 @@ final class GestionCahier
             foreach ($parametres->valeurs() as $champ => $valeur) {
                 if ($anciens[$champ] !== $valeur) {
                     $this->journal->ecrire($auteur, GestionChantiers::TYPE, 'plan_modifie', ['entite_id' => (int) $c['id'], 'entite_code' => (string) $c['code'],
-                        'champ' => 'plan_'.$champ, 'ancienne' => $this->montrer($anciens[$champ]), 'nouvelle' => $this->montrer($valeur)]);
+                        'champ' => 'plan_'.$champ, 'ancienne' => $this->montrer($champ, $anciens[$champ]), 'nouvelle' => $this->montrer($champ, $valeur)]);
                 }
             }
         });
@@ -250,9 +250,9 @@ final class GestionCahier
         return [$d, $s->erreurs];
     }
 
-    private function montrer(float|string $valeur): string
+    private function montrer(string $champ, float|string $valeur): string
     {
-        return \is_string($valeur) ? $this->traducteur->t('maison_patrimoine.cahier.engins.'.$valeur) : ParametresAbri::ecrire($valeur);
+        return \is_string($valeur) ? $this->traducteur->t('maison_patrimoine.cahier.'.ParametresAbri::cleChoix($champ, $valeur)) : ParametresAbri::ecrire($valeur);
     }
 
     /** @param array<string, mixed> $c */

@@ -271,8 +271,9 @@ final class PlanchesCuve extends OutilsAbri
         $v->texte(0, -$this->peau - $c->rampe / 2, $this->t('rampe'), 2.8);
         $f->texte($v->x(0), $v->y($bas) - 3, $this->t('avant_porte'), 2.8, true, 'centre');
         $v->texte($vers(($facade + $filtre) / 2), $k->regardY + 120, $this->t('situation.arrivee'), 2.6, false, 'centre', self::ARRIVEE);
-        $calage = $s < 0 ? 'gauche' : 'droite';
-        $v->texte(-$s * 160, $haut - 1100, $this->t('situation.trop_plein'), 2.8, false, $calage, self::TROP_PLEIN);
+        // Côté maison : il y a toujours la place entre l'abri et la façade.
+        $calage = $s > 0 ? 'gauche' : 'droite';
+        $v->texte($s * 160, $haut - 1100, $this->t('situation.trop_plein'), 2.8, false, $calage, self::TROP_PLEIN);
         $v->coteH([$vers($facade), $vers($hb)], $v->y($c->exterieurP / 2), null, [self::mm($distance)], 3.2);
         $v->coteH([$vers($facade), $vers($k->fouilleX)], $v->y($k->fouilleY2) + 6, null, [$this->t('situation.jusqua_fouille', ['valeur' => self::mm($facade - $k->fouilleX)])], 2.8);
         $v->coteH([$vers($facade), $vers($r)], $v->y($k->regardY) - 10, null, [$this->t('situation.longueur_tuyau', ['valeur' => self::mm($tuyau)])], 2.8);
