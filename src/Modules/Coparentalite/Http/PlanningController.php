@@ -13,8 +13,8 @@ use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
-use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
 use Blobora\Modules\Coparentalite\Domain\CalculateurCalendrier;
+use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
 use Blobora\Modules\Coparentalite\Domain\JoursFeriesFrance;
 use Blobora\Modules\Coparentalite\Domain\MotifGarde;
 use Blobora\Modules\Coparentalite\Domain\PartageVacances;
@@ -90,7 +90,10 @@ final class PlanningController extends ControleurAbstrait
             }
             $rapport = ['jours_a' => 0.0, 'jours_b' => 0.0, 'nuits_a' => 0, 'nuits_b' => 0, 'dates_inconnues' => 0];
             foreach ($jours as $jour) {
-                if (!$jour->connu) { ++$rapport['dates_inconnues']; continue; }
+                if (!$jour->connu) {
+                    ++$rapport['dates_inconnues'];
+                    continue;
+                }
                 $rapport['jours_a'] += $jour->joursA;
                 $rapport['jours_b'] += $jour->joursB;
                 ++$rapport['nuits_'.$jour->parentNuit];
@@ -245,7 +248,10 @@ final class PlanningController extends ControleurAbstrait
     {
         $periodes = [];
         foreach ([$annee - 1, $annee, $annee + 1] as $anneeScolaire) {
-            try { array_push($periodes, ...$this->calendriers->periodes($zone, $anneeScolaire)); } catch (\OutOfBoundsException) { }
+            try {
+                array_push($periodes, ...$this->calendriers->periodes($zone, $anneeScolaire));
+            } catch (\OutOfBoundsException) {
+            }
         }
         return $periodes;
     }

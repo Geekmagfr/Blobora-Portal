@@ -19,8 +19,10 @@ final class RythmesStandards
         ];
     }
 
-    /** @param list<array{0: string, 1: int}> $durees
-     *  @return list<array{parent: string, jours: int, heure_passage: string}>
+    /**
+     * @param list<array{0: string, 1: int}> $durees
+     *
+     * @return list<array{parent: string, jours: int, heure_passage: string}>
      */
     private static function segments(array $durees, string $heurePassage): array
     {
