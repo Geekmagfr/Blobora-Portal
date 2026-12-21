@@ -30,7 +30,7 @@ return [
         'titre' => 'Propositions d’échange', 'intro' => 'Un changement proposé ne touche pas au calendrier avant l’accord explicite de l’autre parent.',
         'proposer' => 'Proposer un échange', 'debut' => 'Premier jour concerné', 'fin' => 'Dernier jour concerné (inclus)', 'parent' => 'Parent qui héberge',
         'commentaire' => 'Motif ou note facultative', 'envoyer' => 'Envoyer la proposition', 'historique' => 'Historique des propositions', 'aucune' => 'Aucune proposition pour le moment.',
-        'chez' => 'garde chez', 'proposee_par' => 'Proposition de {parent}', 'accepter' => 'Accepter', 'refuser' => 'Refuser',
+        'chez' => 'garde chez', 'plage' => 'Du {debut} au {fin} — garde chez {parent}.', 'proposee_par' => 'Proposition de {parent}', 'accepter' => 'Accepter', 'refuser' => 'Refuser',
         'contreproposer' => 'Faire une contre-proposition', 'envoyer_contreproposition' => 'Envoyer la contre-proposition',
         'statuts' => ['en_attente' => 'En attente de réponse', 'contre_proposee' => 'Contre-proposition envoyée', 'acceptee' => 'Acceptée', 'refusee' => 'Refusée', 'obsolete' => 'À reformuler (planning modifié)'],
     ],
@@ -43,5 +43,5 @@ return [
         'contreproposer' => ['libelle' => 'Contre-proposition envoyée', 'message' => 'Une contre-proposition d’échange a été envoyée.'],
         'obsolete' => ['libelle' => 'Proposition à reformuler', 'message' => 'La version du planning a changé; la proposition est obsolète.'],
     ],
-    'journal' => ['types' => ['creer' => 'Planning de garde créé', 'modifier' => 'Planning de garde modifié']],
+    'journal' => ['types' => ['creer' => 'Planning de garde créé', 'modifier' => 'Planning de garde modifié', 'proposer' => 'Échange proposé', 'accepter' => 'Échange accepté', 'refuser' => 'Échange refusé', 'contreproposer' => 'Contre-proposition envoyée', 'obsolete' => 'Proposition à reformuler']],
 ];
