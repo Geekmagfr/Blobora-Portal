@@ -188,14 +188,31 @@ Journal du noyau pour : années, inscriptions, créneaux, devoirs (dont « Fait 
 - Après la date, la sortie devient une **fiche souvenir** : photos et vidéos courtes du service de médias, récit, mots d'enfants.
 - **Carnet de l'année** : vue chronologique des sorties d'une année, consultable en famille, exportable en PDF quand CORE-47 (génération de PDF) le permettra.
 
-## 10 bis. Exercices (SCO-10)
+## 10 bis. Exercices (SCO-10, SCO-11)
 
-- Onglet **Exercices**, rubrique **Mathématiques**, page **Calcul mental**. Quatre opérations prévues ; seule la **multiplication** est livrée, les autres portent « Bientôt ».
-- **Réglages** : une ou plusieurs tables de 1 à 10, chacune de 0 à 10 ; une table dans l'ordre ou au hasard (11 opérations) ; plusieurs tables au hasard, 10, 20, 30 ou 50 opérations ; réponse écrite ou QCM ; chronomètre désactivé par défaut, 5, 10, 15, 20 ou 30 secondes par opération (10 proposées).
+- Onglet **Exercices**, rubrique **Mathématiques**, page **Calcul mental**. Addition, soustraction, multiplication et division, une ou plusieurs par exercice, à parts égales.
+- **Contenu** : le programme d'une classe (tableau ci-dessous), ou des tables au choix de 1 à 10, chacune de 0 à 10, pour les quatre opérations.
+- **Réglages** : une seule table d'une seule opération donne ses 11 calculs, dans l'ordre ou au hasard ; sinon 10, 20, 30 ou 50 calculs mélangés ; réponse écrite (entière ou décimale) ou QCM ; chronomètre désactivé par défaut, 5, 10, 15, 20 ou 30 secondes par calcul. Temps proposé : 10 pour les tables ; 20 au CP et 15 ensuite pour une classe. Il vient du repère de fin d'année du cycle 2 (9, 12 puis 15 résultats en 3 minutes au CP, au CE1 et au CE2), ramené à un choix de la liste ; le programme de cycle 3 n'en fixe pas.
 - **Jeu** : une opération à la fois ; on passe à la suivante après la réponse ou quand le temps est écoulé. Un temps écoulé compte comme une erreur. La bonne réponse reste affichée 2 secondes après une erreur. Le chronomètre s'arrête quand la page est cachée.
 - **QCM** : 4 réponses différentes, une seule bonne ; les autres sont des erreurs plausibles.
 - **Fin** : score, animation de Blobby (`blobby_reussite` dès 80 %, `blobby_ecrit` dès 50 %, sinon `blobby_try_again`), opérations à revoir, « Revoir mes erreurs », « Rejouer ».
 - **Aucun enregistrement** : le jeu se déroule dans le navigateur, sans écriture ni donnée d'enfant ; il est ouvert à tout compte qui a `sco.consulter`, même sans module Famille. Un historique par enfant demanderait une décision sur qui voit quoi.
+
+### Compétences par classe
+
+Sources : programme de mathématiques du cycle 2 (BO n° 41 du 31 octobre 2024) et du cycle 3 (BO n° 16 du 17 avril 2025). La liste exacte est dans `calcul-mental-moteur.js` (`NIVEAUX`).
+
+| Classe | Addition | Soustraction | Multiplication | Division |
+|---|---|---|---|---|
+| CP (≤ 100) | tables et trous, +1, +2, +9, unités, dizaines, complément à la dizaine, deux nombres | −1, −2, tables, dizaines | doubles | moitiés |
+| CE1 (≤ 1 000) | tables, dizaines et centaines, +9, +19, +29 | dizaines et centaines, unités, −9 | tables, doubles, multiples de 25, × 10, de 11 à 19 | moitiés, tables à trou |
+| CE2 (≤ 10 000) | tables, dizaines et centaines, +8 à +39 | dizaines et centaines, unités, −9 à −39 | tables, doubles, × 10 et × 100, × 4 et × 8, dizaines, deux chiffres par un chiffre | tables (÷), moitiés, 60 et multiples de 25 |
+| CM1 | tables, +8 à +39, chiffre ajouté à un décimal | −8 à −39, chiffre retiré à un décimal | tables, × 10 à × 1 000, décimal × 10, dizaines et centaines, × 4, × 5, × 8, deux chiffres | tables, ÷ 10 |
+| CM2 | +8 à +99, entier et décimal, deux décimaux | −8 à −99, entier retiré à un décimal | tables, décimal × 10 à × 1 000, × 5, × 50, dizaines à milliers, double d'un décimal | tables, ÷ 10 à ÷ 1 000, ÷ 4, ÷ 8, moitiés d'impairs et de décimaux |
+| 6e | +8 à +99, deux décimaux | −8 à −99, deux décimaux | tables, décimal × 10 à × 1 000, × 0,1 à × 0,001, deux décimaux | tables, ÷ 10 à ÷ 1 000, décimal ÷ un chiffre |
+
+- **Choix d'interprétation** : le signe ÷ n'est introduit qu'au CE2 ; avant, la case « Division » propose les moitiés et les égalités à trou. En 6e, le programme ne donne comme automatismes que × et ÷ par 1, 10, 100 et 1 000 : le reste vient de ses « capacités attendues », avec des nombres simples, et de l'entretien du CM2.
+- **Non couvert** : fractions, estimation, calculs à plusieurs étapes, division avec reste.
 
 ## 11. Droits
 
@@ -250,6 +267,7 @@ Journal du noyau pour : années, inscriptions, créneaux, devoirs (dont « Fait 
 | **SCO-08** | Sorties scolaires et accompagnement (§9) | SCO-02 |
 | **SCO-09** | Souvenirs de sorties et carnet de l'année (§10) | SCO-08 |
 | **SCO-10** | Exercices de calcul mental, multiplications (§10 bis) | SCO-02 |
+| **SCO-11** | Calcul mental : quatre opérations et niveaux du CP à la 6e (§10 bis) | SCO-10 |
 
 Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâche du noyau, ADR 0061), **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire chiffré), tâches du noyau à placer. SCO-04, SCO-07 et SCO-08 n'en dépendent pas et peuvent passer avant si Eric le décide.
 

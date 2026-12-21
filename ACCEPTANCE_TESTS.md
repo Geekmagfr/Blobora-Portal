@@ -742,6 +742,17 @@ Sur une base de recette, après `git checkout phase-22-finalisation && ./deploy.
 | CORE-64.3 | Écrans, droits, sécurité, données personnelles, démonstration et critères de FAM-01 (`modules/famille/SPECIFICATION.md`) ; ADR 0056 et `ARCHITECTURE.md` | DOC |
 | CORE-64.4 | Spécification et ADR validées explicitement par Eric le 11/12/2026 | DOC |
 
+## SCO-11 — Vie scolaire 1.7.0 : quatre opérations et niveaux du CP à la 6e
+
+| # | Critère | Vérif. |
+|---|---|---|
+| SCO-11.1 | Chaque compétence donne un résultat juste (recalculé depuis l'énoncé affiché), positif et saisissable, et 4 choix différents dont un seul bon | AUTO (Node) |
+| SCO-11.2 | Chaque classe a des compétences pour les quatre opérations ; nombres entiers jusqu'à 100 au CP, 1 000 au CE1, 10 000 au CE2 ; aucun signe ÷ avant le CE2 | AUTO (Node) |
+| SCO-11.3 | Plusieurs opérations : à parts égales ; jamais deux fois de suite le même calcul | AUTO (Node) |
+| SCO-11.4 | Tables au choix pour les quatre opérations, sans division par zéro | AUTO (Node) |
+| SCO-11.5 | Une compétence du moteur a un libellé dans la page, et inversement ; mêmes classes des deux côtés | AUTO |
+| SCO-11.6 | Parties complètes en saisie (réponses décimales) et en QCM chronométré ; réglages, jeu et fin utilisables à 375 px | MANUEL |
+
 ## SCO-10 — Vie scolaire 1.6.0 : exercices de calcul mental
 
 | # | Critère | Vérif. |
