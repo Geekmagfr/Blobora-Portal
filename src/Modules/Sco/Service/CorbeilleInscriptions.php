@@ -11,6 +11,7 @@ use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Modules\Sco\Infrastructure\InscriptionDepot;
+use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 
 /**
  * Inscriptions dans la corbeille du noyau. La restauration est refusée si l'enfant a
@@ -21,6 +22,8 @@ final class CorbeilleInscriptions implements CorbeilleInterface
 {
     public function __construct(
         private readonly InscriptionDepot $inscriptions,
+        private readonly SortieDepot $sorties,
+        private readonly GestionSouvenirs $souvenirs,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
     ) {
@@ -65,12 +68,17 @@ final class CorbeilleInscriptions implements CorbeilleInterface
 
     public function supprimerDefinitivement(int $id, ?Utilisateur $auteur): void
     {
-        $this->connexion->transaction(function () use ($id, $auteur): void {
+        $uuids = $this->connexion->transaction(function () use ($id, $auteur): array {
             $i = $this->trouver($id);
+            // Les sorties partent en cascade avec l'inscription : leurs photos (table du noyau) sont détachées avant.
+            $uuids = $this->souvenirs->detacherPhotos($this->sorties->idsDesInscriptions([$id]));
             $this->inscriptions->supprimer($id);
             $this->journal->ecrire($auteur, GestionInscriptions::TYPE, 'suppression_definitive', ['entite_id' => $id, 'entite_code' => (string) $i['code']]
                 + (null === $auteur ? ['contexte' => ['purge_automatique' => true]] : []));
+
+            return $uuids;
         });
+        $this->souvenirs->effacerOrphelins($uuids);
     }
 
     /** @return array<string, mixed> */

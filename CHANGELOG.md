@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-09 — Vie scolaire 1.4.0 : souvenirs de sorties et carnet de l'année
+
+- À partir du jour de la sortie, sa fiche porte une partie **Souvenir** : photos (30 au plus, métadonnées retirées), récit et mots d'enfants, modifiables par un parent (verrou optimiste, journal `sco.sortie`).
+- Les photos sont servies **par le module**, après vérification que le compte voit l'enfant, en `Cache-Control: private, no-store` ; leur adresse publique de fichier n'apparaît jamais. Le compte de l'enfant les voit sans pouvoir les modifier.
+- **Carnet de l'année** (`/vie-scolaire/carnet`) : sorties passées d'une année, dans l'ordre chronologique, filtrables par enfant, avec la première photo et le début du récit.
+- Suppression définitive d'une sortie, d'une inscription ou de la démonstration : photos détachées et fichiers orphelins effacés.
+- Vidéos reportées (le service de fichiers du noyau ne reçoit que des images) ; export PDF du carnet reporté à CORE-47.
+- Migration `sco/0004_souvenirs`. Aucune dépendance ajoutée.
+
 ### SCO-08 — Vie scolaire 1.3.0 : sorties scolaires et accompagnement
 
 - Nouvel onglet **Sorties** : une sortie par enfant, avec date, heures de départ et de retour, lieu (lien vers une carte), matériel à prévoir, coût indicatif, date de réponse et lien `https` facultatif. Fiche, modification (verrou optimiste) et corbeille (`sco.sortie`).

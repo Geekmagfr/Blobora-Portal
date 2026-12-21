@@ -12,11 +12,12 @@ use Blobora\Core\Infrastructure\Persistence\JournalWriter;
 use Blobora\Core\Service\OperationRefusee;
 use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 
-/** Corbeille des sorties scolaires : restauration et suppression définitive journalisées. */
+/** Corbeille des sorties scolaires : restauration et suppression définitive journalisées ; la suppression définitive retire les photos du souvenir. */
 final class CorbeilleSorties implements CorbeilleInterface
 {
     public function __construct(
         private readonly SortieDepot $sorties,
+        private readonly GestionSouvenirs $souvenirs,
         private readonly Connexion $connexion,
         private readonly JournalWriter $journal,
     ) {
@@ -54,12 +55,16 @@ final class CorbeilleSorties implements CorbeilleInterface
 
     public function supprimerDefinitivement(int $id, ?Utilisateur $auteur): void
     {
-        $this->connexion->transaction(function () use ($id, $auteur): void {
+        $uuids = $this->connexion->transaction(function () use ($id, $auteur): array {
             $l = $this->trouver($id);
+            $uuids = $this->souvenirs->detacherPhotos([$id]);
             $this->sorties->supprimer($id);
             $this->journal->ecrire($auteur, GestionSorties::TYPE, 'suppression_definitive', ['entite_id' => $id, 'entite_code' => (string) $l['code']]
                 + (null === $auteur ? ['contexte' => ['purge_automatique' => true]] : []));
+
+            return $uuids;
         });
+        $this->souvenirs->effacerOrphelins($uuids);
     }
 
     /** @return array<string, mixed> */

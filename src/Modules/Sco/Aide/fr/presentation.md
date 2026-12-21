@@ -6,7 +6,7 @@ routes: [sco.accueil]
 mots_cles: [école, scolarité, collège, enfant, planning, vie scolaire]
 voir_aussi: [sco.annees-inscriptions, sco.cartable, sco.acces-enfant]
 ---
-Le module **Vie scolaire** réunit pour chaque enfant de la famille son **inscription** de l'année, son **emploi du temps**, ses **devoirs**, les **fournitures** à prévoir, les **sorties** et les **signalements** (professeur absent, cours annulé…). Il calcule les heures d'arrivée et de sortie de chaque jour et vous envoie la veille au soir la liste de ce qu'il faut mettre dans le cartable.
+Le module **Vie scolaire** réunit pour chaque enfant de la famille son **inscription** de l'année, son **emploi du temps**, ses **devoirs**, les **fournitures** à prévoir, les **sorties** et leurs **souvenirs** (photos, récit, carnet de l'année), et les **signalements** (professeur absent, cours annulé…). Il calcule les heures d'arrivée et de sortie de chaque jour et vous envoie la veille au soir la liste de ce qu'il faut mettre dans le cartable.
 
 ## Les enfants viennent du module Famille
 

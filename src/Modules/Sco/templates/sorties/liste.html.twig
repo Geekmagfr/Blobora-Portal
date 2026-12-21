@@ -6,6 +6,7 @@
 {% include '@sco/_styles.html.twig' %}
 <div class="titre-actions">
     <h1>{{ t('sco.navigation.sorties') }}</h1>
+    <a class="bouton bouton--secondaire" href="/vie-scolaire/carnet"><span aria-hidden="true">📖</span> {{ t('sco.navigation.carnet') }}</a>
     {% if peut_creer %}<a class="bouton" href="/vie-scolaire/sorties/nouvelle"><span aria-hidden="true">＋</span> {{ t('sco.sorties.ajouter') }}</a>{% endif %}
 </div>
 {% include '@sco/_onglets.html.twig' with {vue: 'sorties'} %}

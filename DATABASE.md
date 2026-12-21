@@ -809,7 +809,7 @@ Chantier, jalons, photos et comparaisons sous `maison_patrimoine.chantier` ; bud
 
 **Liste de valeurs** : `maison_patrimoine.type_travaux`, créée par la migration et gérée dans `/admin/listes/{code}` (`ReferencesListesInterface`).
 
-## 25. Module Vie scolaire (préfixe `sco_`, SCO-02, SCO-04 et SCO-08, `modules/sco/SPECIFICATION.md`)
+## 25. Module Vie scolaire (préfixe `sco_`, SCO-02, SCO-04, SCO-08 et SCO-09, `modules/sco/SPECIFICATION.md`)
 
 Scolarité des enfants de la famille. Les enfants viennent du contrat du noyau `EnfantsInterface` (module Famille) : `enfant_id` est gardé **sans clé étrangère** et la visibilité de l'enfant est revérifiée par le contrat à chaque requête. Établissements et enseignants sont des `tiers` (clé étrangère, qualités « Établissement » et « Enseignant »). Créneaux, devoirs, fournitures et signalements sont supprimés en cascade avec leur inscription.
 
@@ -850,6 +850,7 @@ enfant_id PK (sans FK), liens / documents / notes TINYINT (fermés par défaut ;
 #### `sco_sorties` et `sco_sorties_accompagnement` (`sco/0003`, SCO-08)
 `sco_sorties` : id, code CHAR(10) UNIQUE, inscription_id FK (CASCADE), titre VARCHAR(100), jour DATE, depart / retour TIME NULL, lieu VARCHAR(200) NULL (texte, lien vers une carte à l'affichage), lien VARCHAR(500) NULL (`https://` seulement), materiel VARCHAR(300) NULL, cout DECIMAL(8,2) NULL (indicatif, sans lien avec la Caisse), reponse_avant DATE NULL (≤ jour), commentaire VARCHAR(500) NULL, cree_par, supprime_le (corbeille), version, is_demo, cree_le, modifie_le. Journal `sco.sortie`.
 `sco_sorties_accompagnement` : PK (sortie_id FK CASCADE, utilisateur_id FK CASCADE), statut ('disponible' | 'confirme' | 'indisponible'), is_demo, modifie_le. Une ligne par parent qui a répondu ; montrée aux seuls parents rattachés à l'enfant. Le journal (`accompagnement`) ne garde pas la valeur.
+- **Souvenir (`sco/0004`, SCO-09)** : `sco_sorties` reçoit `recit` TEXT NULL (5 000 caractères au plus) et `mots_enfants` TEXT NULL (2 000 au plus), journalisés comme les autres champs. Les photos sont dans la table `photos` du noyau (`entite_type = 'sco.sortie'`, 30 au plus par sortie), servies par le module selon la visibilité de l'enfant, jamais par `/media/{uuid}`. La suppression définitive d'une sortie, d'une inscription (cascade sur ses sorties) ou de la démonstration détache d'abord ces photos, puis efface les fichiers devenus orphelins.
 
 #### Listes de valeurs (`listes`, composant `sco`)
 `sco.niveaux` (TPS … Terminale, Études supérieures, dans l'ordre), `sco.matieres` (avec couleur), `sco.fournitures`, créées par la migration et gérées dans `/admin/listes/{code}` ; la fusion de deux valeurs remplace les références (`ReferencesListesInterface`).

@@ -45,6 +45,20 @@ final class Saisie
         return $texte;
     }
 
+    /** Texte sur plusieurs lignes (récit…), lignes vides multiples réduites, ou null s'il est vide. */
+    public function texte(string $champ, int $max): ?string
+    {
+        $texte = trim(preg_replace("/\n{3,}/", "\n\n", preg_replace('/[ \t]+\n/', "\n", $this->brut($champ)) ?? '') ?? '');
+        if ('' === $texte) {
+            return null;
+        }
+        if (mb_strlen($texte) > $max) {
+            $this->erreurs[$champ] = 'sco.erreurs.trop_long';
+        }
+
+        return $texte;
+    }
+
     /** Date AAAA-MM-JJ, ou null si vide. */
     public function date(string $champ, bool $requis = false): ?string
     {

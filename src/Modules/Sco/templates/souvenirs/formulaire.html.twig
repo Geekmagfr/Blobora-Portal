@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ t('sco.souvenirs.completer') }} — {{ s.titre }} — {{ parent() }}{% endblock %}
+
+{% block contenu %}
+{% include '@sco/_styles.html.twig' %}
+<p><a href="/vie-scolaire/sorties/{{ s.code }}">← {{ s.titre }}</a></p>
+<h1>{{ t('sco.souvenirs.completer') }}</h1>
+<p class="note">{{ s.prenom }} · {{ s.jour|date('d/m/Y') }}</p>
+
+<section class="carte" aria-labelledby="titre-photos">
+    <h2 id="titre-photos">{{ t('sco.souvenirs.photos', {nombre: photos|length, max: max_photos}) }}</h2>
+    {% if photos is not empty %}
+        <ul class="sco-galerie">
+            {% for p in photos %}
+                <li>
+                    <img src="/vie-scolaire/sorties/{{ s.code }}/photos/{{ p.id }}/miniature" alt="{{ t('sco.souvenirs.alt', {numero: loop.index, titre: s.titre}) }}" width="160" height="120" loading="lazy">
+                    <form method="post" action="/vie-scolaire/sorties/{{ s.code }}/photos/{{ p.id }}/retirer"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><button type="submit" class="bouton bouton--petit bouton--secondaire"><span aria-hidden="true">🗑</span> {{ t('sco.souvenirs.retirer') }}<span class="visuellement-cache"> {{ t('sco.souvenirs.alt', {numero: loop.index, titre: s.titre}) }}</span></button></form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if photos|length < max_photos %}
+        <form method="post" action="/vie-scolaire/sorties/{{ s.code }}/photos" enctype="multipart/form-data">
+            <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+            <div class="champ">
+                <label for="champ-photos">{{ t('sco.souvenirs.ajouter_photos') }}</label>
+                <input id="champ-photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required aria-describedby="champ-photos-aide">
+                <p id="champ-photos-aide" class="champ__aide">{{ t('sco.souvenirs.aide_photos', {taille: taille_max}) }}</p>
+            </div>
+            <button type="submit" class="bouton"><span aria-hidden="true">⬆</span> {{ t('sco.souvenirs.envoyer') }}</button>
+        </form>
+    {% endif %}
+</section>
+
+<form method="post" action="/vie-scolaire/sorties/{{ s.code }}/souvenir" class="carte">
+    {% if erreurs is not empty %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general ?? 'sco.erreurs.formulaire') }}</p>{% endif %}
+    <input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+    <input type="hidden" name="version" value="{{ valeurs.version ?? '' }}">
+    {% include 'composants/champ.html.twig' with {nom: 'recit', libelle: 'sco.souvenirs.champs.recit', type: 'textarea', requis: false, valeur: valeurs.recit ?? '', erreur: erreurs.recit ?? null, aide: 'sco.souvenirs.aide_recit', lignes: 8, attributs: {maxlength: 5000}} only %}
+    {% include 'composants/champ.html.twig' with {nom: 'mots_enfants', libelle: 'sco.souvenirs.champs.mots_enfants', type: 'textarea', requis: false, valeur: valeurs.mots_enfants ?? '', erreur: erreurs.mots_enfants ?? null, aide: 'sco.souvenirs.aide_mots', lignes: 4, attributs: {maxlength: 2000}} only %}
+    <button type="submit" class="bouton"><span aria-hidden="true">✓</span> {{ t('core.actions.enregistrer') }}</button>
+</form>
+{% endblock %}

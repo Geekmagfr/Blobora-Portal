@@ -10,6 +10,7 @@ use Blobora\Core\Domain\Enfant\EnfantsInterface;
 use Blobora\Core\Domain\Securite\Role;
 use Blobora\Core\Infrastructure\Persistence\Connexion;
 use Blobora\Core\Infrastructure\Persistence\ListeDepot;
+use Blobora\Core\Service\PhotoService;
 use Blobora\Modules\Sco\Domain\CodePublic;
 use Blobora\Modules\Sco\Domain\SemaineAlternee;
 use Blobora\Modules\Sco\Infrastructure\AnneeDepot;
@@ -20,6 +21,7 @@ use Blobora\Modules\Sco\Infrastructure\JourneeDepot;
 use Blobora\Modules\Sco\Infrastructure\LienDepot;
 use Blobora\Modules\Sco\Infrastructure\SortieDepot;
 use Blobora\Modules\Sco\Service\GestionInscriptions;
+use Blobora\Modules\Sco\Service\GestionSorties;
 
 /**
  * Démonstration de Vie scolaire (SPECIFICATION §12) : avec les deux premiers enfants de
@@ -55,6 +57,7 @@ final class JeuDemoSco implements JeuDemoInterface
         private readonly ListeDepot $listes,
         private readonly LienDepot $liensScolaires,
         private readonly SortieDepot $sorties,
+        private readonly PhotoService $photos,
         private readonly Connexion $connexion,
     ) {
     }
@@ -116,6 +119,8 @@ final class JeuDemoSco implements JeuDemoInterface
         foreach (['sco_creneaux', 'sco_devoirs', 'sco_fournitures', 'sco_signalements', 'sco_sorties'] as $table) {
             $pdo->exec("UPDATE `{$table}` x JOIN sco_inscriptions i ON i.id = x.inscription_id SET x.is_demo = 1 WHERE i.is_demo = 1");
         }
+        // Photos des souvenirs de démonstration : GestionDemo les détache dans sa transaction et efface les fichiers après validation.
+        $this->photos->marquerDemo(GestionSorties::TYPE, $this->sorties->idsDeDemonstration());
     }
 
     public function liens(array $tiersDemo): array
