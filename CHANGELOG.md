@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### SCO-10 — Vie scolaire 1.6.0 : exercices de calcul mental
+
+- Nouvel onglet **Exercices**, rubrique Mathématiques, page **Calcul mental** : tables de multiplication de 1 à 10. Addition, soustraction et division annoncées « Bientôt ».
+- Une table (11 opérations, dans l'ordre ou au hasard) ou plusieurs tables mélangées (10, 20, 30 ou 50 opérations) ; réponse écrite ou choix parmi 4 ; chronomètre facultatif de 5 à 30 secondes, avec une barre qui passe du violet au jaune.
+- Correction affichée après une erreur ou un temps écoulé ; score final, animation de Blobby selon trois paliers, liste des opérations à revoir et « Revoir mes erreurs ».
+- Tout se passe dans le navigateur : aucun score enregistré, aucune donnée d'enfant, aucune migration ni dépendance. Animations jouées une fois, remplacées par une image fixe si l'appareil réduit les animations.
+
 ### SCO-07 — Vie scolaire 1.5.0 : photos de classe et identification
 
 - Nouvel onglet **Photos de classe** : une photo, un titre, une date et un ou plusieurs enfants de la famille inscrits la même année (frères et sœurs dans la même classe). Classe, niveau et établissement viennent des inscriptions.

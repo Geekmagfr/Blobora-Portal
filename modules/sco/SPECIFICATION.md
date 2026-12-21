@@ -1,6 +1,6 @@
 # Module Vie scolaire — « Blobora: Vie scolaire »
 
-**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17) ; hébergement du jour en 1.1.0 (SCO-03) ; liens scolaires en 1.2.0 (SCO-04), sorties en 1.3.0 (SCO-08), souvenirs en 1.4.0 (SCO-09) et photos de classe en 1.5.0 (SCO-07), précisions au §17
+**Version visée :** 1.0.0 · **Identifiant :** `sco` · **Préfixe des tâches :** `SCO` · **Statut :** spécification validée par Eric le 20/12/2026 (SCO-01) ; version 1.0.0 codée (SCO-02, écarts au §17) ; hébergement du jour en 1.1.0 (SCO-03) ; liens scolaires en 1.2.0 (SCO-04), sorties en 1.3.0 (SCO-08), souvenirs en 1.4.0 (SCO-09) photos de classe en 1.5.0 (SCO-07) et exercices en 1.6.0 (SCO-10), précisions au §17
 
 Module de **suivi de la scolarité des enfants de la famille**, de la Petite Section à la Terminale : années, niveaux et classes ; emploi du temps, devoirs et fournitures ; professeurs absents et cours déplacés ; rappels la veille ; puis liens scolaires, bulletins, photos de classe et sorties. Il est livré par étapes ; la version 1.0.0 couvre le **socle scolaire et le planning de la semaine**.
 
@@ -188,6 +188,15 @@ Journal du noyau pour : années, inscriptions, créneaux, devoirs (dont « Fait 
 - Après la date, la sortie devient une **fiche souvenir** : photos et vidéos courtes du service de médias, récit, mots d'enfants.
 - **Carnet de l'année** : vue chronologique des sorties d'une année, consultable en famille, exportable en PDF quand CORE-47 (génération de PDF) le permettra.
 
+## 10 bis. Exercices (SCO-10)
+
+- Onglet **Exercices**, rubrique **Mathématiques**, page **Calcul mental**. Quatre opérations prévues ; seule la **multiplication** est livrée, les autres portent « Bientôt ».
+- **Réglages** : une ou plusieurs tables de 1 à 10, chacune de 0 à 10 ; une table dans l'ordre ou au hasard (11 opérations) ; plusieurs tables au hasard, 10, 20, 30 ou 50 opérations ; réponse écrite ou QCM ; chronomètre désactivé par défaut, 5, 10, 15, 20 ou 30 secondes par opération (10 proposées).
+- **Jeu** : une opération à la fois ; on passe à la suivante après la réponse ou quand le temps est écoulé. Un temps écoulé compte comme une erreur. La bonne réponse reste affichée 2 secondes après une erreur. Le chronomètre s'arrête quand la page est cachée.
+- **QCM** : 4 réponses différentes, une seule bonne ; les autres sont des erreurs plausibles.
+- **Fin** : score, animation de Blobby (`blobby_reussite` dès 80 %, `blobby_ecrit` dès 50 %, sinon `blobby_try_again`), opérations à revoir, « Revoir mes erreurs », « Rejouer ».
+- **Aucun enregistrement** : le jeu se déroule dans le navigateur, sans écriture ni donnée d'enfant ; il est ouvert à tout compte qui a `sco.consulter`, même sans module Famille. Un historique par enfant demanderait une décision sur qui voit quoi.
+
 ## 11. Droits
 
 | Permission | Accordée à | Usage | Tâche |
@@ -240,6 +249,7 @@ Journal du noyau pour : années, inscriptions, créneaux, devoirs (dont « Fait 
 | **SCO-07** | Photos de classe et identification (§8) | SCO-02 |
 | **SCO-08** | Sorties scolaires et accompagnement (§9) | SCO-02 |
 | **SCO-09** | Souvenirs de sorties et carnet de l'année (§10) | SCO-08 |
+| **SCO-10** | Exercices de calcul mental, multiplications (§10 bis) | SCO-02 |
 
 Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâche du noyau, ADR 0061), **CORE-65** (documents PDF) et **CORE-67** (coffre documentaire chiffré), tâches du noyau à placer. SCO-04, SCO-07 et SCO-08 n'en dépendent pas et peuvent passer avant si Eric le décide.
 
@@ -314,3 +324,7 @@ Hors du module : **CORE-68** (contrat d'hébergement de l'enfant, nouvelle tâch
 - **Image** : type déclaré dans `photosRestreintes()` (noyau 1.48), comme les photos de souvenirs ; `/media/{uuid}` la refuse à tous.
 - **Filtre « personne identifiée »** : texte cherché dans les noms tels qu'ils s'affichent ; le niveau et la classe ne sont pas des filtres séparés (ils figurent sur chaque photo).
 - Le journal note l'ajout, la modification et le retrait des repères avec leur type, jamais le nom d'un camarade.
+
+### Précisions de la version 1.6.0 (SCO-10), décisions d'Eric du 21/12/2026
+
+- QCM à **4 réponses dont une bonne** ; scores **non enregistrés** dans cette version ; chronomètre désactivé par défaut ; un seul onglet « Exercices », la rubrique Mathématiques étant sur sa page.
