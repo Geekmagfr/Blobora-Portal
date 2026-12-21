@@ -857,6 +857,9 @@ final class VieScolaireTest extends StockInstalle
         preg_match_all('/^        (\w+): \{ secondes: /m', $moteur, $m);
         preg_match_all('/name="niveau" value="(\w+)"/', $jeu->corps(), $n);
         self::assertSame($m[1], $n[1], 'mêmes classes dans le moteur et dans la page');
+        self::assertSame(1, preg_match('/name="niveau" value="(\w+)" checked/', $jeu->corps(), $classe));
+        self::assertSame(1, preg_match('/name="secondes" value="(\d+)" checked/', $jeu->corps(), $secondes));
+        self::assertStringContainsString($classe[1].': { secondes: '.$secondes[1].',', $moteur, 'à l\'ouverture, le temps proposé est celui de la classe cochée');
         foreach (['reussite', 'ecrit', 'try_again'] as $palier) {
             foreach (['', '_fixe'] as $variante) {
                 $image = '/assets/img/sco/blobby_'.$palier.$variante.'.webp';
