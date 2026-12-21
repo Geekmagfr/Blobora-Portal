@@ -15,7 +15,7 @@
 <h3>{{ t('coparentalite.echanges.historique') }}</h3>
 {% if propositions is empty %}<p>{{ t('coparentalite.echanges.aucune') }}</p>{% else %}<ol class="liste-simple">
 {% for p in propositions %}<li>
-<strong>{{ t('coparentalite.echanges.statuts.' ~ p.statut) }}</strong> — {{ p.date_debut|date('d/m/Y') }} au {{ p.date_fin|date('d/m/Y') }} — {{ t('coparentalite.echanges.chez') }} {{ p.parent_garde == 'a' ? planning.parent_a_libelle : planning.parent_b_libelle }}.
+<strong>{{ t('coparentalite.echanges.statuts.' ~ p.statut) }}</strong> — {{ t('coparentalite.echanges.plage', {debut: p.date_debut|date('d/m/Y'), fin: p.date_fin|date('d/m/Y'), parent: p.parent_garde == 'a' ? planning.parent_a_libelle : planning.parent_b_libelle}) }}
 <p class="note">{{ t('coparentalite.echanges.proposee_par', {parent: p.auteur_nom}) }}{% if p.commentaire %} — {{ p.commentaire }}{% endif %}</p>
 {% if modifiable and p.destinataire_id == compte_courant_id and p.statut == 'en_attente' %}
 <div class="actions">
