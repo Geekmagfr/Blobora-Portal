@@ -60,6 +60,7 @@ final class Module extends ModuleAbstrait
         $fiche = '/coparentalite/enfants/{id:\\d+}';
         $routes->get($fiche, [PlanningController::class, 'enfant'], ['nom' => 'coparentalite.enfant', 'permission' => Permissions::CONSULTER]);
         $routes->post($fiche, [PlanningController::class, 'enregistrer'], ['nom' => 'coparentalite.enregistrer', 'permission' => Permissions::CREER]);
+        $routes->get($fiche.'/export.ics', [PlanningController::class, 'exporterIcs'], ['nom' => 'coparentalite.exporter_ics', 'permission' => Permissions::CONSULTER]);
         $routes->post($fiche.'/propositions', [\Blobora\Modules\Coparentalite\Http\EchangeController::class, 'proposer'], ['nom' => 'coparentalite.proposer', 'permission' => Permissions::CREER]);
         $routes->post($fiche.'/propositions/{propositionId:\\d+}', [\Blobora\Modules\Coparentalite\Http\EchangeController::class, 'repondre'], ['nom' => 'coparentalite.repondre', 'permission' => Permissions::CREER]);
     }

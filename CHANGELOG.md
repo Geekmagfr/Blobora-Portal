@@ -23,6 +23,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Chaque décision est conservée dans un historique append-only; une proposition liée à une version de planning dépassée devient obsolète.
 - Le compte enfant reste exclu des négociations; le partage de son planning est une option fermée par défaut.
 
+### COP-04 — Export ICS du calendrier de garde
+
+- Téléchargement par année civile des plages de résidence, des passations horodatées, des jours fériés français et des exceptions acceptées. Les identifiants sont stables pour un même instantané et le fichier ne contient ni note privée ni prénom d'enfant par défaut.
+- Ajout du prénom seulement via un lien explicite. L'accès applique les droits du planning partagé, y compris pour le compte enfant lorsque le partage est activé.
+- Les sorties PDF et Portable Markdown attendent le service documentaire CORE-47; aucune route ne les annonce avant la livraison du noyau.
+
 ### SCO-11 — Vie scolaire 1.7.0 : quatre opérations et niveaux du CP à la 6e
 
 - Calcul mental : **addition, soustraction et division** s'ajoutent à la multiplication ; une ou plusieurs opérations par exercice, à parts égales.

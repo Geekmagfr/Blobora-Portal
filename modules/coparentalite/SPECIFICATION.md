@@ -74,6 +74,8 @@ PMD (`.pmd`) est un format UTF-8 à source Markdown, styles, polices, images et 
 
 Proposition d'architecture : modèle de document neutre du noyau + adaptateurs de format versionnés; `CORE-47` livre PDF et l'interface, puis le support PMD y est ajouté après qualification. Le module déclare ses données; il ne dépend pas directement de `pmd-rs`.
 
+À la livraison de COP-04, le téléchargement ICS est disponible. L'interface documentaire CORE-47 n'existe pas encore; les boutons PDF et PMD ne sont donc pas exposés tant que cette dépendance n'est pas livrée.
+
 ## 9. Découpage proposé
 
 | Tâche | Contenu | Dépendances |
@@ -81,7 +83,7 @@ Proposition d'architecture : modèle de document neutre du noyau + adaptateurs d
 | COP-01 | Spécification, module manifeste/documentation, ADR sur PDF/PMD du noyau | Demande d'Eric |
 | COP-02 | Assistant, moteur déterministe, référentiels France, calendrier, compteurs jours/nuits, service `HebergementEnfantsInterface` | COP-01 validée |
 | COP-03 | Propositions, contre-propositions, consentement bilatéral et historique | COP-02 |
-| COP-04 | ICS ; document modèle et raccordement PDF/PMD | COP-02, COP-03, CORE-47 |
+| COP-04 | ICS par le module ; document modèle neutre et raccordement PDF/PMD après livraison du noyau | COP-02, COP-03, CORE-47 pour PDF/PMD |
 
 ## 10. Critères d'acceptation globaux
 
