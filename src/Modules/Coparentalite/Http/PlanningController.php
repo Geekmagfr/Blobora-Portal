@@ -22,8 +22,8 @@ use Blobora\Modules\Coparentalite\Domain\RythmesStandards;
 use Blobora\Modules\Coparentalite\Infrastructure\PlanningDepot;
 use Blobora\Modules\Coparentalite\Infrastructure\PropositionDepot;
 use Blobora\Modules\Coparentalite\Permissions;
-use Blobora\Modules\Coparentalite\Service\GestionPlanning;
 use Blobora\Modules\Coparentalite\Service\ExportateurIcs;
+use Blobora\Modules\Coparentalite\Service\GestionPlanning;
 
 final class PlanningController extends ControleurAbstrait
 {
