@@ -2,6 +2,12 @@
 
 {% block titre %}{{ t('maison_patrimoine.cahier.titre') }} : {{ c.titre }} — {{ parent() }}{% endblock %}
 
+{% block scripts %}{% if calcul %}
+<script type="importmap" nonce="{{ csp_nonce }}">{{ {imports: {three: ressource('/assets/vendor/three/three.module.min.js'), 'three/addons/OrbitControls.js': ressource('/assets/vendor/three/OrbitControls.js')}}|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }}</script>
+<script src="{{ ressource('/assets/js/maison-patrimoine/maquette-cadrage.js') }}" defer></script>
+<script type="module" src="{{ ressource('/assets/js/maison-patrimoine/maquette.js') }}"></script>
+{% endif %}{% endblock %}
+
 {% block contenu %}
 {% include '@maison_patrimoine/_styles.html.twig' %}
 {% set fiche = '/maison-patrimoine/chantiers/' ~ c.code %}
@@ -25,6 +31,7 @@
     <nav class="onglets" aria-label="{{ t('maison_patrimoine.cahier.sommaire') }}">
         <a href="#rubriques">{{ t('maison_patrimoine.cahier.rubriques.titre') }}</a>
         <a href="#planches">{{ t('maison_patrimoine.cahier.planches.titre') }}</a>
+        {% if calcul %}<a href="#maquette">{{ t('maison_patrimoine.cahier.maquette.titre') }}</a>{% endif %}
     </nav>
 
     <section id="rubriques" aria-labelledby="titre-rubriques">
@@ -69,5 +76,19 @@
             </ol>
         {% endif %}
     </section>
+    {% if calcul %}
+        {% set m = 'maison_patrimoine.cahier.maquette.' %}
+        <section id="maquette" aria-labelledby="titre-maquette" class="mp-maquette" data-maquette data-donnees="{{ url }}/maquette?v={{ cahier.version }}"
+            data-textes="{{ {chargement: t(m ~ 'chargement'), erreur: t(m ~ 'erreur'), canevas: t(m ~ 'canevas'), calques: t(m ~ 'calques'), vues: t(m ~ 'vues'), resume: t(m ~ 'resume'),
+                vue: {ensemble: t(m ~ 'vue.ensemble'), avant: t(m ~ 'vue.avant'), cote: t(m ~ 'vue.cote'), arriere: t(m ~ 'vue.arriere'), dessus: t(m ~ 'vue.dessus')}}|json_encode }}">
+            <div class="titre-actions"><h2 id="titre-maquette">{{ t(m ~ 'titre') }}</h2>
+                <a class="bouton bouton--secondaire" href="{{ url }}/maquette/sketchup" download><span aria-hidden="true">⤓</span> {{ t(m ~ 'sketchup') }}</a></div>
+            <p>{{ t(m ~ 'intro') }}</p>
+            <p class="note">{{ t(m ~ 'sketchup_aide') }}</p>
+            <p><button type="button" class="bouton" data-maquette-afficher hidden><span aria-hidden="true">⬚</span> {{ t(m ~ 'afficher') }}</button> <span class="note">{{ t(m ~ 'poids') }}</span></p>
+            <p data-maquette-etat role="status" aria-live="polite"></p>
+            <div class="mp-maquette__scene" data-maquette-scene hidden></div>
+        </section>
+    {% endif %}
 {% endif %}
 {% endblock %}

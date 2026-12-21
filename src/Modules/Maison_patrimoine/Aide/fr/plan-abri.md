@@ -5,7 +5,7 @@ ordre: 33
 role_min: contributeur
 routes: [maison_patrimoine.cahier.plan]
 mots_cles: [plan, abri, vélo cargo, vélomobile, triporteur, toit végétalisé, plots, planche, débit, bois]
-voir_aussi: [maison_patrimoine.cahier-des-charges, maison_patrimoine.chantiers]
+voir_aussi: [maison_patrimoine.cahier-des-charges, maison_patrimoine.maquette-3d, maison_patrimoine.chantiers]
 ---
 Le portail calcule le plan d'un abri en bois sur plots, avec une large porte, une rampe et un toit végétalisé à une pente.
 
@@ -22,6 +22,8 @@ Le portail calcule le plan d'un abri en bois sur plots, avec une large porte, un
 4. Choisissez **Calculer le plan**.
 
 Les planches montrent le plan au sol, les plots et le plancher, les façades, la coupe, les murs à plat, la toiture et la liste de débit. Touchez une planche pour l'agrandir.
+
+La **maquette 3D** de l'abri suit les mêmes réglages : voyez « Voir l'abri en 3D et l'ouvrir dans SketchUp ».
 
 ## Si le plan est refusé
 
