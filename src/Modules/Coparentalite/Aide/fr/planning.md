@@ -2,7 +2,7 @@
 titre: Configurer un planning de garde
 resume: Rythmes, passages, calendrier français et compteurs annuels.
 ordre: 32
-routes: [coparentalite.accueil, coparentalite.enfant, coparentalite.enregistrer]
+routes: [coparentalite.accueil, coparentalite.enfant, coparentalite.enregistrer, coparentalite.exporter_ics]
 mots_cles: [planning, garde, alternance, vacances]
 ---
 

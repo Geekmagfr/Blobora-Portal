@@ -23,6 +23,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Chaque décision est conservée dans un historique append-only; une proposition liée à une version de planning dépassée devient obsolète.
 - Le compte enfant reste exclu des négociations; le partage de son planning est une option fermée par défaut.
 
+### COP-04 — Export ICS du calendrier de garde
+
+- Téléchargement par année civile des plages de résidence, des passations horodatées, des jours fériés français et des exceptions acceptées. Les identifiants sont stables pour un même instantané et le fichier ne contient ni note privée ni prénom d'enfant par défaut.
+- Ajout du prénom seulement via un lien explicite. L'accès applique les droits du planning partagé, y compris pour le compte enfant lorsque le partage est activé.
+- Les sorties PDF et Portable Markdown attendent le service documentaire CORE-47; aucune route ne les annonce avant la livraison du noyau.
+
 ### MAI-14 — Maison & Patrimoine 1.8.0 : maquette 3D du plan d'abri
 
 - Le cahier des charges d'un chantier qui porte un plan d'abri à vélos montre une **maquette 3D** tirée des mêmes cotes que les planches (`Domain/Plan/MaquetteAbri`) : plots, plancher, ossature avec ses montants à tête biaise, OSB, bardage, porte, charpente, toiture végétalisée, rampe et encombrement des engins, en 11 calques.

@@ -22,6 +22,7 @@ use Blobora\Modules\Coparentalite\Domain\RythmesStandards;
 use Blobora\Modules\Coparentalite\Infrastructure\PlanningDepot;
 use Blobora\Modules\Coparentalite\Infrastructure\PropositionDepot;
 use Blobora\Modules\Coparentalite\Permissions;
+use Blobora\Modules\Coparentalite\Service\ExportateurIcs;
 use Blobora\Modules\Coparentalite\Service\GestionPlanning;
 
 final class PlanningController extends ControleurAbstrait
@@ -38,6 +39,7 @@ final class PlanningController extends ControleurAbstrait
         private readonly UtilisateurDepot $utilisateurs,
         private readonly PartageVacances $partageVacances,
         private readonly PropositionDepot $propositions,
+        private readonly ExportateurIcs $exportateurIcs,
     ) {
     }
 
@@ -131,6 +133,33 @@ final class PlanningController extends ControleurAbstrait
         }
 
         return $this->rediriger($requete, '/coparentalite/enfants/'.$enfant->id, 'coparentalite.messages.enregistre');
+    }
+
+    public function exporterIcs(Request $requete, string $id): Response
+    {
+        $compte = $this->utilisateur($requete);
+        $enfant = $this->visible($compte, (int) $id);
+        $planning = $this->plannings->pourEnfant($enfant->id);
+        if (!$this->peutConsulter($compte, $enfant, $planning)) {
+            throw HttpException::introuvable();
+        }
+        if (null === $planning || empty($planning['actif'])) {
+            throw HttpException::introuvable();
+        }
+        $annee = self::annee($requete->query('annee'));
+        $nom = '1' === $requete->query('inclure_nom_enfant') ? $enfant->prenom : null;
+        $motif = MotifGarde::depuisTableau($planning['motif']);
+        $du = new \DateTimeImmutable(sprintf('%04d-01-01', $annee), new \DateTimeZone($motif->zone));
+        $au = new \DateTimeImmutable(sprintf('%04d-12-31', $annee), new \DateTimeZone($motif->zone));
+        $exceptions = $this->propositions->exceptions($enfant->id, $du, $au);
+        $contenu = $this->exportateurIcs->exporter($enfant->id, $planning, $annee, $exceptions, null !== $nom, $nom);
+
+        return new Response($contenu, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8; method=PUBLISH',
+            'Content-Disposition' => 'attachment; filename="planning-garde-'.$annee.'.ics"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function visible(Utilisateur $compte, int $id): \Blobora\Core\Domain\Enfant\Enfant
