@@ -20,7 +20,7 @@ Le planning est un outil d'organisation. Il ne choisit pas un arrangement juridi
 | Territoires | Première version : métropole et Corse. Les territoires ultramarins sont reportés à une version ultérieure; le modèle de données garde le champ territoire extensible. |
 | Fériés | Afficher les jours fériés légaux français et marquer le samedi/dimanche. Ils suivent le rythme habituel; des exceptions explicites peuvent être configurées. Le référentiel versionné prend en charge les fériés locaux applicables en métropole et en Corse. |
 | Vacances | Chaque enfant choisit le calendrier de sa zone (A, B, C ou Corse) et sa règle de partage : moitié, périodes alternées ou dates personnalisées. Les vacances ne modifient le rythme de base que si une règle de partage est configurée. |
-| Export | ICS au niveau module. PDF et PMD par le service documentaire générique du noyau (CORE-47), si disponible; sinon afficher clairement que ces formats attendent CORE-47. |
+| Export | ICS au niveau module. Le service documentaire générique du noyau (CORE-47) fournit un PDF annuel avec synthèse, calendrier journalier, fériés, vacances et provenance. PMD attend une qualification ultérieure dans CORE-47. |
 
 ## 3. Assistant de configuration
 
@@ -68,13 +68,13 @@ Le module génère un fichier `.ics` pour une période choisie, compatible RFC 5
 
 ### PDF et Portable Markdown
 
-Le module fournit au noyau un modèle documentaire typé : titre, enfant choisi, année, résumé, tableau jours/nuits/fériés, calendrier lisible, provenance/version du calendrier scolaire et date de génération. Le noyau prend en charge les moteurs et sorties génériques PDF/PMD afin que Vie scolaire, Dons, Stock et d'autres modules puissent les réutiliser. La tâche noyau existante CORE-47 (service PDF) est l'emplacement proposé pour l'interface et les moteurs documentaires, plutôt que de coder un générateur propre au module.
+Le module fournit au noyau un modèle documentaire typé : titre, année, résumé, tableau jours/nuits/fériés, calendrier journalier, provenance/version du calendrier scolaire. Le noyau prend en charge le moteur PDF afin que Vie scolaire, Dons, Stock et d'autres modules puissent le réutiliser; la réponse PDF est construite à la demande et le noyau n'en conserve pas de copie. Le prénom de l'enfant est absent par défaut. Les contrôles d'accès au PDF sont ceux de la fiche du planning.
 
 PMD (`.pmd`) est un format UTF-8 à source Markdown, styles, polices, images et disposition paginée. La documentation actuelle le décrit comme un brouillon 0.1, et annonce une implémentation Rust sous MIT. Le noyau doit évaluer le comportement, la licence et le mode d'intégration avant de le déclarer un format stable; le module ne doit pas intégrer ou appeler un binaire non approuvé. Le `.pmd` conserve un document éditable et permet d'exporter un PDF balisé; l'export PDF du module reste disponible indépendamment du choix PMD.
 
-Proposition d'architecture : modèle de document neutre du noyau + adaptateurs de format versionnés; `CORE-47` livre PDF et l'interface, puis le support PMD y est ajouté après qualification. Le module déclare ses données; il ne dépend pas directement de `pmd-rs`.
+Décision : modèle de document neutre du noyau et adaptateur PDF; le support PMD sera ajouté à CORE-47 après qualification. Le module déclare ses données; il ne dépend pas directement de `pmd-rs`.
 
-À la livraison de COP-04, le téléchargement ICS est disponible. L'interface documentaire CORE-47 n'existe pas encore; les boutons PDF et PMD ne sont donc pas exposés tant que cette dépendance n'est pas livrée.
+À la livraison de COP-04 avec CORE-47, les téléchargements ICS et PDF sont disponibles. Aucun bouton PMD n'est exposé avant sa qualification.
 
 ## 9. Découpage proposé
 
@@ -83,7 +83,7 @@ Proposition d'architecture : modèle de document neutre du noyau + adaptateurs d
 | COP-01 | Spécification, module manifeste/documentation, ADR sur PDF/PMD du noyau | Demande d'Eric |
 | COP-02 | Assistant, moteur déterministe, référentiels France, calendrier, compteurs jours/nuits, service `HebergementEnfantsInterface` | COP-01 validée |
 | COP-03 | Propositions, contre-propositions, consentement bilatéral et historique | COP-02 |
-| COP-04 | ICS par le module ; document modèle neutre et raccordement PDF/PMD après livraison du noyau | COP-02, COP-03, CORE-47 pour PDF/PMD |
+| COP-04 | ICS par le module; raccordement au modèle documentaire du noyau pour l’export PDF annuel | COP-02, COP-03, CORE-47 |
 
 ## 10. Critères d'acceptation globaux
 
@@ -92,5 +92,5 @@ Proposition d'architecture : modèle de document neutre du noyau + adaptateurs d
 - Les parents ne voient et ne modifient que les plannings d'enfants auxquels ils sont rattachés; les contre-propositions ne modifient rien avant acceptation.
 - Le service d'hébergement du noyau ne renvoie que des `HebergementJour` aux comptes qui voient l'enfant, triés et uniques.
 - L'ICS est valide, échappe le texte hostile, utilise des identifiants stables, fuseaux corrects et saute les notes privées.
-- Les exports PDF/PMD passent par le CORE; le PMD est identifié avec sa version de format et ses limites de brouillon.
+- Le PDF passe par CORE avec synthèse, calendrier annuel lisible, sources des vacances et prénom absent par défaut; PMD reste différé et n’est pas annoncé disponible.
 - Les écrans, changements et exports ont des pages d'aide et des journaux pertinents; pas de test juridique revendiqué.
