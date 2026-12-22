@@ -1,0 +1,27 @@
+-- COP-02 — Un planning actif versionné par enfant; les identifiants d'enfant restent sans FK inter-module.
+CREATE TABLE `coparentalite_plannings` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `enfant_id` BIGINT UNSIGNED NOT NULL,
+    `parent_a_compte_id` BIGINT UNSIGNED NULL,
+    `parent_a_libelle` VARCHAR(60) NOT NULL,
+    `parent_b_compte_id` BIGINT UNSIGNED NULL,
+    `parent_b_libelle` VARCHAR(60) NOT NULL,
+    `date_debut` DATE NOT NULL,
+    `zone_scolaire` VARCHAR(8) NOT NULL,
+    `departement` VARCHAR(3) NULL,
+    `lieu_passage` VARCHAR(150) NULL,
+    `motif_json` JSON NOT NULL,
+    `vacances_json` JSON NOT NULL,
+    `version` INT UNSIGNED NOT NULL DEFAULT 1,
+    `actif` TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,
+    `cree_par` BIGINT UNSIGNED NULL,
+    `cree_le` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `modifie_le` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_coparentalite_enfant` (`enfant_id`),
+    KEY `ix_coparentalite_actifs` (`actif`, `date_debut`),
+    CONSTRAINT `fk_coparentalite_parent_a` FOREIGN KEY (`parent_a_compte_id`) REFERENCES `utilisateurs` (`id`),
+    CONSTRAINT `fk_coparentalite_parent_b` FOREIGN KEY (`parent_b_compte_id`) REFERENCES `utilisateurs` (`id`),
+    CONSTRAINT `fk_coparentalite_createur` FOREIGN KEY (`cree_par`) REFERENCES `utilisateurs` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

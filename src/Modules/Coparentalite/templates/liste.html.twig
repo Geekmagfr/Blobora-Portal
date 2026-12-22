@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block titre %}{{ t('coparentalite.navigation.titre') }} — {{ parent() }}{% endblock %}
+{% block contenu %}
+<h1>{{ t('coparentalite.navigation.titre') }}</h1>
+<p>{{ t('coparentalite.accueil.intro') }}</p>
+{% if not referentiel_disponible %}<p class="alerte alerte--alerte">{{ t('coparentalite.accueil.referentiel_absent') }}</p>{% endif %}
+{% if enfants is empty %}<p class="note">{{ t('coparentalite.accueil.vide') }}</p>{% else %}
+<ul class="liste-simple">
+{% for ligne in enfants %}<li><strong>{{ ligne.enfant.prenom }}</strong>
+    {% if ligne.planning %}<span class="pastille pastille--succes">{{ t('coparentalite.accueil.configure') }}</span>
+        {% if ligne.peut_modifier %}<a href="/coparentalite/enfants/{{ ligne.enfant.id }}">{{ t('coparentalite.accueil.voir_modifier') }}</a>{% else %}<a href="/coparentalite/enfants/{{ ligne.enfant.id }}">{{ t('coparentalite.accueil.voir') }}</a>{% endif %}
+    {% else %}<span class="pastille pastille--neutre">{{ t('coparentalite.accueil.non_configure') }}</span>
+        {% if ligne.peut_modifier %}<a href="/coparentalite/enfants/{{ ligne.enfant.id }}">{{ t('coparentalite.accueil.configurer') }}</a>{% endif %}
+    {% endif %}</li>{% endfor %}
+</ul>{% endif %}
+{% endblock %}

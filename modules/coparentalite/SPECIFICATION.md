@@ -36,7 +36,7 @@ Le référentiel distingue fériés nationaux récurrents, fériés mobiles (cal
 
 Les calendriers de vacances portent un territoire/zone, une année scolaire, des périodes datées (début et fin inclusifs), une origine et une version. Les semaines de Noël, hiver, printemps, été, Toussaint et autres périodes officielles sont chargées depuis les calendriers officiels et peuvent être révisées par une mise à jour du module. La zone (A, B, C ou Corse) est réglable par enfant; l'outre-mer est hors V1.
 
-La règle de partage des vacances définit les périodes exactes, leur ordre en années paires/impaires et le parent qui commence. Elle ne modifie pas les jours de passage en dehors de la période concernée. Les fériés à l'intérieur des vacances restent signalés dans le détail, mais sont comptés une seule fois.
+La règle de partage des vacances définit le mode (rythme habituel, moitié, périodes alternées ou dates personnalisées) et le parent qui commence. En mode moitié, le premier parent reçoit le premier `ceil(nombre de jours / 2)` jours de la période officielle, puis le second reçoit le reste. En mode alterné, chaque période officielle consécutive revient à un parent différent, à partir du parent choisi. Les plages personnalisées sont inclusives et utilisent le format date ISO; elles remplacent le rythme sur les dates indiquées. La règle ne modifie pas les jours en dehors des périodes concernées. Les fériés à l'intérieur des vacances restent signalés dans le détail, mais sont comptés une seule fois.
 
 ## 5. Compteurs et conventions de calcul
 

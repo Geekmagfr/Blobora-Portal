@@ -909,3 +909,9 @@ Les tables du module Sécurité sont préfixées `securite_` et sont créées pa
 - `securite_credits_publics` : projection publique indépendante, non publiée par défaut.
 
 Le modèle détaillé et les responsabilités des dépôts PDO sont documentés dans `modules/securite/PERSISTENCE.md`.
+
+## Module Coparentalité (préfixe `coparentalite_`, COP-02)
+
+`coparentalite_plannings` (`src/Modules/Coparentalite/migrations/0001_plannings.sql`) contient au plus un planning actif par `enfant_id` (référence au référentiel d’enfants sans clé étrangère inter-module). Les comptes parents et le créateur référencent `utilisateurs`. Le motif de garde et le partage des vacances sont conservés en JSON; `partage_compte_enfant` garde la consultation par le compte enfant fermée par défaut. La table porte le département, la zone scolaire, le lieu de passage, un numéro de version optimiste et `is_demo`.
+
+COP-03 (`0002_propositions.sql`) ajoute `coparentalite_propositions` (demandes et contre-propositions, planning source versionné, statut courant), `coparentalite_decisions` (historique append-only des actions, sans notes privées) et `coparentalite_exceptions` (une attribution par date acceptée). La modification de statut, l’insertion d’exceptions et le journal Portal partagent une transaction. Une acceptation devenue incompatible avec la version active est marquée obsolète et n’applique aucune exception.

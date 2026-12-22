@@ -36,11 +36,35 @@ Branche `cop-01-specification-coparentalite` · explicitement demandé par Eric 
 - Mises à jour de `noyau/ROADMAP.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` et `CURRENT_SPRINT.md`
 
 **Fini quand**
-- [ ] L'assistant, les motifs courants et personnalisés, le calendrier français et les compteurs jours/nuits sont spécifiés (DOC).
-- [ ] La visibilité par enfant, la décision bilatérale, les contre-propositions et la piste d'audit sont spécifiées (DOC).
-- [ ] ICS appartient au module; PDF/PMD passent par le modèle documentaire du CORE, avec évaluation explicite du brouillon PMD 0.1 (DOC).
-- [ ] L'ADR et le découpage COP-02 à COP-04 donnent les responsabilités, dépendances et limites (DOC).
-- [ ] Les décisions d'attribution des jours et de territorialité des calendriers sont validées par Eric (DOC).
+- [x] L'assistant, les motifs courants et personnalisés, le calendrier français et les compteurs jours/nuits sont spécifiés (DOC).
+- [x] La visibilité par enfant, la décision bilatérale, les contre-propositions et la piste d'audit sont spécifiées (DOC).
+- [x] ICS appartient au module; PDF/PMD passent par le modèle documentaire du CORE, avec évaluation explicite du brouillon PMD 0.1 (DOC).
+- [x] L'ADR et le découpage COP-02 à COP-04 donnent les responsabilités, dépendances et limites (DOC).
+- [x] Les décisions d'attribution des jours et de territorialité des calendriers sont validées par Eric (DOC).
+
+## COP-02 — Assistant et moteur de calendrier Coparentalité · ◐
+Branche `cop-02-moteur-calendrier` · autorisé par Eric le 21/12/2026 après confirmation des choix fonctionnels.
+
+**Fichiers en cours**
+- `src/Modules/Coparentalite/` : assistant, moteur, référentiels, dépôt, service d'hébergement, migration et aide.
+- `modules/coparentalite/ROADMAP.md`, `DATABASE.md`, `CURRENT_SPRINT.md`
+
+**Fini quand**
+- [ ] Le planning est rattaché à un enfant visible; seuls les parents rattachés peuvent le modifier.
+- [ ] Les rythmes standards et personnalisés produisent des journées fractionnées selon les heures et un décompte distinct des nuits.
+- [ ] Le calendrier français affiche les fériés nationaux/locaux et les périodes scolaires officielles publiées de la zone sélectionnée.
+- [ ] Le contrat `HebergementEnfantsInterface` fournit les nuits connues sans dépendance du noyau à ce module.
+- [ ] Le jalon, le rendu et les limites fonctionnelles sont documentés; contrôles statiques réussis.
+
+## COP-03 — Propositions d'échange Coparentalité · ◐
+Branche `cop-03-echanges` · autorisé par Eric le 21/12/2026.
+
+**Fini quand**
+- [ ] Une proposition privée au parent destinataire permet acceptation, refus ou contre-proposition.
+- [ ] Le calendrier et l'hébergement ne sont modifiés qu'après acceptation; une version de planning dépassée rend la proposition obsolète.
+- [ ] Chaque décision est append-only et journalisée sans notes privées.
+- [ ] Le compte enfant reste en lecture seule et n'accède pas aux échanges; son partage du planning est fermé par défaut.
+- [ ] Les tests couvrent les états, l'accès et l'absence d'effet avant accord.
 
 ## CLD-13 — Sous-navigation et maquette Auto Cloud alignée · ◐
 Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.

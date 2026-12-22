@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+{% block titre %}{{ t('coparentalite.enfant.titre', {enfant: enfant.prenom}) }} — {{ parent() }}{% endblock %}
+{% block contenu %}
+<p><a href="/coparentalite">← {{ t('coparentalite.navigation.plannings') }}</a></p>
+<h1>{{ t('coparentalite.enfant.titre', {enfant: enfant.prenom}) }}</h1>
+{% if erreurs.general is defined %}<p class="alerte alerte--erreur" role="alert">{{ t(erreurs.general) }}</p>{% endif %}
+{% if erreurs is not empty %}<ul class="alerte alerte--erreur" role="alert">{% for champ, cle in erreurs %}{% if champ != 'general' %}<li>{{ t(cle) }}</li>{% endif %}{% endfor %}</ul>{% endif %}
+{% if modifiable %}
+<section class="carte" aria-labelledby="assistant-titre">
+<h2 id="assistant-titre">{{ t('coparentalite.assistant.titre') }}</h2>
+<p>{{ t('coparentalite.assistant.intro') }}</p>
+<form method="post" action="/coparentalite/enfants/{{ enfant.id }}">
+<input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="version" value="{{ formulaire.version }}">
+<fieldset><legend>{{ t('coparentalite.assistant.parents') }}</legend>
+<label for="parent-a">{{ t('coparentalite.assistant.parent_a') }}</label>
+<select id="parent-a" name="parent_a_compte_id" required>{% for p in parents %}<option value="{{ p.id }}"{{ formulaire.parent_a_compte_id == p.id ? ' selected' : '' }}>{{ p.nom }}</option>{% endfor %}</select>
+{% if erreurs.parent_a is defined %}<p class="note">{{ t(erreurs.parent_a) }}</p>{% endif %}
+<label for="libelle-a">{{ t('coparentalite.assistant.libelle_a') }}</label><input id="libelle-a" name="parent_a_libelle" maxlength="60" value="{{ formulaire.parent_a_libelle }}" required>
+<label for="parent-b">{{ t('coparentalite.assistant.parent_b') }}</label>
+<select id="parent-b" name="parent_b_compte_id"><option value="">{{ t('coparentalite.assistant.sans_second_parent') }}</option>{% for p in parents %}<option value="{{ p.id }}"{{ formulaire.parent_b_compte_id == p.id ? ' selected' : '' }}>{{ p.nom }}</option>{% endfor %}</select>
+<label for="libelle-b">{{ t('coparentalite.assistant.libelle_b') }}</label><input id="libelle-b" name="parent_b_libelle" maxlength="60" value="{{ formulaire.parent_b_libelle }}" required>
+</fieldset>
+<fieldset><legend>{{ t('coparentalite.assistant.motif') }}</legend>
+<label for="date-debut">{{ t('coparentalite.assistant.date_debut') }}</label><input type="date" id="date-debut" name="date_debut" value="{{ formulaire.date_debut }}" required>
+<label for="parent-debut">{{ t('coparentalite.assistant.parent_debut') }}</label><select id="parent-debut" name="parent_debut"><option value="a"{{ formulaire.parent_debut == 'a' ? ' selected' : '' }}>{{ formulaire.parent_a_libelle }}</option><option value="b"{{ formulaire.parent_debut == 'b' ? ' selected' : '' }}>{{ formulaire.parent_b_libelle }}</option></select>
+<label for="rythme">{{ t('coparentalite.assistant.rythme') }}</label><select id="rythme" name="rythme">{% for cle, segments in rythmes %}<option value="{{ cle }}"{{ formulaire.rythme == cle ? ' selected' : '' }}>{{ t('coparentalite.rythmes.' ~ cle) }}</option>{% endfor %}<option value="personnalise"{{ formulaire.rythme == 'personnalise' ? ' selected' : '' }}>{{ t('coparentalite.rythmes.personnalise') }}</option></select>
+<label for="durees">{{ t('coparentalite.assistant.durees') }}</label><input id="durees" name="durees" value="{{ formulaire.durees ?? '' }}" placeholder="2, 2, 3, 2"><p class="note">{{ t('coparentalite.assistant.durees_aide') }}</p>
+<label for="heure">{{ t('coparentalite.assistant.heure') }}</label><input type="time" id="heure" name="heure_passage" value="{{ formulaire.heure_passage }}" required>
+<label for="lieu">{{ t('coparentalite.assistant.lieu') }}</label><input id="lieu" name="lieu_passage" maxlength="150" value="{{ formulaire.lieu_passage }}">
+</fieldset>
+<fieldset><legend>{{ t('coparentalite.assistant.calendrier') }}</legend>
+<label for="zone">{{ t('coparentalite.assistant.zone') }}</label><select id="zone" name="zone_scolaire">{% for z in ['A','B','C','CORSE'] %}<option value="{{ z }}"{{ formulaire.zone_scolaire == z ? ' selected' : '' }}>{{ t('coparentalite.zones.' ~ z) }}</option>{% endfor %}</select>
+<label for="departement">{{ t('coparentalite.assistant.departement') }}</label><input id="departement" name="departement" maxlength="3" value="{{ formulaire.departement }}" placeholder="75, 2A">
+<label for="vacances-mode">{{ t('coparentalite.assistant.partage_vacances') }}</label><select id="vacances-mode" name="vacances_mode">{% for mode in ['aucun','moitie','alternee','personnalise'] %}<option value="{{ mode }}"{{ formulaire.vacances_mode == mode ? ' selected' : '' }}>{{ t('coparentalite.vacances_modes.' ~ mode) }}</option>{% endfor %}</select>
+<label for="vacances-parent">{{ t('coparentalite.assistant.parent_vacances') }}</label><select id="vacances-parent" name="vacances_parent_debut"><option value="a"{{ formulaire.vacances_parent_debut == 'a' ? ' selected' : '' }}>{{ formulaire.parent_a_libelle }}</option><option value="b"{{ formulaire.vacances_parent_debut == 'b' ? ' selected' : '' }}>{{ formulaire.parent_b_libelle }}</option></select>
+<label for="vacances-dates">{{ t('coparentalite.assistant.dates_vacances') }}</label><textarea id="vacances-dates" name="vacances_dates" rows="3" placeholder="2027-02-13/2027-02-20:a; 2027-02-20/2027-02-28:b">{{ formulaire.vacances_dates ?? '' }}</textarea><p class="note">{{ t('coparentalite.assistant.vacances_note') }}</p>
+<label class="case"><input type="checkbox" name="partage_compte_enfant" value="1"{{ (formulaire.partage_compte_enfant ?? '0') == '1' ? ' checked' : '' }}> {{ t('coparentalite.assistant.partage_enfant') }}</label>
+</fieldset>
+<button type="submit" class="bouton">{{ t('coparentalite.assistant.enregistrer') }}</button>
+</form></section>
+{% else %}<p class="note">{{ t('coparentalite.enfant.lecture_seule') }}</p>{% endif %}
+
+{% if rapport %}<section class="carte" aria-labelledby="compteurs-titre"><h2 id="compteurs-titre">{{ t('coparentalite.compteurs.titre', {annee: annee}) }}</h2>
+<form method="get" action="/coparentalite/enfants/{{ enfant.id }}" class="formulaire-ligne"><label for="annee">{{ t('coparentalite.compteurs.annee') }}</label><input type="number" id="annee" name="annee" min="1900" max="2200" value="{{ annee }}"><button class="bouton bouton--secondaire" type="submit">{{ t('coparentalite.compteurs.afficher') }}</button></form>
+<table class="tableau"><thead><tr><th>{{ t('coparentalite.compteurs.parent') }}</th><th>{{ t('coparentalite.compteurs.jours') }}</th><th>{{ t('coparentalite.compteurs.nuits') }}</th><th>{{ t('coparentalite.compteurs.feries') }}</th><th>{{ t('coparentalite.compteurs.feries_weekend') }}</th></tr></thead><tbody>
+<tr><th>{{ planning.parent_a_libelle }}</th><td>{{ rapport.jours_a|number_format(2, ',', ' ') }}</td><td>{{ rapport.nuits_a }}</td><td>{{ rapport.feries.a|number_format(2, ',', ' ') }}</td><td>{{ rapport.feries.weekend_a|number_format(2, ',', ' ') }}</td></tr>
+<tr><th>{{ planning.parent_b_libelle }}</th><td>{{ rapport.jours_b|number_format(2, ',', ' ') }}</td><td>{{ rapport.nuits_b }}</td><td>{{ rapport.feries.b|number_format(2, ',', ' ') }}</td><td>{{ rapport.feries.weekend_b|number_format(2, ',', ' ') }}</td></tr>
+</tbody></table>
+<h3>{{ t('coparentalite.compteurs.liste_feries') }}</h3><ul>{% for f in rapport.feries.dates %}<li>{{ f.date|date('d/m/Y') }} — {{ f.libelle }}{% if f.weekend %} <strong>{{ t('coparentalite.compteurs.weekend') }}</strong>{% endif %}: {{ planning.parent_a_libelle }} {{ f.a|number_format(2, ',', ' ') }}, {{ planning.parent_b_libelle }} {{ f.b|number_format(2, ',', ' ') }}</li>{% else %}<li>{{ t('coparentalite.compteurs.aucun_ferie') }}</li>{% endfor %}</ul>
+<h3>{{ t('coparentalite.compteurs.vacances') }}</h3>{% if vacances is empty %}<p>{{ t('coparentalite.compteurs.vacances_absentes') }}</p>{% else %}<ul>{% for p in vacances %}<li>{{ t('coparentalite.compteurs.vacances_periode', {nom: p.nom, debut: p.debut|date('d/m/Y'), fin: p.reprise|date_modify('-1 day')|date('d/m/Y'), zone: p.zone}) }}</li>{% endfor %}</ul>{% endif %}
+</section>{% endif %}
+{% if planning and parent_participant %}{% include '@coparentalite/_echanges.html.twig' with {enfant: enfant, planning: planning, propositions: propositions, compte_courant_id: compte_courant_id, modifiable: modifiable, csrf: csrf} only %}{% endif %}
+{% endblock %}
