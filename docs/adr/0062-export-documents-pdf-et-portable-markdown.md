@@ -1,6 +1,6 @@
-# ADR 0062 — Modèle documentaire commun pour PDF et Portable Markdown
+# ADR 0062 — Modèle documentaire commun, PDF dans CORE et PMD après qualification
 
-**Statut :** proposition pour COP-01, à valider · **Date :** 21/12/2026
+**Statut :** accepté le 21/12/2026 · **Date :** 21/12/2026
 
 ## Contexte
 
@@ -12,15 +12,21 @@ Plusieurs modules ont besoin de produire des documents PDF : CORE-47 (service PD
 2. Le noyau fournit un modèle documentaire neutre et des adaptateurs versionnés PDF/PMD; les modules ne fournissent que du contenu typé. ICS demeure spécifique à chaque module métier.
 3. Le noyau ne gère que le PDF; Coparentalité fabrique son propre PMD.
 
-## Décision proposée
+## Décision
 
-Retenir l'option 2. Étendre CORE-47 pour définir le modèle de document, ses règles de sécurité, accessibilité et traduction, l'adaptateur PDF, puis qualifier et ajouter PMD dans cette même tâche ou une sous-tâche dédiée. Le noyau n'importe pas directement les types métier des modules. Les calendriers ICS restent dans le module qui porte les règles de calendrier.
+CORE-47 fournit le modèle documentaire neutre et structuré (titre, langue, sections, paragraphes, titres, listes et tableaux), puis des adaptateurs de rendu. Le premier adaptateur est PDF. Un module ne transmet ni HTML, ni URL, ni chemin de fichier au moteur. Le modèle impose des limites de taille; le moteur échappe lui-même tout texte.
 
-Avant activation de PMD en production, CORE-47 évalue le brouillon de spécification, le parseur et le comportement de la version retenue, l'intégration sans dépendance système non déclarée, les limites de fichiers, l'assainissement des images/styles, la génération PDF balisée et la compatibilité avec les règles CSP du portail. Tant que ce contrôle n'est pas terminé, PMD n'est pas présenté comme un format stable ni comme une preuve d'accord.
+Le moteur PDF est `tecnickcom/tc-lib-pdf`, sous LGPL-3.0-or-later et installé par Composer. Il ne demande aucun binaire ni service système. Les polices nécessaires sont préparées par le script PHP documenté par le paquet durant les commandes Composer install/update/autoload. Le rendu active le mode PDF/UA du moteur et déclare la langue; ces options ne valent pas certification de conformité. La validation formelle du résultat par outils spécialisés reste à établir.
+
+Le noyau renvoie les octets PDF et ne choisit ni dossier de stockage, ni cache, ni rétention. Chaque consommateur définit sa réponse HTTP, son nom de téléchargement et toute durée de vie. Le pilote Coparentalité fournit un rapport annuel accessible selon les mêmes droits que la fiche de planning; le prénom de l'enfant reste absent par défaut. Les prochains consommateurs adaptent contrats, fiches et étiquettes sans recopier le moteur.
+
+PMD est différé dans CORE-47 jusqu'à qualification de la spécification, du moteur PHP, de la licence, de la sécurité et du rendu portable. Aucun export PMD n'est activé dans cette livraison. ICS reste dans chaque module métier.
 
 ## Conséquences
 
-- Les formats imprimables ne dupliquent pas une pile de rendu dans chaque module.
-- Le module fournit des données strictement autorisées et localisées; le noyau applique la même politique de téléchargement, d'accessibilité et d'environnements.
-- L'export ICS reste indépendant de CORE-47 et produit un instantané du planning.
-- CORE-47 prend une portée plus large; elle devra annoncer les formats et leurs niveaux de maturité séparément.
+- Un module dépend seulement du modèle documentaire et du service du noyau.
+- Le rendu PDF travaille en mémoire; la politique de stockage appartient au consommateur.
+- Les sorties contiennent uniquement des éléments structurés pris en charge par le noyau; le HTML arbitraire est refusé par construction.
+- Composer prépare des fichiers de polices dans `vendor/`; installation et distribution exécutent les scripts Composer autorisés.
+- Le balisage PDF/UA structure la sortie, mais l'accessibilité de chaque document devra être vérifiée par le consommateur et qualifiée par des outils dédiés.
+- La décision PMD sera complétée dans un lot ultérieur de CORE-47 après évaluation de son intégration PHP.
