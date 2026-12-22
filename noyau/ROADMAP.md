@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 50/68 · **Statut :** en cours · **Version :** noyau 1.49.0
+**Progression :** 51/68 · **Statut :** en cours · **Version :** noyau 1.50.0
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -12,13 +12,7 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-◐ **CORE-47 — Service documentaire : modèle commun et exports PDF/PMD** · branche `core-47-pmd-export` · dépend de COP-04 pour le pilote
-  - [ ] Modèle documentaire structuré et borné, sans HTML fourni par les modules (AUTO)
-  - [ ] Adaptateur PDF PHP intégré, réponse en mémoire, scripts de préparation des polices intégrés à Composer (AUTO)
-  - [ ] Export annuel Coparentalité avec contrôle d’accès hérité, compteurs, fériés et vacances; prénom absent par défaut (AUTO)
-  - [ ] PDF/UA balisé demandé par le moteur; qualification de conformité formelle documentée comme restant à établir (DOC)
-  - [x] Sérialiseur PHP PMD 0.1 : contenu structuré sans disposition de page, sans service ni binaire d’exécution (AUTO/DOC)
-  - [ ] ADR 0062, changelog, aide, contrats et versions noyau/module à jour (DOC)
+Aucune tâche du noyau en cours.
 
 ## Planifiées
 
@@ -67,6 +61,7 @@ Aucune tâche du noyau planifiée.
 
 ## Livrées
 
+- ☑ **CORE-47** Service documentaire commun : modèle structuré borné, PDF PHP via Composer et exports Coparentalité PDF/PMD protégés par les droits du planning — 1.50.0 · ADR 0062. Le PDF est balisé en mode PDF/UA, mais sa conformité formelle reste à qualifier avec des outils dédiés.
 - ☑ **CORE-68** Contrat d'hébergement de l'enfant : `HebergementEnfantsInterface` (jours connus, valeur `HebergementJour`), implémentation neutre sans aucun jour (touche aussi SCO) — 1.47.0 · ADR 0061 · préalable à SCO-03
 - ☑ **CORE-66** Contrat d'import des enfants vers le référentiel commun : `ImportEnfantsInterface` (chercher, créer, rattacher), implémentation neutre qui refuse, implémentation dans Famille 1.1.0 (touche aussi FAM, VDE) — 1.38.0 · ADR 0057 · préalable à VDE-03
 - ☑ **CORE-64** Référentiel commun des enfants : spécification et ADR — module Famille derrière le contrat `EnfantsInterface` (touche aussi FAM, JOU, VDE) · ADR 0056 · validée par Eric le 11/12/2026 · code livré par FAM-01
