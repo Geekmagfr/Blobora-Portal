@@ -12,12 +12,12 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-◐ **CORE-47 — Service documentaire : modèle commun et export PDF** · branche `core-47-document-service` · dépend de COP-04 pour le pilote
+◐ **CORE-47 — Service documentaire : modèle commun et exports PDF/PMD** · branche `core-47-pmd-export` · dépend de COP-04 pour le pilote
   - [ ] Modèle documentaire structuré et borné, sans HTML fourni par les modules (AUTO)
   - [ ] Adaptateur PDF PHP intégré, réponse en mémoire, scripts de préparation des polices intégrés à Composer (AUTO)
   - [ ] Export annuel Coparentalité avec contrôle d’accès hérité, compteurs, fériés et vacances; prénom absent par défaut (AUTO)
   - [ ] PDF/UA balisé demandé par le moteur; qualification de conformité formelle documentée comme restant à établir (DOC)
-  - [ ] PMD différé jusqu’à qualification, dans un lot ultérieur de CORE-47 (DOC)
+  - [x] Sérialiseur PHP PMD 0.1 : contenu structuré sans disposition de page, sans service ni binaire d’exécution (AUTO/DOC)
   - [ ] ADR 0062, changelog, aide, contrats et versions noyau/module à jour (DOC)
 
 ## Planifiées
