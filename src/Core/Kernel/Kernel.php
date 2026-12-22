@@ -61,6 +61,7 @@ use Blobora\Core\Infrastructure\Courriel\TransportEnregistre;
 use Blobora\Core\Infrastructure\Courriel\TransportInterface;
 use Blobora\Core\Infrastructure\Courriel\TransportPhpMailer;
 use Blobora\Core\Infrastructure\Document\PdfRenderer;
+use Blobora\Core\Infrastructure\Document\PortableMarkdownRenderer;
 use Blobora\Core\Infrastructure\Http\ClientHttp;
 use Blobora\Core\Infrastructure\Http\ClientHttpEnregistre;
 use Blobora\Core\Infrastructure\Http\ClientHttpInterface;
@@ -331,12 +332,13 @@ final class Kernel
             $racine,
         ));
         $c->definir(StockageModuleService::class, static fn (): StockageModuleService => new StockageModuleService($racine));
+        $c->definir(PortableMarkdownRenderer::class, static fn (): PortableMarkdownRenderer => new PortableMarkdownRenderer());
         $c->definir(PdfRenderer::class, static function () use ($racine): PdfRenderer {
             $polices = \Composer\InstalledVersions::getInstallPath('tecnickcom/tc-lib-pdf-font');
 
             return new PdfRenderer((\is_string($polices) ? $polices : $racine.'/vendor/tecnickcom/tc-lib-pdf-font').'/target/fonts');
         });
-        $c->definir(ServiceDocuments::class, static fn (Container $c): ServiceDocuments => new ServiceDocuments($c->get(PdfRenderer::class)));
+        $c->definir(ServiceDocuments::class, static fn (Container $c): ServiceDocuments => new ServiceDocuments($c->get(PdfRenderer::class), $c->get(PortableMarkdownRenderer::class)));
         $c->definir(GestionListes::class, static fn (Container $c): GestionListes => new GestionListes(
             $c->get(ListeDepot::class),
             $c->get(Connexion::class),

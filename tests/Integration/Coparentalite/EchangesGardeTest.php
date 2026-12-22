@@ -109,6 +109,17 @@ final class EchangesGardeTest extends PortailInstalle
         self::assertStringStartsWith('%PDF-', $pdf->corps());
         self::assertStringContainsString('/StructTreeRoot', $pdf->corps());
         self::assertStringContainsString('/Lang', $pdf->corps());
+
+        $pmd = $enfant->get('/coparentalite/enfants/'.$this->enfant.'/export.pmd?annee=2027');
+        self::assertSame(200, $pmd->statut());
+        self::assertSame('text/markdown; charset=utf-8', $pmd->entete('Content-Type'));
+        self::assertStringContainsString('attachment; filename="planning-garde-2027.pmd"', $pmd->entete('Content-Disposition'));
+        self::assertStringStartsWith("%PMD-0.1\n", $pmd->corps());
+        self::assertStringEndsWith("%PMD:end\n", $pmd->corps());
+        self::assertStringNotContainsString('Lina', $pmd->corps());
+        $pmdAvecNom = $enfant->get('/coparentalite/enfants/'.$this->enfant.'/export.pmd?annee=2027&inclure_nom_enfant=1');
+        self::assertSame(200, $pmdAvecNom->statut());
+        self::assertStringContainsString('Lina', $pmdAvecNom->corps());
     }
 
     public function testLesFormulairesDEchangeReçoiventLeJetonEtLaValidationGardeSonContexte(): void

@@ -62,6 +62,7 @@ final class Module extends ModuleAbstrait
         $routes->post($fiche, [PlanningController::class, 'enregistrer'], ['nom' => 'coparentalite.enregistrer', 'permission' => Permissions::CREER]);
         $routes->get($fiche.'/export.ics', [PlanningController::class, 'exporterIcs'], ['nom' => 'coparentalite.exporter_ics', 'permission' => Permissions::CONSULTER]);
         $routes->get($fiche.'/export.pdf', [PlanningController::class, 'exporterPdf'], ['nom' => 'coparentalite.exporter_pdf', 'permission' => Permissions::CONSULTER]);
+        $routes->get($fiche.'/export.pmd', [PlanningController::class, 'exporterPmd'], ['nom' => 'coparentalite.exporter_pmd', 'permission' => Permissions::CONSULTER]);
         $routes->post($fiche.'/propositions', [Http\EchangeController::class, 'proposer'], ['nom' => 'coparentalite.proposer', 'permission' => Permissions::CREER]);
         $routes->post($fiche.'/propositions/{propositionId:\\d+}', [Http\EchangeController::class, 'repondre'], ['nom' => 'coparentalite.repondre', 'permission' => Permissions::CREER]);
     }

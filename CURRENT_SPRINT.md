@@ -11,7 +11,7 @@
 
 ---
 
-## CORE-47 — Service documentaire, modèle commun et PDF pilote · ◐
+## CORE-47 — Service documentaire commun, PDF et PMD pilote · ◐
 Branche `core-47-document-service` basée sur COP-04 pour le premier consommateur Coparentalité; utilisateur a confirmé le périmètre le 21/12/2026.
 
 **Fichiers prévus**
@@ -24,7 +24,7 @@ Branche `core-47-document-service` basée sur COP-04 pour le premier consommateu
 - [ ] Le moteur PDF s’installe par Composer sans service système et renvoie des octets sans stockage; le consommateur fixe l’entête et la durée de vie (AUTO)
 - [ ] Coparentalité exporte l’année choisie avec synthèse, calendrier journalier par mois, fériés/week-ends, vacances et provenance, dans les mêmes droits que la fiche; le prénom reste masqué par défaut (AUTO)
 - [ ] L’export PDF/UA balisé et la langue sont vérifiés dans la sortie; conformité formelle à qualifier manuellement (AUTO/DOC)
-- [ ] Portable Markdown reste désactivé jusqu’à qualification dans un lot CORE-47 ultérieur (DOC)
+- [x] L’adaptateur PHP génère un `.pmd` depuis le modèle structuré, sans appel au binaire Rust; le document n’embarque pas de disposition de page, et le lecteur PMD calcule le rendu (DOC/AUTO)
 - [ ] Versions, ADR, aide, changelog et acceptance tests sont à jour; CI et contrôles PHP passent (AUTO/DOC)
 
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐

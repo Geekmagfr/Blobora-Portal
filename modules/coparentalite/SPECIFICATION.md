@@ -20,7 +20,7 @@ Le planning est un outil d'organisation. Il ne choisit pas un arrangement juridi
 | Territoires | Première version : métropole et Corse. Les territoires ultramarins sont reportés à une version ultérieure; le modèle de données garde le champ territoire extensible. |
 | Fériés | Afficher les jours fériés légaux français et marquer le samedi/dimanche. Ils suivent le rythme habituel; des exceptions explicites peuvent être configurées. Le référentiel versionné prend en charge les fériés locaux applicables en métropole et en Corse. |
 | Vacances | Chaque enfant choisit le calendrier de sa zone (A, B, C ou Corse) et sa règle de partage : moitié, périodes alternées ou dates personnalisées. Les vacances ne modifient le rythme de base que si une règle de partage est configurée. |
-| Export | ICS au niveau module. Le service documentaire générique du noyau (CORE-47) fournit un PDF annuel avec synthèse, calendrier journalier, fériés, vacances et provenance. PMD attend une qualification ultérieure dans CORE-47. |
+| Export | ICS au niveau module. CORE fournit le PDF annuel et le fichier PMD source à partir du même document structuré. Le PMD ne garantit pas la pagination; son lecteur fait le rendu. |
 
 ## 3. Assistant de configuration
 
@@ -70,11 +70,11 @@ Le module génère un fichier `.ics` pour une période choisie, compatible RFC 5
 
 Le module fournit au noyau un modèle documentaire typé : titre, année, résumé, tableau jours/nuits/fériés, calendrier journalier, provenance/version du calendrier scolaire. Le noyau prend en charge le moteur PDF afin que Vie scolaire, Dons, Stock et d'autres modules puissent le réutiliser; la réponse PDF est construite à la demande et le noyau n'en conserve pas de copie. Le prénom de l'enfant est absent par défaut. Les contrôles d'accès au PDF sont ceux de la fiche du planning.
 
-PMD (`.pmd`) est un format UTF-8 à source Markdown, styles, polices, images et disposition paginée. La documentation actuelle le décrit comme un brouillon 0.1, et annonce une implémentation Rust sous MIT. Le noyau doit évaluer le comportement, la licence et le mode d'intégration avant de le déclarer un format stable; le module ne doit pas intégrer ou appeler un binaire non approuvé. Le `.pmd` conserve un document éditable et permet d'exporter un PDF balisé; l'export PDF du module reste disponible indépendamment du choix PMD.
+PMD (`.pmd`) est un format UTF-8 dont le corps utilise un dialecte Markdown. Le format 0.1 est un brouillon; les règles de style et de pagination sont une proposition 0.2. L’implémentation de référence est en Rust sous MIT, sans bibliothèque PHP dédiée retenue. Le noyau écrit donc le conteneur et les blocs Markdown en PHP, sans appeler de binaire. L’export livré n’ajoute ni styles, ni polices, ni disposition enregistrée : l’application qui lit le `.pmd` calcule le rendu et la pagination peut varier. Le rapport reste éditable; le PDF demeure disponible pour une sortie paginée fixe.
 
-Décision : modèle de document neutre du noyau et adaptateur PDF; le support PMD sera ajouté à CORE-47 après qualification. Le module déclare ses données; il ne dépend pas directement de `pmd-rs`.
+Décision : modèle documentaire neutre du noyau, avec adaptateurs PDF et PMD. Le module fournit un document structuré et ne dépend pas directement de `pmd-rs`.
 
-À la livraison de COP-04 avec CORE-47, les téléchargements ICS et PDF sont disponibles. Aucun bouton PMD n'est exposé avant sa qualification.
+Avec COP-04 et CORE-47, ICS, PDF et PMD sont téléchargeables; le prénom de l’enfant est absent par défaut.
 
 ## 9. Découpage proposé
 
@@ -92,5 +92,5 @@ Décision : modèle de document neutre du noyau et adaptateur PDF; le support PM
 - Les parents ne voient et ne modifient que les plannings d'enfants auxquels ils sont rattachés; les contre-propositions ne modifient rien avant acceptation.
 - Le service d'hébergement du noyau ne renvoie que des `HebergementJour` aux comptes qui voient l'enfant, triés et uniques.
 - L'ICS est valide, échappe le texte hostile, utilise des identifiants stables, fuseaux corrects et saute les notes privées.
-- Le PDF passe par CORE avec synthèse, calendrier annuel lisible, sources des vacances et prénom absent par défaut; PMD reste différé et n’est pas annoncé disponible.
+- PDF et PMD partagent le même modèle documentaire et les mêmes droits; le PDF fixe la pagination, le PMD fournit une source éditable sans disposition de page.
 - Les écrans, changements et exports ont des pages d'aide et des journaux pertinents; pas de test juridique revendiqué.
