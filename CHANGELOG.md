@@ -4,26 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
-### CORE-47 — Service documentaire commun et export PDF pilote
+### CORE-47 — Service documentaire commun, PDF et Portable Markdown pilote
 
 - Ajoute un modèle documentaire structuré et borné, un service PDF central fondé sur `tc-lib-pdf` et un export annuel Coparentalité protégé par les droits du planning.
 - Le PDF comprend la répartition des jours et nuits, un calendrier jour par jour, les fériés et vacances ainsi que leur provenance; le prénom de l’enfant est exclu par défaut. Le noyau renvoie les octets sans les conserver.
-- Diffère Portable Markdown jusqu’à qualification de son format et de son intégration.
-
-### MAI-15 — Maison & Patrimoine 1.9.0 : abri sur cuve enterrée, situation et abri renforcé
-
-- Nouveau réglage **Fondations** du plan d'abri : plots béton, ou **pieux et poutres IPE au-dessus d'une cuve enterrée** (`Domain/Plan/FondationsCuve`). Dimensions de la cuve et du regard saisies, cuve 4rain de 4 100 L proposée. Six pieux à 1 m au moins de la cuve, IPE choisie pour la contrainte et la flèche, trappe du plancher au-dessus du regard, chevêtre et solives coupées. Une cuve impossible est refusée avec le réglage à changer.
-- Deux planches de plus sur cuve (neuf au lieu de sept) : **pieux et plancher**, **cuve et fouille**, puis **situation par rapport à la maison** (côté et distance réglés) avec le tracé de l'arrivée, du filtre et du trop-plein. Plan, façades, coupe, liste de débit et fournitures suivent les fondations.
-- Réglage **Abri renforcé contre le vol**, sur plots comme sur cuve : OSB de 18 mm, tôle, serrure 3 points et pentures anti-dégondage, battue et verrous avec deux vantaux, deux ancrages au sol.
-- Maquette 3D : pieux, platines, poutres IPE, trappe, calques **Cuve enterrée** et **Façade de la maison et tuyaux**.
-- Route `cahier/planches/{1-9}`. Les cahiers existants gardent leurs plots et leurs sept planches : réglages en JSON, valeurs par défaut pour les nouvelles clés. Aucune migration ni dépendance.
+- Ajoute un sérialiseur PMD 0.1 en PHP qui part du modèle structuré, sans service ni binaire d’exécution; le fichier ne porte pas de disposition de page et son rendu dépend du lecteur.
 
 ### COP-01 — Spécification confirmée de Coparentalité
 
 - Nouveau module proposé : assistant de planning par enfant, rythmes courants/personnalisés, calendrier français et compteurs annuels séparés jours/nuits.
 - Les échanges restent en attente jusqu'à décision explicite de l'autre parent; le module fournira l'hébergement au contrat `HebergementEnfantsInterface`.
 - Eric confirme les règles : métropole et Corse, fériés selon le rythme hors exception, vacances configurées par enfant, compteurs en jours équivalents selon les heures et nuits séparées.
-- ICS reste spécifique au module. PDF et Portable Markdown passent par le modèle documentaire du CORE (CORE-47); PMD 0.1 doit d'abord être qualifié.
+- ICS reste spécifique au module. PDF et Portable Markdown passent par le modèle documentaire du CORE (CORE-47); l’adaptateur PMD source est qualifié, mais la pagination reste déterminée par le lecteur.
 
 ### COP-02 — Assistant et calendrier de garde
 
@@ -41,7 +33,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 - Téléchargement par année civile des plages de résidence, des passations horodatées, des jours fériés français et des exceptions acceptées. Les identifiants sont stables pour un même instantané et le fichier ne contient ni note privée ni prénom d'enfant par défaut.
 - Ajout du prénom seulement via un lien explicite. L'accès applique les droits du planning partagé, y compris pour le compte enfant lorsque le partage est activé.
-- Les sorties PDF et Portable Markdown attendent le service documentaire CORE-47; aucune route ne les annonce avant la livraison du noyau.
+- ICS, PDF et Portable Markdown sont disponibles par téléchargement; les mêmes droits s’appliquent, sans prénom d’enfant par défaut.
 
 ### MAI-14 — Maison & Patrimoine 1.8.0 : maquette 3D du plan d'abri
 
