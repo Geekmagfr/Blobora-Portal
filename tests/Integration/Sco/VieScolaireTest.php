@@ -493,7 +493,9 @@ final class VieScolaireTest extends StockInstalle
         $zoe = $this->enfant('Zoé', [$this->maman, $this->papa]);
         $maman = $this->connecte('maman', '192.0.2.190', '/vie-scolaire/sorties/nouvelle');
         $code = $this->inscrire($maman, $zoe);
-        $jour = (new \DateTimeImmutable('today'))->modify('+5 days')->format('Y-m-d');
+        // La vue de la semaine va du lundi au samedi : une sortie fixée un dimanche n'y paraîtrait pas.
+        $date = (new \DateTimeImmutable('today'))->modify('+5 days');
+        $jour = ('7' === $date->format('N') ? $date->modify('+1 day') : $date)->format('Y-m-d');
         $sortie = static fn (array $autres = []): array => $autres + ['inscription' => $code, 'titre' => 'Musée des Beaux-Arts', 'jour' => $jour, 'depart' => '08:30', 'retour' => '16:00',
             'lieu' => '20 quai Émile Zola, Rennes', 'materiel' => 'Pique-nique et casquette', 'cout' => '12,50'];
         $maman->get('/vie-scolaire/sorties/nouvelle');
