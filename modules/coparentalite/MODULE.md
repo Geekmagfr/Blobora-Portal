@@ -1,7 +1,7 @@
 # Module Coparentalité (`coparentalite`, préfixe COP)
 
-**Version visée :** 1.0.0 · **Code :** `src/Modules/Coparentalite/` · **Tables :** `coparentalite_*`
-Rôle : organiser les plannings de résidence et les échanges entre parents, enfant par enfant, puis fournir l'hébergement journalier au contrat neutre du noyau. Licence : AGPL-3.0-or-later.
+**Version en cours :** 0.1.0 · **Code :** `src/Modules/Coparentalite/` · **Tables :** `coparentalite_*`
+Rôle : organiser les plannings de résidence et les échanges entre parents, enfant par enfant, puis fournir l'hébergement journalier au contrat neutre du noyau. La spécification est confirmée en COP-01 et l'implémentation est en cours. Licence : AGPL-3.0-or-later.
 
 ## Expose au noyau
 
@@ -23,5 +23,5 @@ Rôle : organiser les plannings de résidence et les échanges entre parents, en
 
 - Un planning actif au plus par enfant ; seuls les comptes rattachés à cet enfant participent aux décisions de coparentalité.
 - Les dates de calendrier scolaire et les jours fériés sont des données de référence versionnées, distinctes des règles de garde.
-- Toute modification d'une règle récurrente est une proposition explicite ; elle ne devient active qu'après acceptation de l'autre parent.
+- Toute modification d'une règle récurrente devra être une proposition explicite ; cette validation bilatérale appartient au jalon COP-03 et n'est pas encore implémentée.
 - La spécification `SPECIFICATION.md` fixe le calcul des jours, nuits, exceptions, vacances et exports avant l'implémentation.
