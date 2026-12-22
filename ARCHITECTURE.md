@@ -70,7 +70,7 @@ Chaque décision a sa fiche détaillée dans `docs/adr/NNNN-titre.md` (contexte,
 | 0059 | **Stockage des uploads isolé par module** (accepté) | Tout nouvel upload sous `var/uploads/<id-module>/` sur le système de fichiers de l'installation ; stockage générique du noyau pour les autres formats ; aucun déplacement des données historiques | Dossiers propres à chaque module, racine web ou volume externe |
 | 0060 | **Coffre documentaire chiffré dans le noyau, visionneuse 3D dans le module** (accepté) | Service du noyau qui chiffre, range, sert et journalise les documents sensibles, réutilisable par plusieurs modules (CORE-67) ; la 3D reste dans Maison & Patrimoine tant qu'ID-45 n'est pas lancée (MAI-01) | Coffre et 3D dans le noyau ; coffre et 3D dans le module |
 | 0061 | **Hébergement de l'enfant par un contrat du noyau** (accepté) | Contrat `HebergementEnfantsInterface` avec implémentation neutre, remplacée par un futur module de garde alternée ; Vie scolaire n'affiche rien sans fournisseur (CORE-68, SCO-01) | Calendrier d'hébergement dans Vie scolaire ; dépendance envers un module de garde alternée |
-| 0062 | **Modèle documentaire commun pour PDF et Portable Markdown** (proposé) | Le noyau expose un modèle documentaire neutre et des adaptateurs PDF/PMD réutilisables ; les modules fournissent le contenu métier, l'ICS reste chez son module (COP-01, CORE-47) | Générateurs indépendants dans chaque module ; dépendance directe de Coparentalité à `pmd-rs` |
+| 0062 | **Modèle documentaire commun, PDF dans CORE, PMD après qualification** (accepté le 21/12/2026) | CORE expose un modèle structuré et borné, un adaptateur PDF PHP (`tc-lib-pdf`) et des octets sans stockage; le consommateur choisit le téléchargement et la conservation. Coparentalité pilote; ICS reste au module. PMD est différé jusqu’à qualification de son format et de son intégration (CORE-47). | HTML fourni par les modules; moteurs dans chaque module; service externe de rendu; activation PMD avant qualification |
 | 0014 | **Routeur, conteneur et console écrits dans le noyau ; dépendances d'exécution limitées à Twig et psr/log** | Besoins simples et stables ; surface d'attaque et maintenance réduites ; archive de distribution légère. Une bibliothèque n'est ajoutée qu'au moment où une phase en a réellement besoin (images, QR codes, PDF) | Routeur et conteneur tiers, `symfony/console` dès le socle |
 
 ---
@@ -318,7 +318,7 @@ Chaînes de l'interface externalisées (`translations/fr.php`) dès le jalon 1, 
 | Adhérents, cotisations, dons, reçus | modules `src/Modules/Adherents/` et `src/Modules/Dons/` s'appuyant sur `Core/Domain/Tiers` ; tables `adherents_*`, `dons_*` ; reçus immuables (table en ajout seul, numérotation séquentielle par année) |
 | Rôle par module | table `utilisateurs_roles_modules (utilisateur_id, module, role)` consultée par `Policy` avant le rôle global |
 | Rappels e-mail | `Infrastructure/Mail` + tâche `prets:rappels` |
-| PDF (contrat de prêt, fiche d'intervention, étiquettes QR) | `Infrastructure/Pdf` (dompdf) alimenté par les mêmes templates Twig |
+| Documents PDF (rapport de garde, contrat, fiche, étiquette) | `ServiceDocuments` + modèle `Domain/Document`; adaptateur `Infrastructure/Document/PdfRenderer` (`tc-lib-pdf`); les modules fournissent leurs données structurées |
 | Import CSV | `Infrastructure/Import` réutilisant `Domain/Champ/Validateur` |
 | Multi-associations | colonne `organisation_id` sur les tables métier, prévue mais non exploitée (défaut 1) |
 | API d'écriture | contrôleurs `Api/` + jetons |
