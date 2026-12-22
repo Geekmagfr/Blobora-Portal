@@ -78,6 +78,7 @@ final class EchangesGardeTest extends PortailInstalle
         $enfant = $this->connecte('lea', '192.0.2.163', '/coparentalite');
         self::assertSame(404, $enfant->get('/coparentalite/enfants/'.$this->enfant)->statut());
         self::assertSame(404, $enfant->get('/coparentalite/enfants/'.$this->enfant.'/export.ics?annee=2027')->statut());
+        self::assertSame(404, $enfant->get('/coparentalite/enfants/'.$this->enfant.'/export.pdf?annee=2027')->statut());
 
         $mere = $this->connecte('mere', '192.0.2.164', '/coparentalite/enfants/'.$this->enfant);
         $maj = $mere->post('/coparentalite/enfants/'.$this->enfant, [
@@ -101,6 +102,13 @@ final class EchangesGardeTest extends PortailInstalle
         self::assertSame(200, $export->statut());
         self::assertSame('text/calendar; charset=utf-8; method=PUBLISH', $export->entete('Content-Type'));
         self::assertStringNotContainsString('Lina', $export->corps());
+        $pdf = $enfant->get('/coparentalite/enfants/'.$this->enfant.'/export.pdf?annee=2027');
+        self::assertSame(200, $pdf->statut(), $pdf->corps());
+        self::assertSame('application/pdf', $pdf->entete('Content-Type'));
+        self::assertStringContainsString('attachment; filename="planning-garde-2027.pdf"', $pdf->entete('Content-Disposition'));
+        self::assertStringStartsWith('%PDF-', $pdf->corps());
+        self::assertStringContainsString('/StructTreeRoot', $pdf->corps());
+        self::assertStringContainsString('/Lang', $pdf->corps());
     }
 
     public function testLesFormulairesDEchangeReçoiventLeJetonEtLaValidationGardeSonContexte(): void
