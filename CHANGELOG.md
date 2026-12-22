@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### MAI-15 — Maison & Patrimoine 1.9.0 : abri sur cuve enterrée, situation et abri renforcé
+
+- Nouveau réglage **Fondations** du plan d'abri : plots béton, ou **pieux et poutres IPE au-dessus d'une cuve enterrée** (`Domain/Plan/FondationsCuve`). Dimensions de la cuve et du regard saisies, cuve 4rain de 4 100 L proposée. Six pieux à 1 m au moins de la cuve, IPE choisie pour la contrainte et la flèche, trappe du plancher au-dessus du regard, chevêtre et solives coupées. Une cuve impossible est refusée avec le réglage à changer.
+- Deux planches de plus sur cuve (neuf au lieu de sept) : **pieux et plancher**, **cuve et fouille**, puis **situation par rapport à la maison** (côté et distance réglés) avec le tracé de l'arrivée, du filtre et du trop-plein. Plan, façades, coupe, liste de débit et fournitures suivent les fondations.
+- Réglage **Abri renforcé contre le vol**, sur plots comme sur cuve : OSB de 18 mm, tôle, serrure 3 points et pentures anti-dégondage, battue et verrous avec deux vantaux, deux ancrages au sol.
+- Maquette 3D : pieux, platines, poutres IPE, trappe, calques **Cuve enterrée** et **Façade de la maison et tuyaux**.
+- Route `cahier/planches/{1-9}`. Les cahiers existants gardent leurs plots et leurs sept planches : réglages en JSON, valeurs par défaut pour les nouvelles clés. Aucune migration ni dépendance.
+
 ### COP-01 — Spécification confirmée de Coparentalité
 
 - Nouveau module proposé : assistant de planning par enfant, rythmes courants/personnalisés, calendrier français et compteurs annuels séparés jours/nuits.

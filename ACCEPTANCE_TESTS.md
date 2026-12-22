@@ -1057,6 +1057,20 @@ Tests : `tests/Unit/MaisonPatrimoine/SinistresTest.php`, `tests/Integration/Mais
 | MAI-05.4 | Journal de la maison visible de tous ; seul l'auteur modifie son entrée et ses photos ; l'auteur ou un gestionnaire la met à la corbeille | AUTO |
 | MAI-05.5 | Corbeille, droits sur chaque route, conflit 409, démonstration, aide ; essai des écrans | AUTO, LOCAL |
 
+## MAI-15 — Maison & Patrimoine 1.9.0 : abri sur cuve enterrée, situation et abri renforcé
+
+Tests : `tests/Unit/MaisonPatrimoine/AbriSurCuveTest.php`, `PlanAbriTest.php`, `MaquetteAbriTest.php`, `tests/Integration/MaisonPatrimoine/CahierTest.php`.
+
+| # | Critère | Vérif. |
+|---|---|---|
+| MAI-15.1 | Avec la cuve 4rain proposée, l'abri 3 × 3 m retrouve le plan local : 6 pieux à 3500 entre axes, IPE 180 de 3600, 99 sous l'acier, regard sous la trappe | AUTO |
+| MAI-15.2 | Pour toute cuve acceptée : pieux à 1 m au moins de la cuve, fouille hors des appuis de la rampe, regard sous la trappe entre deux poutres, pièces dans leurs limites | AUTO |
+| MAI-15.3 | Cuve trop large ou trop longue, regard hors de la cuve ou sur une poutre, acier trop près du sol : refusés avec le réglage à changer, rien n'est enregistré | AUTO |
+| MAI-15.4 | Un cahier existant garde ses plots et ses sept planches ; planche 9 introuvable sur plots | AUTO |
+| MAI-15.5 | L'abri renforcé passe l'OSB à 18, ajoute tôle, serrure 3 points, pentures renforcées, battue et verrous (deux vantaux) et deux ancrages, sur plots comme sur cuve | AUTO |
+| MAI-15.6 | Neuf planches sur cuve tiennent dans la feuille, sans clé ni paramètre manquant ; maquette en volumes fermés avec cuve et maison | AUTO |
+| MAI-15.7 | Planches, PDF et maquette lus et vérifiés à l'œil, maison à gauche et à droite | LOCAL |
+
 ## MAI-14 — Maison & Patrimoine 1.8.0 : maquette 3D du plan d'abri
 
 Tests : `tests/Unit/MaisonPatrimoine/MaquetteAbriTest.php`, `tests/Integration/MaisonPatrimoine/CahierTest.php`, `tests/js/maison-patrimoine/maquette-cadrage.test.mjs`.

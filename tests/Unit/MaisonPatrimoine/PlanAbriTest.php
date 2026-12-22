@@ -123,17 +123,22 @@ final class PlanAbriTest extends TestCase
         yield 'proposé' => [[]];
         yield 'petit, un vantail' => [['largeur' => 2000, 'profondeur' => 2400, 'porte_largeur' => 1000, 'pente' => 15, 'substrat' => 120, 'neige' => 60, 'plancher' => 330, 'engin1' => 'biporteur', 'engin2' => 'aucun']];
         yield 'grand' => [['largeur' => 4500, 'profondeur' => 4000, 'porte_largeur' => 2100, 'porte_hauteur' => 2200, 'plancher' => 400, 'rampe_pente' => 10, 'fondation' => 1000, 'pente' => 7, 'engin1' => 'velo', 'engin1_longueur' => 4000]];
+        yield 'renforcé sur plots' => [['surete' => 'oui', 'porte_largeur' => 1000]];
+        yield 'sur cuve proposée' => [['fondations' => 'cuve']];
+        yield 'sur cuve, renforcé, maison à droite et loin' => [['fondations' => 'cuve', 'surete' => 'oui', 'maison_cote' => 'droite', 'maison_distance' => 15000]];
+        yield 'grand sur cuve' => [['fondations' => 'cuve', 'largeur' => 4500, 'profondeur' => 4500, 'porte_largeur' => 2400, 'plancher' => 400, 'cuve_longueur' => 4500, 'cuve_largeur' => 2000, 'cuve_hauteur' => 2000, 'cuve_couverture' => 1000, 'regard_diametre' => 800, 'regard_position' => 2100, 'maison_distance' => 1000]];
     }
 
     /** @param array<string, int|float|string> $reglages */
     #[DataProvider('abris')]
-    public function testLesSeptPlanchesSontCompletesEtTiennentDansLaFeuille(array $reglages): void
+    public function testLesPlanchesSontCompletesEtTiennentDansLaFeuille(array $reglages): void
     {
         $racine = \dirname(__DIR__, 3);
         $traducteur = new Traducteur($racine.'/translations', 'fr', Traducteur::dossiersModules($racine.'/src/Modules'));
-        $planches = new PlanchesAbri(self::calcul($reglages), static fn (string $cle, array $p = []): string => $traducteur->t('maison_patrimoine.abri.'.$cle, $p));
+        $calcul = self::calcul($reglages);
+        $planches = new PlanchesAbri($calcul, static fn (string $cle, array $p = []): string => $traducteur->t('maison_patrimoine.abri.'.$cle, $p));
         $feuilles = $planches->toutes();
-        self::assertCount(7, $feuilles);
+        self::assertCount(null === $calcul->cuve ? 7 : 9, $feuilles);
         foreach ($feuilles as $i => $feuille) {
             foreach ($feuille->traces() as [$type, $t]) {
                 if ('texte' === $type) {

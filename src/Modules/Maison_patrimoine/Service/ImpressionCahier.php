@@ -68,7 +68,7 @@ final class ImpressionCahier
         }
         if (null !== $calcul) {
             $pages->rubrique(++$numero.'. '.$t('cahier.planches.titre'), MiseEnForme::blocs($t('cahier.pdf.planches')."\n".implode("\n", array_map(
-                static fn (int $n, string $titre): string => '- '.$t('abri.planche', ['numero' => $n + 1, 'total' => PlanchesAbri::NOMBRE]).' : '.$t('abri.planches.'.$titre), array_keys(PlanchesAbri::TITRES), PlanchesAbri::TITRES))), null, 85);
+                static fn (int $n, string $titre): string => '- '.$t('abri.planche', ['numero' => $n + 1, 'total' => \count(PlanchesAbri::titres($calcul))]).' : '.$t('abri.planches.'.$titre), array_keys(PlanchesAbri::titres($calcul)), PlanchesAbri::titres($calcul)))), null, 85);
         }
         $feuilles = $pages->terminer(static fn (int $page): string => $t('cahier.pdf.page', ['numero' => $page]));
 

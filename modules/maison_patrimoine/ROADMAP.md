@@ -1,6 +1,6 @@
 # Roadmap — Module Maison & Patrimoine (`MAI`)
 
-**Progression :** 9/14 · **Statut :** version 1.8.0 (MAI-14) · **Version :** 1.8.0  
+**Progression :** 10/15 · **Statut :** version 1.9.0 (MAI-15) · **Version :** 1.9.0  
 **Code :** `src/Modules/Maison_patrimoine/` · **Branches :** `mai-<nn>-<nom-court>`  
 Cadre : `CLAUDE.md` + `MODULE.md` (ce dossier). Spécification : `SPECIFICATION.md` (ce dossier). Origine : idée **ID-48** ([`docs/idees/ID-48-maison-patrimoine.md`](../../docs/idees/ID-48-maison-patrimoine.md)), convertie le 17/12/2026.
 
@@ -12,7 +12,6 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-(aucune)
 
 ## Planifiées
 
@@ -38,6 +37,7 @@ Découpage détaillé : `SPECIFICATION.md §17`. MAI-03 n'est pas traitée pour 
 Critères : `ACCEPTANCE_TESTS.md`.
 
 - ☑ **MAI-14** Maquette 3D du plan d'abri à vélos : visionneuse dans le cahier des charges et export SketchUp (COLLADA) — *Dépend de : MAI-13 ☑* — demandée par Eric le 21/12/2026, module 1.8.0, three.js 0.180.0 embarqué (réutilisable par MAI-12)
+- ☑ **MAI-15** Abri sur cuve enterrée : pieux et poutres acier, regard sous trappe, situation par rapport à la maison ; option abri renforcé contre le vol — *Dépend de : MAI-13 ☑, MAI-14 ☑* — demandée par Eric le 22/12/2026, module 1.9.0
 - ☑ **MAI-13** Cahier des charges d'un chantier et plan d'abri à vélos paramétrable, imprimés en PDF — *Dépend de : MAI-02 ☑* — demandée par Eric le 21/12/2026, module 1.6.0, migration `maison_patrimoine/0007`
 - ☑ **MAI-01** Spécification du module Maison & Patrimoine — `SPECIFICATION.md`, validée par Eric le 17/12/2026 (PR #204) ; crée CORE-67 et l'ADR 0060
 - ☑ **MAI-02** Version 1.0.0 : pièces, chantiers, jalons, coûts, photos et comparateur Avant / Après — *Dépend de : MAI-01 ☑* — 17/12/2026, module 1.0.0, noyau 1.41.0

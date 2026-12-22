@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.9.0",
+        "date": "2026-12-22",
+        "notes": "Plan d'abri à vélos au-dessus d'une cuve de récupération d'eau enterrée : pieux et poutres acier, trappe au-dessus du regard, planches de la cuve, de la fouille et de la situation par rapport à la maison. Réglage « Abri renforcé contre le vol » : OSB 18, porte renforcée, ancrages au sol."
+    },
+    {
         "version": "1.8.0",
         "date": "2026-12-21",
         "notes": "Maquette 3D du plan d'abri à vélos : visionneuse dans le cahier des charges (rotation, points de vue, calques), chargée à la demande, et téléchargement pour SketchUp au format COLLADA (.dae). Rendu par three.js, embarqué dans le portail."

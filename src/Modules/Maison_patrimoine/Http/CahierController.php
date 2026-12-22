@@ -51,7 +51,7 @@ final class CahierController extends ControleurMaison
         }
 
         return $this->vues->reponse('@maison_patrimoine/cahier/page.html.twig', [
-            'c' => $c, 'cahier' => $cahier, 'calcul' => $calcul, 'impossible' => $impossible, 'planches' => null === $calcul ? [] : PlanchesAbri::TITRES,
+            'c' => $c, 'cahier' => $cahier, 'calcul' => $calcul, 'impossible' => $impossible, 'planches' => null === $calcul ? [] : PlanchesAbri::titres($calcul),
             'rubriques' => array_map(static fn (array $r): array => $r + ['blocs' => MiseEnForme::blocs(null === $r['contenu'] ? null : (string) $r['contenu'])], $this->cahiers->rubriques((int) $c['id'])),
             'photos' => array_column($this->photos->galerie((int) $c['id']), null, 'id'),
             'rubriques_max' => GestionCahier::RUBRIQUES_MAX,
@@ -111,6 +111,9 @@ final class CahierController extends ControleurMaison
     public function planche(Request $requete, string $code, string $numero): Response
     {
         $calcul = $this->calculOuIntrouvable($code);
+        if ((int) $numero > \count(PlanchesAbri::titres($calcul))) {
+            throw HttpException::introuvable();
+        }
 
         return new Response($this->impression->planche($calcul, (int) $numero), 200, ['Content-Type' => 'image/svg+xml; charset=utf-8', 'Cache-Control' => 'private, no-cache']);
     }
@@ -174,14 +177,17 @@ final class CahierController extends ControleurMaison
      */
     private function formulaire(Request $requete, array $c, array $cahier, array $valeurs, array $erreurs, ?string $alerte, int $statut): Response
     {
-        $groupes = [];
+        $groupes = array_fill_keys(ParametresAbri::GROUPES, ['choix' => [], 'nombres' => []]);
+        foreach (ParametresAbri::CHOIX as $nom => [, $admises, $groupe]) {
+            $groupes[$groupe]['choix'][$nom] = array_map(static fn (string $v): array => ['valeur' => $v, 'cle' => ParametresAbri::cleChoix($nom, $v)], $admises);
+        }
         foreach (ParametresAbri::NOMBRES as $nom => [, $min, $max, $decimales, $groupe]) {
-            $groupes[$groupe][$nom] = ['min' => ParametresAbri::ecrire($min), 'max' => ParametresAbri::ecrire($max), 'decimales' => $decimales,
+            $groupes[$groupe]['nombres'][$nom] = ['min' => ParametresAbri::ecrire($min), 'max' => ParametresAbri::ecrire($max), 'decimales' => $decimales,
                 'valeur' => \is_float($valeurs[$nom] ?? null) ? ParametresAbri::ecrire($valeurs[$nom]) : (string) ($valeurs[$nom] ?? '')];
         }
 
         return $this->vues->reponse('@maison_patrimoine/cahier/plan.html.twig', [
-            'c' => $c, 'cahier' => $cahier, 'groupes' => $groupes, 'valeurs' => $valeurs, 'erreurs' => $erreurs, 'alerte' => $alerte, 'types_engins' => ParametresAbri::TYPES_ENGINS,
+            'c' => $c, 'cahier' => $cahier, 'groupes' => $groupes, 'valeurs' => $valeurs, 'erreurs' => $erreurs, 'alerte' => $alerte,
         ], $requete, $statut);
     }
 }

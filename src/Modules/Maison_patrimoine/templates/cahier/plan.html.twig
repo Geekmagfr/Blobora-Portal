@@ -15,13 +15,15 @@
     {% for groupe, champs in groupes %}
         <fieldset class="carte">
             <legend>{{ t('maison_patrimoine.cahier.plan.groupes.' ~ groupe) }}</legend>
+            {% if groupe in ['cuve', 'maison'] %}<p class="note">{{ t('maison_patrimoine.cahier.plan.sur_cuve') }}</p>{% endif %}
             <div class="champs-groupe">
-                {% if groupe in ['engin1', 'engin2'] %}
-                    <div class="champ"><label for="champ-{{ groupe }}">{{ t('maison_patrimoine.cahier.plan.champs.engin') }}</label>
-                        <select id="champ-{{ groupe }}" name="{{ groupe }}"{% if erreurs[groupe] is defined %} aria-invalid="true" aria-describedby="champ-{{ groupe }}-erreur"{% endif %}>{% for type in types_engins %}<option value="{{ type }}"{% if (valeurs[groupe] ?? '') == type %} selected{% endif %}>{{ t('maison_patrimoine.cahier.engins.' ~ type) }}</option>{% endfor %}</select>
-                        {% if erreurs[groupe] is defined %}<p class="champ__erreur" id="champ-{{ groupe }}-erreur">{{ t(erreurs[groupe].cle, erreurs[groupe].parametres) }}</p>{% endif %}</div>
-                {% endif %}
-                {% for nom, champ in champs %}
+                {% for nom, options in champs.choix %}
+                    {% set erreur = erreurs[nom] ?? null %}
+                    <div class="champ{{ erreur ? ' champ--erreur' : '' }}"><label for="champ-{{ nom }}">{{ t('maison_patrimoine.cahier.plan.champs.' ~ (nom starts with 'engin' ? 'engin' : nom)) }}</label>
+                        <select id="champ-{{ nom }}" name="{{ nom }}"{% if erreur %} aria-invalid="true" aria-describedby="champ-{{ nom }}-erreur"{% endif %}>{% for option in options %}<option value="{{ option.valeur }}"{% if (valeurs[nom] ?? '') == option.valeur %} selected{% endif %}>{{ t('maison_patrimoine.cahier.' ~ option.cle) }}</option>{% endfor %}</select>
+                        {% if erreur %}<p class="champ__erreur" id="champ-{{ nom }}-erreur">{{ t(erreur.cle, erreur.parametres) }}</p>{% endif %}</div>
+                {% endfor %}
+                {% for nom, champ in champs.nombres %}
                     {% set erreur = erreurs[nom] ?? null %}
                     <div class="champ{{ erreur ? ' champ--erreur' : '' }}">
                         <label for="champ-{{ nom }}">{{ t('maison_patrimoine.cahier.plan.champs.' ~ nom|replace({engin1_: 'engin_', engin2_: 'engin_'})) }} <span aria-hidden="true">*</span></label>
