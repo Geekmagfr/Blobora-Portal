@@ -17,6 +17,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Compteurs annuels jours/nuits, fériés de week-end et modes de partage des vacances; contrat `HebergementEnfantsInterface` fourni par le module.
 - Migration de planning versionnée; tests unitaires ciblés ajoutés. Échanges et exports restent aux jalons suivants.
 
+### COP-03 — Propositions d'échange et décisions bilatérales
+
+- Un parent peut proposer un changement ponctuel; le destinataire peut accepter, refuser ou contre-proposer. Les exceptions ne touchent au calendrier qu'après acceptation.
+- Chaque décision est conservée dans un historique append-only; une proposition liée à une version de planning dépassée devient obsolète.
+- Le compte enfant reste exclu des négociations; le partage de son planning est une option fermée par défaut.
+
 ### MAI-14 — Maison & Patrimoine 1.8.0 : maquette 3D du plan d'abri
 
 - Le cahier des charges d'un chantier qui porte un plan d'abri à vélos montre une **maquette 3D** tirée des mêmes cotes que les planches (`Domain/Plan/MaquetteAbri`) : plots, plancher, ossature avec ses montants à tête biaise, OSB, bardage, porte, charpente, toiture végétalisée, rampe et encombrement des engins, en 11 calques.

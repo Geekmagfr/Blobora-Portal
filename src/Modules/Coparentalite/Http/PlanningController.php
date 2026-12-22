@@ -20,6 +20,7 @@ use Blobora\Modules\Coparentalite\Domain\MotifGarde;
 use Blobora\Modules\Coparentalite\Domain\PartageVacances;
 use Blobora\Modules\Coparentalite\Domain\RythmesStandards;
 use Blobora\Modules\Coparentalite\Infrastructure\PlanningDepot;
+use Blobora\Modules\Coparentalite\Infrastructure\PropositionDepot;
 use Blobora\Modules\Coparentalite\Permissions;
 use Blobora\Modules\Coparentalite\Service\GestionPlanning;
 
@@ -36,6 +37,7 @@ final class PlanningController extends ControleurAbstrait
         private readonly CalendrierScolaireOfficiel $calendriers,
         private readonly UtilisateurDepot $utilisateurs,
         private readonly PartageVacances $partageVacances,
+        private readonly PropositionDepot $propositions,
     ) {
     }
 
@@ -44,7 +46,11 @@ final class PlanningController extends ControleurAbstrait
         $compte = $this->utilisateur($requete);
         $lignes = [];
         foreach ($this->enfants->visibles($compte) as $enfant) {
-            $lignes[] = ['enfant' => $enfant, 'planning' => $this->plannings->pourEnfant($enfant->id),
+            $planning = $this->plannings->pourEnfant($enfant->id);
+            if (!$this->peutConsulter($compte, $enfant, $planning)) {
+                continue;
+            }
+            $lignes[] = ['enfant' => $enfant, 'planning' => $planning,
                 'peut_modifier' => $this->peutModifier($compte, $enfant)];
         }
 
@@ -56,10 +62,16 @@ final class PlanningController extends ControleurAbstrait
         $compte = $this->utilisateur($requete);
         $enfant = $this->visible($compte, (int) $id);
         $planning = $this->plannings->pourEnfant($enfant->id);
+        if (!$this->peutConsulter($compte, $enfant, $planning)) {
+            throw HttpException::introuvable();
+        }
         $annee = self::annee($requete->query('annee'));
         $formulaire = $this->valeursFormulaire($planning, $enfant, $compte);
         $donnees = ['enfant' => $enfant, 'planning' => $planning, 'annee' => $annee, 'modifiable' => $this->peutModifier($compte, $enfant),
             'formulaire' => $formulaire, 'erreurs' => [], 'parents' => $this->parents($enfant), 'rythmes' => RythmesStandards::tous(), 'rapport' => null, 'vacances' => []];
+        $donnees['propositions'] = null !== $planning && $enfant->estRattache($compte->id) ? $this->propositions->pourEnfant($enfant->id) : [];
+        $donnees['compte_courant_id'] = $compte->id;
+        $donnees['parent_participant'] = $enfant->estRattache($compte->id);
         if (null !== $planning && $planning['actif']) {
             $motif = MotifGarde::depuisTableau($planning['motif']);
             $du = new \DateTimeImmutable(sprintf('%04d-01-01', $annee), new \DateTimeZone($motif->zone));
@@ -67,6 +79,7 @@ final class PlanningController extends ControleurAbstrait
             $jours = $this->calculateur->calculer($motif, $du, $au);
             $vacances = $this->periodesScolaires((string) $planning['zone_scolaire'], $annee);
             $jours = $this->partageVacances->appliquer($jours, $vacances, $planning['vacances'] ?? ['mode' => 'aucun', 'parent_debut' => 'a']);
+            $jours = $this->calculateur->appliquerExceptions($jours, $this->propositions->exceptions($enfant->id, $du, $au));
             $parDate = [];
             foreach ($jours as $jour) {
                 if ($jour->connu) {
@@ -109,6 +122,8 @@ final class PlanningController extends ControleurAbstrait
                 'enfant' => $enfant, 'planning' => $courant, 'annee' => (int) date('Y'), 'modifiable' => true,
                 'formulaire' => $requete->toutPost(), 'erreurs' => $resultat['erreurs'], 'parents' => $resultat['parents'],
                 'rythmes' => RythmesStandards::tous(), 'rapport' => null, 'vacances' => [],
+                'propositions' => $this->propositions->pourEnfant($enfant->id), 'compte_courant_id' => $compte->id,
+                'parent_participant' => $enfant->estRattache($compte->id),
             ], $requete, 422);
         }
         if (!$this->gestion->enregistrer($enfant, $resultat['valeurs'], $version, $compte)) {
@@ -127,6 +142,14 @@ final class PlanningController extends ControleurAbstrait
     {
         return $this->policy->autorise($compte, Permissions::GERER)
             || ($this->policy->autorise($compte, Permissions::CREER) && $enfant->estRattache($compte->id));
+    }
+
+    /** @param array<string, mixed>|null $planning */
+    private function peutConsulter(Utilisateur $compte, \Blobora\Core\Domain\Enfant\Enfant $enfant, ?array $planning): bool
+    {
+        return $this->policy->autorise($compte, Permissions::GERER)
+            || $enfant->estRattache($compte->id)
+            || (null !== $planning && $enfant->compteEnfant === $compte->id && !empty($planning['partage_compte_enfant']));
     }
 
     private function gere(Utilisateur $compte): bool
@@ -164,6 +187,7 @@ final class PlanningController extends ControleurAbstrait
                 'heure_passage' => (string) ($planning['motif']['segments'][0]['heure_passage'] ?? '16:45'), 'lieu_passage' => (string) ($planning['lieu_passage'] ?? ''),
                 'zone_scolaire' => (string) $planning['zone_scolaire'], 'departement' => (string) ($planning['departement'] ?? ''),
                 'vacances_mode' => (string) ($planning['vacances']['mode'] ?? 'aucun'), 'vacances_parent_debut' => (string) ($planning['vacances']['parent_debut'] ?? 'a'),
+                'partage_compte_enfant' => !empty($planning['partage_compte_enfant']) ? '1' : '0',
                 'vacances_dates' => implode('; ', array_map(static fn (array $d): string => $d['debut'].'/'.$d['fin'].':'.$d['parent'], $planning['vacances']['dates'] ?? [])),
                 'rythme' => $this->nomRythme($planning['motif']['segments'] ?? []), 'durees' => implode(', ', array_map(static fn (array $s): int => (int) $s['jours'], $planning['motif']['segments'] ?? [])), 'parent_debut' => (string) ($premier['parent'] ?? 'a')];
         }
@@ -181,7 +205,7 @@ final class PlanningController extends ControleurAbstrait
         return ['version' => '0', 'parent_a_compte_id' => (string) $a, 'parent_b_compte_id' => null === $b ? '' : (string) $b,
             'parent_a_libelle' => $parentA->nomAffiche ?? $compte->nomAffiche, 'parent_b_libelle' => $parentB->nomAffiche ?? 'Autre parent',
             'date_debut' => date('Y-m-d'), 'heure_passage' => '16:45', 'lieu_passage' => 'Sortie de l’école', 'zone_scolaire' => 'A',
-            'departement' => '', 'rythme' => 'semaine_semaine', 'parent_debut' => 'a', 'vacances_mode' => 'aucun', 'vacances_parent_debut' => 'a', 'vacances_dates' => ''];
+            'departement' => '', 'rythme' => 'semaine_semaine', 'parent_debut' => 'a', 'vacances_mode' => 'aucun', 'vacances_parent_debut' => 'a', 'vacances_dates' => '', 'partage_compte_enfant' => '0'];
     }
 
     /** @param list<array{jours: int}> $segments */

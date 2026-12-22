@@ -135,7 +135,8 @@ final class GestionPlanning
         return ['valeurs' => ['parent_a_compte_id' => $aId, 'parent_a_libelle' => $aLibelle, 'parent_b_compte_id' => $bId,
             'parent_b_libelle' => $bLibelle, 'date_debut' => $date->format('Y-m-d'), 'zone_scolaire' => $zone,
             'departement' => '' === $departement ? null : $departement, 'lieu_passage' => '' === $lieu ? null : $lieu,
-            'motif' => (new MotifGarde($date, $segments))->versTableau(), 'vacances' => ['mode' => $modeVacances, 'parent_debut' => $parentVacances, 'dates' => $datesVacances]], 'erreurs' => [], 'parents' => $parents];
+            'motif' => (new MotifGarde($date, $segments))->versTableau(), 'vacances' => ['mode' => $modeVacances, 'parent_debut' => $parentVacances, 'dates' => $datesVacances],
+            'partage_compte_enfant' => '1' === ($entree['partage_compte_enfant'] ?? '0')], 'erreurs' => [], 'parents' => $parents];
     }
 
     /** @param array<string, mixed> $valeurs */

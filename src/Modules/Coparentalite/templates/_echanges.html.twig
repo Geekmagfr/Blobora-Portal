@@ -1,0 +1,34 @@
+<section class="carte" aria-labelledby="echanges-titre">
+<h2 id="echanges-titre">{{ t('coparentalite.echanges.titre') }}</h2>
+<p>{{ t('coparentalite.echanges.intro') }}</p>
+{% if modifiable %}
+<details><summary>{{ t('coparentalite.echanges.proposer') }}</summary>
+<form method="post" action="/coparentalite/enfants/{{ enfant.id }}/propositions">
+<input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}">
+<label for="echange-debut">{{ t('coparentalite.echanges.debut') }}</label><input id="echange-debut" type="date" name="date_debut" required>
+<label for="echange-fin">{{ t('coparentalite.echanges.fin') }}</label><input id="echange-fin" type="date" name="date_fin" required>
+<label for="echange-parent">{{ t('coparentalite.echanges.parent') }}</label><select id="echange-parent" name="parent_garde"><option value="a">{{ planning.parent_a_libelle }}</option><option value="b">{{ planning.parent_b_libelle }}</option></select>
+<label for="echange-commentaire">{{ t('coparentalite.echanges.commentaire') }}</label><textarea id="echange-commentaire" name="commentaire" maxlength="1000" rows="3"></textarea>
+<button type="submit" class="bouton">{{ t('coparentalite.echanges.envoyer') }}</button>
+</form></details>
+{% endif %}
+<h3>{{ t('coparentalite.echanges.historique') }}</h3>
+{% if propositions is empty %}<p>{{ t('coparentalite.echanges.aucune') }}</p>{% else %}<ol class="liste-simple">
+{% for p in propositions %}<li>
+<strong>{{ t('coparentalite.echanges.statuts.' ~ p.statut) }}</strong> — {{ t('coparentalite.echanges.plage', {debut: p.date_debut|date('d/m/Y'), fin: p.date_fin|date('d/m/Y'), parent: p.parent_garde == 'a' ? planning.parent_a_libelle : planning.parent_b_libelle}) }}
+<p class="note">{{ t('coparentalite.echanges.proposee_par', {parent: p.auteur_nom}) }}{% if p.commentaire %} — {{ p.commentaire }}{% endif %}</p>
+{% if modifiable and p.destinataire_id == compte_courant_id and p.statut == 'en_attente' %}
+<div class="actions">
+<form method="post" action="/coparentalite/enfants/{{ enfant.id }}/propositions/{{ p.id }}"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="action" value="accepter"><button class="bouton" type="submit">{{ t('coparentalite.echanges.accepter') }}</button></form>
+<form method="post" action="/coparentalite/enfants/{{ enfant.id }}/propositions/{{ p.id }}"><input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="action" value="refuser"><button class="bouton bouton--secondaire" type="submit">{{ t('coparentalite.echanges.refuser') }}</button></form>
+</div>
+<details><summary>{{ t('coparentalite.echanges.contreproposer') }}</summary><form method="post" action="/coparentalite/enfants/{{ enfant.id }}/propositions/{{ p.id }}">
+<input type="hidden" name="{{ csrf.champ }}" value="{{ csrf.jeton }}"><input type="hidden" name="action" value="contreproposer">
+<label for="contre-debut-{{ p.id }}">{{ t('coparentalite.echanges.debut') }}</label><input id="contre-debut-{{ p.id }}" type="date" name="date_debut" value="{{ p.date_debut }}" required>
+<label for="contre-fin-{{ p.id }}">{{ t('coparentalite.echanges.fin') }}</label><input id="contre-fin-{{ p.id }}" type="date" name="date_fin" value="{{ p.date_fin }}" required>
+<label for="contre-parent-{{ p.id }}">{{ t('coparentalite.echanges.parent') }}</label><select id="contre-parent-{{ p.id }}" name="parent_garde"><option value="a"{{ p.parent_garde == 'a' ? ' selected' : '' }}>{{ planning.parent_a_libelle }}</option><option value="b"{{ p.parent_garde == 'b' ? ' selected' : '' }}>{{ planning.parent_b_libelle }}</option></select>
+<label for="contre-commentaire-{{ p.id }}">{{ t('coparentalite.echanges.commentaire') }}</label><textarea id="contre-commentaire-{{ p.id }}" name="commentaire" maxlength="1000" rows="2"></textarea>
+<button type="submit" class="bouton bouton--secondaire">{{ t('coparentalite.echanges.envoyer_contreproposition') }}</button>
+</form></details>
+{% endif %}</li>{% endfor %}</ol>{% endif %}
+</section>

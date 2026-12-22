@@ -43,6 +43,28 @@ final class CalculateurCalendrier
         return $total;
     }
 
+    /**
+     * @param list<JourCalcule> $jours
+     * @param array<string, string> $exceptions date ISO => parent a/b
+     *
+     * @return list<JourCalcule>
+     */
+    public function appliquerExceptions(array $jours, array $exceptions): array
+    {
+        foreach ($jours as $index => $jour) {
+            $parent = $exceptions[$jour->date->format('Y-m-d')] ?? null;
+            if (!$jour->connu || null === $parent || !\in_array($parent, ['a', 'b'], true)) {
+                continue;
+            }
+            $debut = $jour->date->setTime(0, 0);
+            $fin = $debut->modify('+1 day');
+            $equivalent = ($fin->getTimestamp() - $debut->getTimestamp()) / 86400;
+            $jours[$index] = new JourCalcule($jour->date, 'a' === $parent ? $equivalent : 0.0, 'b' === $parent ? $equivalent : 0.0, $parent);
+        }
+
+        return $jours;
+    }
+
     private function calculerJour(MotifGarde $motif, \DateTimeImmutable $date, int $index): JourCalcule
     {
         $segments = $motif->segments;
