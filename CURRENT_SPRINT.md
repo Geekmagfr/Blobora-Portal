@@ -11,22 +11,6 @@
 
 ---
 
-## CORE-47 — Service documentaire commun, PDF et PMD pilote · ◐
-Branche `core-47-document-service` basée sur COP-04 pour le premier consommateur Coparentalité; utilisateur a confirmé le périmètre le 21/12/2026.
-
-**Fichiers prévus**
-- `src/Core/Domain/Document/`, `src/Core/Infrastructure/Document/`, `src/Core/Service/ServiceDocuments.php`, `src/Core/Kernel/Kernel.php`
-- `composer.json`, noyau/module Coparentalité et tests d’intégration
-- ADR 0062, aide, roadmaps, changelog, versions et critères d’acceptation
-
-**Fini quand**
-- [ ] Le modèle commun ne permet que des blocs structurés avec bornes de taille; les modules ne fournissent pas de HTML (AUTO)
-- [ ] Le moteur PDF s’installe par Composer sans service système et renvoie des octets sans stockage; le consommateur fixe l’entête et la durée de vie (AUTO)
-- [ ] Coparentalité exporte l’année choisie avec synthèse, calendrier journalier par mois, fériés/week-ends, vacances et provenance, dans les mêmes droits que la fiche; le prénom reste masqué par défaut (AUTO)
-- [ ] L’export PDF/UA balisé et la langue sont vérifiés dans la sortie; conformité formelle à qualifier manuellement (AUTO/DOC)
-- [x] L’adaptateur PHP génère un `.pmd` depuis le modèle structuré, sans appel au binaire Rust; le document n’embarque pas de disposition de page, et le lecteur PMD calcule le rendu (DOC/AUTO)
-- [ ] Versions, ADR, aide, changelog et acceptance tests sont à jour; CI et contrôles PHP passent (AUTO/DOC)
-
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)
@@ -42,45 +26,6 @@ Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantie
 - [ ] Les responsabilités du noyau, de la boutique et du Desktop sont séparées ; les états calculés et les capacités sont définis (DOC)
 - [ ] Sécurité, migration, tests, critères d'acceptation et découpage futur couvrent l'intégralité d'ID-34 (DOC)
 - [ ] Eric valide explicitement la spécification avant toute implémentation (DOC)
-
-## COP-01 — Spécification Coparentalité et exports documentaires · ◐
-Branche `cop-01-specification-coparentalite` · explicitement demandé par Eric le 21/12/2026.
-
-**Fichiers prévus**
-- `modules/coparentalite/MODULE.md`, `ROADMAP.md`, `SPECIFICATION.md`
-- `docs/adr/0062-export-documents-pdf-et-portable-markdown.md`
-- Mises à jour de `noyau/ROADMAP.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` et `CURRENT_SPRINT.md`
-
-**Fini quand**
-- [x] L'assistant, les motifs courants et personnalisés, le calendrier français et les compteurs jours/nuits sont spécifiés (DOC).
-- [x] La visibilité par enfant, la décision bilatérale, les contre-propositions et la piste d'audit sont spécifiées (DOC).
-- [x] ICS appartient au module; PDF/PMD passent par le modèle documentaire du CORE, avec évaluation explicite du brouillon PMD 0.1 (DOC).
-- [x] L'ADR et le découpage COP-02 à COP-04 donnent les responsabilités, dépendances et limites (DOC).
-- [x] Les décisions d'attribution des jours et de territorialité des calendriers sont validées par Eric (DOC).
-
-## COP-02 — Assistant et moteur de calendrier Coparentalité · ◐
-Branche `cop-02-moteur-calendrier` · autorisé par Eric le 21/12/2026 après confirmation des choix fonctionnels.
-
-**Fichiers en cours**
-- `src/Modules/Coparentalite/` : assistant, moteur, référentiels, dépôt, service d'hébergement, migration et aide.
-- `modules/coparentalite/ROADMAP.md`, `DATABASE.md`, `CURRENT_SPRINT.md`
-
-**Fini quand**
-- [ ] Le planning est rattaché à un enfant visible; seuls les parents rattachés peuvent le modifier.
-- [ ] Les rythmes standards et personnalisés produisent des journées fractionnées selon les heures et un décompte distinct des nuits.
-- [ ] Le calendrier français affiche les fériés nationaux/locaux et les périodes scolaires officielles publiées de la zone sélectionnée.
-- [ ] Le contrat `HebergementEnfantsInterface` fournit les nuits connues sans dépendance du noyau à ce module.
-- [ ] Le jalon, le rendu et les limites fonctionnelles sont documentés; contrôles statiques réussis.
-
-## COP-03 — Propositions d'échange Coparentalité · ◐
-Branche `cop-03-echanges` · autorisé par Eric le 21/12/2026.
-
-**Fini quand**
-- [ ] Une proposition privée au parent destinataire permet acceptation, refus ou contre-proposition.
-- [ ] Le calendrier et l'hébergement ne sont modifiés qu'après acceptation; une version de planning dépassée rend la proposition obsolète.
-- [ ] Chaque décision est append-only et journalisée sans notes privées.
-- [ ] Le compte enfant reste en lecture seule et n'accède pas aux échanges; son partage du planning est fermé par défaut.
-- [ ] Les tests couvrent les états, l'accès et l'absence d'effet avant accord.
 
 ## CLD-13 — Sous-navigation et maquette Auto Cloud alignée · ◐
 Branche `cld-05-auto-cloud-subnavigation` · tâche explicitement autorisée le 12/12/2026 · dépend de : CLD-03 ☑, CLD-04 ☑, LCH-13 ◐.
