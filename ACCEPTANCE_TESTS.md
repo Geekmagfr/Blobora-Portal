@@ -6,6 +6,18 @@ Chaque tâche (`CORE-43`, `STK-11`…, voir `CLAUDE.md §2.1`) est acceptée qua
 
 Convention des scénarios : *Étant donné* (état de départ) — *Quand* (action) — *Alors* (résultat observable).
 
+## CORE-47 — Modèle documentaire commun, PDF et Portable Markdown · ☑
+
+Tests : `tests/Unit/Core/Document/DocumentTest.php`, `tests/Unit/Core/Document/PortableMarkdownRendererTest.php`, `tests/Integration/Coparentalite/EchangesGardeTest.php`.
+
+| # | Critère | Vérif. |
+|---|---|---|
+| CORE-47.1 | Le modèle reste borné et n’accepte que paragraphes, titres, listes et tableaux typés; le rendu PDF et PMD n’accepte ni HTML libre, ni chemin, ni URL | AUTO |
+| CORE-47.2 | Le PMD est UTF-8 sans BOM, à fins de lignes LF, avec conteneur 0.1 et blocs échappés; les chaînes fournies ne peuvent injecter de marqueur de section | AUTO |
+| CORE-47.3 | L’export PMD est déterministe, renvoie une source sans layout enregistré et n’appelle aucun service ou binaire système | AUTO |
+| CORE-47.4 | PDF et PMD Coparentalité utilisent le même rapport, héritent des droits de consultation et excluent le prénom par défaut | AUTO |
+| CORE-47.5 | Composer, PHP-CS-Fixer, PHPStan, tests PHP 8.2/8.4 et manifests sont verts | AUTO |
+
 ## CLD-02 — Module Auto Cloud et première maquette · ☑
 
 - [x] La page `/cloud` est privée et refuse côté serveur les rôles sans `cloud.acceder` (AUTO).
@@ -1056,20 +1068,6 @@ Tests : `tests/Unit/MaisonPatrimoine/SinistresTest.php`, `tests/Integration/Mais
 | MAI-05.3 | Sans `finances` : ni dossier, ni expertise, ni montant, ni historique financier ; 403 sur les routes du suivi d'assurance ; corbeille d'un sinistre avec montants refusée | AUTO |
 | MAI-05.4 | Journal de la maison visible de tous ; seul l'auteur modifie son entrée et ses photos ; l'auteur ou un gestionnaire la met à la corbeille | AUTO |
 | MAI-05.5 | Corbeille, droits sur chaque route, conflit 409, démonstration, aide ; essai des écrans | AUTO, LOCAL |
-
-## MAI-15 — Maison & Patrimoine 1.9.0 : abri sur cuve enterrée, situation et abri renforcé
-
-Tests : `tests/Unit/MaisonPatrimoine/AbriSurCuveTest.php`, `PlanAbriTest.php`, `MaquetteAbriTest.php`, `tests/Integration/MaisonPatrimoine/CahierTest.php`.
-
-| # | Critère | Vérif. |
-|---|---|---|
-| MAI-15.1 | Avec la cuve 4rain proposée, l'abri 3 × 3 m retrouve le plan local : 6 pieux à 3500 entre axes, IPE 180 de 3600, 99 sous l'acier, regard sous la trappe | AUTO |
-| MAI-15.2 | Pour toute cuve acceptée : pieux à 1 m au moins de la cuve, fouille hors des appuis de la rampe, regard sous la trappe entre deux poutres, pièces dans leurs limites | AUTO |
-| MAI-15.3 | Cuve trop large ou trop longue, regard hors de la cuve ou sur une poutre, acier trop près du sol : refusés avec le réglage à changer, rien n'est enregistré | AUTO |
-| MAI-15.4 | Un cahier existant garde ses plots et ses sept planches ; planche 9 introuvable sur plots | AUTO |
-| MAI-15.5 | L'abri renforcé passe l'OSB à 18, ajoute tôle, serrure 3 points, pentures renforcées, battue et verrous (deux vantaux) et deux ancrages, sur plots comme sur cuve | AUTO |
-| MAI-15.6 | Neuf planches sur cuve tiennent dans la feuille, sans clé ni paramètre manquant ; maquette en volumes fermés avec cuve et maison | AUTO |
-| MAI-15.7 | Planches, PDF et maquette lus et vérifiés à l'œil, maison à gauche et à droite | LOCAL |
 
 ## MAI-14 — Maison & Patrimoine 1.8.0 : maquette 3D du plan d'abri
 
