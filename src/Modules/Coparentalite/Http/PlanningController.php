@@ -169,6 +169,32 @@ final class PlanningController extends ControleurAbstrait
 
     public function exporterPdf(Request $requete, string $id): Response
     {
+        $annee = self::annee($requete->query('annee'));
+        $contenu = $this->documents->pdf($this->documentAnnuel($requete, $id));
+
+        return new Response($contenu, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="planning-garde-'.$annee.'.pdf"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function exporterPmd(Request $requete, string $id): Response
+    {
+        $annee = self::annee($requete->query('annee'));
+        $contenu = $this->documents->portableMarkdown($this->documentAnnuel($requete, $id));
+
+        return new Response($contenu, 200, [
+            'Content-Type' => 'text/markdown; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="planning-garde-'.$annee.'.pmd"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function documentAnnuel(Request $requete, string $id): Document
+    {
         $compte = $this->utilisateur($requete);
         $enfant = $this->visible($compte, (int) $id);
         $planning = $this->plannings->pourEnfant($enfant->id);
@@ -260,14 +286,8 @@ final class PlanningController extends ControleurAbstrait
             new DocumentSection('Calendrier jour par jour', $calendrier),
             new DocumentSection('Références', $references),
         ]);
-        $contenu = $this->documents->pdf($document);
 
-        return new Response($contenu, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="planning-garde-'.$annee.'.pdf"',
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return $document;
     }
 
     private function visible(Utilisateur $compte, int $id): \Blobora\Core\Domain\Enfant\Enfant
