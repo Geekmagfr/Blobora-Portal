@@ -1,6 +1,6 @@
 # Roadmap — Noyau Blobora (`CORE`)
 
-**Progression :** 50/68 · **Statut :** en cours · **Version :** noyau 1.48.0
+**Progression :** 50/68 · **Statut :** en cours · **Version :** noyau 1.49.0
 **Code :** `src/Core/`, `migrations/core/`, `templates/core/`, `wp-plugin/` · **Branches :** `core-<nn>-<nom-court>`  
 Contrat offert aux modules : `docs/DEVELOPPER_UN_MODULE.md`. Spécifications : `SPECIFICATION.md` (§0 dit quelle section relève du noyau) et `docs/specifications/`.
 
@@ -12,7 +12,13 @@ Règles : identifiants jamais renumérotés ni réutilisés ; une tâche abandon
 
 ## En cours
 
-Aucune tâche du noyau en cours.
+◐ **CORE-47 — Service documentaire : modèle commun et export PDF** · branche `core-47-document-service` · dépend de COP-04 pour le pilote
+  - [ ] Modèle documentaire structuré et borné, sans HTML fourni par les modules (AUTO)
+  - [ ] Adaptateur PDF PHP intégré, réponse en mémoire, scripts de préparation des polices intégrés à Composer (AUTO)
+  - [ ] Export annuel Coparentalité avec contrôle d’accès hérité, compteurs, fériés et vacances; prénom absent par défaut (AUTO)
+  - [ ] PDF/UA balisé demandé par le moteur; qualification de conformité formelle documentée comme restant à établir (DOC)
+  - [ ] PMD différé jusqu’à qualification, dans un lot ultérieur de CORE-47 (DOC)
+  - [ ] ADR 0062, changelog, aide, contrats et versions noyau/module à jour (DOC)
 
 ## Planifiées
 
@@ -26,8 +32,6 @@ Aucune tâche du noyau planifiée.
   Critère : un trésorier modifie un reçu sans développeur ; la mise à jour du module conserve sa modification.
 - — **CORE-41** Détection d'une base copiée depuis la production
   `docs/specifications/environnements.md` §9. Critère : base de production restaurée sous une autre adresse → effets retenus jusqu'à confirmation.
-- — **CORE-47** Service documentaire du noyau : modèle commun et exports PDF/Portable Markdown (contrats, fiches, étiquettes, rapports)
-  Utilisé par STK-12, COP-04, SCO et Dons. Le PMD est un format brouillon : qualifier son moteur, sa licence et son mode d'intégration avant de l'activer ; voir ADR 0062.
 - — **CORE-48** Import CSV
 - — **CORE-49** Rôle par module
 - — **CORE-50** API d'écriture authentifiée

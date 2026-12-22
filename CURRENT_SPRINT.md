@@ -11,6 +11,22 @@
 
 ---
 
+## CORE-47 — Service documentaire, modèle commun et PDF pilote · ◐
+Branche `core-47-document-service` basée sur COP-04 pour le premier consommateur Coparentalité; utilisateur a confirmé le périmètre le 21/12/2026.
+
+**Fichiers prévus**
+- `src/Core/Domain/Document/`, `src/Core/Infrastructure/Document/`, `src/Core/Service/ServiceDocuments.php`, `src/Core/Kernel/Kernel.php`
+- `composer.json`, noyau/module Coparentalité et tests d’intégration
+- ADR 0062, aide, roadmaps, changelog, versions et critères d’acceptation
+
+**Fini quand**
+- [ ] Le modèle commun ne permet que des blocs structurés avec bornes de taille; les modules ne fournissent pas de HTML (AUTO)
+- [ ] Le moteur PDF s’installe par Composer sans service système et renvoie des octets sans stockage; le consommateur fixe l’entête et la durée de vie (AUTO)
+- [ ] Coparentalité exporte l’année choisie avec synthèse, calendrier journalier par mois, fériés/week-ends, vacances et provenance, dans les mêmes droits que la fiche; le prénom reste masqué par défaut (AUTO)
+- [ ] L’export PDF/UA balisé et la langue sont vérifiés dans la sortie; conformité formelle à qualifier manuellement (AUTO/DOC)
+- [ ] Portable Markdown reste désactivé jusqu’à qualification dans un lot CORE-47 ultérieur (DOC)
+- [ ] Versions, ADR, aide, changelog et acceptance tests sont à jour; CI et contrôles PHP passent (AUTO/DOC)
+
 ## ID-34-01 — Spécification d'architecture : classification et découverte · ◐
 Branche `id-34-01-specification-classification` · documentation · *Dépend de : ID-34 archivée (PR #96 ☑)*  
 Spécification `modules/id-34/SPECIFICATION.md` · ADR 0052 proposée · chantier transverse (noyau, catalogue, Workspace)

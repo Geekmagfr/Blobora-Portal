@@ -2,7 +2,7 @@
 titre: Configurer un planning de garde
 resume: Rythmes, passages, calendrier français et compteurs annuels.
 ordre: 32
-routes: [coparentalite.accueil, coparentalite.enfant, coparentalite.enregistrer, coparentalite.exporter_ics]
+routes: [coparentalite.accueil, coparentalite.enfant, coparentalite.enregistrer, coparentalite.exporter_ics, coparentalite.exporter_pdf]
 mots_cles: [planning, garde, alternance, vacances]
 ---
 
@@ -25,3 +25,5 @@ En mode « moitié », le premier parent choisi reçoit la première moitié de 
 ## Compteurs
 
 Le rapport est regroupé par année civile. Il présente pour chacun des parents les jours équivalents, les nuits, les jours fériés et la part des fériés tombant le week-end. Un changement de planning augmente sa version et est ajouté au journal du portail.
+
+Depuis la fiche de l’enfant, téléchargez le rapport annuel PDF ou le calendrier ICS. Le prénom de l’enfant est absent de ces exports par défaut; un lien séparé permet de l’ajouter. Le PDF contient la répartition des jours et des nuits, le calendrier jour par jour, les jours fériés, les vacances scolaires et leurs sources; il est généré à la demande et n’est pas conservé par le noyau.

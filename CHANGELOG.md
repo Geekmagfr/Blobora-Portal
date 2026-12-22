@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Non publié]
 
+### CORE-47 — Service documentaire commun et export PDF pilote
+
+- Ajoute un modèle documentaire structuré et borné, un service PDF central fondé sur `tc-lib-pdf` et un export annuel Coparentalité protégé par les droits du planning.
+- Le PDF comprend la répartition des jours et nuits, un calendrier jour par jour, les fériés et vacances ainsi que leur provenance; le prénom de l’enfant est exclu par défaut. Le noyau renvoie les octets sans les conserver.
+- Diffère Portable Markdown jusqu’à qualification de son format et de son intégration.
+
 ### MAI-15 — Maison & Patrimoine 1.9.0 : abri sur cuve enterrée, situation et abri renforcé
 
 - Nouveau réglage **Fondations** du plan d'abri : plots béton, ou **pieux et poutres IPE au-dessus d'une cuve enterrée** (`Domain/Plan/FondationsCuve`). Dimensions de la cuve et du regard saisies, cuve 4rain de 4 100 L proposée. Six pieux à 1 m au moins de la cuve, IPE choisie pour la contrainte et la flèche, trappe du plancher au-dessus du regard, chevêtre et solives coupées. Une cuve impossible est refusée avec le réglage à changer.

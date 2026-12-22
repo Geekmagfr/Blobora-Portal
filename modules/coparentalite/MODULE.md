@@ -1,6 +1,6 @@
 # Module Coparentalité (`coparentalite`, préfixe COP)
 
-**Version en cours :** 0.3.0 · **Code :** `src/Modules/Coparentalite/` · **Tables :** `coparentalite_*`
+**Version en cours :** 0.4.0 · **Code :** `src/Modules/Coparentalite/` · **Tables :** `coparentalite_*`
 Rôle : organiser les plannings de résidence et les échanges entre parents, exporter le calendrier ICS et fournir l'hébergement journalier au contrat neutre du noyau. La spécification est confirmée en COP-01 et les jalons COP-02 à COP-04 sont en revue. Licence : AGPL-3.0-or-later.
 
 ## Expose au noyau
@@ -12,14 +12,14 @@ Rôle : organiser les plannings de résidence et les échanges entre parents, ex
 
 ## Consomme du noyau
 
-`EnfantsInterface` pour les enfants visibles et les comptes parents rattachés ; `HebergementEnfantsInterface` remplacé ; `JournalWriter`, `Policy`, `Connexion` et les services de traduction du noyau. Aucune dépendance directe à Vie scolaire ou Famille.
+`EnfantsInterface` pour les enfants visibles et les comptes parents rattachés ; `HebergementEnfantsInterface` remplacé ; `ServiceDocuments` pour le PDF, `JournalWriter`, `Policy`, `Connexion` et les services de traduction du noyau. Aucune dépendance directe à Vie scolaire ou Famille.
 
 ## Exports
 
 - ICS, produit par le module car il décrit ses événements de garde et de passage.
-- PDF et Portable Markdown (PMD) à fournir par le service documentaire générique du noyau, prévu avec CORE-47 ; le module ne duplique pas les moteurs de rendu.
+- PDF produit par le service documentaire générique CORE-47 ; Portable Markdown (PMD) reste différé jusqu’à qualification dans CORE-47. Le module ne duplique pas les moteurs de rendu.
 - L'ICS annuel est un instantané téléchargeable, avec plages de garde, passations, jours fériés, vacances scolaires, exceptions acceptées et identifiants stables. Le prénom de l'enfant est absent par défaut; un lien explicite permet de l'ajouter aux titres.
-- CORE-47 n'est pas encore implémenté : les exports PDF et PMD restent dépendants de ce jalon et ne sont pas présentés comme disponibles.
+- Le PDF annuel est disponible par CORE-47. Le PMD reste en attente de qualification; aucun export PMD n’est présenté comme disponible.
 
 ## Règles propres
 

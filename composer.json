@@ -22,6 +22,7 @@
         "nyholm/psr7": "^1.8",
         "phpmailer/phpmailer": "^7.4",
         "psr/log": "^3.0",
+        "tecnickcom/tc-lib-pdf": "^8.93.3",
         "twig/twig": "^3.14"
     },
     "require-dev": {
@@ -47,6 +48,10 @@
         "platform": { "php": "8.2.0" }
     },
     "scripts": {
+        "tc-lib-pdf-fonts": "@php vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php",
+        "post-install-cmd": ["@tc-lib-pdf-fonts"],
+        "post-update-cmd": ["@tc-lib-pdf-fonts"],
+        "post-autoload-dump": ["@tc-lib-pdf-fonts"],
         "test": "phpunit",
         "analyse": "phpstan analyse --memory-limit=512M",
         "cs": "php-cs-fixer fix --dry-run --diff",

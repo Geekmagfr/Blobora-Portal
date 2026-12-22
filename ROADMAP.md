@@ -1,6 +1,6 @@
 # ROADMAP.md — Roadmap maître de Blobora
 
-**Version du noyau :** 1.42.0 · **Mise à jour :** 17/12/2026
+**Version du noyau :** 1.50.0 · **Mise à jour :** 17/12/2026
 Vue d'ensemble seulement. Le détail des tâches est dans la roadmap de chaque composant ; les tâches actives dans `CURRENT_SPRINT.md` ; les idées dans `IDEES.md`. Historique complet des phases 0 à 66 et correspondance phase → identifiant : `docs/historique/`. Règles de travail : `CLAUDE.md`.
 
 Légende : ☑ validé et fusionné · ◐ en cours ou en revue · ☐ planifiée · — à placer · ⊘ abandonnée (non comptée) · `[!]` bloquée
@@ -100,7 +100,7 @@ Candidats parmi les tâches « à placer » des composants, à ordonner par Eric
 - Personnalisations sans code, à la manière de Brindille : CORE-35, puis CORE-36.
 - Aide en ligne, lots 2 et 3 : AID-02, AID-03.
 - Wiki BookStack (priorité d'Eric, 05/12/2026 : le wiki en production) : WIK-02, CORE-53 (1.28.0) et WIK-03 (connexion unique, Wiki 1.1.0) livrés ; WIK-04 à placer.
-- Documents PDF : CORE-47, puis STK-12 ; Dons : DON-01, DON-02.
+- Documents : CORE-47 (modèle commun et PDF pilote Coparentalité; PMD différé), puis STK-12 ; Dons : DON-01, DON-02.
 - Coffre à jouets (idées ID-47 et ID-08, converties le 11/12/2026) : JOU-01 (spécification) ☑ ; référentiel commun des enfants : CORE-64 ☑ (spécification, ADR 0056) puis FAM-01 ☑ (module Famille et contrat, 12/12/2026), préalable à JOU-02 ; documents PDF CORE-65 pour les notices ; puis JOU-02 ☑ (module 1.0.0), JOU-03 ☑ (1.1.0), JOU-04 ☑ (1.2.0), JOU-05 ☑ (1.3.0, 12/12/2026 ; notices PDF en attente de CORE-65) ; reprise des enfants du Vestiaire VDE-03 ☑ (Vestiaire 1.2.0, 12/12/2026), puis migration de rétention VDE-04 ☑ (Vestiaire 1.3.0, 12/12/2026).
 - Maison & Patrimoine (idée ID-48, convertie le 17/12/2026) : MAI-01 (spécification) ☑, MAI-02 (version 1.0.0 : pièces et chantiers) ☑, MAI-04 (version 1.1.0 : équipements et entretien) ☑, MAI-06 (version 1.2.0 : frais fixes et tarifs) ☑, MAI-07 (version 1.3.0 : crédit immobilier) ☑, MAI-09 (version 1.4.0 : compteurs et relevés) ☑, MAI-13 (version 1.6.0 : cahier des charges et plan d'abri) ☑, MAI-05 (version 1.7.0 : sinistres et journal de la maison) ☑, MAI-14 (version 1.8.0 : maquette 3D du plan d'abri) ☑, MAI-15 (version 1.9.0 : abri sur cuve enterrée et abri renforcé) ☑ ; documents PDF CORE-65 et coffre chiffré CORE-67 avant le coffre-fort MAI-03 ; MAI-10 à MAI-12 à ordonner.
 - Vie scolaire (idée ID-49, convertie le 20/12/2026) : SCO-01 (spécification) ☑, SCO-02 (version 1.0.0 : socle scolaire et planning) ☑ ; contrat d'hébergement CORE-68 ☑ puis SCO-03 (hébergement du jour, version 1.1.0) ☑ ; SCO-04 (liens scolaires et renvois KeePass, version 1.2.0) ☑ ; SCO-08 (sorties scolaires et accompagnement, version 1.3.0) ☑ puis SCO-09 (souvenirs de sorties et carnet de l'année, version 1.4.0) ☑ ; SCO-07 (photos de classe et identification, version 1.5.0) ☑ ; SCO-10 (exercices de calcul mental, version 1.6.0) ☑ ; documents PDF CORE-65 avant SCO-05 ; coffre CORE-67 avant SCO-06.
