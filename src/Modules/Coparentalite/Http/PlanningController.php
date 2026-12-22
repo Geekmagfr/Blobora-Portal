@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Blobora\Modules\Coparentalite\Http;
 
+use Blobora\Core\Domain\Document\Document;
+use Blobora\Core\Domain\Document\DocumentBlock;
+use Blobora\Core\Domain\Document\DocumentSection;
 use Blobora\Core\Domain\Enfant\EnfantsInterface;
 use Blobora\Core\Domain\Securite\Policy;
 use Blobora\Core\Domain\Securite\Utilisateur;
@@ -13,6 +16,7 @@ use Blobora\Core\Kernel\Http\HttpException;
 use Blobora\Core\Kernel\Http\Request;
 use Blobora\Core\Kernel\Http\Response;
 use Blobora\Core\Kernel\Vues;
+use Blobora\Core\Service\ServiceDocuments;
 use Blobora\Modules\Coparentalite\Domain\CalculateurCalendrier;
 use Blobora\Modules\Coparentalite\Domain\CalendrierScolaireOfficiel;
 use Blobora\Modules\Coparentalite\Domain\JoursFeriesFrance;
@@ -40,6 +44,7 @@ final class PlanningController extends ControleurAbstrait
         private readonly PartageVacances $partageVacances,
         private readonly PropositionDepot $propositions,
         private readonly ExportateurIcs $exportateurIcs,
+        private readonly ServiceDocuments $documents,
     ) {
     }
 
@@ -157,6 +162,109 @@ final class PlanningController extends ControleurAbstrait
         return new Response($contenu, 200, [
             'Content-Type' => 'text/calendar; charset=utf-8; method=PUBLISH',
             'Content-Disposition' => 'attachment; filename="planning-garde-'.$annee.'.ics"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function exporterPdf(Request $requete, string $id): Response
+    {
+        $compte = $this->utilisateur($requete);
+        $enfant = $this->visible($compte, (int) $id);
+        $planning = $this->plannings->pourEnfant($enfant->id);
+        if (!$this->peutConsulter($compte, $enfant, $planning) || null === $planning || !$planning['actif']) {
+            throw HttpException::introuvable();
+        }
+
+        $annee = self::annee($requete->query('annee'));
+        $motif = MotifGarde::depuisTableau($planning['motif']);
+        $debut = new \DateTimeImmutable(sprintf('%04d-01-01', $annee), new \DateTimeZone($motif->zone));
+        $fin = new \DateTimeImmutable(sprintf('%04d-12-31', $annee), new \DateTimeZone($motif->zone));
+        $jours = $this->calculateur->calculer($motif, $debut, $fin);
+        $vacances = $this->periodesScolaires((string) $planning['zone_scolaire'], $annee);
+        $vacancesAnnee = array_values(array_filter($vacances, static fn ($periode): bool => $periode->debut < $fin->modify('+1 day') && $periode->reprise > $debut));
+        $jours = $this->partageVacances->appliquer($jours, $vacances, $planning['vacances'] ?? ['mode' => 'aucun', 'parent_debut' => 'a']);
+        $jours = $this->calculateur->appliquerExceptions($jours, $this->propositions->exceptions($enfant->id, $debut, $fin));
+        $rapport = ['jours_a' => 0.0, 'jours_b' => 0.0, 'nuits_a' => 0, 'nuits_b' => 0, 'dates_inconnues' => 0];
+        $parDate = [];
+        foreach ($jours as $jour) {
+            if (!$jour->connu) {
+                ++$rapport['dates_inconnues'];
+                continue;
+            }
+            $rapport['jours_a'] += $jour->joursA;
+            $rapport['jours_b'] += $jour->joursB;
+            ++$rapport['nuits_'.$jour->parentNuit];
+            $parDate[$jour->date->format('Y-m-d')] = $jour;
+        }
+        $rapport['feries'] = $this->rapportFeries($annee, (string) ($planning['departement'] ?? ''), $parDate);
+        $nomEnfant = '1' === $requete->query('inclure_nom_enfant') ? ' — '.$enfant->prenom : '';
+        $resume = DocumentBlock::tableau(
+            ['Parent', 'Jours équivalents', 'Nuits', 'Fériés équivalents', 'Fériés le week-end'],
+            [
+                [(string) $planning['parent_a_libelle'], self::nombre($rapport['jours_a']), (string) $rapport['nuits_a'], self::nombre($rapport['feries']['a']), self::nombre($rapport['feries']['weekend_a'])],
+                [(string) $planning['parent_b_libelle'], self::nombre($rapport['jours_b']), (string) $rapport['nuits_b'], self::nombre($rapport['feries']['b']), self::nombre($rapport['feries']['weekend_b'])],
+            ],
+        );
+        $detailsFeries = [];
+        foreach ($rapport['feries']['dates'] as $ferie) {
+            $detailsFeries[] = $ferie['date'].' — '.$ferie['libelle'].($ferie['weekend'] ? ' (samedi ou dimanche)' : '')
+                .': '.(string) $planning['parent_a_libelle'].' '.self::nombre($ferie['a']).', '.(string) $planning['parent_b_libelle'].' '.self::nombre($ferie['b']);
+        }
+        $detailsVacances = [];
+        foreach ($vacancesAnnee as $periode) {
+            $detailsVacances[] = $periode->nom.' : du '.$periode->debut->format('d/m/Y').' au '.$periode->reprise->modify('-1 day')->format('d/m/Y').' (zone '.$periode->zone.')';
+        }
+        $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+        $calendrier = [];
+        for ($numeroMois = 1; $numeroMois <= 12; ++$numeroMois) {
+            $lignes = [];
+            $date = $debut->setDate($annee, $numeroMois, 1);
+            $nombreJours = (int) $date->format('t');
+            for ($numeroJour = 1; $numeroJour <= $nombreJours; ++$numeroJour) {
+                $date = $date->setDate($annee, $numeroMois, $numeroJour);
+                $cle = $date->format('Y-m-d');
+                $jour = $parDate[$cle] ?? null;
+                $parent = null === $jour || null === $jour->parentNuit ? 'Non déterminé' : (string) $planning['parent_'.$jour->parentNuit.'_libelle'];
+                $reperes = [];
+                foreach ($rapport['feries']['dates'] as $ferie) {
+                    if ($ferie['date'] === $cle) {
+                        $reperes[] = $ferie['libelle'].($ferie['weekend'] ? ' (week-end)' : '');
+                    }
+                }
+                foreach ($vacancesAnnee as $periode) {
+                    if ($periode->contient($date)) {
+                        $reperes[] = 'Vacances : '.$periode->nom;
+                    }
+                }
+                $lignes[] = [
+                    $date->format('d/m/Y'),
+                    $parent,
+                    null === $jour ? '—' : self::nombre($jour->joursA),
+                    null === $jour ? '—' : self::nombre($jour->joursB),
+                    '' === implode(' · ', $reperes) ? '—' : implode(' · ', $reperes),
+                ];
+            }
+            $calendrier[] = DocumentBlock::titre(ucfirst($mois[$numeroMois - 1]));
+            $calendrier[] = DocumentBlock::tableau(['Date', 'Nuit chez', 'Jour '.(string) $planning['parent_a_libelle'], 'Jour '.(string) $planning['parent_b_libelle'], 'Jour férié ou période'], $lignes);
+        }
+        $sourcesScolaires = array_values(array_unique(array_map(static fn ($periode): string => $periode->anneeScolaire.' — '.$periode->source, $vacancesAnnee)));
+        $references = [DocumentBlock::paragraphe('Jours fériés légaux français calculés pour l’année civile; jours locaux inclus selon le département du planning.')];
+        $references[] = [] === $sourcesScolaires
+            ? DocumentBlock::paragraphe('Aucune source de calendrier scolaire publiée pour cette zone et ces années.')
+            : DocumentBlock::liste(array_map(static fn (string $source): string => 'Calendrier scolaire officiel, zone '.(string) $planning['zone_scolaire'].' : '.$source, $sourcesScolaires));
+        $document = new Document('Planning de garde'.$nomEnfant.' — '.$annee, 'fr-FR', [
+            new DocumentSection('Répartition annuelle', [$resume]),
+            new DocumentSection('Jours fériés', [] === $detailsFeries ? [DocumentBlock::paragraphe('Aucun jour férié applicable.')] : [DocumentBlock::liste($detailsFeries)]),
+            new DocumentSection('Vacances scolaires', [] === $detailsVacances ? [DocumentBlock::paragraphe('Aucune période officielle n’est publiée pour cette zone et ces années.')] : [DocumentBlock::liste($detailsVacances)]),
+            new DocumentSection('Calendrier jour par jour', $calendrier),
+            new DocumentSection('Références', $references),
+        ]);
+        $contenu = $this->documents->pdf($document);
+
+        return new Response($contenu, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="planning-garde-'.$annee.'.pdf"',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
@@ -295,5 +403,10 @@ final class PlanningController extends ControleurAbstrait
         $annee = \is_string($valeur) && ctype_digit($valeur) ? (int) $valeur : (int) date('Y');
 
         return $annee >= 1900 && $annee <= 2200 ? $annee : (int) date('Y');
+    }
+
+    private static function nombre(float $nombre): string
+    {
+        return number_format($nombre, 2, ',', ' ');
     }
 }
